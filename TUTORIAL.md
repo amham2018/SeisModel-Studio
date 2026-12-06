@@ -461,4 +461,4 @@ In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp
 
 
 ## Laptop GPU setup and performance benchmarking
-See the [GPU setup and benchmarking user guide](GPU-USER-GUIDE.md) for configuring Firefox on Windows, verifying WebGPU, running the Compute & Performance benchmark and interpreting the documented 3.60× observed FFT improvement. This is a benchmark-specific observation, not a general solver speedup.
+See the [GPU setup and benchmarking user guide](GPU-USER-GUIDE.md) for configuring Firefox, Google Chrome and Microsoft Edge on Windows, verifying WebGPU, running the Compute & Performance benchmark and interpreting the documented 3.60× observed FFT improvement. This is a benchmark-specific observation, not a general solver speedup.

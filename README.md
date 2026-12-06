@@ -12,7 +12,7 @@ Created by Ameur Hamdane · v4.8.1 · MIT License
 
 ## Tutorial and documentation
 
-- **[GPU setup and performance benchmarking](GPU-USER-GUIDE.md)** — Windows/Firefox configuration, WebGPU verification, memory guidance and measured 3.60× FFT benchmark improvement.
+- **[GPU setup and performance benchmarking](GPU-USER-GUIDE.md)** — Windows configuration for Firefox, Chrome and Edge, WebGPU verification, memory guidance and measured 3.60× FFT benchmark improvement.
 
 - **[Practical tutorial and user guide](TUTORIAL.md)** — 17 chapters covering every workflow tab, recommended parameters, exercises, exports and troubleshooting.
 - [Advanced attribute methods](ATTRIBUTES.md) — 89 selectable attributes, units and limitations.

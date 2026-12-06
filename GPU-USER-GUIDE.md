@@ -12,6 +12,21 @@ start ms-settings:display-advancedgraphics
 
 Expand Firefox if already listed, or Add desktop app and browse to `C:\Program Files\Mozilla Firefox\firefox.exe` (adjust for your installation). Under GPU preference choose High performance, checking that the desired discrete GPU is named. Close all Firefox windows using Ctrl+Shift+Q after saving any work, then reopen. No need to disable integrated graphics or change browser security flags. Respect enterprise IT policies. This is a preference, not a guarantee of adapter selection.
 
+### Google Chrome and Microsoft Edge
+Apply the same Windows Graphics settings independently to each browser. Typical executable locations (verify the actual installation path):
+- Chrome: `C:\Program Files\Google\Chrome\Application\chrome.exe`
+- Edge: `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`
+
+Add the desktop app or expand its existing entry, select **High performance**, and check the discrete GPU name. Save work and exit the browser fully before restarting. In Chrome open `chrome://settings/system`; in Edge open `edge://settings/system`. Ensure **Use graphics acceleration when available** is enabled (search settings if the page has moved), then relaunch. Do not override driver blocklists or enterprise policy.
+
+| Browser | Graphics diagnostics | Process check from CMD |
+|---|---|---|
+| Firefox | `about:support` | `tasklist \| findstr /i firefox.exe` |
+| Chrome | `chrome://gpu` | `tasklist \| findstr /i chrome.exe` |
+| Edge | `edge://gpu` | `tasklist \| findstr /i msedge.exe` |
+
+In Chrome and Edge check Graphics Feature Status > WebGPU and Driver Information (active adapter). Where available inspect WebGPU/Dawn adapter details. Graphics acceleration and active rendering adapter do not independently establish the compute adapter used by a specific dispatch. Use Task Manager GPU engine and dedicated GPU activity during sustained computation as additional evidence. A browser may retain background processes; use its normal exit controls and check again before relaunching. If preference is not honored, consult IT or use the working CPU/integrated-GPU path.
+
 ## 2. Verify the adapter
 In Firefox open `about:support`, find Graphics > WebGPU Default Adapter. Check the reported adapter name, device type and isFallbackAdapter; also inspect GPU #1/#2. On the reference workstation, the report changed from Intel Iris Xe (IntegratedGpu) to NVIDIA RTX 2000 Ada Generation Laptop GPU (DiscreteGpu), both using Dx12 and isFallbackAdapter=false. WebGL renderer also changed. The default adapter report is not a direct trace of every application dispatch. Browser privacy protections can leave ordinary website adapter vendor/name blank even when hardware computation succeeds.
 
@@ -31,6 +46,15 @@ No output means no matching process was found. In Chrome or Edge, the graphics d
 
 ## 3. Benchmark
 Open the live application at https://amham2018.github.io/SeisModel-Studio/ and refresh with Ctrl+F5. Select Compute & Performance. Click Detect WebGPU; choose Auto / verified GPU FFT; set a sensible CPU worker cap; click Run local benchmark. Record CPU stencil time/throughput/checksum, GPU FFT elapsed time and maximum absolute error. Repeat three or more times with the same settings and model inputs; report first-run and warm-run times separately, ideally median and range. Keep laptop power mode, background workload and browser version consistent. CPU worker cap applies to trace generation, not the single-thread stencil benchmark. The quality preset changes structural/DEM sampling inputs, not this fixed benchmark. A vendor-not-reported message is not a failed test.
+
+### Cross-browser comparison
+Run the identical SeisModel Studio benchmark in Firefox, Chrome and Edge on the same machine with the same GPU preference, worker cap, power mode and app version. Record browser version, adapter evidence, first-run timing, warm-run median/range and maximum absolute error. Do not assume the same backend or performance across browsers. Leave unmeasured entries blank.
+
+| Browser | Observed FFT time before / after GPU preference | Status |
+|---|---|---|
+| Firefox 161.0.1 | 2687 / 747 ms | User-observed, 3.60x |
+| Google Chrome | Not measured | Pending equivalent benchmark |
+| Microsoft Edge | Not measured | Pending equivalent benchmark |
 
 ## 4. Measured user benchmark — 3.60x observed improvement
 Reference laptop: Intel Core i7-13800H, 14 physical cores / 20 logical threads; 64 GB LPDDR5 system RAM; NVIDIA RTX 2000 Ada Generation Laptop GPU with 8 GB dedicated VRAM; Intel Iris Xe; NVMe SSD; Windows; Firefox 161.0.1. User-provided screenshots and Firefox troubleshooting reports, December 6, 2026; no personal profile paths or full diagnostic dumps retained here.
@@ -55,6 +79,9 @@ For this reference laptop, start with 12 CPU workers for trace generation and a 
 v4.8.1 exposes hardware hints, trace-worker cap, sampling presets, CPU stencil and verified FFT benchmark. DEM and wave-equation acceleration, persistent GPU buffers, checkpointing, migration and 3D scalability remain future implementation/validation gates; current structural depth convolution is not actual PSDM. Future benchmarks should compare identical CPU/GPU kernels, report numerical tolerances, cold and warm runs, transfer time and memory usage, and test fallback behavior.
 
 ## Technical references
+- Microsoft Windows per-app graphics preferences: https://support.microsoft.com/en-us/windows/hardware/display-graphics/optimizations-for-windowed-games-in-windows-11
+- Chrome WebGPU troubleshooting: https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips
+- Microsoft Edge graphics acceleration policy reference: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/hardwareaccelerationmodeenabled
 - W3C WebGPU specification: https://www.w3.org/TR/webgpu/
 - MDN GPU.requestAdapter: https://developer.mozilla.org/en-US/docs/Web/API/GPU/requestAdapter
 - MDN GPUSupportedLimits: https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedLimits
