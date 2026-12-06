@@ -1,0 +1,44 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+const engine=await readFile(new URL('../src/dem-engine.js',import.meta.url),'utf8');
+const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>GPU DEM test</title>');});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let browser;
+try{
+ browser=await chromium.launch({headless:true,args:['--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage();
+ await page.goto('http://127.0.0.1:'+server.address().port);
+ await page.addScriptTag({content:engine});
+ const result=await page.evaluate(async()=>{
+  const adapter=await navigator.gpu?.requestAdapter();
+  if(!adapter)return {status:'skipped',reason:'No WebGPU adapter'};
+  const info=adapter.info||{},device=await adapter.requestDevice();
+  const buffers=[];
+  try{
+   const p={cols:4,rows:4,steps:20,seed:42,radius:1,density:2200,kn:1e6,kt:4e5,kb:5e5,friction:.5,strength:.01,damping:.1,gravity:9.81,extension:.01,dt:.0001};
+   const s=dem48Init(p,[[2,2500,2.2,1400]]),n=s.particles.length,q=dem83Pack(s),U=GPUBufferUsage;
+   const make=(size,usage,data)=>{const b=device.createBuffer({size,usage});buffers.push(b);if(data)device.queue.writeBuffer(b,0,data);return b;};
+   const storage=U.STORAGE|U.COPY_SRC|U.COPY_DST;
+   const param=make(80,U.UNIFORM|U.COPY_DST),pos=[make(n*16,storage,q.a),make(n*16,storage)],hist=make(n*n*4,storage),rest=make(n*n*4,storage,q.rest),broken=make(n*4,storage),read=make(n*16+n*4,U.MAP_READ|U.COPY_DST);
+   device.pushErrorScope('validation');
+   const module=device.createShaderModule({code:dem83Shader});
+   const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');if(errors.length)throw Error(errors.map(m=>m.message).join('; '));
+   const pipe=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+   for(let step=0;step<4;step++){
+    device.queue.writeBuffer(param,0,dem83Params(s,step));
+    const parity=step%2,bind=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[param,pos[parity],pos[1-parity],hist,rest,broken].map((buffer,binding)=>({binding,resource:{buffer}}))});
+    const enc=device.createCommandEncoder(),pass=enc.beginComputePass();pass.setPipeline(pipe);pass.setBindGroup(0,bind);pass.dispatchWorkgroups(Math.ceil(n/64));pass.end();
+    enc.copyBufferToBuffer(pos[1-parity],0,read,0,n*16);enc.copyBufferToBuffer(broken,0,read,n*16,n*4);device.queue.submit([enc.finish()]);
+    await read.mapAsync(GPUMapMode.READ);const bytes=read.getMappedRange().slice(0);read.unmap();
+    dem48Step(s);const a=new Float32Array(bytes,0,n*4),counts=new Uint32Array(bytes,n*16,n);
+    for(let i=0;i<n;i++){const b=s.particles[i],e=Math.hypot(a[4*i]-b.x,a[4*i+1]-b.z),v=Math.hypot(a[4*i+2]-b.vx,a[4*i+3]-b.vz);if(!(e<=1e-4&&v<=1&&counts[i]===b.broken))throw Error('GPU parity failed at step '+step+' particle '+i);}
+   }
+   const err=await device.popErrorScope();if(err)throw Error(err.message);
+   return {status:'passed',steps:4,adapter:{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter},hardwareValidated:false,mode:'software-requested'};
+  }finally{for(const b of buffers)b.destroy();device.destroy();}
+ });
+ await mkdir('test-output',{recursive:true});await writeFile('test-output/dem-webgpu.json',JSON.stringify(result,null,2));console.log('WebGPU DEM:',result);
+ if(process.env.REQUIRE_WEBGPU==='1')assert.equal(result.status,'passed');
+}finally{await browser?.close();await new Promise(r=>server.close(r));}
