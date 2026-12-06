@@ -2,13 +2,13 @@
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
-**[Launch SeisModel Studio v4.8.0 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
+**[Launch SeisModel Studio v4.8.1 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
 
 Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
 
-Created by Ameur Hamdane · v4.8.0 · MIT License
+Created by Ameur Hamdane · v4.8.1 · MIT License
 
-**Current release:** v4.8.0, experimental R&D workbench (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
+**Current release:** v4.8.1, experimental R&D workbench (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
 
 ## Tutorial and documentation
 

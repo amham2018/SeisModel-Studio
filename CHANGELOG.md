@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.8.1 — Compute foundation
+- Hardware reporting, existing trace-worker cap, sampling presets, Float32 memory estimate and CPU/verified FFT benchmark.
+
 ## v4.8.0 — Experimental particle mechanics
 - Bounded 2D soft-disk contact and central tensile bonds, basal extension, live progress/cancel, particle JSON and structural raster transfer. No rotational or calibrated rock mechanics, deposition or migration yet.
 
