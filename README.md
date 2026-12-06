@@ -2,13 +2,13 @@
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
-**[Launch SeisModel Studio v4.8.1 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
+**[Launch SeisModel Studio v4.8.2 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
 
 Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
 
-Created by Ameur Hamdane · v4.8.1 · MIT License
+Created by Ameur Hamdane · v4.8.2 · MIT License
 
-**Current release:** v4.8.1, experimental R&D workbench (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
+**Current release:** v4.8.2, experimental R&D workbench (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
 
 ## Tutorial and documentation
 
@@ -27,6 +27,8 @@ Edit the ordered source fragments under `src/`, then run `node scripts/build.mjs
 Open `index.html` in a modern browser. The application is self-contained; no build, backend, external JavaScript libraries or numerical dataset downloads are needed for modeling. A browser must support Blob-backed Web Workers for parallel generation. Single-thread mode is available.
 
 ## Features
+
+- CPU-worker particle mechanics and exact spatial-index rasterization; see [v4.8.2 methods](V4.8.2-WORKERS.md).
 
 - Experimental translational disk DEM, contact friction, tensile bond failure, particle export/import and nearest-neighbor structural rasterization. See [particle mechanics methods](V4.8-DEM.md).
 

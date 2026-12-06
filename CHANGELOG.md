@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.8.2 — Worker-based particle computation
+- Dedicated CPU worker for DEM and rasterization; transferable raster arrays, exact nearest-center k-d tree, main-thread compatibility mode.
+
 ## v4.8.1 — Compute foundation
 - Hardware reporting, existing trace-worker cap, sampling presets, Float32 memory estimate and CPU/verified FFT benchmark.
 
