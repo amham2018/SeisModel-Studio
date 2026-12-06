@@ -38,7 +38,7 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
  let fraction=f32(p.step+1u)/f32(p.steps);let W=p.width*(1.0+p.extension*fraction);
  force.x+=p.kn*(max(0.0,p.radius-a.x)-max(0.0,a.x+p.radius-W));force.y-=p.kn*max(0.0,a.y+p.radius-p.height);
  var v=(a.zw+force/p.mass*p.dt)*exp(-p.damping*p.dt*sqrt(p.kn/p.mass));var x=a.xy+v*p.dt;
- if(i>=p.n-p.cols){let target=p.radius+(f32(i%p.cols)+0.5*f32((p.rows-1u)%2u))*2.0*p.radius;x=vec2<f32>(target*(1.0+p.extension*fraction),p.height-p.radius);v=vec2<f32>(target*p.extension/(f32(p.steps)*p.dt),0.0);}
+ if(i>=p.n-p.cols){let basalX=p.radius+(f32(i%p.cols)+0.5*f32((p.rows-1u)%2u))*2.0*p.radius;x=vec2<f32>(basalX*(1.0+p.extension*fraction),p.height-p.radius);v=vec2<f32>(basalX*p.extension/(f32(p.steps)*p.dt),0.0);}
  out[i]=vec4<f32>(x,v);broken[i]=count;
 }
 `;
