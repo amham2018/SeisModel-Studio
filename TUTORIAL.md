@@ -458,3 +458,7 @@ SeisModel Studio v4.4 · Created by Ameur Hamdane · [MIT License](LICENSE)
 ## Velocity overlay on seismic
 
 In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp on seismic**, and adjust opacity from 0 to 100% (default 35%). Independent color limits default to 1500–5500 m/s; the overlay follows the earth-model velocity palette. Inline, crossline and horizontal slice navigation and zoom are shared with seismic. Depth-domain overlay samples interval velocity at the seismic depth; time-domain overlay maps each material column using vertical two-way travel time. This is not migration-based registration, and residual seismic shifts are not compensated. Out-of-model samples remain transparent. The overlay is display-only; numerical exports are unchanged. The projected 3D cube viewer remains removed, while 3D modeling and standard slices remain supported. Five focused depth/time lookup assertions passed; browser rendering and performance remain to be tested.
+
+
+## Laptop GPU setup and performance benchmarking
+See the [GPU setup and benchmarking user guide](GPU-USER-GUIDE.md) for configuring Firefox on Windows, verifying WebGPU, running the Compute & Performance benchmark and interpreting the documented 3.60× observed FFT improvement. This is a benchmark-specific observation, not a general solver speedup.
