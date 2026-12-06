@@ -1,5 +1,8 @@
 # Changelog
 
+## v4.8.0 — Experimental particle mechanics
+- Bounded 2D soft-disk contact and central tensile bonds, basal extension, live progress/cancel, particle JSON and structural raster transfer. No rotational or calibrated rock mechanics, deposition or migration yet.
+
 ## v4.7.0 — Structural geology foundation
 - Independent bounded 2D kinematic deformation and synthetic depth image, linked well logs, rasterized external grid import and exports. Mechanical DEM and actual migration remain future work.
 

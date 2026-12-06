@@ -119,6 +119,11 @@ try{
  await page.evaluate(()=>{document.getElementById('sg47_nx').value=51;document.getElementById('sg47_nz').value=101;});
  await page.locator('#sg47Run').click();assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);assert(await page.locator('#sg47Results').isVisible());
  const readout=await page.locator('#sg47Readout').textContent();await page.locator('#sg47Geo').click({position:{x:100,y:80}});assert.notEqual(await page.locator('#sg47Readout').textContent(),readout);
+ await page.locator('[data-step="15"]').click();
+ await page.evaluate(()=>{document.getElementById('dem48_cols').value=8;document.getElementById('dem48_rows').value=6;document.getElementById('dem48_steps').value=20;document.getElementById('sg47_nx').value=31;document.getElementById('sg47_nz').value=31;});
+ await page.locator('#dem48Run').click();await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Complete'));
+ assert(await page.locator('#dem48Results').isVisible());assert.match(await page.locator('#dem48Readout').textContent(),/48 particles/);
+ await page.locator('#dem48Transfer').click();assert(await page.locator('#sg47Results').isVisible());assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);
  assert.deepEqual(errors,[]);
  console.log('Browser regression passed');
 }catch(err){await mkdir('test-output',{recursive:true});const diagnostics=await page.evaluate(()=>({status:document.getElementById('status')?.textContent,liveDirty:typeof liveDirty==='undefined'?null:liveDirty,busy:typeof busy==='undefined'?null:busy,projectLoad:window.__projectLoadResult})).catch(e=>({error:e.message}));await writeFile('test-output/browser-failure.json',JSON.stringify({error:err.stack,diagnostics,pageErrors:errors},null,2));console.error(diagnostics,errors);await page.screenshot({path:'test-output/browser-failure.png',fullPage:true}).catch(()=>{});throw err;}finally{await browser.close();await new Promise(r=>server.close(r));}
