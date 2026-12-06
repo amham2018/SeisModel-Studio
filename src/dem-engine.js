@@ -11,3 +11,54 @@ function dem48Raster(p,particles){sg47Validate(p);if(!Array.isArray(particles)||
 // Embedded worker source, no external fetch; works in standalone HTML.
 function dem82WorkerMain(){let stop=false;self.onmessage=async ev=>{const a=ev.data;if(a.type==='cancel'){stop=true;return;}try{stop=false;if(a.type==='raster'){const v=dem48Raster(a.p,a.rows);self.postMessage({type:'raster',value:v},[v.vp.buffer,v.vs.buffer,v.rho.buffer,v.lith.buffer,v.damage.buffer]);return;}const s=dem48Init(a.p,a.layers);while(s.step<a.p.steps&&!stop){const end=Math.min(a.p.steps,s.step+8);while(s.step<end)dem48Step(s);if(s.step%32===0||s.step===a.p.steps)self.postMessage({type:'progress',state:{...s,history:new Map()}});await new Promise(r=>setTimeout(r,0));}self.postMessage({type:'done',state:s,cancelled:stop});}catch(err){self.postMessage({type:'error',message:err.message});}};}
 function dem82MakeWorker(){const source=[sg47Validate,dem48Check,dem48Pair,dem48Init,dem48Step,dem82Tree,dem82Nearest,dem48Raster,dem82WorkerMain].map(f=>f.toString()).join('\n')+'\ndem82WorkerMain();';const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{return new Worker(url);}finally{URL.revokeObjectURL(url);}}
+
+/* Bounded experimental dense GPU DEM: one invocation owns one particle and its directed pair histories. */
+const dem83Shader=`
+struct Params { n:u32, cols:u32, rows:u32, steps:u32, radius:f32, mass:f32, kn:f32, kt:f32, kb:f32, friction:f32, strength:f32, damping:f32, gravity:f32, extension:f32, dt:f32, width:f32, height:f32, step:u32, pad0:u32, pad1:u32 }
+@group(0) @binding(0) var<uniform> p:Params;
+@group(0) @binding(1) var<storage,read> old:array<vec4<f32>>;
+@group(0) @binding(2) var<storage,read_write> out:array<vec4<f32>>;
+@group(0) @binding(3) var<storage,read_write> hist:array<f32>;
+@group(0) @binding(4) var<storage,read_write> rest:array<f32>;
+@group(0) @binding(5) var<storage,read_write> broken:array<u32>;
+@compute @workgroup_size(64)
+fn main(@builtin(global_invocation_id) gid:vec3<u32>){
+ let i=gid.x;if(i>=p.n){return;}
+ let a=old[i];var force=vec2<f32>(0.0,p.mass*p.gravity);var count=0u;
+ for(var j=0u;j<p.n;j++){if(i==j){continue;}
+ let k=i*p.n+j;let delta=old[j].xy-a.xy;let L=length(delta);
+ if(L>1e-12 && L<2.0*p.radius){
+ let normal=delta/L;let tangent=vec2<f32>(-normal.y,normal.x);let dv=old[j].zw-a.zw;
+ let fnorm=max(0.0,p.kn*(2.0*p.radius-L)-p.damping*sqrt(p.kn*p.mass)*dot(dv,normal));
+ let ft=clamp(p.kt*(hist[k]+dot(dv,tangent)*p.dt),-p.friction*fnorm,p.friction*fnorm);
+ force+=-fnorm*normal+ft*tangent;hist[k]=0.0;if(p.kt>0.0){hist[k]=ft/p.kt;}
+ }else{hist[k]=0.0;}
+ let r=rest[k];if(r<0.0){count+=1u;}else if(r>0.0 && L>1e-12){if((L-r)/r>p.strength){rest[k]=-r;count+=1u;}else{force+=p.kb*(L-r)*delta/L;}}
+ }
+ let fraction=f32(p.step+1u)/f32(p.steps);let W=p.width*(1.0+p.extension*fraction);
+ force.x+=p.kn*(max(0.0,p.radius-a.x)-max(0.0,a.x+p.radius-W));force.y-=p.kn*max(0.0,a.y+p.radius-p.height);
+ var v=(a.zw+force/p.mass*p.dt)*exp(-p.damping*p.dt*sqrt(p.kn/p.mass));var x=a.xy+v*p.dt;
+ if(i>=p.n-p.cols){let target=p.radius+(f32(i%p.cols)+0.5*f32((p.rows-1u)%2u))*2.0*p.radius;x=vec2<f32>(target*(1.0+p.extension*fraction),p.height-p.radius);v=vec2<f32>(target*p.extension/(f32(p.steps)*p.dt),0.0);}
+ out[i]=vec4<f32>(x,v);broken[i]=count;
+}
+`;
+function dem83Budget(p){const n=p.cols*p.rows;dem48Check(p);if(n*n*p.steps>100000000)throw Error('Experimental GPU pair-step budget exceeded; reduce size or use CPU worker');return n*n*8+n*36+80;}
+function dem83Pack(s){const n=s.particles.length,a=new Float32Array(n*4),rest=new Float32Array(n*n);s.particles.forEach((q,i)=>a.set([q.x,q.z,q.vx,q.vz],4*i));for(const b of s.bonds){rest[b.i*n+b.j]=rest[b.j*n+b.i]=b.broken?-b.L:b.L;}return {a,rest};}
+function dem83Params(s,step){const p=s.p,raw=new ArrayBuffer(80),u=new Uint32Array(raw),f=new Float32Array(raw);u.set([s.particles.length,p.cols,p.rows,p.steps]);f.set([p.radius,s.m,p.kn,p.kt,p.kb,p.friction,p.strength,p.damping,p.gravity,p.extension,p.dt,s.W,s.H],4);u[17]=step;return raw;}
+async function dem83Run(p,layers,onProgress=()=>{},isCancelled=()=>false){
+ dem83Budget(p);const s=dem48Init(p,layers),n=s.particles.length,packed=dem83Pack(s),adapter=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});if(!adapter||adapter.info?.isFallbackAdapter)throw Error('Hardware WebGPU unavailable; choose CPU worker');
+ const device=await adapter.requestDevice(),buffers=[];let lost=false;device.lost.then(()=>{lost=true;});const make=(size,usage,data)=>{const b=device.createBuffer({size,usage});buffers.push(b);if(data)device.queue.writeBuffer(b,0,data);return b;};
+ try{
+ const U=GPUBufferUsage,storage=U.STORAGE|U.COPY_DST|U.COPY_SRC;
+ const param=make(80,U.UNIFORM|U.COPY_DST),pos=[make(n*16,storage,packed.a),make(n*16,storage)],history=make(n*n*4,storage),rest=make(n*n*4,storage,packed.rest),broken=make(n*4,storage),read=make(n*16+n*4+n*n*4,U.MAP_READ|U.COPY_DST);
+ const module=device.createShaderModule({code:dem83Shader});const info=await module.getCompilationInfo();if(info.messages.some(m=>m.type==='error'))throw Error(info.messages.filter(m=>m.type==='error').map(m=>m.message).join('; '));
+ const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+ const bind=[0,1].map(i=>device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[param,pos[i],pos[1-i],history,rest,broken].map((buffer,binding)=>({binding,resource:{buffer}}))}));
+ let parity=0;const reference=dem48Init(p,layers),checkSteps=Math.min(4,p.steps);
+ async function snapshot(){const enc=device.createCommandEncoder();enc.copyBufferToBuffer(pos[parity],0,read,0,n*16);enc.copyBufferToBuffer(broken,0,read,n*16,n*4);enc.copyBufferToBuffer(rest,0,read,n*20,n*n*4);device.queue.submit([enc.finish()]);await read.mapAsync(GPUMapMode.READ);const bytes=read.getMappedRange().slice(0);read.unmap();const a=new Float32Array(bytes,0,n*4),counts=new Uint32Array(bytes,n*16,n),rs=new Float32Array(bytes,n*20,n*n);s.kinetic=0;s.maxSpeed=0;s.currentW=s.W*(1+p.extension*s.step/p.steps);for(let i=0;i<n;i++){const q=s.particles[i];[q.x,q.z,q.vx,q.vz]=a.subarray(4*i,4*i+4);if(![q.x,q.z,q.vx,q.vz].every(Number.isFinite)||Math.abs(q.x)>10*s.currentW||Math.abs(q.z)>10*s.H)throw Error('Unstable GPU particle motion');q.broken=counts[i];q.damage=q.degree?q.broken/q.degree:0;const speed=Math.hypot(q.vx,q.vz);s.kinetic+=.5*s.m*speed*speed;s.maxSpeed=Math.max(s.maxSpeed,speed);}s.broken=0;for(const b of s.bonds){const left=rs[b.i*n+b.j]<0,right=rs[b.j*n+b.i]<0;if(left!==right)throw Error('GPU bond symmetry failed');b.broken=left;if(left)s.broken++;}}
+ while(s.step<p.steps&&!isCancelled()){if(lost)throw Error('GPU device lost');device.queue.writeBuffer(param,0,dem83Params(s,s.step));const enc=device.createCommandEncoder(),pass=enc.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,bind[parity]);pass.dispatchWorkgroups(Math.ceil(n/64));pass.end();device.queue.submit([enc.finish()]);parity=1-parity;s.step++;
+ if(s.step<=checkSteps)dem48Step(reference);
+ if(s.step===checkSteps||s.step%16===0||s.step===p.steps){await snapshot();if(s.step===checkSteps){let err=0,vel=0;for(let i=0;i<n;i++){const a=s.particles[i],b=reference.particles[i];err=Math.max(err,Math.hypot(a.x-b.x,a.z-b.z));vel=Math.max(vel,Math.hypot(a.vx-b.vx,a.vz-b.vz));}if(err>Math.max(1e-5,p.radius*1e-4)||vel>Math.max(.001,p.radius/p.dt*1e-4)||s.bonds.some((b,i)=>b.broken!==reference.bonds[i].broken))throw Error('GPU short-run CPU parity failed; use CPU worker');s.gpuParity={steps:checkSteps,positionError:err,velocityError:vel};}onProgress(s);await new Promise(r=>setTimeout(r,0));}}
+ if(s.step>0)await snapshot();if(lost)throw Error('GPU device lost');return s;
+ }finally{for(const b of buffers)b.destroy();device.destroy();}
+}

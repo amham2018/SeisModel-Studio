@@ -28,3 +28,6 @@ Dedicated workspace, main results plot, visible errors and dry reference mode (m
 
 ## v4.6.0 — Advanced scientific modeling
 Prestack angle/offset PP/PS, AVA fit and mixed-saturation fluid substitution (merge 3535692, CI #16).
+
+## v4.8.3
+- Experimental persistent-buffer WebGPU translational DEM, bounded dense pair search and short-run CPU parity. CPU worker remains default.
