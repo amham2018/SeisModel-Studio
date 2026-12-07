@@ -124,6 +124,12 @@ try{
   assert.match(await page.locator('#v50Status').textContent(),pattern);
   assert(await page.evaluate(()=>{const c=document.getElementById('v50Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return hi>lo;}));
  }
+ await page.locator('#v50ProjectLayers').check();
+ await page.locator('#v50Volume').click();
+ await page.waitForFunction(()=>/^(3D final pressure slice|Error:)/.test(document.getElementById('v50Status').textContent)&&!document.getElementById('v50Run').disabled);
+ assert.match(await page.locator('#v50Status').textContent(),/Current project layers sampled to 200 m depth/);
+ assert(await page.evaluate(()=>{const c=document.getElementById('v50Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return hi>lo;}));
+ await page.locator('#v50ProjectLayers').uncheck();
  await page.locator('#v50Velocity').fill('0');await page.locator('#v50Run').click();
  await page.waitForFunction(()=>document.getElementById('v50Status').textContent.startsWith('Error:'));
  assert.match(await page.locator('#v50Status').textContent(),/outside supported ranges/);
