@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.12 — Inline water depth
+- Remove Geological datum heading and place the water-depth label and input on one row.
+
 ## v5.0.11 — Survey geometry cleanup
 - Remove the static output mode label and description from Survey geometry; modeling functionality unchanged.
 
