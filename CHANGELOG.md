@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.9 — Compact parameter inspector
+- Reduce desktop workflow typography, input and button heights, section spacing and sidebar padding; align paired fields and place survey output mode beside dimension. Preserve mobile touch targets and run dock sizing.
+
 ## v5.0.8 — Dense seismic viewer
 - Remove the unused toolbar cell by moving gain alongside zoom; compact desktop controls to 20 px with tighter spacing and neutral buttons. Preserve mobile touch targets.
 
