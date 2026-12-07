@@ -17,6 +17,8 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.1');
+ for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
  // Presentation acceptance at requested viewport sizes, both themes and focus.
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
@@ -133,6 +135,7 @@ try{
  assert.match(await page.locator('#pre46Status').textContent(),/^PP angle gather/);
  assert(await page.locator('#pre46Results').isVisible());
  assert(await page.evaluate(()=>{const c=document.getElementById('pre46Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return a.some((v,i)=>i%4!==3&&v<240)}));
+ assert(await page.locator('#pre46Canvas + svg.studio-native-axes text').count()>5,'Prestack native SVG axes');
  // Display-only transformations, trace selection and view reset.
  const signature=()=>page.evaluate(()=>{const c=document.getElementById('pre46Canvas');return Array.from(c.getContext('2d').getImageData(100,60,300,300).data).reduce((a,v,i)=>(a+v*(i%997+1))%2147483647,0);});
  const initialPlot=await signature();
