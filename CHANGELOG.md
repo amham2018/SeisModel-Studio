@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.15 — Dropdown cleanup
+- Remove the Advanced tools optgroup heading from the dropdown while retaining its selectable tools.
+
 ## v5.0.14 — Simplified workflow navigation
 - Remove the visible advanced workflow button strip and duplicate primary workflow entries from the sidebar dropdown. Keep primary tabs and advanced tools available via the dropdown and search.
 
