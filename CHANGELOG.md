@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.21 — Event analysis
+- Compact event toolbar with combined/isolated section display, configuration-aware family availability, and actual isolated traces from the existing export synthesis. Preserve combined data and use the same amplitude scale.
+- Move analytical physics tests to QC & benchmarks. Limit preview to vertical sections and 32 MiB.
+
 ## v5.0.20 — First design review
 - Text-only workflow tabs; dark plot background and dark neutral default seismic palette.
 - Explanatory help icons, single export selector and two-row seismic controls.
