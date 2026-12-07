@@ -45,6 +45,20 @@ try{
  await page.setViewportSize({width:1440,height:900});
  await page.reload();await idle();
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ // Search must accept typing and use the original workflow navigation.
+ await page.locator('#bFind').click();
+ await page.locator('#bSearchInput').fill('rock physics');
+ assert(await page.locator('#bSearchResults button').count()>0);
+ await page.locator('#bSearchInput').press('Enter');
+ assert.equal(await page.locator('.step-button[data-step="7"]').getAttribute('aria-selected'),'true');
+ assert(!(await page.locator('#bSearchPanel').isVisible()));
+ await page.keyboard.press('Control+k');
+ await page.locator('#bSearchInput').fill('zzzz-no-match');
+ assert.equal(await page.locator('#bSearchResults button').count(),0);
+ await page.locator('#bSearchInput').press('Escape');
+ assert(!(await page.locator('#bSearchPanel').isVisible()));
+ await page.locator('.step-button[data-step="0"]').click();
+
  await page.evaluate(()=>{const set=(k,v)=>document.getElementById(k).value=v;document.getElementById('liveUpdate').checked=false;set('dim','3D');set('lx',80);set('ly',100);set('dx',40);set('dy',50);set('domain','Time');set('ns',256);set('dt',4);set('cpuThreads','1');});
  await generate();
  const baseline=await page.evaluate(()=>({c:D.c,arr:Array.from(D.arr)}));

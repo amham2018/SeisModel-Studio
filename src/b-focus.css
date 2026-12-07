@@ -94,3 +94,16 @@ html[data-theme] #workspace .palette-option:is(:hover,:focus-visible,[aria-selec
 html[data-theme] #workspace input:disabled,html[data-theme] #workspace select:disabled{opacity:1;color:var(--muted)!important;background:var(--seg)!important}
 html[data-theme] #workspace input[type=range]:disabled{opacity:.65}
 html[data-theme] #workspace .disabled-field{opacity:1}
+
+/* Search existing workflows and labeled controls without duplicating their behavior. */
+.b-search{position:relative;min-width:0;max-width:100%}
+#bSearchPanel{position:absolute;right:0;top:calc(100% + 8px);z-index:150;width:min(420px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 28px #0004}
+#bSearchPanel label{display:block;color:var(--text2);font-size:12px}
+#bSearchInput{background:var(--bg);color:var(--text);border:1px solid var(--line3);padding:10px;width:100%;font:14px var(--typeface);border-radius:8px}
+#bSearchInput::placeholder{color:var(--muted)}
+#bSearchStatus{font-size:12px;color:var(--muted);margin:8px 0}
+#bSearchResults{display:grid;gap:4px;max-height:min(360px,45vh);overflow:auto}
+#bSearchResults button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;background:var(--bg);color:var(--text);padding:9px 10px}
+#bSearchResults button:is(:hover,:focus-visible){background:var(--seg);border-color:var(--accent)}
+#bSearchResults small{display:block;color:var(--muted);font-size:11px}
+@media(max-width:600px){#bSearchPanel{position:fixed;left:12px;right:12px;top:80px;width:auto;max-width:none}}
