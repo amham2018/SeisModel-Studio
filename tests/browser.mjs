@@ -17,7 +17,8 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.10');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.11');
+ assert.equal(await page.locator('#step0').getByText('Output mode',{exact:true}).count(),0);
  assert.equal(await page.locator('#renderStyle').inputValue(),'interpolated');
  assert(await page.locator('#compact-seismic-viewer-v506').count()===1);
  assert(await page.locator('#neutral-seismic-viewer-v507').count()===1);
