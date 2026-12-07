@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.19 — Tight y-axis annotations
+- Reduce the main plot left gutter from 54 to 43 CSS pixels, shorten ticks and place the vertical axis title immediately beside the tick labels. Keep shared plot geometry for pointer interactions.
+
 ## v5.0.18 — Fix overlapping plot annotations
 - Mask the complete canvas title and outer-axis regions before drawing SVG annotations. Preserve plot data and exported canvas labels.
 
