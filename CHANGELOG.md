@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.7 — Neutral compact seismic toolbar
+- Reduce desktop control heights to 22 px, tighten labels, readouts and zoom spacing; remove amber button styling in the seismic viewer only. Preserve mobile touch targets and keyboard focus.
+
 ## v5.0.6 — Compact seismic viewer controls
 - Tighten desktop viewer and zoom controls using inline labels, reduced heights, slimmer readouts and compact palette swatches; keep larger touch targets for mobile.
 - Preserve seismic display settings and precision rendering.
