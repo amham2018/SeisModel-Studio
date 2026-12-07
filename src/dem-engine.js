@@ -26,14 +26,20 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
  let i=gid.x;if(i>=p.n){return;}
  let a=old[i];var force=vec2<f32>(0.0,p.mass*p.gravity);var count=0u;
  for(var j=0u;j<p.n;j++){if(i==j){continue;}
- let k=i*p.n+j;let delta=old[j].xy-a.xy;let L=length(delta);
+ let k=i*p.n+j;let delta=old[j].xy-a.xy;let r=rest[k];
+ // Broad phase: nonbonded particles outside the contact bounding box
+ // cannot exert force. Clear stale directed friction before skipping.
+ let diameter=2.0*p.radius;
+ if(r==0.0 && (abs(delta.x)>=diameter || abs(delta.y)>=diameter)){hist[k]=0.0;continue;}
+ if(r<0.0 && (abs(delta.x)>=diameter || abs(delta.y)>=diameter)){hist[k]=0.0;count+=1u;continue;}
+ let L=length(delta);
  if(L>1e-12 && L<2.0*p.radius){
  let normal=delta/L;let tangent=vec2<f32>(-normal.y,normal.x);let dv=old[j].zw-a.zw;
  let fnorm=max(0.0,p.kn*(2.0*p.radius-L)-p.damping*sqrt(p.kn*p.mass)*dot(dv,normal));
  let ft=clamp(p.kt*(hist[k]+dot(dv,tangent)*p.dt),-p.friction*fnorm,p.friction*fnorm);
  force+=-fnorm*normal+ft*tangent;hist[k]=0.0;if(p.kt>0.0){hist[k]=ft/p.kt;}
  }else{hist[k]=0.0;}
- let r=rest[k];if(r<0.0){count+=1u;}else if(r>0.0 && L>1e-12){if((L-r)/r>p.strength){rest[k]=-r;count+=1u;}else{force+=p.kb*(L-r)*delta/L;}}
+ if(r<0.0){count+=1u;}else if(r>0.0 && L>1e-12){if((L-r)/r>p.strength){rest[k]=-r;count+=1u;}else{force+=p.kb*(L-r)*delta/L;}}
  }
  let fraction=f32(p.step+1u)/f32(p.steps);let W=p.width*(1.0+p.extension*fraction);
  force.x+=p.kn*(max(0.0,p.radius-a.x)-max(0.0,a.x+p.radius-W));force.y-=p.kn*max(0.0,a.y+p.radius-p.height);
