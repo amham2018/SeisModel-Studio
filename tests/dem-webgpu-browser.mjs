@@ -35,8 +35,28 @@ try{
     dem48Step(s);const a=new Float32Array(bytes,0,n*4),counts=new Uint32Array(bytes,n*16,n);
     for(let i=0;i<n;i++){const b=s.particles[i],e=Math.hypot(a[4*i]-b.x,a[4*i+1]-b.z),v=Math.hypot(a[4*i+2]-b.vx,a[4*i+3]-b.vz);if(!(e<=1e-4&&v<=1&&counts[i]===b.broken))throw Error('GPU parity failed at step '+step+' particle '+i);}
    }
+   // Exercise the production runner on the CI adapter, including actual device
+   // destruction and recreation. The test-only adapter proxy permits software;
+   // the application continues to reject fallback adapters.
+   const layers=[[2,2500,2.2,1400]],gpu=navigator.gpu,original=gpu.requestAdapter;
+   const wrapped=async options=>{const a=await original.call(gpu,options);if(!a)return a;return {info:{isFallbackAdapter:false},requestDevice:opts=>a.requestDevice(opts)};};
+   let restart;
+   try{
+    Object.defineProperty(gpu,'requestAdapter',{configurable:true,value:wrapped});
+    const whole=await dem83Run(p,layers);
+    let stop=false;
+    const partial=await dem83Run(p,layers,state=>{if(state.step>=4)stop=true;},()=>stop);
+    if(partial.step!==4)throw Error('Checkpoint test did not stop at step 4');
+    const resumed=await dem83Run(p,layers,()=>{},()=>false,partial.gpuCheckpoint);
+    if(resumed.step!==p.steps)throw Error('Restart did not complete');
+    restart={splitStep:partial.step,finalStep:resumed.step,historyNonzero:partial.gpuCheckpoint.history.some(v=>v!==0)};
+    for(const key of ['positions','history','rest','counts']){
+     const a=whole.gpuCheckpoint[key],b=resumed.gpuCheckpoint[key];if(a.length!==b.length||a.some((v,i)=>v!==b[i]))throw Error('GPU restart equivalence failed: '+key);
+    }
+    restart.status='passed';
+   }finally{delete gpu.requestAdapter;}
    const err=await device.popErrorScope();if(err)throw Error(err.message);
-   return {status:'passed',steps:4,adapter:{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter},hardwareValidated:false,mode:'software-requested'};
+   return {status:'passed',steps:4,restart,adapter:{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter},hardwareValidated:false,mode:'software-requested'};
   }finally{for(const b of buffers)b.destroy();device.destroy();}
  });
  await mkdir('test-output',{recursive:true});await writeFile('test-output/dem-webgpu.json',JSON.stringify(result,null,2));console.log('WebGPU DEM:',result);
