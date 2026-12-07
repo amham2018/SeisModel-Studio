@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.14 — Simplified workflow navigation
+- Remove the visible advanced workflow button strip and duplicate primary workflow entries from the sidebar dropdown. Keep primary tabs and advanced tools available via the dropdown and search.
+
 ## v5.0.13 — Primary workflow tabs
 - Replace the five primary workflow pill buttons with compact neutral tabs and an accent underline on the selected tab. Retain advanced workflow and action button styles.
 
