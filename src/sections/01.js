@@ -261,7 +261,7 @@ async function labJobTick(fraction,detail){labJobUpdate(fraction,detail);await l
 
 // Plot coordinates stay in CSS pixels; only the backing buffer uses device pixels.
 // Browser-native SVG axes sit above the canvas; the canvas still contains labels for PNG export.
-const STUDIO_PLOT_LEFT=80;
+const STUDIO_PLOT_LEFT=64;
 function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',selectedLabel='',selectedX=0}){
  const ns='http://www.w3.org/2000/svg',svg=cv.parentElement.querySelector('.studio-native-axes');
  if(!svg)return;
@@ -270,12 +270,12 @@ function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',s
  node('rect',{x:0,y:T-10,width:L-.75,height:B-T+20,fill:'#fff'});
  node('rect',{x:0,y:B+1,width:w,height:Math.max(0,h-B-1),fill:'#fff'});
  node('path',{d:'M '+L+' '+T+' V '+B+' H '+R,stroke:'#677987','stroke-width':1,fill:'none','vector-effect':'non-scaling-stroke'});
- const text=(x,y,value,anchor='middle',extra={})=>node('text',{x,y,'text-anchor':anchor,fill:'#263746','font-size':13,'font-weight':500,...extra},value);
- if(title||selectedLabel){node('rect',{x:0,y:0,width:w,height:T-10,fill:'#fff'});if(title){const el=text(L,21,title,'start',{'font-size':14,'font-weight':600,'class':'studio-native-title'});const room=Math.max(1,w-L-12);if(el.getComputedTextLength()>room){let short=title;while(short.length>1&&el.getComputedTextLength()>room){short=short.slice(0,-1);el.textContent=short+'…';}const tip=document.createElementNS(ns,'title');tip.textContent=title;el.append(tip);}}if(selectedLabel){text(Math.max(L+65,Math.min(R-65,selectedX)),T-12,selectedLabel,'middle',{'font-size':13,'font-weight':500,fill:'#16746d','class':'studio-native-selection'});}}
- for(const tick of yTicks){const y=T+tick.f*(B-T);node('path',{d:'M '+(L-5)+' '+y+' H '+L,stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(L-9,y,tick.label,'end',{'dominant-baseline':'middle'});}
- for(const tick of xTicks){const x=L+tick.f*(R-L);node('path',{d:'M '+x+' '+B+' V '+(B+5),stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(x,B+18,tick.label);}
- if(ylabel)text(15,(T+B)/2,ylabel,'middle',{transform:'rotate(-90 15 '+((T+B)/2)+')','font-size':14,'font-weight':600});
- if(xlabel)text((L+R)/2,h-7,xlabel,'middle',{'font-size':14,'font-weight':600});
+ const text=(x,y,value,anchor='middle',extra={})=>node('text',{x,y,'text-anchor':anchor,fill:'#263746','font-size':12,'font-weight':500,...extra},value);
+ if(title||selectedLabel){node('rect',{x:0,y:0,width:w,height:T-10,fill:'#fff'});if(title){const el=text(L,19,title,'start',{'font-size':13,'font-weight':600,'class':'studio-native-title'});const room=Math.max(1,w-L-12);if(el.getComputedTextLength()>room){let short=title;while(short.length>1&&el.getComputedTextLength()>room){short=short.slice(0,-1);el.textContent=short+'…';}const tip=document.createElementNS(ns,'title');tip.textContent=title;el.append(tip);}}if(selectedLabel){text(Math.max(L+65,Math.min(R-65,selectedX)),T-12,selectedLabel,'middle',{'font-size':13,'font-weight':500,fill:'#16746d','class':'studio-native-selection'});}}
+ for(const tick of yTicks){const y=T+tick.f*(B-T);node('path',{d:'M '+(L-5)+' '+y+' H '+L,stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(L-7,y,tick.label,'end',{'dominant-baseline':'middle'});}
+ for(const tick of xTicks){const x=L+tick.f*(R-L);node('path',{d:'M '+x+' '+B+' V '+(B+5),stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(x,B+15,tick.label);}
+ if(ylabel)text(12,(T+B)/2,ylabel,'middle',{transform:'rotate(-90 12 '+((T+B)/2)+')','font-size':13,'font-weight':600});
+ if(xlabel)text((L+R)/2,h-6,xlabel,'middle',{'font-size':13,'font-weight':600});
 }
 function studioTickList(n,format){return Array.from({length:n+1},(_,i)=>({f:i/n,label:String(format(i/n))}));}
 const studioPlotSizes=new WeakMap();
