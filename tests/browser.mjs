@@ -17,7 +17,12 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.20');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.21');
+ assert.equal(await page.locator('#step5 #physicsTests').count(),1);
+ assert.equal(await page.locator('#eventView').inputValue(),'combined');
+ await page.evaluate(()=>{const e=document.getElementById('eventView');e.value='isolated';e.dispatchEvent(new Event('change'));});
+ assert(await page.locator('#view + svg .studio-native-title').textContent().then(t=>t.includes('Isolated PP')));
+ await page.evaluate(()=>{const e=document.getElementById('eventView');e.value='combined';e.dispatchEvent(new Event('change'));});
  assert.equal(await page.locator('#studioExportType option').count(),await page.locator('#step4 button.studio-original-export').count());
  for(const id of ['view','model']){const svg=page.locator('#'+id+' + svg.studio-native-axes');assert.equal(await svg.locator('.studio-native-title').count(),1);assert.equal(await svg.locator('rect').first().getAttribute('y'),'0');}
  assert(!(await page.locator('#workspaceNavigation .b-advanced').isVisible()));
