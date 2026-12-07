@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.8 — Dense seismic viewer
+- Remove the unused toolbar cell by moving gain alongside zoom; compact desktop controls to 20 px with tighter spacing and neutral buttons. Preserve mobile touch targets.
+
 ## v5.0.7 — Neutral compact seismic toolbar
 - Reduce desktop control heights to 22 px, tighten labels, readouts and zoom spacing; remove amber button styling in the seismic viewer only. Preserve mobile touch targets and keyboard focus.
 
