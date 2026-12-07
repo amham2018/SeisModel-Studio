@@ -130,6 +130,23 @@ try{
  assert.match(await page.locator('#v50Status').textContent(),/Current project layers sampled to 200 m depth/);
  assert(await page.evaluate(()=>{const c=document.getElementById('v50Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return hi>lo;}));
  await page.locator('#v50ProjectLayers').uncheck();
+ const volume={schema:'seismodel-volume/1',nx:11,ny:8,nz:11,dx:20,dy:20,dz:20,vp:Array.from({length:968},(_,i)=>1500+20*Math.floor(i/88)+10*(i%11))};
+ const upload=async data=>page.locator('#v50ImportVolume').setInputFiles({name:'velocity.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+ await upload(volume);
+ await page.locator('#v50Volume').click();
+ await page.waitForFunction(()=>/Imported 3D P-wave velocity volume|^Error:/.test(document.getElementById('v50Status').textContent)&&!document.getElementById('v50Run').disabled);
+ assert.match(await page.locator('#v50Status').textContent(),/Imported 3D P-wave velocity volume/);
+ assert(await page.evaluate(()=>{const c=document.getElementById('v50Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return hi>lo;}));
+ await upload({...volume,dx:5});
+ await page.locator('#v50Volume').click();
+ await page.waitForFunction(()=>document.getElementById('v50Status').textContent.startsWith('Error:')&&!document.getElementById('v50Run').disabled);
+ assert.match(await page.locator('#v50Status').textContent(),/does not cover target grid/);
+ await page.locator('#v50ImportVolume').setInputFiles([]);
+ await page.locator('#v50Volume').click();
+ await page.waitForFunction(()=>/Synthetic layers|^Error:/.test(document.getElementById('v50Status').textContent)&&!document.getElementById('v50Run').disabled);
+ assert.match(await page.locator('#v50Status').textContent(),/Synthetic layers/);
+ console.log('Imported volume browser simulation, coverage rejection and recovery passed');
+
  await page.locator('#v50Velocity').fill('0');await page.locator('#v50Run').click();
  await page.waitForFunction(()=>document.getElementById('v50Status').textContent.startsWith('Error:'));
  assert.match(await page.locator('#v50Status').textContent(),/outside supported ranges/);
