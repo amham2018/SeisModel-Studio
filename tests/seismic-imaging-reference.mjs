@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8');
+const {kirchhoff50,acquire50}=new Function(read('acoustic-reference.js')+read('seismic-imaging-reference.js')+';return {kirchhoff50,acquire50}')();
+const tr=new Float64Array(21);tr[10]=1;
+const out=kirchhoff50({nx:1,nz:11,dx:10,dz:10,dt:.01,velocity:1000},[{x:0,z:0,receivers:[{x:0,z:0}],traces:[tr]}]);
+assert.equal(out.image[5],1);assert.equal(out.image[4],0);assert.equal(out.image[6],0);
+const p={nx:9,nz:9,dx:10,dz:10,dt:.001,nt:10},v=new Float64Array(81).fill(1500),samples=new Float64Array(10);samples[0]=1;
+const shots=acquire50(p,v,[{x:4,z:4,samples}],[{x:4,z:4}]);
+assert.equal(shots[0].x,40);assert.equal(shots[0].traces[0][0],1e-6);
+console.log('Acquisition and constant-velocity Kirchhoff reference tests passed');

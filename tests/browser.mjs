@@ -116,6 +116,43 @@ try{
  await page.evaluate(()=>document.getElementById('pre46FluidRun').click());
  assert.match(await page.locator('#pre46FluidStatus').textContent(),/^Vp /);
  await page.locator('[data-step="14"]').click();
+ // Exercise the actual new reference laboratory controls and canvas.
+ await page.locator('#v50Lab summary').click();
+ for(const [button,pattern] of [['#v50Run',/^RTM correlation image/],['#v50Volume',/^3D final pressure slice/]]){
+  await page.locator(button).click();
+  await page.waitForFunction(()=>/^(RTM correlation image|3D final pressure slice|Error:)/.test(document.getElementById('v50Status').textContent)&&!document.getElementById('v50Run').disabled);
+  assert.match(await page.locator('#v50Status').textContent(),pattern);
+  assert(await page.evaluate(()=>{const c=document.getElementById('v50Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return hi>lo;}));
+ }
+ await page.locator('#v50ProjectLayers').check();
+ await page.locator('#v50Volume').click();
+ await page.waitForFunction(()=>/^(3D final pressure slice|Error:)/.test(document.getElementById('v50Status').textContent)&&!document.getElementById('v50Run').disabled);
+ assert.match(await page.locator('#v50Status').textContent(),/Current project layers sampled to 200 m depth/);
+ assert(await page.evaluate(()=>{const c=document.getElementById('v50Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return hi>lo;}));
+ await page.locator('#v50ProjectLayers').uncheck();
+ const volume={schema:'seismodel-volume/1',nx:11,ny:8,nz:11,dx:20,dy:20,dz:20,vp:Array.from({length:968},(_,i)=>1500+20*Math.floor(i/88)+10*(i%11))};
+ const upload=async data=>page.locator('#v50ImportVolume').setInputFiles({name:'velocity.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
+ await upload(volume);
+ await page.locator('#v50Volume').click();
+ await page.waitForFunction(()=>/Imported 3D P-wave velocity volume|^Error:/.test(document.getElementById('v50Status').textContent)&&!document.getElementById('v50Run').disabled);
+ assert.match(await page.locator('#v50Status').textContent(),/Imported 3D P-wave velocity volume/);
+ assert(await page.evaluate(()=>{const c=document.getElementById('v50Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return hi>lo;}));
+ await upload({...volume,dx:5});
+ await page.locator('#v50Volume').click();
+ await page.waitForFunction(()=>document.getElementById('v50Status').textContent.startsWith('Error:')&&!document.getElementById('v50Run').disabled);
+ assert.match(await page.locator('#v50Status').textContent(),/does not cover target grid/);
+ await page.locator('#v50ImportVolume').setInputFiles([]);
+ await page.locator('#v50Volume').click();
+ await page.waitForFunction(()=>/Synthetic layers|^Error:/.test(document.getElementById('v50Status').textContent)&&!document.getElementById('v50Run').disabled);
+ assert.match(await page.locator('#v50Status').textContent(),/Synthetic layers/);
+ console.log('Imported volume browser simulation, coverage rejection and recovery passed');
+
+ await page.locator('#v50Velocity').fill('0');await page.locator('#v50Run').click();
+ await page.waitForFunction(()=>document.getElementById('v50Status').textContent.startsWith('Error:'));
+ assert.match(await page.locator('#v50Status').textContent(),/outside supported ranges/);
+ await page.locator('#v50Velocity').fill('1800');await page.locator('#v50Lab summary').click();
+ console.log('Seismic reference laboratory browser controls, output and input validation passed');
+
  await page.evaluate(()=>{document.getElementById('sg47_nx').value=51;document.getElementById('sg47_nz').value=101;});
  await page.locator('#sg47Run').click();assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);assert(await page.locator('#sg47Results').isVisible());
  const readout=await page.locator('#sg47Readout').textContent();await page.locator('#sg47Geo').click({position:{x:100,y:80}});assert.notEqual(await page.locator('#sg47Readout').textContent(),readout);
@@ -123,6 +160,19 @@ try{
  await page.evaluate(()=>{document.getElementById('dem48_cols').value=8;document.getElementById('dem48_rows').value=6;document.getElementById('dem48_steps').value=20;document.getElementById('sg47_nx').value=31;document.getElementById('sg47_nz').value=31;});
  await page.locator('#dem48Run').click();await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Complete'));
  assert(await page.locator('#dem48Results').isVisible());assert.match(await page.locator('#dem48Readout').textContent(),/48 particles/);
+ // Checkpoint controls must not claim a CPU snapshot is a GPU restart file.
+ await page.locator('details').filter({has:page.locator('#dem84Save')}).locator('summary').click();
+ assert(await page.locator('#dem84Save').isDisabled());
+ assert(await page.locator('#dem84Load').isVisible());
+ await page.locator('#dem84Load').setInputFiles({name:'bad-checkpoint.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+ await page.locator('#dem48Run').click();
+ await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Error:'));
+ assert.match(await page.locator('#dem48Status').textContent(),/Select WebGPU to resume checkpoint/);
+ await page.locator('#dem84Load').setInputFiles([]);
+ await page.locator('#dem48Run').click();
+ await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Complete'));
+ assert(await page.locator('#dem84Save').isDisabled());
+ console.log('Checkpoint controls reject CPU resume and recover on a fresh run');
  await page.locator('#dem48Transfer').click();await page.waitForFunction(()=>/^(Particle raster transferred|Error:)/.test(document.getElementById('dem48Status').textContent));assert.equal(await page.locator('#dem48Status').textContent(),'Particle raster transferred');assert(await page.locator('#sg47Results').isVisible());assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);
  await page.locator('[data-step="16"]').click();assert(await page.locator('#step16').isVisible());await page.locator('#cp81Cap').fill('1');assert.equal(await page.evaluate(()=>cpuCount()),1);await page.locator('#cp81Mode').selectOption('cpu');await page.locator('#cp81Bench').click();await page.waitForFunction(()=>document.getElementById('cp81Result').textContent.startsWith('CPU stencil'));assert.match(await page.locator('#cp81Estimate').textContent(),/65,536 cells/);assert.deepEqual(errors,[]);
  console.log('Browser regression passed');
