@@ -1,0 +1,4 @@
+import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
+const {rtm50}=new Function(readFileSync(new URL('../src/rtm-reference.js',import.meta.url),'utf8')+';return {rtm50}')();
+const p={nx:9,nz:9,nt:10,dx:10,dz:10,dt:.001},v=new Float64Array(81).fill(1500),samples=new Float64Array(10);samples[0]=1;
+const s={x:4,z:4,samples},r=[{x:4,z:4}],a=rtm50(p,v,s,r,[samples]);assert(a.image[40]>0);assert(a.illumination[40]>0);assert.deepEqual(rtm50(p,v,s,r,[new Float64Array(10)]).image,new Float64Array(81));assert.throws(()=>rtm50({...p,dt:1},v,s,r,[samples]),/CFL/);console.log('RTM reference impulse, zero data and CFL tests passed');
