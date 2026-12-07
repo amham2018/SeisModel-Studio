@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.16 — Result display tabs and model annotation
+- Smaller native SVG earth model annotations, vector colorbar and labels.
+- Neutral result tabs for seismic, research, structural tie, particles, prestack, lab and tuning; specialized results become available and activate when produced. Existing result state and modeling logic retained.
+
 ## v5.0.15 — Dropdown cleanup
 - Remove the Advanced tools optgroup heading from the dropdown while retaining its selectable tools.
 
