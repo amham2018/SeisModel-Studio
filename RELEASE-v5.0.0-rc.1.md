@@ -7,16 +7,21 @@ Production baseline remains v4.8.3 until final acceptance and deployment. This c
 - Multi-shot acquisition, constant-velocity straight-ray Kirchhoff migration and small-grid RTM cross-correlation reference imaging.
 - Interactive laboratory in the structural geology workspace, with synthetic or current Earth model layer properties for a bounded 3D volume.
 - GPU DEM checkpoint capture, resume and JSON interchange (8 MiB limit); original model and simulation horizon required.
-- GPU broad-phase bounding-box rejection for distant nonbonded particles, retaining dense all-pairs search and history buffers. CPU worker remains the default.
+- GPU-built spatial hash-grid bitset index with deterministic candidate order, bond and previous-contact masks, and bounding-box rejection. Dense bond/history storage remains quadratic. CPU worker remains the default.
 
 ## Verified baseline before candidate versioning
 GitHub Actions run [47730222093](https://github.com/amham2018/SeisModel-Studio/actions/runs/47730222093) on commit a6d3a89141dbbdbbdb11889198dc328feb864b1b passed the configured numerical, browser, bundle and export suite. Software WebGPU restart equivalence with nonzero contact history was demonstrated in previous run 47728156923. This is not physical GPU validation.
 
+## Subsequent verified acceptance
+- [47730998941](https://github.com/amham2018/SeisModel-Studio/actions/runs/47730998941): browser checkpoint backend guard and recovery.
+- [47732518364](https://github.com/amham2018/SeisModel-Studio/actions/runs/47732518364): indexed versus dense GPU positions and counts at step 4; checkpoint restart regression.
+- [47732953946](https://github.com/amham2018/SeisModel-Studio/actions/runs/47732953946): expanded 72- and 153-particle restart tests, including broken bonds and JSON interchange.
+
 ## Outstanding acceptance and limitations
-- Full spatial indexing of GPU interactions and measured physical GPU acceleration are not complete.
+- Spatial hash-grid indexing is implemented and software-tested. Dense mask traversal and quadratic history storage remain; measured physical GPU acceleration is not established.
 - Project integration is limited to layer properties in a small reference volume, not arbitrary imported 3D grids.
 - No validated field imaging, production RTM adjoint, elastic 3D propagation or calibrated mechanical model is claimed.
-- Dedicated checkpoint UI interaction and broader geological benchmark validation remain outstanding.
+- CPU checkpoint UI guard and recovery are tested; successful hardware GPU file interaction and broader geological benchmark validation remain outstanding.
 - Candidate changes require their own regression; no release or deployment is claimed here.
 
 Rollback reference: backup/v4.8.3-production at 0479138816d8475bcbcceffd4b984b57242b7468.
