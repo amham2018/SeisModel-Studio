@@ -1,0 +1,26 @@
+name: Physical WebGPU acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  physical-webgpu:
+    runs-on: [self-hosted, gpu, webgpu]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install chromium
+      - run: node tests/dem-webgpu-browser.mjs
+        env:
+          HARDWARE_WEBGPU: '1'
+          REQUIRE_WEBGPU: '1'
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: physical-webgpu-evidence
+          path: test-output/dem-webgpu.json
+          if-no-files-found: warn
