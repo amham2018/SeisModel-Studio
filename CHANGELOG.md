@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.20 — First design review
+- Text-only workflow tabs; dark plot background and dark neutral default seismic palette.
+- Explanatory help icons, single export selector and two-row seismic controls.
+
 ## v5.0.19 — Tight y-axis annotations
 - Reduce the main plot left gutter from 54 to 43 CSS pixels, shorten ticks and place the vertical axis title immediately beside the tick labels. Keep shared plot geometry for pointer interactions.
 
