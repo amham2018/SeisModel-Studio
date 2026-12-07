@@ -5,16 +5,17 @@ import {readFile,mkdir,writeFile} from 'node:fs/promises';
 const engine=await readFile(new URL('../src/dem-engine.js',import.meta.url),'utf8');
 const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');res.end('<!doctype html><title>GPU DEM test</title>');});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const hardware=process.env.HARDWARE_WEBGPU==='1';
 let browser;
 try{
- browser=await chromium.launch({headless:true,args:['--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ browser=await chromium.launch({headless:true,args:hardware?['--enable-unsafe-webgpu']:['--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage();
  await page.goto('http://127.0.0.1:'+server.address().port);
  await page.addScriptTag({content:engine});
- const result=await page.evaluate(async()=>{
+ const result=await page.evaluate(async hardware=>{
   const adapter=await navigator.gpu?.requestAdapter();
   if(!adapter)return {status:'skipped',reason:'No WebGPU adapter'};
-  const info=adapter.info||{},device=await adapter.requestDevice();
+  const info=adapter.info||{};if(hardware&&(info.isFallbackAdapter!==false||/swiftshader|llvmpipe|software|lavapipe/i.test([info.vendor,info.architecture,info.device,info.description].join(' '))))throw Error('Physical adapter not established');const device=await adapter.requestDevice();
   const buffers=[];
   try{
    const p={cols:4,rows:4,steps:20,seed:42,radius:1,density:2200,kn:1e6,kt:4e5,kb:5e5,friction:.5,strength:.01,damping:.1,gravity:9.81,extension:.01,dt:.0001};
@@ -44,15 +45,15 @@ try{
    const wrapped=async options=>{const a=await original.call(gpu,options);if(!a)return a;return {info:{isFallbackAdapter:false},requestDevice:opts=>a.requestDevice(opts)};};
    let restart;
    try{
-    Object.defineProperty(gpu,'requestAdapter',{configurable:true,value:wrapped});
-    const whole=await dem83Run(p,layers);
+    if(!hardware)Object.defineProperty(gpu,'requestAdapter',{configurable:true,value:wrapped});
+    const started=performance.now();const whole=await dem83Run(p,layers);const baselineMs=performance.now()-started;
     let stop=false;
     const partial=await dem83Run(p,layers,state=>{if(state.step>=4)stop=true;},()=>stop);
     if(partial.step!==4)throw Error('Checkpoint test did not stop at step 4');
     if(densePositions.some((v,i)=>v!==partial.gpuCheckpoint.positions[i])||denseCounts.some((v,i)=>v!==partial.gpuCheckpoint.counts[i]))throw Error('Indexed GPU differs from dense GPU at step 4');
     const resumed=await dem83Run(p,layers,()=>{},()=>false,partial.gpuCheckpoint);
     if(resumed.step!==p.steps)throw Error('Restart did not complete');
-    restart={splitStep:partial.step,finalStep:resumed.step,historyNonzero:partial.gpuCheckpoint.history.some(v=>v!==0)};
+    restart={baselineMs,splitStep:partial.step,finalStep:resumed.step,historyNonzero:partial.gpuCheckpoint.history.some(v=>v!==0)};
     for(const key of ['positions','history','rest','counts']){
      const a=whole.gpuCheckpoint[key],b=resumed.gpuCheckpoint[key];if(a.length!==b.length||a.some((v,i)=>v!==b[i]))throw Error('GPU restart equivalence failed: '+key);
     }
@@ -63,21 +64,21 @@ try{
       const initial=dem48Init(model,layers),packed=dem83Pack(initial),N=initial.particles.length;
       const init={schema:'seismodel-dem-gpu/1',model:JSON.stringify([initial.p,initial.particles.map(q=>[q.vp,q.vs,q.rho,q.lith])]),step:4,positions:packed.a,counts:new Uint32Array(N),rest:packed.rest,history:new Float32Array(N*N)};
       const b=initial.bonds[0];init.rest[b.i*N+b.j]*=-1;init.rest[b.j*N+b.i]*=-1;init.counts[b.i]++;init.counts[b.j]++;
-      const direct=await dem83Run(model,layers,()=>{},()=>false,init);
+      const started=performance.now();const direct=await dem83Run(model,layers,()=>{},()=>false,init);const elapsedMs=performance.now()-started;
       let pause=false;const part=await dem83Run(model,layers,state=>{if(state.step>=16)pause=true;},()=>pause,init);
       if(part.step!==16)throw Error('Multiword checkpoint did not stop at step 16');
       const again=await dem83Run(model,layers,()=>{},()=>false,dem84GPUDecode(dem84GPUEncode(part.gpuCheckpoint),initial));
       for(const key of ['positions','history','rest','counts'])if(direct.gpuCheckpoint[key].some((v,i)=>v!==again.gpuCheckpoint[key][i]))throw Error('Multiword restart mismatch: '+key);
       if(again.broken<1)throw Error('Broken bond was lost');
-      scenarios.push({particles:N,splitStep:16,finalStep:again.step,broken:again.broken,exact:true});
+      scenarios.push({elapsedMs,particles:N,splitStep:16,finalStep:again.step,broken:again.broken,exact:true});
     }
     restart.scenarios=scenarios;
 
    }finally{delete gpu.requestAdapter;}
    const err=await device.popErrorScope();if(err)throw Error(err.message);
-   return {status:'passed',steps:4,restart,adapter:{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter},hardwareValidated:false,mode:'software-requested'};
+   return {status:'passed',steps:4,restart,adapter:{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter},hardwareValidated:hardware,mode:hardware?'hardware-requested':'software-requested'};
   }finally{for(const b of buffers)b.destroy();device.destroy();}
- });
+ },hardware);
  await mkdir('test-output',{recursive:true});await writeFile('test-output/dem-webgpu.json',JSON.stringify(result,null,2));console.log('WebGPU DEM:',result);
- if(process.env.REQUIRE_WEBGPU==='1')assert.equal(result.status,'passed');
+ if(hardware||process.env.REQUIRE_WEBGPU==='1')assert.equal(result.status,'passed');
 }finally{await browser?.close();await new Promise(r=>server.close(r));}
