@@ -8,6 +8,7 @@ const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({acceptDownloads:true});
+await page.emulateMedia({reducedMotion:'reduce'}); // deterministic theme color checks, without transitional frames
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 await page.route('**/static.cloudflareinsights.com/**',r=>r.abort());
