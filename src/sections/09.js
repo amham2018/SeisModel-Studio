@@ -225,11 +225,72 @@ for(const id of ['labAttrSlice','labAttrPalette','labAttrMin','labAttrMax'])e(id
 function saGet(){if(!advanced)throw Error('Compute attribute first');return advanced;}
 function saMeta(d){return {attribute:d.attribute,name:saCatalog[d.attribute].name,units:d.attributeUnit,options:d.attributeOptions,source:d.sourceKind,geometry:{nx:d.c.nx,ny:d.c.ny,ns:d.c.ns,dx:d.c.dx,dy:d.c.dy,dt:d.c.dt,dz:d.c.dz,domain:d.c.domain,il:d.c.il,xl:d.c.xl,step:d.c.step,x0:d.c.x0,y0:d.c.y0,az:d.c.az},limitations:'Independent post-stack implementation; consult the documented method and limitations.'};}
 e('labAttrExport').onclick=safe(()=>{const d=saGet();saveArray(d,d.attribute);});e('labAttrSgy').onclick=safe(()=>{const d=saGet();return exportTraceChunks(d,false,'seismic',d.attribute+'.sgy');});e('labAttrParquet').onclick=safe(()=>{const d=saGet();download(d.attribute+'.parquet',parquetParts(d,'seismic'));});e('labAttrMeta').onclick=safe(()=>download('attribute_metadata.json',[JSON.stringify(saMeta(saGet()),null,2)],'application/json'));
-function saRenderRGB(){if(!saRGB)throw Error('Compute RGB first');const canvas=e('studioRGBCanvas'),ctx=canvas.getContext('2d');saLastView='rgb';pickMode=null;canvas.hidden=false;ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);const a=saRGB.map(saSlice),max=a.map((s,i)=>{let p=0;for(let j=0;j<s.h;j++)for(let k=0;k<s.w;k++)p=Math.max(p,s.get(k,j));return Math.max(p,1e-20);}),im=ctx.createImageData(canvas.width,canvas.height-28);for(let j=0;j<im.height;j++)for(let i=0;i<im.width;i++){const rgb=a.map((s,k)=>Math.min(255,255*Number(e(['studioRGBGainR','studioRGBGainG','studioRGBGainB'][k]).value)*Math.sqrt(Math.max(0,s.get(Math.round(i/(im.width-1)*(s.w-1)),Math.round(j/(im.height-1)*(s.h-1)))/max[k]))));im.data.set([...rgb,255],(j*im.width+i)*4);}ctx.putImageData(im,0,24);ctx.fillStyle='#233b40';ctx.font='11px system-ui';ctx.fillText('RGB spectral blend · '+saRGB.map(d=>d.attributeOptions.freq).join(' / ')+' '+saUnit('dominant',saRGB[0].c)+' · '+a[0].title,6,16);e('studioRGBReport').textContent='RGB spectral magnitudes independently normalized on displayed slice. Channel gains are display-only.';e('studioRGBResults').hidden=false;document.querySelector('[data-result="studioRGBResults"]')?.click();}
-e('labRGBRun').onclick=saTask(async()=>{saSyncFrequency();const d=saInput(),o=saOptions(),freqs=['labRGBR','labRGBG','labRGBB'].map(n),res=[];for(const freq of freqs)saFrequencyCheck(d,'spectral',{...o,freq});for(const [i,freq] of freqs.entries())res.push(await saCompute(d,'spectral',{...o,freq},.96*i/3,.96/3));saRGB=res;saRGBSource=d;saProgress('RGB complete');await labJobTick(.99,'Rendering RGB blend');saRenderRGB();},'RGB spectral decomposition');e('labRGBExport').onclick=safe(()=>{if(!saRGB)throw Error('Compute RGB first');saRenderRGB();e('studioRGBCanvas').toBlob(b=>download('spectral_rgb.png',[b],'image/png'));});
 
-for(const id of ['studioRGBGainR','studioRGBGainG','studioRGBGainB'])e(id).addEventListener('input',()=>{if(saRGB&&!running)saRenderRGB();});
+// Shared high-DPI plot geometry and native annotations, with independent RGB navigation.
+let studioRGBSelection=null,studioRGBPending=false;
+function studioRGBQueue(){if(studioRGBPending)return;studioRGBPending=true;requestAnimationFrame(()=>{studioRGBPending=false;if(saRGB&&!e('studioRGBResults').hidden&&e('studioRGBCanvas').clientWidth)saRenderRGB(false);});}
+function studioRGBControls(c,reset=false){
+ const kind=e('studioRGBSlice'),map=kind.value==='horizontal',cross=kind.value==='crossline',pos=e('studioRGBIndex');
+ kind.options[1].disabled=c.ny<2;kind.options[2].disabled=c.ny<2;
+ kind.options[2].textContent=c.domain==='Depth'?'Depth slice':'Time slice';
+ if(kind.selectedOptions[0].disabled)kind.value='inline';
+ const k=kind.value,limit=k==='horizontal'?c.ns-1:k==='crossline'?c.nx-1:c.ny-1;
+ if(reset||studioRGBSelection?.c!==c||studioRGBSelection?.kind!==k){pos.value=k==='horizontal'?Math.round(n('slice')/verticalStep(c)):k==='crossline'?n('ix'):n('iy');studioRGBSelection={c,kind:k};}
+ const value=Math.max(0,Math.min(limit,Math.round(Number(pos.value)||0)));pos.max=limit;pos.value=value;pos.disabled=limit===0;
+ e('studioRGBIndexLabel').textContent=k==='horizontal'?(c.domain==='Depth'?'Depth (m)':'Time (ms)'):k==='crossline'?'Crossline':'Inline';
+ e('studioRGBIndexValue').textContent=k==='horizontal'?String(Number((value*verticalStep(c)).toFixed(3))):String((k==='crossline'?c.xl:c.il)+value*c.step);
+ return {kind:k,pos:value};
+}
+function studioRGBSliceData(d,kind,pos){
+ const c=d.c;
+ if(kind==='crossline')return {w:c.ny,h:c.ns,get:(i,j)=>d.arr[(i*c.nx+pos)*c.ns+j],title:'Crossline '+(c.xl+pos*c.step)};
+ if(kind==='horizontal')return {w:c.nx,h:c.ny,get:(i,j)=>d.arr[(j*c.nx+i)*c.ns+pos],title:(c.domain==='Depth'?'Depth ':'Time ')+Number((pos*verticalStep(c)).toFixed(3))+(c.domain==='Depth'?' m':' ms')};
+ return {w:c.nx,h:c.ns,get:(i,j)=>d.arr[(pos*c.nx+i)*c.ns+j],title:'Inline '+(c.il+pos*c.step)};
+}
+function studioRGBBilinear(a,x,y){
+ const i=Math.floor(x),j=Math.floor(y),ii=Math.min(a.w-1,i+1),jj=Math.min(a.h-1,j+1),u=x-i,v=y-j;
+ return (1-v)*((1-u)*a.get(i,j)+u*a.get(ii,j))+v*((1-u)*a.get(i,jj)+u*a.get(ii,jj));
+}
+function saRenderRGB(activate=true){
+ if(!saRGB)throw Error('Compute RGB first');
+ const c=saRGB[0].c,source=saRGBSource,base=source?.source||source;
+ if(base!==D){e('studioRGBResults').hidden=true;throw Error('RGB result belongs to an earlier model. Recompute RGB.');}
+ const panel=e('studioRGBResults');panel.hidden=false;
+ if(activate)document.querySelector('[data-result="studioRGBResults"]')?.click();
+ const cv=e('studioRGBCanvas');if(!cv.clientWidth)return;
+ saLastView='rgb';pickMode=null;
+ const {kind,pos}=studioRGBControls(c),map=kind==='horizontal',cross=kind==='crossline',a=saRGB.map(d=>studioRGBSliceData(d,kind,pos)),seis=studioRGBSliceData(source,kind,pos);
+ const {ctx,w,h}=studioPlotCanvas(cv),L=STUDIO_PLOT_LEFT,T=STUDIO_PLOT_TOP,R=w-20,B=h-STUDIO_PLOT_BOTTOM,W=R-L,H=B-T,transform=ctx.getTransform();
+ const rw=Math.max(1,Math.round(W*transform.a)),rh=Math.max(1,Math.round(H*transform.d)),im=ctx.createImageData(rw,rh),bg=studioPlotDark()?'#171c24':'#fff';
+ ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ const max=a.map(slice=>{let p=0;for(let j=0;j<slice.h;j++)for(let i=0;i<slice.w;i++)p=Math.max(p,slice.get(i,j));return Math.max(p,1e-20);});
+ const gains=['studioRGBGainR','studioRGBGainG','studioRGBGainB'].map(id=>Number(e(id).value));
+ const so=e('studioRGBSeis').checked?Number(e('studioRGBSeisOpacity').value)/100:0,vo=e('studioRGBVp').checked?Number(e('studioRGBVpOpacity').value)/100:0;
+ let peak=1e-20;if(so)for(let j=0;j<seis.h;j++)for(let i=0;i<seis.w;i++)peak=Math.max(peak,Math.abs(seis.get(i,j)));
+ const depth=c.domain==='Depth',scale=depth?c.dz:c.dt/1000,profiles=new Map(),vpMap=new Map(),vpColors=Array.from({length:256},(_,i)=>velocityColor(1500+4100*i/255));
+ const vp=(i,j)=>{const x=cross?pos:i,y=map?j:cross?i:pos,key=y*c.nx+x;if(map&&vpMap.has(key))return vpMap.get(key);let p=profiles.get(key);if(!p){p=overlayVelocityColumn(c,x,y);if(!map)profiles.set(key,p);}const value=overlayVelocityAt(p,(map?pos:j)*scale,depth);if(map)vpMap.set(key,value);return value;};
+ const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(a[0].w-1,(i+.5)*a[0].w/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(a[0].h-1,(j+.5)*a[0].h/rh-.5)));
+ for(let j=0;j<rh;j++){const y=ys[j],iy=Math.round(y);for(let i=0;i<rw;i++){const x=xs[i],ix=Math.round(x),k=(j*rw+i)*4;let red=Math.min(255,255*gains[0]*Math.sqrt(Math.max(0,studioRGBBilinear(a[0],x,y)/max[0]))),green=Math.min(255,255*gains[1]*Math.sqrt(Math.max(0,studioRGBBilinear(a[1],x,y)/max[1]))),blue=Math.min(255,255*gains[2]*Math.sqrt(Math.max(0,studioRGBBilinear(a[2],x,y)/max[2])));
+ if(vo){const value=vp(ix,iy);if(Number.isFinite(value)){const color=vpColors[Math.max(0,Math.min(255,Math.round((value-1500)/4100*255)))];red=red*(1-vo)+color[0]*vo;green=green*(1-vo)+color[1]*vo;blue=blue*(1-vo)+color[2]*vo;}}
+ if(so){const value=Math.max(-1,Math.min(1,studioRGBBilinear(seis,x,y)/peak)),gray=value>=0?255:0,alpha=so*Math.abs(value);red=red*(1-alpha)+gray*alpha;green=green*(1-alpha)+gray*alpha;blue=blue*(1-alpha)+gray*alpha;}
+ im.data[k]=red;im.data[k+1]=green;im.data[k+2]=blue;im.data[k+3]=255;
+ }}
+ ctx.putImageData(im,Math.round(L*transform.a),Math.round(T*transform.d));
+ const title='RGB · '+saRGB.map(d=>d.attributeOptions.freq).join(' / ')+' '+saUnit('dominant',c)+' · '+a[0].title;
+ const xt=studioTickList(5,f=>Math.round((cross?c.il:c.xl)+Math.round(f*(a[0].w-1))*c.step)),yt=studioTickList(5,f=>map?Math.round(c.il+Math.round(f*(a[0].h-1))*c.step):Number((Math.round(f*(a[0].h-1))*verticalStep(c)).toFixed(2)));
+ studioNativeAxes(cv,w,h,{L,T,R,B,title,xlabel:cross?'Inline':'Crossline',ylabel:map?'Inline':depth?'Depth (m)':'Time (ms)',xTicks:xt,yTicks:yt});
+ e('studioRGBReport').textContent='Interpolated display · independent channel normalization. '+(so?'Seismic overlay uses the RGB input dataset. ':'')+(vo?'Vp overlay: 1500–5600 m/s, earth-model palette. '+(depth?'Depth aligned.':'Vertical two-way-time approximation.'):'')+' Display only.';
+}
+function studioRGBExportPNG(){
+ const cv=e('studioRGBCanvas'),svg=cv.parentElement.querySelector('svg'),out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;const ctx=out.getContext('2d');ctx.drawImage(cv,0,0);const copy=svg.cloneNode(true);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width',String(out.width));copy.setAttribute('height',String(out.height));copy.setAttribute('font-family','Arial, sans-serif');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'})),img=new Image();img.onload=()=>{ctx.drawImage(img,0,0);URL.revokeObjectURL(url);out.toBlob(b=>{if(b)download('spectral_rgb.png',[b],'image/png');});};img.onerror=()=>{URL.revokeObjectURL(url);report('Error: RGB annotation export failed');};img.src=url;
+}
+e('labRGBRun').onclick=saTask(async()=>{saSyncFrequency();const d=saInput(),o=saOptions(),freqs=['labRGBR','labRGBG','labRGBB'].map(n),res=[];for(const freq of freqs)saFrequencyCheck(d,'spectral',{...o,freq});for(const [i,freq] of freqs.entries())res.push(await saCompute(d,'spectral',{...o,freq},.96*i/3,.96/3));saRGB=res;saRGBSource=d;studioRGBSelection=null;e('studioRGBSlice').value=v('labAttrSlice');saProgress('RGB complete');await labJobTick(.99,'Rendering RGB blend');saRenderRGB();},'RGB spectral decomposition');e('labRGBExport').onclick=safe(()=>{saRenderRGB();studioRGBExportPNG();});
+for(const id of ['studioRGBGainR','studioRGBGainG','studioRGBGainB','studioRGBSlice','studioRGBIndex','studioRGBSeis','studioRGBSeisOpacity','studioRGBVp','studioRGBVpOpacity'])e(id).addEventListener('input',studioRGBQueue);
 e('studioRGBRefresh').onclick=safe(()=>saRenderRGB());
+e('studioRGBExport').onclick=e('labRGBExport').onclick;
+studioWatchPlots(['studioRGBCanvas'],studioRGBQueue);
+new MutationObserver(studioRGBQueue).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+new MutationObserver(()=>{if(saRGB&&(saRGBSource?.source||saRGBSource)!==D){saRGB=null;saRGBSource=null;e('studioRGBResults').hidden=true;}}).observe(e('status'),{childList:true,characterData:true,subtree:true});
 e('labAttrBatchRun').onclick=saTask(async()=>{const d=saInput(),o=saOptions(),kinds=[...e('labAttrBatch').selectedOptions].map(a=>a.value);if(!kinds.length)throw Error('Select batch attributes');if(kinds.length*d.arr.byteLength>512*1024*1024)throw Error('Batch exceeds 512 MiB of attribute arrays; select fewer attributes or smaller survey');const files=[],meta=[];for(const [i,kind] of kinds.entries()){const a=await saCompute(d,kind,o,.95*i/kinds.length,.95/kinds.length);files.push([kind,a]);meta.push(saMeta(a));}await labJobTick(null,'Packaging attribute ZIP');await zipArrays('attribute_batch',files,{attributes:meta});saProgress('Batch complete: '+kinds.length+' attributes');},'Batch attributes');
 
 function refresh(){e('labSnapshots').replaceChildren(...snapshots.map((s,i)=>new Option(s.name,i)));if(snapshots.length)e('labSnapshots').value=snapshots.length-1;}
