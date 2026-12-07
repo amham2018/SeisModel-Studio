@@ -131,3 +131,18 @@ html[data-theme] #workspace .palette-option{background:var(--button-bg)!importan
 html[data-theme] #workspace .palette-option:is(:hover,:focus-visible,[aria-selected=true]){background:var(--button-hover)!important;color:var(--button-text)!important}
 html[data-theme] #studioResourceToggle{border-radius:0}
 @media(prefers-reduced-motion:reduce){html[data-theme] button{transition:none!important}}
+
+/* Compact, content-sized actions; retain full-width primary execution and list controls. */
+html[data-theme] #workspace button:not(.palette-option):not(.palette-trigger):not(#run){
+ width:fit-content!important;max-width:100%;min-width:0;flex:0 1 auto!important;justify-self:start;
+ padding-inline:12px!important;white-space:normal;overflow-wrap:anywhere;
+}
+html[data-theme] #workspace button#run{width:100%!important}
+html[data-theme] #workspace :is(.zoom-toolbar,.vp-buttons,.property-tabs){flex-wrap:wrap}
+html[data-theme] #workspaceNavigation .workflow{grid-template-columns:repeat(5,max-content);justify-content:start}
+html[data-theme] #workspaceNavigation .step-button{width:fit-content;max-width:100%;padding-inline:12px}
+html[data-theme] #workspaceNavigation .b-advanced{max-width:100%;min-width:0}
+html[data-theme] #workspaceNavigation .workflow{grid-template-columns:repeat(5,minmax(0,max-content))}
+html[data-theme] #workspaceNavigation .b-advanced{width:100%;grid-column:1/-1}
+@media(max-width:1150px){html[data-theme] #workspaceNavigation .workflow{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:950px){html[data-theme] #workspaceNavigation .workflow{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-theme] #workspace button:not(.palette-option):not(.palette-trigger):not(#run){min-height:40px}}

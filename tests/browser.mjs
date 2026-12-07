@@ -43,6 +43,9 @@ try{
    assert.equal(actions.secondary.border,theme==='Dark'?'rgb(183, 124, 54)':'rgb(166, 107, 32)');
    assert.equal(actions.secondary.style,'solid');
    assert.notEqual(actions.disabled.bg,actions.run.bg);
+   const sizing=await page.evaluate(()=>{const b=document.getElementById('studioCancelModel'),run=document.getElementById('run');return {secondary:b.getBoundingClientRect().width,primary:run.getBoundingClientRect().width};});
+   assert(sizing.secondary>0&&sizing.secondary<sizing.primary,'Secondary action should be narrower than primary');
+
 
 
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Page overflow: '+width+' '+theme);
