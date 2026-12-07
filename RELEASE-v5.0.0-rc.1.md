@@ -5,7 +5,7 @@ Production baseline remains v4.8.3 until final acceptance and deployment. This c
 ## Implemented scope
 - Bounded constant-density 2D and 3D finite-difference acoustic reference solvers, Ricker sources and receiver sampling.
 - Multi-shot acquisition, constant-velocity straight-ray Kirchhoff migration and small-grid RTM cross-correlation reference imaging.
-- Interactive laboratory in the structural geology workspace, with synthetic or current Earth model layer properties for a bounded 3D volume.
+- Interactive laboratory in the structural geology workspace, with synthetic or current Earth model layer properties for a bounded 3D volume, plus heterogeneous regular-grid P-wave velocity JSON import and trilinear resampling.
 - GPU DEM checkpoint capture, resume and JSON interchange (8 MiB limit); original model and simulation horizon required.
 - GPU-built spatial hash-grid bitset index with deterministic candidate order, bond and previous-contact masks, and bounding-box rejection. Dense bond/history storage remains quadratic. CPU worker remains the default.
 
@@ -17,9 +17,12 @@ GitHub Actions run [47730222093](https://github.com/amham2018/SeisModel-Studio/a
 - [47732518364](https://github.com/amham2018/SeisModel-Studio/actions/runs/47732518364): indexed versus dense GPU positions and counts at step 4; checkpoint restart regression.
 - [47732953946](https://github.com/amham2018/SeisModel-Studio/actions/runs/47732953946): expanded 72- and 153-particle restart tests, including broken bonds and JSON interchange.
 
+- [47733880902](https://github.com/amham2018/SeisModel-Studio/actions/runs/47733880902): regular-grid interpolation and acoustic propagation.
+- [47734357844](https://github.com/amham2018/SeisModel-Studio/actions/runs/47734357844): browser volume upload, coverage rejection and recovery.
+
 ## Outstanding acceptance and limitations
 - Spatial hash-grid indexing is implemented and software-tested. Dense mask traversal and quadratic history storage remain; measured physical GPU acceleration is not established.
-- Project integration is limited to layer properties in a small reference volume, not arbitrary imported 3D grids.
+- Project integration supports layer properties and origin-aligned regular 3D P-wave velocity grids (SI JSON, 8 MiB limit). Arbitrary meshes, coordinate transformations and full elastic volumes are not supported.
 - No validated field imaging, production RTM adjoint, elastic 3D propagation or calibrated mechanical model is claimed.
 - CPU checkpoint UI guard and recovery are tested; successful hardware GPU file interaction and broader geological benchmark validation remain outstanding.
 - Candidate changes require their own regression; no release or deployment is claimed here.
