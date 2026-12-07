@@ -17,7 +17,9 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.21');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.22');
+ assert(await page.evaluate(()=>['labRGBR','labRGBG','labRGBB'].every(id=>{const f=+document.getElementById(id).value;return f>0&&f<.5/(D.c.domain==='Depth'?D.c.dz:D.c.dt/1000)})));
+ assert.equal(await page.locator('[data-result="studioRGBResults"]').count(),1);
  assert.equal(await page.locator('#step5 #physicsTests').count(),1);
  assert.equal(await page.locator('#eventView').inputValue(),'combined');
  await page.evaluate(()=>{const e=document.getElementById('eventView');e.value='isolated';e.dispatchEvent(new Event('change'));});
