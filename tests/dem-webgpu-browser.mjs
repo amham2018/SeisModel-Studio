@@ -57,6 +57,22 @@ try{
      const a=whole.gpuCheckpoint[key],b=resumed.gpuCheckpoint[key];if(a.length!==b.length||a.some((v,i)=>v!==b[i]))throw Error('GPU restart equivalence failed: '+key);
     }
     restart.status='passed';restart.indexedDenseParity='exact at step 4';
+    // Multiword masks, hash collisions, and previously broken bonds.
+    const scenarios=[];
+    for(const model of [{...p,cols:9,rows:8,steps:32,extension:.04,strength:.0001},{...p,cols:17,rows:9,steps:32,extension:.08,strength:.0001}]){
+      const initial=dem48Init(model,layers),packed=dem83Pack(initial),N=initial.particles.length;
+      const init={schema:'seismodel-dem-gpu/1',model:JSON.stringify([initial.p,initial.particles.map(q=>[q.vp,q.vs,q.rho,q.lith])]),step:4,positions:packed.a,counts:new Uint32Array(N),rest:packed.rest,history:new Float32Array(N*N)};
+      const b=initial.bonds[0];init.rest[b.i*N+b.j]*=-1;init.rest[b.j*N+b.i]*=-1;init.counts[b.i]++;init.counts[b.j]++;
+      const direct=await dem83Run(model,layers,()=>{},()=>false,init);
+      let pause=false;const part=await dem83Run(model,layers,state=>{if(state.step>=16)pause=true;},()=>pause,init);
+      if(part.step!==16)throw Error('Multiword checkpoint did not stop at step 16');
+      const again=await dem83Run(model,layers,()=>{},()=>false,dem84GPUDecode(dem84GPUEncode(part.gpuCheckpoint),initial));
+      for(const key of ['positions','history','rest','counts'])if(direct.gpuCheckpoint[key].some((v,i)=>v!==again.gpuCheckpoint[key][i]))throw Error('Multiword restart mismatch: '+key);
+      if(again.broken<1)throw Error('Broken bond was lost');
+      scenarios.push({particles:N,splitStep:16,finalStep:again.step,broken:again.broken,exact:true});
+    }
+    restart.scenarios=scenarios;
+
    }finally{delete gpu.requestAdapter;}
    const err=await device.popErrorScope();if(err)throw Error(err.message);
    return {status:'passed',steps:4,restart,adapter:{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter},hardwareValidated:false,mode:'software-requested'};
