@@ -43,8 +43,10 @@ try{
    assert.equal(actions.secondary.border,theme==='Dark'?'rgb(183, 124, 54)':'rgb(166, 107, 32)');
    assert.equal(actions.secondary.style,'solid');
    assert.notEqual(actions.disabled.bg,actions.run.bg);
-   const sizing=await page.evaluate(()=>{const b=document.getElementById('studioCancelModel'),run=document.getElementById('run');return {secondary:b.getBoundingClientRect().width,primary:run.getBoundingClientRect().width};});
-   assert(sizing.secondary>0&&sizing.secondary<sizing.primary,'Secondary action should be narrower than primary');
+   const heights=await page.evaluate(()=>{const size=id=>document.getElementById(id).getBoundingClientRect().height;return {secondary:size('studioCancelModel'),primary:size('run')};});
+   assert(heights.secondary>0&&heights.secondary<heights.primary,'Compact secondary action height');
+   assert(heights.secondary>=(width===390?36:24),'Minimum button height');
+   if(width===1440)assert(heights.secondary<=30&&heights.primary<=36,'Desktop compact button heights');
 
 
 
