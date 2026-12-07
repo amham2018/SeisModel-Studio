@@ -17,10 +17,11 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.7');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.8');
  assert.equal(await page.locator('#renderStyle').inputValue(),'interpolated');
  assert(await page.locator('#compact-seismic-viewer-v506').count()===1);
  assert(await page.locator('#neutral-seismic-viewer-v507').count()===1);
+ assert(await page.locator('.zoom-toolbar #gain').count()===1);
  assert.equal(await page.locator('#palette').inputValue(),'Blue / red');
  assert.equal(await page.locator('#pre46Display').inputValue(),'color');
  for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert((await frame.locator('.studio-native-title').textContent()).trim().length>0,'Native plot heading: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
