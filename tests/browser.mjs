@@ -17,7 +17,9 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.11');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.12');
+ assert.equal(await page.locator('#step0').getByText('Geological datum',{exact:true}).count(),0);
+ assert.equal(await page.locator('.survey-water-inline #water').count(),1);
  assert.equal(await page.locator('#step0').getByText('Output mode',{exact:true}).count(),0);
  assert.equal(await page.locator('#renderStyle').inputValue(),'interpolated');
  assert(await page.locator('#compact-seismic-viewer-v506').count()===1);
