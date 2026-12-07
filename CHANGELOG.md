@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.4 — Compact seismic plots
+- Reduce plot gutter width, axis typography and spacing modestly; use a slightly shorter main section while retaining native SVG labels and all data ranges.
+
 ## v5.0.3 — Default interpolated color display
 - Open seismic sections in interpolated variable density with the Blue / red palette; prestack gathers default to color amplitude. All alternative display modes remain selectable.
 
