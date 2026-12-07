@@ -26,6 +26,7 @@ try{
    const module=device.createShaderModule({code:dem83Shader});
    const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');if(errors.length)throw Error(errors.map(m=>m.message).join('; '));
    const pipe=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+   let densePositions,denseCounts;
    for(let step=0;step<4;step++){
     device.queue.writeBuffer(param,0,dem83Params(s,step));
     const parity=step%2,bind=device.createBindGroup({layout:pipe.getBindGroupLayout(0),entries:[param,pos[parity],pos[1-parity],hist,rest,broken].map((buffer,binding)=>({binding,resource:{buffer}}))});
@@ -33,6 +34,7 @@ try{
     enc.copyBufferToBuffer(pos[1-parity],0,read,0,n*16);enc.copyBufferToBuffer(broken,0,read,n*16,n*4);device.queue.submit([enc.finish()]);
     await read.mapAsync(GPUMapMode.READ);const bytes=read.getMappedRange().slice(0);read.unmap();
     dem48Step(s);const a=new Float32Array(bytes,0,n*4),counts=new Uint32Array(bytes,n*16,n);
+    densePositions=a.slice();denseCounts=counts.slice();
     for(let i=0;i<n;i++){const b=s.particles[i],e=Math.hypot(a[4*i]-b.x,a[4*i+1]-b.z),v=Math.hypot(a[4*i+2]-b.vx,a[4*i+3]-b.vz);if(!(e<=1e-4&&v<=1&&counts[i]===b.broken))throw Error('GPU parity failed at step '+step+' particle '+i);}
    }
    // Exercise the production runner on the CI adapter, including actual device
@@ -47,13 +49,14 @@ try{
     let stop=false;
     const partial=await dem83Run(p,layers,state=>{if(state.step>=4)stop=true;},()=>stop);
     if(partial.step!==4)throw Error('Checkpoint test did not stop at step 4');
+    if(densePositions.some((v,i)=>v!==partial.gpuCheckpoint.positions[i])||denseCounts.some((v,i)=>v!==partial.gpuCheckpoint.counts[i]))throw Error('Indexed GPU differs from dense GPU at step 4');
     const resumed=await dem83Run(p,layers,()=>{},()=>false,partial.gpuCheckpoint);
     if(resumed.step!==p.steps)throw Error('Restart did not complete');
     restart={splitStep:partial.step,finalStep:resumed.step,historyNonzero:partial.gpuCheckpoint.history.some(v=>v!==0)};
     for(const key of ['positions','history','rest','counts']){
      const a=whole.gpuCheckpoint[key],b=resumed.gpuCheckpoint[key];if(a.length!==b.length||a.some((v,i)=>v!==b[i]))throw Error('GPU restart equivalence failed: '+key);
     }
-    restart.status='passed';
+    restart.status='passed';restart.indexedDenseParity='exact at step 4';
    }finally{delete gpu.requestAdapter;}
    const err=await device.popErrorScope();if(err)throw Error(err.message);
    return {status:'passed',steps:4,restart,adapter:{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter},hardwareValidated:false,mode:'software-requested'};
