@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.10 — Denser parameter inspector
+- Reduce desktop labels and field fonts to 10 px, input and button minimum heights to 19 px, and sidebar padding to 5 px. Shorten survey labels and tighten gaps. Preserve mobile touch targets and run dock sizing.
+
 ## v5.0.9 — Compact parameter inspector
 - Reduce desktop workflow typography, input and button heights, section spacing and sidebar padding; align paired fields and place survey output mode beside dimension. Preserve mobile touch targets and run dock sizing.
 
