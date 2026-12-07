@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.24 — Accelerated RGB spectral decomposition
+- Fused three-channel tapered spectral kernel with precomputed coefficients, bounded WebGPU batches and sampled CPU parity with fallback.
+- Default on-demand slice computation, optional full volume, four-entry result cache and cancellation. GPU performance depends on device; optimized CPU path remains single-threaded.
+
 ## v5.0.23 — Sharp RGB display and overlays
 - Independent inline/crossline/horizontal navigation, source-seismic and interval-Vp overlays, adjustable opacity.
 - Native SVG annotations and device-pixel-resolution bilinear RGB rendering; annotated PNG export. Crossline and horizontal slices require 3D geometry; time-domain Vp uses vertical travel-time approximation.
