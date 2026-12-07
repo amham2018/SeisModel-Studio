@@ -17,7 +17,7 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.18');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.19');
  for(const id of ['view','model']){const svg=page.locator('#'+id+' + svg.studio-native-axes');assert.equal(await svg.locator('.studio-native-title').count(),1);assert.equal(await svg.locator('rect').first().getAttribute('y'),'0');}
  assert(!(await page.locator('#workspaceNavigation .b-advanced').isVisible()));
  assert.equal(await page.locator('#workspaceTab optgroup').count(),0);
