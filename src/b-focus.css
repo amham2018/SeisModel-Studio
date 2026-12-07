@@ -107,3 +107,27 @@ html[data-theme] #workspace .disabled-field{opacity:1}
 #bSearchResults button:is(:hover,:focus-visible){background:var(--seg);border-color:var(--accent)}
 #bSearchResults small{display:block;color:var(--muted);font-size:11px}
 @media(max-width:600px){#bSearchPanel{position:fixed;left:12px;right:12px;top:80px;width:auto;max-width:none}}
+
+/* Visually distinguish every actionable button from fields and card surfaces. */
+:root{--button-bg:#FBEBCB;--button-text:#3D2608;--button-edge:#A66B20;--button-hover:#F6D8A4;--button-disabled-bg:#E6E9EF;--button-disabled-text:#5A6574}
+:root[data-theme=dark]{--button-bg:#392A19;--button-text:#FFE1AE;--button-edge:#B77C36;--button-hover:#50371D;--button-disabled-bg:#232A35;--button-disabled-text:#9AA6B5}
+html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:not(.palette-option){
+ background:var(--button-bg)!important;color:var(--button-text)!important;border:1px solid var(--button-edge)!important;
+ font-weight:600;box-shadow:none;transition:background-color .12s,border-color .12s;
+}
+html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:not(.palette-option):enabled:hover{
+ background:var(--button-hover)!important;border-color:var(--accent)!important;
+}
+html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:is(.primary,[data-ui-role="primary"],[aria-selected="true"],[aria-pressed="true"],#run):enabled{
+ background:var(--accent)!important;color:#0E1116!important;border-color:var(--accent)!important;
+}
+html[data-theme] #workspace button:is([data-ui-role="warning"],[data-ui-role="danger"]):enabled{
+ background:var(--warnBg)!important;color:var(--warnText)!important;border-color:var(--button-edge)!important;
+}
+html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:disabled{
+ background:var(--button-disabled-bg)!important;color:var(--button-disabled-text)!important;border-color:var(--line3)!important;opacity:1!important;cursor:not-allowed;
+}
+html[data-theme] #workspace .palette-option{background:var(--button-bg)!important;color:var(--button-text)!important;border:1px solid var(--button-edge)!important}
+html[data-theme] #workspace .palette-option:is(:hover,:focus-visible,[aria-selected=true]){background:var(--button-hover)!important;color:var(--button-text)!important}
+html[data-theme] #studioResourceToggle{border-radius:0}
+@media(prefers-reduced-motion:reduce){html[data-theme] button{transition:none!important}}
