@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.13 — Primary workflow tabs
+- Replace the five primary workflow pill buttons with compact neutral tabs and an accent underline on the selected tab. Retain advanced workflow and action button styles.
+
 ## v5.0.12 — Inline water depth
 - Remove Geological datum heading and place the water-depth label and input on one row.
 
