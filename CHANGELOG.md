@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.23 — Sharp RGB display and overlays
+- Independent inline/crossline/horizontal navigation, source-seismic and interval-Vp overlays, adjustable opacity.
+- Native SVG annotations and device-pixel-resolution bilinear RGB rendering; annotated PNG export. Crossline and horizontal slices require 3D geometry; time-domain Vp uses vertical travel-time approximation.
+
 ## v5.0.22 — Domain-aware RGB spectral decomposition
 - Set RGB and spectral target defaults from generated sampling and Nyquist; adapt units and show wavelengths or periods. Disable invalid RGB computation.
 - Dedicated RGB result tab and independent display-only channel gains.
