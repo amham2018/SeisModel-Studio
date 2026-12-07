@@ -17,7 +17,7 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.12');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.13');
  assert.equal(await page.locator('#step0').getByText('Geological datum',{exact:true}).count(),0);
  assert.equal(await page.locator('.survey-water-inline #water').count(),1);
  assert.equal(await page.locator('#step0').getByText('Output mode',{exact:true}).count(),0);
@@ -45,12 +45,12 @@ try{
    assert.equal(colors.optionFg,theme==='Dark'?'rgb(230, 234, 240)':'rgb(22, 27, 34)');
    const actions=await page.evaluate(()=>{
     const pick=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return {bg:c.backgroundColor,fg:c.color,border:c.borderTopColor,style:c.borderTopStyle};};
-    return {run:pick('#run'),secondary:pick('#workspaceMenuToggle'),tab:pick('.step-button[aria-selected="false"]'),disabled:pick('#studioCancelModel')};
+    return {run:pick('#run'),secondary:pick('#workspaceMenuToggle'),tab:pick('.workflow > .step-button[aria-selected="false"]'),disabled:pick('#studioCancelModel')};
    });
    assert.equal(actions.run.bg,'rgb(242, 160, 61)');
    assert.equal(actions.run.fg,'rgb(14, 17, 22)');
    assert.equal(actions.secondary.bg,theme==='Dark'?'rgb(57, 42, 25)':'rgb(251, 235, 203)');
-   assert.equal(actions.tab.bg,actions.secondary.bg);
+   assert.equal(actions.tab.bg,'rgba(0, 0, 0, 0)');
    assert.equal(actions.secondary.border,theme==='Dark'?'rgb(183, 124, 54)':'rgb(166, 107, 32)');
    assert.equal(actions.secondary.style,'solid');
    assert.notEqual(actions.disabled.bg,actions.run.bg);
