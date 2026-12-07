@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.18 — Fix overlapping plot annotations
+- Mask the complete canvas title and outer-axis regions before drawing SVG annotations. Preserve plot data and exported canvas labels.
+
 ## v5.0.17 — Compact plot annotations
 - Tighten main seismic, model and gather margins and font sizes; compact structural, particle and lab labels. Preserve synchronized pointer coordinates.
 
