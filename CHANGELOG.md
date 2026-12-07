@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.22 — Domain-aware RGB spectral decomposition
+- Set RGB and spectral target defaults from generated sampling and Nyquist; adapt units and show wavelengths or periods. Disable invalid RGB computation.
+- Dedicated RGB result tab and independent display-only channel gains.
+
 ## v5.0.21 — Event analysis
 - Compact event toolbar with combined/isolated section display, configuration-aware family availability, and actual isolated traces from the existing export synthesis. Preserve combined data and use the same amplitude scale.
 - Move analytical physics tests to QC & benchmarks. Limit preview to vertical sections and 32 MiB.
