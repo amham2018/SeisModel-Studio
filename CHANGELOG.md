@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.25 — Structural result activation reliability fix
+- Explicitly activate the structural results tab on every successful publication, including repeated particle raster transfers to an already generated structural workspace.
+
 ## v5.0.24 — Accelerated RGB spectral decomposition
 - Fused three-channel tapered spectral kernel with precomputed coefficients, bounded WebGPU batches and sampled CPU parity with fallback.
 - Default on-demand slice computation, optional full volume, four-entry result cache and cancellation. GPU performance depends on device; optimized CPU path remains single-threaded.
