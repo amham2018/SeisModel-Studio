@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.28 — Dense prestack gather sampling
+- Align input, slider, toolbar and solver limits at 221 traces. Retain total interface-event and memory-budget safeguards; remove redundant per-gather cap that rejected dense layered models within the total budget. Add analytical and browser regression coverage for 221 traces.
+
 ## v5.0.27 — Sharp Lab section displays
 - High-DPI interpolated laboratory seismic sections, advanced attribute panels and comparisons, compact SVG labels, axes and color scales; preserve nearest sampling for wrapped phase and discrete polarity. Update interpretation pick geometry. Legacy structural maps and well logs retain their existing renderers.
 
