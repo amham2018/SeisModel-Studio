@@ -17,7 +17,7 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.4');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.5');
  assert.equal(await page.locator('#renderStyle').inputValue(),'interpolated');
  assert.equal(await page.locator('#palette').inputValue(),'Blue / red');
  assert.equal(await page.locator('#pre46Display').inputValue(),'color');
