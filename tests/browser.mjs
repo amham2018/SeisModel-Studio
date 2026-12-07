@@ -17,7 +17,10 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.13');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.14');
+ assert(!(await page.locator('#workspaceNavigation .b-advanced').isVisible()));
+ assert.equal(await page.locator('#workspaceTab optgroup[label="Model workflow"]').count(),0);
+ assert.equal(await page.locator('#workspaceTab option[value="7"]').count(),1);
  assert.equal(await page.locator('#step0').getByText('Geological datum',{exact:true}).count(),0);
  assert.equal(await page.locator('.survey-water-inline #water').count(),1);
  assert.equal(await page.locator('#step0').getByText('Output mode',{exact:true}).count(),0);
