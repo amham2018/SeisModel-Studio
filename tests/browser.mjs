@@ -8,6 +8,7 @@ const server=createServer((req,res)=>{res.setHeader('Content-Type','text/html');
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({acceptDownloads:true});
+await page.emulateMedia({reducedMotion:'reduce'}); // deterministic theme color checks, without transitional frames
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 await page.route('**/static.cloudflareinsights.com/**',r=>r.abort());
@@ -31,6 +32,18 @@ try{
    assert.equal(colors.brand,theme==='Dark'?'rgb(255, 255, 255)':'rgb(14, 17, 22)');
    assert.equal(colors.optionBg,theme==='Dark'?'rgb(22, 27, 34)':'rgb(255, 255, 255)');
    assert.equal(colors.optionFg,theme==='Dark'?'rgb(230, 234, 240)':'rgb(22, 27, 34)');
+   const actions=await page.evaluate(()=>{
+    const pick=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return {bg:c.backgroundColor,fg:c.color,border:c.borderTopColor,style:c.borderTopStyle};};
+    return {run:pick('#run'),secondary:pick('#workspaceMenuToggle'),tab:pick('.step-button[aria-selected="false"]'),disabled:pick('#studioCancelModel')};
+   });
+   assert.equal(actions.run.bg,'rgb(242, 160, 61)');
+   assert.equal(actions.run.fg,'rgb(14, 17, 22)');
+   assert.equal(actions.secondary.bg,theme==='Dark'?'rgb(57, 42, 25)':'rgb(251, 235, 203)');
+   assert.equal(actions.tab.bg,actions.secondary.bg);
+   assert.equal(actions.secondary.border,theme==='Dark'?'rgb(183, 124, 54)':'rgb(166, 107, 32)');
+   assert.equal(actions.secondary.style,'solid');
+   assert.notEqual(actions.disabled.bg,actions.run.bg);
+
 
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Page overflow: '+width+' '+theme);
    await page.locator('#bFocus').click();
