@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.11 — Survey geometry cleanup
+- Remove the static output mode label and description from Survey geometry; modeling functionality unchanged.
+
 ## v5.0.10 — Denser parameter inspector
 - Reduce desktop labels and field fonts to 10 px, input and button minimum heights to 19 px, and sidebar padding to 5 px. Shorten survey labels and tighten gaps. Preserve mobile touch targets and run dock sizing.
 
