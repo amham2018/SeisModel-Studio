@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.3 — Default interpolated color display
+- Open seismic sections in interpolated variable density with the Blue / red palette; prestack gathers default to color amplitude. All alternative display modes remain selectable.
+
 ## v5.0.2 — Native plot headings
 - Render dynamic seismic and geological model headings and selected prestack coordinates as sharp SVG text, matching native plot axes.
 - Retain canvas headings for image exports and truncate long headings on narrow screens.
