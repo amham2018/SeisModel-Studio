@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.17 — Compact plot annotations
+- Tighten main seismic, model and gather margins and font sizes; compact structural, particle and lab labels. Preserve synchronized pointer coordinates.
+
 ## v5.0.16 — Result display tabs and model annotation
 - Smaller native SVG earth model annotations, vector colorbar and labels.
 - Neutral result tabs for seismic, research, structural tie, particles, prestack, lab and tuning; specialized results become available and activate when produced. Existing result state and modeling logic retained.
