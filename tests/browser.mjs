@@ -23,6 +23,15 @@ try{
    await page.locator('#b'+theme).click();
    assert.equal(await page.locator('html').getAttribute('data-theme'),theme.toLowerCase());
    assert.equal(await page.locator('#b'+theme).getAttribute('aria-pressed'),'true');
+   const colors=await page.evaluate(()=>{
+    const style=e=>getComputedStyle(e),header=document.querySelector('header.topbar'),brand=header.querySelector('.brand'),option=document.querySelector('#workspaceTab option:not(:checked)'),select=document.querySelector('#workspaceTab');
+    return {header:style(header).backgroundColor,brand:style(brand).color,optionBg:style(option).backgroundColor,optionFg:style(option).color,selectBg:style(select).backgroundColor};
+   });
+   assert.equal(colors.header,theme==='Dark'?'rgb(17, 21, 28)':'rgb(255, 255, 255)');
+   assert.equal(colors.brand,theme==='Dark'?'rgb(255, 255, 255)':'rgb(14, 17, 22)');
+   assert.equal(colors.optionBg,theme==='Dark'?'rgb(22, 27, 34)':'rgb(255, 255, 255)');
+   assert.equal(colors.optionFg,theme==='Dark'?'rgb(230, 234, 240)':'rgb(22, 27, 34)');
+
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Page overflow: '+width+' '+theme);
    await page.locator('#bFocus').click();
    assert.equal(await page.locator('html').getAttribute('data-focus'),'1');
