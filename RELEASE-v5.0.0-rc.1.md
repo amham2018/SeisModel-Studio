@@ -28,3 +28,14 @@ GitHub Actions run [47730222093](https://github.com/amham2018/SeisModel-Studio/a
 - Candidate changes require their own regression; no release or deployment is claimed here.
 
 Rollback reference: backup/v4.8.3-production at 0479138816d8475bcbcceffd4b984b57242b7468.
+
+## Physical GPU acceptance procedure
+On a machine with a physical WebGPU-compatible adapter, check out the exact candidate commit, install Node.js 22 and run:
+
+```sh
+npm install --no-save --package-lock=false playwright@1.51.1
+npx playwright install chromium
+HARDWARE_WEBGPU=1 REQUIRE_WEBGPU=1 node tests/dem-webgpu-browser.mjs
+```
+
+For PowerShell, set `$env:HARDWARE_WEBGPU='1'` and `$env:REQUIRE_WEBGPU='1'` before invoking Node. Preserve `test-output/dem-webgpu.json`, exact commit SHA, operating system, GPU and driver version. The mode rejects known software adapters and requires a non-fallback adapter report. Adapter metadata alone is not conclusive proof of physical execution; confirm the device using the host GPU diagnostic tools. Elapsed timings include setup and readback and are not a comparative speedup benchmark. Do not claim hardware acceptance until evidence is reviewed. CI requires WebGPU execution in software-requested mode; this does not substitute for the physical run.
