@@ -10,6 +10,10 @@ Created by Ameur Hamdane · v4.8.3 · MIT License
 
 **Current release:** v4.8.3, experimental R&D workbench (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
 
+## v5.0.0 release candidate (development branch)
+
+See [candidate scope, validation evidence and outstanding requirements](RELEASE-v5.0.0-rc.1.md). The live release remains v4.8.3 until acceptance.
+
 ## Tutorial and documentation
 
 - **[GPU setup and performance benchmarking](GPU-USER-GUIDE.md)** — Windows configuration for Firefox, Chrome and Edge, WebGPU verification, memory guidance and measured 3.60× FFT benchmark improvement.
