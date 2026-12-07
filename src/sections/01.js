@@ -261,7 +261,7 @@ async function labJobTick(fraction,detail){labJobUpdate(fraction,detail);await l
 
 // Plot coordinates stay in CSS pixels; only the backing buffer uses device pixels.
 // Browser-native SVG axes sit above the canvas; the canvas still contains labels for PNG export.
-const STUDIO_PLOT_LEFT=54,STUDIO_PLOT_TOP=24,STUDIO_PLOT_BOTTOM=29,STUDIO_MODEL_RIGHT=65;
+const STUDIO_PLOT_LEFT=43,STUDIO_PLOT_TOP=24,STUDIO_PLOT_BOTTOM=29,STUDIO_MODEL_RIGHT=65;
 function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',selectedLabel='',selectedX=0,legend=null}){
  const ns='http://www.w3.org/2000/svg',svg=cv.parentElement.querySelector('.studio-native-axes');
  if(!svg)return;
@@ -274,9 +274,9 @@ function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',s
  node('rect',{x:L,y:T,width:R-L,height:B-T,stroke:'#8a9ba8','stroke-width':1,fill:'none','vector-effect':'non-scaling-stroke'});
  const compact=cv.id==='model';const text=(x,y,value,anchor='middle',extra={})=>node('text',{x,y,'text-anchor':anchor,fill:'#263746','font-size':compact?9:10,'font-weight':500,...extra},value);
  if(title||selectedLabel){if(title){const el=text(L,T-6,title,'start',{'font-size':compact?10:11,'font-weight':500,'class':'studio-native-title'});const room=Math.max(1,w-L-12);if(el.getComputedTextLength()>room){let short=title;while(short.length>1&&el.getComputedTextLength()>room){short=short.slice(0,-1);el.textContent=short+'…';}const tip=document.createElementNS(ns,'title');tip.textContent=title;el.append(tip);}}if(selectedLabel){text(Math.max(L+65,Math.min(R-65,selectedX)),T-6,selectedLabel,'middle',{'font-size':10,'font-weight':500,fill:'#16746d','class':'studio-native-selection'});}}
- for(const tick of yTicks){const y=T+tick.f*(B-T);node('path',{d:'M '+(L-5)+' '+y+' H '+L,stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(L-5,y,tick.label,'end',{'dominant-baseline':'middle'});}
+ for(const tick of yTicks){const y=T+tick.f*(B-T);node('path',{d:'M '+(L-3)+' '+y+' H '+L,stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(L-4,y,tick.label,'end',{'dominant-baseline':'middle'});}
  for(const tick of xTicks){const x=L+tick.f*(R-L);node('path',{d:'M '+x+' '+B+' V '+(B+5),stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(x,B+12,tick.label);}
- if(ylabel)text(12,(T+B)/2,ylabel,'middle',{transform:'rotate(-90 12 '+((T+B)/2)+')','font-size':compact?10:11,'font-weight':500});
+ if(ylabel){const tickWidth=Math.max(0,...yTicks.map(t=>String(t.label).length*(compact?5.2:5.8))),labelX=Math.max(6,L-4-tickWidth-7);text(labelX,(T+B)/2,ylabel,'middle',{transform:'rotate(-90 '+labelX+' '+((T+B)/2)+')','font-size':10,'font-weight':500});}
  if(xlabel)text((L+R)/2,B+23,xlabel,'middle',{'font-size':compact?10:11,'font-weight':500});
  if(legend){node('rect',{x:R+1,y:T-14,width:w-R-1,height:B-T+25,fill:'#fff'});const x=R+5,bw=8;for(let j=0;j<128;j++){const c=velocityColor(5600-j/127*4100);node('rect',{x,y:T+j*(B-T)/128,width:bw,height:(B-T)/128+.3,fill:'rgb('+c.join(',')+')'});}node('rect',{x,y:T,width:bw,height:B-T,fill:'none',stroke:'#8a9ba8','stroke-width':.6});text(x,T-5,legend.unit,'start',{'font-size':9});for(let i=0;i<=4;i++){const y=T+i*(B-T)/4;node('path',{d:'M '+(x+bw)+' '+y+' h 3',stroke:'#8a9ba8','stroke-width':.7});text(x+bw+3,y,legend.labels[i],'start',{'font-size':9,'dominant-baseline':'middle'});}}
 }
