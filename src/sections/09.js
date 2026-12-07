@@ -250,7 +250,18 @@ function rgbKey(job,kind,pos){return job.volume?'volume':kind+':'+pos;}
 function rgbRemember(key,result){rgbCache.set(key,result);while(rgbCache.size>4)rgbCache.delete(rgbCache.keys().next().value);}
 function rgbResultSlice(d,kind,pos){const r=rgbCache.get(rgbKey(rgbJob,kind,pos));if(!r)return null;const c=d.c,arr=r.arrays[d.rgbChannel];if(r.volume)return studioRGBSliceData({...d,arr},kind,pos);const shape=studioRGBSliceData(rgbJob.d,kind,pos);return {...shape,get:(i,j)=>kind==='horizontal'?arr[j*c.nx+i]:arr[i*c.ns+j]};}
 async function rgbEnsure(kind,pos,progress){const job=rgbJob,key=rgbKey(job,kind,pos);if(rgbCache.has(key))return;const result=await rgbCalculate(job,kind,pos,progress);if(job!==rgbJob)return;rgbRemember(key,result);}
-async function rgbRefreshSlice(){if(!saRGB||!rgbJob)return;if(rgbRunning||running){rgbAgain=true;return;}const c=rgbJob.d.c,{kind,pos}=studioRGBControls(c);if(rgbCache.has(rgbKey(rgbJob,kind,pos))){saRenderRGB(false);return;}rgbRunning=true;saCancel=false;e('studioRGBReport').textContent='Computing selected RGB slice…';try{await rgbEnsure(kind,pos,async(f,t)=>{e('studioRGBReport').textContent=t+' · '+Math.round(f*100)+'%';await new Promise(r=>setTimeout(r,0));});if(saRGB&&rgbJob)saRenderRGB(false);}catch(err){e('studioRGBReport').textContent=err.message;}finally{rgbRunning=false;if(rgbAgain){rgbAgain=false;studioRGBQueue();}}}
+let rgbRenderedKey='',rgbCancelled=false;
+function rgbDisplayPending(message){const cv=e('studioRGBCanvas');cv.style.visibility='hidden';cv.parentElement.querySelector('svg').style.visibility='hidden';e('studioRGBReport').textContent=message;e('studioRGBExport').disabled=true;e('labRGBExport').disabled=true;}
+async function rgbRefreshSlice(){
+ if(!saRGB||!rgbJob||rgbCancelled)return;
+ const job=rgbJob,{kind,pos}=studioRGBControls(job.d.c),key=rgbKey(job,kind,pos),viewKey=kind+':'+pos;
+ if(rgbRunning||running){rgbAgain=true;if(rgbRenderedKey!==viewKey)rgbDisplayPending('Queued '+kind+' slice…');return;}
+ if(rgbCache.has(key)){saRenderRGB(false);return;}
+ rgbRunning=true;saCancel=false;rgbDisplayPending('Computing '+kind+' slice…');
+ try{await rgbEnsure(kind,pos,async(f,t)=>{e('studioRGBReport').textContent=t+' · '+Math.round(f*100)+'%';await new Promise(r=>setTimeout(r,0));});if(job===rgbJob&&!rgbCancelled){const now=studioRGBControls(job.d.c);if(rgbCache.has(rgbKey(job,now.kind,now.pos)))saRenderRGB(false);else rgbAgain=true;}}
+ catch(err){rgbDisplayPending(err.message);}
+ finally{rgbRunning=false;if(rgbAgain&&!rgbCancelled){rgbAgain=false;studioRGBQueue();}}
+}
 let studioRGBSelection=null,studioRGBPending=false;
 function studioRGBQueue(){if(studioRGBPending)return;studioRGBPending=true;requestAnimationFrame(()=>{studioRGBPending=false;if(saRGB&&!e('studioRGBResults').hidden&&e('studioRGBCanvas').clientWidth)rgbRefreshSlice();});}
 function studioRGBControls(c,reset=false){
@@ -283,7 +294,7 @@ function saRenderRGB(activate=true){
  if(activate)document.querySelector('[data-result="studioRGBResults"]')?.click();
  const cv=e('studioRGBCanvas');if(!cv.clientWidth)return;
  saLastView='rgb';pickMode=null;
- const {kind,pos}=studioRGBControls(c),map=kind==='horizontal',cross=kind==='crossline',a=saRGB.map(d=>rgbResultSlice(d,kind,pos)),seis=studioRGBSliceData(source,kind,pos);if(a.some(x=>!x)){e('studioRGBReport').textContent='Computing selected slice…';studioRGBQueue();return;}
+ const {kind,pos}=studioRGBControls(c),map=kind==='horizontal',cross=kind==='crossline',a=saRGB.map(d=>rgbResultSlice(d,kind,pos)),seis=studioRGBSliceData(source,kind,pos);if(a.some(x=>!x)){rgbDisplayPending('Computing selected slice…');studioRGBQueue();return;}
  const {ctx,w,h}=studioPlotCanvas(cv),L=STUDIO_PLOT_LEFT,T=STUDIO_PLOT_TOP,R=w-20,B=h-STUDIO_PLOT_BOTTOM,W=R-L,H=B-T,transform=ctx.getTransform();
  const rw=Math.max(1,Math.round(W*transform.a)),rh=Math.max(1,Math.round(H*transform.d)),im=ctx.createImageData(rw,rh),bg=studioPlotDark()?'#171c24':'#fff';
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
@@ -303,14 +314,14 @@ function saRenderRGB(activate=true){
  const title='RGB · '+saRGB.map(d=>d.attributeOptions.freq).join(' / ')+' '+saUnit('dominant',c)+' · '+a[0].title;
  const xt=studioTickList(5,f=>Math.round((cross?c.il:c.xl)+Math.round(f*(a[0].w-1))*c.step)),yt=studioTickList(5,f=>map?Math.round(c.il+Math.round(f*(a[0].h-1))*c.step):Number((Math.round(f*(a[0].h-1))*verticalStep(c)).toFixed(2)));
  studioNativeAxes(cv,w,h,{L,T,R,B,title,xlabel:cross?'Inline':'Crossline',ylabel:map?'Inline':depth?'Depth (m)':'Time (ms)',xTicks:xt,yTicks:yt});
- e('studioRGBReport').textContent=rgbCache.get(rgbKey(rgbJob,kind,pos)).backend+' · '+(rgbJob.volume?'Full volume':'Slice cache')+' · Interpolated display · independent channel normalization. '+(so?'Seismic overlay uses the RGB input dataset. ':'')+(vo?'Vp overlay: 1500–5600 m/s, earth-model palette. '+(depth?'Depth aligned.':'Vertical two-way-time approximation.'):'')+' Display only.';
+ rgbRenderedKey=kind+':'+pos;cv.style.visibility='visible';cv.parentElement.querySelector('svg').style.visibility='visible';e('studioRGBExport').disabled=false;e('labRGBExport').disabled=false;e('studioRGBReport').textContent=rgbCache.get(rgbKey(rgbJob,kind,pos)).backend+' · '+(rgbJob.volume?'Full volume':'Slice cache')+' · Interpolated display · independent channel normalization. '+(so?'Seismic overlay uses the RGB input dataset. ':'')+(vo?'Vp overlay: 1500–5600 m/s, earth-model palette. '+(depth?'Depth aligned.':'Vertical two-way-time approximation.'):'')+' Display only.';
 }
 function studioRGBExportPNG(){
  const cv=e('studioRGBCanvas'),svg=cv.parentElement.querySelector('svg'),out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;const ctx=out.getContext('2d');ctx.drawImage(cv,0,0);const copy=svg.cloneNode(true);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width',String(out.width));copy.setAttribute('height',String(out.height));copy.setAttribute('font-family','Arial, sans-serif');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'})),img=new Image();img.onload=()=>{ctx.drawImage(img,0,0);URL.revokeObjectURL(url);out.toBlob(b=>{if(b)download('spectral_rgb.png',[b],'image/png');});};img.onerror=()=>{URL.revokeObjectURL(url);report('Error: RGB annotation export failed');};img.src=url;
 }
-e('labRGBRun').onclick=saTask(async()=>{if(rgbRunning)throw Error('Wait for current RGB slice or cancel it');saSyncFrequency();const d=saInput(),o=saOptions(),freqs=['labRGBR','labRGBG','labRGBB'].map(n);for(const freq of freqs)saFrequencyCheck(d,'spectral',{...o,freq});saRGB=null;saRGBSource=null;rgbCache.clear();rgbJob={d,o,freqs,backend:v('studioRGBBackend'),volume:v('studioRGBScope')==='volume'};studioRGBSelection=null;e('studioRGBSlice').value=v('labAttrSlice');const {kind,pos}=studioRGBControls(d.c,true);await rgbEnsure(kind,pos,async(f,t)=>{saProgress(t);await labJobTick(.96*f,t);});saRGB=freqs.map((freq,rgbChannel)=>({c:d.c,rgbChannel,attributeOptions:{...o,freq}}));saRGBSource=d;saProgress('RGB complete');await labJobTick(.99,'Rendering RGB blend');saRenderRGB();},'RGB spectral decomposition');e('labRGBExport').onclick=safe(()=>{if(!saRGB||!rgbJob)throw Error('Compute RGB first');const {kind,pos}=studioRGBControls(rgbJob.d.c);if(!rgbCache.has(rgbKey(rgbJob,kind,pos)))throw Error('Compute selected slice before exporting');saRenderRGB();studioRGBExportPNG();});
-for(const id of ['studioRGBGainR','studioRGBGainG','studioRGBGainB','studioRGBSlice','studioRGBIndex','studioRGBSeis','studioRGBSeisOpacity','studioRGBVp','studioRGBVpOpacity'])e(id).addEventListener('input',studioRGBQueue);
-e('studioRGBRefresh').onclick=()=>rgbRefreshSlice();e('studioRGBCancel').onclick=()=>{saCancel=true;};
+e('labRGBRun').onclick=saTask(async()=>{if(rgbRunning){rgbAgain=true;return;}rgbCancelled=false;saSyncFrequency();const d=saInput(),o=saOptions(),freqs=['labRGBR','labRGBG','labRGBB'].map(n);for(const freq of freqs)saFrequencyCheck(d,'spectral',{...o,freq});saRGB=null;saRGBSource=null;rgbCache.clear();rgbJob={d,o,freqs,backend:v('studioRGBBackend'),volume:v('studioRGBScope')==='volume'};studioRGBSelection=null;e('studioRGBSlice').value=v('labAttrSlice');const {kind,pos}=studioRGBControls(d.c,true);await rgbEnsure(kind,pos,async(f,t)=>{saProgress(t);await labJobTick(.96*f,t);});saRGB=freqs.map((freq,rgbChannel)=>({c:d.c,rgbChannel,attributeOptions:{...o,freq}}));saRGBSource=d;rgbCancelled=false;saProgress('RGB complete');await labJobTick(.99,'Rendering RGB blend');saRenderRGB();},'RGB spectral decomposition');e('labRGBExport').onclick=safe(()=>{if(!saRGB||!rgbJob)throw Error('Compute RGB first');const {kind,pos}=studioRGBControls(rgbJob.d.c);if(!rgbCache.has(rgbKey(rgbJob,kind,pos)))throw Error('Compute selected slice before exporting');saRenderRGB();studioRGBExportPNG();});
+for(const id of ['studioRGBGainR','studioRGBGainG','studioRGBGainB','studioRGBSlice','studioRGBIndex','studioRGBSeis','studioRGBSeisOpacity','studioRGBVp','studioRGBVpOpacity'])e(id).addEventListener('input',()=>{rgbCancelled=false;studioRGBQueue();});
+e('studioRGBRefresh').onclick=()=>{rgbCancelled=false;rgbRefreshSlice();};e('studioRGBCancel').onclick=()=>{rgbCancelled=true;rgbAgain=false;saCancel=true;};
 e('studioRGBExport').onclick=e('labRGBExport').onclick;
 studioWatchPlots(['studioRGBCanvas'],studioRGBQueue);
 new MutationObserver(studioRGBQueue).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.26 — RGB depth slice navigation
+- Queue the latest slice selection while computation is active, suppress stale inline images during uncached slice calculation, prevent stale PNG export and make cancellation explicit.
+
 ## v5.0.25 — Structural result activation reliability fix
 - Explicitly activate the structural results tab on every successful publication, including repeated particle raster transfers to an already generated structural workspace.
 
