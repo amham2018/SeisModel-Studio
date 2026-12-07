@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.0.1 — Native seismic plot axes
+- Browser-rendered SVG depth, time and coordinate labels with wider axis margins; canvas labels retained for PNG exports.
+- Corrected model zoom, pan and pick coordinates for high-DPI displays.
+- Visible version in the application header, footer and page title.
+
 ## v4.8.2 — Worker-based particle computation
 - Dedicated CPU worker for DEM and rasterization; transferable raster arrays, exact nearest-center k-d tree, main-thread compatibility mode.
 
