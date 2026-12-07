@@ -53,6 +53,23 @@ function dem84GPUValidate(s,c){
  for(let i=0;i<n;i++){let count=0;for(let j=0;j<n;j++){const k=i*n+j,v=c.rest[k];if(Math.abs(v)!==Math.abs(packed.rest[k])||v!==c.rest[j*n+i]||(i===j&&c.history[k]!==0))throw Error('Invalid GPU checkpoint bond or history');if(v<0)count++;}if(c.counts[i]!==count)throw Error('Invalid GPU checkpoint counts');}
  return c;
 }
+// Bounded JSON interchange for GPU checkpoints; preserve directed history.
+function dem84GPUEncode(c){
+ if(!c||c.schema!=='seismodel-dem-gpu/1')throw Error('Missing GPU checkpoint');
+ const text=JSON.stringify({...c,positions:Array.from(c.positions),counts:Array.from(c.counts),rest:Array.from(c.rest),history:Array.from(c.history)});
+ if(new Blob([text]).size>8*1024*1024)throw Error('Checkpoint exceeds 8 MiB export limit');
+ return text;
+}
+function dem84GPUDecode(raw,s){
+ if(typeof raw!=='string'||new Blob([raw]).size>8*1024*1024)throw Error('Checkpoint exceeds 8 MiB import limit');
+ const c=JSON.parse(raw),n=s.particles.length;
+ if(!c||c.schema!=='seismodel-dem-gpu/1')throw Error('Unsupported GPU checkpoint schema');
+ for(const [key,T,len] of [['positions',Float32Array,n*4],['counts',Uint32Array,n],['rest',Float32Array,n*n],['history',Float32Array,n*n]]){
+ const a=c[key];if(!Array.isArray(a)||a.length!==len||!a.every(v=>Number.isFinite(v)&&(key!=='counts'||Number.isInteger(v)&&v>=0&&v<=n)))throw Error('Invalid checkpoint file buffer');
+ c[key]=T.from(a);
+ }
+ return dem84GPUValidate(s,c);
+}
 async function dem83Run(p,layers,onProgress=()=>{},isCancelled=()=>false,checkpoint=null){
  dem83Budget(p);const s=dem48Init(p,layers),n=s.particles.length,packed=dem83Pack(s),resume=checkpoint?dem84GPUValidate(s,checkpoint):null,adapter=await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});if(!adapter||adapter.info?.isFallbackAdapter)throw Error('Hardware WebGPU unavailable; choose CPU worker');
  if(resume)s.step=resume.step;
