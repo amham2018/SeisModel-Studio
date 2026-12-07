@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.6 — Compact seismic viewer controls
+- Tighten desktop viewer and zoom controls using inline labels, reduced heights, slimmer readouts and compact palette swatches; keep larger touch targets for mobile.
+- Preserve seismic display settings and precision rendering.
+
 ## v5.0.5 — Precision seismic rendering
 - Render variable-density seismic directly at device-pixel resolution with continuous palette interpolation for interpolated display; preserve modeled amplitudes and nearest-sample mode.
 - Refine native SVG frame and typography.
