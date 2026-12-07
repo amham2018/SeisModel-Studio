@@ -17,7 +17,8 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.26');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.27');
+ assert.equal(await page.locator('#labCanvas + #studioLabAxes').count(),1);
  assert.equal(await page.locator('#studioRGBScope').inputValue(),'slice');
  assert.equal(await page.locator('#studioRGBBackend').inputValue(),'auto');
  assert.equal(await page.locator('#studioRGBSlice option').count(),3);

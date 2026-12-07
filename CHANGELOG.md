@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.27 — Sharp Lab section displays
+- High-DPI interpolated laboratory seismic sections, advanced attribute panels and comparisons, compact SVG labels, axes and color scales; preserve nearest sampling for wrapped phase and discrete polarity. Update interpretation pick geometry. Legacy structural maps and well logs retain their existing renderers.
+
 ## v5.0.26 — RGB depth slice navigation
 - Queue the latest slice selection while computation is active, suppress stale inline images during uncached slice calculation, prevent stale PNG export and make cancellation explicit.
 
