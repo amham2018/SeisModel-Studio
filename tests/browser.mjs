@@ -24,7 +24,7 @@ try{
    assert.equal(await page.locator('html').getAttribute('data-theme'),theme.toLowerCase());
    assert.equal(await page.locator('#b'+theme).getAttribute('aria-pressed'),'true');
    const colors=await page.evaluate(()=>{
-    const style=e=>getComputedStyle(e),header=document.querySelector('header.topbar'),brand=header.querySelector('.brand'),option=document.querySelector('#workspaceTab option'),select=document.querySelector('#workspaceTab');
+    const style=e=>getComputedStyle(e),header=document.querySelector('header.topbar'),brand=header.querySelector('.brand'),option=document.querySelector('#workspaceTab option:not(:checked)'),select=document.querySelector('#workspaceTab');
     return {header:style(header).backgroundColor,brand:style(brand).color,optionBg:style(option).backgroundColor,optionFg:style(option).color,selectBg:style(select).backgroundColor};
    });
    assert.equal(colors.header,theme==='Dark'?'rgb(17, 21, 28)':'rgb(255, 255, 255)');
