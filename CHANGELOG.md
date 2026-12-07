@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.0.2 — Native plot headings
+- Render dynamic seismic and geological model headings and selected prestack coordinates as sharp SVG text, matching native plot axes.
+- Retain canvas headings for image exports and truncate long headings on narrow screens.
+- Update the visible build version.
+
 ## v5.0.1 — Native seismic plot axes
 - Browser-rendered SVG depth, time and coordinate labels with wider axis margins; canvas labels retained for PNG exports.
 - Corrected model zoom, pan and pick coordinates for high-DPI displays.
