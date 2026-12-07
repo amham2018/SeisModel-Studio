@@ -2,17 +2,17 @@
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
-**[Launch SeisModel Studio v4.8.3 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
+**[Launch SeisModel Studio v5.0.0 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
 
 Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
 
-Created by Ameur Hamdane · v4.8.3 · MIT License
+Created by Ameur Hamdane · v5.0.0 · MIT License
 
-**Current release:** v4.8.3, experimental R&D workbench (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
+**Release:** v5.0.0, experimental R&D workbench (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
 
-## v5.0.0 release candidate (development branch)
+## v5.0.0 release scope
 
-See [candidate scope, validation evidence and outstanding requirements](RELEASE-v5.0.0-rc.1.md). The live release remains v4.8.3 until acceptance.
+See [release scope, validation evidence and limitations](RELEASE-v5.0.0.md). CPU worker is the default; WebGPU remains experimental and physical GPU performance is unverified.
 
 ## Tutorial and documentation
 
@@ -32,7 +32,7 @@ Open `index.html` in a modern browser. The application is self-contained; no bui
 
 ## Features
 
-- Opt-in experimental persistent WebGPU DEM with bounded dense pair search and short-run CPU parity. See [GPU DEM methods](V4.8.3-GPU-DEM.md).
+- Opt-in experimental persistent WebGPU DEM with bounded spatial hash-grid contact search and short-run CPU parity. See [GPU DEM methods](V4.8.3-GPU-DEM.md).
 
 - CPU-worker particle mechanics and exact spatial-index rasterization; see [v4.8.3 methods](V4.8.2-WORKERS.md).
 
