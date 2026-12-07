@@ -116,6 +116,20 @@ try{
  await page.evaluate(()=>document.getElementById('pre46FluidRun').click());
  assert.match(await page.locator('#pre46FluidStatus').textContent(),/^Vp /);
  await page.locator('[data-step="14"]').click();
+ // Exercise the actual new reference laboratory controls and canvas.
+ await page.locator('#v50Lab summary').click();
+ for(const [button,pattern] of [['#v50Run',/^RTM correlation image/],['#v50Volume',/^3D final pressure slice/]]){
+  await page.locator(button).click();
+  await page.waitForFunction(()=>/^(RTM correlation image|3D final pressure slice|Error:)/.test(document.getElementById('v50Status').textContent)&&!document.getElementById('v50Run').disabled);
+  assert.match(await page.locator('#v50Status').textContent(),pattern);
+  assert(await page.evaluate(()=>{const c=document.getElementById('v50Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i]);}return hi>lo;}));
+ }
+ await page.locator('#v50Velocity').fill('0');await page.locator('#v50Run').click();
+ await page.waitForFunction(()=>document.getElementById('v50Status').textContent.startsWith('Error:'));
+ assert.match(await page.locator('#v50Status').textContent(),/outside supported ranges/);
+ await page.locator('#v50Velocity').fill('1800');await page.locator('#v50Lab summary').click();
+ console.log('Seismic reference laboratory browser controls, output and input validation passed');
+
  await page.evaluate(()=>{document.getElementById('sg47_nx').value=51;document.getElementById('sg47_nz').value=101;});
  await page.locator('#sg47Run').click();assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);assert(await page.locator('#sg47Results').isVisible());
  const readout=await page.locator('#sg47Readout').textContent();await page.locator('#sg47Geo').click({position:{x:100,y:80}});assert.notEqual(await page.locator('#sg47Readout').textContent(),readout);
