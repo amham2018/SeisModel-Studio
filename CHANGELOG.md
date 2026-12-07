@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.5 — Precision seismic rendering
+- Render variable-density seismic directly at device-pixel resolution with continuous palette interpolation for interpolated display; preserve modeled amplitudes and nearest-sample mode.
+- Refine native SVG frame and typography.
+
 ## v5.0.4 — Compact seismic plots
 - Reduce plot gutter width, axis typography and spacing modestly; use a slightly shorter main section while retaining native SVG labels and all data ranges.
 
