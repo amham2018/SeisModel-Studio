@@ -12,6 +12,22 @@ function volume50(p,layers){
  if(!vp.every(Number.isFinite)||!vs.every(Number.isFinite)||!rho.every(Number.isFinite)||vp.some(v=>v<=0)||vs.some(v=>v<=0)||rho.some(v=>v<=0))throw Error('Invalid Float32 properties');
  return {p:{...p},vp,vs,rho,lith};
 }
+// Explicit SI regular-grid interchange, with trilinear interpolation.
+function volume50Import(raw,p){
+ if(typeof raw!=='string'||new Blob([raw]).size>8*1024*1024)throw Error('Volume file exceeds 8 MiB limit');
+ const q=JSON.parse(raw);if(!q||q.schema!=='seismodel-volume/1')throw Error('Unsupported volume schema');
+ const {nx,ny,nz,dx,dy,dz}=q,N=nx*ny*nz,M=p.nx*p.ny*p.nz;
+ if(![nx,ny,nz,p.nx,p.ny,p.nz].every(v=>Number.isInteger(v)&&v>=3)||N>1000000||M>1000000||![dx,dy,dz,p.dx,p.dy,p.dz].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid imported volume grid');
+ if(!Array.isArray(q.vp)||q.vp.length!==N||!q.vp.every(v=>Number.isFinite(v)&&v>=100&&v<=15000))throw Error('Invalid imported P-wave velocity');
+ if((p.nx-1)*p.dx>(nx-1)*dx||(p.ny-1)*p.dy>(ny-1)*dy||(p.nz-1)*p.dz>(nz-1)*dz)throw Error('Imported volume does not cover target grid');
+ const vp=new Float32Array(M),at=(x,y,z)=>q.vp[(x*ny+y)*nz+z];
+ for(let x=0;x<p.nx;x++)for(let y=0;y<p.ny;y++)for(let z=0;z<p.nz;z++){
+ const xx=x*p.dx/dx,yy=y*p.dy/dy,zz=z*p.dz/dz,i=Math.min(nx-2,Math.floor(xx)),j=Math.min(ny-2,Math.floor(yy)),k=Math.min(nz-2,Math.floor(zz));let v=0;
+ for(let a=0;a<2;a++)for(let b=0;b<2;b++)for(let c=0;c<2;c++)v+=at(i+a,j+b,k+c)*(a?xx-i:1-xx+i)*(b?yy-j:1-yy+j)*(c?zz-k:1-zz+k);
+ vp[(x*p.ny+y)*p.nz+z]=v;
+ }
+ return {p:{...p},vp};
+}
 function acoustic3D50(p,velocity,sources,receivers){
  const {nx,ny,nz,dx,dy,dz,nt,dt}=p,N=nx*ny*nz;
  if(![nx,ny,nz].every(v=>Number.isInteger(v)&&v>=3)||!Number.isInteger(nt)||nt<1||N>1000000||N*nt>30000000||![dx,dy,dz,dt].every(v=>Number.isFinite(v)&&v>0)||velocity.length!==N)throw Error('Invalid 3D acoustic grid or work budget');
