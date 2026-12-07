@@ -267,11 +267,13 @@ function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',s
  if(!svg)return;
  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','none');svg.replaceChildren();
  function node(tag,attrs,txt){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(txt!==undefined)el.textContent=txt;svg.append(el);return el;}
- node('rect',{x:0,y:T-10,width:L-.75,height:B-T+20,fill:'#fff'});
- node('rect',{x:0,y:B+1,width:w,height:Math.max(0,h-B-1),fill:'#fff'});
+ // Mask every canvas annotation outside the data rectangle before drawing native text.
+ node('rect',{x:0,y:0,width:w,height:T,fill:'#fff'});
+ node('rect',{x:0,y:T,width:L,height:B-T,fill:'#fff'});
+ node('rect',{x:0,y:B,width:w,height:Math.max(0,h-B),fill:'#fff'});
  node('rect',{x:L,y:T,width:R-L,height:B-T,stroke:'#8a9ba8','stroke-width':1,fill:'none','vector-effect':'non-scaling-stroke'});
  const compact=cv.id==='model';const text=(x,y,value,anchor='middle',extra={})=>node('text',{x,y,'text-anchor':anchor,fill:'#263746','font-size':compact?9:10,'font-weight':500,...extra},value);
- if(title||selectedLabel){node('rect',{x:0,y:0,width:w,height:T-10,fill:'#fff'});if(title){const el=text(L,T-6,title,'start',{'font-size':compact?10:11,'font-weight':500,'class':'studio-native-title'});const room=Math.max(1,w-L-12);if(el.getComputedTextLength()>room){let short=title;while(short.length>1&&el.getComputedTextLength()>room){short=short.slice(0,-1);el.textContent=short+'…';}const tip=document.createElementNS(ns,'title');tip.textContent=title;el.append(tip);}}if(selectedLabel){text(Math.max(L+65,Math.min(R-65,selectedX)),T-6,selectedLabel,'middle',{'font-size':10,'font-weight':500,fill:'#16746d','class':'studio-native-selection'});}}
+ if(title||selectedLabel){if(title){const el=text(L,T-6,title,'start',{'font-size':compact?10:11,'font-weight':500,'class':'studio-native-title'});const room=Math.max(1,w-L-12);if(el.getComputedTextLength()>room){let short=title;while(short.length>1&&el.getComputedTextLength()>room){short=short.slice(0,-1);el.textContent=short+'…';}const tip=document.createElementNS(ns,'title');tip.textContent=title;el.append(tip);}}if(selectedLabel){text(Math.max(L+65,Math.min(R-65,selectedX)),T-6,selectedLabel,'middle',{'font-size':10,'font-weight':500,fill:'#16746d','class':'studio-native-selection'});}}
  for(const tick of yTicks){const y=T+tick.f*(B-T);node('path',{d:'M '+(L-5)+' '+y+' H '+L,stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(L-5,y,tick.label,'end',{'dominant-baseline':'middle'});}
  for(const tick of xTicks){const x=L+tick.f*(R-L);node('path',{d:'M '+x+' '+B+' V '+(B+5),stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(x,B+12,tick.label);}
  if(ylabel)text(12,(T+B)/2,ylabel,'middle',{transform:'rotate(-90 12 '+((T+B)/2)+')','font-size':compact?10:11,'font-weight':500});
