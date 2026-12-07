@@ -17,7 +17,7 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.9');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.10');
  assert.equal(await page.locator('#renderStyle').inputValue(),'interpolated');
  assert(await page.locator('#compact-seismic-viewer-v506').count()===1);
  assert(await page.locator('#neutral-seismic-viewer-v507').count()===1);
@@ -71,7 +71,8 @@ try{
  await page.setViewportSize({width:1440,height:900});
  await page.reload();await idle();
  assert(await page.locator('#compact-parameters-v509').count()===1);
- assert(await page.locator('#lx').evaluate(el=>el.getBoundingClientRect().height<=24),'Compact survey input');
+ assert(await page.locator('#dense-parameters-v5010').count()===1);
+ assert(await page.locator('#lx').evaluate(el=>el.getBoundingClientRect().height<=21),'Compact survey input');
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
  // Search must accept typing and use the original workflow navigation.
  await page.locator('#bFind').click();
