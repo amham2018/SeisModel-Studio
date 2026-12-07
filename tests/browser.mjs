@@ -143,6 +143,19 @@ try{
  await page.evaluate(()=>{document.getElementById('dem48_cols').value=8;document.getElementById('dem48_rows').value=6;document.getElementById('dem48_steps').value=20;document.getElementById('sg47_nx').value=31;document.getElementById('sg47_nz').value=31;});
  await page.locator('#dem48Run').click();await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Complete'));
  assert(await page.locator('#dem48Results').isVisible());assert.match(await page.locator('#dem48Readout').textContent(),/48 particles/);
+ // Checkpoint controls must not claim a CPU snapshot is a GPU restart file.
+ await page.locator('details').filter({has:page.locator('#dem84Save')}).locator('summary').click();
+ assert(await page.locator('#dem84Save').isDisabled());
+ assert(await page.locator('#dem84Load').isVisible());
+ await page.locator('#dem84Load').setInputFiles({name:'bad-checkpoint.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+ await page.locator('#dem48Run').click();
+ await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Error:'));
+ assert.match(await page.locator('#dem48Status').textContent(),/Select WebGPU to resume checkpoint/);
+ await page.locator('#dem84Load').setInputFiles([]);
+ await page.locator('#dem48Run').click();
+ await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Complete'));
+ assert(await page.locator('#dem84Save').isDisabled());
+ console.log('Checkpoint controls reject CPU resume and recover on a fresh run');
  await page.locator('#dem48Transfer').click();await page.waitForFunction(()=>/^(Particle raster transferred|Error:)/.test(document.getElementById('dem48Status').textContent));assert.equal(await page.locator('#dem48Status').textContent(),'Particle raster transferred');assert(await page.locator('#sg47Results').isVisible());assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);
  await page.locator('[data-step="16"]').click();assert(await page.locator('#step16').isVisible());await page.locator('#cp81Cap').fill('1');assert.equal(await page.evaluate(()=>cpuCount()),1);await page.locator('#cp81Mode').selectOption('cpu');await page.locator('#cp81Bench').click();await page.waitForFunction(()=>document.getElementById('cp81Result').textContent.startsWith('CPU stencil'));assert.match(await page.locator('#cp81Estimate').textContent(),/65,536 cells/);assert.deepEqual(errors,[]);
  console.log('Browser regression passed');
