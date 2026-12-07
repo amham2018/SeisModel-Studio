@@ -77,3 +77,20 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);f
 @media(max-width:1150px){#workspace>article{grid-template-columns:minmax(0,1fr)}#workspace>article>:is(.seismic-section,.model-section,.desktop-dashboard){grid-column:1;grid-row:auto}}
 @media(max-width:950px){#workspace{grid-template-columns:minmax(0,1fr);padding:10px!important}#workspace>aside{position:static;max-height:none}#parameterScroll,#workspace .run-dock{max-height:none;overflow:visible!important}#workspaceNavigation{padding:8px 10px}#workspaceNavigation .workflow{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar-inner{padding:10px!important}.b-theme-tools{margin-left:0}#workspace>article{gap:10px}}
 @media(max-width:420px){#workspace article section{padding:10px!important}#workspace .viewer-primary,#workspace .velocity-tools,#workspace .velocity-overlay-tools{grid-template-columns:minmax(0,1fr)}#workspace .property-tabs{flex-wrap:wrap}#workspace .property-tabs button{min-width:0;flex:1 1 80px}#studioResourceToggle{padding:8px}#studioResourceMonitor #studioResourceState{display:inline}}
+
+/* Override legacy light-only surfaces, including native select popup options. */
+html[data-theme] header.topbar,html[data-theme] header.topbar .topbar-inner{background:var(--bar)!important;color:var(--text)!important;box-shadow:none}
+html[data-theme] header.topbar :is(.brand,a){color:var(--textStrong)!important}
+html[data-theme] header.topbar small{color:var(--muted)!important}
+html[data-theme] select,html[data-theme] select :is(option,optgroup){color-scheme:inherit;background:var(--panel)!important;color:var(--text)!important}
+html[data-theme] select option:checked{background:var(--seg)!important;color:var(--textStrong)!important}
+html[data-theme] #workspace select option:disabled{color:var(--muted)!important}
+html[data-theme] #workspace :is(.palette-option,.palette-trigger){background:var(--panel)!important;color:var(--text)!important}
+html[data-theme] #workspace .palette-option:is(:hover,:focus-visible,[aria-selected=true]){background:var(--seg)!important;color:var(--textStrong)!important}
+#workspace>article{grid-template-rows:auto auto auto;align-content:start}
+#workspace .desktop-dashboard::before{content:"Model summary";grid-column:1/-1;font-size:14px;font-weight:700;color:var(--textStrong)}
+#workspace .desktop-dashboard{align-self:start}
+#studioResourceToggle::after{content:"Resource monitor";margin-left:auto;color:var(--text)}
+html[data-theme] #workspace input:disabled,html[data-theme] #workspace select:disabled{opacity:1;color:var(--muted)!important;background:var(--seg)!important}
+html[data-theme] #workspace input[type=range]:disabled{opacity:.65}
+html[data-theme] #workspace .disabled-field{opacity:1}
