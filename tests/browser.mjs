@@ -17,7 +17,7 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.15');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.16');
  assert(!(await page.locator('#workspaceNavigation .b-advanced').isVisible()));
  assert.equal(await page.locator('#workspaceTab optgroup').count(),0);
  assert.equal(await page.locator('#workspaceTab option[value="7"]').count(),1);
@@ -143,12 +143,13 @@ try{
  assert.deepEqual(budgetChecks,{reject:true,accept:true});
  console.log('Depth and bounded stress fixture:',depth.arr.length,'samples');
  // New isolated prestack panel and fluid substitution integration.
- await page.locator('[data-step="13"]').click();
+ await page.locator('#workspaceTab').selectOption('13');
  assert(await page.locator('#step13').isVisible());
  await page.evaluate(()=>{document.getElementById('water').value='300';document.getElementById('geoMode').value='body';document.getElementById('pre46Model').value='reference';});
  await page.locator('#pre46Run').click();
  assert.match(await page.locator('#pre46Status').textContent(),/^PP angle gather/);
  assert(await page.locator('#pre46Results').isVisible());
+ assert.equal(await page.locator('[data-result="pre46Results"]').getAttribute('aria-selected'),'true');
  assert(await page.evaluate(()=>{const c=document.getElementById('pre46Canvas'),a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return a.some((v,i)=>i%4!==3&&v<240)}));
  assert(await page.locator('#pre46Canvas + svg.studio-native-axes text').count()>5,'Prestack native SVG axes');
  // Display-only transformations, trace selection and view reset.
@@ -194,7 +195,7 @@ try{
  assert.match(await page.locator('#pre46Status').textContent(),/^PS offset gather/);
  await page.evaluate(()=>document.getElementById('pre46FluidRun').click());
  assert.match(await page.locator('#pre46FluidStatus').textContent(),/^Vp /);
- await page.locator('[data-step="14"]').click();
+ await page.locator('#workspaceTab').selectOption('14');
  // Exercise the actual new reference laboratory controls and canvas.
  await page.locator('#v50Lab summary').click();
  for(const [button,pattern] of [['#v50Run',/^RTM correlation image/],['#v50Volume',/^3D final pressure slice/]]){
@@ -235,7 +236,7 @@ try{
  await page.evaluate(()=>{document.getElementById('sg47_nx').value=51;document.getElementById('sg47_nz').value=101;});
  await page.locator('#sg47Run').click();assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);assert(await page.locator('#sg47Results').isVisible());
  const readout=await page.locator('#sg47Readout').textContent();await page.locator('#sg47Geo').click({position:{x:100,y:80}});assert.notEqual(await page.locator('#sg47Readout').textContent(),readout);
- await page.locator('[data-step="15"]').click();
+ await page.locator('#workspaceTab').selectOption('15');
  await page.evaluate(()=>{document.getElementById('dem48_cols').value=8;document.getElementById('dem48_rows').value=6;document.getElementById('dem48_steps').value=20;document.getElementById('sg47_nx').value=31;document.getElementById('sg47_nz').value=31;});
  await page.locator('#dem48Run').click();await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Complete'));
  assert(await page.locator('#dem48Results').isVisible());assert.match(await page.locator('#dem48Readout').textContent(),/48 particles/);
@@ -253,6 +254,6 @@ try{
  assert(await page.locator('#dem84Save').isDisabled());
  console.log('Checkpoint controls reject CPU resume and recover on a fresh run');
  await page.locator('#dem48Transfer').click();await page.waitForFunction(()=>/^(Particle raster transferred|Error:)/.test(document.getElementById('dem48Status').textContent));assert.equal(await page.locator('#dem48Status').textContent(),'Particle raster transferred');assert(await page.locator('#sg47Results').isVisible());assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);
- await page.locator('[data-step="16"]').click();assert(await page.locator('#step16').isVisible());await page.locator('#cp81Cap').fill('1');assert.equal(await page.evaluate(()=>cpuCount()),1);await page.locator('#cp81Mode').selectOption('cpu');await page.locator('#cp81Bench').click();await page.waitForFunction(()=>document.getElementById('cp81Result').textContent.startsWith('CPU stencil'));assert.match(await page.locator('#cp81Estimate').textContent(),/65,536 cells/);assert.deepEqual(errors,[]);
+ await page.locator('#workspaceTab').selectOption('16');assert(await page.locator('#step16').isVisible());await page.locator('#cp81Cap').fill('1');assert.equal(await page.evaluate(()=>cpuCount()),1);await page.locator('#cp81Mode').selectOption('cpu');await page.locator('#cp81Bench').click();await page.waitForFunction(()=>document.getElementById('cp81Result').textContent.startsWith('CPU stencil'));assert.match(await page.locator('#cp81Estimate').textContent(),/65,536 cells/);assert.deepEqual(errors,[]);
  console.log('Browser regression passed');
 }catch(err){await mkdir('test-output',{recursive:true});const diagnostics=await page.evaluate(()=>({status:document.getElementById('status')?.textContent,demStatus:document.getElementById('dem48Status')?.textContent,structuralStatus:document.getElementById('sg47Status')?.textContent,liveDirty:typeof liveDirty==='undefined'?null:liveDirty,busy:typeof busy==='undefined'?null:busy,projectLoad:window.__projectLoadResult})).catch(e=>({error:e.message}));await writeFile('test-output/browser-failure.json',JSON.stringify({error:err.stack,diagnostics,pageErrors:errors},null,2));console.error(diagnostics,errors);await page.screenshot({path:'test-output/browser-failure.png',fullPage:true}).catch(()=>{});throw err;}finally{await browser.close();await new Promise(r=>server.close(r));}
