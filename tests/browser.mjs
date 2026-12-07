@@ -16,6 +16,26 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ // Presentation acceptance at requested viewport sizes, both themes and focus.
+ for(const width of [1440,390]){
+  await page.setViewportSize({width,height:900});
+  for(const theme of ['Light','Dark']){
+   await page.locator('#b'+theme).click();
+   assert.equal(await page.locator('html').getAttribute('data-theme'),theme.toLowerCase());
+   assert.equal(await page.locator('#b'+theme).getAttribute('aria-pressed'),'true');
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Page overflow: '+width+' '+theme);
+   await page.locator('#bFocus').click();
+   assert.equal(await page.locator('html').getAttribute('data-focus'),'1');
+   assert(!(await page.locator('#workspace>aside').isVisible()));
+   assert(await page.locator('#view').isVisible());
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Focus overflow: '+width+' '+theme);
+   await page.locator('#bFocus').click();
+   assert(await page.locator('#workspace>aside').isVisible());
+  }
+ }
+ await page.setViewportSize({width:1440,height:900});
+ await page.reload();await idle();
+ assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
  await page.evaluate(()=>{const set=(k,v)=>document.getElementById(k).value=v;document.getElementById('liveUpdate').checked=false;set('dim','3D');set('lx',80);set('ly',100);set('dx',40);set('dy',50);set('domain','Time');set('ns',256);set('dt',4);set('cpuThreads','1');});
  await generate();
  const baseline=await page.evaluate(()=>({c:D.c,arr:Array.from(D.arr)}));
