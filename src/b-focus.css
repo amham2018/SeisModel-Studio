@@ -131,3 +131,17 @@ html[data-theme] #workspace .palette-option{background:var(--button-bg)!importan
 html[data-theme] #workspace .palette-option:is(:hover,:focus-visible,[aria-selected=true]){background:var(--button-hover)!important;color:var(--button-text)!important}
 html[data-theme] #studioResourceToggle{border-radius:0}
 @media(prefers-reduced-motion:reduce){html[data-theme] button{transition:none!important}}
+
+/* Compact button heights only: preserve production widths and existing layout. */
+html[data-theme] #workspace button:not(.palette-option):not(.palette-trigger){
+ height:auto!important;min-height:24px!important;padding-block:3px!important;line-height:16px!important;
+}
+html[data-theme] #workspace #run{min-height:32px!important;padding-block:6px!important}
+html[data-theme] #workspaceNavigation .step-button{height:auto!important;min-height:26px!important;padding-block:3px!important;line-height:16px!important}
+html[data-theme] #workspaceNavigation .step-button::before{height:20px;flex-basis:20px}
+html[data-theme] #workspaceNavigation .b-advanced .step-button{min-height:24px!important}
+html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:28px!important;height:auto!important;padding-block:4px!important;line-height:16px!important}
+@media(pointer:coarse),(max-width:950px){
+ html[data-theme] #workspace button:not(.palette-option):not(.palette-trigger),html[data-theme] #workspaceNavigation .step-button,html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:36px!important}
+ html[data-theme] #workspace #run{min-height:40px!important}
+}
