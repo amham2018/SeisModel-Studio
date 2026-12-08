@@ -16,6 +16,7 @@ const regionalBathymetrySource = Object.freeze({
     processing: 'Regional subset, nearest-neighbor resampling to 0.01°, decimetre quantization and offshore bilinear interpolation',
     extent: [2, 51, 8, 56]
 });
+let regionalWorkspaceActive = false;
 const regionalDefaultId = 'dutch-north-sea';
 const regionalEtopoSource = Object.freeze({
     id:'noaa-etopo-2022-v1-regional',
@@ -135,8 +136,9 @@ function regionalColumn(c, x, y) {
     const {bathymetry, zone, south, horizons, top} = c.regional;
     const {mx, my} = geom(c, x, y, 0);
     const [lon, lat] = regionalLonLat(mx, my, zone, south);
-    const water = -regionalSample(bathymetry, lon, lat, true);
-    if (!(water > 0)) throw Error('No offshore bathymetry depth at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
+    const mapDepth = -regionalSample(bathymetry, lon, lat, true);
+    if (!(mapDepth > 0)) throw Error('No offshore bathymetry depth at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
+    const water=c.regional.seabed?.mode==='constant'?c.regional.seabed.depth:mapDepth;
     const bounds = [];
     let last = water, lastTime = 2*water/1500, interval = top;
     for (const horizon of horizons) {
@@ -254,8 +256,9 @@ function regionalHorizon(input) {
 function regionalProjectRecord(state = regionalState) {
     if (!state.enabled && !state.survey && !state.horizons.length) return undefined;
     const {enabled,survey,horizons,top} = state;
+    const seabed=regionalSeabed(state.seabed);
     const bathymetrySource = regionalSource(survey?.regionId ?? regionalDefaultId);
-    return {enabled,survey,top,version:2,bathymetryId:bathymetrySource.id,bathymetrySource,
+    return {enabled,survey,top,seabed,version:2,bathymetryId:bathymetrySource.id,bathymetrySource:regionalSeabedSource(bathymetrySource,seabed),
         horizons:horizons.map(h=>({...h,grid:{...h.grid,values:Array.from(h.grid.values,v=>Number.isFinite(v)?v:null)}}))};
 }
 
@@ -285,7 +288,21 @@ function regionalReadProject(record) {
         return {...regionalHorizon(h),regionId};
     });
     if (new Set(horizons.map(h=>h.regionId+'\n'+h.name)).size !== horizons.length) throw Error('Horizon names must be unique within a region.');
-    return {enabled:record.enabled,survey,horizons,top:regionalInterval(record.top),bathymetry:null};
+    return {enabled:record.enabled,survey,horizons,top:regionalInterval(record.top),seabed:regionalSeabed(record.seabed),bathymetry:null};
+}
+
+function regionalSeabed(input) {
+    if (input===undefined || input===null || input.mode==='published') return {mode:'published'};
+    if (input.mode==='constant' && Number.isFinite(input.depth) && input.depth>=.1 && input.depth<=12000) {
+        return {mode:'constant',depth:input.depth};
+    }
+    throw Error('Enter a constant seabed depth from 0.1 to 12,000 m.');
+}
+
+function regionalSeabedSource(source,seabed) {
+    if (seabed.mode==='published') return source;
+    return {title:'User-assigned constant seabed',kind:'Modeled',datum:source.datum,unit:'m',
+        depth:seabed.depth,convention:'Depth positive down',coverageMask:source};
 }
 
 function regionalConfiguration(c) {
@@ -303,7 +320,8 @@ function regionalConfiguration(c) {
             throw Error('Horizon "'+h.name+'" and survey must use the same UTM hemisphere.');
         }
     }
-    c.regional = {bathymetry,regionId,source,zone,south,horizons,top};
+    const seabed=regionalSeabed(regionalState.seabed);
+    c.regional = {bathymetry,regionId,source:regionalSeabedSource(source,seabed),seabed,zone,south,horizons,top};
     c.layers = horizons.map((h,i)=>[i+1,h.below[0],h.below[2],h.below[1]]);
     c.structure = regionalGet(regionId).name+' regional';
     c.overridePreset = false;

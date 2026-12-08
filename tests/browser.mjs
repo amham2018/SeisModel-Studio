@@ -293,17 +293,30 @@ try{
  // A real application path exercises the bundled DTM, horizon units and seismic engine.
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- await page.locator('#regionalSurvey summary').click();
+ const selectRegion=async()=>{
+  await page.locator('#regionalApply').click();
+  assert(await page.locator('#regionalSeabed').isVisible());
+  await page.locator('#regionalInsertSeabed').click();
+  await page.locator('#regionalCatalogue').waitFor();
+  assert(await page.evaluate(()=>liveDirty));
+ };
+ const createRegional=async()=>{
+  await page.locator('#regionalConfirmHorizons').click();
+  await page.locator('#regionalConfirmIntervals').click();
+  await page.locator('#regionalCreate').click();
+  await idle();
+ };
+ await page.locator('#chooseRegional').click();
+ assert(await page.locator('[data-regional-step="4"]').isDisabled());
+ assert(await page.locator('#step1').isHidden());
  await page.waitForFunction(()=>regionalBathymetryCache.has(regionalDefaultId));
- await page.locator('#regionalApply').click();
- await page.waitForFunction(()=>!liveDirty&&!!D?.c.regional);
- await page.locator('[data-step="1"]').click();
- await page.locator('#regionalCatalogue summary').click();
+ await selectRegion();
  const horizon={name:'Synthetic regression horizon',crs:'EPSG:4326',reference:'below-seabed',unit:'ft',
   source:{kind:'synthetic',provider:'Regression fixture',reference:'Synthetic grid',license:'CC0',processing:'Assigned constant depths'},
   grid:{x0:3.98,y0:52.99,dx:.14,dy:.12,nx:2,ny:2,values:[1000,1000,1000,1000]},below:[3000,1500,2.3]};
  await page.locator('#regionalImport').setInputFiles({name:'horizon.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(horizon))});
- await page.waitForFunction(()=>!liveDirty&&D?.c.regional?.horizons.length===1);
+ await page.waitForFunction(()=>regionalState.horizons.length===1);
+ await createRegional();
  const regional=await page.evaluate(()=>{
   const c=D.c,col=earthColumn(c,0,0);
   return {water:col.water,thickness:col.bounds[0]-col.water,time:eventList(c,0,0)[0][0],
@@ -329,12 +342,13 @@ try{
  assert.equal(availability.count,98);
  assert.deepEqual(availability.failed,[]);
  assert(availability.cacheSize<=2);
- await page.locator('[data-step="0"]').click();
+ await page.locator('[data-regional-step="0"]').click();
  await page.locator('#regionalRegion').selectOption('taranaki');
  await page.waitForFunction(()=>regionalBathymetryCache.has('taranaki'));
  assert.match(await page.locator('#regionalSurveySummary').textContent(),/Taranaki Basin/);
  assert.match(await page.locator('#regionalSurveyStatus').textContent(),/Active · Dutch North Sea/);
- await page.locator('#regionalApply').click();
+ await selectRegion();
+ await createRegional();
  await page.waitForFunction(()=>!liveDirty&&D?.c.regional?.regionId==='taranaki');
  const newRegion=await page.evaluate(()=>{
   const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
@@ -350,9 +364,10 @@ try{
  assert.equal(newRegion.restored,'taranaki');
  assert.equal(newRegion.storedHorizons,1);
  assert.deepEqual(errors,[]);
- await page.locator('[data-step="1"]').click();
+ await page.locator('[data-regional-step="2"]').click();
  await page.locator('#regionalAddPublished').click();
- await page.waitForFunction(()=>!liveDirty&&D?.c.regional?.horizons[0]?.name===regionalPublishedName);
+ await page.waitForFunction(()=>regionalState.horizons.some(h=>h.name===regionalPublishedName));
+ await createRegional();
  const published=await page.evaluate(()=>{
   const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
   const reload=regionalReadProject(regionalProjectRecord());
@@ -365,7 +380,38 @@ try{
  assert.match(published.source.reference,/10\.25921\/xs0z-z845/);
  assert.equal(published.saved,'Base of sediment · GlobSed');
  assert(await page.locator('#regionalAddPublished').isDisabled());
+ await page.locator('#chooseInspired').click();
+ await idle();
+ assert(await page.evaluate(()=>!D.c.regional&&val('lx')==='9600'));
+ await page.locator('[data-step="1"]').click();
+ assert(await page.locator('#step1').isVisible());
+ await page.locator('#chooseRegional').click();
+ assert.equal(await page.locator('#chooseRegional').getAttribute('aria-pressed'),'true');
+ assert.equal(await page.evaluate(()=>regionalState.survey.regionId),'taranaki');
  assert.deepEqual(errors,[]);
- console.log('Regional bathymetry, horizon import and interval seismic passed');
+ await page.locator('[data-regional-step="1"]').click();
+ await page.locator('#regionalSeabedMode').selectOption('constant');
+ await page.locator('#regionalSeabedDepth').fill('80');
+ await page.locator('#regionalInsertSeabed').click();
+ await page.locator('#regionalCatalogue').waitFor();
+ await createRegional();
+ const assigned=await page.evaluate(()=>{
+  const c=D.c,source=regionalManifest(c).bathymetry;
+  return {water:earthColumn(c,0,0).water,kind:source.kind,mask:source.coverageMask.title};
+ });
+ assert.equal(assigned.water,80);
+ assert.equal(assigned.kind,'Modeled');
+ assert.match(assigned.mask,/NOAA ETOPO/);
+ await page.locator('#regionalOutput > summary').click();
+ const [project]=await Promise.all([page.waitForEvent('download'),page.locator('#save').click()]);
+ await page.locator('#file').setInputFiles(await project.path());
+ await page.locator('#regionalIntervalStage').waitFor();
+ assert(await page.evaluate(()=>!D&&regionalState.seabed.depth===80));
+ await page.locator('#regionalConfirmIntervals').click();
+ await page.locator('#regionalCreate').click();
+ await idle();
+ assert(await page.evaluate(()=>earthColumn(D.c,0,0).water===80));
+ assert.deepEqual(errors,[]);
+ console.log('Dedicated regional workflow and inspired model switching passed');
  console.log('Browser regression passed');
 }catch(err){await mkdir('test-output',{recursive:true});const diagnostics=await page.evaluate(()=>({status:document.getElementById('status')?.textContent,demStatus:document.getElementById('dem48Status')?.textContent,structuralStatus:document.getElementById('sg47Status')?.textContent,liveDirty:typeof liveDirty==='undefined'?null:liveDirty,busy:typeof busy==='undefined'?null:busy,projectLoad:window.__projectLoadResult})).catch(e=>({error:e.message}));await writeFile('test-output/browser-failure.json',JSON.stringify({error:err.stack,diagnostics,pageErrors:errors},null,2));console.error(diagnostics,errors);await page.screenshot({path:'test-output/browser-failure.png',fullPage:true}).catch(()=>{});throw err;}finally{await browser.close();await new Promise(r=>server.close(r));}

@@ -1,10 +1,12 @@
-# Regional Earth Modeling in SeisModel Studio v6.0.0
+# Regional Earth Modeling in SeisModel Studio
 
-1. In **Survey geometry**, choose 2D or 3D, then open **Regional survey**, and choose one of 98 entries in **Bathymetry region**. Drag a selection or edit its west, south, east and north bounds in signed degrees. Apply the survey to switch the active model. The workspace uses the WGS 84 / UTM zone and hemisphere of the survey centre. A 2D line uses the selection’s mid-latitude. The 3D survey uses a UTM-aligned rectangle and existing bin spacing.
-2. In **Earth model**, open **Regional horizons & interval velocities**. Enter the assigned Vp, Vs and density below the seabed. A seabed-only model is valid. Import horizon grids for the active region and order included entries from shallow to deep. Other regions’ horizons stay in the project catalogue. Each entry specifies the interval immediately below its surface. The final interval extends to the model bottom.
-3. Generate a time or depth section. All active bins must have offshore coverage and valid, ordered horizons. Zoom, velocity overlays, depth-property exports and normal seismic exports use the regional earth model. Current-model prestack gathers require at least one included subsurface horizon. Their PP and PS rays use P waves in water and solid propagation below the seabed.
-4. Use **Export model provenance** to retain a JSON record of survey coordinates, source metadata, transformations and interval assignments. SEG-Y files identify the regional CRS, bathymetry and datum in the textual header and include water depth in the trace headers. The paired export includes provenance in its metadata. Project files include the regional catalogue, input grids and settings, so the model can be regenerated offline in the standalone application.
-5. Choose **Use synthetic model** to return to the procedural model controls. The project retains the catalogue and current geometry. Regional models use the browser's in-memory engine and chunked output exports. The direct out-of-core generator and native Node engine are available for procedural workflows.
+Choose **Regional modeling** at the top of the app. **Inspired models** opens the procedural workflow and keeps the regional draft available when you return.
+
+1. **Region.** Pick an offshore region, drag a rectangle or enter its bounds, and set 2D or 3D and the bin spacing. **Use this survey** sets the footprint. The model uses the WGS 84 UTM zone and hemisphere of the survey centre.
+2. **Seabed.** Insert published bathymetry for the selected region or assign a constant modeled depth in metres below its datum. The published map supplies the offshore coverage mask for both choices. A constant seabed is marked as user-assigned in provenance.
+3. **Horizons.** Add the estimated GlobSed base of sediment, import depth or two-way time grids, or continue with the seabed alone. Include and order horizons from shallow to deep. Other regions’ entries stay in the project catalogue.
+4. **Velocities.** Set Vp, Vs and density below the seabed and each included horizon. The last interval extends to the bottom of the model.
+5. **Synthetics.** Review the grid and wavelet, then select **Create synthetics**. All active bins require valid offshore coverage and ordered horizons. **Export & project** contains seismic, interval-property, provenance and project exports. Regional projects reopen in the dedicated workflow for review.
 
 ## Bathymetry
 
@@ -20,7 +22,7 @@ To reproduce the extract, run `python scripts/prepare-bathymetry.py <tile-cache-
 
 ## Published horizons
 
-After applying a geographic survey, open **Earth model → Regional horizons & interval velocities → Published horizons**. Select **Add GlobSed base of sediment** to append the published-grid estimate beneath the other included horizons. The 5 arc-minute GlobSed thickness is used as depth below the local seabed. The underlying surface is a regional estimate and its assigned Vp, Vs and density are editable starting values. [NOAA NCEI GlobSed archive and CC0 terms](https://doi.org/10.25921/xs0z-z845) · [Straume et al. (2019) methods](https://doi.org/10.1029/2018GC008115)
+After inserting a seabed, open **Horizons → Published horizons**. Select **Add GlobSed base of sediment** to append the published-grid estimate beneath the other included horizons. The 5 arc-minute GlobSed thickness is used as depth below the local seabed. The underlying surface is a regional estimate and its assigned Vp, Vs and density are editable starting values. [NOAA NCEI GlobSed archive and CC0 terms](https://doi.org/10.25921/xs0z-z845) · [Straume et al. (2019) methods](https://doi.org/10.1029/2018GC008115)
 
 The bundle provides subsets in 97 regions. The Irish Sea default footprint has incomplete source coverage. Custom survey boxes must have valid source cells at every modeled bin, and crossings cause validation to fail. Imported project horizons keep their previous inclusion state and stratigraphic order until you add or change an entry.
 
