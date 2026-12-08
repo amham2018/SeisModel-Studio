@@ -145,3 +145,17 @@ html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:28
  html[data-theme] #workspace button:not(.palette-option):not(.palette-trigger),html[data-theme] #workspaceNavigation .step-button,html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:36px!important}
  html[data-theme] #workspace #run{min-height:40px!important}
 }
+
+/* v6.0.3 — compact blue workstation presentation, inspired by the supplied reference. */
+:root[data-theme=light]{--bg:#f5f7fa;--bar:#fff;--panel:#fff;--line:#e0e5ed;--line2:#cbd5e1;--line3:#aebdce;--text:#182438;--text2:#334155;--muted:#53647a;--textStrong:#101b2d;--seg:#eaf0f8;--canvas:#f8fafc;--accent:#245fda;--stepBg:#e8efff;--button-bg:#fff;--button-text:#23334b;--button-edge:#cbd5e1;--button-hover:#edf3ff}
+:root[data-theme=dark]{--accent:#79aaff;--stepBg:#1b3156;--button-bg:#202c3e;--button-text:#e2ebfa;--button-edge:#40516b;--button-hover:#2c4262}
+html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:is(.primary,[data-ui-role="primary"],[aria-selected="true"],[aria-pressed="true"],#run):enabled{color:#fff!important;background:#245fda!important;border-color:#245fda!important}
+html[data-theme] #workspace .property-tabs button[aria-pressed=true]:enabled,html[data-theme] #workspace .property-tabs button[aria-selected=true]:enabled{background:#6545d8!important;border-color:#6545d8!important;color:white!important}
+html[data-theme] #workspaceNavigation .step-button{border-radius:6px;justify-content:center}
+html[data-theme] #workspaceNavigation .step-button[aria-selected=true]::before{background:#ffffff35;color:white}
+html[data-theme] #workspace article section,html[data-theme] #workspace .desktop-dashboard,html[data-theme] #workspace>aside{border-radius:9px;box-shadow:0 2px 8px #172c420b}
+html[data-theme] #workspace .desktop-dashboard .stat,html[data-theme] #workspace .desktop-metric{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:8px!important}
+html[data-theme] #workspace .zoom-toolbar{border-radius:7px;padding:6px}
+html[data-theme] #workspace .workspace-heading{margin-bottom:0}
+@media(min-width:1151px){#workspace{grid-template-columns:minmax(240px,280px) minmax(0,1fr);gap:12px;padding:12px!important;max-width: none}#workspace>article{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}#workspace>aside{padding:10px!important}#workspace article section,#workspace .desktop-dashboard{padding:12px!important}#workspace .viewer-primary{grid-template-columns:repeat(4,minmax(0,1fr))}}
+:root[data-focus="1"] #workspace,:root[data-focus="1"] #workspace>article{grid-template-columns:minmax(0,1fr)}
