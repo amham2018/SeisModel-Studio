@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.31 — Visual geological model library
+- Searchable compact preset picker with generated Vp section thumbnails for every existing and new option; retains original native selection and modeling handlers.
+- Add 16 procedural geological scenarios spanning structural, depositional, evaporite and volcanic settings. Previews depict standard preset geometry, not published benchmark grids or user-edited models.
+
 ## v5.0.30 — Compact seismic titles
 - Remove redundant Post-stack / Post-migration suffix from seismic display titles and canvas image annotations. Retain geometry, modeling mode and export metadata.
 
