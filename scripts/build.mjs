@@ -33,9 +33,9 @@ if(release>=0){
         const deployed=previous.match(/<meta name="version" content="([^"]+)"/)?.[1];
         const old=versionPattern.exec(deployed??'');
         if(!old)throw Error('The comparison bundle does not contain a valid release version.');
-        const expected=old[1]+'.'+old[2]+'.'+(BigInt(old[3])+1n);
-        if(expected!==version)throw Error('Changed releases require v'+expected+' after v'+deployed+'; update src/version.txt and rebuild.');
-        console.log('Release version increments one patch: v'+deployed+' → v'+version);
+        const allowed=[old[1]+'.'+old[2]+'.'+(BigInt(old[3])+1n),old[1]+'.'+(BigInt(old[2])+1n)+'.0',(BigInt(old[1])+1n)+'.0.0'];
+        if(!allowed.includes(version))throw Error('Changed releases require a next patch, minor, or major version ('+allowed.join(', ')+') after v'+deployed+'; update src/version.txt and rebuild.');
+        console.log('Release version increments: v'+deployed+' → v'+version);
     }else{
         console.log('Bundle matches the comparison revision.');
     }
