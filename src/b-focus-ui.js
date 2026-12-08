@@ -2,7 +2,7 @@
 const root=document.documentElement,F=document.getElementById('bFocus'),find=document.getElementById('bFind');
 const picker=document.getElementById('studioTheme'),media=matchMedia('(prefers-color-scheme: dark)');
 const storageKey='seismodel.presentation.theme';
-const schemes={light:'light',dark:'dark',sand:'light',ocean:'dark',forest:'dark',violet:'light'};
+const schemes={light:'light',dark:'dark',sand:'light',ocean:'dark',forest:'dark',violet:'light',glacier:'light',graphite:'dark',rose:'light',midnight:'dark'};
 try{
  const saved=localStorage.getItem(storageKey);
  if(Object.hasOwn(schemes,saved))picker.value=saved;

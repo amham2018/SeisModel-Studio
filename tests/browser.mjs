@@ -55,7 +55,7 @@ try{
  assert.equal(await page.locator('#pre46Display').inputValue(),'color');
  for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert((await frame.locator('.studio-native-title').textContent()).trim().length>0,'Native plot heading: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
  // Each theme updates the workspace, plot background and focus layout at desktop and mobile sizes.
- const themes={light:['light','#ffffff'],dark:['dark','#171c24'],sand:['light','#fff9ed'],ocean:['dark','#0f2333'],forest:['dark','#182b20'],violet:['light','#faf6ff']};
+ const themes={light:['light','#ffffff'],dark:['dark','#171c24'],sand:['light','#fff9ed'],ocean:['dark','#0f2333'],forest:['dark','#182b20'],violet:['light','#faf6ff'],glacier:['light','#f1fbff'],graphite:['dark','#202326'],rose:['light','#fff5f7'],midnight:['dark','#1b1730']};
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
   const headers=new Set();
@@ -77,8 +77,8 @@ try{
   assert.equal(headers.size,Object.keys(themes).length);
  }
  await page.reload();await idle();
- assert.equal(await page.locator('#studioTheme').inputValue(),'violet');
- assert.equal(await page.locator('html').getAttribute('data-theme'),'violet');
+ assert.equal(await page.locator('#studioTheme').inputValue(),'midnight');
+ assert.equal(await page.locator('html').getAttribute('data-theme'),'midnight');
  await page.emulateMedia({colorScheme:'dark'});
  await page.locator('#studioTheme').selectOption('system');
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
