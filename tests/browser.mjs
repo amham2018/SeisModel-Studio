@@ -292,7 +292,7 @@ try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
  await page.locator('#regionalSurvey summary').click();
- await page.waitForFunction(()=>!!regionalBathymetry);
+ await page.waitForFunction(()=>regionalBathymetryCache.has(regionalDefaultId));
  await page.locator('#regionalApply').click();
  await page.waitForFunction(()=>!liveDirty&&!!D?.c.regional);
  await page.locator('[data-step="1"]').click();
@@ -314,6 +314,39 @@ try{
  assert.equal(regional.manifest.survey.crs,'EPSG:32631');
  assert.equal(regional.manifest.bathymetry.license,'CC BY 4.0');
  assert.equal(regional.manifest.horizons[0].source.kind,'synthetic');
+ assert.deepEqual(errors,[]);
+ const availability = await page.evaluate(async()=>{
+  const failed=[];
+  for(const [id,r] of Object.entries(regionalRegions)){
+   const selection=regionalSelection(r.survey,id),grid=await regionalLoadBathymetry(id);
+   const [w,s,e,n]=selection.bounds;
+   if(![[w,s],[w,n],[e,s],[e,n],[(w+e)/2,(s+n)/2]].every(([x,y])=>regionalSample(grid,x,y,true)<0))failed.push(id);
+  }
+  return {count:Object.keys(regionalRegions).length,failed,cacheSize:regionalBathymetryCache.size};
+ });
+ assert.equal(availability.count,98);
+ assert.deepEqual(availability.failed,[]);
+ assert(availability.cacheSize<=2);
+ await page.locator('[data-step="0"]').click();
+ await page.locator('#regionalRegion').selectOption('taranaki');
+ await page.waitForFunction(()=>regionalBathymetryCache.has('taranaki'));
+ assert.match(await page.locator('#regionalSurveySummary').textContent(),/Taranaki Basin/);
+ assert.match(await page.locator('#regionalSurveyStatus').textContent(),/Active · Dutch North Sea/);
+ await page.locator('#regionalApply').click();
+ await page.waitForFunction(()=>!liveDirty&&D?.c.regional?.regionId==='taranaki');
+ const newRegion=await page.evaluate(()=>{
+  const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
+  const saved=regionalReadProject(regionalProjectRecord());
+  return {water:col.water,source:manifest.bathymetry.title,datum:manifest.outputs.depthDatum,crs:manifest.survey.crs,
+   scoped:c.regional.horizons.length,restored:saved.survey.regionId,storedHorizons:saved.horizons.length};
+ });
+ assert(newRegion.water>0);
+ assert.equal(newRegion.crs,'EPSG:32759');
+ assert.equal(newRegion.datum,'EGM2008');
+ assert.match(newRegion.source,/NOAA ETOPO/);
+ assert.equal(newRegion.scoped,0);
+ assert.equal(newRegion.restored,'taranaki');
+ assert.equal(newRegion.storedHorizons,1);
  assert.deepEqual(errors,[]);
  console.log('Regional bathymetry, horizon import and interval seismic passed');
  console.log('Browser regression passed');

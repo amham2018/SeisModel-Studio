@@ -2,6 +2,8 @@
 
 ## v6.0.0 — Regional Earth Modeling
 
+- Expanded the bathymetry dropdown to 98 offshore regions, with region-specific data sources and project catalogues.
+
 - Added interactive Dutch North Sea survey selection with UTM geometry and offline EMODnet 2024 bathymetry.
 - Added a project-persistent horizon catalogue with licensed source metadata, gridded depth and two-way time imports, and assigned interval Vp, Vs and density.
 - Connected regional water depths and stratigraphy to poststack modeling, prestack rays, velocity displays and exports while preserving the synthetic workflow.
