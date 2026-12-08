@@ -16,3 +16,5 @@ const wave={wave:'Ricker',freq:25},gather=pre46Gather([{a,b,layers}],{mode:'PP',
 
 for(const axis of ['angle','offset']){const dense=pre46Gather([{a,b,layers}],{mode:'PP',axis,max:axis==='angle'?35:400,count:221,ns:1500,dt:.002},wave);assert.equal(dense.arr.length,221*1500);assert.equal(dense.events.length,221);assert.equal(dense.coordinates.length,221);assert(dense.arr.every(Number.isFinite));assert(dense.arr.some(v=>v!==0));near(dense.coordinates[220],axis==='angle'?35:400);}
 assert.throws(()=>pre46Gather([{a,b,layers}],{mode:'PP',axis:'angle',max:35,count:222,ns:1500,dt:.002},wave));
+
+const opts={mode:'PP',axis:'angle',max:35,count:221,ns:1500,dt:.002};const full=pre46Gather([{a,b,layers}],opts,wave),part=pre46Gather([{a,b,layers}],opts,wave,17,21);assert.deepEqual(part.arr,full.arr.slice(17*opts.ns,21*opts.ns));assert.deepEqual(part.events,full.events.filter(e=>e.trace>=17&&e.trace<21));
