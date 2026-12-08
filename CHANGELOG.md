@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.30 — Compact seismic titles
+- Remove redundant Post-stack / Post-migration suffix from seismic display titles and canvas image annotations. Retain geometry, modeling mode and export metadata.
+
 ## v5.0.29 — Responsive prestack generation
 - Compute independent trace chunks in bounded CPU Web Workers; cooperative main-thread fallback when workers cannot start. Show trace progress and elapsed time, support cancellation between chunks, activate results explicitly, and preserve original sampling and physics.
 
