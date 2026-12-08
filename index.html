@@ -7809,4 +7809,21 @@ html[data-theme]:not([data-focus="1"]) #workspace>article>.seismic-section.studi
 @media(max-width:600px){html[data-theme] .topbar-inner{padding:8px 12px!important;gap:7px!important}html[data-theme] .b-theme-tools{margin-left:0}html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{font-size:11px;min-height:40px!important}html[data-theme] #modelingWorkflow{margin-inline:8px}}
 @media(pointer:coarse){html[data-theme] .b-theme-tools button,html[data-theme] #workspace .studio-result-tabs button[data-result]{min-height:36px!important}}
 </style>
+<style id="studio-raised-buttons">
+/* Raised controls: preserve existing dimensions, semantics and layout. */
+html[data-theme=light]{--raise-top:#fff;--raise-bottom:#eaf0fa;--raise-edge:#bdc9dc;--raise-ink:#172438;--raise-shadow:0 2px 3px #203b6020,0 1px 0 #fff inset,0 -1px 1px #a9b9d050 inset}
+html[data-theme=dark]{--raise-top:#344359;--raise-bottom:#202c3e;--raise-edge:#52647c;--raise-ink:#eef4ff;--raise-shadow:0 2px 4px #0006,0 1px 0 #ffffff24 inset,0 -1px 1px #0005 inset}
+html[data-theme] body :is(button,input[type=button],input[type=submit]):not(.palette-option,.studio-preset-row){
+background:linear-gradient(180deg,var(--raise-top),var(--raise-bottom))!important;color:var(--raise-ink)!important;border:1px solid var(--raise-edge)!important;box-shadow:var(--raise-shadow)!important;transition:filter .12s,box-shadow .12s,transform .12s}
+html[data-theme] body :is(button,input[type=button],input[type=submit]):not(.palette-option,.studio-preset-row):enabled:hover{filter:brightness(1.045);border-color:var(--accent)!important}
+html[data-theme] body :is(button,input[type=button],input[type=submit]):not(.palette-option,.studio-preset-row):enabled:active{transform:translateY(1px);box-shadow:inset 0 2px 4px #17243844!important;filter:brightness(.96)}
+html[data-theme] body :is(#workspace,#workspaceNavigation,.b-theme-tools,#modelingWorkflow,#studioResourceMonitor) button:not(.palette-option,.studio-preset-row):is(.primary,#run,[data-ui-role=primary],[aria-selected=true],[aria-pressed=true]):enabled{
+background:linear-gradient(180deg,#527ff5,#294ac9)!important;color:#fff!important;border:1px solid #3458d4!important;box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 2px #162e8d55,0 2px 5px #2449bc40!important}
+html[data-theme] body #workspace .property-tabs button:is([aria-selected=true],[aria-pressed=true]):enabled{background:linear-gradient(180deg,#8d70ff,#5634ce)!important;border-color:#6948d9!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 2px #35208766,0 2px 5px #5131c440!important}
+html[data-theme] body #workspaceNavigation .workflow>.step-button[data-step][aria-selected=true]{background:linear-gradient(180deg,#5883f5,#3152cd)!important;color:#fff!important;border-color:#3458d4!important;box-shadow:inset 0 1px 0 #ffffff59,inset 0 -2px 2px #162e8d55!important}
+html[data-theme] body #workspace button:is([data-ui-role=warning],[data-ui-role=danger]):enabled{background:linear-gradient(180deg,var(--raise-top),var(--warnBg))!important;color:var(--warnText)!important}
+html[data-theme] body :is(button,input[type=button],input[type=submit]):disabled{filter:none;transform:none;opacity:.55!important;box-shadow:none!important;cursor:not-allowed}
+html[data-theme] body button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html[data-theme] body button{transition:none!important}}
+</style>
 </body></html>
