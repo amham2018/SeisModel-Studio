@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.32 — Compact visual preset menu
+- Extend dropdown to available viewport height, reduce thumbnail and row sizes, remove amber selection and hover fills while retaining keyboard focus indication.
+
 ## v5.0.31 — Visual geological model library
 - Searchable compact preset picker with generated Vp section thumbnails for every existing and new option; retains original native selection and modeling handlers.
 - Add 16 procedural geological scenarios spanning structural, depositional, evaporite and volcanic settings. Previews depict standard preset geometry, not published benchmark grids or user-edited models.
