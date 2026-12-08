@@ -1,0 +1,15 @@
+<details id="regionalSurvey">
+  <summary>Regional survey · Dutch North Sea</summary>
+  <p class="note">Drag a survey box on the bathymetry map or enter bounds. A 2D survey uses the mid-latitude of the box.</p>
+  <canvas id="regionalMap" width="600" height="500" role="img" aria-label="Dutch North Sea and surrounding waters, 2–8°E and 51–56°N. Numeric survey bounds are available below."></canvas>
+  <p class="note">Water depth · shallow teal to deep blue · metres below LAT. <a href="https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1" target="_blank" rel="noopener">EMODnet DTM 2024</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+  <div class="grid">
+    <label>West (°E)<input id="regionalWest" type="number" step="0.001" value="4.02"></label>
+    <label>East (°E)<input id="regionalEast" type="number" step="0.001" value="4.08"></label>
+    <label>South (°N)<input id="regionalSouth" type="number" step="0.001" value="53.02"></label>
+    <label>North (°N)<input id="regionalNorth" type="number" step="0.001" value="53.06"></label>
+    <button type="button" id="regionalApply">Apply geographic survey</button>
+    <button type="button" id="regionalSynthetic">Use synthetic model</button>
+  </div>
+  <p id="regionalSurveyStatus" class="note" role="status"></p>
+</details>

@@ -1,0 +1,9 @@
+#regionalSurvey, #regionalCatalogue { margin: 5px 0 9px; }
+#regionalMap { height: auto; max-height: none; touch-action: none; cursor: crosshair; }
+#regionalSurvey .note, #regionalCatalogue .note { overflow-wrap: anywhere; }
+#regionalIntervals fieldset { border: 1px solid var(--line); margin: 6px 0; padding: 4px 6px; min-width: 0; }
+#regionalIntervals legend { padding: 0 3px; font-size: 11px; }
+.regional-properties { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; }
+.regional-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+#regionalCatalogue .regional-actions button { width: auto; }
+#step1.regional-active > .grid, #step1.regional-active #geologicalBodies { display: none; }

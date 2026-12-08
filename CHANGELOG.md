@@ -1,5 +1,13 @@
 # Changelog
 
+## v6.0.0 — Regional Earth Modeling
+
+- Added interactive Dutch North Sea survey selection with UTM geometry and offline EMODnet 2024 bathymetry.
+- Added a project-persistent horizon catalogue with licensed source metadata, gridded depth and two-way time imports, and assigned interval Vp, Vs and density.
+- Connected regional water depths and stratigraphy to poststack modeling, prestack rays, velocity displays and exports while preserving the synthetic workflow.
+- Accounted for regional, prestack, structural and worker buffers in memory checks. Added bounded prestack worker cancellation and response validation.
+- Documented provenance, supported data conventions and conversion tools in [Regional Earth Modeling](REGIONAL.md).
+
 ## v5.0.33 — Memory tracking reliability
 - Make buffer tracking available before initial model generation; traverse mixed arrays, maps, sets and deep cyclic graphs without recursion, deduplicating shared backing buffers.
 

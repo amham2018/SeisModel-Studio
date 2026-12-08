@@ -1,0 +1,264 @@
+(() => {
+    const surveyPanel = $('regionalSurvey'), map = $('regionalMap');
+    const fields = ['regionalWest','regionalSouth','regionalEast','regionalNorth'];
+    const [west,south,east,north] = regionalBathymetrySource.extent;
+    const report = (id, message) => { $(id).textContent = message; };
+    let drag = null, image = null, applying = false, importing = false;
+
+    function currentBounds() {
+        return fields.map(id => $(id).valueAsNumber);
+    }
+
+    function setBounds(bounds) {
+        fields.forEach((id, i) => { $(id).value = bounds[i]; });
+    }
+
+    function coordinates(x,y) {
+        return [(x-west)/(east-west)*map.width, (north-y)/(north-south)*map.height];
+    }
+
+    function geographic(ev) {
+        const r = map.getBoundingClientRect();
+        const f = t => Math.max(.001, Math.min(.999,t));
+        return [west+(east-west)*f((ev.clientX-r.left)/r.width), north-(north-south)*f((ev.clientY-r.top)/r.height)];
+    }
+
+    function drawMap() {
+        if (!regionalBathymetry) return;
+        const ctx = map.getContext('2d'), g = regionalBathymetry;
+        if (!image) {
+            image = ctx.createImageData(map.width,map.height);
+            for (let j = 0; j < g.ny; j++) for (let i = 0; i < g.nx; i++) {
+                const value = g.values[(g.ny-1-j)*g.nx+i], p = (j*g.nx+i)*4;
+                const f = Math.min(1, -value/95);
+                const rgb = !Number.isFinite(value) ? [132,142,149]
+                    : value >= 0 ? [213,220,198] : [38-24*f,146-94*f,151-43*f];
+                image.data.set([...rgb,255],p);
+            }
+        }
+        ctx.putImageData(image,0,0);
+        ctx.font = '15px system-ui';
+        ctx.textBaseline = 'top';
+        ctx.lineWidth = 1;
+        for (let x = 3; x < east; x++) {
+            const [p] = coordinates(x,north);
+            ctx.strokeStyle = '#fff6';
+            ctx.beginPath(); ctx.moveTo(p,0); ctx.lineTo(p,map.height); ctx.stroke();
+            ctx.fillStyle = 'white'; ctx.fillText(x+'°E',p+4,4);
+        }
+        for (let y = 52; y < north; y++) {
+            const [,p] = coordinates(west,y);
+            ctx.beginPath(); ctx.moveTo(0,p); ctx.lineTo(map.width,p); ctx.stroke();
+            ctx.fillText(y+'°N',4,p+4);
+        }
+        const [w,s,e,n] = currentBounds();
+        if ([w,s,e,n].every(Number.isFinite)) {
+            const [x,y] = coordinates(w,n), [xx,yy] = coordinates(e,s);
+            ctx.strokeStyle = '#ffd458';
+            ctx.lineWidth = 3;
+            if (val('dim') === '2D') {
+                ctx.beginPath(); ctx.moveTo(x,(y+yy)/2); ctx.lineTo(xx,(y+yy)/2); ctx.stroke();
+            } else ctx.strokeRect(x,y,xx-x,yy-y);
+        }
+    }
+
+    async function showMap() {
+        try {
+            await regionalLoadBathymetry();
+            drawMap();
+        } catch (error) {
+            report('regionalSurveyStatus',error.message);
+        }
+    }
+
+    surveyPanel.addEventListener('toggle', () => { if (surveyPanel.open) showMap(); });
+    for (const id of [...fields,'dim']) $(id).addEventListener('input',drawMap);
+    map.addEventListener('pointerdown', ev => {
+        if (!regionalBathymetry || ev.button !== 0) return;
+        drag = geographic(ev);
+        map.setPointerCapture(ev.pointerId);
+    });
+    map.addEventListener('pointermove', ev => {
+        if (!drag) return;
+        const [x,y] = geographic(ev);
+        setBounds([Math.min(x,drag[0]),Math.min(y,drag[1]),Math.max(x,drag[0]),Math.max(y,drag[1])].map(v=>Number(v.toFixed(4))));
+        drawMap();
+    });
+    map.addEventListener('lostpointercapture', () => { drag = null; });
+
+    function changed() {
+        requestLive();
+        studioEstimateSurvey();
+    }
+
+    $('regionalApply').onclick = async () => {
+        if (applying) return;
+        applying = true;
+        const button = $('regionalApply');
+        button.disabled = true;
+        try {
+            if (busy || largeProcessing || labJobActive || traceExportBusy) throw Error('Finish active operations before applying a survey.');
+            if (researchGrid) throw Error('Clear the imported Vp grid before applying a regional survey.');
+            const survey = regionalSelection(currentBounds()), [w,s,e,n] = survey.bounds;
+            const bathymetry = await regionalLoadBathymetry();
+            if (busy || largeProcessing || labJobActive || traceExportBusy || researchGrid) throw Error('The current workspace is busy or has an imported Vp grid.');
+            const is2D = val('dim') === '2D', lat = (s+n)/2, lon = (w+e)/2;
+            if (!(regionalSample(bathymetry,lon,lat,true) < 0)) throw Error('Select a survey centred on offshore bathymetry coverage.');
+            const [x0] = regionalUtm(w,lat,survey.zone), [x1] = regionalUtm(e,lat,survey.zone);
+            const [,y0] = regionalUtm(lon,is2D ? lat : n,survey.zone), [,y1] = regionalUtm(lon,s,survey.zone);
+            const lx = Math.round(x1-x0), ly = Math.round(y0-y1);
+            if (lx < num('dx') || (!is2D && ly < num('dy'))) throw Error('Increase survey extent or reduce bin size.');
+            const footprint = [[x0,y0],[x1,y0],...(is2D?[]:[[x0,y1],[x1,y1]])];
+            if (footprint.some(([x,y]) => !(regionalSample(bathymetry,...regionalLonLat(x,y,survey.zone),true) < 0))) {
+                throw Error('The survey corners must have offshore bathymetry coverage.');
+            }
+            for (const [id,value] of Object.entries({x0: x0.toFixed(3),y0:y0.toFixed(3),az:90,lx,ly:is2D ? num('ly') : ly})) {
+                $(id).value = value;
+            }
+            regionalState = {...regionalState, enabled:true, survey};
+            dimensionUI();
+            changed();
+            refresh();
+        } catch (error) {
+            report('regionalSurveyStatus',error.message);
+        } finally {
+            applying = false;
+            button.disabled = false;
+        }
+    };
+
+    $('regionalSynthetic').onclick = () => {
+        if (!regionalState.enabled) return;
+        regionalState = {...regionalState,enabled:false};
+        changed();
+        refresh();
+    };
+
+    function properties(title, values, update) {
+        const group = document.createElement('fieldset');
+        const legend = document.createElement('legend');
+        legend.textContent = title;
+        const grid = document.createElement('div');
+        grid.className = 'regional-properties';
+        const inputs = ['Vp (m/s)','Vs (m/s)','Density (g/cm³)'].map((label,i) => {
+            const wrapper = document.createElement('label');
+            wrapper.textContent = label;
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.step = 'any';
+            input.value = values[i];
+            wrapper.append(input);
+            grid.append(wrapper);
+            input.addEventListener('change', () => {
+                try {
+                    update(regionalInterval(inputs.map(el=>el.valueAsNumber)));
+                    inputs.forEach(el => el.removeAttribute('aria-invalid'));
+                    report('regionalCatalogueStatus','Interval properties applied.');
+                    if (regionalState.enabled) changed();
+                } catch (error) {
+                    input.setAttribute('aria-invalid','true');
+                    report('regionalCatalogueStatus',error.message+' The previous interval is still active.');
+                }
+            });
+            return input;
+        });
+        group.append(legend,grid);
+        return group;
+    }
+
+    function modify(index, operation) {
+        const items = regionalState.horizons.slice();
+        if (operation === 'remove') items.splice(index,1);
+        else if (operation === 'toggle') items[index] = {...items[index],included:!items[index].included};
+        else [items[index],items[index+operation]] = [items[index+operation],items[index]];
+        regionalState = {...regionalState,horizons:items};
+        if (regionalState.enabled) changed();
+        refresh();
+    }
+
+    function refresh() {
+        const {enabled,survey,horizons,top} = regionalState;
+        $('regionalSynthetic').disabled = !enabled;
+        $('regionalProvenance').disabled = !enabled;
+        $('step1').classList.toggle('regional-active',enabled);
+        report('regionalMode', enabled ? 'Regional model active · assigned Vp, Vs and density' : 'Synthetic model active · apply a geographic survey to use this catalogue.');
+        report('regionalSurveyStatus', enabled ? 'Active · WGS 84 / UTM '+survey.zone+'N · EPSG:326'+survey.zone
+            +' · vertical datum LAT. Seismic output is synthetic.' : 'Synthetic model active.');
+        const list = $('regionalIntervals');
+        list.replaceChildren(properties('Below seabed',top,value=>{regionalState={...regionalState,top:value};}));
+        horizons.forEach((h,i) => {
+            const entry = document.createElement('details'), summary = document.createElement('summary'), meta = document.createElement('p');
+            summary.textContent = h.name + (h.included ? '' : ' (excluded)');
+            meta.className = 'note';
+            meta.textContent = [h.source.kind+' · '+h.crs+' · '+h.reference+' · '+h.unit,h.source.provider,h.source.reference,
+                h.source.license,h.source.processing].join(' · ');
+            const controls = document.createElement('div');
+            controls.className = 'regional-actions';
+            for (const [label,op,disabled] of [[h.included?'Exclude':'Include','toggle',false],['Move up',-1,i===0],
+                ['Move down',1,i===horizons.length-1],['Remove','remove',false]]) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = label;
+                button.disabled = disabled;
+                button.onclick = ()=>modify(i,op);
+                controls.append(button);
+            }
+            entry.append(summary,meta,controls,properties('Below '+h.name,h.below,below=>{
+                regionalState = {...regionalState,horizons:regionalState.horizons.map((item,j)=>j===i?{...item,below}:item)};
+            }));
+            list.append(entry);
+        });
+        drawMap();
+    }
+
+    $('regionalImport').onchange = async ev => {
+        const file = ev.target.files[0];
+        if (!file || importing) return;
+        importing = true;
+        ev.target.disabled = true;
+        try {
+            if (file.size > 4*1048576) throw Error('Horizon files are limited to 4 MiB.');
+            studioCheckAllocation(file.size*8,'Horizon import');
+            const input = JSON.parse(await file.text());
+            if (input?.normalized !== undefined) throw Error('Standalone horizon files must contain values in the declared unit.');
+            const horizon = regionalHorizon(input);
+            if (regionalState.horizons.length >= 12) throw Error('The catalogue holds up to 12 horizons.');
+            if (regionalState.horizons.some(h=>h.name===horizon.name)) throw Error('A horizon with that name is already in the catalogue.');
+            regionalState = {...regionalState,horizons:[...regionalState.horizons,horizon]};
+            if (regionalState.enabled) changed();
+            refresh();
+            report('regionalCatalogueStatus',horizon.name+' imported. Generate to validate survey coverage and stratigraphic order.');
+        } catch (error) {
+            report('regionalCatalogueStatus','Import failed. '+error.message);
+        } finally {
+            importing = false;
+            ev.target.disabled = false;
+            ev.target.value = '';
+        }
+    };
+
+    $('regionalExample').onclick = () => {
+        const example = {name:'Synthetic example horizon',crs:'EPSG:4326',reference:'below-seabed',unit:'m',
+            source:{kind:'synthetic',provider:'SeisModel Studio',reference:'Generated example grid',license:'CC0-1.0',
+                processing:'Four manually assigned example depths for the default survey.'},
+            grid:{x0:3.98,y0:52.99,dx:.14,dy:.12,nx:2,ny:2,values:[250,310,280,350]},below:[2800,1500,2.25]};
+        download('synthetic_horizon_example.json',[JSON.stringify(example,null,2)],'application/json');
+    };
+
+    $('regionalProvenance').onclick = () => {
+        try {
+            const c = D && !liveDirty ? D.c : config(true);
+            if (!c.regional) throw Error('Apply a regional survey first.');
+            download('regional_model_provenance.json',[JSON.stringify(regionalManifest(c),null,2)],'application/json');
+        } catch (error) {
+            report('regionalCatalogueStatus',error.message);
+        }
+    };
+
+    document.addEventListener('seismodel-project-load', ev => {
+        if (!ev.detail.ok) return;
+        if (regionalState.survey) setBounds(regionalState.survey.bounds);
+        refresh();
+    });
+    refresh();
+})();
