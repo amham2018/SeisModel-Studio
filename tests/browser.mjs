@@ -19,7 +19,7 @@ try{
  await idle();
  assert.equal(await page.evaluate(()=>{const b=new ArrayBuffer(64),a=[0,new Uint8Array(b),new DataView(b),new Map([['x',new Uint8Array(32)]])];a.push(a);let deep=a;for(let i=0;i<20000;i++)deep={next:deep};return studioTrackedBytes([deep,a]);}),96);
 
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.33');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v6.0.0');
  assert.equal(await page.locator('#structure optgroup[label="Additional geological scenarios"] option').count(),16);
  assert.equal(await page.locator('.studio-preset-trigger canvas').count(),1);
  assert.doesNotMatch(await page.locator('#view + svg .studio-native-title').textContent(),/Post-stack|Post-migration/);
@@ -288,5 +288,33 @@ try{
  console.log('Checkpoint controls reject CPU resume and recover on a fresh run');
  await page.locator('#dem48Transfer').click();await page.waitForFunction(()=>/^(Particle raster transferred|Error:)/.test(document.getElementById('dem48Status').textContent));assert.equal(await page.locator('#dem48Status').textContent(),'Particle raster transferred');assert(await page.locator('#sg47Results').isVisible());assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);assert.equal(await page.locator('[data-result="sg47Results"]').getAttribute('aria-selected'),'true');
  await page.locator('#workspaceTab').selectOption('16');assert(await page.locator('#step16').isVisible());await page.locator('#cp81Cap').fill('1');assert.equal(await page.evaluate(()=>cpuCount()),1);await page.locator('#cp81Mode').selectOption('cpu');await page.locator('#cp81Bench').click();await page.waitForFunction(()=>document.getElementById('cp81Result').textContent.startsWith('CPU stencil'));assert.match(await page.locator('#cp81Estimate').textContent(),/65,536 cells/);assert.deepEqual(errors,[]);
+ // A real application path exercises the bundled DTM, horizon units and seismic engine.
+ await page.goto('http://127.0.0.1:'+server.address().port);
+ await idle();
+ await page.locator('#regionalSurvey summary').click();
+ await page.waitForFunction(()=>!!regionalBathymetry);
+ await page.locator('#regionalApply').click();
+ await page.waitForFunction(()=>!liveDirty&&!!D?.c.regional);
+ await page.locator('[data-step="1"]').click();
+ await page.locator('#regionalCatalogue summary').click();
+ const horizon={name:'Synthetic regression horizon',crs:'EPSG:4326',reference:'below-seabed',unit:'ft',
+  source:{kind:'synthetic',provider:'Regression fixture',reference:'Synthetic grid',license:'CC0',processing:'Assigned constant depths'},
+  grid:{x0:3.98,y0:52.99,dx:.14,dy:.12,nx:2,ny:2,values:[1000,1000,1000,1000]},below:[3000,1500,2.3]};
+ await page.locator('#regionalImport').setInputFiles({name:'horizon.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(horizon))});
+ await page.waitForFunction(()=>!liveDirty&&D?.c.regional?.horizons.length===1);
+ const regional=await page.evaluate(()=>{
+  const c=D.c,col=earthColumn(c,0,0);
+  return {water:col.water,thickness:col.bounds[0]-col.water,time:eventList(c,0,0)[0][0],
+   vp:earthMaterial(c,col,col.bounds[0]+1)[0],manifest:regionalManifest(c)};
+ });
+ assert(regional.water>20 && regional.water<35);
+ assert(Math.abs(regional.thickness-304.8)<.001);
+ assert(Math.abs(regional.time-2*regional.water/1500-2*304.8/2000)<1e-6);
+ assert.equal(regional.vp,3000);
+ assert.equal(regional.manifest.survey.crs,'EPSG:32631');
+ assert.equal(regional.manifest.bathymetry.license,'CC BY 4.0');
+ assert.equal(regional.manifest.horizons[0].source.kind,'synthetic');
+ assert.deepEqual(errors,[]);
+ console.log('Regional bathymetry, horizon import and interval seismic passed');
  console.log('Browser regression passed');
 }catch(err){await mkdir('test-output',{recursive:true});const diagnostics=await page.evaluate(()=>({status:document.getElementById('status')?.textContent,demStatus:document.getElementById('dem48Status')?.textContent,structuralStatus:document.getElementById('sg47Status')?.textContent,liveDirty:typeof liveDirty==='undefined'?null:liveDirty,busy:typeof busy==='undefined'?null:busy,projectLoad:window.__projectLoadResult})).catch(e=>({error:e.message}));await writeFile('test-output/browser-failure.json',JSON.stringify({error:err.stack,diagnostics,pageErrors:errors},null,2));console.error(diagnostics,errors);await page.screenshot({path:'test-output/browser-failure.png',fullPage:true}).catch(()=>{});throw err;}finally{await browser.close();await new Promise(r=>server.close(r));}

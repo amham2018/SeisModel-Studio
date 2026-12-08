@@ -1,16 +1,18 @@
 # SeisModel Studio
 
+**v6.0.0 Regional Earth Modeling** adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance. See [Regional Earth Modeling](REGIONAL.md).
+
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
-**[Launch SeisModel Studio v5.0.0 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
+**[Launch SeisModel Studio v6.0.0 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
 
 Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
 
-Created by Ameur Hamdane · v5.0.0 · MIT License
+Created by Ameur Hamdane · v6.0.0 · MIT License
 
-**Release:** v5.0.0, experimental R&D workbench (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
+**Release:** v6.0.0, Regional Earth Modeling (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
 
-## v5.0.0 release scope
+## Previous release evidence
 
 See [release scope, validation evidence and limitations](RELEASE-v5.0.0.md). CPU worker is the default; WebGPU remains experimental and physical GPU performance is unverified.
 
