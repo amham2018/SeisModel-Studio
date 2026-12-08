@@ -22,7 +22,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="MIT"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.2"/><title>SeisModel Studio v6.1.2</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="MIT"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.3"/><title>SeisModel Studio v6.1.3</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
 </style><style>
@@ -69,7 +69,15 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.2</strong></small> &nbsp; <a href="#license">MIT License</a></div><div class="b-theme-tools"><div class="b-theme-switch" role="group" aria-label="Theme"><button type="button" id="bLight" aria-pressed="false">Light</button><button type="button" id="bDark" aria-pressed="false">Dark</button></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.3</strong></small> &nbsp; <a href="#license">MIT License</a></div><div class="b-theme-tools"><label class="b-theme-picker" for="studioTheme">Theme <select id="studioTheme">
+ <option value="system">System</option>
+ <option value="light">Light</option>
+ <option value="dark">Dark</option>
+ <option value="sand">Sand</option>
+ <option value="ocean">Ocean</option>
+ <option value="forest">Forest</option>
+ <option value="violet">Violet</option>
+ </select></label><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="workflowLoad">Load project</button>
@@ -4895,11 +4903,23 @@ async function labJobTick(fraction,detail){labJobUpdate(fraction,detail);await l
 // Plot coordinates stay in CSS pixels; only the backing buffer uses device pixels.
 // Browser-native SVG axes sit above the canvas; the canvas still contains labels for PNG export.
 const STUDIO_PLOT_LEFT=43,STUDIO_PLOT_TOP=24,STUDIO_PLOT_BOTTOM=29,STUDIO_MODEL_RIGHT=65;
-function studioPlotDark(){return document.documentElement.dataset.theme==='dark';}
+let studioPlotThemeCache=null;
+function studioPlotTheme(){
+ const theme=document.documentElement.dataset.theme;
+ if(studioPlotThemeCache?.theme!==theme||!studioPlotThemeCache){
+  const style=getComputedStyle(document.documentElement),dark=studioPlotDark();
+  const bg=style.getPropertyValue('--plot-bg').trim()||(dark?'#171c24':'#ffffff');
+  const ink=style.getPropertyValue('--plot-ink').trim()||(dark?'#dce3ec':'#263746');
+  const rgb=[1,3,5].map(i=>parseInt(bg.slice(i,i+2),16));
+  studioPlotThemeCache={theme,bg,ink,rgb};
+ }
+ return studioPlotThemeCache;
+}
+function studioPlotDark(){return document.documentElement.dataset.colorScheme==='dark';}
 function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',selectedLabel='',selectedX=0,legend=null}){
  const ns='http://www.w3.org/2000/svg',svg=cv.parentElement.querySelector('.studio-native-axes');
  if(!svg)return;
- const bg=studioPlotDark()?'#171c24':'#fff',ink=studioPlotDark()?'#dce3ec':'#263746';
+ const {bg,ink}=studioPlotTheme();
  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','none');svg.replaceChildren();
  function node(tag,attrs,txt){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(txt!==undefined)el.textContent=txt;svg.append(el);return el;}
  // Mask every canvas annotation outside the data rectangle before drawing native text.
@@ -4957,7 +4977,7 @@ function studioWatchPlots(ids,redraw){
  window.addEventListener('resize',check);
  if(window.matchMedia){let query;const monitor=()=>{query?.removeEventListener('change',monitor);query=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');query.addEventListener('change',monitor);check();};monitor();}
 }
-function axes(ctx,w,h,title,xlabel,ylabel,xend,yend){ctx.fillStyle=studioPlotDark()?'#171c24':'#ffffff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#172c42';ctx.font='11px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='left';ctx.fillText(title,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP-6,Math.max(1,w-STUDIO_PLOT_LEFT-20));ctx.font='12px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='center';ctx.fillText(xlabel,w/2,h-8);ctx.save();ctx.translate(13,h/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylabel,0,0);ctx.restore();ctx.textAlign='start';ctx.textBaseline='alphabetic';}function velocityColor(v){let name=$('vpPalette').value;if(name!=='original'&&palettes[name]){let a=palettes[name],t=Math.max(0,Math.min(1,(v-1500)/4100))*(a.length-1),k=Math.floor(t),f=t-k;return a[k].map((n,j)=>Math.round(n+(a[Math.min(k+1,a.length-1)][j]-n)*f));}let stops=[[1500,[22,39,115]],[2000,[36,115,185]],[2600,[54,194,178]],[3200,[191,217,91]],[3800,[247,173,50]],[4500,[205,69,40]],[5600,[111,22,67]]];for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){let [a,A]=stops[i-1],[b,B]=stops[i],t=Math.max(0,(v-a)/(b-a));return A.map((n,j)=>Math.round(n+(B[j]-n)*t))}return stops.at(-1)[1]}
+function axes(ctx,w,h,title,xlabel,ylabel,xend,yend){ctx.fillStyle=studioPlotTheme().bg;ctx.fillRect(0,0,w,h);ctx.fillStyle='#172c42';ctx.font='11px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='left';ctx.fillText(title,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP-6,Math.max(1,w-STUDIO_PLOT_LEFT-20));ctx.font='12px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='center';ctx.fillText(xlabel,w/2,h-8);ctx.save();ctx.translate(13,h/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylabel,0,0);ctx.restore();ctx.textAlign='start';ctx.textBaseline='alphabetic';}function velocityColor(v){let name=$('vpPalette').value;if(name!=='original'&&palettes[name]){let a=palettes[name],t=Math.max(0,Math.min(1,(v-1500)/4100))*(a.length-1),k=Math.floor(t),f=t-k;return a[k].map((n,j)=>Math.round(n+(a[Math.min(k+1,a.length-1)][j]-n)*f));}let stops=[[1500,[22,39,115]],[2000,[36,115,185]],[2600,[54,194,178]],[3200,[191,217,91]],[3800,[247,173,50]],[4500,[205,69,40]],[5600,[111,22,67]]];for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){let [a,A]=stops[i-1],[b,B]=stops[i],t=Math.max(0,(v-a)/(b-a));return A.map((n,j)=>Math.round(n+(B[j]-n)*t))}return stops.at(-1)[1]}
 const vpZoom={x:0,y:0,zx:1,zy:1};
 const earthRanges={velocity:[1500,5500],density:[.1,3.5],impedance:[0,25]};const earthRangeDefaults={velocity:[1500,5500],density:[.1,3.5],impedance:[0,25]};
 function model(){if(!D&&!$('liveUpdate').checked){$('modelnote').textContent='Model preview pending. Regenerate model to apply current parameters.';return;}let c;try{if(!D&&(regionalWorkspaceActive||regionalState.enabled||busy)){ $('modelnote').textContent='Generate to preview the current earth model.';return;}c=D?D.c:config();}catch(error){$('modelnote').textContent=error.message;return;}let cv=$('model'),{ctx,w,h}=studioPlotCanvas(cv),y=Math.max(0,Math.min(c.ny-1,num('iy'))),W=w-STUDIO_PLOT_LEFT-STUDIO_MODEL_RIGHT,H=h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM,max=c.maxDepth;
@@ -5058,7 +5078,7 @@ let raster=style==='density'||style==='interpolated'||style.startsWith('overlay'
 if(raster){
  // Evaluate the displayed amplitude directly at backing-pixel centers, not a scaled CSS bitmap.
  const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height,lut=paletteLUT();
- if(studioPlotDark()&&val('palette')==='Blue / red'){const stops=[[65,105,255],[23,28,36],[255,75,75]];for(let i=0;i<256;i++){const t=i/255*2,k=Math.min(1,Math.floor(t)),f=t-k;for(let c=0;c<3;c++)lut[i*3+c]=Math.round(stops[k][c]*(1-f)+stops[k+1][c]*f);}}
+ if(val('palette')==='Blue / red'&&(studioPlotDark()||studioPlotTheme().bg!=='#ffffff')){const dark=studioPlotDark(),stops=[dark?[65,105,255]:[0,0,255],studioPlotTheme().rgb,dark?[255,75,75]:[255,0,0]];for(let i=0;i<256;i++){const t=i/255*2,k=Math.min(1,Math.floor(t)),f=t-k;for(let c=0;c<3;c++)lut[i*3+c]=Math.round(stops[k][c]*(1-f)+stops[k+1][c]*f);}}
  const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5)));
  const ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
  const first=Math.floor(xs[0]),last=Math.min(cols-1,Math.ceil(xs[rw-1]));
@@ -5092,7 +5112,7 @@ if(raster){
  ctx.putImageData(image,left,top);
 }
 if(mode!=='Time slice'&&style!=='density'&&style!=='interpolated'){
-ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();if(!raster){ctx.fillStyle=studioPlotDark()?'#171c24':'#ffffff';ctx.fillRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);}else ctx.globalAlpha=.72;
+ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();if(!raster){ctx.fillStyle=studioPlotTheme().bg;ctx.fillRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);}else ctx.globalAlpha=.72;
 let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style),neg=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style),line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
 let skip=Math.max(1,Math.round(num('traceSkip'))||1,Math.ceil(nx/Math.max(1,W/3))),dx=W/nx*Math.max(1,skip)*num('wiggleWidth'),first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
 for(let i=first;i<Math.min(cols,x0+nx+skip);i+=skip){let base=STUDIO_PLOT_LEFT+(i+.5-x0)*W/nx,py=j=>STUDIO_PLOT_TOP+(j+.5-y0)*H/ny,ax=j=>Math.max(-1,Math.min(1,amp(i,j)))*dx;
@@ -5672,7 +5692,7 @@ function trace(d,x,y){const i=(y*d.c.nx+x)*d.c.ns;return d.arr.subarray(i,i+d.c.
 let labView=null,labGeometry=null;
 function labPaint(panels){
  const cv=canvas,svg=e('studioLabAxes'),ns='http://www.w3.org/2000/svg';e('labResults').hidden=false;cv.hidden=false;document.querySelector('[data-result="labResults"]')?.click();
- const {w,h}=studioPlotCanvas(cv),tr=ctx.getTransform(),bg=studioPlotDark()?'#171c24':'#fff',ink=studioPlotDark()?'#dce3ec':'#263746';
+ const {w,h}=studioPlotCanvas(cv),tr=ctx.getTransform(),{bg,ink}=studioPlotTheme();
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);svg.style.display='';svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
  const node=(tag,attrs,txt)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(txt!==undefined)el.textContent=txt;svg.append(el);return el;};
  const text=(x,y,t,anchor='start',extra={})=>node('text',{x,y,fill:ink,'font-size':10,'text-anchor':anchor,...extra},t);
@@ -5692,7 +5712,7 @@ function labPaint(panels){
  });
 }
 function labAxes(c,kind,slice){const map=kind==='horizontal',cross=kind==='crossline',round=x=>Number(x.toFixed(2));return {xlabel:cross?'Inline':'Crossline',ylabel:map?'Inline':c.domain==='Depth'?'Depth (m)':'Time (ms)',x:f=>(cross?c.il:c.xl)+Math.round(f*(slice.w-1))*c.step,y:f=>map?c.il+Math.round(f*(slice.h-1))*c.step:round(f*(slice.h-1)*verticalStep(c))};}
-function labSeismicColor(t){if(studioPlotDark()){const a=2*t-1,bg=[23,28,36],target=a<0?[65,105,255]:[255,75,75];return bg.map((v,i)=>v+(target[i]-v)*Math.abs(a));}return saColor(t,'seismic');}
+function labSeismicColor(t){const {bg,rgb}=studioPlotTheme(),dark=studioPlotDark();if(dark||bg!=='#ffffff'){const a=2*t-1,target=a<0?(dark?[65,105,255]:[0,0,255]):(dark?[255,75,75]:[255,0,0]);return rgb.map((v,i)=>v+(target[i]-v)*Math.abs(a));}return saColor(t,'seismic');}
 function imagePanels(items,labels){if(!labels[0].startsWith('Interpretation'))pickMode=null;const c=items[0].c,ny=Math.max(0,Math.min(c.ny-1,n('iy')));let max=1e-20;for(const d of items.slice(0,2))for(const a of d.arr)max=Math.max(max,Math.abs(a));const panels=items.map((d,i)=>{const slice=studioRGBSliceData(d,'inline',ny);return {slice,title:labels[i],lo:-max,hi:max,unit:'relative amplitude',color:labSeismicColor,...labAxes(c,'inline',slice)};});labView=()=>labPaint(panels);labView();}
 function labLegacy(){labView=null;labGeometry=null;e('studioLabAxes').style.display='none';canvas.hidden=false;}
 function compare(a,b,label='Output'){if(!compatible(a,b))throw Error('Datasets must have identical geometry and sampling');const diff=data(a.c,labDifference(b.arr,a.arr),'difference');imagePanels([a,b,diff],['Original',label,'Difference']);const m=labMetrics(a.arr,b.arr);report('NRMS '+m.nrms.toFixed(3)+'% · correlation '+m.correlation.toFixed(4)+' · squared zero-lag correlation '+m.predictability.toFixed(4));}
@@ -5926,7 +5946,7 @@ function saRenderRGB(activate=true){
  saLastView='rgb';pickMode=null;
  const {kind,pos}=studioRGBControls(c),map=kind==='horizontal',cross=kind==='crossline',a=saRGB.map(d=>rgbResultSlice(d,kind,pos)),seis=studioRGBSliceData(source,kind,pos);if(a.some(x=>!x)){rgbDisplayPending('Computing selected slice…');studioRGBQueue();return;}
  const {ctx,w,h}=studioPlotCanvas(cv),L=STUDIO_PLOT_LEFT,T=STUDIO_PLOT_TOP,R=w-20,B=h-STUDIO_PLOT_BOTTOM,W=R-L,H=B-T,transform=ctx.getTransform();
- const rw=Math.max(1,Math.round(W*transform.a)),rh=Math.max(1,Math.round(H*transform.d)),im=ctx.createImageData(rw,rh),bg=studioPlotDark()?'#171c24':'#fff';
+ const rw=Math.max(1,Math.round(W*transform.a)),rh=Math.max(1,Math.round(H*transform.d)),im=ctx.createImageData(rw,rh),{bg}=studioPlotTheme();
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  const max=a.map(slice=>{let p=0;for(let j=0;j<slice.h;j++)for(let i=0;i<slice.w;i++)p=Math.max(p,slice.get(i,j));return Math.max(p,1e-20);});
  const gains=['studioRGBGainR','studioRGBGainG','studioRGBGainB'].map(id=>Number(e(id).value));
@@ -6936,7 +6956,7 @@ el('v50Run').addEventListener('click',()=>run(false));el('v50Volume').addEventLi
 </script><style id="b-focus-style">
 /* B Focus: presentation overrides only. */
 :root{--bg:#0E1116;--bar:#11151C;--panel:#161B22;--line:#232A35;--line2:#2E3644;--line3:#3A4352;--text:#E6EAF0;--text2:#C8D0DB;--muted:#9AA6B5;--seg:#2A3240;--textStrong:#FFFFFF;--stepBg:#2A2012;--warnBg:#3A2C12;--warnText:#F2C27A;--canvas:#0A0D12;color-scheme:dark}
-:root[data-theme=light]{--bg:#F4F5F7;--bar:#FFFFFF;--panel:#FFFFFF;--line:#E1E4EA;--line2:#C9CED8;--line3:#B8BFCB;--text:#161B22;--text2:#2F3845;--muted:#5A6574;--seg:#E6E9EF;--textStrong:#0E1116;--stepBg:#FDF1DF;--warnBg:#FBEBCB;--warnText:#6B4306;--canvas:#E9ECF1;color-scheme:light}
+:root[data-color-scheme=light]{--bg:#F4F5F7;--bar:#FFFFFF;--panel:#FFFFFF;--line:#E1E4EA;--line2:#C9CED8;--line3:#B8BFCB;--text:#161B22;--text2:#2F3845;--muted:#5A6574;--seg:#E6E9EF;--textStrong:#0E1116;--stepBg:#FDF1DF;--warnBg:#FBEBCB;--warnText:#6B4306;--canvas:#E9ECF1;color-scheme:light}
 :root{--accent:#F2A03D;--page:var(--bg);--surface:var(--panel);--inset:var(--bg);--ink:var(--text);--accent-bg:var(--stepBg);--accent-line:var(--accent);--focus:var(--accent);--ui-border:var(--line2);--ui-soft:var(--seg);--ui-ink:var(--text);--ui-green:var(--textStrong);--ui-blue:var(--textStrong);--ui-focus:var(--accent);--typeface:"DM Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace;background:var(--bg);font-size:14px}
 html,body{max-width:100%;height:auto!important;min-height:100%;overflow:visible!important}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.5 var(--typeface)}
@@ -6945,10 +6965,7 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);f
 .topbar .brand,.topbar a{color:var(--textStrong)!important}
 .topbar .studio-logo{width:32px;height:32px}
 .b-theme-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;min-width:0}
-.b-theme-switch{display:flex;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .b-theme-tools button{width:auto;padding:7px 12px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:8px;font:600 13px var(--typeface)}
-.b-theme-switch button{border:0;background:transparent}
-.b-theme-switch button[aria-pressed=true]{background:var(--seg);color:var(--textStrong)}
 #bFocus{border-color:var(--accent)}
 #workspaceNavigation{background:var(--bar);border-bottom:1px solid var(--line);min-width:0;max-width:100%;padding:8px 20px}
 #workspaceNavigation .workflow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:none!important;overflow:visible!important;padding:0!important}
@@ -7045,7 +7062,7 @@ html[data-theme] #workspace .disabled-field{opacity:1}
 
 /* Visually distinguish every actionable button from fields and card surfaces. */
 :root{--button-bg:#FBEBCB;--button-text:#3D2608;--button-edge:#A66B20;--button-hover:#F6D8A4;--button-disabled-bg:#E6E9EF;--button-disabled-text:#5A6574}
-:root[data-theme=dark]{--button-bg:#392A19;--button-text:#FFE1AE;--button-edge:#B77C36;--button-hover:#50371D;--button-disabled-bg:#232A35;--button-disabled-text:#9AA6B5}
+:root[data-color-scheme=dark]{--button-bg:#392A19;--button-text:#FFE1AE;--button-edge:#B77C36;--button-hover:#50371D;--button-disabled-bg:#232A35;--button-disabled-text:#9AA6B5}
 html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:not(.palette-option){
  background:var(--button-bg)!important;color:var(--button-text)!important;border:1px solid var(--button-edge)!important;
  font-weight:600;box-shadow:none;transition:background-color .12s,border-color .12s;
@@ -7082,8 +7099,8 @@ html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:28
 }
 
 /* v6.0.3 — compact blue workstation presentation, inspired by the supplied reference. */
-:root[data-theme=light]{--bg:#f5f7fa;--bar:#fff;--panel:#fff;--line:#e0e5ed;--line2:#cbd5e1;--line3:#aebdce;--text:#182438;--text2:#334155;--muted:#53647a;--textStrong:#101b2d;--seg:#eaf0f8;--canvas:#f8fafc;--accent:#245fda;--stepBg:#e8efff;--button-bg:#fff;--button-text:#23334b;--button-edge:#cbd5e1;--button-hover:#edf3ff}
-:root[data-theme=dark]{--accent:#79aaff;--stepBg:#1b3156;--button-bg:#202c3e;--button-text:#e2ebfa;--button-edge:#40516b;--button-hover:#2c4262}
+:root[data-color-scheme=light]{--bg:#f5f7fa;--bar:#fff;--panel:#fff;--line:#e0e5ed;--line2:#cbd5e1;--line3:#aebdce;--text:#182438;--text2:#334155;--muted:#53647a;--textStrong:#101b2d;--seg:#eaf0f8;--canvas:#f8fafc;--accent:#245fda;--stepBg:#e8efff;--button-bg:#fff;--button-text:#23334b;--button-edge:#cbd5e1;--button-hover:#edf3ff}
+:root[data-color-scheme=dark]{--accent:#79aaff;--stepBg:#1b3156;--button-bg:#202c3e;--button-text:#e2ebfa;--button-edge:#40516b;--button-hover:#2c4262}
 html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:is(.primary,[data-ui-role="primary"],[aria-selected="true"],[aria-pressed="true"],#run):enabled{color:#fff!important;background:#245fda!important;border-color:#245fda!important}
 html[data-theme] #workspace .property-tabs button[aria-pressed=true]:enabled,html[data-theme] #workspace .property-tabs button[aria-selected=true]:enabled{background:#6545d8!important;border-color:#6545d8!important;color:white!important}
 html[data-theme] #workspaceNavigation .step-button{border-radius:6px;justify-content:center}
@@ -7094,7 +7111,31 @@ html[data-theme] #workspace .zoom-toolbar{border-radius:7px;padding:6px}
 html[data-theme] #workspace .workspace-heading{margin-bottom:0}
 @media(min-width:1151px){#workspace{grid-template-columns:minmax(240px,280px) minmax(0,1fr);gap:12px;padding:12px!important;max-width: none}#workspace>article{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px}#workspace>aside{padding:10px!important}#workspace article section,#workspace .desktop-dashboard{padding:12px!important}#workspace .viewer-primary{grid-template-columns:repeat(4,minmax(0,1fr))}}
 :root[data-focus="1"] #workspace,:root[data-focus="1"] #workspace>article{grid-template-columns:minmax(0,1fr)}
-</style><script>(()=>{const root=document.documentElement,L=document.getElementById('bLight'),D=document.getElementById('bDark'),F=document.getElementById('bFocus'),find=document.getElementById('bFind'),media=matchMedia('(prefers-color-scheme: dark)');let chosen=null;try{const v=localStorage.getItem('seismodel.presentation.theme');if(v==='light'||v==='dark')chosen=v;}catch{}function theme(v,remember=false){root.dataset.theme=v;L.setAttribute('aria-pressed',String(v==='light'));D.setAttribute('aria-pressed',String(v==='dark'));if(remember){chosen=v;try{localStorage.setItem('seismodel.presentation.theme',v);}catch{}}}theme(chosen||(media.matches?'dark':'light'));L.addEventListener('click',()=>theme('light',true));D.addEventListener('click',()=>theme('dark',true));media.addEventListener?.('change',e=>{if(!chosen)theme(e.matches?'dark':'light');});function focus(on){if(on)root.dataset.focus='1';else delete root.dataset.focus;F.setAttribute('aria-pressed',String(on));F.textContent=on?'Exit focus':'Focus mode';}F.addEventListener('click',()=>focus(root.dataset.focus!=='1'));const panel=document.getElementById('bSearchPanel'),input=document.getElementById('bSearchInput'),results=document.getElementById('bSearchResults'),status=document.getElementById('bSearchStatus'),nav=document.getElementById('workspaceNavigation'),tabs=[...nav.querySelectorAll('.step-button')];const normalize=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');let matches=[];function catalog(){const entries=tabs.map((node,step)=>({node,step,label:node.textContent.trim(),group:'Workflow'}));for(const node of document.querySelectorAll('#workspace .workflow-page label[for],#workspace .workflow-page button[id],#workspace .seismic-section label[for],#workspace .model-section label[for],#workspace .run-dock label[for],#workspace .run-dock button[id]')){const target=node.tagName==='LABEL'?document.getElementById(node.htmlFor):node;if(!target||target.type==='hidden'||target.disabled||target.hidden)continue;const page=node.closest('.workflow-page'),step=page?Number(page.id.slice(4)):null,label=node.textContent.trim();if(!label)continue;entries.push({node:target,step,label,group:step===null?'Workspace':tabs[step]?.textContent.trim()||'Workflow'});}return entries;}function close(restore=false){panel.hidden=true;find.setAttribute('aria-expanded','false');if(restore)find.focus();}function choose(entry){close();focus(false);if(nav.hidden)document.getElementById('workspaceMenuToggle').click();if(entry.step!==null)tabs[entry.step]?.click();for(let p=entry.node.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;requestAnimationFrame(()=>{entry.node.scrollIntoView({block:'nearest',inline:'nearest'});entry.node.focus({preventScroll:true});});}function render(){const terms=normalize(input.value.trim()).split(/\s+/).filter(Boolean);matches=catalog().filter(e=>terms.every(term=>normalize(e.label+' '+e.group).includes(term))).slice(0,50);results.replaceChildren();for(const entry of matches){const b=document.createElement('button');b.type='button';b.append(document.createTextNode(entry.label));const small=document.createElement('small');small.textContent=entry.group;b.append(small);b.addEventListener('click',()=>choose(entry));results.append(b);}status.textContent=matches.length?matches.length+' matching tools or workflows':'No matching tools or workflows';}function open(){panel.hidden=false;find.setAttribute('aria-expanded','true');input.value='';render();input.focus();}find.addEventListener('click',()=>panel.hidden?open():close(true));input.addEventListener('input',render);panel.addEventListener('keydown',e=>{const buttons=[...results.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();close(true);}else if(e.key==='ArrowDown'){e.preventDefault();buttons[Math.min(i+1,buttons.length-1)]?.focus();}else if(e.key==='ArrowUp'){e.preventDefault();if(i<=0)input.focus();else buttons[i-1]?.focus();}else if(e.key==='Enter'&&document.activeElement===input&&matches.length){e.preventDefault();choose(matches[0]);}});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}});document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!find.contains(e.target))close();});})();</script><style id="compact-seismic-viewer-v506">
+</style><script>(()=>{
+const root=document.documentElement,F=document.getElementById('bFocus'),find=document.getElementById('bFind');
+const picker=document.getElementById('studioTheme'),media=matchMedia('(prefers-color-scheme: dark)');
+const storageKey='seismodel.presentation.theme';
+const schemes={light:'light',dark:'dark',sand:'light',ocean:'dark',forest:'dark',violet:'light'};
+try{
+ const saved=localStorage.getItem(storageKey);
+ if(Object.hasOwn(schemes,saved))picker.value=saved;
+}catch{}
+function applyTheme(){
+ const chosen=picker.value;
+ const scheme=schemes[chosen]||(media.matches?'dark':'light');
+ root.dataset.colorScheme=scheme;
+ root.dataset.theme=chosen==='system'?scheme:chosen;
+}
+applyTheme();
+picker.addEventListener('change',()=>{
+ applyTheme();
+ try{
+  if(picker.value==='system')localStorage.removeItem(storageKey);
+  else localStorage.setItem(storageKey,picker.value);
+ }catch{}
+});
+media.addEventListener?.('change',()=>{if(picker.value==='system')applyTheme();});
+function focus(on){if(on)root.dataset.focus='1';else delete root.dataset.focus;F.setAttribute('aria-pressed',String(on));F.textContent=on?'Exit focus':'Focus mode';}F.addEventListener('click',()=>focus(root.dataset.focus!=='1'));const panel=document.getElementById('bSearchPanel'),input=document.getElementById('bSearchInput'),results=document.getElementById('bSearchResults'),status=document.getElementById('bSearchStatus'),nav=document.getElementById('workspaceNavigation'),tabs=[...nav.querySelectorAll('.step-button')];const normalize=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');let matches=[];function catalog(){const entries=tabs.map((node,step)=>({node,step,label:node.textContent.trim(),group:'Workflow'}));for(const node of document.querySelectorAll('#workspace .workflow-page label[for],#workspace .workflow-page button[id],#workspace .seismic-section label[for],#workspace .model-section label[for],#workspace .run-dock label[for],#workspace .run-dock button[id]')){const target=node.tagName==='LABEL'?document.getElementById(node.htmlFor):node;if(!target||target.type==='hidden'||target.disabled||target.hidden)continue;const page=node.closest('.workflow-page'),step=page?Number(page.id.slice(4)):null,label=node.textContent.trim();if(!label)continue;entries.push({node:target,step,label,group:step===null?'Workspace':tabs[step]?.textContent.trim()||'Workflow'});}return entries;}function close(restore=false){panel.hidden=true;find.setAttribute('aria-expanded','false');if(restore)find.focus();}function choose(entry){close();focus(false);if(nav.hidden)document.getElementById('workspaceMenuToggle').click();if(entry.step!==null)tabs[entry.step]?.click();for(let p=entry.node.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;requestAnimationFrame(()=>{entry.node.scrollIntoView({block:'nearest',inline:'nearest'});entry.node.focus({preventScroll:true});});}function render(){const terms=normalize(input.value.trim()).split(/\s+/).filter(Boolean);matches=catalog().filter(e=>terms.every(term=>normalize(e.label+' '+e.group).includes(term))).slice(0,50);results.replaceChildren();for(const entry of matches){const b=document.createElement('button');b.type='button';b.append(document.createTextNode(entry.label));const small=document.createElement('small');small.textContent=entry.group;b.append(small);b.addEventListener('click',()=>choose(entry));results.append(b);}status.textContent=matches.length?matches.length+' matching tools or workflows':'No matching tools or workflows';}function open(){panel.hidden=false;find.setAttribute('aria-expanded','true');input.value='';render();input.focus();}find.addEventListener('click',()=>panel.hidden?open():close(true));input.addEventListener('input',render);panel.addEventListener('keydown',e=>{const buttons=[...results.querySelectorAll('button')],i=buttons.indexOf(document.activeElement);if(e.key==='Escape'){e.preventDefault();close(true);}else if(e.key==='ArrowDown'){e.preventDefault();buttons[Math.min(i+1,buttons.length-1)]?.focus();}else if(e.key==='ArrowUp'){e.preventDefault();if(i<=0)input.focus();else buttons[i-1]?.focus();}else if(e.key==='Enter'&&document.activeElement===input&&matches.length){e.preventDefault();choose(matches[0]);}});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();open();}});document.addEventListener('pointerdown',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!find.contains(e.target))close();});})();</script><style id="compact-seismic-viewer-v506">
 /* Compact only the seismic viewer controls. Preserve mobile touch targets. */
 #workspace .seismic-section .viewer-primary{container-type:inline-size;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;margin:3px 0 5px!important;align-items:center}
 #workspace .seismic-section .viewer-primary>div{min-width:0}
@@ -7253,7 +7294,7 @@ document.getElementById('run').addEventListener('click',()=>activate('seismic'))
 })();
 </script><style id="firstedit-v5020">
 html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]::before{content:none!important;display:none!important}
-html[data-theme=dark] #workspace .studio-plot-frame,html[data-theme=dark] #workspace :is(#view,#model){background:#171c24!important}
+html[data-color-scheme=dark] #workspace .studio-plot-frame,html[data-color-scheme=dark] #workspace :is(#view,#model){background:#171c24!important}
 @media(pointer:fine) and (min-width:601px){
 #workspace .seismic-section .viewer-primary{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px 6px!important}
 #workspace .seismic-section .viewer-primary>div:has(#display){grid-area:1/1!important}
@@ -7895,8 +7936,8 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
 })();
 </script>
 <style id="studio-reference-design-v604">
-:root[data-theme=light]{--bg:#edf2fa;--bar:#f8faff;--panel:#f9fbff;--line:#dce3ef;--line2:#c9d3e3;--line3:#aebdd1;--seg:#e6edf8;--textStrong:#101827;--text:#172438;--muted:#48566b;--accent:#1764ee;--button-bg:#f8faff;--button-edge:#c6d1e1;--button-hover:#e8f0ff}
-html[data-theme=light] body{background:linear-gradient(145deg,#f8faff,#e6effb 75%,#d9e7f7)}
+:root[data-color-scheme=light]{--bg:#edf2fa;--bar:#f8faff;--panel:#f9fbff;--line:#dce3ef;--line2:#c9d3e3;--line3:#aebdd1;--seg:#e6edf8;--textStrong:#101827;--text:#172438;--muted:#48566b;--accent:#1764ee;--button-bg:#f8faff;--button-edge:#c6d1e1;--button-hover:#e8f0ff}
+html[data-color-scheme=light] body{background:linear-gradient(145deg,#f8faff,#e6effb 75%,#d9e7f7)}
 html[data-theme] .topbar-inner{padding:9px 18px!important;gap:10px!important}
 html[data-theme] .topbar .brand{font-size:19px;font-weight:750;letter-spacing:-.45px}
 html[data-theme] .topbar .studio-logo{width:40px;height:40px;flex-basis:40px}
@@ -7913,8 +7954,8 @@ html[data-theme] #workspaceNavigation .workflow>.step-button[data-step="0"]{bord
 html[data-theme] #workspaceNavigation .workflow>.step-button[data-step="4"]{border-radius:0 9px 9px 0!important}
 @media(min-width:951px){html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]:not([data-step="4"]){clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%);padding-inline:15px!important}html[data-theme] #workspaceNavigation .workflow>.step-button[data-step="0"]{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}}
 html[data-theme] #workspace>aside,html[data-theme] #workspace article section,html[data-theme] #workspace .desktop-dashboard{border-radius:13px!important;box-shadow:0 3px 7px #172c4210,0 10px 24px #2447750b!important}
-html[data-theme=light] #workspace>article{background:#f3f7fd99;border:1px solid #dce4f1;border-radius:14px;padding:12px!important}
-html[data-theme=light] #workspace article section,html[data-theme=light] #workspace .desktop-dashboard,html[data-theme=light] #workspace>aside{background:linear-gradient(155deg,#fbfcff,#f0f5fc)!important}
+html[data-color-scheme=light] #workspace>article{background:#f3f7fd99;border:1px solid #dce4f1;border-radius:14px;padding:12px!important}
+html[data-color-scheme=light] #workspace article section,html[data-color-scheme=light] #workspace .desktop-dashboard,html[data-color-scheme=light] #workspace>aside{background:linear-gradient(155deg,#fbfcff,#f0f5fc)!important}
 html[data-theme] #workspace .workspace-heading h1{font-size:21px;letter-spacing:-.4px;font-weight:750}
 html[data-theme] #workspace .workspace-heading p{font-size:12px}
 html[data-theme] #workspace .studio-result-tabs{gap:4px;padding-bottom:8px}
@@ -7939,17 +7980,15 @@ html[data-theme] #workspace canvas{border-radius:3px}
 
 <style id="studio-design-v610">
 /* Reference-image polish: presentation only; no model or event changes. */
-:root[data-theme=light]{--bg:#edf3fc;--bar:#f8faff;--panel:#fbfcff;--line:#d6e0ef;--line2:#c7d2e3;--seg:#e8eef9;--textStrong:#101827;--text:#202b3d;--muted:#4d5a70;--accent:#1264ed}
-html[data-theme=light] .topbar{box-shadow:0 3px 14px #213b6410!important}
+:root[data-color-scheme=light]{--bg:#edf3fc;--bar:#f8faff;--panel:#fbfcff;--line:#d6e0ef;--line2:#c7d2e3;--seg:#e8eef9;--textStrong:#101827;--text:#202b3d;--muted:#4d5a70;--accent:#1264ed}
+html[data-color-scheme=light] .topbar{box-shadow:0 3px 14px #213b6410!important}
 html[data-theme] .topbar-inner{min-height:64px;justify-content:flex-start;column-gap:12px!important}
 html[data-theme] .topbar-inner>.brand{white-space:nowrap}
 html[data-theme] .topbar-inner>.brand+div{font-size:11px;line-height:1.4}
 html[data-theme] .topbar-inner>.brand+div a{font-size:11px}
 html[data-theme] .b-theme-tools{margin-left:auto;flex-wrap:wrap}
 html[data-theme] #bFind{width:clamp(220px,24vw,350px);min-height:34px;font-size:12px}
-html[data-theme] .b-theme-switch{padding:2px;border-radius:8px}
 html[data-theme] .b-theme-tools button{min-height:31px;font-size:12px}
-html[data-theme=light] .b-theme-switch button[aria-pressed=true]{background:#fff!important;color:#162237!important;box-shadow:0 1px 5px #233d641c}
 html[data-theme] #modelingWorkflow{max-width:none;width:auto;margin:5px 16px;gap:5px}
 html[data-theme] #modelingWorkflow button{min-height:27px;font-size:11px;border-radius:6px;padding:3px 10px}
 html[data-theme] #workspaceNavigation .nav-label{font-weight:700;font-size:11px;letter-spacing:.015em;padding:0 0 4px}
@@ -7966,7 +8005,7 @@ html[data-theme] #workspace .seismic-section h2::before{content:"∿";font-size:
 html[data-theme] #workspace .model-section h2::before{content:"◇";font-size:23px;line-height:1;color:var(--textStrong)}
 html[data-theme] #workspace .desktop-dashboard::before{content:"▥  Model Summary"}
 html[data-theme] #workspace .property-tabs button{flex:1 1 0;min-width:0;font-size:12px;min-height:28px}
-html[data-theme=light] #workspace :is(input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea,.palette-trigger){background:#f8faff!important;border-color:#c8d3e4!important}
+html[data-color-scheme=light] #workspace :is(input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea,.palette-trigger){background:#f8faff!important;border-color:#c8d3e4!important}
 html[data-theme] #workspace :is(input,select,button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html[data-theme] #workspace .group-heading{border-color:var(--line);padding-top:9px;margin-top:10px}
 html[data-theme] #workspace .run-dock{border-radius:8px;box-shadow:none!important}
@@ -7989,8 +8028,8 @@ html[data-theme]:not([data-focus="1"]) #workspace>article>.seismic-section.studi
 </style>
 <style id="studio-raised-buttons">
 /* Raised controls: preserve existing dimensions, semantics and layout. */
-html[data-theme=light]{--raise-top:#fff;--raise-bottom:#eaf0fa;--raise-edge:#bdc9dc;--raise-ink:#172438;--raise-shadow:0 2px 3px #203b6020,0 1px 0 #fff inset,0 -1px 1px #a9b9d050 inset}
-html[data-theme=dark]{--raise-top:#344359;--raise-bottom:#202c3e;--raise-edge:#52647c;--raise-ink:#eef4ff;--raise-shadow:0 2px 4px #0006,0 1px 0 #ffffff24 inset,0 -1px 1px #0005 inset}
+html[data-color-scheme=light]{--raise-top:#fff;--raise-bottom:#eaf0fa;--raise-edge:#bdc9dc;--raise-ink:#172438;--raise-shadow:0 2px 3px #203b6020,0 1px 0 #fff inset,0 -1px 1px #a9b9d050 inset}
+html[data-color-scheme=dark]{--raise-top:#344359;--raise-bottom:#202c3e;--raise-edge:#52647c;--raise-ink:#eef4ff;--raise-shadow:0 2px 4px #0006,0 1px 0 #ffffff24 inset,0 -1px 1px #0005 inset}
 html[data-theme] body :is(button,input[type=button],input[type=submit]):not(.palette-option,.studio-preset-row){
 background:linear-gradient(180deg,var(--raise-top),var(--raise-bottom))!important;color:var(--raise-ink)!important;border:1px solid var(--raise-edge)!important;box-shadow:var(--raise-shadow)!important;transition:filter .12s,box-shadow .12s,transform .12s}
 html[data-theme] body :is(button,input[type=button],input[type=submit]):not(.palette-option,.studio-preset-row):enabled:hover{filter:brightness(1.045);border-color:var(--accent)!important}
@@ -8003,5 +8042,72 @@ html[data-theme] body #workspace button:is([data-ui-role=warning],[data-ui-role=
 html[data-theme] body :is(button,input[type=button],input[type=submit]):disabled{filter:none;transform:none;opacity:.55!important;box-shadow:none!important;cursor:not-allowed}
 html[data-theme] body button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html[data-theme] body button{transition:none!important}}
+</style>
+<style id="studio-themes">.b-theme-picker {
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ margin:0;
+ color:var(--text);
+ font-size:12px;
+ font-weight:650;
+}
+#studioTheme {
+ width:auto;
+ min-height:34px;
+ padding:4px 8px;
+ border:1px solid var(--line2);
+ border-radius:7px;
+ color:var(--textStrong);
+ background:var(--panel);
+ font:inherit;
+}
+#studioTheme:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+@media(pointer:coarse){#studioTheme{min-height:36px}}
+
+:root[data-theme=sand] {
+ --bg:#f3ebdc;--bar:#fff6e7;--panel:#fffaf0;--seg:#ede0cc;
+ --line:#e2d2b9;--line2:#c9b695;--line3:#ad956f;
+ --text:#382c22;--text2:#4c3a2d;--textStrong:#271d17;--muted:#64513e;
+ --canvas:#fff9ed;--plot-bg:#fff9ed;--plot-ink:#453429;
+ --accent:#935423;--stepBg:#f1e1ce;--primary-top:#a66532;--primary-bottom:#79431e;
+ --raise-top:#fffdf5;--raise-bottom:#f1e4d0;--raise-edge:#c9b695;--raise-ink:#382c22;
+}
+:root[data-theme=ocean] {
+ --bg:#0b1d2b;--bar:#102838;--panel:#142e42;--seg:#21455c;
+ --line:#25465a;--line2:#365f76;--line3:#577e91;
+ --text:#e0f1fa;--text2:#c4deec;--textStrong:#f2faff;--muted:#abc9db;
+ --canvas:#0f2333;--plot-bg:#0f2333;--plot-ink:#d9eef9;
+ --accent:#78ddf7;--stepBg:#153e56;--primary-top:#24799d;--primary-bottom:#165576;
+ --raise-top:#285069;--raise-bottom:#19384d;--raise-edge:#42677f;--raise-ink:#e0f1fa;
+}
+:root[data-theme=forest] {
+ --bg:#14231b;--bar:#1a2e22;--panel:#20382a;--seg:#304e3a;
+ --line:#365642;--line2:#4d6e57;--line3:#65876f;
+ --text:#e2f0e6;--text2:#cbded1;--textStrong:#f4fcf6;--muted:#b4cebb;
+ --canvas:#182b20;--plot-bg:#182b20;--plot-ink:#e0f2e5;
+ --accent:#99dfa8;--stepBg:#304d35;--primary-top:#4b8058;--primary-bottom:#305d3c;
+ --raise-top:#3b5b44;--raise-bottom:#294334;--raise-edge:#597961;--raise-ink:#e2f0e6;
+}
+:root[data-theme=violet] {
+ --bg:#efedf8;--bar:#f9f6ff;--panel:#fcfaff;--seg:#e8e1f7;
+ --line:#ddd4ee;--line2:#c6b9de;--line3:#a999c5;
+ --text:#342846;--text2:#493957;--textStrong:#261b35;--muted:#665477;
+ --canvas:#faf6ff;--plot-bg:#faf6ff;--plot-ink:#3f3151;
+ --accent:#6c479f;--stepBg:#eae1f7;--primary-top:#8058b3;--primary-bottom:#593387;
+ --raise-top:#fffaff;--raise-bottom:#eee5f9;--raise-edge:#c6b9de;--raise-ink:#342846;
+}
+html[data-theme]:not([data-theme=light],[data-theme=dark]) #workspace :is(input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea,.palette-trigger) {
+ background:var(--bg)!important;
+ border-color:var(--line2)!important;
+}
+html[data-theme]:not([data-theme=light],[data-theme=dark]) body :is(#workspace,#workspaceNavigation,.b-theme-tools,#modelingWorkflow,#studioResourceMonitor) button:not(.palette-option,.studio-preset-row):is(.primary,#run,[data-ui-role=primary],[aria-selected=true],[aria-pressed=true]):enabled {
+ background:linear-gradient(var(--primary-top),var(--primary-bottom))!important;
+ border-color:var(--primary-bottom)!important;
+}
+html[data-theme]:not([data-theme=light],[data-theme=dark]) #workspace>article {
+ background:var(--bg);
+ border-color:var(--line);
+}
 </style>
 </body></html>

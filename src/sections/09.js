@@ -83,7 +83,7 @@ function trace(d,x,y){const i=(y*d.c.nx+x)*d.c.ns;return d.arr.subarray(i,i+d.c.
 let labView=null,labGeometry=null;
 function labPaint(panels){
  const cv=canvas,svg=e('studioLabAxes'),ns='http://www.w3.org/2000/svg';e('labResults').hidden=false;cv.hidden=false;document.querySelector('[data-result="labResults"]')?.click();
- const {w,h}=studioPlotCanvas(cv),tr=ctx.getTransform(),bg=studioPlotDark()?'#171c24':'#fff',ink=studioPlotDark()?'#dce3ec':'#263746';
+ const {w,h}=studioPlotCanvas(cv),tr=ctx.getTransform(),{bg,ink}=studioPlotTheme();
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);svg.style.display='';svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
  const node=(tag,attrs,txt)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(txt!==undefined)el.textContent=txt;svg.append(el);return el;};
  const text=(x,y,t,anchor='start',extra={})=>node('text',{x,y,fill:ink,'font-size':10,'text-anchor':anchor,...extra},t);
@@ -103,7 +103,7 @@ function labPaint(panels){
  });
 }
 function labAxes(c,kind,slice){const map=kind==='horizontal',cross=kind==='crossline',round=x=>Number(x.toFixed(2));return {xlabel:cross?'Inline':'Crossline',ylabel:map?'Inline':c.domain==='Depth'?'Depth (m)':'Time (ms)',x:f=>(cross?c.il:c.xl)+Math.round(f*(slice.w-1))*c.step,y:f=>map?c.il+Math.round(f*(slice.h-1))*c.step:round(f*(slice.h-1)*verticalStep(c))};}
-function labSeismicColor(t){if(studioPlotDark()){const a=2*t-1,bg=[23,28,36],target=a<0?[65,105,255]:[255,75,75];return bg.map((v,i)=>v+(target[i]-v)*Math.abs(a));}return saColor(t,'seismic');}
+function labSeismicColor(t){const {bg,rgb}=studioPlotTheme(),dark=studioPlotDark();if(dark||bg!=='#ffffff'){const a=2*t-1,target=a<0?(dark?[65,105,255]:[0,0,255]):(dark?[255,75,75]:[255,0,0]);return rgb.map((v,i)=>v+(target[i]-v)*Math.abs(a));}return saColor(t,'seismic');}
 function imagePanels(items,labels){if(!labels[0].startsWith('Interpretation'))pickMode=null;const c=items[0].c,ny=Math.max(0,Math.min(c.ny-1,n('iy')));let max=1e-20;for(const d of items.slice(0,2))for(const a of d.arr)max=Math.max(max,Math.abs(a));const panels=items.map((d,i)=>{const slice=studioRGBSliceData(d,'inline',ny);return {slice,title:labels[i],lo:-max,hi:max,unit:'relative amplitude',color:labSeismicColor,...labAxes(c,'inline',slice)};});labView=()=>labPaint(panels);labView();}
 function labLegacy(){labView=null;labGeometry=null;e('studioLabAxes').style.display='none';canvas.hidden=false;}
 function compare(a,b,label='Output'){if(!compatible(a,b))throw Error('Datasets must have identical geometry and sampling');const diff=data(a.c,labDifference(b.arr,a.arr),'difference');imagePanels([a,b,diff],['Original',label,'Difference']);const m=labMetrics(a.arr,b.arr);report('NRMS '+m.nrms.toFixed(3)+'% · correlation '+m.correlation.toFixed(4)+' · squared zero-lag correlation '+m.predictability.toFixed(4));}
@@ -337,7 +337,7 @@ function saRenderRGB(activate=true){
  saLastView='rgb';pickMode=null;
  const {kind,pos}=studioRGBControls(c),map=kind==='horizontal',cross=kind==='crossline',a=saRGB.map(d=>rgbResultSlice(d,kind,pos)),seis=studioRGBSliceData(source,kind,pos);if(a.some(x=>!x)){rgbDisplayPending('Computing selected slice…');studioRGBQueue();return;}
  const {ctx,w,h}=studioPlotCanvas(cv),L=STUDIO_PLOT_LEFT,T=STUDIO_PLOT_TOP,R=w-20,B=h-STUDIO_PLOT_BOTTOM,W=R-L,H=B-T,transform=ctx.getTransform();
- const rw=Math.max(1,Math.round(W*transform.a)),rh=Math.max(1,Math.round(H*transform.d)),im=ctx.createImageData(rw,rh),bg=studioPlotDark()?'#171c24':'#fff';
+ const rw=Math.max(1,Math.round(W*transform.a)),rh=Math.max(1,Math.round(H*transform.d)),im=ctx.createImageData(rw,rh),{bg}=studioPlotTheme();
  ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  const max=a.map(slice=>{let p=0;for(let j=0;j<slice.h;j++)for(let i=0;i<slice.w;i++)p=Math.max(p,slice.get(i,j));return Math.max(p,1e-20);});
  const gains=['studioRGBGainR','studioRGBGainG','studioRGBGainB'].map(id=>Number(e(id).value));
