@@ -1,5 +1,11 @@
 # Changelog
 
+## v6.0.3 — Seismic workstation interface
+
+- Reworked the desktop into a compact parameter inspector, seismic viewer and earth-property panel.
+- Added current-step parameter filtering and a collapsible inspector. Moved resource and live-update status into the header area.
+- Restyled the workflow and result tabs, with responsive layouts for narrower screens.
+
 ## v6.0.2 — Dedicated regional modeling
 
 - Added a workflow switch between Inspired models and Regional modeling.

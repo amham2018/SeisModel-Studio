@@ -119,7 +119,7 @@ html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResou
  background:var(--button-hover)!important;border-color:var(--accent)!important;
 }
 html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:is(.primary,[data-ui-role="primary"],[aria-selected="true"],[aria-pressed="true"],#run):enabled{
- background:var(--accent)!important;color:#0E1116!important;border-color:var(--accent)!important;
+ background:var(--accent)!important;color:var(--accent-ink,#0E1116)!important;border-color:var(--accent)!important;
 }
 html[data-theme] #workspace button:is([data-ui-role="warning"],[data-ui-role="danger"]):enabled{
  background:var(--warnBg)!important;color:var(--warnText)!important;border-color:var(--button-edge)!important;

@@ -73,11 +73,11 @@ try{
     const pick=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return {bg:c.backgroundColor,fg:c.color,border:c.borderTopColor,style:c.borderTopStyle};};
     return {run:pick('#run'),secondary:pick('#workspaceMenuToggle'),tab:pick('.workflow > .step-button[aria-selected="false"]'),disabled:pick('#studioCancelModel')};
    });
-   assert.equal(actions.run.bg,'rgb(242, 160, 61)');
-   assert.equal(actions.run.fg,'rgb(14, 17, 22)');
-   assert.equal(actions.secondary.bg,theme==='Dark'?'rgb(57, 42, 25)':'rgb(251, 235, 203)');
-   assert.equal(actions.tab.bg,'rgba(0, 0, 0, 0)');
-   assert.equal(actions.secondary.border,theme==='Dark'?'rgb(183, 124, 54)':'rgb(166, 107, 32)');
+   assert.equal(actions.run.bg,theme==='Dark'?'rgb(131, 170, 255)':'rgb(40, 96, 206)');
+   assert.equal(actions.run.fg,theme==='Dark'?'rgb(14, 17, 22)':'rgb(255, 255, 255)');
+   assert.equal(actions.secondary.bg,theme==='Dark'?'rgb(22, 27, 34)':'rgb(255, 255, 255)');
+   assert.equal(actions.tab.bg,theme==='Dark'?'rgb(14, 17, 22)':'rgb(244, 245, 247)');
+   assert.equal(actions.secondary.border,theme==='Dark'?'rgb(46, 54, 68)':'rgb(201, 206, 216)');
    assert.equal(actions.secondary.style,'solid');
    assert.notEqual(actions.disabled.bg,actions.run.bg);
    const heights=await page.evaluate(()=>{const size=id=>document.getElementById(id).getBoundingClientRect().height;return {secondary:size('studioCancelModel'),primary:size('run')};});
@@ -103,6 +103,24 @@ try{
  assert(await page.locator('#dense-parameters-v5010').count()===1);
  assert(await page.locator('#lx').evaluate(el=>el.getBoundingClientRect().height<=21),'Compact survey input');
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ const layout=await page.evaluate(()=>{
+    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+    return {sidebar:rect('#workspace>aside').right,seismic:rect('.seismic-section').left,
+      properties:rect('.model-section').left,aligned:Math.abs(rect('.seismic-section').top-rect('.model-section').top)<2,
+      resourceInRail:!!document.querySelector('#workstationResources #studioResourceMonitor')};
+ });
+ assert(layout.sidebar<layout.seismic&&layout.seismic<layout.properties&&layout.aligned);
+ assert(layout.resourceInRail);
+ await page.locator('#parameterFilter').fill('water depth');
+ assert(await page.locator('#water').isVisible());
+ assert(await page.locator('#lx').isHidden());
+ await page.locator('#parameterFilter').press('Escape');
+ assert(await page.locator('#lx').isVisible());
+ await page.locator('#parameterCollapse').click();
+ assert.equal(await page.locator('#parameterCollapse').getAttribute('aria-expanded'),'false');
+ assert(await page.locator('#parameterScroll').isHidden());
+ await page.locator('#parameterCollapse').click();
+ assert(await page.locator('#lx').isVisible());
  // Search must accept typing and use the original workflow navigation.
  await page.locator('#bFind').click();
  await page.locator('#bSearchInput').fill('rock physics');
