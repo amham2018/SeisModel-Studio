@@ -14,7 +14,7 @@
     const selectedRegion = () => regionalGet(regionSelect.value);
     const catalogueRegion = () => regionalState.enabled ? regionalState.survey.regionId : regionSelect.value;
     const report = (id, message) => { $(id).textContent = message; };
-    let drag = null, image = null, applying = false, importing = false;
+    let drag = null, image = null, applying = false, importing = false, addingPublished = false;
 
     function currentBounds() {
         return fields.map(id => $(id).valueAsNumber);
@@ -236,6 +236,14 @@
         $('step1').classList.toggle('regional-active',enabled);
         const id=catalogueRegion(), region=regionalGet(id);
         report('regionalMode',region.name+' horizons · '+(enabled?'assigned Vp, Vs and density':'apply a geographic survey to use this catalogue.'));
+        const available=Object.hasOwn(globSedRegions,id);
+        const added=horizons.some(h=>h.regionId===id&&h.name===regionalPublishedName);
+        const add=$('regionalAddPublished');
+        add.disabled=!enabled||!available||added||addingPublished;
+        add.textContent=added?'GlobSed base of sediment added':'Add GlobSed base of sediment';
+        report('regionalPublishedStatus',available
+            ?'GlobSed estimates the base of sediment below the seabed. The supplied interval properties are editable modeling defaults.'
+            :'GlobSed has incomplete coverage at this region’s default survey. You can import a local grid.');
         const active=enabled?'Active · '+regionalGet(survey.regionId).name+' · WGS 84 / UTM '+survey.zone+(survey.south?'S':'N')
             +' · '+regionalCrs(survey.zone,survey.south)+' · '+regionalSource(survey.regionId).datum+' datum. Seismic output is synthetic.'
             :'Synthetic model active.';
@@ -268,6 +276,42 @@
         });
         drawMap();
     }
+
+    $('regionalAddPublished').onclick = async () => {
+        if (addingPublished || !regionalState.enabled) return;
+        const before=regionalState.survey, button=$('regionalAddPublished');
+        addingPublished=true;
+        button.disabled=true;
+        try {
+            const horizon=await regionalPublishedHorizon(before.regionId);
+            if (!regionalState.enabled || regionalState.survey!==before) throw Error('The active survey changed. Select the horizon again.');
+            if (regionalState.horizons.length>=12) throw Error('The catalogue holds up to 12 horizons.');
+            if (regionalState.horizons.some(h=>h.regionId===before.regionId&&h.name===horizon.name)) {
+                throw Error('GlobSed is already in this region’s catalogue.');
+            }
+            const c=config(true);
+            c.regional={...c.regional,horizons:[...c.regional.horizons,horizon]};
+            let maxMs=0;
+            for(const x of new Set([0,Math.floor((c.nx-1)/2),c.nx-1])) {
+                for(const y of new Set([0,Math.floor((c.ny-1)/2),c.ny-1])) {
+                    const events=regionalEvents(c,regionalColumn(c,x,y));
+                    maxMs=Math.max(maxMs,1000*events.at(-1)[0]);
+                }
+            }
+            const required=c.dt>0?Math.ceil((maxMs+350)/c.dt)+1:0;
+            const extended=c.domain==='Time'&&required>num('ns')&&required<=65535;
+            if(extended)$('ns').value=required;
+            regionalState={...regionalState,horizons:[...regionalState.horizons,horizon]};
+            changed();
+            report('regionalCatalogueStatus','GlobSed added as the deepest horizon.'
+                +(extended?' Time sampling extended to '+required.toLocaleString()+' samples.':''));
+        } catch (error) {
+            report('regionalCatalogueStatus','Unable to add GlobSed. '+error.message);
+        } finally {
+            addingPublished=false;
+            refresh();
+        }
+    };
 
     $('regionalImport').onchange = async ev => {
         const file = ev.target.files[0];

@@ -19,7 +19,9 @@ try{
  await idle();
  assert.equal(await page.evaluate(()=>{const b=new ArrayBuffer(64),a=[0,new Uint8Array(b),new DataView(b),new Map([['x',new Uint8Array(32)]])];a.push(a);let deep=a;for(let i=0;i<20000;i++)deep={next:deep};return studioTrackedBytes([deep,a]);}),96);
 
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v6.0.0');
+ const version=(await readFile(new URL('../src/version.txt',import.meta.url),'utf8')).trim();
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v'+version);
+ assert.equal(await page.locator('meta[name=version]').getAttribute('content'),version);
  assert.equal(await page.locator('#structure optgroup[label="Additional geological scenarios"] option').count(),16);
  assert.equal(await page.locator('.studio-preset-trigger canvas').count(),1);
  assert.doesNotMatch(await page.locator('#view + svg .studio-native-title').textContent(),/Post-stack|Post-migration/);
@@ -347,6 +349,22 @@ try{
  assert.equal(newRegion.scoped,0);
  assert.equal(newRegion.restored,'taranaki');
  assert.equal(newRegion.storedHorizons,1);
+ assert.deepEqual(errors,[]);
+ await page.locator('[data-step="1"]').click();
+ await page.locator('#regionalAddPublished').click();
+ await page.waitForFunction(()=>!liveDirty&&D?.c.regional?.horizons[0]?.name===regionalPublishedName);
+ const published=await page.evaluate(()=>{
+  const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
+  const reload=regionalReadProject(regionalProjectRecord());
+  return {catalogueSize:Object.keys(globSedRegions).length,depth:col.bounds[0]-col.water,
+   source:manifest.horizons[0].source,saved:reload.horizons.find(h=>h.regionId==='taranaki')?.name};
+ });
+ assert.equal(published.catalogueSize,97);
+ assert(published.depth>0);
+ assert.equal(published.source.kind,'estimated');
+ assert.match(published.source.reference,/10\.25921\/xs0z-z845/);
+ assert.equal(published.saved,'Base of sediment · GlobSed');
+ assert(await page.locator('#regionalAddPublished').isDisabled());
  assert.deepEqual(errors,[]);
  console.log('Regional bathymetry, horizon import and interval seismic passed');
  console.log('Browser regression passed');
