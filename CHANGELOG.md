@@ -1,5 +1,11 @@
 # Changelog
 
+## v6.0.2 — Dedicated regional modeling
+
+- Added a workflow switch between Inspired models and Regional modeling.
+- Separated map selection, seabed insertion, horizons, interval properties and synthetic generation into five steps.
+- Added an optional assigned constant seabed with separate provenance. Regional generation starts from Create synthetics after setup.
+
 ## v6.0.1 — Published regional horizons
 
 - Added an opt-in GlobSed base-of-sediment horizon to 97 offshore regional catalogues. Each entry records that the surface is estimated from sediment thickness and uses editable modeled interval properties.

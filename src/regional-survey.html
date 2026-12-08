@@ -1,5 +1,6 @@
-<details id="regionalSurvey">
-  <summary id="regionalSurveySummary">Regional survey · Dutch North Sea</summary>
+<section id="regionalSurvey">
+  <h3 id="regionalSurveySummary">Select a region on the map</h3>
+  <div class="grid" id="regionalGeometryControls"></div>
   <label for="regionalRegion">Bathymetry region</label>
   <select id="regionalRegion"></select>
   <p class="note">Drag a survey box or enter bounds in signed degrees. A 2D line follows the box’s mid-latitude.</p>
@@ -10,8 +11,7 @@
     <label>East longitude (°)<input id="regionalEast" type="number" step="0.001" value="4.08"></label>
     <label>South latitude (°)<input id="regionalSouth" type="number" step="0.001" value="53.02"></label>
     <label>North latitude (°)<input id="regionalNorth" type="number" step="0.001" value="53.06"></label>
-    <button type="button" id="regionalApply">Apply geographic survey</button>
-    <button type="button" id="regionalSynthetic">Use synthetic model</button>
+    <button type="button" id="regionalApply">Use this survey</button>
   </div>
   <p id="regionalSurveyStatus" class="note" role="status"></p>
-</details>
+</section>
