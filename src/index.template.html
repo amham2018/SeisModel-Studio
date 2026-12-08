@@ -780,4 +780,46 @@ html[data-theme] #workspace .studio-preset-menu input[type=search]:focus-visible
 html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;font-size:10px!important}
 </style><style>@@SEIS_INCLUDE:src/regional.css@@</style>
 <script>@@SEIS_INCLUDE:src/regional-ui.js@@</script>
+<style id="studio-reference-design-v604">
+:root[data-theme=light]{--bg:#edf2fa;--bar:#f8faff;--panel:#f9fbff;--line:#dce3ef;--line2:#c9d3e3;--line3:#aebdd1;--seg:#e6edf8;--textStrong:#101827;--text:#172438;--muted:#48566b;--accent:#1764ee;--button-bg:#f8faff;--button-edge:#c6d1e1;--button-hover:#e8f0ff}
+html[data-theme=light] body{background:linear-gradient(145deg,#f8faff,#e6effb 75%,#d9e7f7)}
+html[data-theme] .topbar-inner{padding:9px 18px!important;gap:10px!important}
+html[data-theme] .topbar .brand{font-size:19px;font-weight:750;letter-spacing:-.45px}
+html[data-theme] .topbar .studio-logo{width:40px;height:40px;flex-basis:40px}
+html[data-theme] .b-theme-tools{gap:7px}
+html[data-theme] .b-search{order:-1}
+html[data-theme] #bFind{min-width:245px;text-align:left;font-weight:400;border-radius:7px;box-shadow:0 2px 5px #213b6410}
+html[data-theme] #bFind::before{content:"⌕";margin-right:9px;font-size:17px}
+html[data-theme] #workspaceNavigation{padding:8px 16px 12px}
+html[data-theme] #workspaceNavigation .workflow{gap:2px}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{background:var(--seg)!important;border:1px solid var(--line2)!important;border-radius:0!important;color:var(--text)!important;min-height:36px!important;font-weight:550;box-shadow:none!important}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step][aria-selected=true]{background:linear-gradient(155deg,#3181ff,#0751d9)!important;color:white!important;border-color:#1764ee!important;box-shadow:0 3px 8px #1764ee30!important}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step][aria-selected=true]::before{background:#ffffff36;color:white;border-radius:50%;padding:2px 6px}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step="0"]{border-radius:9px 0 0 9px!important}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step="4"]{border-radius:0 9px 9px 0!important}
+@media(min-width:951px){html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]:not([data-step="4"]){clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%);padding-inline:15px!important}html[data-theme] #workspaceNavigation .workflow>.step-button[data-step="0"]{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}}
+html[data-theme] #workspace>aside,html[data-theme] #workspace article section,html[data-theme] #workspace .desktop-dashboard{border-radius:13px!important;box-shadow:0 3px 7px #172c4210,0 10px 24px #2447750b!important}
+html[data-theme=light] #workspace>article{background:#f3f7fd99;border:1px solid #dce4f1;border-radius:14px;padding:12px!important}
+html[data-theme=light] #workspace article section,html[data-theme=light] #workspace .desktop-dashboard,html[data-theme=light] #workspace>aside{background:linear-gradient(155deg,#fbfcff,#f0f5fc)!important}
+html[data-theme] #workspace .workspace-heading h1{font-size:21px;letter-spacing:-.4px;font-weight:750}
+html[data-theme] #workspace .workspace-heading p{font-size:12px}
+html[data-theme] #workspace .studio-result-tabs{gap:4px;padding-bottom:8px}
+html[data-theme] #workspace .studio-result-tabs button[data-result]{background:transparent!important;border:1px solid transparent!important;border-radius:7px!important;padding:5px 10px!important;min-height:29px!important;font-weight:500}
+html[data-theme] #workspace .studio-result-tabs button[data-result][aria-selected=true]{background:linear-gradient(160deg,#3282ff,#0753dc)!important;color:#fff!important;border-color:#1c65e5!important;box-shadow:0 3px 7px #1b60df24!important}
+html[data-theme] #workspace :is(.seismic-section,.model-section) h2{font-size:16px;font-weight:750;letter-spacing:-.2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+html[data-theme] #workspace .desktop-controls-label{font-size:15px!important;font-weight:750;color:var(--textStrong)!important;text-transform:none;letter-spacing:0}
+html[data-theme] #workspace .group-heading{text-transform:none;font-size:12px!important;font-weight:750;letter-spacing:0}
+html[data-theme] #workspace .zoom-toolbar{background:transparent!important;border-color:transparent!important;padding:4px 0!important;gap:6px}
+html[data-theme] #workspace .property-tabs{background:var(--seg);padding:3px;border-radius:8px;gap:3px}
+html[data-theme] #workspace .property-tabs button{border-radius:6px!important;border-color:transparent!important;background:transparent!important}
+html[data-theme] #workspace .property-tabs button:is([aria-selected=true],[aria-pressed=true]):enabled{background:linear-gradient(150deg,#8060f8,#5132d8)!important;color:white!important;box-shadow:0 3px 6px #6545d830!important}
+html[data-theme] #workspace #run{background:linear-gradient(155deg,#2680ff,#0752d7)!important;color:white!important;border-radius:7px!important;box-shadow:0 3px 7px #1764ee24!important}
+html[data-theme] #workspace .desktop-dashboard .stat,html[data-theme] #workspace .desktop-metric{border-radius:9px!important;background:var(--seg)!important;padding:10px!important}
+html[data-theme] #workspace .desktop-dashboard::before{font-size:16px;font-weight:750;text-transform:capitalize}
+html[data-theme] #workspace input[type=checkbox]{accent-color:#129547}
+html[data-theme] #workspace canvas{border-radius:3px}
+@media(min-width:1151px){html[data-theme] #workspace{grid-template-columns:minmax(245px,21%) minmax(0,1fr);gap:12px;padding:10px 8px!important}html[data-theme] #workspace>article{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}html[data-theme] #workspace>aside{padding:13px!important}html[data-theme] #workspace article section{padding:13px!important}}
+:root[data-focus="1"] #workspace,:root[data-focus="1"] #workspace>article{grid-template-columns:minmax(0,1fr)!important}
+@media(max-width:950px){html[data-theme] #bFind{min-width:0}html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{border-radius:7px!important}html[data-theme] #workspace>article{padding:8px!important}}
+</style>
 </body></html>
