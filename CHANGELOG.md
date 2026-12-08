@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.33 — Memory tracking reliability
+- Make buffer tracking available before initial model generation; traverse mixed arrays, maps, sets and deep cyclic graphs without recursion, deduplicating shared backing buffers.
+
 ## v5.0.32 — Compact visual preset menu
 - Extend dropdown to available viewport height, reduce thumbnail and row sizes, remove amber selection and hover fills while retaining keyboard focus indication.
 

@@ -17,7 +17,9 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.32');
+ assert.equal(await page.evaluate(()=>{const b=new ArrayBuffer(64),a=[0,new Uint8Array(b),new DataView(b),new Map([['x',new Uint8Array(32)]])];a.push(a);let deep=a;for(let i=0;i<20000;i++)deep={next:deep};return studioTrackedBytes([deep,a]);}),96);
+
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.33');
  assert.equal(await page.locator('#structure optgroup[label="Additional geological scenarios"] option').count(),16);
  assert.equal(await page.locator('.studio-preset-trigger canvas').count(),1);
  assert.doesNotMatch(await page.locator('#view + svg .studio-native-title').textContent(),/Post-stack|Post-migration/);
