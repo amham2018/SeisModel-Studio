@@ -149,7 +149,7 @@
 
     function coordinates(x,y) {
         const [west,south,east,north] = selectedRegion().extent;
-        return [(x-west)/(east-west)*map.width, (north-y)/(north-south)*map.height];
+        return [(x-west)/(east-west)*600, (north-y)/(north-south)*500];
     }
 
     function geographic(ev) {
@@ -162,11 +162,12 @@
     function drawMap() {
         const id = regionSelect.value, g = regionalBathymetryCache.get(id);
         if (!g) {
-            map.getContext('2d').clearRect(0,0,map.width,map.height);
+            map.getContext('2d').clearRect(0,0,600,500);
             return;
         }
         const [west,south,east,north] = selectedRegion().extent;
-        const ctx = map.getContext('2d');
+        const {ctx,w,h} = studioFixedPlot(map,600,500);
+        ctx.imageSmoothingQuality='high';
         if (image?.id !== id) {
             const raster = document.createElement('canvas');
             raster.width = g.nx;
@@ -183,7 +184,7 @@
             rc.putImageData(pixels,0,0);
             image={id,raster};
         }
-        ctx.drawImage(image.raster,0,0,map.width,map.height);
+        ctx.drawImage(image.raster,0,0,w,h);
         ctx.font = '15px system-ui';
         ctx.textBaseline = 'top';
         ctx.lineWidth = 1;
@@ -191,17 +192,17 @@
         ctx.fillStyle = 'white';
         for (let x=Math.floor(west)+1;x<east;x++) {
             const [p]=coordinates(x,north);
-            ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,map.height);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();
             ctx.fillText(Math.abs(x)+'°'+(x<0?'W':'E'),p+4,4);
         }
         for (let y=Math.floor(south)+1;y<north;y++) {
             const [,p]=coordinates(west,y);
-            ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(map.width,p);ctx.stroke();
+            ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();
             ctx.fillText(Math.abs(y)+'°'+(y<0?'S':'N'),4,p+4);
         }
-        const [w,s,e,n] = currentBounds();
-        if ([w,s,e,n].every(Number.isFinite)) {
-            const [x,y] = coordinates(w,n), [xx,yy] = coordinates(e,s);
+        const [westBound,southBound,eastBound,northBound] = currentBounds();
+        if ([westBound,southBound,eastBound,northBound].every(Number.isFinite)) {
+            const [x,y] = coordinates(westBound,northBound), [xx,yy] = coordinates(eastBound,southBound);
             ctx.strokeStyle = '#ffd458';
             ctx.lineWidth = 3;
             if (val('dim') === '2D') {
@@ -209,6 +210,8 @@
             } else ctx.strokeRect(x,y,xx-x,yy-y);
         }
     }
+
+    studioWatchPlots(['regionalMap'],()=>{if(regionalBathymetryCache.has(regionSelect.value))drawMap();});
 
     async function showMap() {
         const id = regionSelect.value;
