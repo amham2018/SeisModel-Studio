@@ -1,0 +1,66 @@
+.b-theme-picker {
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ margin:0;
+ color:var(--text);
+ font-size:12px;
+ font-weight:650;
+}
+#studioTheme {
+ width:auto;
+ min-height:34px;
+ padding:4px 8px;
+ border:1px solid var(--line2);
+ border-radius:7px;
+ color:var(--textStrong);
+ background:var(--panel);
+ font:inherit;
+}
+#studioTheme:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+@media(pointer:coarse){#studioTheme{min-height:36px}}
+
+:root[data-theme=sand] {
+ --bg:#f3ebdc;--bar:#fff6e7;--panel:#fffaf0;--seg:#ede0cc;
+ --line:#e2d2b9;--line2:#c9b695;--line3:#ad956f;
+ --text:#382c22;--text2:#4c3a2d;--textStrong:#271d17;--muted:#64513e;
+ --canvas:#fff9ed;--plot-bg:#fff9ed;--plot-ink:#453429;
+ --accent:#935423;--stepBg:#f1e1ce;--primary-top:#a66532;--primary-bottom:#79431e;
+ --raise-top:#fffdf5;--raise-bottom:#f1e4d0;--raise-edge:#c9b695;--raise-ink:#382c22;
+}
+:root[data-theme=ocean] {
+ --bg:#0b1d2b;--bar:#102838;--panel:#142e42;--seg:#21455c;
+ --line:#25465a;--line2:#365f76;--line3:#577e91;
+ --text:#e0f1fa;--text2:#c4deec;--textStrong:#f2faff;--muted:#abc9db;
+ --canvas:#0f2333;--plot-bg:#0f2333;--plot-ink:#d9eef9;
+ --accent:#78ddf7;--stepBg:#153e56;--primary-top:#24799d;--primary-bottom:#165576;
+ --raise-top:#285069;--raise-bottom:#19384d;--raise-edge:#42677f;--raise-ink:#e0f1fa;
+}
+:root[data-theme=forest] {
+ --bg:#14231b;--bar:#1a2e22;--panel:#20382a;--seg:#304e3a;
+ --line:#365642;--line2:#4d6e57;--line3:#65876f;
+ --text:#e2f0e6;--text2:#cbded1;--textStrong:#f4fcf6;--muted:#b4cebb;
+ --canvas:#182b20;--plot-bg:#182b20;--plot-ink:#e0f2e5;
+ --accent:#99dfa8;--stepBg:#304d35;--primary-top:#4b8058;--primary-bottom:#305d3c;
+ --raise-top:#3b5b44;--raise-bottom:#294334;--raise-edge:#597961;--raise-ink:#e2f0e6;
+}
+:root[data-theme=violet] {
+ --bg:#efedf8;--bar:#f9f6ff;--panel:#fcfaff;--seg:#e8e1f7;
+ --line:#ddd4ee;--line2:#c6b9de;--line3:#a999c5;
+ --text:#342846;--text2:#493957;--textStrong:#261b35;--muted:#665477;
+ --canvas:#faf6ff;--plot-bg:#faf6ff;--plot-ink:#3f3151;
+ --accent:#6c479f;--stepBg:#eae1f7;--primary-top:#8058b3;--primary-bottom:#593387;
+ --raise-top:#fffaff;--raise-bottom:#eee5f9;--raise-edge:#c6b9de;--raise-ink:#342846;
+}
+html[data-theme]:not([data-theme=light],[data-theme=dark]) #workspace :is(input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea,.palette-trigger) {
+ background:var(--bg)!important;
+ border-color:var(--line2)!important;
+}
+html[data-theme]:not([data-theme=light],[data-theme=dark]) body :is(#workspace,#workspaceNavigation,.b-theme-tools,#modelingWorkflow,#studioResourceMonitor) button:not(.palette-option,.studio-preset-row):is(.primary,#run,[data-ui-role=primary],[aria-selected=true],[aria-pressed=true]):enabled {
+ background:linear-gradient(var(--primary-top),var(--primary-bottom))!important;
+ border-color:var(--primary-bottom)!important;
+}
+html[data-theme]:not([data-theme=light],[data-theme=dark]) #workspace>article {
+ background:var(--bg);
+ border-color:var(--line);
+}

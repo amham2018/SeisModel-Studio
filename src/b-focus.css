@@ -1,7 +1,7 @@
 
 /* B Focus: presentation overrides only. */
 :root{--bg:#0E1116;--bar:#11151C;--panel:#161B22;--line:#232A35;--line2:#2E3644;--line3:#3A4352;--text:#E6EAF0;--text2:#C8D0DB;--muted:#9AA6B5;--seg:#2A3240;--textStrong:#FFFFFF;--stepBg:#2A2012;--warnBg:#3A2C12;--warnText:#F2C27A;--canvas:#0A0D12;color-scheme:dark}
-:root[data-theme=light]{--bg:#F4F5F7;--bar:#FFFFFF;--panel:#FFFFFF;--line:#E1E4EA;--line2:#C9CED8;--line3:#B8BFCB;--text:#161B22;--text2:#2F3845;--muted:#5A6574;--seg:#E6E9EF;--textStrong:#0E1116;--stepBg:#FDF1DF;--warnBg:#FBEBCB;--warnText:#6B4306;--canvas:#E9ECF1;color-scheme:light}
+:root[data-color-scheme=light]{--bg:#F4F5F7;--bar:#FFFFFF;--panel:#FFFFFF;--line:#E1E4EA;--line2:#C9CED8;--line3:#B8BFCB;--text:#161B22;--text2:#2F3845;--muted:#5A6574;--seg:#E6E9EF;--textStrong:#0E1116;--stepBg:#FDF1DF;--warnBg:#FBEBCB;--warnText:#6B4306;--canvas:#E9ECF1;color-scheme:light}
 :root{--accent:#F2A03D;--page:var(--bg);--surface:var(--panel);--inset:var(--bg);--ink:var(--text);--accent-bg:var(--stepBg);--accent-line:var(--accent);--focus:var(--accent);--ui-border:var(--line2);--ui-soft:var(--seg);--ui-ink:var(--text);--ui-green:var(--textStrong);--ui-blue:var(--textStrong);--ui-focus:var(--accent);--typeface:"DM Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace;background:var(--bg);font-size:14px}
 html,body{max-width:100%;height:auto!important;min-height:100%;overflow:visible!important}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.5 var(--typeface)}
@@ -10,10 +10,7 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);f
 .topbar .brand,.topbar a{color:var(--textStrong)!important}
 .topbar .studio-logo{width:32px;height:32px}
 .b-theme-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;min-width:0}
-.b-theme-switch{display:flex;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .b-theme-tools button{width:auto;padding:7px 12px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:8px;font:600 13px var(--typeface)}
-.b-theme-switch button{border:0;background:transparent}
-.b-theme-switch button[aria-pressed=true]{background:var(--seg);color:var(--textStrong)}
 #bFocus{border-color:var(--accent)}
 #workspaceNavigation{background:var(--bar);border-bottom:1px solid var(--line);min-width:0;max-width:100%;padding:8px 20px}
 #workspaceNavigation .workflow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:none!important;overflow:visible!important;padding:0!important}
@@ -110,7 +107,7 @@ html[data-theme] #workspace .disabled-field{opacity:1}
 
 /* Visually distinguish every actionable button from fields and card surfaces. */
 :root{--button-bg:#FBEBCB;--button-text:#3D2608;--button-edge:#A66B20;--button-hover:#F6D8A4;--button-disabled-bg:#E6E9EF;--button-disabled-text:#5A6574}
-:root[data-theme=dark]{--button-bg:#392A19;--button-text:#FFE1AE;--button-edge:#B77C36;--button-hover:#50371D;--button-disabled-bg:#232A35;--button-disabled-text:#9AA6B5}
+:root[data-color-scheme=dark]{--button-bg:#392A19;--button-text:#FFE1AE;--button-edge:#B77C36;--button-hover:#50371D;--button-disabled-bg:#232A35;--button-disabled-text:#9AA6B5}
 html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:not(.palette-option){
  background:var(--button-bg)!important;color:var(--button-text)!important;border:1px solid var(--button-edge)!important;
  font-weight:600;box-shadow:none;transition:background-color .12s,border-color .12s;
@@ -147,8 +144,8 @@ html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:28
 }
 
 /* v6.0.3 — compact blue workstation presentation, inspired by the supplied reference. */
-:root[data-theme=light]{--bg:#f5f7fa;--bar:#fff;--panel:#fff;--line:#e0e5ed;--line2:#cbd5e1;--line3:#aebdce;--text:#182438;--text2:#334155;--muted:#53647a;--textStrong:#101b2d;--seg:#eaf0f8;--canvas:#f8fafc;--accent:#245fda;--stepBg:#e8efff;--button-bg:#fff;--button-text:#23334b;--button-edge:#cbd5e1;--button-hover:#edf3ff}
-:root[data-theme=dark]{--accent:#79aaff;--stepBg:#1b3156;--button-bg:#202c3e;--button-text:#e2ebfa;--button-edge:#40516b;--button-hover:#2c4262}
+:root[data-color-scheme=light]{--bg:#f5f7fa;--bar:#fff;--panel:#fff;--line:#e0e5ed;--line2:#cbd5e1;--line3:#aebdce;--text:#182438;--text2:#334155;--muted:#53647a;--textStrong:#101b2d;--seg:#eaf0f8;--canvas:#f8fafc;--accent:#245fda;--stepBg:#e8efff;--button-bg:#fff;--button-text:#23334b;--button-edge:#cbd5e1;--button-hover:#edf3ff}
+:root[data-color-scheme=dark]{--accent:#79aaff;--stepBg:#1b3156;--button-bg:#202c3e;--button-text:#e2ebfa;--button-edge:#40516b;--button-hover:#2c4262}
 html[data-theme] :is(#workspace,#workspaceNavigation,.b-theme-tools,#studioResourceMonitor) button:is(.primary,[data-ui-role="primary"],[aria-selected="true"],[aria-pressed="true"],#run):enabled{color:#fff!important;background:#245fda!important;border-color:#245fda!important}
 html[data-theme] #workspace .property-tabs button[aria-pressed=true]:enabled,html[data-theme] #workspace .property-tabs button[aria-selected=true]:enabled{background:#6545d8!important;border-color:#6545d8!important;color:white!important}
 html[data-theme] #workspaceNavigation .step-button{border-radius:6px;justify-content:center}

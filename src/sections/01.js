@@ -289,11 +289,23 @@ async function labJobTick(fraction,detail){labJobUpdate(fraction,detail);await l
 // Plot coordinates stay in CSS pixels; only the backing buffer uses device pixels.
 // Browser-native SVG axes sit above the canvas; the canvas still contains labels for PNG export.
 const STUDIO_PLOT_LEFT=43,STUDIO_PLOT_TOP=24,STUDIO_PLOT_BOTTOM=29,STUDIO_MODEL_RIGHT=65;
-function studioPlotDark(){return document.documentElement.dataset.theme==='dark';}
+let studioPlotThemeCache=null;
+function studioPlotTheme(){
+ const theme=document.documentElement.dataset.theme;
+ if(studioPlotThemeCache?.theme!==theme||!studioPlotThemeCache){
+  const style=getComputedStyle(document.documentElement),dark=studioPlotDark();
+  const bg=style.getPropertyValue('--plot-bg').trim()||(dark?'#171c24':'#ffffff');
+  const ink=style.getPropertyValue('--plot-ink').trim()||(dark?'#dce3ec':'#263746');
+  const rgb=[1,3,5].map(i=>parseInt(bg.slice(i,i+2),16));
+  studioPlotThemeCache={theme,bg,ink,rgb};
+ }
+ return studioPlotThemeCache;
+}
+function studioPlotDark(){return document.documentElement.dataset.colorScheme==='dark';}
 function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',selectedLabel='',selectedX=0,legend=null}){
  const ns='http://www.w3.org/2000/svg',svg=cv.parentElement.querySelector('.studio-native-axes');
  if(!svg)return;
- const bg=studioPlotDark()?'#171c24':'#fff',ink=studioPlotDark()?'#dce3ec':'#263746';
+ const {bg,ink}=studioPlotTheme();
  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','none');svg.replaceChildren();
  function node(tag,attrs,txt){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(txt!==undefined)el.textContent=txt;svg.append(el);return el;}
  // Mask every canvas annotation outside the data rectangle before drawing native text.
@@ -351,7 +363,7 @@ function studioWatchPlots(ids,redraw){
  window.addEventListener('resize',check);
  if(window.matchMedia){let query;const monitor=()=>{query?.removeEventListener('change',monitor);query=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');query.addEventListener('change',monitor);check();};monitor();}
 }
-function axes(ctx,w,h,title,xlabel,ylabel,xend,yend){ctx.fillStyle=studioPlotDark()?'#171c24':'#ffffff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#172c42';ctx.font='11px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='left';ctx.fillText(title,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP-6,Math.max(1,w-STUDIO_PLOT_LEFT-20));ctx.font='12px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='center';ctx.fillText(xlabel,w/2,h-8);ctx.save();ctx.translate(13,h/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylabel,0,0);ctx.restore();ctx.textAlign='start';ctx.textBaseline='alphabetic';}function velocityColor(v){let name=$('vpPalette').value;if(name!=='original'&&palettes[name]){let a=palettes[name],t=Math.max(0,Math.min(1,(v-1500)/4100))*(a.length-1),k=Math.floor(t),f=t-k;return a[k].map((n,j)=>Math.round(n+(a[Math.min(k+1,a.length-1)][j]-n)*f));}let stops=[[1500,[22,39,115]],[2000,[36,115,185]],[2600,[54,194,178]],[3200,[191,217,91]],[3800,[247,173,50]],[4500,[205,69,40]],[5600,[111,22,67]]];for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){let [a,A]=stops[i-1],[b,B]=stops[i],t=Math.max(0,(v-a)/(b-a));return A.map((n,j)=>Math.round(n+(B[j]-n)*t))}return stops.at(-1)[1]}
+function axes(ctx,w,h,title,xlabel,ylabel,xend,yend){ctx.fillStyle=studioPlotTheme().bg;ctx.fillRect(0,0,w,h);ctx.fillStyle='#172c42';ctx.font='11px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='left';ctx.fillText(title,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP-6,Math.max(1,w-STUDIO_PLOT_LEFT-20));ctx.font='12px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='center';ctx.fillText(xlabel,w/2,h-8);ctx.save();ctx.translate(13,h/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylabel,0,0);ctx.restore();ctx.textAlign='start';ctx.textBaseline='alphabetic';}function velocityColor(v){let name=$('vpPalette').value;if(name!=='original'&&palettes[name]){let a=palettes[name],t=Math.max(0,Math.min(1,(v-1500)/4100))*(a.length-1),k=Math.floor(t),f=t-k;return a[k].map((n,j)=>Math.round(n+(a[Math.min(k+1,a.length-1)][j]-n)*f));}let stops=[[1500,[22,39,115]],[2000,[36,115,185]],[2600,[54,194,178]],[3200,[191,217,91]],[3800,[247,173,50]],[4500,[205,69,40]],[5600,[111,22,67]]];for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){let [a,A]=stops[i-1],[b,B]=stops[i],t=Math.max(0,(v-a)/(b-a));return A.map((n,j)=>Math.round(n+(B[j]-n)*t))}return stops.at(-1)[1]}
 const vpZoom={x:0,y:0,zx:1,zy:1};
 const earthRanges={velocity:[1500,5500],density:[.1,3.5],impedance:[0,25]};const earthRangeDefaults={velocity:[1500,5500],density:[.1,3.5],impedance:[0,25]};
 function model(){if(!D&&!$('liveUpdate').checked){$('modelnote').textContent='Model preview pending. Regenerate model to apply current parameters.';return;}let c;try{if(!D&&(regionalWorkspaceActive||regionalState.enabled||busy)){ $('modelnote').textContent='Generate to preview the current earth model.';return;}c=D?D.c:config();}catch(error){$('modelnote').textContent=error.message;return;}let cv=$('model'),{ctx,w,h}=studioPlotCanvas(cv),y=Math.max(0,Math.min(c.ny-1,num('iy'))),W=w-STUDIO_PLOT_LEFT-STUDIO_MODEL_RIGHT,H=h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM,max=c.maxDepth;
@@ -452,7 +464,7 @@ let raster=style==='density'||style==='interpolated'||style.startsWith('overlay'
 if(raster){
  // Evaluate the displayed amplitude directly at backing-pixel centers, not a scaled CSS bitmap.
  const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height,lut=paletteLUT();
- if(studioPlotDark()&&val('palette')==='Blue / red'){const stops=[[65,105,255],[23,28,36],[255,75,75]];for(let i=0;i<256;i++){const t=i/255*2,k=Math.min(1,Math.floor(t)),f=t-k;for(let c=0;c<3;c++)lut[i*3+c]=Math.round(stops[k][c]*(1-f)+stops[k+1][c]*f);}}
+ if(val('palette')==='Blue / red'&&(studioPlotDark()||studioPlotTheme().bg!=='#ffffff')){const dark=studioPlotDark(),stops=[dark?[65,105,255]:[0,0,255],studioPlotTheme().rgb,dark?[255,75,75]:[255,0,0]];for(let i=0;i<256;i++){const t=i/255*2,k=Math.min(1,Math.floor(t)),f=t-k;for(let c=0;c<3;c++)lut[i*3+c]=Math.round(stops[k][c]*(1-f)+stops[k+1][c]*f);}}
  const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5)));
  const ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
  const first=Math.floor(xs[0]),last=Math.min(cols-1,Math.ceil(xs[rw-1]));
@@ -486,7 +498,7 @@ if(raster){
  ctx.putImageData(image,left,top);
 }
 if(mode!=='Time slice'&&style!=='density'&&style!=='interpolated'){
-ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();if(!raster){ctx.fillStyle=studioPlotDark()?'#171c24':'#ffffff';ctx.fillRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);}else ctx.globalAlpha=.72;
+ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();if(!raster){ctx.fillStyle=studioPlotTheme().bg;ctx.fillRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);}else ctx.globalAlpha=.72;
 let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style),neg=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style),line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
 let skip=Math.max(1,Math.round(num('traceSkip'))||1,Math.ceil(nx/Math.max(1,W/3))),dx=W/nx*Math.max(1,skip)*num('wiggleWidth'),first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
 for(let i=first;i<Math.min(cols,x0+nx+skip);i+=skip){let base=STUDIO_PLOT_LEFT+(i+.5-x0)*W/nx,py=j=>STUDIO_PLOT_TOP+(j+.5-y0)*H/ny,ax=j=>Math.max(-1,Math.min(1,amp(i,j)))*dx;

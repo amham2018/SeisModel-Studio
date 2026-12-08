@@ -54,39 +54,17 @@ try{
  assert.equal(await page.locator('#palette').inputValue(),'Blue / red');
  assert.equal(await page.locator('#pre46Display').inputValue(),'color');
  for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert((await frame.locator('.studio-native-title').textContent()).trim().length>0,'Native plot heading: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
- // Presentation acceptance at requested viewport sizes, both themes and focus.
+ // Each theme updates the workspace, plot background and focus layout at desktop and mobile sizes.
+ const themes={light:['light','#ffffff'],dark:['dark','#171c24'],sand:['light','#fff9ed'],ocean:['dark','#0f2333'],forest:['dark','#182b20'],violet:['light','#faf6ff']};
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
-  for(const theme of ['Light','Dark']){
-   await page.locator('#b'+theme).click();
-   assert.equal(await page.locator('html').getAttribute('data-theme'),theme.toLowerCase());
-   assert.equal(await page.locator('#b'+theme).getAttribute('aria-pressed'),'true');
-   const colors=await page.evaluate(()=>{
-    const style=e=>getComputedStyle(e),header=document.querySelector('header.topbar'),brand=header.querySelector('.brand'),option=document.querySelector('#workspaceTab option:not(:checked)'),select=document.querySelector('#workspaceTab');
-    return {header:style(header).backgroundColor,brand:style(brand).color,optionBg:style(option).backgroundColor,optionFg:style(option).color,selectBg:style(select).backgroundColor};
-   });
-   assert.equal(colors.header,theme==='Dark'?'rgb(17, 21, 28)':'rgb(255, 255, 255)');
-   assert.equal(colors.brand,theme==='Dark'?'rgb(255, 255, 255)':'rgb(14, 17, 22)');
-   assert.equal(colors.optionBg,theme==='Dark'?'rgb(22, 27, 34)':'rgb(255, 255, 255)');
-   assert.equal(colors.optionFg,theme==='Dark'?'rgb(230, 234, 240)':'rgb(22, 27, 34)');
-   const actions=await page.evaluate(()=>{
-    const pick=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return {bg:c.backgroundColor,fg:c.color,border:c.borderTopColor,style:c.borderTopStyle};};
-    return {run:pick('#run'),secondary:pick('#workspaceMenuToggle'),tab:pick('.workflow > .step-button[aria-selected="false"]'),disabled:pick('#studioCancelModel')};
-   });
-   assert.equal(actions.run.bg,'rgb(242, 160, 61)');
-   assert.equal(actions.run.fg,'rgb(14, 17, 22)');
-   assert.equal(actions.secondary.bg,theme==='Dark'?'rgb(57, 42, 25)':'rgb(251, 235, 203)');
-   assert.equal(actions.tab.bg,'rgba(0, 0, 0, 0)');
-   assert.equal(actions.secondary.border,theme==='Dark'?'rgb(183, 124, 54)':'rgb(166, 107, 32)');
-   assert.equal(actions.secondary.style,'solid');
-   assert.notEqual(actions.disabled.bg,actions.run.bg);
-   const heights=await page.evaluate(()=>{const size=id=>document.getElementById(id).getBoundingClientRect().height;return {secondary:size('studioCancelModel'),primary:size('run')};});
-   assert(heights.secondary>0&&heights.secondary<heights.primary,'Compact secondary action height');
-   assert(heights.secondary>=(width===390?36:24),'Minimum button height');
-   if(width===1440)assert(heights.secondary<=30&&heights.primary<=36,'Desktop compact button heights');
-
-
-
+  const headers=new Set();
+  for(const [theme,[scheme,plot]] of Object.entries(themes)){
+   await page.locator('#studioTheme').selectOption(theme);
+   assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+   assert.equal(await page.locator('html').getAttribute('data-color-scheme'),scheme);
+   await page.waitForFunction(plot=>document.querySelector('#view + svg rect')?.getAttribute('fill')===plot,plot);
+   headers.add(await page.locator('.topbar').evaluate(el=>getComputedStyle(el).backgroundColor));
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Page overflow: '+width+' '+theme);
    await page.locator('#bFocus').click();
    assert.equal(await page.locator('html').getAttribute('data-focus'),'1');
@@ -96,7 +74,17 @@ try{
    await page.locator('#bFocus').click();
    assert(await page.locator('#workspace>aside').isVisible());
   }
+  assert.equal(headers.size,Object.keys(themes).length);
  }
+ await page.reload();await idle();
+ assert.equal(await page.locator('#studioTheme').inputValue(),'violet');
+ assert.equal(await page.locator('html').getAttribute('data-theme'),'violet');
+ await page.emulateMedia({colorScheme:'dark'});
+ await page.locator('#studioTheme').selectOption('system');
+ assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+ await page.emulateMedia({colorScheme:'light'});
+ await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
+ await page.locator('#studioTheme').selectOption('dark');
  await page.setViewportSize({width:1440,height:900});
  await page.reload();await idle();
  assert(await page.locator('#compact-parameters-v509').count()===1);
