@@ -17,7 +17,7 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
- assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.28');
+ assert.equal(await page.locator('#studioBuildVersion').textContent(),'v5.0.29');
  assert.equal(await page.locator('#labCanvas + #studioLabAxes').count(),1);
  assert.equal(await page.locator('#studioRGBScope').inputValue(),'slice');
  assert.equal(await page.locator('#studioRGBBackend').inputValue(),'auto');
@@ -163,6 +163,7 @@ try{
  assert(await page.locator('#step13').isVisible());
  await page.evaluate(()=>{document.getElementById('water').value='300';document.getElementById('geoMode').value='body';document.getElementById('pre46Model').value='reference';});
  await page.locator('#pre46Run').click();
+ await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
  assert.match(await page.locator('#pre46Status').textContent(),/^PP angle gather/);
  assert(await page.locator('#pre46Results').isVisible());
  assert.equal(await page.locator('[data-result="pre46Results"]').getAttribute('aria-selected'),'true');
@@ -173,12 +174,14 @@ try{
  const initialPlot=await signature();
  await page.locator('#pre46ToolbarTraces').fill('221');
  await page.locator('#pre46ApplySampling').click();
+ await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
  assert.match(await page.locator('#pre46ResultSummary').textContent(),/221 traces per gather/);
  assert.equal(await page.locator('#pre46CountRange').inputValue(),'221');
  assert.equal(await page.locator('#pre46Pick').getAttribute('max'),'220');
  await page.locator('#pre46ToolbarTraces').fill('31');
  await page.locator('#pre46GatherCount').fill('3');
  await page.locator('#pre46ApplySampling').click();
+ await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
  assert.match(await page.locator('#pre46ResultSummary').textContent(),/31 traces per gather · 3 gathers · 93 total traces/);
  assert.equal(await page.locator('#pre46GatherSelect option').count(),3);
  await page.locator('#pre46GatherSelect').selectOption('2');
@@ -186,6 +189,7 @@ try{
  await page.locator('#pre46ToolbarTraces').fill('21');
  await page.locator('#pre46GatherCount').fill('1');
  await page.locator('#pre46ApplySampling').click();
+ await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
  assert.match(await page.locator('#pre46ResultSummary').textContent(),/21 traces per gather · 1 gathers/);
  await page.locator('#pre46Display').selectOption('gray');assert.notEqual(await signature(),initialPlot);
  await page.locator('#pre46Display').selectOption('wiggle');assert(await page.locator('#pre46Results').isVisible());
@@ -203,16 +207,19 @@ try{
  await page.locator('#pre46ResetView').click();assert.equal(await page.locator('#pre46ZoomT').inputValue(),'1');
  await page.evaluate(()=>document.getElementById('pre46Model').value='current');
  await page.locator('#pre46Run').click();
+ await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
  assert.match(await page.locator('#pre46Status').textContent(),/^Error: Prestack requires/);
  assert(await page.locator('#pre46Status').isVisible());
  assert(!(await page.locator('#pre46Results').isVisible()));
  await page.evaluate(()=>{document.getElementById('water').value='0';document.getElementById('geoMode').value='seismic';document.getElementById('lx').value='80';document.getElementById('ly').value='100';});
  await generate();
  await page.evaluate(()=>document.getElementById('pre46Run').click());
+ await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
  assert.match(await page.locator('#pre46Status').textContent(),/^PP angle gather/);
  await page.evaluate(()=>document.getElementById('pre46Fit').click());
  assert.match(await page.locator('#pre46Status').textContent(),/^PP AVA fit/);
  await page.evaluate(()=>{document.getElementById('pre46Mode').value='PS';document.getElementById('pre46Axis').value='offset';document.getElementById('pre46Max').value='400';document.getElementById('pre46Run').click();});
+ await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
  assert.match(await page.locator('#pre46Status').textContent(),/^PS offset gather/);
  await page.evaluate(()=>document.getElementById('pre46FluidRun').click());
  assert.match(await page.locator('#pre46FluidStatus').textContent(),/^Vp /);

@@ -1,5 +1,8 @@
 # Changelog
 
+## v5.0.29 — Responsive prestack generation
+- Compute independent trace chunks in bounded CPU Web Workers; cooperative main-thread fallback when workers cannot start. Show trace progress and elapsed time, support cancellation between chunks, activate results explicitly, and preserve original sampling and physics.
+
 ## v5.0.28 — Dense prestack gather sampling
 - Align input, slider, toolbar and solver limits at 221 traces. Retain total interface-event and memory-budget safeguards; remove redundant per-gather cap that rejected dense layered models within the total budget. Add analytical and browser regression coverage for 221 traces.
 
