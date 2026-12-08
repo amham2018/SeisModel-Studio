@@ -311,11 +311,14 @@ function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',s
 }
 function studioTickList(n,format){return Array.from({length:n+1},(_,i)=>({f:i/n,label:String(format(i/n))}));}
 const studioPlotSizes=new WeakMap();
-// Supersample standard-density screens so sloped interfaces downsample smoothly.
-function studioPlotDensity(){return Math.max(1.5,Math.min(3,window.devicePixelRatio||1));}
+// Allow smaller plots more supersampling while bounding large canvas allocations.
+function studioPlotDensity(w,h){
+ const target=Math.max(2.5,Math.min(4,window.devicePixelRatio||1));
+ return Math.min(target,Math.sqrt(3600000/(w*h)),4096/Math.max(w,h));
+}
 function studioPlotCanvas(cv){
  const old=studioPlotSizes.get(cv),w=Math.max(220,cv.clientWidth||old?.w||cv.width),h=Math.max(130,cv.clientHeight||old?.h||cv.height);
- const dpr=studioPlotDensity(),bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+ const dpr=studioPlotDensity(w,h),bw=Math.floor(w*dpr),bh=Math.floor(h*dpr);
  if(cv.width!==bw)cv.width=bw;if(cv.height!==bh)cv.height=bh;
  const ctx=cv.getContext('2d');ctx.setTransform(bw/w,0,0,bh/h,0,0);studioPlotSizes.set(cv,{w,h,dpr});return {ctx,w,h};
 }
@@ -343,7 +346,7 @@ function studioPlotPointer(cv,ev){
  return {x:(ev.clientX-r.left-cv.clientLeft)*s.w/Math.max(1,cv.clientWidth),y:(ev.clientY-r.top-cv.clientTop)*s.h/Math.max(1,cv.clientHeight)};
 }
 function studioWatchPlots(ids,redraw){
- let pending=false;const check=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;const dpr=studioPlotDensity();if(ids.some(id=>{const c=$(id),s=studioPlotSizes.get(c);return c.clientWidth>0&&c.clientHeight>0&&(!s||s.w!==Math.max(220,c.clientWidth)||s.h!==Math.max(130,c.clientHeight)||s.dpr!==dpr);}))redraw();});};
+ let pending=false;const check=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;if(ids.some(id=>{const c=$(id),s=studioPlotSizes.get(c);return c.clientWidth>0&&c.clientHeight>0&&(!s||s.w!==Math.max(220,c.clientWidth)||s.h!==Math.max(130,c.clientHeight)||s.dpr!==studioPlotDensity(s.w,s.h));}))redraw();});};
  if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(check);ids.forEach(id=>observer.observe($(id)));}
  window.addEventListener('resize',check);
  if(window.matchMedia){let query;const monitor=()=>{query?.removeEventListener('change',monitor);query=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');query.addEventListener('change',monitor);check();};monitor();}
@@ -450,8 +453,36 @@ if(raster){
  // Evaluate the displayed amplitude directly at backing-pixel centers, not a scaled CSS bitmap.
  const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height,lut=paletteLUT();
  if(studioPlotDark()&&val('palette')==='Blue / red'){const stops=[[65,105,255],[23,28,36],[255,75,75]];for(let i=0;i<256;i++){const t=i/255*2,k=Math.min(1,Math.floor(t)),f=t-k;for(let c=0;c<3;c++)lut[i*3+c]=Math.round(stops[k][c]*(1-f)+stops[k+1][c]*f);}}
- const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
- for(let j=0;j<rh;j++){let v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;for(let i=0;i<rw;i++){let u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;let a=interp?((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy:amp(xi((i+.5)/rw),yi((j+.5)/rh));let k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;for(let c=0;c<3;c++)image.data[k+c]=interp?Math.round(lut[lo*3+c]*(1-f)+lut[hi*3+c]*f):lut[Math.round(p)*3+c];image.data[k+3]=255;}}
+ const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5)));
+ const ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
+ const first=Math.floor(xs[0]),last=Math.min(cols-1,Math.ceil(xs[rw-1]));
+ // Reconstruct oversampled vertical traces and bound the curve between samples.
+ const cubic=interp&&!map&&rh>ny&&last-first<rw;
+ const scanline=cubic?new Float64Array(last-first+1):null;
+ for(let j=0;j<rh;j++){
+  const v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;
+  if(cubic){
+   const before=Math.max(0,j0-1),after=Math.min(rows-1,j1+1),t2=fy*fy,t3=t2*fy;
+   for(let i=first;i<=last;i++){
+    const a=amp(i,j0),b=amp(i,j1);
+    const m0=(b-amp(i,before))*.5,m1=(amp(i,after)-a)*.5;
+    const sample=(2*t3-3*t2+1)*a+(t3-2*t2+fy)*m0+(-2*t3+3*t2)*b+(t3-t2)*m1;
+    scanline[i-first]=Math.max(Math.min(a,b),Math.min(Math.max(a,b),sample));
+   }
+  }
+  for(let i=0;i<rw;i++){
+   const u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;
+   let amplitude;
+   if(!interp)amplitude=amp(xi((i+.5)/rw),yi((j+.5)/rh));
+   else if(cubic){
+    const a=scanline[i0-first],b=scanline[Math.min(last,i1)-first];
+    amplitude=a+(b-a)*fx;
+   }else amplitude=((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy;
+   const k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,amplitude))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;
+   for(let c=0;c<3;c++)image.data[k+c]=interp?lut[lo*3+c]*(1-f)+lut[hi*3+c]*f:lut[Math.round(p)*3+c];
+   image.data[k+3]=255;
+  }
+ }
  ctx.putImageData(image,left,top);
 }
 if(mode!=='Time slice'&&style!=='density'&&style!=='interpolated'){
