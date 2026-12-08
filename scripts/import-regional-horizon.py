@@ -19,7 +19,7 @@ parser.add_argument("--license", required=True)
 parser.add_argument("--classification", choices=("interpreted", "estimated", "synthetic", "unspecified"), required=True)
 parser.add_argument("--source-vertical", required=True, help="Source vertical datum, sign and unit as supplied")
 parser.add_argument("--processing", required=True, help="Describe preparation and any datum transformation")
-parser.add_argument("--reference", choices=("LAT-depth", "below-seabed", "LAT-TWT"), required=True)
+parser.add_argument("--reference", choices=("LAT-depth", "below-seabed", "LAT-TWT", "EGM2008-depth", "EGM2008-TWT"), required=True)
 parser.add_argument("--unit", choices=("m", "ft", "s", "ms"), required=True)
 parser.add_argument("--vertical-scale", type=float, default=1, help="E.g. -1 for negative-down depth")
 parser.add_argument("--vertical-offset", type=float, default=0, help="Add this value after scaling, in output units")
@@ -27,11 +27,11 @@ parser.add_argument("--below", type=float, nargs=3, required=True, metavar=("VP"
 args = parser.parse_args()
 west, south, east, north = args.bounds
 nx, ny = args.size
-if not (2 <= west < east <= 8 and 51 <= south < north <= 56 and nx >= 2 and ny >= 2 and nx*ny <= 100000):
-    parser.error("Crop inside 2–8°E and 51–56°N and request a grid between 2×2 and 100,000 nodes.")
+if not (-180 <= west < east <= 180 and -80 <= south < north <= 84 and nx >= 2 and ny >= 2 and nx*ny <= 100000):
+    parser.error("Crop within UTM coverage (80°S to 84°N) and request a grid between 2×2 and 100,000 nodes.")
 if not all(map(math.isfinite, (args.vertical_scale, args.vertical_offset))) or args.vertical_scale == 0:
     parser.error("Use finite vertical conversion factors and a nonzero scale.")
-if args.unit not in (("s", "ms") if args.reference == "LAT-TWT" else ("m", "ft")):
+if args.unit not in (("s", "ms") if args.reference.endswith("-TWT") else ("m", "ft")):
     parser.error("Choose units compatible with the target vertical reference.")
 nodata = -9999999.0
 with tempfile.TemporaryDirectory() as tmp:

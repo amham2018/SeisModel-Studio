@@ -3,7 +3,7 @@ function studioAllocationBudget(retained,additional,limit){if(![retained,additio
 function studioCheckAllocation(additional,label,extraRoots=[]){const limit=Math.floor(Number($('studioMemoryBudget').value)*1073741824),retained=studioRetainedBytes(extraRoots),q=studioAllocationBudget(retained,Math.ceil(additional),limit);if(!q.allowed)throw Error(label+' exceeds selected memory budget; reduce survey or release retained data.');return q;}
 
 function studioRetainedBytes(extraRoots = []) {
-    return studioTrackedBytes([D,researchGrid,regionalBathymetry,regionalState,studioPerf.building,
+    return studioTrackedBytes([D,researchGrid,regionalBathymetryCache,regionalState,studioPerf.building,
         ...studioPerf.labRoots(),...studioPerf.tuningRoots(),...studioPerf.prestackRoots(),
         ...studioPerf.structuralRoots(),...extraRoots]) + studioPerf.workerBytes;
 }

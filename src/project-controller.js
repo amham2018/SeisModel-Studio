@@ -12,7 +12,7 @@ $('file').onchange = async () => {
         validate(c);
         effectsConfig(c);
         waveValidate(c);
-        if (nextRegional.enabled) await regionalLoadBathymetry();
+        if (nextRegional.enabled) nextRegional.bathymetry = await regionalLoadBathymetry(nextRegional.survey.regionId);
         if (active()) throw Error('Finish active operations before loading a project');
         previous = {values:ids.map(k=>[k,$(k).value]),override:$('overridePreset').checked,rows:[...$('layers').rows],
             bodies:researchBodies,faults:labFaults,grid:researchGrid,data:D,regional:regionalState};

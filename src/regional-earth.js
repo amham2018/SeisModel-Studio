@@ -16,36 +16,76 @@ const regionalBathymetrySource = Object.freeze({
     processing: 'Regional subset, nearest-neighbor resampling to 0.01°, decimetre quantization and offshore bilinear interpolation',
     extent: [2, 51, 8, 56]
 });
-let regionalState = {enabled: false, survey: null, horizons: [], top: [2000, 1100, 2]};
-let regionalBathymetry = null;
-let regionalBathymetryJob = null;
+const regionalDefaultId = 'dutch-north-sea';
+const regionalEtopoSource = Object.freeze({
+    id:'noaa-etopo-2022-v1-regional',
+    title:'NOAA ETOPO 2022 Global Relief Model',
+    provider:'NOAA National Centers for Environmental Information',
+    url:'https://doi.org/10.25921/fd45-gt74',
+    sourceGrid:'ETOPO_2022_v1_60s_N90W180_surface.tif',
+    retrieved:'2026-12-08',
+    license:'CC0 1.0',
+    licenseUrl:'https://creativecommons.org/publicdomain/zero/1.0/',
+    kind:'Published gridded compilation of topography and bathymetry',
+    crs:'EPSG:4326', verticalCrs:'EPSG:3855', datum:'EGM2008', unit:'m', convention:'Elevation positive up',
+    processing:'Nearest-neighbor resampling to 2.5 arc minutes, quantization to metres, coastal masking and offshore bilinear interpolation'
+});
+const regionalRegions = {
+    [regionalDefaultId]:{name:'Dutch North Sea',group:'EMODnet · higher resolution',extent:regionalBathymetrySource.extent,
+        nx:600,ny:500,survey:[4.02,53.02,4.08,53.06],payload:regionalBathymetryPayload},
+    ...etopoRegions
+};
+let regionalState = {enabled:false,survey:null,horizons:[],top:[2000,1100,2],bathymetry:null};
+const regionalBathymetryCache = new Map(), regionalBathymetryJobs = new Map();
 
-async function regionalLoadBathymetry() {
-    if (regionalBathymetry) return regionalBathymetry;
-    regionalBathymetryJob ??= (async () => {
-        studioCheckAllocation(3000000, 'Regional bathymetry');
-        const compressed = Uint8Array.from(atob(regionalBathymetryPayload), c => c.charCodeAt(0));
+function regionalGet(id) {
+    if (!Object.hasOwn(regionalRegions,id)) throw Error('Unknown regional survey.');
+    return regionalRegions[id];
+}
+
+function regionalSource(id) {
+    const {extent,sha256} = regionalGet(id);
+    return id === regionalDefaultId ? regionalBathymetrySource : {...regionalEtopoSource,extent,sha256};
+}
+
+async function regionalLoadBathymetry(id = regionalDefaultId) {
+    const cached = regionalBathymetryCache.get(id);
+    if (cached) return cached;
+    const job = regionalBathymetryJobs.get(id);
+    if (job) return job;
+    const {extent,payload,nx,ny} = regionalGet(id);
+    const promise = (async () => {
+        studioCheckAllocation(nx*ny*10,'Regional bathymetry');
+        const compressed = Uint8Array.from(atob(payload), c => c.charCodeAt(0));
         const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
         const bytes = await new Response(stream).arrayBuffer();
-        if (bytes.byteLength !== 600 * 500 * 2) throw Error('Invalid bundled bathymetry');
-        const view = new DataView(bytes);
-        const values = new Float32Array(600 * 500);
-        for (let i = 0; i < values.length; i++) {
-            const value = view.getInt16(i * 2, true);
-            values[i] = value === -32768 ? NaN : value / 10;
+        if (bytes.byteLength !== nx*ny*2) throw Error('Invalid bundled bathymetry');
+        const scale = id === regionalDefaultId ? .1 : 1;
+        const view = new DataView(bytes), values = new Float32Array(nx*ny);
+        for (let i=0;i<values.length;i++) {
+            const value = view.getInt16(i*2,true);
+            values[i] = value === -32768 ? NaN : value*scale;
         }
-        regionalBathymetry = {x0: 2.005, y0: 51.005, dx: .01, dy: .01, nx: 600, ny: 500, values};
-        return regionalBathymetry;
+        const [w,s,e,n] = extent, dx=(e-w)/nx,dy=(n-s)/ny;
+        const grid = {x0:w+dx/2,y0:s+dy/2,dx,dy,nx,ny,values};
+        regionalBathymetryCache.set(id,grid);
+        if (regionalBathymetryCache.size>2) regionalBathymetryCache.delete(regionalBathymetryCache.keys().next().value);
+        return grid;
     })();
+    regionalBathymetryJobs.set(id,promise);
     try {
-        return await regionalBathymetryJob;
+        return await promise;
     } finally {
-        regionalBathymetryJob = null;
+        regionalBathymetryJobs.delete(id);
     }
 }
 
+function regionalCrs(zone,south) {
+    return 'EPSG:'+(south?'327':'326')+String(zone).padStart(2,'0');
+}
+
 // WGS 84 transverse Mercator series for the North Sea, with UTM scale and false easting.
-function regionalUtm(lon, lat, zone) {
+function regionalUtm(lon, lat, zone, south = lat < 0) {
     const rad = Math.PI / 180, phi = lat * rad;
     const e = .0066943799901413165, ep = e / (1 - e), sin = Math.sin(phi), cos = Math.cos(phi);
     const n = 6378137 / Math.sqrt(1 - e * sin ** 2), t = Math.tan(phi) ** 2, c = ep * cos ** 2;
@@ -55,13 +95,13 @@ function regionalUtm(lon, lat, zone) {
         + (15*e**2/256 + 45*e**3/1024) * Math.sin(4*phi) - 35*e**3/3072 * Math.sin(6*phi));
     return [
         500000 + .9996 * n * (a + (1-t+c)*a**3/6 + (5-18*t+t*t+72*c-58*ep)*a**5/120),
-        .9996 * (m + n*Math.tan(phi)*(a*a/2 + (5-t+9*c+4*c*c)*a**4/24 + (61-58*t+t*t+600*c-330*ep)*a**6/720))
+        (south?10000000:0) + .9996 * (m + n*Math.tan(phi)*(a*a/2 + (5-t+9*c+4*c*c)*a**4/24 + (61-58*t+t*t+600*c-330*ep)*a**6/720))
     ];
 }
 
-function regionalLonLat(x, y, zone) {
+function regionalLonLat(x, y, zone, south = false) {
     const e = .0066943799901413165, ep = e / (1-e), root = (1-Math.sqrt(1-e))/(1+Math.sqrt(1-e));
-    const u = y / (.9996 * 6378137 * (1-e/4-3*e**2/64-5*e**3/256));
+    const u = (y-(south?10000000:0)) / (.9996 * 6378137 * (1-e/4-3*e**2/64-5*e**3/256));
     const phi = u + (3*root/2-27*root**3/32)*Math.sin(2*u) + (21*root**2/16-55*root**4/32)*Math.sin(4*u)
         + 151*root**3/96*Math.sin(6*u) + 1097*root**4/512*Math.sin(8*u);
     const cos = Math.cos(phi), sin = Math.sin(phi), tan = Math.tan(phi), t = tan*tan, c = ep*cos*cos;
@@ -92,20 +132,21 @@ function regionalSample(g, x, y, ocean = false) {
 }
 
 function regionalColumn(c, x, y) {
-    const {bathymetry, zone, horizons, top} = c.regional;
+    const {bathymetry, zone, south, horizons, top} = c.regional;
     const {mx, my} = geom(c, x, y, 0);
-    const [lon, lat] = regionalLonLat(mx, my, zone);
+    const [lon, lat] = regionalLonLat(mx, my, zone, south);
     const water = -regionalSample(bathymetry, lon, lat, true);
-    if (!(water > 0)) throw Error('No offshore EMODnet depth at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
+    if (!(water > 0)) throw Error('No offshore bathymetry depth at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
     const bounds = [];
     let last = water, lastTime = 2*water/1500, interval = top;
     for (const horizon of horizons) {
-        const xy = horizon.crs === 'EPSG:4326' ? [lon, lat]
-            : Number(horizon.crs.slice(-2)) === zone ? [mx, my] : regionalUtm(lon, lat, Number(horizon.crs.slice(-2)));
+        const xy = horizon.crs === 'EPSG:4326' ? [lon,lat]
+            : horizon.crs === regionalCrs(zone,south) ? [mx,my]
+                : regionalUtm(lon,lat,Number(horizon.crs.slice(-2)),horizon.crs.startsWith('EPSG:327'));
         const value = regionalSample(horizon.grid, ...xy);
         if (!Number.isFinite(value)) throw Error('Horizon "' + horizon.name + '" has no coverage at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
         const z = horizon.reference === 'below-seabed' ? water + value
-            : horizon.reference === 'LAT-TWT' ? last + (value-lastTime)*interval[0]/2 : value;
+            : horizon.reference.endsWith('-TWT') ? last + (value-lastTime)*interval[0]/2 : value;
         if (!(z > last + 1e-5) || z > 30000) throw Error('Horizon "' + horizon.name + '" crosses the preceding surface or exceeds 30 km.');
         lastTime += 2*(z-last)/interval[0];
         bounds.push(z);
@@ -148,9 +189,9 @@ function regionalHorizon(input) {
         return value.trim();
     };
     const name = clean(input.name, 'horizon name', 100);
-    if (!['EPSG:4326', 'EPSG:32631', 'EPSG:32632'].includes(crs)) throw Error('Horizon CRS must be EPSG:4326, EPSG:32631 or EPSG:32632.');
-    const time = reference === 'LAT-TWT';
-    if (!['LAT-depth', 'below-seabed', 'LAT-TWT'].includes(reference) || !(time ? ['s','ms'] : ['m','ft']).includes(unit)) {
+    if (crs !== 'EPSG:4326' && !/^EPSG:32[67](0[1-9]|[1-5][0-9]|60)$/.test(crs)) throw Error('Horizon CRS must be EPSG:4326 or a WGS 84 UTM CRS.');
+    const time = typeof reference === 'string' && reference.endsWith('-TWT');
+    if (!['LAT-depth','below-seabed','LAT-TWT','EGM2008-depth','EGM2008-TWT'].includes(reference) || !(time ? ['s','ms'] : ['m','ft']).includes(unit)) {
         throw Error('Set a supported vertical reference and unit.');
     }
     if (!source || !['interpreted', 'estimated', 'synthetic', 'unspecified'].includes(source.kind)) throw Error('Specify the horizon source classification.');
@@ -185,40 +226,59 @@ function regionalHorizon(input) {
 
 function regionalProjectRecord(state = regionalState) {
     if (!state.enabled && !state.survey && !state.horizons.length) return undefined;
-    return {...state, version: 1, bathymetryId: regionalBathymetrySource.id, bathymetrySource: regionalBathymetrySource,
-        horizons: state.horizons.map(h => ({...h, grid: {...h.grid, values: Array.from(h.grid.values, value => Number.isFinite(value) ? value : null)}}))};
+    const {enabled,survey,horizons,top} = state;
+    const bathymetrySource = regionalSource(survey?.regionId ?? regionalDefaultId);
+    return {enabled,survey,top,version:2,bathymetryId:bathymetrySource.id,bathymetrySource,
+        horizons:horizons.map(h=>({...h,grid:{...h.grid,values:Array.from(h.grid.values,v=>Number.isFinite(v)?v:null)}}))};
 }
 
-function regionalSelection(bounds) {
+function regionalSelection(bounds, regionId = regionalDefaultId) {
     if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isFinite)) throw Error('Provide four numeric survey bounds.');
-    const [west, south, east, north] = bounds;
-    const [w, s, e, n] = regionalBathymetrySource.extent;
-    if (west < w+.005 || east > e-.005 || south < s+.005 || north > n-.005 || east-west < .001 || north < south) {
+    const [west,south,east,north] = bounds;
+    const {extent,nx,ny} = regionalGet(regionId);
+    const [w,s,e,n] = extent, dx=(e-w)/(2*nx), dy=(n-s)/(2*ny);
+    if (west < w+dx || east > e-dx || south < s+dy || north > n-dy || east-west < .001 || north < south) {
         throw Error('Choose ordered survey bounds inside the map and an east–west span of at least 0.001°.');
     }
-    return {bounds: bounds.slice(), zone: (west+east)/2 < 6 ? 31 : 32};
+    if (south < 0 && north >= 0) throw Error('Keep the survey within one UTM hemisphere.');
+    return {regionId,bounds:bounds.slice(),zone:1+Math.floor(((west+east)/2+180)/6),south:south<0};
 }
 
 function regionalReadProject(record) {
-    if (record === undefined) return {enabled:false, survey:null, horizons:[], top:[2000,1100,2]};
-    if (!record || record.version !== 1 || record.bathymetryId !== regionalBathymetrySource.id
-        || !Array.isArray(record.horizons) || record.horizons.length > 12
-        || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project or bathymetry version.');
-    const survey = record.survey ? regionalSelection(record.survey.bounds) : null;
+    if (record === undefined) return {enabled:false,survey:null,horizons:[],top:[2000,1100,2],bathymetry:null};
+    if (!record || ![1,2].includes(record.version) || !Array.isArray(record.horizons)
+        || record.horizons.length>12 || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
+    const id = record.version===1 ? regionalDefaultId : record.survey?.regionId ?? regionalDefaultId;
+    if (record.bathymetryId !== regionalSource(id).id) throw Error('Unsupported regional bathymetry version.');
+    const survey = record.survey ? regionalSelection(record.survey.bounds,id) : null;
     if (record.enabled && !survey) throw Error('Regional project needs a geographic survey.');
-    const horizons = record.horizons.map(regionalHorizon);
-    if (new Set(horizons.map(h => h.name)).size !== horizons.length) throw Error('Horizon names must be unique.');
-    return {enabled: record.enabled, survey, horizons, top: regionalInterval(record.top)};
+    const horizons = record.horizons.map(h=>{
+        const regionId = record.version===1 ? regionalDefaultId : h?.regionId ?? id;
+        regionalGet(regionId);
+        return {...regionalHorizon(h),regionId};
+    });
+    if (new Set(horizons.map(h=>h.regionId+'\n'+h.name)).size !== horizons.length) throw Error('Horizon names must be unique within a region.');
+    return {enabled:record.enabled,survey,horizons,top:regionalInterval(record.top),bathymetry:null};
 }
 
 function regionalConfiguration(c) {
     if (!regionalState.enabled) return;
     if (c.importGrid) throw Error('Clear the imported Vp grid before using a regional model.');
-    if (!regionalBathymetry || !regionalState.survey) throw Error('Apply a geographic survey first.');
-    const horizons = regionalState.horizons.filter(h => h.included);
-    c.regional = {bathymetry: regionalBathymetry, zone: regionalState.survey.zone, horizons, top: regionalState.top};
-    c.layers = horizons.map((h, i) => [i+1, h.below[0], h.below[2], h.below[1]]);
-    c.structure = 'Dutch North Sea regional';
+    const {bathymetry,survey,top} = regionalState;
+    if (!bathymetry || !survey) throw Error('Apply a geographic survey first.');
+    const {regionId,zone,south} = survey, source = regionalSource(regionId);
+    const horizons = regionalState.horizons.filter(h=>h.included&&h.regionId===regionId);
+    for (const h of horizons) {
+        if (h.reference!=='below-seabed' && !h.reference.startsWith(source.datum+'-')) {
+            throw Error('Horizon "'+h.name+'" must use '+source.datum+' or below-seabed depths for this region.');
+        }
+        if(h.crs!=='EPSG:4326' && h.crs.startsWith('EPSG:327')!==south) {
+            throw Error('Horizon "'+h.name+'" and survey must use the same UTM hemisphere.');
+        }
+    }
+    c.regional = {bathymetry,regionId,source,zone,south,horizons,top};
+    c.layers = horizons.map((h,i)=>[i+1,h.below[0],h.below[2],h.below[1]]);
+    c.structure = regionalGet(regionId).name+' regional';
     c.overridePreset = false;
     c.water = 0;
     c.geoMode = 'seismic';
@@ -228,19 +288,19 @@ function regionalConfiguration(c) {
 }
 
 function regionalManifest(c) {
-    const {zone, horizons, top} = c.regional;
+    const {zone,south,horizons,top,source,regionId} = c.regional;
     const bounds = [[0,0],[c.nx-1,0],[c.nx-1,c.ny-1],[0,c.ny-1]].map(([x,y]) => {
         const g = geom(c,x,y,0);
-        return regionalLonLat(g.mx,g.my,zone);
+        return regionalLonLat(g.mx,g.my,zone,south);
     });
     return {
-        survey: {crs:'EPSG:326'+zone, unit:'m', geographicCrs:'EPSG:4326', geographicCorners:bounds,
+        survey: {regionId,region:regionalGet(regionId).name,crs:regionalCrs(zone,south), unit:'m', geographicCrs:'EPSG:4326', geographicCorners:bounds,
             x0:c.x0,y0:c.y0,azimuth:c.az,nx:c.nx,ny:c.ny,dx:c.dx,dy:c.dy},
-        bathymetry: regionalBathymetrySource,
-        horizons: horizons.map(({grid, ...h}) => ({...h, grid: {...grid, values:undefined}, normalizedUnit:h.reference === 'LAT-TWT' ? 's' : 'm'})),
+        bathymetry: source,
+        horizons: horizons.map(({grid, ...h}) => ({...h, grid: {...grid, values:undefined}, normalizedUnit:h.reference.endsWith('-TWT') ? 's' : 'm'})),
         intervals: {kind:'User-assigned model parameters', method:'Piecewise constant between gridded interfaces',
             units:['m/s','m/s','g/cm³'], order:['Vp','Vs','density'], belowSeabed:top,
             belowHorizons:horizons.map(h => ({name:h.name, properties:h.below}))},
-        outputs: {seismic:'Synthetic convolutional response', depthDatum:'LAT', depthUnit:'m', travelTimeUnit:'s'}
+        outputs: {seismic:'Synthetic convolutional response', depthDatum:source.datum, depthUnit:'m', travelTimeUnit:'s'}
     };
 }
