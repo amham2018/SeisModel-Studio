@@ -7,6 +7,16 @@
     <p id="regionalPublishedStatus" class="note"></p>
     <button type="button" id="regionalAddPublished">Add GlobSed base of sediment</button>
   </fieldset>
+  <fieldset id="regionalDgm" hidden>
+    <legend>Dutch North Sea · TNO / NLOG DGM-deep v5</legend>
+    <p class="note">Published interpretations converted from NAP to LAT with NSGI grids. Coverage varies by survey. Interval properties are editable defaults.</p>
+    <label for="regionalDgmSelect">Published depth horizon</label>
+    <select id="regionalDgmSelect"></select>
+    <div class="toolbar">
+      <button type="button" id="regionalAddDgm">Add selected horizon</button>
+      <button type="button" id="regionalAddDgmStack">Add compatible DGM horizons</button>
+    </div>
+  </fieldset>
   <label for="regionalImport">Horizon grid (JSON)</label>
   <input type="file" id="regionalImport" accept=".json,application/json">
   <div class="toolbar">

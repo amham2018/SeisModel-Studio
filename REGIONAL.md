@@ -4,7 +4,7 @@ Choose **Regional modeling** at the top of the app. **Inspired models** opens th
 
 1. **Region.** Pick an offshore region, drag a rectangle or enter its bounds, and set 2D or 3D and the bin spacing. **Use this survey** sets the footprint. The model uses the WGS 84 UTM zone and hemisphere of the survey centre.
 2. **Seabed.** Insert published bathymetry for the selected region or assign a constant modeled depth in metres below its datum. The published map supplies the offshore coverage mask for both choices. A constant seabed is marked as user-assigned in provenance.
-3. **Horizons.** Add the estimated GlobSed base of sediment, import depth or two-way time grids, or continue with the seabed alone. Include and order horizons from shallow to deep. Other regions’ entries stay in the project catalogue.
+3. **Horizons.** Add regional published horizons, import depth or two-way time grids, or continue with the seabed alone. Include and order horizons from shallow to deep. Other regions’ entries stay in the project catalogue.
 4. **Velocities.** Set Vp, Vs and density below the seabed and each included horizon. The last interval extends to the bottom of the model.
 5. **Synthetics.** Review the grid and wavelet, then select **Create synthetics**. All active bins require valid offshore coverage and ordered horizons. **Export & project** contains seismic, interval-property, provenance and project exports. Regional projects reopen in the dedicated workflow for review.
 
@@ -18,7 +18,7 @@ The bundled raster derives from **EMODnet Digital Bathymetry (DTM 2024)** by the
 
 The extract uses the public WCS `emodnet__mean` coverage retrieved December 8, 2026. Source coordinates are EPSG:4326 and the depth reference is Lowest Astronomical Tide (LAT). The delivered raster covers 2–8°E and 51–56°N. It was resampled from 1/16 arc minute to 0.01° using nearest-neighbor sampling, then quantized to signed decimetres. Modeling uses bilinear interpolation among offshore cells. Land, missing samples and positions outside coverage cause a validation error. The extract has kilometre-scale cell spacing and cannot resolve survey-scale seabed features smaller than a cell. [WCS coverage description](https://ows.emodnet-bathymetry.eu/wcs?service=WCS&version=2.0.1&request=DescribeCoverage&coverageId=emodnet__mean)
 
-To reproduce the extract, run `python scripts/prepare-bathymetry.py <tile-cache-directory>` with Python 3 and GDAL. The generated payload includes the SHA-256 of the decoded raster. The application code is MIT-licensed. The source terms govern the raster.
+To reproduce the extract, run `python scripts/prepare-bathymetry.py <tile-cache-directory>` with Python 3 and GDAL. The generated payload includes the SHA-256 of the decoded raster. The [software terms](LICENSE) and the raster’s source terms apply to their respective materials.
 
 ## Published horizons
 
@@ -27,6 +27,18 @@ After inserting a seabed, open **Horizons → Published horizons**. Select **Add
 The bundle provides subsets in 97 regions. The Irish Sea default footprint has incomplete source coverage. Custom survey boxes must have valid source cells at every modeled bin, and crossings cause validation to fail. Imported project horizons keep their previous inclusion state and stratigraphic order until you add or change an entry.
 
 To regenerate the bundled subsets with GDAL, download the authors’ `GlobSed_v2.nc` linked from the NOAA archive’s associated resources and run `python scripts/prepare-regional-horizons.py GlobSed_v2.nc`. Native cells are cropped, rounded to metres, and stored with a source subset checksum. [GlobSed authors’ distribution](https://www.earthdynamics.org/page5.html)
+
+### Dutch North Sea interpreted horizons
+
+The Dutch North Sea catalogue includes 12 TNO / NLOG DGM-deep v5 interpretations: bases of the Upper North Sea Group, North Sea Supergroup, Chalk Group, Rijnland Group, Nedersaksen and Schieland Groups, Posidonia Shale Formation, Altena Group, Upper and Lower Germanic Triassic Groups, the top and base of Zechstein, and the base of Upper Rotliegend. The Caumer Subgroup grid is onshore-only.
+
+Use **Add selected horizon** to insert one surface, or **Add compatible DGM horizons** to assemble a stack for the selected footprint. The insertion checks nine representative bins (or fewer for small surveys), retains your existing order and skips surfaces with missing or conflicting samples at those bins. **Create synthetics** checks every bin. Distinct source maps can coincide or pinch out locally, so fewer than 12 may be usable together.
+
+The bundled extracts use the publisher’s clipped offshore ASCII grids in ED50 / UTM zone 31N. The horizontal grids were reprojected and bilinearly resampled to 0.02° WGS 84. NAP elevations were converted to positive LAT depths using the difference between NSGI’s NLLAT2018 and NLGEO2018 ellipsoidal offsets. Project provenance records the original member, method and subset checksum. Each value is rounded to the nearest metre. The resulting grids support kilometre-scale modeling.
+
+The source data are credited to **TNO Geological Survey of the Netherlands / NLOG.NL** under NLOG’s attribution terms. The NSGI datum grids are provided by PROJ under CC BY 4.0. The starting interval properties are editable modeling assignments. [DGM-deep v5 downloads](https://www.nlog.nl/en/dgm-deep-v5-and-offshore) · [NLOG terms](https://www.nlog.nl/en/disclaimer) · [NSGI grids and terms](https://cdn.proj.org/nl_nsgi_README.txt)
+
+To reproduce the extracts, place the 11 ArcGIS archives and the PROJ CDN grids `nl_nsgi_nlgeo2018.tif` and `nl_nsgi_nllat2018.tif` in one directory. Run `python scripts/prepare-dgm-horizons.py <directory>` with GDAL and NumPy.
 
 ## Horizon imports
 
@@ -44,4 +56,4 @@ Provide these fields in each horizon:
 
 For an unpacked ArcGIS ASCII or ZMAP raster, run `python scripts/import-regional-horizon.py --help`. The GDAL converter crops and reprojects to a regular EPSG:4326 grid and records the source CRS, source vertical reference and processing. Check the publisher’s CRS, coordinate and vertical conventions before import. Prepare and document a vertical transformation whenever the grid datum differs from the selected regional bathymetry. A constant offset is appropriate only if independently supported for the selected area. Allow coverage beyond the survey edges for bilinear interpolation.
 
-Each imported grid is limited to 100,000 nodes and 4 MiB. A project can catalogue up to 12 horizons. Missing coverage and crossing horizons fail generation with the offending horizon named and the previous model retained. The interval velocities and density are user assignments, and the modeled seismic is a synthetic output.
+Each imported grid is limited to 100,000 nodes and 4 MiB. A project can catalogue up to 32 horizons. Missing coverage and crossing horizons fail generation with the offending horizon named and the previous model retained. The interval velocities and density are user assignments, and the modeled seismic is a synthetic output.
