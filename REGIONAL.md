@@ -18,6 +18,14 @@ The extract uses the public WCS `emodnet__mean` coverage retrieved December 8, 2
 
 To reproduce the extract, run `python scripts/prepare-bathymetry.py <tile-cache-directory>` with Python 3 and GDAL. The generated payload includes the SHA-256 of the decoded raster. The application code is MIT-licensed. The source terms govern the raster.
 
+## Published horizons
+
+After applying a geographic survey, open **Earth model → Regional horizons & interval velocities → Published horizons**. Select **Add GlobSed base of sediment** to append the published-grid estimate beneath the other included horizons. The 5 arc-minute GlobSed thickness is used as depth below the local seabed. The underlying surface is a regional estimate and its assigned Vp, Vs and density are editable starting values. [NOAA NCEI GlobSed archive and CC0 terms](https://doi.org/10.25921/xs0z-z845) · [Straume et al. (2019) methods](https://doi.org/10.1029/2018GC008115)
+
+The bundle provides subsets in 97 regions. The Irish Sea default footprint has incomplete source coverage. Custom survey boxes must have valid source cells at every modeled bin, and crossings cause validation to fail. Imported project horizons keep their previous inclusion state and stratigraphic order until you add or change an entry.
+
+To regenerate the bundled subsets with GDAL, download the authors’ `GlobSed_v2.nc` linked from the NOAA archive’s associated resources and run `python scripts/prepare-regional-horizons.py GlobSed_v2.nc`. Native cells are cropped, rounded to metres, and stored with a source subset checksum. [GlobSed authors’ distribution](https://www.earthdynamics.org/page5.html)
+
 ## Horizon imports
 
 The **Download synthetic example** button supplies a complete JSON file with synthetic values over the default offshore selection. Imported values retain their declared classification. For example, TNO DGM-deep maps are interpreted geological model surfaces, including time-to-depth conversion and well ties. The app links to the published catalogue and the horizon files stay under their published or user-supplied terms. [TNO/NLOG DGM-deep v5 horizon downloads](https://www.nlog.nl/en/dgm-deep-v5-and-offshore) · [Model and methods](https://www.nlog.nl/en/details-dgm-deep-v5)

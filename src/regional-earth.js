@@ -172,6 +172,33 @@ function regionalEvents(c, col) {
     });
 }
 
+const regionalPublishedName = 'Base of sediment · GlobSed';
+
+async function regionalPublishedHorizon(regionId) {
+    if (!Object.hasOwn(globSedRegions,regionId)) throw Error('GlobSed has no complete grid for the default survey in this region.');
+    const {x0,y0,dx,dy,nx,ny,sha256,payload} = globSedRegions[regionId];
+    studioCheckAllocation(nx*ny*48,'Published horizon');
+    const compressed=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
+    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const bytes=await new Response(stream).arrayBuffer();
+    if(bytes.byteLength!==nx*ny*2)throw Error('Invalid bundled GlobSed horizon');
+    const view=new DataView(bytes);
+    const values=Array.from({length:nx*ny},(_,i)=>{
+        const depth=view.getInt16(i*2,true);
+        return depth>0?depth:null;
+    });
+    const horizon=regionalHorizon({
+        name:regionalPublishedName,crs:'EPSG:4326',reference:'below-seabed',unit:'m',
+        source:{kind:'estimated',provider:'Straume et al. (2019) · GlobSed',
+            reference:'https://doi.org/10.25921/xs0z-z845',
+            license:'CC0 1.0 · https://creativecommons.org/publicdomain/zero/1.0/',
+            processing:'GlobSed_v2.nc from the authors’ download linked by NOAA. Native 5 arc-minute cells cropped and quantized to 1 m. Positive sediment thickness gives estimated base depth below the local seabed. Non-positive and missing values are masked. Source subset SHA-256: '+sha256},
+        grid:{x0,y0,dx,dy,nx,ny,values},
+        below:[4500,2400,2.55]
+    });
+    return {...horizon,regionId};
+}
+
 function regionalInterval(values) {
     if (!Array.isArray(values) || values.length !== 3 || !values.every(Number.isFinite)) throw Error('Provide Vp, Vs and density for each interval.');
     const [vp, vs, rho] = values;

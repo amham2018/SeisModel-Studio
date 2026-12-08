@@ -8,6 +8,19 @@ on:
 permissions:
   contents: read
 jobs:
+  release-version:
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - env:
+          PREVIOUS_RELEASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/build.mjs --check-release "$PREVIOUS_RELEASE"
   regression:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

@@ -1,5 +1,10 @@
 # Changelog
 
+## v6.0.1 — Published regional horizons
+
+- Added an opt-in GlobSed base-of-sediment horizon to 97 offshore regional catalogues. Each entry records that the surface is estimated from sediment thickness and uses editable modeled interval properties.
+- Centralized the app version in `src/version.txt`. The release check compares changed bundles with the previous production revision and requires the next patch number.
+
 ## v6.0.0 — Regional Earth Modeling
 
 - Expanded the bathymetry dropdown to 98 offshore regions, with region-specific data sources and project catalogues.

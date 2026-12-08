@@ -4,13 +4,13 @@
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
-**[Launch SeisModel Studio v6.0.0 — Live website](https://amham2018.github.io/SeisModel-Studio/)**
+**[Launch SeisModel Studio — Live website](https://amham2018.github.io/SeisModel-Studio/)**
 
 Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
 
-Created by Ameur Hamdane · v6.0.0 · MIT License
+Created by Ameur Hamdane · MIT License
 
-**Release:** v6.0.0, Regional Earth Modeling (December 2026). See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
+**Release history:** See the [changelog](CHANGELOG.md) for the current patch and earlier releases. See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
 
 ## Previous release evidence
 
@@ -187,3 +187,7 @@ Compact 13 px base typography, aligned responsive control grids, grouped sliders
 ## Velocity overlay on seismic
 
 In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp on seismic**, and adjust opacity from 0 to 100% (default 35%). Independent color limits default to 1500–5500 m/s; the overlay follows the earth-model velocity palette. Inline, crossline and horizontal slice navigation and zoom are shared with seismic. Depth-domain overlay samples interval velocity at the seismic depth; time-domain overlay maps each material column using vertical two-way travel time. This is not migration-based registration, and residual seismic shifts are not compensated. Out-of-model samples remain transparent. The overlay is display-only; numerical exports are unchanged. The projected 3D cube viewer remains removed, while 3D modeling and standard slices remain supported. Five focused depth/time lookup assertions passed; browser rendering and performance remain to be tested.
+
+## Release version
+
+Advance the patch in `src/version.txt` for each app release (for example, 6.0.1 to 6.0.2). Run `node scripts/build.mjs`, then `node scripts/build.mjs --check-release origin/main` before submitting the PR. The version in the application header, page title and build metadata comes from this file. GitHub Actions runs the same version check against the base revision.
