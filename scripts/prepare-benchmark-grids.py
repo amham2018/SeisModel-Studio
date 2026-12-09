@@ -76,8 +76,42 @@ def seg_eage(source, salt):
         return source_grid[::z, ::xy, ::xy].transpose(1, 2, 0).copy()
 
 
+def bay_of_plenty(source):
+    check_source(source, "5ab2321f2e04d75e54367655fbb6e537075bab289aa8c73d28c9c4a59f62c873")
+    points = np.loadtxt(source, skiprows=1).reshape(912, 357, 3)
+    x, z = points[:, 0, 0], points[0, :, 1]
+    if not (np.all(points[..., 0] == x[:, None]) and np.all(points[..., 1] == z[None, :])):
+        raise ValueError("Unexpected Bay of Plenty sample ordering")
+    # The published coordinates are rounded to metres. Select the nearest source node.
+    x_out = x[0] + np.arange(228) * .720
+    z_out = z[0] + np.arange(178) * .180
+    xi = np.abs(x[:, None] - x_out).argmin(axis=0)
+    zi = np.abs(z[:, None] - z_out).argmin(axis=0)
+    return points[xi[:, None], zi, 2] * 1000
+
+
+def los_angeles_basin(source):
+    import h5py
+
+    check_source(source, "051c8853440e713edc371ce3b125c7d20144946614afee04f34742fa0990cc86")
+    # A rectangular crop without missing velocities in the top 2 km.
+    with h5py.File(source, "r") as model:
+        vp = model["vp"][:101:2, 88:183:2, 171:288:2]
+    return vp.transpose(1, 2, 0)
+
+
+def multiparameter_model(source, fault):
+    if fault:
+        check_source(source, "9c4ba831b46f395d3b7b4d422fa2df09b26dadb4cc91766090e5136bcb454d10")
+        # true_fault.yml gives 10 m spacing and Vp in km/s.
+        return np.fromfile(source, dtype="<f4").reshape(1200, 530)[::2, ::2] * 1000
+    check_source(source, "ae2ba9104b49506a9d3afc0e00a3493e3c7ec30e48ce769593ca556f18324a56")
+    # over_model.yml gives 25 m spacing and Vp in m/s.
+    return np.fromfile(source, dtype="<f4").reshape(801, 187)
+
+
 def write_grid(vp, filename, variable):
-    if not np.all((vp >= 1000) & (vp <= 7000)):
+    if not np.all((vp >= 1000) & (vp <= 12000)):
         raise ValueError("Unexpected velocity range")
     samples = np.rint(vp).astype("<u2")
     # Unsigned modular differences along X preserve quantized values and compress smoothly.
@@ -95,15 +129,23 @@ def write_grid(vp, filename, variable):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=["marmousi2", "salt", "overthrust"])
+    parser.add_argument("model", choices=["marmousi2", "salt", "overthrust", "bay-of-plenty", "los-angeles", "fwi-fault", "fwi-overthrust"])
     parser.add_argument("file", type=Path, help="Original source file listed in README.md")
     args = parser.parse_args()
     if args.model == "marmousi2":
         write_grid(marmousi2(args.file), "marmousi2-vp.js", "marmousi2Vp")
     elif args.model == "salt":
         write_grid(seg_eage(args.file, salt=True), "seg-eage-salt-vp.js", "segEageSaltVp")
-    else:
+    elif args.model == "overthrust":
         write_grid(seg_eage(args.file, salt=False), "seg-eage-overthrust-vp.js", "segEageOverthrustVp")
+    elif args.model == "bay-of-plenty":
+        write_grid(bay_of_plenty(args.file), "bay-of-plenty-vp.js", "bayOfPlentyVp")
+    elif args.model == "los-angeles":
+        write_grid(los_angeles_basin(args.file), "los-angeles-basin-vp.js", "losAngelesBasinVp")
+    elif args.model == "fwi-fault":
+        write_grid(multiparameter_model(args.file, fault=True), "fwi-fault-vp.js", "fwiFaultVp")
+    else:
+        write_grid(multiparameter_model(args.file, fault=False), "fwi-overthrust-vp.js", "fwiOverthrustVp")
 
 
 if __name__ == "__main__":

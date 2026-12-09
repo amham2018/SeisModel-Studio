@@ -14,10 +14,11 @@ e('earthGridImportHost').append(e('rdImport').closest('details'));
 const benchmarkSelect=e('earthBenchmark');
 for(const [id,grid] of benchmarkGrids)benchmarkSelect.add(new Option(grid.name,id));
 function showBenchmark(){
- const {nx,ny,nz,dx,dy,dz,source}=benchmarkGrids.get(benchmarkSelect.value);
+ const {nx,ny,nz,dx,dy,dz,source,note}=benchmarkGrids.get(benchmarkSelect.value);
  const horizontal=ny===1?dx+' m':dx+' × '+dy+' m';
  e('earthBenchmarkDetails').textContent=(ny===1?'2D':'3D')+' · '+nx+' × '+(ny===1?'':ny+' × ')+nz+
-  ' samples · '+horizontal+' horizontal, '+dz+' m depth. Loading sets the survey geometry and 10 m output sampling. Density is constant.';
+  ' samples · '+horizontal+' horizontal, '+dz+' m depth. Loading sets the survey geometry and 10 m output sampling. Density is constant.'+
+  (note?' '+note:'');
  e('earthBenchmarkSource').href=source;
 }
 benchmarkSelect.onchange=showBenchmark;
