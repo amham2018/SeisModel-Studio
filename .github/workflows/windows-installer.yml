@@ -1,0 +1,38 @@
+name: Windows desktop installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop/windows-installer]
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/windows-installer.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and verify web application
+        run: |
+          node scripts/build.mjs
+          node scripts/build.mjs --check
+      - name: Stage desktop application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop/app
+          Copy-Item index.html,logo.svg desktop/app/
+          $version = (Get-Content src/version.txt -Raw).Trim()
+          Set-Location desktop
+          npm version $version --no-git-tag-version --allow-same-version
+          npm install --no-audit --no-fund
+          npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SeisModel-Studio-Windows-x64
+          path: desktop/dist/*Setup.exe
+          if-no-files-found: error
