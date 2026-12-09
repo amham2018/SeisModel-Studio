@@ -17,6 +17,14 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ // Palette menus must remain unbuilt until opened, then retain all choices.
+ for(const [select,trigger,popup] of [['palette','paletteTrigger','palettePopup'],['vpPalette','vpPaletteTrigger','vpPalettePopup']]){
+  assert.equal(await page.locator('#'+popup+' .palette-option').count(),0);
+  await page.locator('#'+trigger).evaluate(el=>el.click());
+  assert.equal(await page.locator('#'+popup+' .palette-option').count(),await page.locator('#'+select+' option').count());
+  assert.equal(await page.locator('#'+popup+' .palette-option[aria-selected=true]').count(),1);
+  await page.locator('#'+trigger).evaluate(el=>el.click());
+ }
  assert.equal(await page.evaluate(()=>{const b=new ArrayBuffer(64),a=[0,new Uint8Array(b),new DataView(b),new Map([['x',new Uint8Array(32)]])];a.push(a);let deep=a;for(let i=0;i<20000;i++)deep={next:deep};return studioTrackedBytes([deep,a]);}),96);
 
  const version=(await readFile(new URL('../src/version.txt',import.meta.url),'utf8')).trim();
