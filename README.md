@@ -59,11 +59,25 @@ The application is published from `main` at [the live website](https://amham2018
 
 ## Model assumptions and limitations
 
-Built-in geological models are procedural analogues, not original benchmark grids. The convolutional engine does not perform actual wave-equation propagation or numerical migration. Noise, attenuation, and correction algorithms are approximations; Surface-consistent amplitude compensation estimates smooth spatial log-RMS gains from post-stack traces; it is not a prestack source/receiver decomposition. The application uses a selectable estimated memory budget, with browser allocation limits and SEG-Y Rev 1 restrictions also applying. ZIP export uses conventional ZIP (not ZIP64); do not rely on combined ZIP for archives near or above 4 GiB. Use individual exports when practical. A bounded 400-trace depth fixture and oversized-allocation rejection are tested; multi-GiB performance scaling remains unverified. SEG-Y depth sampling is encoded using a millimetre convention; verify the importer and units in your seismic processing system. Time-domain seismic is paired with depth-domain interval velocity.
+The Analogue Models tab contains procedural geology. The Grid-Based Models tab includes published benchmark grids. The convolutional engine does not perform actual wave-equation propagation or numerical migration. Noise, attenuation, and correction algorithms are approximations; Surface-consistent amplitude compensation estimates smooth spatial log-RMS gains from post-stack traces; it is not a prestack source/receiver decomposition. The application uses a selectable estimated memory budget, with browser allocation limits and SEG-Y Rev 1 restrictions also applying. ZIP export uses conventional ZIP (not ZIP64); do not rely on combined ZIP for archives near or above 4 GiB. Use individual exports when practical. A bounded 400-trace depth fixture and oversized-allocation rejection are tested; multi-GiB performance scaling remains unverified. SEG-Y depth sampling is encoded using a millimetre convention; verify the importer and units in your seismic processing system. Time-domain seismic is paired with depth-domain interval velocity.
 
 ## References
 
 Published model and dataset links appear in the application. See [SEG Open Data](https://wiki.seg.org/wiki/Open_data), [SEAM Open Data](https://seg.org/seam/open-data/), and [OpenFWI datasets](https://openfwi-lanl.github.io/docs/data.html). External benchmark datasets retain their own licenses.
+
+### Published benchmark grids
+
+In **Earth model → Grid-Based Models**, select a benchmark and click **Load benchmark grid**. The standalone app contains the compressed Vp data and can load it offline. Loading sets the survey geometry to the grid’s extent and horizontal spacing. The synthetic output starts at 10 m depth sampling and the velocity grid keeps its listed sample interval. A saved Studio project records the selected bundled benchmark so it can reopen the same grid without embedding the volume in the project JSON. External NPY and raw float32 imports are available in the same panel.
+
+| Benchmark | Grid (X × Y × depth) | Spacing | Source |
+|---|---:|---|---|
+| Marmousi2 | 1701 × 1 × 351 | 10 m X, 10 m depth | Allied Geophysical Laboratories, University of Houston. Martin, Wiley, and Marfurt (2006), [Marmousi2: An elastic upgrade for Marmousi](https://doi.org/10.1190/1.2172306). [Madagascar Vp SEG-Y](https://ahay.org/data/marm2/vp_marmousi-ii.segy), [SEG distribution and terms](https://zenodo.org/records/23469300). |
+| SEG/EAGE 3D Salt | 136 × 136 × 70 | 100 m X/Y, 60 m depth | Aminzadeh, Brac, and Kunz (1997), SEG/EAGE 3-D Modeling Series No. 1. [SEG distribution and terms](https://zenodo.org/records/23469308). |
+| SEG/EAGE 3D Overthrust | 101 × 101 × 94 | 200 m X/Y, 50 m depth | Aminzadeh, Brac, and Kunz (1997), SEG/EAGE 3-D Modeling Series No. 1. [SEG distribution and terms](https://zenodo.org/records/23469292). |
+
+These are numerical synthetic benchmarks. SeisModel Studio keeps regularly spaced samples of the published Vp, rounds them to the nearest m/s, and stores them as gzip-compressed unsigned 16-bit deltas along X. The compact Salt grid ends 40 m above the last original sample. The app uses constant density with these grids. The data preparation command is `python scripts/prepare-benchmark-grids.py {marmousi2,salt,overthrust} FILE` with NumPy installed. Pass the Madagascar SEG-Y for Marmousi2 or the original SEG archive for either SEG/EAGE model. The script checks the source SHA-256 before reading data.
+
+The models are licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The license permits copying and redistribution in any medium or format, and remixing, transforming, and building upon the material for any purpose, including commercially. The license contains the terms and disclaimer of warranties. Keep the license, source attribution, and modification notice with redistributed data.
 
 ### Expanded model library
 
