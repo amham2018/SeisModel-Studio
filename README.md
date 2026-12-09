@@ -1,6 +1,6 @@
 # SeisModel Studio
 
-**Regional Earth Modeling** adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance. See [Regional Earth Modeling](REGIONAL.md).
+**v6.0.0 Regional Earth Modeling** adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance. See [Regional Earth Modeling](REGIONAL.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
@@ -8,7 +8,13 @@
 
 Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
 
-Created by Ameur Hamdane · All rights reserved
+Created by Ameur Hamdane · MIT License
+
+**Release history:** See the [changelog](CHANGELOG.md) for the current patch and earlier releases. See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
+
+## Previous release evidence
+
+See [release scope, validation evidence and limitations](RELEASE-v5.0.0.md). CPU worker is the default; WebGPU remains experimental and physical GPU performance is unverified.
 
 ## Tutorial and documentation
 
@@ -16,10 +22,11 @@ Created by Ameur Hamdane · All rights reserved
 
 - **[Practical tutorial and user guide](TUTORIAL.md)** — 17 chapters covering every workflow tab, recommended parameters, exercises, exports and troubleshooting.
 - [Advanced attribute methods](ATTRIBUTES.md) — 89 selectable attributes, units and limitations.
+- [Validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
 
 ## Developer build and validation
 
-Edit the ordered source fragments under `src/`, then run `node scripts/build.mjs` (Node 22). CI verifies byte equality using `node scripts/build.mjs --check`. See [architecture and release gates](PHASE4-ARCHITECTURE.md) and [CI results](CI-RESULTS.md).
+Edit the ordered source fragments under `src/`, then run `node scripts/build.mjs` (Node 22). CI verifies byte equality using `node scripts/build.mjs --check`. See [architecture and release gates](PHASE4-ARCHITECTURE.md), [release notes](RELEASE-v4.5.md), and [CI results](CI-RESULTS.md).
 
 ## Run
 
@@ -167,7 +174,7 @@ Smile controls are saved with project/effect settings and disabled in clean refe
 
 ## License
 
-Copyright © 2026 Ameur Hamdane. All rights reserved. See [the current software terms](LICENSE) and [the original notice for earlier releases](LICENSE-LEGACY-MIT.md).
+MIT — Copyright (c) 2026 Ameur Hamdane. See [LICENSE](LICENSE). The full license is also embedded in the HTML.
 
 ## Surface-consistent amplitude compensation
 

@@ -5,6 +5,7 @@ $('file').onchange = async () => {
         if (active()) throw Error('Finish active operations before loading a project');
         const file = $('file').files[0];
         if (!file) return;
+        if (file.size > 45*1048576) throw Error('Project file exceeds 45 MiB');
         studioCheckAllocation(file.size*6,'Project import');
         const {c,nextBodies,nextFaults} = normalizeProject(JSON.parse(await file.text()));
         const nextRegional = regionalReadProject(c.regionalProject);

@@ -386,21 +386,6 @@
         refresh();
     }
 
-    const dgmSelect=$('regionalDgmSelect');
-    for (const [code,{name}] of Object.entries(regionalDgmHorizons)) dgmSelect.add(new Option(name,code));
-
-    function dgmName(code) {
-        return regionalDgmHorizons[code].name+' · DGM-deep v5';
-    }
-
-    function syntheticContext(state,regionId) {
-        const local=state.horizons.filter(h=>h.regionId===regionId);
-        const base=local.find(h=>h.name===regionalPublishedName&&h.source.kind==='estimated'
-            &&h.reference==='below-seabed'&&h.source.reference==='https://doi.org/10.25921/xs0z-z845');
-        const conflict=local.some(h=>h!==base&&(h.included||h.name===regionalPublishedName||h.name.startsWith(regionalSyntheticPrefix)));
-        return {base,conflict};
-    }
-
     function refresh() {
         const {enabled,survey,horizons,top} = regionalState;
         $('regionalProvenance').disabled = !enabled;
@@ -414,21 +399,6 @@
         report('regionalPublishedStatus',available
             ?'GlobSed estimates the base of sediment below the seabed. The supplied interval properties are editable modeling defaults.'
             :'GlobSed has incomplete coverage at this region’s default survey. You can import a local grid.');
-        const {base,conflict}=syntheticContext(regionalState,id);
-        $('regionalSynthetic').hidden=!available;
-        $('regionalAddSynthetic').disabled=!enabled||!available||addingPublished||conflict;
-        report('regionalSyntheticStatus',conflict
-            ?'Use a GlobSed-only stack. Remove existing synthetic sediment horizons or exclude other active surfaces first.'
-            :'Subdivide GlobSed thickness into synthetic modeling surfaces.'+(base?.included?'':base?' GlobSed will be enabled with the stack.':' GlobSed will be inserted with the stack.'));
-        $('regionalDgm').hidden=id!==regionalDefaultId;
-        const dgmNames=new Set(horizons.filter(h=>h.regionId===id).map(h=>h.name));
-        for(const option of dgmSelect.options)option.disabled=dgmNames.has(dgmName(option.value));
-        if(dgmSelect.selectedIndex<0||dgmSelect.selectedOptions[0].disabled){
-            dgmSelect.selectedIndex=Array.from(dgmSelect.options).findIndex(option=>!option.disabled);
-        }
-        const dgmUnavailable=!enabled||addingPublished||dgmSelect.selectedIndex<0;
-        $('regionalAddDgm').disabled=dgmUnavailable;
-        $('regionalAddDgmStack').disabled=dgmUnavailable;
         if(pendingSurvey){
             const source=regionalSource(pendingSurvey.regionId);
             report('regionalSeabedRegion',regionalGet(pendingSurvey.regionId).name+' · '+source.title+' · '+source.datum+' datum');
@@ -471,107 +441,41 @@
         resultState();
     }
 
-    function horizonProbe(c,horizons) {
-        const model={...c,regional:{...c.regional,horizons}};
-        let maxMs=0;
-        for(const x of new Set([0,Math.floor((c.nx-1)/2),c.nx-1])) {
-            for(const y of new Set([0,Math.floor((c.ny-1)/2),c.ny-1])) {
-                const events=regionalEvents(model,regionalColumn(model,x,y));
-                maxMs=Math.max(maxMs,1000*events.at(-1)[0]);
-            }
-        }
-        return maxMs;
-    }
-
-    function extendHorizonTime(c,maxMs) {
-        const required=c.dt>0?Math.ceil((maxMs+350)/c.dt)+1:0;
-        if(c.domain!=='Time'||required<=num('ns')||required>65535)return '';
-        $('ns').value=required;
-        return ' Time sampling extended to '+required.toLocaleString()+' samples.';
-    }
-
-    $('regionalAddSynthetic').onclick=async()=>{
-        if(addingPublished||!regionalState.enabled)return;
-        const before=regionalState,id=before.survey.regionId,count=num('regionalSyntheticCount');
-        const {base:existing,conflict}=syntheticContext(before,id);
-        if(conflict||!Number.isSafeInteger(count)||count<1){
-            report('regionalCatalogueStatus','Enter a positive whole number for a GlobSed-only stack.');
-            return;
-        }
+    $('regionalAddPublished').onclick = async () => {
+        if (addingPublished || !regionalState.enabled) return;
+        const before=regionalState.survey, button=$('regionalAddPublished');
         addingPublished=true;
-        refresh();
-        try{
-            const c=config(true),base={...(existing||await regionalPublishedHorizon(id)),included:true};
-            const stack=regionalSyntheticStack(base,count,before.top);
-            const maxMs=horizonProbe(c,[...stack,base]);
-            if(regionalState!==before)throw Error('The regional catalogue or survey changed. Select the stack again.');
-            const position=existing?before.horizons.indexOf(existing):before.horizons.length;
-            const items=before.horizons.slice(0,position).concat(stack,base,before.horizons.slice(position+(existing?1:0)));
-            const extension=extendHorizonTime(c,maxMs);
-            regionalState={...before,horizons:items};
+        button.disabled=true;
+        try {
+            const horizon=await regionalPublishedHorizon(before.regionId);
+            if (!regionalState.enabled || regionalState.survey!==before) throw Error('The active survey changed. Select the horizon again.');
+            if (regionalState.horizons.length>=12) throw Error('The catalogue holds up to 12 horizons.');
+            if (regionalState.horizons.some(h=>h.regionId===before.regionId&&h.name===horizon.name)) {
+                throw Error('GlobSed is already in this region’s catalogue.');
+            }
+            const c=config(true);
+            c.regional={...c.regional,horizons:[...c.regional.horizons,horizon]};
+            let maxMs=0;
+            for(const x of new Set([0,Math.floor((c.nx-1)/2),c.nx-1])) {
+                for(const y of new Set([0,Math.floor((c.ny-1)/2),c.ny-1])) {
+                    const events=regionalEvents(c,regionalColumn(c,x,y));
+                    maxMs=Math.max(maxMs,1000*events.at(-1)[0]);
+                }
+            }
+            const required=c.dt>0?Math.ceil((maxMs+350)/c.dt)+1:0;
+            const extended=c.domain==='Time'&&required>num('ns')&&required<=65535;
+            if(extended)$('ns').value=required;
+            regionalState={...regionalState,horizons:[...regionalState.horizons,horizon]};
             changed();
-            report('regionalCatalogueStatus',count+' synthetic horizons inserted above GlobSed. Generate to check every survey bin.'+extension);
-        }catch(error){
-            report('regionalCatalogueStatus','Unable to insert synthetic horizons. '+error.message);
-        }finally{
+            report('regionalCatalogueStatus','GlobSed added as the deepest horizon.'
+                +(extended?' Time sampling extended to '+required.toLocaleString()+' samples.':''));
+        } catch (error) {
+            report('regionalCatalogueStatus','Unable to add GlobSed. '+error.message);
+        } finally {
             addingPublished=false;
             refresh();
         }
     };
-
-    async function addPublished(codes) {
-        if(addingPublished||!regionalState.enabled)return;
-        const before=regionalState;
-        addingPublished=true;
-        refresh();
-        try {
-            const c=config(true);
-            let items=before.horizons.slice(),maxMs=0;
-            const added=[],skipped=[];
-            for(const code of codes) {
-                const name=code?dgmName(code):regionalPublishedName;
-                if(items.some(h=>h.regionId===before.survey.regionId&&h.name===name))continue;
-                const horizon=await (code?regionalDgmHorizon(code):regionalPublishedHorizon(before.survey.regionId));
-                const active=items.filter(h=>h.regionId===horizon.regionId&&h.included);
-                // Check coverage first, then locate an insertion that preserves the existing stack.
-                let index=code?0:active.length,reason;
-                try {
-                    if(code)horizonProbe(c,[horizon]);
-                    for(;index<=active.length;index++){
-                        try {
-                            maxMs=horizonProbe(c,[...active.slice(0,index),horizon,...active.slice(index)]);
-                            reason=undefined;
-                            break;
-                        }catch(error){reason=error;}
-                    }
-                    if(reason)throw reason;
-                }catch(error){
-                    if(codes.length===1)throw error;
-                    skipped.push(name+' ('+error.message+')');
-                    continue;
-                }
-                items.splice(index===active.length?items.length:items.indexOf(active[index]),0,horizon);
-                added.push(name);
-            }
-            if(regionalState!==before)throw Error('The regional catalogue or survey changed. Select the horizons again.');
-            if(!added.length)throw Error(skipped.length?'No compatible horizons. '+skipped.join(' '):'These horizons are already in the catalogue.');
-            const extension=extendHorizonTime(c,maxMs);
-            regionalState={...before,horizons:items};
-            changed();
-            report('regionalCatalogueStatus',added.length+' published '+(added.length===1?'horizon':'horizons')+' added. Generate to check every survey bin.'
-                +extension
-                +(skipped.length?' Skipped: '+skipped.join(' '):''));
-        }catch(error){
-            report('regionalCatalogueStatus','Unable to add published horizons. '+error.message);
-        }finally{
-            addingPublished=false;
-            refresh();
-        }
-    }
-
-    $('regionalAddPublished').onclick=()=>addPublished([null]);
-    $('regionalAddDgm').onclick=()=>addPublished([dgmSelect.value]);
-    $('regionalAddDgmStack').onclick=()=>addPublished(Object.keys(regionalDgmHorizons));
 
     $('regionalImport').onchange = async ev => {
         const file = ev.target.files[0];
@@ -590,6 +494,7 @@
             if(horizon.reference!=='below-seabed'&&!horizon.reference.startsWith(datum+'-')) {
                 throw Error('Use '+datum+' or below-seabed depths for this region.');
             }
+            if (regionalState.horizons.length >= 12) throw Error('The catalogue holds up to 12 horizons.');
             if (regionalState.horizons.some(h=>h.regionId===regionId&&h.name===horizon.name)) throw Error('A horizon with that name is already in the catalogue.');
             regionalState = {...regionalState,horizons:[...regionalState.horizons,horizon]};
             if (regionalState.enabled) changed();

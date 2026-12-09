@@ -54,17 +54,39 @@ try{
  assert.equal(await page.locator('#palette').inputValue(),'Blue / red');
  assert.equal(await page.locator('#pre46Display').inputValue(),'color');
  for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert((await frame.locator('.studio-native-title').textContent()).trim().length>0,'Native plot heading: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
- // Each theme updates the workspace, plot background and focus layout at desktop and mobile sizes.
- const themes={light:['light','#ffffff'],dark:['dark','#171c24'],sand:['light','#fff9ed'],ocean:['dark','#0f2333'],forest:['dark','#182b20'],violet:['light','#faf6ff'],glacier:['light','#f1fbff'],graphite:['dark','#202326'],rose:['light','#fff5f7'],midnight:['dark','#1b1730'],pearl:['light','#fbfaf6'],jade:['light','#effaf5'],ember:['dark','#2a1c17'],indigo:['dark','#161d38']};
+ // Presentation acceptance at requested viewport sizes, both themes and focus.
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
-  const headers=new Set();
-  for(const [theme,[scheme,plot]] of Object.entries(themes)){
-   await page.locator('#studioTheme').selectOption(theme);
-   assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
-   assert.equal(await page.locator('html').getAttribute('data-color-scheme'),scheme);
-   await page.waitForFunction(plot=>document.querySelector('#view + svg rect')?.getAttribute('fill')===plot,plot);
-   headers.add(await page.locator('.topbar').evaluate(el=>getComputedStyle(el).backgroundColor));
+  for(const theme of ['Light','Dark']){
+   await page.locator('#b'+theme).click();
+   assert.equal(await page.locator('html').getAttribute('data-theme'),theme.toLowerCase());
+   assert.equal(await page.locator('#b'+theme).getAttribute('aria-pressed'),'true');
+   const colors=await page.evaluate(()=>{
+    const style=e=>getComputedStyle(e),header=document.querySelector('header.topbar'),brand=header.querySelector('.brand'),option=document.querySelector('#workspaceTab option:not(:checked)'),select=document.querySelector('#workspaceTab');
+    return {header:style(header).backgroundColor,brand:style(brand).color,optionBg:style(option).backgroundColor,optionFg:style(option).color,selectBg:style(select).backgroundColor};
+   });
+   assert.equal(colors.header,theme==='Dark'?'rgb(17, 21, 28)':'rgb(255, 255, 255)');
+   assert.equal(colors.brand,theme==='Dark'?'rgb(255, 255, 255)':'rgb(14, 17, 22)');
+   assert.equal(colors.optionBg,theme==='Dark'?'rgb(22, 27, 34)':'rgb(255, 255, 255)');
+   assert.equal(colors.optionFg,theme==='Dark'?'rgb(230, 234, 240)':'rgb(22, 27, 34)');
+   const actions=await page.evaluate(()=>{
+    const pick=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return {bg:c.backgroundColor,fg:c.color,border:c.borderTopColor,style:c.borderTopStyle};};
+    return {run:pick('#run'),secondary:pick('#workspaceMenuToggle'),tab:pick('.workflow > .step-button[aria-selected="false"]'),disabled:pick('#studioCancelModel')};
+   });
+   assert.equal(actions.run.bg,'rgb(242, 160, 61)');
+   assert.equal(actions.run.fg,'rgb(14, 17, 22)');
+   assert.equal(actions.secondary.bg,theme==='Dark'?'rgb(57, 42, 25)':'rgb(251, 235, 203)');
+   assert.equal(actions.tab.bg,'rgba(0, 0, 0, 0)');
+   assert.equal(actions.secondary.border,theme==='Dark'?'rgb(183, 124, 54)':'rgb(166, 107, 32)');
+   assert.equal(actions.secondary.style,'solid');
+   assert.notEqual(actions.disabled.bg,actions.run.bg);
+   const heights=await page.evaluate(()=>{const size=id=>document.getElementById(id).getBoundingClientRect().height;return {secondary:size('studioCancelModel'),primary:size('run')};});
+   assert(heights.secondary>0&&heights.secondary<heights.primary,'Compact secondary action height');
+   assert(heights.secondary>=(width===390?36:24),'Minimum button height');
+   if(width===1440)assert(heights.secondary<=30&&heights.primary<=36,'Desktop compact button heights');
+
+
+
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Page overflow: '+width+' '+theme);
    await page.locator('#bFocus').click();
    assert.equal(await page.locator('html').getAttribute('data-focus'),'1');
@@ -74,17 +96,7 @@ try{
    await page.locator('#bFocus').click();
    assert(await page.locator('#workspace>aside').isVisible());
   }
-  assert.equal(headers.size,Object.keys(themes).length);
  }
- await page.reload();await idle();
- assert.equal(await page.locator('#studioTheme').inputValue(),'indigo');
- assert.equal(await page.locator('html').getAttribute('data-theme'),'indigo');
- await page.emulateMedia({colorScheme:'dark'});
- await page.locator('#studioTheme').selectOption('system');
- assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
- await page.emulateMedia({colorScheme:'light'});
- await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
- await page.locator('#studioTheme').selectOption('dark');
  await page.setViewportSize({width:1440,height:900});
  await page.reload();await idle();
  assert(await page.locator('#compact-parameters-v509').count()===1);
@@ -299,32 +311,6 @@ try{
  assert(await page.locator('#step1').isHidden());
  await page.waitForFunction(()=>regionalBathymetryCache.has(regionalDefaultId));
  await selectRegion();
- assert.equal(await page.locator('#regionalDgmSelect option').count(),12);
- await page.locator('#regionalDgmSelect').selectOption('NU');
- await page.locator('#regionalAddDgm').click();
- await page.waitForFunction(()=>regionalState.horizons.length===1);
- await page.locator('#regionalAddDgmStack').click();
- await page.waitForFunction(()=>/^\d+ published horizons added/.test(document.getElementById('regionalCatalogueStatus').textContent));
- await createRegional();
- const dgm=await page.evaluate(()=>{
-  const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
-  const restored=regionalReadProject(regionalProjectRecord());
-  return {datum:manifest.outputs.depthDatum,bounds:col.bounds,source:manifest.horizons[0].source,
-   name:restored.horizons[0].name,count:restored.horizons.length,nonzero:D.peak>0};
- });
- assert(dgm.count>=4);
- assert.equal(dgm.datum,'LAT');
- assert.equal(dgm.name,'Base Upper North Sea Group · DGM-deep v5');
- assert(dgm.bounds.every((z,i)=>i===0 ? z>500&&z<1000 : z>dgm.bounds[i-1]));
- assert.match(dgm.source.processing,/NLGEO2018 and NLLAT2018/);
- assert.equal(dgm.source.kind,'interpreted');
- assert(dgm.nonzero);
- await page.locator('[data-regional-step="2"]').click();
- while(await page.locator('#regionalHorizonList details').count()){
-  const first=page.locator('#regionalHorizonList details').first();
-  await first.locator('summary').click();
-  await first.getByRole('button',{name:'Remove',exact:true}).click();
- }
  const horizon={name:'Synthetic regression horizon',crs:'EPSG:4326',reference:'below-seabed',unit:'ft',
   source:{kind:'synthetic',provider:'Regression fixture',reference:'Synthetic grid',license:'CC0',processing:'Assigned constant depths'},
   grid:{x0:3.98,y0:52.99,dx:.14,dy:.12,nx:2,ny:2,values:[1000,1000,1000,1000]},below:[3000,1500,2.3]};
@@ -427,30 +413,5 @@ try{
  assert(await page.evaluate(()=>earthColumn(D.c,0,0).water===80));
  assert.deepEqual(errors,[]);
  console.log('Dedicated regional workflow and inspired model switching passed');
- await page.reload();await idle();
- await page.locator('#chooseRegional').click();
- await page.locator('#regionalRegion').selectOption('mumbai-offshore');
- await page.waitForFunction(()=>regionalBathymetryCache.has('mumbai-offshore'));
- await selectRegion();
- await page.locator('#regionalAddPublished').click();
- await page.waitForFunction(()=>regionalState.horizons.length===1);
- await page.locator('#regionalSyntheticCount').fill('127');
- await page.locator('#regionalAddSynthetic').click();
- await page.waitForFunction(()=>regionalState.horizons.length===128);
- assert(await page.locator('#regionalAddSynthetic').isDisabled());
- await createRegional();
- const mumbai=await page.evaluate(()=>{
-  const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
-  return {region:c.regional.regionId,events:eventList(c,0,0).length,sourceKinds:manifest.horizons.map(h=>h.source.kind),
-   restored:regionalReadProject(regionalProjectRecord()).horizons.length,peak:D.peak,
-   ordered:col.bounds.every((z,i)=>z>(i?col.bounds[i-1]:col.water))};
- });
- assert.equal(mumbai.region,'mumbai-offshore');
- assert.equal(mumbai.events,128);
- assert.deepEqual(mumbai.sourceKinds,[...Array(127).fill('synthetic'),'estimated']);
- assert.equal(mumbai.restored,128);
- assert(mumbai.ordered&&mumbai.peak>0);
- assert.deepEqual(errors,[]);
- console.log('Full Mumbai synthetic stack and GlobSed provenance passed');
  console.log('Browser regression passed');
 }catch(err){await mkdir('test-output',{recursive:true});const diagnostics=await page.evaluate(()=>({status:document.getElementById('status')?.textContent,demStatus:document.getElementById('dem48Status')?.textContent,structuralStatus:document.getElementById('sg47Status')?.textContent,liveDirty:typeof liveDirty==='undefined'?null:liveDirty,busy:typeof busy==='undefined'?null:busy,projectLoad:window.__projectLoadResult})).catch(e=>({error:e.message}));await writeFile('test-output/browser-failure.json',JSON.stringify({error:err.stack,diagnostics,pageErrors:errors},null,2));console.error(diagnostics,errors);await page.screenshot({path:'test-output/browser-failure.png',fullPage:true}).catch(()=>{});throw err;}finally{await browser.close();await new Promise(r=>server.close(r));}

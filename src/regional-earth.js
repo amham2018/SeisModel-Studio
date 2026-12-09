@@ -175,41 +175,20 @@ function regionalEvents(c, col) {
 }
 
 const regionalPublishedName = 'Base of sediment · GlobSed';
-const regionalDgmSource = 'https://www.nlog.nl/en/dgm-deep-v5-and-offshore';
-
-async function regionalPackedDepths({payload,nx,ny}) {
-    studioCheckAllocation(nx*ny*48,'Published horizon');
-    const compressed=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
-    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-    const bytes=await new Response(stream).arrayBuffer();
-    if(bytes.byteLength!==nx*ny*2)throw Error('Invalid bundled horizon grid.');
-    const view=new DataView(bytes);
-    return Array.from({length:nx*ny},(_,i)=>{
-        const depth=view.getInt16(i*2,true);
-        return depth>0?depth:null;
-    });
-}
-
-async function regionalDgmHorizon(code) {
-    if (!Object.hasOwn(regionalDgmHorizons,code)) throw Error('Unknown DGM-deep horizon.');
-    const {name,below,archive,member,sha256,payload}=regionalDgmHorizons[code];
-    const grid={x0:2.01,y0:51.01,dx:.02,dy:.02,nx:300,ny:250};
-    const values=await regionalPackedDepths({...grid,payload});
-    const horizon=regionalHorizon({
-        name:name+' · DGM-deep v5',crs:'EPSG:4326',reference:'LAT-depth',unit:'m',below,
-        source:{kind:'interpreted',provider:'TNO Geological Survey of the Netherlands · NLOG.NL',
-            reference:regionalDgmSource,
-            license:'NLOG.NL attribution terms (https://www.nlog.nl/en/disclaimer); NSGI datum grids CC BY 4.0',
-            processing:archive+' / '+member+'. ED50 / UTM 31N to WGS 84 at 0.02°. NAP elevations to LAT depths using NSGI NLGEO2018 and NLLAT2018 via PROJ CDN. Quantized to metres; missing coverage masked. Subset SHA-256: '+sha256},
-        grid:{...grid,values}
-    });
-    return {...horizon,regionId:regionalDefaultId};
-}
 
 async function regionalPublishedHorizon(regionId) {
     if (!Object.hasOwn(globSedRegions,regionId)) throw Error('GlobSed has no complete grid for the default survey in this region.');
     const {x0,y0,dx,dy,nx,ny,sha256,payload} = globSedRegions[regionId];
-    const values=await regionalPackedDepths({payload,nx,ny});
+    studioCheckAllocation(nx*ny*48,'Published horizon');
+    const compressed=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
+    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const bytes=await new Response(stream).arrayBuffer();
+    if(bytes.byteLength!==nx*ny*2)throw Error('Invalid bundled GlobSed horizon');
+    const view=new DataView(bytes);
+    const values=Array.from({length:nx*ny},(_,i)=>{
+        const depth=view.getInt16(i*2,true);
+        return depth>0?depth:null;
+    });
     const horizon=regionalHorizon({
         name:regionalPublishedName,crs:'EPSG:4326',reference:'below-seabed',unit:'m',
         source:{kind:'estimated',provider:'Straume et al. (2019) · GlobSed',
@@ -220,27 +199,6 @@ async function regionalPublishedHorizon(regionId) {
         below:[4500,2400,2.55]
     });
     return {...horizon,regionId};
-}
-
-const regionalSyntheticPrefix = 'Synthetic sediment horizon ';
-
-function regionalSyntheticStack(base,count,top) {
-    const source={
-        kind:'synthetic',provider:'SeisModel Studio · derived from Straume et al. (2019) GlobSed',
-        reference:base.source.reference,license:base.source.license
-    };
-    const {values,...geometry}=base.grid;
-    studioCheckAllocation(count*values.byteLength,'Synthetic sediment horizons');
-    return Array.from({length:count},(_,i)=>{
-        const fraction=(i+1)/(count+1);
-        return {
-            ...base,name:regionalSyntheticPrefix+(i+1)+' of '+count, included:true,
-            source:{...source,processing:'Synthetic surface at '+(i+1)+'/'+(count+1)
-                +' of the local GlobSed sediment thickness. Missing source cells are retained. Interval properties are assigned by interpolation.'},
-            grid:{...geometry,values:Float32Array.from(values,depth=>depth*fraction)},
-            below:regionalInterval(top.map((value,k)=>value+(base.below[k]-value)*fraction))
-        };
-    });
 }
 
 function regionalInterval(values) {
@@ -319,7 +277,7 @@ function regionalSelection(bounds, regionId = regionalDefaultId) {
 function regionalReadProject(record) {
     if (record === undefined) return {enabled:false,survey:null,horizons:[],top:[2000,1100,2],bathymetry:null};
     if (!record || ![1,2].includes(record.version) || !Array.isArray(record.horizons)
-        || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
+        || record.horizons.length>12 || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
     const id = record.version===1 ? regionalDefaultId : record.survey?.regionId ?? regionalDefaultId;
     if (record.bathymetryId !== regionalSource(id).id) throw Error('Unsupported regional bathymetry version.');
     const survey = record.survey ? regionalSelection(record.survey.bounds,id) : null;
