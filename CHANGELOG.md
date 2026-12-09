@@ -1,5 +1,27 @@
 # Changelog
 
+## v6.1.2 — Faster startup
+
+- Skip a redundant synchronous model preview while the initial live generation is pending; the model note reads "Preparing initial earth model…" until it completes.
+- Build the seismic and velocity palette menus only when first opened. All palette choices and the current selection are retained, and the browser tests cover this.
+
+## v6.1.1 — Display-resolution plots and raised controls
+
+- Render scientific plots at display resolution across the seismic, prestack, regional, structural, DEM and laboratory views, using the device pixel ratio. Standard-density screens are supersampled so sloped interfaces downsample smoothly.
+- Style buttons as raised gradient controls with hover, pressed, disabled and keyboard-focus states, honoring reduced-motion preferences. Control sizes, semantics and layout are unchanged.
+
+## v6.1.0 — Workstation design refinement
+
+- Refined the header, theme toggle, search field and modeling-workflow switch. Presentation only: no model, event or export changes.
+
+## v6.0.4 — Reference design refresh
+
+- Refreshed the light and dark workstation palettes, header, workflow step buttons, result tabs, property tabs, live-update toggle and model summary. Presentation only: no model, event or export changes.
+
+## v6.0.3 — Seismic workspace presentation
+
+- Introduced a compact blue workstation presentation with a two-column desktop layout, rounded panels and updated primary, selected and property-tab colors. Focus mode keeps a single-column layout.
+
 ## v6.0.2 — Dedicated regional modeling
 
 - Added a workflow switch between Inspired models and Regional modeling.

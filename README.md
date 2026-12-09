@@ -1,6 +1,6 @@
 # SeisModel Studio
 
-**v6.0.0 Regional Earth Modeling** adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance. See [Regional Earth Modeling](REGIONAL.md).
+**v6.1.2** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
@@ -182,7 +182,7 @@ The two former SRAC/SCAD controls are replaced by a single **Surface-consistent 
 
 ## Workstation interface
 
-Compact 13 px base typography, aligned responsive control grids, grouped sliders and semantic button colors: green for primary generation, pale green for add/update, blue for exports, neutral for tools, amber for reset/cancel and pale red for deletion. Keyboard focus indicators and larger mobile controls remain available. The projected 3D orthogonal slice panel was removed at the user's request; standard 3D data generation and slices are unchanged.
+Compact 13 px base typography, aligned responsive control grids and grouped sliders, in Light and Dark themes selected from the header. Buttons are raised gradient controls with hover, pressed and disabled states: blue for primary actions including generation, a distinct purple for the selected property tab, neutral for tools, and amber or red for warning and destructive actions. Plots render at display resolution. Keyboard focus indicators, reduced-motion support and larger mobile controls remain available. The projected 3D orthogonal slice panel was removed at the user's request; standard 3D data generation and slices are unchanged.
 
 ## Velocity overlay on seismic
 
