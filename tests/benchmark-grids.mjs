@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright';
+
+const browser = await chromium.launch({headless:true, executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
+try {
+    // The standalone file must work without any network connection.
+    const page = await browser.newPage({acceptDownloads:true, offline:true});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    const html = await readFile(new URL('../index.html',import.meta.url));
+    await page.route('**/*', route => route.request().isNavigationRequest()
+        ? route.fulfill({contentType:'text/html',body:html})
+        : route.abort());
+    await page.goto('http://127.0.0.1/');
+    const idle = () => page.waitForFunction(() => D && !busy && !liveDirty, undefined, {timeout:90000});
+    await idle();
+    await page.locator('.step-button[data-step="1"]').click();
+    await page.locator('#earthGridTab').click();
+    assert.equal(await page.locator('#earthAnaloguePanel').isVisible(),false);
+
+    for (const [id, expected] of [
+        ['marmousi2-vp-10m', [1701,1,351,10,10,1028,4700]],
+        ['seg-eage-salt-vp', [136,136,70,100,60,1500,4482]],
+        ['seg-eage-overthrust-vp', [101,101,94,200,50,2182,6000]],
+    ]) {
+        await page.locator('#earthBenchmark').selectOption(id);
+        await page.locator('#earthBenchmarkLoad').click();
+        await page.waitForFunction(id => researchGrid?.benchmarkId === id, id);
+        await idle();
+        const grid = await page.evaluate(() => {
+            const {nx,ny,nz,dx,dz,values} = D.c.importGrid;
+            let min=Infinity,max=-Infinity;
+            for (const v of values) {min=Math.min(min,v);max=Math.max(max,v);}
+            return {geometry:[nx,ny,nz,dx,dz,min,max], samples:values.length, seismic:D.arr.some(v => v!==0)};
+        });
+        assert.deepEqual(grid.geometry,expected);
+        assert.equal(grid.samples,expected[0]*expected[1]*expected[2]);
+        assert.ok(grid.seismic);
+        if (id === 'marmousi2-vp-10m') {
+            // Landmarks independently read from the Madagascar IBM-float SEG-Y.
+            const landmarks = await page.evaluate(() => {
+                const {values,nz} = D.c.importGrid;
+                return [[0,0],[400,100],[850,175],[1450,250],[1700,350]]
+                    .map(([x,z]) => values[x*nz+z]);
+            });
+            assert.deepEqual(landmarks,[1500,1654,2761,4500,3800]);
+        }
+        console.log(id+' loaded and generated seismic.');
+    }
+
+    const saved = page.waitForEvent('download');
+    await page.locator('#save').evaluate(button => button.click());
+    const project = await readFile(await (await saved).path());
+    const metadata = JSON.parse(project);
+    assert.equal(metadata.benchmarkGrid,'seg-eage-overthrust-vp');
+    assert.equal(metadata.importGrid,undefined);
+
+    await page.locator('#earthAnalogueTab').click();
+    await idle();
+    assert.equal(await page.evaluate(() => D.c.importGrid),undefined);
+    await page.locator('#file').setInputFiles({name:'benchmark.json',mimeType:'application/json',buffer:project});
+    await page.waitForFunction(() => D?.c.importGrid?.benchmarkId === 'seg-eage-overthrust-vp');
+    await idle();
+    assert.equal(await page.locator('#earthGridTab').getAttribute('aria-pressed'),'true');
+    assert.deepEqual(errors,[]);
+    console.log('Published benchmark grids load offline, generate seismic and reopen from project JSON.');
+} finally {
+    await browser.close();
+}

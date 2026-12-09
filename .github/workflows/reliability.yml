@@ -41,6 +41,7 @@ jobs:
       - run: node tests/dem-webgpu-browser.mjs
         env:
           REQUIRE_WEBGPU: '1'
+      - run: node tests/benchmark-grids.mjs
       - run: node tests/browser.mjs
       - run: python tests/validate_exports.py
       - uses: actions/upload-artifact@v5
