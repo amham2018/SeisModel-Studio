@@ -40,6 +40,12 @@ The source data are credited to **TNO Geological Survey of the Netherlands / NLO
 
 To reproduce the extracts, place the 11 ArcGIS archives and the PROJ CDN grids `nl_nsgi_nlgeo2018.tif` and `nl_nsgi_nllat2018.tif` in one directory. Run `python scripts/prepare-dgm-horizons.py <directory>` with GDAL and NumPy.
 
+## Synthetic sediment stacks
+
+In regions with GlobSed coverage, including Mumbai Offshore, **Horizons → Synthetic sediment horizons** can subdivide the local sediment thickness into up to 31 internal surfaces above the estimated base. The limit depends on space left in the project catalogue. The app adds or enables the GlobSed base as needed. Exclude other active surfaces before building this stack.
+
+Each internal surface is an equally spaced fraction of the local GlobSed thickness below the seabed. Its provenance identifies it as synthetic. The editable interval Vp, Vs and density start as linear interpolants between the properties below the seabed and below GlobSed. The stack provides modeling reflectors and does not reproduce interpreted formation boundaries or well ties.
+
 ## Horizon imports
 
 The **Download synthetic example** button supplies a complete JSON file with synthetic values over the default offshore selection. Imported values retain their declared classification. For example, TNO DGM-deep maps are interpreted geological model surfaces, including time-to-depth conversion and well ties. The app links to the published catalogue and the horizon files stay under their published or user-supplied terms. [TNO/NLOG DGM-deep v5 horizon downloads](https://www.nlog.nl/en/dgm-deep-v5-and-offshore) · [Model and methods](https://www.nlog.nl/en/details-dgm-deep-v5)

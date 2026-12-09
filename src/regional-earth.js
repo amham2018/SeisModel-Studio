@@ -223,6 +223,27 @@ async function regionalPublishedHorizon(regionId) {
     return {...horizon,regionId};
 }
 
+const regionalSyntheticPrefix = 'Synthetic sediment horizon ';
+
+function regionalSyntheticStack(base,count,top) {
+    const source={
+        kind:'synthetic',provider:'SeisModel Studio · derived from Straume et al. (2019) GlobSed',
+        reference:base.source.reference,license:base.source.license
+    };
+    const {values,...geometry}=base.grid;
+    studioCheckAllocation(count*values.byteLength,'Synthetic sediment horizons');
+    return Array.from({length:count},(_,i)=>{
+        const fraction=(i+1)/(count+1);
+        return {
+            ...base,name:regionalSyntheticPrefix+(i+1)+' of '+count, included:true,
+            source:{...source,processing:'Synthetic surface at '+(i+1)+'/'+(count+1)
+                +' of the local GlobSed sediment thickness. Missing source cells are retained. Interval properties are assigned by interpolation.'},
+            grid:{...geometry,values:Float32Array.from(values,depth=>depth*fraction)},
+            below:regionalInterval(top.map((value,k)=>value+(base.below[k]-value)*fraction))
+        };
+    });
+}
+
 function regionalInterval(values) {
     if (!Array.isArray(values) || values.length !== 3 || !values.every(Number.isFinite)) throw Error('Provide Vp, Vs and density for each interval.');
     const [vp, vs, rho] = values;
