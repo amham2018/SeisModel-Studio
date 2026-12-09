@@ -499,13 +499,22 @@ if(raster){
  ctx.putImageData(image,left,top);
 }
 if(mode!=='Time slice'&&style!=='density'&&style!=='interpolated'){
-ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();if(!raster){ctx.fillStyle=studioPlotTheme().bg;ctx.fillRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);}else ctx.globalAlpha=.72;
-let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style),neg=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style),line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
-let skip=Math.max(1,Math.round(num('traceSkip'))||1,Math.ceil(nx/Math.max(1,W/3))),dx=W/nx*Math.max(1,skip)*num('wiggleWidth'),first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
-for(let i=first;i<Math.min(cols,x0+nx+skip);i+=skip){let base=STUDIO_PLOT_LEFT+(i+.5-x0)*W/nx,py=j=>STUDIO_PLOT_TOP+(j+.5-y0)*H/ny,ax=j=>Math.max(-1,Math.min(1,amp(i,j)))*dx;
-for(let sign of [1,-1]){if(sign===1?!pos:!neg)continue;ctx.fillStyle=val(sign===1?'positiveColor':'negativeColor');ctx.beginPath();for(let j=jstart;j<jend;j++){let a=ax(j),b=ax(j+1),yA=py(j),yB=py(j+1);if(a*sign<=0&&b*sign<=0)continue;if(a*sign<0){yA+=(yB-yA)*(-a)/(b-a);a=0;}if(b*sign<0){yB=yA+(yB-yA)*a/(a-b);b=0;}ctx.moveTo(base,yA);ctx.lineTo(base+a,yA);ctx.lineTo(base+b,yB);ctx.lineTo(base,yB);ctx.closePath();}ctx.fill();}
-if(line){ctx.strokeStyle=studioPlotDark()&&/^#(?:000000|172c42|354858)$/i.test(val('traceColor'))?'#dce3ec':val('traceColor');ctx.lineWidth=.65;ctx.beginPath();for(let j=jstart;j<=jend;j++){let xx=base+ax(j),yy=py(j);j===jstart?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}}
-ctx.restore();}
+ ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();
+ if(!raster){ctx.fillStyle=studioPlotTheme().bg;ctx.fillRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);}else ctx.globalAlpha=.72;
+ const positive=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style)&&val('positiveColor');
+ const negative=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style)&&val('negativeColor');
+ const line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
+ const traceColor=val('traceColor');
+ const stroke=line&&(studioPlotDark()&&/^#(?:000000|172c42|354858)$/i.test(traceColor)?'#dce3ec':traceColor);
+ const skip=Math.max(1,Math.round(num('traceSkip'))||1,Math.ceil(nx/Math.max(1,W/3)));
+ const dx=W/nx*skip*num('wiggleWidth'),dy=H/ny,first=Math.max(0,Math.floor(y0)-1),last=Math.min(rows-1,Math.ceil(y0+ny));
+ ctx.lineWidth=.65;
+ for(let i=Math.max(0,Math.floor(x0/skip)*skip);i<Math.min(cols,x0+nx+skip);i+=skip){
+  studioDrawWiggle(ctx,{sample:j=>Math.max(-1,Math.min(1,amp(i,j)))*dx,first,last,min:0,max:rows-1,
+   base:STUDIO_PLOT_LEFT+(i+.5-x0)*W/nx,y:STUDIO_PLOT_TOP+(first+.5-y0)*dy,dy,positive,negative,stroke});
+ }
+ ctx.restore();
+}
 paintVelocityOverlay(c,ctx,W,H,mode,x,y,s,xi,yi);
 $('renderStyle').title=mode==='Time slice'?'Map slices use variable density; wiggles apply to vertical sections.':'';
 ctx.strokeStyle='#a4b1bb';ctx.lineWidth=1;ctx.strokeRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.fillStyle='#4b6175';ctx.font='12px Arial, sans-serif';for(let k=0;k<=5;k++){let u=k/5;ctx.textAlign='center';ctx.fillText(String(xi(u)),STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H+15);ctx.beginPath();ctx.moveTo(STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H);ctx.lineTo(STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H+4);ctx.moveTo(STUDIO_PLOT_LEFT-5,STUDIO_PLOT_TOP+u*H);ctx.lineTo(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP+u*H);ctx.stroke();ctx.textAlign='right';ctx.fillText(String(Math.round(yi(u)*step)),STUDIO_PLOT_LEFT-9,STUDIO_PLOT_TOP+3+u*H);}ctx.textAlign='start';studioNativeAxes(cv,w,h,{L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,R:STUDIO_PLOT_LEFT+W,B:STUDIO_PLOT_TOP+H,title:(mode==='Time slice'&&c.domain==='Depth'?'Depth slice':mode)+' · '+c.dim+(isolated?' · Isolated '+isolated.kind:''),xlabel:mode==='Crossline section'?'Crossline bin':'Inline bin',ylabel:mode==='Time slice'?'Crossline bin':c.domain==='Depth'?'Depth (m)':'Time (ms)',xTicks:studioTickList(5,xi),yTicks:studioTickList(5,u=>Math.round(yi(u)*step))});viewInfo={at,cols,rows,mode,W,H,xi,yi};}
