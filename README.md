@@ -65,6 +65,10 @@ Built-in geological models are procedural analogues, not original benchmark grid
 
 Published model and dataset links appear in the application. See [SEG Open Data](https://wiki.seg.org/wiki/Open_data), [SEAM Open Data](https://seg.org/seam/open-data/), and [OpenFWI datasets](https://openfwi-lanl.github.io/docs/data.html). External benchmark datasets retain their own licenses.
 
+### Built-in velocity grids
+
+In **Earth model → Grid-Based Models**, select a velocity grid preset, set its depth interval and density, and click **Use preset grid**. Each analogue has a synthetic float32 Vp equivalent sampled on the current 2D or 3D survey, including the preset’s water layer where present. Loading a grid switches the output to depth sampling. Grids use constant density and resolve interfaces at the selected sampling interval. After changing survey bin counts, rebuild the grid. Export interval velocity as depth-domain NumPy to keep a copy outside the session. The external NPY and raw float32 import is available in the same tab.
+
 ### Expanded model library
 
 The original 26 choices are retained. The 24 additions are grouped as follows:

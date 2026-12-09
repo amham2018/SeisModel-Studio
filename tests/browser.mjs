@@ -32,6 +32,44 @@ try{
  assert.equal(await page.locator('meta[name=version]').getAttribute('content'),version);
  assert.equal(await page.locator('#structure optgroup[label="Additional geological scenarios"] option').count(),16);
  assert.equal(await page.locator('.studio-preset-trigger canvas').count(),1);
+ // Every analogue has a generated float32 grid on the existing survey geometry.
+ const gridResults=await page.evaluate(()=>{
+  const settings=['dim','lx','ly','domain','dz'].map(id=>[id,$(id).value]);
+  $('earthGridTab').click();
+  const source=[...$('structure').options].map(option=>option.value);
+  const target=[...$('earthGridPreset').options].map(option=>option.value);
+  const originalPreset=val('structure');
+  $('dim').value='3D';
+  $('lx').value=2*num('dx');
+  $('ly').value=2*num('dy');
+  const results=target.map(preset=>{
+   $('earthGridPreset').value=preset;
+   $('earthGridBuild').click();
+   const g=researchGrid;
+   const c=config();
+   return g?.preset===preset&&g.nx===3&&g.ny===3&&c.importGrid===g&&
+    g.values.length===3*3*g.nz&&g.values.every(v=>Number.isFinite(v)&&v>0)&&
+    (preset!=='Marmousi-inspired'||g.values[0]===1500);
+  });
+  const attemptedGrid=researchGrid;
+  $('earthGridDz').value=0;
+  $('earthGridBuild').click();
+  const invalidPreserved=researchGrid===attemptedGrid&&/0.5–65/.test($('earthGridStatus').textContent);
+  $('earthGridDz').value=5;
+  $('earthAnalogueTab').click();
+  const restored=!researchGrid&&val('structure')===originalPreset&&$('earthGridPanel').hidden;
+  for(const [id,value] of settings)$(id).value=value;
+  dimensionUI();
+  updateDomain();
+  requestLive();
+  return {source,target,results,invalidPreserved,restored};
+ });
+ assert.deepEqual(gridResults.source,gridResults.target);
+ assert.ok(gridResults.results.every(Boolean));
+ assert.ok(gridResults.invalidPreserved);
+ assert.ok(gridResults.restored);
+ await idle();
+
  assert.doesNotMatch(await page.locator('#view + svg .studio-native-title').textContent(),/Post-stack|Post-migration/);
  assert.equal(await page.locator('#labCanvas + #studioLabAxes').count(),1);
  assert.equal(await page.locator('#studioRGBScope').inputValue(),'slice');
