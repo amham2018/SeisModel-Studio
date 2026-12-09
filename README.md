@@ -74,8 +74,24 @@ In **Earth model → Grid-Based Models**, select a benchmark and click **Load be
 | Marmousi2 | 1701 × 1 × 351 | 10 m X, 10 m depth | Allied Geophysical Laboratories, University of Houston. Martin, Wiley, and Marfurt (2006), [Marmousi2: An elastic upgrade for Marmousi](https://doi.org/10.1190/1.2172306). [Madagascar Vp SEG-Y](https://ahay.org/data/marm2/vp_marmousi-ii.segy), [SEG distribution and terms](https://zenodo.org/records/23469300). |
 | SEG/EAGE 3D Salt | 136 × 136 × 70 | 100 m X/Y, 60 m depth | Aminzadeh, Brac, and Kunz (1997), SEG/EAGE 3-D Modeling Series No. 1. [SEG distribution and terms](https://zenodo.org/records/23469308). |
 | SEG/EAGE 3D Overthrust | 101 × 101 × 94 | 200 m X/Y, 50 m depth | Aminzadeh, Brac, and Kunz (1997), SEG/EAGE 3-D Modeling Series No. 1. [SEG distribution and terms](https://zenodo.org/records/23469292). |
+| Bay of Plenty, New Zealand | 228 × 1 × 178 | 720 m X, 180 m depth | Andrew Gase, [Bay of Plenty P-wave model](https://zenodo.org/records/5224617), from Gase et al. (2019), [Seismic Evidence of Magmatic Rifting](https://doi.org/10.1029/2019GL085269). |
+| Los Angeles Basin (Chrono-MUSCAL crop) | 59 × 48 × 51 | ≈462 m X, ≈556 m Y, 40 m depth | Te-Yang Yeh, Kim Olsen, and Monica Kohler, [Chronostratigraphic Seismic Basin Models of the Los Angeles Basin](https://zenodo.org/records/23029069). |
+| Multiparameter FWI Fault | 600 × 1 × 265 | 20 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
+| Multiparameter FWI Overthrust (2D) | 801 × 1 × 187 | 25 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
 
-These are numerical synthetic benchmarks. SeisModel Studio keeps regularly spaced samples of the published Vp, rounds them to the nearest m/s, and stores them as gzip-compressed unsigned 16-bit deltas along X. The compact Salt grid ends 40 m above the last original sample. The app uses constant density with these grids. The data preparation command is `python scripts/prepare-benchmark-grids.py {marmousi2,salt,overthrust} FILE` with NumPy installed. Pass the Madagascar SEG-Y for Marmousi2 or the original SEG archive for either SEG/EAGE model. The script checks the source SHA-256 before reading data.
+The collection includes synthetic benchmarks and velocity models derived from field data. Studio rounds published Vp to the nearest m/s, stores gzip-compressed unsigned 16-bit deltas along X, and uses constant density. The compact Salt grid ends 40 m above the last original sample. Bay of Plenty selects the nearest published nodes on a uniform local section, with its top corresponding to −2,000 m on the source depth axis. Los Angeles uses a complete crop from 33.72° to 33.955° N, 118.2725° to 117.9825° W, and 0 to 2 km depth. Its local horizontal spacings approximate the geographic spacing near the crop centre. FWI Fault keeps every second node on both axes. FWI Overthrust retains the published 2D sampling.
+
+To regenerate the grids, run `python scripts/prepare-benchmark-grids.py MODEL FILE` with NumPy installed. The script checks each input against its recorded SHA-256.
+
+| MODEL | Source FILE |
+|---|---|
+| `marmousi2` | `vp_marmousi-ii.segy` |
+| `salt` | `Salt_Model_3D.tar.gz` |
+| `overthrust` | `Overthrust_3D_CD1.tar.gz` |
+| `bay-of-plenty` | `Vp_BOP.dat` |
+| `los-angeles` | `model_ChronoVsMUSCALGP3.nc` (also requires h5py) |
+| `fwi-fault` | `true_fault_vp.bin` |
+| `fwi-overthrust` | `true_over_model-vp.bin` |
 
 The models are licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The license permits copying and redistribution in any medium or format, and remixing, transforming, and building upon the material for any purpose, including commercially. The license contains the terms and disclaimer of warranties. Keep the license, source attribution, and modification notice with redistributed data.
 

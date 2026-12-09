@@ -22,6 +22,10 @@ try {
     for (const [id, expected] of [
         ['marmousi2-vp-10m', [1701,1,351,10,10,1028,4700]],
         ['seg-eage-salt-vp', [136,136,70,100,60,1500,4482]],
+        ['bay-of-plenty-vp', [228,1,178,720,180,1500,8019]],
+        ['los-angeles-basin-vp', [59,48,51,462,40,1375,3624]],
+        ['fwi-fault-vp', [600,1,265,20,20,2100,4950]],
+        ['fwi-overthrust-vp', [801,1,187,25,25,2365,6000]],
         ['seg-eage-overthrust-vp', [101,101,94,200,50,2182,6000]],
     ]) {
         await page.locator('#earthBenchmark').selectOption(id);
