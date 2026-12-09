@@ -3,7 +3,7 @@
 SeisModel Studio. Copyright © 2026 Ameur Hamdane. All rights reserved.
 See the software terms below.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.6"/><title>SeisModel Studio v6.1.6</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.7"/><title>SeisModel Studio v6.1.7</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
 </style><style>
@@ -50,7 +50,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.6</strong></small> &nbsp; <a href="#license">Software terms</a></div><div class="b-theme-tools"><label class="b-theme-picker" for="studioTheme">Theme <select id="studioTheme">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.7</strong></small> &nbsp; <a href="#license">Software terms</a></div><div class="b-theme-tools"><label class="b-theme-picker" for="studioTheme">Theme <select id="studioTheme">
  <option value="system">System</option>
  <option value="light">Light</option>
  <option value="dark">Dark</option>
@@ -62,6 +62,10 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
  <option value="graphite">Graphite</option>
  <option value="rose">Rose</option>
  <option value="midnight">Midnight</option>
+ <option value="pearl">Pearl</option>
+ <option value="jade">Jade</option>
+ <option value="ember">Ember</option>
+ <option value="indigo">Indigo</option>
  </select></label><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
@@ -130,7 +134,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
     <legend>Synthetic sediment horizons</legend>
     <p class="note" id="regionalSyntheticStatus">Subdivide the GlobSed sediment thickness for modeling. These surfaces are synthetic.</p>
     <label for="regionalSyntheticCount">Internal horizons</label>
-    <input type="number" id="regionalSyntheticCount" min="1" max="31" step="1" value="31">
+    <input type="number" id="regionalSyntheticCount" min="1" step="1" value="31">
     <button type="button" id="regionalAddSynthetic">Insert synthetic stack</button>
   </fieldset>
   <label for="regionalImport">Horizon grid (JSON)</label>
@@ -4641,7 +4645,6 @@ function regionalEvents(c, col) {
 }
 
 const regionalPublishedName = 'Base of sediment · GlobSed';
-const regionalHorizonLimit = 32;
 const regionalDgmSource = 'https://www.nlog.nl/en/dgm-deep-v5-and-offshore';
 
 async function regionalPackedDepths({payload,nx,ny}) {
@@ -4786,7 +4789,7 @@ function regionalSelection(bounds, regionId = regionalDefaultId) {
 function regionalReadProject(record) {
     if (record === undefined) return {enabled:false,survey:null,horizons:[],top:[2000,1100,2],bathymetry:null};
     if (!record || ![1,2].includes(record.version) || !Array.isArray(record.horizons)
-        || record.horizons.length>regionalHorizonLimit || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
+        || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
     const id = record.version===1 ? regionalDefaultId : record.survey?.regionId ?? regionalDefaultId;
     if (record.bathymetryId !== regionalSource(id).id) throw Error('Unsupported regional bathymetry version.');
     const survey = record.survey ? regionalSelection(record.survey.bounds,id) : null;
@@ -5513,7 +5516,7 @@ if(!writer&&total>128*1048576)throw Error('Large export requires direct file sav
 await put(traceHeader(d,su,kind));const stride=240+d.c.ns*4,block=Math.max(1,Math.floor(4*1048576/stride));if(!su&&$('traceExportBackend').value==='gpu'){try{task.backend='GPU initializing';gpu=await openTraceGPU(d,block);task.backend='GPU + CPU verification';$('traceGPUInfo').textContent='GPU initialized; every chunk is checked against CPU.';}catch(err){task.backend='CPU fallback';$('traceGPUInfo').textContent='CPU fallback: '+err.message;}}for(let start=0;start<d.n;start+=block){if(traceExportCancel)throw Error('Export cancelled');const end=Math.min(d.n,start+block);let chunk;if(gpu){try{chunk=await gpu.convert(start,end);}catch(err){gpu.close();gpu=null;task.backend='CPU fallback';$('traceGPUInfo').textContent='CPU fallback: '+err.message;}}if(traceExportCancel)throw Error('Export cancelled');await put(chunk||traceChunk(d,su,start,end));bar.value=end/d.n;msg.textContent='Exporting '+name+' · '+Math.floor(100*end/d.n)+'% · '+(end*stride/1048576).toFixed(0)+' MiB'+(writer?' · disk output':' · browser buffer')+' · '+task.backend;await new Promise(r=>setTimeout(r,0));}
 if(traceExportCancel)throw Error('Export cancelled');studioPerf.exportTask.state='Finalizing';if(studioPerf.exportTask.bytes!==total)throw Error('Export byte count mismatch');if(writer){await writer.close();writer=null;}if(!direct){const file=staged?await (await root.getFileHandle(key)).getFile():new Blob(parts,{type:'application/octet-stream'});if(file.size!==total)throw Error('Prepared file size mismatch');parts=[];traceExportURL=URL.createObjectURL(file);const link=$('largeExportLink');link.href=traceExportURL;link.download=name;link.hidden=false;$('largeExportClear').hidden=false;link.click();msg.textContent='File prepared · '+(total/1048576).toFixed(1)+' MiB. If download did not start, use the download link.';}else msg.textContent='Saved '+name+' · '+(total/1048576).toFixed(1)+' MiB';bar.value=1;studioPerf.exportTask.state=direct?'Saved':'Download prepared';
 }catch(e){studioPerf.exportTask.state=e.name==='AbortError'||traceExportCancel?'Cancelled':'Failed';if(writer)try{await writer.abort();}catch{}if(staged)try{await releaseTraceExport();}catch{}msg.textContent=e.name==='AbortError'||traceExportCancel?'Export cancelled.':'Export error: '+e.message+' — try a smaller volume or a browser with direct file saving.';$('status').textContent=msg.textContent;}finally{if(gpu)gpu.close();studioPerf.exportTask.end=performance.now();traceExportBusy=false;cancel.hidden=true;}}
-function rawBytes(a){let b=new ArrayBuffer(a.length*4),v=new DataView(b);for(let i=0;i<a.length;i++)v.setFloat32(i*4,a[i],true);return b}$('segy').onclick=requireSeismicExport((d,h)=>exportTraceChunks(d,false,'seismic',traceExportName(d,false,'seismic'),h),c=>'synthetic_'+c.domain.toLowerCase()+'.sgy');$('su').onclick=requireSeismicExport((d,h)=>exportTraceChunks(d,true,'seismic',traceExportName(d,true,'seismic'),h),c=>'synthetic_'+c.domain.toLowerCase()+'.su');$('raw').onclick=requireSeismicExport(d=>download('synthetic_f32le.bin',[rawBytes(d.arr)]));$('rsf').onclick=requireSeismicExport(d=>{let c=d.c,h=`in="stdin" data_format="native_float" esize=4\nn1=${c.ns} d1=${c.domain==='Depth'?c.dz:c.dt/1000} o1=0 label1="${c.domain}" unit1="${c.domain==='Depth'?'m':'s'}"\nn2=${c.nx} d2=${c.dx} o2=0 label2="Inline direction" unit2="m"\nn3=${c.ny} d3=${c.dy} o3=0 label3="Crossline direction" unit3="m"\n\f\f\x04`;download('synthetic.rsf',[h,rawBytes(d.arr)])});$('csv').onclick=requireData(d=>{let c=d.c,rows=['trace,il,xl,x_m,y_m\n'];for(let y=0;y<c.ny;y++)for(let x=0;x<c.nx;x++)for(let o=0;o<c.nout;o++){let g=geom(c,x,y,o);rows.push([index(c,x,y,o)+1,g.il,g.xl,g.mx.toFixed(3),g.my.toFixed(3)].join(',')+'\n')}download('trace_geometry.csv',rows,'text/csv')});$('horizon').onclick=requireData(d=>{let c=d.c;let k=Number(prompt('Interface number (1–'+c.layers.length+')','1'))-1;if(!Number.isInteger(k)||k<0||k>=c.layers.length)return;let rows=[];for(let x=0;x<c.nx;x++)for(let y=0;y<c.ny;y++)rows.push([geom(c,x,y,0).il,geom(c,x,y,0).xl,geom(c,x,y,0).mx.toFixed(3),geom(c,x,y,0).my.toFixed(3),earthColumn(c,x,y).bounds[k].toFixed(3)].join(' ')+'\n');download('horizon_'+(k+1)+'.txt',rows,'text/plain')});$('save').onclick=()=>{try{studioCheckAllocation(studioTrackedBytes([regionalState])*8,'Project export');download('seismodel_project.json',[JSON.stringify({...config(true,false),importGrid:undefined,regionalProject:regionalProjectRecord()},null,2)],'application/json');}catch(error){$('status').textContent='Project save error: '+error.message;}};$('load').onclick=()=>$('file').click();function normalizeProject(c){if(!c||typeof c!=='object'||Array.isArray(c))throw Error('Invalid project object');if(!Array.isArray(c.layers)||!c.layers.length||c.layers.some(a=>!Array.isArray(a)||![3,4].includes(a.length)))throw Error('Invalid layer schema');if(!['2D','3D'].includes(c.dim)||!['Time','Depth',undefined].includes(c.domain))throw Error('Invalid project domain or dimension');const nextBodies=Array.isArray(c.customBodies)?c.customBodies.filter(b=>[b.x,b.y,b.z,b.rx,b.ry,b.rz,b.vp,b.rho].every(Number.isFinite)&&b.rx>0&&b.ry>0&&b.rz>0&&b.vp>0&&b.rho>0):[];const nextFaults=Array.isArray(c.customFaults)?c.customFaults.filter(b=>[b.x,b.y,b.strike,b.dip,b.throw,b.width].every(Number.isFinite)&&b.dip>=10&&b.dip<=90&&b.width>=0):[];c.stack='Post-stack';c.stage='Post-migration';c.nout=1;if(!c.domain)c.domain='Time';if(!c.geoMode)c.geoMode='seismic';if(!c.dz)c.dz=5;c.lx??=(c.nx-1)*c.dx;c.ly??=Math.max(c.dy,(c.ny-1)*c.dy);c.x0??=500000;c.y0??=3000000;if(c.acq==='Land')c.water=0;return {c,nextBodies,nextFaults};}
+function rawBytes(a){let b=new ArrayBuffer(a.length*4),v=new DataView(b);for(let i=0;i<a.length;i++)v.setFloat32(i*4,a[i],true);return b}$('segy').onclick=requireSeismicExport((d,h)=>exportTraceChunks(d,false,'seismic',traceExportName(d,false,'seismic'),h),c=>'synthetic_'+c.domain.toLowerCase()+'.sgy');$('su').onclick=requireSeismicExport((d,h)=>exportTraceChunks(d,true,'seismic',traceExportName(d,true,'seismic'),h),c=>'synthetic_'+c.domain.toLowerCase()+'.su');$('raw').onclick=requireSeismicExport(d=>download('synthetic_f32le.bin',[rawBytes(d.arr)]));$('rsf').onclick=requireSeismicExport(d=>{let c=d.c,h=`in="stdin" data_format="native_float" esize=4\nn1=${c.ns} d1=${c.domain==='Depth'?c.dz:c.dt/1000} o1=0 label1="${c.domain}" unit1="${c.domain==='Depth'?'m':'s'}"\nn2=${c.nx} d2=${c.dx} o2=0 label2="Inline direction" unit2="m"\nn3=${c.ny} d3=${c.dy} o3=0 label3="Crossline direction" unit3="m"\n\f\f\x04`;download('synthetic.rsf',[h,rawBytes(d.arr)])});$('csv').onclick=requireData(d=>{let c=d.c,rows=['trace,il,xl,x_m,y_m\n'];for(let y=0;y<c.ny;y++)for(let x=0;x<c.nx;x++)for(let o=0;o<c.nout;o++){let g=geom(c,x,y,o);rows.push([index(c,x,y,o)+1,g.il,g.xl,g.mx.toFixed(3),g.my.toFixed(3)].join(',')+'\n')}download('trace_geometry.csv',rows,'text/csv')});$('horizon').onclick=requireData(d=>{let c=d.c;let k=Number(prompt('Interface number (1–'+c.layers.length+')','1'))-1;if(!Number.isInteger(k)||k<0||k>=c.layers.length)return;let rows=[];for(let x=0;x<c.nx;x++)for(let y=0;y<c.ny;y++)rows.push([geom(c,x,y,0).il,geom(c,x,y,0).xl,geom(c,x,y,0).mx.toFixed(3),geom(c,x,y,0).my.toFixed(3),earthColumn(c,x,y).bounds[k].toFixed(3)].join(' ')+'\n');download('horizon_'+(k+1)+'.txt',rows,'text/plain')});$('save').onclick=()=>{try{studioCheckAllocation(studioTrackedBytes([regionalState])*8,'Project export');download('seismodel_project.json',[JSON.stringify({...config(true,false),importGrid:undefined,regionalProject:regionalProjectRecord()})],'application/json');}catch(error){$('status').textContent='Project save error: '+error.message;}};$('load').onclick=()=>$('file').click();function normalizeProject(c){if(!c||typeof c!=='object'||Array.isArray(c))throw Error('Invalid project object');if(!Array.isArray(c.layers)||!c.layers.length||c.layers.some(a=>!Array.isArray(a)||![3,4].includes(a.length)))throw Error('Invalid layer schema');if(!['2D','3D'].includes(c.dim)||!['Time','Depth',undefined].includes(c.domain))throw Error('Invalid project domain or dimension');const nextBodies=Array.isArray(c.customBodies)?c.customBodies.filter(b=>[b.x,b.y,b.z,b.rx,b.ry,b.rz,b.vp,b.rho].every(Number.isFinite)&&b.rx>0&&b.ry>0&&b.rz>0&&b.vp>0&&b.rho>0):[];const nextFaults=Array.isArray(c.customFaults)?c.customFaults.filter(b=>[b.x,b.y,b.strike,b.dip,b.throw,b.width].every(Number.isFinite)&&b.dip>=10&&b.dip<=90&&b.width>=0):[];c.stack='Post-stack';c.stage='Post-migration';c.nout=1;if(!c.domain)c.domain='Time';if(!c.geoMode)c.geoMode='seismic';if(!c.dz)c.dz=5;c.lx??=(c.nx-1)*c.dx;c.ly??=Math.max(c.dy,(c.ny-1)*c.dy);c.x0??=500000;c.y0??=3000000;if(c.acq==='Land')c.water=0;return {c,nextBodies,nextFaults};}
 $('file').onchange = async () => {
     let previous = null;
     try {
@@ -5521,7 +5524,6 @@ $('file').onchange = async () => {
         if (active()) throw Error('Finish active operations before loading a project');
         const file = $('file').files[0];
         if (!file) return;
-        if (file.size > 45*1048576) throw Error('Project file exceeds 45 MiB');
         studioCheckAllocation(file.size*6,'Project import');
         const {c,nextBodies,nextFaults} = normalizeProject(JSON.parse(await file.text()));
         const nextRegional = regionalReadProject(c.regionalProject);
@@ -7292,7 +7294,7 @@ html[data-theme] #workspace .workspace-heading{margin-bottom:0}
 const root=document.documentElement,F=document.getElementById('bFocus'),find=document.getElementById('bFind');
 const picker=document.getElementById('studioTheme'),media=matchMedia('(prefers-color-scheme: dark)');
 const storageKey='seismodel.presentation.theme';
-const schemes={light:'light',dark:'dark',sand:'light',ocean:'dark',forest:'dark',violet:'light',glacier:'light',graphite:'dark',rose:'light',midnight:'dark'};
+const schemes={light:'light',dark:'dark',sand:'light',ocean:'dark',forest:'dark',violet:'light',glacier:'light',graphite:'dark',rose:'light',midnight:'dark',pearl:'light',jade:'light',ember:'dark',indigo:'dark'};
 try{
  const saved=localStorage.getItem(storageKey);
  if(Object.hasOwn(schemes,saved))picker.value=saved;
@@ -7961,12 +7963,12 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         return regionalDgmHorizons[code].name+' · DGM-deep v5';
     }
 
-    function syntheticCapacity(state,regionId) {
+    function syntheticContext(state,regionId) {
         const local=state.horizons.filter(h=>h.regionId===regionId);
         const base=local.find(h=>h.name===regionalPublishedName&&h.source.kind==='estimated'
             &&h.reference==='below-seabed'&&h.source.reference==='https://doi.org/10.25921/xs0z-z845');
         const conflict=local.some(h=>h!==base&&(h.included||h.name===regionalPublishedName||h.name.startsWith(regionalSyntheticPrefix)));
-        return {base,conflict,capacity:regionalHorizonLimit-state.horizons.length-(base?0:1)};
+        return {base,conflict};
     }
 
     function refresh() {
@@ -7982,22 +7984,19 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         report('regionalPublishedStatus',available
             ?'GlobSed estimates the base of sediment below the seabed. The supplied interval properties are editable modeling defaults.'
             :'GlobSed has incomplete coverage at this region’s default survey. You can import a local grid.');
-        const {base,conflict,capacity}=syntheticCapacity(regionalState,id),count=$('regionalSyntheticCount');
+        const {base,conflict}=syntheticContext(regionalState,id);
         $('regionalSynthetic').hidden=!available;
-        count.max=Math.max(1,capacity);
-        if(num('regionalSyntheticCount')>Number(count.max))count.value=count.max;
-        $('regionalAddSynthetic').disabled=!enabled||!available||addingPublished||conflict||capacity<1;
+        $('regionalAddSynthetic').disabled=!enabled||!available||addingPublished||conflict;
         report('regionalSyntheticStatus',conflict
             ?'Use a GlobSed-only stack. Remove existing synthetic sediment horizons or exclude other active surfaces first.'
-            :'Subdivide GlobSed thickness into synthetic modeling surfaces. '+Math.max(0,capacity)
-                +' slots available.'+(base?.included?'':base?' GlobSed will be enabled with the stack.':' GlobSed will be inserted with the stack.'));
+            :'Subdivide GlobSed thickness into synthetic modeling surfaces.'+(base?.included?'':base?' GlobSed will be enabled with the stack.':' GlobSed will be inserted with the stack.'));
         $('regionalDgm').hidden=id!==regionalDefaultId;
         const dgmNames=new Set(horizons.filter(h=>h.regionId===id).map(h=>h.name));
         for(const option of dgmSelect.options)option.disabled=dgmNames.has(dgmName(option.value));
         if(dgmSelect.selectedIndex<0||dgmSelect.selectedOptions[0].disabled){
             dgmSelect.selectedIndex=Array.from(dgmSelect.options).findIndex(option=>!option.disabled);
         }
-        const dgmUnavailable=!enabled||addingPublished||horizons.length>=regionalHorizonLimit||dgmSelect.selectedIndex<0;
+        const dgmUnavailable=!enabled||addingPublished||dgmSelect.selectedIndex<0;
         $('regionalAddDgm').disabled=dgmUnavailable;
         $('regionalAddDgmStack').disabled=dgmUnavailable;
         if(pendingSurvey){
@@ -8064,9 +8063,9 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     $('regionalAddSynthetic').onclick=async()=>{
         if(addingPublished||!regionalState.enabled)return;
         const before=regionalState,id=before.survey.regionId,count=num('regionalSyntheticCount');
-        const {base:existing,conflict,capacity}=syntheticCapacity(before,id);
-        if(conflict||!Number.isInteger(count)||count<1||count>capacity){
-            report('regionalCatalogueStatus','Choose 1–'+Math.max(0,capacity)+' horizons for a GlobSed-only stack.');
+        const {base:existing,conflict}=syntheticContext(before,id);
+        if(conflict||!Number.isSafeInteger(count)||count<1){
+            report('regionalCatalogueStatus','Enter a positive whole number for a GlobSed-only stack.');
             return;
         }
         addingPublished=true;
@@ -8076,8 +8075,8 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
             const stack=regionalSyntheticStack(base,count,before.top);
             const maxMs=horizonProbe(c,[...stack,base]);
             if(regionalState!==before)throw Error('The regional catalogue or survey changed. Select the stack again.');
-            const items=before.horizons.slice();
-            items.splice(existing?items.indexOf(existing):items.length,existing?1:0,...stack,base);
+            const position=existing?before.horizons.indexOf(existing):before.horizons.length;
+            const items=before.horizons.slice(0,position).concat(stack,base,before.horizons.slice(position+(existing?1:0)));
             const extension=extendHorizonTime(c,maxMs);
             regionalState={...before,horizons:items};
             changed();
@@ -8096,12 +8095,10 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         addingPublished=true;
         refresh();
         try {
-            const c=config(true),available=regionalHorizonLimit-before.horizons.length;
-            if(available<=0)throw Error('The catalogue holds up to '+regionalHorizonLimit+' horizons.');
+            const c=config(true);
             let items=before.horizons.slice(),maxMs=0;
             const added=[],skipped=[];
             for(const code of codes) {
-                if(added.length===available)break;
                 const name=code?dgmName(code):regionalPublishedName;
                 if(items.some(h=>h.regionId===before.survey.regionId&&h.name===name))continue;
                 const horizon=await (code?regionalDgmHorizon(code):regionalPublishedHorizon(before.survey.regionId));
@@ -8163,7 +8160,6 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
             if(horizon.reference!=='below-seabed'&&!horizon.reference.startsWith(datum+'-')) {
                 throw Error('Use '+datum+' or below-seabed depths for this region.');
             }
-            if (regionalState.horizons.length >= regionalHorizonLimit) throw Error('The catalogue holds up to '+regionalHorizonLimit+' horizons.');
             if (regionalState.horizons.some(h=>h.regionId===regionId&&h.name===horizon.name)) throw Error('A horizon with that name is already in the catalogue.');
             regionalState = {...regionalState,horizons:[...regionalState.horizons,horizon]};
             if (regionalState.enabled) changed();
@@ -8418,6 +8414,38 @@ html[data-theme]:not([data-theme=light],[data-theme=dark]) #workspace>article {
  --canvas:#1b1730;--plot-bg:#1b1730;--plot-ink:#e9e2fa;
  --accent:#c1a7f0;--stepBg:#392b55;--primary-top:#7457a6;--primary-bottom:#4e347c;
  --raise-top:#493c64;--raise-bottom:#332a4b;--raise-edge:#65547f;--raise-ink:#eee9fa;
+}
+:root[data-theme=pearl] {
+ --bg:#efeeea;--bar:#f8f7f2;--panel:#fdfcf8;--seg:#e8e5dc;
+ --line:#dad7ce;--line2:#c1bdb1;--line3:#a29d90;
+ --text:#34332d;--text2:#49473e;--textStrong:#25241f;--muted:#605e52;
+ --canvas:#fbfaf6;--plot-bg:#fbfaf6;--plot-ink:#39372d;
+ --accent:#65563a;--stepBg:#ece6da;--primary-top:#79694a;--primary-bottom:#55472e;
+ --raise-top:#fffefa;--raise-bottom:#ece9e0;--raise-edge:#c1bdb1;--raise-ink:#34332d;
+}
+:root[data-theme=jade] {
+ --bg:#e5f4ed;--bar:#f1fcf6;--panel:#f8fffb;--seg:#d9eee2;
+ --line:#c8e2d3;--line2:#a4c7b5;--line3:#83ae9a;
+ --text:#213e32;--text2:#345447;--textStrong:#173227;--muted:#48695b;
+ --canvas:#effaf5;--plot-bg:#effaf5;--plot-ink:#2c4b3f;
+ --accent:#247051;--stepBg:#d9ede1;--primary-top:#327b5d;--primary-bottom:#20573f;
+ --raise-top:#fafffc;--raise-bottom:#dfefe6;--raise-edge:#a4c7b5;--raise-ink:#213e32;
+}
+:root[data-theme=ember] {
+ --bg:#211612;--bar:#32221a;--panel:#39291f;--seg:#4b3428;
+ --line:#573e31;--line2:#745343;--line3:#96705d;
+ --text:#f6e9e0;--text2:#e0c8ba;--textStrong:#fff6ef;--muted:#ceb2a2;
+ --canvas:#2a1c17;--plot-bg:#2a1c17;--plot-ink:#f6e4d7;
+ --accent:#f2ac78;--stepBg:#563624;--primary-top:#99552c;--primary-bottom:#703b22;
+ --raise-top:#5d3e2e;--raise-bottom:#432d24;--raise-edge:#745343;--raise-ink:#f6e9e0;
+}
+:root[data-theme=indigo] {
+ --bg:#10162c;--bar:#1c2544;--panel:#232d50;--seg:#313e65;
+ --line:#3b4770;--line2:#505e8a;--line3:#6f7ca7;
+ --text:#e7ecff;--text2:#ccd6f5;--textStrong:#f5f7ff;--muted:#b7c3e6;
+ --canvas:#161d38;--plot-bg:#161d38;--plot-ink:#e4ebff;
+ --accent:#a4b7ff;--stepBg:#2e3c68;--primary-top:#536ab4;--primary-bottom:#354987;
+ --raise-top:#3e4c78;--raise-bottom:#2c365d;--raise-edge:#505e8a;--raise-ink:#e7ecff;
 }
 </style>
 </body></html>

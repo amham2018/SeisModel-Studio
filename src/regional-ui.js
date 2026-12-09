@@ -393,12 +393,12 @@
         return regionalDgmHorizons[code].name+' · DGM-deep v5';
     }
 
-    function syntheticCapacity(state,regionId) {
+    function syntheticContext(state,regionId) {
         const local=state.horizons.filter(h=>h.regionId===regionId);
         const base=local.find(h=>h.name===regionalPublishedName&&h.source.kind==='estimated'
             &&h.reference==='below-seabed'&&h.source.reference==='https://doi.org/10.25921/xs0z-z845');
         const conflict=local.some(h=>h!==base&&(h.included||h.name===regionalPublishedName||h.name.startsWith(regionalSyntheticPrefix)));
-        return {base,conflict,capacity:regionalHorizonLimit-state.horizons.length-(base?0:1)};
+        return {base,conflict};
     }
 
     function refresh() {
@@ -414,22 +414,19 @@
         report('regionalPublishedStatus',available
             ?'GlobSed estimates the base of sediment below the seabed. The supplied interval properties are editable modeling defaults.'
             :'GlobSed has incomplete coverage at this region’s default survey. You can import a local grid.');
-        const {base,conflict,capacity}=syntheticCapacity(regionalState,id),count=$('regionalSyntheticCount');
+        const {base,conflict}=syntheticContext(regionalState,id);
         $('regionalSynthetic').hidden=!available;
-        count.max=Math.max(1,capacity);
-        if(num('regionalSyntheticCount')>Number(count.max))count.value=count.max;
-        $('regionalAddSynthetic').disabled=!enabled||!available||addingPublished||conflict||capacity<1;
+        $('regionalAddSynthetic').disabled=!enabled||!available||addingPublished||conflict;
         report('regionalSyntheticStatus',conflict
             ?'Use a GlobSed-only stack. Remove existing synthetic sediment horizons or exclude other active surfaces first.'
-            :'Subdivide GlobSed thickness into synthetic modeling surfaces. '+Math.max(0,capacity)
-                +' slots available.'+(base?.included?'':base?' GlobSed will be enabled with the stack.':' GlobSed will be inserted with the stack.'));
+            :'Subdivide GlobSed thickness into synthetic modeling surfaces.'+(base?.included?'':base?' GlobSed will be enabled with the stack.':' GlobSed will be inserted with the stack.'));
         $('regionalDgm').hidden=id!==regionalDefaultId;
         const dgmNames=new Set(horizons.filter(h=>h.regionId===id).map(h=>h.name));
         for(const option of dgmSelect.options)option.disabled=dgmNames.has(dgmName(option.value));
         if(dgmSelect.selectedIndex<0||dgmSelect.selectedOptions[0].disabled){
             dgmSelect.selectedIndex=Array.from(dgmSelect.options).findIndex(option=>!option.disabled);
         }
-        const dgmUnavailable=!enabled||addingPublished||horizons.length>=regionalHorizonLimit||dgmSelect.selectedIndex<0;
+        const dgmUnavailable=!enabled||addingPublished||dgmSelect.selectedIndex<0;
         $('regionalAddDgm').disabled=dgmUnavailable;
         $('regionalAddDgmStack').disabled=dgmUnavailable;
         if(pendingSurvey){
@@ -496,9 +493,9 @@
     $('regionalAddSynthetic').onclick=async()=>{
         if(addingPublished||!regionalState.enabled)return;
         const before=regionalState,id=before.survey.regionId,count=num('regionalSyntheticCount');
-        const {base:existing,conflict,capacity}=syntheticCapacity(before,id);
-        if(conflict||!Number.isInteger(count)||count<1||count>capacity){
-            report('regionalCatalogueStatus','Choose 1–'+Math.max(0,capacity)+' horizons for a GlobSed-only stack.');
+        const {base:existing,conflict}=syntheticContext(before,id);
+        if(conflict||!Number.isSafeInteger(count)||count<1){
+            report('regionalCatalogueStatus','Enter a positive whole number for a GlobSed-only stack.');
             return;
         }
         addingPublished=true;
@@ -508,8 +505,8 @@
             const stack=regionalSyntheticStack(base,count,before.top);
             const maxMs=horizonProbe(c,[...stack,base]);
             if(regionalState!==before)throw Error('The regional catalogue or survey changed. Select the stack again.');
-            const items=before.horizons.slice();
-            items.splice(existing?items.indexOf(existing):items.length,existing?1:0,...stack,base);
+            const position=existing?before.horizons.indexOf(existing):before.horizons.length;
+            const items=before.horizons.slice(0,position).concat(stack,base,before.horizons.slice(position+(existing?1:0)));
             const extension=extendHorizonTime(c,maxMs);
             regionalState={...before,horizons:items};
             changed();
@@ -528,12 +525,10 @@
         addingPublished=true;
         refresh();
         try {
-            const c=config(true),available=regionalHorizonLimit-before.horizons.length;
-            if(available<=0)throw Error('The catalogue holds up to '+regionalHorizonLimit+' horizons.');
+            const c=config(true);
             let items=before.horizons.slice(),maxMs=0;
             const added=[],skipped=[];
             for(const code of codes) {
-                if(added.length===available)break;
                 const name=code?dgmName(code):regionalPublishedName;
                 if(items.some(h=>h.regionId===before.survey.regionId&&h.name===name))continue;
                 const horizon=await (code?regionalDgmHorizon(code):regionalPublishedHorizon(before.survey.regionId));
@@ -595,7 +590,6 @@
             if(horizon.reference!=='below-seabed'&&!horizon.reference.startsWith(datum+'-')) {
                 throw Error('Use '+datum+' or below-seabed depths for this region.');
             }
-            if (regionalState.horizons.length >= regionalHorizonLimit) throw Error('The catalogue holds up to '+regionalHorizonLimit+' horizons.');
             if (regionalState.horizons.some(h=>h.regionId===regionId&&h.name===horizon.name)) throw Error('A horizon with that name is already in the catalogue.');
             regionalState = {...regionalState,horizons:[...regionalState.horizons,horizon]};
             if (regionalState.enabled) changed();

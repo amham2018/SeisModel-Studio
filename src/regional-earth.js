@@ -175,7 +175,6 @@ function regionalEvents(c, col) {
 }
 
 const regionalPublishedName = 'Base of sediment · GlobSed';
-const regionalHorizonLimit = 32;
 const regionalDgmSource = 'https://www.nlog.nl/en/dgm-deep-v5-and-offshore';
 
 async function regionalPackedDepths({payload,nx,ny}) {
@@ -320,7 +319,7 @@ function regionalSelection(bounds, regionId = regionalDefaultId) {
 function regionalReadProject(record) {
     if (record === undefined) return {enabled:false,survey:null,horizons:[],top:[2000,1100,2],bathymetry:null};
     if (!record || ![1,2].includes(record.version) || !Array.isArray(record.horizons)
-        || record.horizons.length>regionalHorizonLimit || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
+        || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
     const id = record.version===1 ? regionalDefaultId : record.survey?.regionId ?? regionalDefaultId;
     if (record.bathymetryId !== regionalSource(id).id) throw Error('Unsupported regional bathymetry version.');
     const survey = record.survey ? regionalSelection(record.survey.bounds,id) : null;

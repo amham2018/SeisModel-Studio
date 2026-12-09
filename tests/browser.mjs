@@ -55,7 +55,7 @@ try{
  assert.equal(await page.locator('#pre46Display').inputValue(),'color');
  for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert((await frame.locator('.studio-native-title').textContent()).trim().length>0,'Native plot heading: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
  // Each theme updates the workspace, plot background and focus layout at desktop and mobile sizes.
- const themes={light:['light','#ffffff'],dark:['dark','#171c24'],sand:['light','#fff9ed'],ocean:['dark','#0f2333'],forest:['dark','#182b20'],violet:['light','#faf6ff'],glacier:['light','#f1fbff'],graphite:['dark','#202326'],rose:['light','#fff5f7'],midnight:['dark','#1b1730']};
+ const themes={light:['light','#ffffff'],dark:['dark','#171c24'],sand:['light','#fff9ed'],ocean:['dark','#0f2333'],forest:['dark','#182b20'],violet:['light','#faf6ff'],glacier:['light','#f1fbff'],graphite:['dark','#202326'],rose:['light','#fff5f7'],midnight:['dark','#1b1730'],pearl:['light','#fbfaf6'],jade:['light','#effaf5'],ember:['dark','#2a1c17'],indigo:['dark','#161d38']};
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
   const headers=new Set();
@@ -77,8 +77,8 @@ try{
   assert.equal(headers.size,Object.keys(themes).length);
  }
  await page.reload();await idle();
- assert.equal(await page.locator('#studioTheme').inputValue(),'midnight');
- assert.equal(await page.locator('html').getAttribute('data-theme'),'midnight');
+ assert.equal(await page.locator('#studioTheme').inputValue(),'indigo');
+ assert.equal(await page.locator('html').getAttribute('data-theme'),'indigo');
  await page.emulateMedia({colorScheme:'dark'});
  await page.locator('#studioTheme').selectOption('system');
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
@@ -434,8 +434,9 @@ try{
  await selectRegion();
  await page.locator('#regionalAddPublished').click();
  await page.waitForFunction(()=>regionalState.horizons.length===1);
+ await page.locator('#regionalSyntheticCount').fill('127');
  await page.locator('#regionalAddSynthetic').click();
- await page.waitForFunction(()=>regionalState.horizons.length===regionalHorizonLimit);
+ await page.waitForFunction(()=>regionalState.horizons.length===128);
  assert(await page.locator('#regionalAddSynthetic').isDisabled());
  await createRegional();
  const mumbai=await page.evaluate(()=>{
@@ -445,9 +446,9 @@ try{
    ordered:col.bounds.every((z,i)=>z>(i?col.bounds[i-1]:col.water))};
  });
  assert.equal(mumbai.region,'mumbai-offshore');
- assert.equal(mumbai.events,32);
- assert.deepEqual(mumbai.sourceKinds,[...Array(31).fill('synthetic'),'estimated']);
- assert.equal(mumbai.restored,32);
+ assert.equal(mumbai.events,128);
+ assert.deepEqual(mumbai.sourceKinds,[...Array(127).fill('synthetic'),'estimated']);
+ assert.equal(mumbai.restored,128);
  assert(mumbai.ordered&&mumbai.peak>0);
  assert.deepEqual(errors,[]);
  console.log('Full Mumbai synthetic stack and GlobSed provenance passed');

@@ -42,7 +42,7 @@ To reproduce the extracts, place the 11 ArcGIS archives and the PROJ CDN grids `
 
 ## Synthetic sediment stacks
 
-In regions with GlobSed coverage, including Mumbai Offshore, **Horizons → Synthetic sediment horizons** can subdivide the local sediment thickness into up to 31 internal surfaces above the estimated base. The limit depends on space left in the project catalogue. The app adds or enables the GlobSed base as needed. Exclude other active surfaces before building this stack.
+In regions with GlobSed coverage, including Mumbai Offshore, **Horizons → Synthetic sediment horizons** can subdivide the local sediment thickness into a user-selected number of internal surfaces above the estimated base. The app adds or enables the GlobSed base as needed. Exclude other active surfaces before building this stack.
 
 Each internal surface is an equally spaced fraction of the local GlobSed thickness below the seabed. Its provenance identifies it as synthetic. The editable interval Vp, Vs and density start as linear interpolants between the properties below the seabed and below GlobSed. The stack provides modeling reflectors and does not reproduce interpreted formation boundaries or well ties.
 
@@ -62,4 +62,4 @@ Provide these fields in each horizon:
 
 For an unpacked ArcGIS ASCII or ZMAP raster, run `python scripts/import-regional-horizon.py --help`. The GDAL converter crops and reprojects to a regular EPSG:4326 grid and records the source CRS, source vertical reference and processing. Check the publisher’s CRS, coordinate and vertical conventions before import. Prepare and document a vertical transformation whenever the grid datum differs from the selected regional bathymetry. A constant offset is appropriate only if independently supported for the selected area. Allow coverage beyond the survey edges for bilinear interpolation.
 
-Each imported grid is limited to 100,000 nodes and 4 MiB. A project can catalogue up to 32 horizons. Missing coverage and crossing horizons fail generation with the offending horizon named and the previous model retained. The interval velocities and density are user assignments, and the modeled seismic is a synthetic output.
+Each imported grid is limited to 100,000 nodes and 4 MiB. The catalogue has no fixed horizon-count cap. Browser memory and the selected memory budget determine how large a project can be. Missing coverage and crossing horizons fail generation with the offending horizon named and the previous model retained. The interval velocities and density are user assignments, and the modeled seismic is a synthetic output.
