@@ -175,20 +175,42 @@ function regionalEvents(c, col) {
 }
 
 const regionalPublishedName = 'Base of sediment · GlobSed';
+const regionalHorizonLimit = 32;
+const regionalDgmSource = 'https://www.nlog.nl/en/dgm-deep-v5-and-offshore';
 
-async function regionalPublishedHorizon(regionId) {
-    if (!Object.hasOwn(globSedRegions,regionId)) throw Error('GlobSed has no complete grid for the default survey in this region.');
-    const {x0,y0,dx,dy,nx,ny,sha256,payload} = globSedRegions[regionId];
+async function regionalPackedDepths({payload,nx,ny}) {
     studioCheckAllocation(nx*ny*48,'Published horizon');
     const compressed=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
     const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
     const bytes=await new Response(stream).arrayBuffer();
-    if(bytes.byteLength!==nx*ny*2)throw Error('Invalid bundled GlobSed horizon');
+    if(bytes.byteLength!==nx*ny*2)throw Error('Invalid bundled horizon grid.');
     const view=new DataView(bytes);
-    const values=Array.from({length:nx*ny},(_,i)=>{
+    return Array.from({length:nx*ny},(_,i)=>{
         const depth=view.getInt16(i*2,true);
         return depth>0?depth:null;
     });
+}
+
+async function regionalDgmHorizon(code) {
+    if (!Object.hasOwn(regionalDgmHorizons,code)) throw Error('Unknown DGM-deep horizon.');
+    const {name,below,archive,member,sha256,payload}=regionalDgmHorizons[code];
+    const grid={x0:2.01,y0:51.01,dx:.02,dy:.02,nx:300,ny:250};
+    const values=await regionalPackedDepths({...grid,payload});
+    const horizon=regionalHorizon({
+        name:name+' · DGM-deep v5',crs:'EPSG:4326',reference:'LAT-depth',unit:'m',below,
+        source:{kind:'interpreted',provider:'TNO Geological Survey of the Netherlands · NLOG.NL',
+            reference:regionalDgmSource,
+            license:'NLOG.NL attribution terms (https://www.nlog.nl/en/disclaimer); NSGI datum grids CC BY 4.0',
+            processing:archive+' / '+member+'. ED50 / UTM 31N to WGS 84 at 0.02°. NAP elevations to LAT depths using NSGI NLGEO2018 and NLLAT2018 via PROJ CDN. Quantized to metres; missing coverage masked. Subset SHA-256: '+sha256},
+        grid:{...grid,values}
+    });
+    return {...horizon,regionId:regionalDefaultId};
+}
+
+async function regionalPublishedHorizon(regionId) {
+    if (!Object.hasOwn(globSedRegions,regionId)) throw Error('GlobSed has no complete grid for the default survey in this region.');
+    const {x0,y0,dx,dy,nx,ny,sha256,payload} = globSedRegions[regionId];
+    const values=await regionalPackedDepths({payload,nx,ny});
     const horizon=regionalHorizon({
         name:regionalPublishedName,crs:'EPSG:4326',reference:'below-seabed',unit:'m',
         source:{kind:'estimated',provider:'Straume et al. (2019) · GlobSed',
@@ -277,7 +299,7 @@ function regionalSelection(bounds, regionId = regionalDefaultId) {
 function regionalReadProject(record) {
     if (record === undefined) return {enabled:false,survey:null,horizons:[],top:[2000,1100,2],bathymetry:null};
     if (!record || ![1,2].includes(record.version) || !Array.isArray(record.horizons)
-        || record.horizons.length>12 || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
+        || record.horizons.length>regionalHorizonLimit || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
     const id = record.version===1 ? regionalDefaultId : record.survey?.regionId ?? regionalDefaultId;
     if (record.bathymetryId !== regionalSource(id).id) throw Error('Unsupported regional bathymetry version.');
     const survey = record.survey ? regionalSelection(record.survey.bounds,id) : null;

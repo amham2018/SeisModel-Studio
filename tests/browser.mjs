@@ -299,6 +299,32 @@ try{
  assert(await page.locator('#step1').isHidden());
  await page.waitForFunction(()=>regionalBathymetryCache.has(regionalDefaultId));
  await selectRegion();
+ assert.equal(await page.locator('#regionalDgmSelect option').count(),12);
+ await page.locator('#regionalDgmSelect').selectOption('NU');
+ await page.locator('#regionalAddDgm').click();
+ await page.waitForFunction(()=>regionalState.horizons.length===1);
+ await page.locator('#regionalAddDgmStack').click();
+ await page.waitForFunction(()=>/^\d+ published horizons added/.test(document.getElementById('regionalCatalogueStatus').textContent));
+ await createRegional();
+ const dgm=await page.evaluate(()=>{
+  const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
+  const restored=regionalReadProject(regionalProjectRecord());
+  return {datum:manifest.outputs.depthDatum,bounds:col.bounds,source:manifest.horizons[0].source,
+   name:restored.horizons[0].name,count:restored.horizons.length,nonzero:D.peak>0};
+ });
+ assert(dgm.count>=4);
+ assert.equal(dgm.datum,'LAT');
+ assert.equal(dgm.name,'Base Upper North Sea Group · DGM-deep v5');
+ assert(dgm.bounds.every((z,i)=>i===0 ? z>500&&z<1000 : z>dgm.bounds[i-1]));
+ assert.match(dgm.source.processing,/NLGEO2018 and NLLAT2018/);
+ assert.equal(dgm.source.kind,'interpreted');
+ assert(dgm.nonzero);
+ await page.locator('[data-regional-step="2"]').click();
+ while(await page.locator('#regionalHorizonList details').count()){
+  const first=page.locator('#regionalHorizonList details').first();
+  await first.locator('summary').click();
+  await first.getByRole('button',{name:'Remove',exact:true}).click();
+ }
  const horizon={name:'Synthetic regression horizon',crs:'EPSG:4326',reference:'below-seabed',unit:'ft',
   source:{kind:'synthetic',provider:'Regression fixture',reference:'Synthetic grid',license:'CC0',processing:'Assigned constant depths'},
   grid:{x0:3.98,y0:52.99,dx:.14,dy:.12,nx:2,ny:2,values:[1000,1000,1000,1000]},below:[3000,1500,2.3]};
