@@ -1,50 +1,79 @@
-// Shape-preserving slopes on a uniformly sampled trace. Extrema and flats
-// have zero slope. Adjacent segments share a tangent at every sample.
-function studioWiggleSlope(left,right) {
-    return left*right>0 ? 2*left*right/(left+right) : 0;
+// Display-only band-limited reconstruction with a Lanczos-windowed sinc.
+// Original sample locations remain exact; no changes to seismic data or exports.
+const studioWiggleRadius=8,studioWiggleKernels=new Map();
+function studioWiggleSinc(x){
+    return x===0?1:Math.sin(Math.PI*x)/(Math.PI*x);
 }
-
-function studioWiggleValue(a,b,m0,m1,t) {
-    return a+t*(m0+t*(3*(b-a)-2*m0-m1+t*(2*(a-b)+m0+m1)));
-}
-
-function studioWiggleZero(a,b,m0,m1) {
-    let lo=0,hi=1;
-    for(let n=0;n<24;n++){
-        const mid=(lo+hi)/2,v=studioWiggleValue(a,b,m0,m1,mid);
-        if((v>0)===(a>0))lo=mid;
-        else hi=mid;
+function studioWiggleKernel(steps){
+    if(studioWiggleKernels.has(steps))return studioWiggleKernels.get(steps);
+    const radius=studioWiggleRadius,phases=[];
+    for(let k=1;k<steps;k++){
+        const t=k/steps,weights=new Float64Array(2*radius);
+        let sum=0;
+        for(let n=0;n<weights.length;n++){
+            const d=t-(n-radius+1);
+            weights[n]=studioWiggleSinc(d)*studioWiggleSinc(d/radius);
+            sum+=weights[n];
+        }
+        for(let n=0;n<weights.length;n++)weights[n]/=sum;
+        phases.push(weights);
     }
-    return (lo+hi)/2;
+    studioWiggleKernels.set(steps,phases);
+    return phases;
 }
-
-function studioWiggleLobe(path,base,y,dy,a,b,m0,m1) {
-    if(!path)return;
-    path.moveTo(base,y);
-    path.lineTo(base+a,y);
-    path.bezierCurveTo(base+a+m0/3,y+dy/3,base+b-m1/3,y+2*dy/3,base+b,y+dy);
-    path.lineTo(base,y+dy);
-    path.closePath();
-}
-
-function studioDrawWiggle(ctx,{sample,first,last,min,max,base,y,dy,positive,negative,stroke}) {
+function studioDrawWiggle(ctx,{sample,first,last,min,max,base,y,dy,positive,negative,stroke}){
     const line=stroke?new Path2D():null,pos=positive?new Path2D():null,neg=negative?new Path2D():null;
-    let a=sample(first),b=last>first?sample(first+1):a;
-    let m0=first>min?studioWiggleSlope(a-sample(first-1),b-a):b-a;
-    if(line)line.moveTo(base+a,y);
-    for(let j=first;j<last;j++){
-        const delta=b-a,next=j+1<max?sample(j+2):b+delta;
-        const m1=studioWiggleSlope(delta,next-b),py=y+(j-first)*dy;
-        if(line)line.bezierCurveTo(base+a+m0/3,py+dy/3,base+b-m1/3,py+2*dy/3,base+b,py+dy);
-        const before=a>0?pos:a<0?neg:null,after=b>0?pos:b<0?neg:null;
-        if(a*b<0&&(before||after)){
-            const t=studioWiggleZero(a,b,m0,m1),u=1-t;
-            const slope=6*t*u*delta+(1-4*t+3*t*t)*m0+(3*t*t-2*t)*m1;
-            studioWiggleLobe(before,base,py,dy*t,a,0,m0*t,slope*t);
-            studioWiggleLobe(after,base,py+dy*t,dy*u,0,b,slope*u,m1*u);
-        }else studioWiggleLobe(before||after,base,py,dy,a,b,m0,m1);
-        a=b;b=next;m0=m1;
+    const radius=studioWiggleRadius;
+    // At least four phases per visible sample interval, targeting half-pixel
+    // spacing when zoomed in; powers of two bound the kernel cache.
+    const steps=Math.min(128,Math.max(4,2**Math.ceil(Math.log2(Math.max(1,Math.abs(dy)*2)))));
+    const phases=studioWiggleKernel(steps),start=first-radius+1;
+    const values=new Float64Array(last-first+2*radius);
+    for(let n=0;n<values.length;n++){
+        const value=sample(Math.max(min,Math.min(max,start+n)));
+        values[n]=Number.isFinite(value)?value:0;
     }
+    let a=values[radius-1],py=y,active=null;
+    const pathFor=v=>v>0?pos:v<0?neg:null;
+    function begin(path,x,p){
+        if(path){path.moveTo(base,p);path.lineTo(base+x,p);}
+        active=path;
+    }
+    function end(p){
+        if(active){active.lineTo(base,p);active.closePath();}
+        active=null;
+    }
+    if(line)line.moveTo(base+a,py);
+    begin(pathFor(a),a,py);
+    function append(b,q){
+        if(line)line.lineTo(base+b,q);
+        const next=pathFor(b);
+        if(a*b<0){
+            const zero=py+(q-py)*a/(a-b);
+            if(active)active.lineTo(base,zero);
+            end(zero);
+            begin(next,0,zero);
+            if(active)active.lineTo(base+b,q);
+        }else if(active){
+            active.lineTo(base+b,q);
+            if(b===0)end(q);
+        }else if(next){
+            begin(next,a,py);
+            active.lineTo(base+b,q);
+        }
+        a=b;py=q;
+    }
+    for(let j=first;j<last;j++){
+        const offset=j-first;
+        for(let k=1;k<steps;k++){
+            const weights=phases[k-1];
+            let b=0;
+            for(let n=0;n<weights.length;n++)b+=weights[n]*values[offset+n];
+            append(b,y+(offset+k/steps)*dy);
+        }
+        append(values[offset+radius],y+(offset+1)*dy);
+    }
+    end(py);
     if(pos){ctx.fillStyle=positive;ctx.fill(pos);}
     if(neg){ctx.fillStyle=negative;ctx.fill(neg);}
     if(line){ctx.strokeStyle=stroke;ctx.stroke(line);}
