@@ -393,6 +393,14 @@
         return regionalDgmHorizons[code].name+' · DGM-deep v5';
     }
 
+    function syntheticCapacity(state,regionId) {
+        const local=state.horizons.filter(h=>h.regionId===regionId);
+        const base=local.find(h=>h.name===regionalPublishedName&&h.source.kind==='estimated'
+            &&h.reference==='below-seabed'&&h.source.reference==='https://doi.org/10.25921/xs0z-z845');
+        const conflict=local.some(h=>h!==base&&(h.included||h.name===regionalPublishedName||h.name.startsWith(regionalSyntheticPrefix)));
+        return {base,conflict,capacity:regionalHorizonLimit-state.horizons.length-(base?0:1)};
+    }
+
     function refresh() {
         const {enabled,survey,horizons,top} = regionalState;
         $('regionalProvenance').disabled = !enabled;
@@ -406,6 +414,15 @@
         report('regionalPublishedStatus',available
             ?'GlobSed estimates the base of sediment below the seabed. The supplied interval properties are editable modeling defaults.'
             :'GlobSed has incomplete coverage at this region’s default survey. You can import a local grid.');
+        const {base,conflict,capacity}=syntheticCapacity(regionalState,id),count=$('regionalSyntheticCount');
+        $('regionalSynthetic').hidden=!available;
+        count.max=Math.max(1,capacity);
+        if(num('regionalSyntheticCount')>Number(count.max))count.value=count.max;
+        $('regionalAddSynthetic').disabled=!enabled||!available||addingPublished||conflict||capacity<1;
+        report('regionalSyntheticStatus',conflict
+            ?'Use a GlobSed-only stack. Remove existing synthetic sediment horizons or exclude other active surfaces first.'
+            :'Subdivide GlobSed thickness into synthetic modeling surfaces. '+Math.max(0,capacity)
+                +' slots available.'+(base?.included?'':base?' GlobSed will be enabled with the stack.':' GlobSed will be inserted with the stack.'));
         $('regionalDgm').hidden=id!==regionalDefaultId;
         const dgmNames=new Set(horizons.filter(h=>h.regionId===id).map(h=>h.name));
         for(const option of dgmSelect.options)option.disabled=dgmNames.has(dgmName(option.value));
@@ -469,6 +486,42 @@
         return maxMs;
     }
 
+    function extendHorizonTime(c,maxMs) {
+        const required=c.dt>0?Math.ceil((maxMs+350)/c.dt)+1:0;
+        if(c.domain!=='Time'||required<=num('ns')||required>65535)return '';
+        $('ns').value=required;
+        return ' Time sampling extended to '+required.toLocaleString()+' samples.';
+    }
+
+    $('regionalAddSynthetic').onclick=async()=>{
+        if(addingPublished||!regionalState.enabled)return;
+        const before=regionalState,id=before.survey.regionId,count=num('regionalSyntheticCount');
+        const {base:existing,conflict,capacity}=syntheticCapacity(before,id);
+        if(conflict||!Number.isInteger(count)||count<1||count>capacity){
+            report('regionalCatalogueStatus','Choose 1–'+Math.max(0,capacity)+' horizons for a GlobSed-only stack.');
+            return;
+        }
+        addingPublished=true;
+        refresh();
+        try{
+            const c=config(true),base={...(existing||await regionalPublishedHorizon(id)),included:true};
+            const stack=regionalSyntheticStack(base,count,before.top);
+            const maxMs=horizonProbe(c,[...stack,base]);
+            if(regionalState!==before)throw Error('The regional catalogue or survey changed. Select the stack again.');
+            const items=before.horizons.slice();
+            items.splice(existing?items.indexOf(existing):items.length,existing?1:0,...stack,base);
+            const extension=extendHorizonTime(c,maxMs);
+            regionalState={...before,horizons:items};
+            changed();
+            report('regionalCatalogueStatus',count+' synthetic horizons inserted above GlobSed. Generate to check every survey bin.'+extension);
+        }catch(error){
+            report('regionalCatalogueStatus','Unable to insert synthetic horizons. '+error.message);
+        }finally{
+            addingPublished=false;
+            refresh();
+        }
+    };
+
     async function addPublished(codes) {
         if(addingPublished||!regionalState.enabled)return;
         const before=regionalState;
@@ -507,13 +560,11 @@
             }
             if(regionalState!==before)throw Error('The regional catalogue or survey changed. Select the horizons again.');
             if(!added.length)throw Error(skipped.length?'No compatible horizons. '+skipped.join(' '):'These horizons are already in the catalogue.');
-            const required=c.dt>0?Math.ceil((maxMs+350)/c.dt)+1:0;
-            const extended=c.domain==='Time'&&required>num('ns')&&required<=65535;
-            if(extended)$('ns').value=required;
+            const extension=extendHorizonTime(c,maxMs);
             regionalState={...before,horizons:items};
             changed();
             report('regionalCatalogueStatus',added.length+' published '+(added.length===1?'horizon':'horizons')+' added. Generate to check every survey bin.'
-                +(extended?' Time sampling extended to '+required.toLocaleString()+' samples.':'')
+                +extension
                 +(skipped.length?' Skipped: '+skipped.join(' '):''));
         }catch(error){
             report('regionalCatalogueStatus','Unable to add published horizons. '+error.message);

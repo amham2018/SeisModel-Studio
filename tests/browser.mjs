@@ -427,5 +427,29 @@ try{
  assert(await page.evaluate(()=>earthColumn(D.c,0,0).water===80));
  assert.deepEqual(errors,[]);
  console.log('Dedicated regional workflow and inspired model switching passed');
+ await page.reload();await idle();
+ await page.locator('#chooseRegional').click();
+ await page.locator('#regionalRegion').selectOption('mumbai-offshore');
+ await page.waitForFunction(()=>regionalBathymetryCache.has('mumbai-offshore'));
+ await selectRegion();
+ await page.locator('#regionalAddPublished').click();
+ await page.waitForFunction(()=>regionalState.horizons.length===1);
+ await page.locator('#regionalAddSynthetic').click();
+ await page.waitForFunction(()=>regionalState.horizons.length===regionalHorizonLimit);
+ assert(await page.locator('#regionalAddSynthetic').isDisabled());
+ await createRegional();
+ const mumbai=await page.evaluate(()=>{
+  const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
+  return {region:c.regional.regionId,events:eventList(c,0,0).length,sourceKinds:manifest.horizons.map(h=>h.source.kind),
+   restored:regionalReadProject(regionalProjectRecord()).horizons.length,peak:D.peak,
+   ordered:col.bounds.every((z,i)=>z>(i?col.bounds[i-1]:col.water))};
+ });
+ assert.equal(mumbai.region,'mumbai-offshore');
+ assert.equal(mumbai.events,32);
+ assert.deepEqual(mumbai.sourceKinds,[...Array(31).fill('synthetic'),'estimated']);
+ assert.equal(mumbai.restored,32);
+ assert(mumbai.ordered&&mumbai.peak>0);
+ assert.deepEqual(errors,[]);
+ console.log('Full Mumbai synthetic stack and GlobSed provenance passed');
  console.log('Browser regression passed');
 }catch(err){await mkdir('test-output',{recursive:true});const diagnostics=await page.evaluate(()=>({status:document.getElementById('status')?.textContent,demStatus:document.getElementById('dem48Status')?.textContent,structuralStatus:document.getElementById('sg47Status')?.textContent,liveDirty:typeof liveDirty==='undefined'?null:liveDirty,busy:typeof busy==='undefined'?null:busy,projectLoad:window.__projectLoadResult})).catch(e=>({error:e.message}));await writeFile('test-output/browser-failure.json',JSON.stringify({error:err.stack,diagnostics,pageErrors:errors},null,2));console.error(diagnostics,errors);await page.screenshot({path:'test-output/browser-failure.png',fullPage:true}).catch(()=>{});throw err;}finally{await browser.close();await new Promise(r=>server.close(r));}
