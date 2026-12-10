@@ -339,11 +339,13 @@ try{
  assert(await page.locator('#step1').isHidden());
  await page.waitForFunction(()=>regionalBathymetryCache.has(regionalDefaultId));
  await selectRegion();
+ assert.equal(await page.locator('#regionalConfirmHorizons').textContent(),'Continue with seabed only');
  const horizon={name:'Synthetic regression horizon',crs:'EPSG:4326',reference:'below-seabed',unit:'ft',
   source:{kind:'synthetic',provider:'Regression fixture',reference:'Synthetic grid',license:'CC0',processing:'Assigned constant depths'},
   grid:{x0:3.98,y0:52.99,dx:.14,dy:.12,nx:2,ny:2,values:[1000,1000,1000,1000]},below:[3000,1500,2.3]};
  await page.locator('#regionalImport').setInputFiles({name:'horizon.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(horizon))});
  await page.waitForFunction(()=>regionalState.horizons.length===1);
+ assert.equal(await page.locator('#regionalConfirmHorizons').textContent(),'Continue to interval properties');
  await page.evaluate(()=>{document.getElementById('domain').value='Time';document.getElementById('ns').value=8;});
  await createRegional(async()=>{
   await page.locator('#regionalCheck').click();
@@ -352,6 +354,9 @@ try{
   assert(await page.evaluate(()=>liveDirty&&Number(document.getElementById('ns').value)===8));
  });
  assert.match(await page.locator('#regionalSyntheticQc').textContent(),/bins checked.*Latest primary/);
+ assert(await page.locator('#regionalViewResult').isVisible());
+ await page.locator('#regionalViewResult').click();
+ assert(await page.evaluate(()=>document.activeElement===document.getElementById('view')));
  assert(await page.evaluate(()=>{
   const {c}=D;
   return c.ns>8 && Number(document.getElementById('ns').value)===c.ns &&

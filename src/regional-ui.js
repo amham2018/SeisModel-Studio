@@ -35,6 +35,14 @@
     const snapshot=()=>controls.map(id=>[id,$(id).value]);
     const restore=values=>{for(const [id,value] of values??[])$(id).value=value;};
 
+    function resultHint() {
+        const generated=regionalWorkspaceActive&&!!D?.c.regional;
+        $('regionalViewResult').hidden=!generated;
+        report('regionalResultHint',!generated?'':liveDirty
+            ?'The viewer still shows your last run. Create synthetics again to apply the current settings.'
+            :'Synthetics are ready to view or export.');
+    }
+
     function showStep(index, advance=false, focus=false) {
         if(advance)unlocked=Math.max(unlocked,index);
         if(index>unlocked)return;
@@ -75,6 +83,7 @@
         }
         $('regionalCreate').disabled=busy||checking||!regionalState.enabled;
         $('regionalCheck').disabled=busy||checking||!regionalState.enabled;
+        resultHint();
     }
 
     function setWorkflow(regional, loading=false, previousValues=null) {
@@ -230,7 +239,7 @@
         map.setAttribute('aria-label',region.name+' bathymetry map. Numeric survey bounds are available below.');
         map.width=id===regionalDefaultId?600:480;
         map.height=id===regionalDefaultId?500:480;
-        report('regionalSurveySummary','Select a region · '+region.name);
+        report('regionalSurveySummary',region.name+' survey');
         report('regionalDepthLegend','Water depth below '+source.datum+' ·');
         $('regionalDataSource').href=source.url;
         report('regionalDataSource',id===regionalDefaultId?'EMODnet DTM 2024':'NOAA ETOPO 2022');
@@ -245,6 +254,11 @@
         describeRegion();
         refresh();
     });
+    $('regionalResetBounds').onclick=()=>{
+        setBounds(selectedRegion().survey);
+        drawMap();
+        report('regionalSurveyStatus','Default area restored. Continue to seabed to apply it.');
+    };
     for (const id of [...fields,'dim']) $(id).addEventListener('input',drawMap);
     map.addEventListener('pointerdown', ev => {
         if (!regionalBathymetryCache.has(regionSelect.value) || ev.button !== 0) return;
@@ -287,6 +301,7 @@
     function changed() {
         clearQc();
         requestLive();
+        resultHint();
         studioEstimateSurvey();
     }
 
@@ -294,10 +309,7 @@
         try{
             if(active())throw Error('Finish active operations before selecting a survey.');
             pendingSurvey=regionalSelection(currentBounds(),regionSelect.value);
-            regionalState={...regionalState,enabled:false};
-            resumeRegional=false;
             unlocked=1;
-            changed();
             report('regionalSeabedRegion',selectedRegion().name+' · '+regionalSource(pendingSurvey.regionId).title
                 +' · '+regionalSource(pendingSurvey.regionId).datum+' datum');
             report('regionalSeabedStatus','');
@@ -342,7 +354,7 @@
             changed();
             showStep(2,true,true);
             refresh();
-            report('regionalCatalogueStatus',seabed.mode==='constant'?'Assigned seabed inserted.':'Published seabed inserted.');
+            report('regionalCatalogueStatus',seabed.mode==='constant'?'Constant seabed applied.':'Published seabed applied.');
         }catch(error){report('regionalSeabedStatus',error.message);}
         finally{applying=false;button.disabled=false;}
     };
@@ -357,9 +369,16 @@
         catch(error){report('regionalIntervalStatus',error.message);}
     };
 
+    $('regionalViewResult').onclick=()=>{
+        const plot=$('view');
+        plot.tabIndex=-1;
+        plot.focus();
+        plot.scrollIntoView({block:'nearest'});
+    };
+
     for(const id of controls) {
         $(id).addEventListener('input',clearQc);
-        $(id).addEventListener('change',clearQc);
+        $(id).addEventListener('change',()=>{clearQc();queueMicrotask(resultHint);});
     }
 
     $('regionalCheck').onclick=async()=>{
@@ -368,6 +387,7 @@
         resultState();
         clearQc();
         try {
+            validateIntervals();
             const c=config(true);
             validate({...c,ns:c.domain==='Depth'?1:c.ns});
             waveValidate(c);
@@ -486,6 +506,8 @@
         list.replaceChildren();
         intervals.replaceChildren(properties('Below seabed',top,value=>{regionalState={...regionalState,top:value};}));
         const indexes = horizons.map((h,i)=>h.regionId===id?i:-1).filter(i=>i>=0);
+        $('regionalConfirmHorizons').textContent=indexes.some(i=>horizons[i].included)
+            ?'Continue to interval properties':'Continue with seabed only';
         indexes.forEach((i,position) => {
             const h=horizons[i];
             const entry = document.createElement('details'), summary = document.createElement('summary'), meta = document.createElement('p');
@@ -510,8 +532,6 @@
             entry.append(summary,meta,controls);
             list.append(entry);
         });
-        $('regionalConfirmHorizons').textContent=indexes.some(i=>horizons[i].included)
-            ?'Continue to interval velocities':'Continue with seabed only';
         if(regionalWorkspaceActive&&currentStep===0)drawMap();
         resultState();
     }

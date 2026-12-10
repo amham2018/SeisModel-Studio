@@ -1,31 +1,31 @@
 <div id="regionalWorkspace" hidden>
   <h2>Regional modeling</h2>
   <nav id="regionalSteps" aria-label="Regional modeling steps">
-    <button type="button" data-regional-step="0" aria-controls="regionalSurvey">1. Region</button>
+    <button type="button" data-regional-step="0" aria-controls="regionalSurvey">1. Survey</button>
     <button type="button" data-regional-step="1" aria-controls="regionalSeabed">2. Seabed</button>
     <button type="button" data-regional-step="2" aria-controls="regionalCatalogue">3. Horizons</button>
-    <button type="button" data-regional-step="3" aria-controls="regionalIntervalStage">4. Velocities</button>
+    <button type="button" data-regional-step="3" aria-controls="regionalIntervalStage">4. Properties</button>
     <button type="button" data-regional-step="4" aria-controls="regionalSyntheticStage">5. Synthetics</button>
   </nav>
   @@SEIS_INCLUDE:src/regional-survey.html@@
   <section id="regionalSeabed" hidden>
-    <h3>Insert seabed</h3>
+    <h3>Choose a seabed</h3>
     <p id="regionalSeabedRegion" class="note"></p>
     <label for="regionalSeabedMode">Seabed source</label>
     <select id="regionalSeabedMode">
       <option value="published">Published regional bathymetry</option>
-      <option value="constant">User-assigned constant depth</option>
+      <option value="constant">Set a constant depth</option>
     </select>
     <label id="regionalSeabedDepthField" hidden>Constant depth below the region datum (m)
       <input id="regionalSeabedDepth" type="number" min="0.1" max="12000" step="any" value="100">
     </label>
     <p id="regionalSeabedStatus" class="note" role="status"></p>
-    <button type="button" id="regionalInsertSeabed" class="primary">Insert seabed</button>
+    <button type="button" id="regionalInsertSeabed" class="primary">Apply seabed and continue</button>
   </section>
   @@SEIS_INCLUDE:src/regional-catalogue.html@@
   <section id="regionalIntervalStage" hidden>
-    <h3>Populate interval velocities</h3>
-    <p class="note">Set Vp, Vs and density for the solid interval below each active surface.</p>
+    <h3>Set interval properties</h3>
+    <p class="note">Review the starting Vp, Vs and density for each interval. The values are editable and control seismic travel times and reflection strength.</p>
     <div id="regionalIntervals"></div>
     <p id="regionalIntervalStatus" class="note" role="status"></p>
     <button type="button" id="regionalConfirmIntervals" class="primary">Continue to synthetics</button>
@@ -34,6 +34,7 @@
     <h3>Create synthetics</h3>
     <p id="regionalSyntheticSummary" class="note"></p>
     <div id="regionalSamplingMount"></div>
+    <p class="note">Use Check model to review coverage, thickness and recording time before generating traces.</p>
     <button type="button" id="regionalCheck">Check model</button>
     <button type="button" id="regionalCreate" class="primary">Create synthetics</button>
     <p id="regionalSyntheticQc" class="note" role="status"></p>
@@ -44,6 +45,8 @@
         <tbody id="regionalQcIntervals"></tbody>
       </table>
     </div>
+    <p id="regionalResultHint" class="note" role="status"></p>
+    <button type="button" id="regionalViewResult" hidden>View seismic section</button>
     <details id="regionalOutput">
       <summary>Export &amp; project</summary>
       <div class="grid" id="regionalProjectActions"><button type="button" id="regionalProvenance">Export model provenance</button></div>
