@@ -14,7 +14,7 @@ It does not revoke permissions granted for earlier releases. Third-party
 materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.10"/><title>SeisModel Studio v6.1.10</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.11"/><title>SeisModel Studio v6.1.11</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
 </style><style>
@@ -61,73 +61,79 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.10</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.11</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="workflowLoad">Load project</button>
 </div><div id="workspaceNavigation"><nav aria-label="Modeling workflow" class="workflow"><div class="nav-label">MODEL WORKFLOW</div><button aria-selected="true" class="step-button" data-step="0" type="button"><span>Survey geometry</span></button><button aria-selected="false" class="step-button" data-step="1" type="button"><span>Earth model</span></button><button aria-selected="false" class="step-button" data-step="2" type="button"><span>Wavelet &amp; sampling</span></button><button aria-selected="false" class="step-button" data-step="3" type="button"><span>Effects &amp; correction</span></button><button aria-selected="false" class="step-button" data-step="4" type="button"><span>Export &amp; project</span></button><div class="b-advanced" hidden aria-hidden="true"><button aria-selected="false" class="step-button" data-step="5" type="button"><span>QC &amp; benchmarks</span></button><button aria-selected="false" class="step-button" data-step="6" type="button"><span>Processing</span></button><button aria-selected="false" class="step-button" data-step="7" type="button"><span>Rock physics</span></button><button aria-selected="false" class="step-button" data-step="8" type="button"><span>4D &amp; uncertainty</span></button><button aria-selected="false" class="step-button" data-step="9" type="button"><span>Interpretation</span></button><button aria-selected="false" class="step-button" data-step="10" type="button"><span>Advanced attributes</span></button><button aria-selected="false" class="step-button" data-step="11" type="button"><span>Project lab</span></button><button aria-selected="false" class="step-button" data-step="12" type="button"><span>Resolution &amp; tuning</span></button><button aria-selected="false" class="step-button" data-step="13" type="button"><span>Prestack &amp; AVO/AVA</span></button><button aria-selected="false" class="step-button" data-step="14" type="button"><span>Structural geology</span></button><button aria-selected="false" class="step-button" data-step="15" type="button"><span>Particle geomechanics</span></button><button aria-selected="false" class="step-button" data-step="16" type="button"><span>Compute &amp; Performance</span></button></div></nav></div><main id="workspace"><aside><div class="workspace-selector" id="advancedToolsPicker"><label for="workspaceTab">Advanced tools</label><select id="workspaceTab" aria-label="Choose advanced tool"></select><button type="button" id="workspaceMenuToggle" aria-expanded="true" aria-controls="workspaceNavigation" title="Show or hide workflow tabs">Hide tabs ▴</button></div><div class="desktop-controls-label">Parameters</div><div id="parameterScroll" tabindex="0" role="region" aria-label="Selected workflow parameters"><div id="regionalWorkspace" hidden>
   <h2>Regional modeling</h2>
   <nav id="regionalSteps" aria-label="Regional modeling steps">
-    <button type="button" data-regional-step="0" aria-controls="regionalSurvey">1. Region</button>
+    <button type="button" data-regional-step="0" aria-controls="regionalSurvey">1. Survey</button>
     <button type="button" data-regional-step="1" aria-controls="regionalSeabed">2. Seabed</button>
     <button type="button" data-regional-step="2" aria-controls="regionalCatalogue">3. Horizons</button>
-    <button type="button" data-regional-step="3" aria-controls="regionalIntervalStage">4. Velocities</button>
+    <button type="button" data-regional-step="3" aria-controls="regionalIntervalStage">4. Properties</button>
     <button type="button" data-regional-step="4" aria-controls="regionalSyntheticStage">5. Synthetics</button>
   </nav>
   <section id="regionalSurvey">
-  <h3 id="regionalSurveySummary">Select a region on the map</h3>
-  <div class="grid" id="regionalGeometryControls"></div>
-  <label for="regionalRegion">Bathymetry region</label>
+  <h3 id="regionalSurveySummary">Choose an offshore survey</h3>
+  <label for="regionalRegion">Offshore region</label>
   <select id="regionalRegion"></select>
-  <p class="note">Drag a survey box or enter bounds in signed degrees. A 2D line follows the box’s mid-latitude.</p>
+  <p class="note">Start with the default offshore area or drag a new box on the map. In 2D, the survey runs along the middle of the box.</p>
   <canvas id="regionalMap" width="600" height="500" role="img" aria-label="Regional bathymetry map. Numeric survey bounds are available below."></canvas>
   <p class="note"><span id="regionalDepthLegend"></span> <a id="regionalDataSource" target="_blank" rel="noopener"></a> · <a id="regionalDataLicense" target="_blank" rel="noopener"></a></p>
-  <div class="grid">
+  <button type="button" id="regionalResetBounds">Reset to default survey area</button>
+  <details id="regionalBounds">
+    <summary>Edit coordinates</summary>
+    <div class="grid">
     <label>West longitude (°)<input id="regionalWest" type="number" step="0.001" value="4.02"></label>
     <label>East longitude (°)<input id="regionalEast" type="number" step="0.001" value="4.08"></label>
     <label>South latitude (°)<input id="regionalSouth" type="number" step="0.001" value="53.02"></label>
     <label>North latitude (°)<input id="regionalNorth" type="number" step="0.001" value="53.06"></label>
-    <button type="button" id="regionalApply">Use this survey</button>
-  </div>
+    </div>
+  </details>
+  <div class="grid" id="regionalGeometryControls"></div>
+  <button type="button" id="regionalApply" class="primary">Continue to seabed</button>
   <p id="regionalSurveyStatus" class="note" role="status"></p>
 </section>
 
   <section id="regionalSeabed" hidden>
-    <h3>Insert seabed</h3>
+    <h3>Choose a seabed</h3>
     <p id="regionalSeabedRegion" class="note"></p>
     <label for="regionalSeabedMode">Seabed source</label>
     <select id="regionalSeabedMode">
       <option value="published">Published regional bathymetry</option>
-      <option value="constant">User-assigned constant depth</option>
+      <option value="constant">Set a constant depth</option>
     </select>
     <label id="regionalSeabedDepthField" hidden>Constant depth below the region datum (m)
       <input id="regionalSeabedDepth" type="number" min="0.1" max="12000" step="any" value="100">
     </label>
     <p id="regionalSeabedStatus" class="note" role="status"></p>
-    <button type="button" id="regionalInsertSeabed" class="primary">Insert seabed</button>
+    <button type="button" id="regionalInsertSeabed" class="primary">Apply seabed and continue</button>
   </section>
   <section id="regionalCatalogue" hidden>
-  <h3>Insert horizons</h3>
+  <h3>Add horizons (optional)</h3>
   <p class="note" id="regionalMode"></p>
-  <p class="note">Import depth or two-way time grids in shallow-to-deep order. <a href="https://www.nlog.nl/en/dgm-deep-v5-and-offshore" target="_blank" rel="noopener">TNO / NLOG DGM-deep v5 horizon catalogue</a></p>
+  <p class="note">Add a published horizon, import your own, or continue with the seabed alone. Order included horizons from shallowest to deepest.</p>
   <fieldset id="regionalPublished">
     <legend>Published horizons</legend>
     <p id="regionalPublishedStatus" class="note"></p>
     <button type="button" id="regionalAddPublished">Add GlobSed base of sediment</button>
   </fieldset>
-  <label for="regionalImport">Horizon grid (JSON)</label>
-  <input type="file" id="regionalImport" accept=".json,application/json">
-  <div class="toolbar">
-    <button type="button" id="regionalExample">Download synthetic example</button>
-  </div>
+  <details id="regionalImportOptions">
+    <summary>Import a horizon grid</summary>
+    <label for="regionalImport">Depth or two-way time grid (JSON)</label>
+    <input type="file" id="regionalImport" accept=".json,application/json">
+    <button type="button" id="regionalExample">Download example JSON</button>
+    <p class="note"><a href="https://www.nlog.nl/en/dgm-deep-v5-and-offshore" target="_blank" rel="noopener">TNO / NLOG DGM-deep v5 horizon catalogue</a></p>
+  </details>
   <div id="regionalHorizonList"></div>
   <p id="regionalCatalogueStatus" class="note" role="status"></p>
-  <button type="button" id="regionalConfirmHorizons" class="primary">Continue to interval velocities</button>
+  <button type="button" id="regionalConfirmHorizons" class="primary">Continue with seabed only</button>
 </section>
 
   <section id="regionalIntervalStage" hidden>
-    <h3>Populate interval velocities</h3>
-    <p class="note">Set Vp, Vs and density for the solid interval below each active surface.</p>
+    <h3>Set interval properties</h3>
+    <p class="note">Review the starting Vp, Vs and density for each interval. The values are editable and control seismic travel times and reflection strength.</p>
     <div id="regionalIntervals"></div>
     <p id="regionalIntervalStatus" class="note" role="status"></p>
     <button type="button" id="regionalConfirmIntervals" class="primary">Continue to synthetics</button>
@@ -136,7 +142,19 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
     <h3>Create synthetics</h3>
     <p id="regionalSyntheticSummary" class="note"></p>
     <div id="regionalSamplingMount"></div>
+    <p class="note">Use Check model to review coverage, thickness and recording time before generating traces.</p>
+    <button type="button" id="regionalCheck">Check model</button>
     <button type="button" id="regionalCreate" class="primary">Create synthetics</button>
+    <p id="regionalSyntheticQc" class="note" role="status"></p>
+    <div id="regionalQcDetails" hidden>
+      <table>
+        <caption>Vertical interval thickness and modeled acoustic reflectivity</caption>
+        <thead><tr><th scope="col">Base horizon</th><th scope="col">Min (m)</th><th scope="col">Mean (m)</th><th scope="col">Max (m)</th><th scope="col">Base RC</th></tr></thead>
+        <tbody id="regionalQcIntervals"></tbody>
+      </table>
+    </div>
+    <p id="regionalResultHint" class="note" role="status"></p>
+    <button type="button" id="regionalViewResult" hidden>View seismic section</button>
     <details id="regionalOutput">
       <summary>Export &amp; project</summary>
       <div class="grid" id="regionalProjectActions"><button type="button" id="regionalProvenance">Export model provenance</button></div>
@@ -4451,10 +4469,12 @@ function regionalSample(g, x, y, ocean = false) {
 
 function regionalColumn(c, x, y) {
     const {bathymetry, zone, south, horizons, top} = c.regional;
-    const {mx, my} = geom(c, x, y, 0);
+    const {mx, my, il, xl} = geom(c, x, y, 0);
     const [lon, lat] = regionalLonLat(mx, my, zone, south);
+    const location = () => 'inline '+il+', crossline '+xl
+        +' ('+lon.toFixed(4)+'°, '+lat.toFixed(4)+'°)';
     const mapDepth = -regionalSample(bathymetry, lon, lat, true);
-    if (!(mapDepth > 0)) throw Error('No offshore bathymetry depth at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
+    if (!(mapDepth > 0)) throw Error('No offshore bathymetry coverage at '+location()+'. Move or shrink the survey.');
     const water=c.regional.seabed?.mode==='constant'?c.regional.seabed.depth:mapDepth;
     const bounds = [];
     let last = water, lastTime = 2*water/1500, interval = top;
@@ -4463,16 +4483,66 @@ function regionalColumn(c, x, y) {
             : horizon.crs === regionalCrs(zone,south) ? [mx,my]
                 : regionalUtm(lon,lat,Number(horizon.crs.slice(-2)),horizon.crs.startsWith('EPSG:327'));
         const value = regionalSample(horizon.grid, ...xy);
-        if (!Number.isFinite(value)) throw Error('Horizon "' + horizon.name + '" has no coverage at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
+        if (!Number.isFinite(value)) throw Error('Horizon "'+horizon.name+'" has no coverage at '+location()+'.');
         const z = horizon.reference === 'below-seabed' ? water + value
             : horizon.reference.endsWith('-TWT') ? last + (value-lastTime)*interval[0]/2 : value;
-        if (!(z > last + 1e-5) || z > 30000) throw Error('Horizon "' + horizon.name + '" crosses the preceding surface or exceeds 30 km.');
+        if (!(z > last + 1e-5)) throw Error('Horizon "'+horizon.name+'" meets or crosses the preceding surface at '+location()+'.');
+        if (z > 30000) throw Error('Horizon "'+horizon.name+'" exceeds 30 km depth at '+location()+'.');
         lastTime += 2*(z-last)/interval[0];
         bounds.push(z);
         last = z;
         interval = horizon.below;
     }
-    return {x, y, water, bounds, bottom: last, bodies: []};
+    return {x, y, water, bounds, bottom: last, bottomTwt: lastTime, bodies: []};
+}
+
+async function regionalScan(c, isCurrent, onProgress) {
+    const bins = c.nx*c.ny;
+    const {top,horizons}=c.regional;
+    const impedance=material=>material[0]*material[2];
+    let above=top;
+    const intervals=horizons.map(horizon=>{
+        const upper=impedance(above), lower=impedance(horizon.below);
+        above=horizon.below;
+        return {base:horizon.name,minThickness:Infinity,maxThickness:0,totalThickness:0,
+            normalIncidenceRc:(lower-upper)/(lower+upper)};
+    });
+    const qc = {bins, minWater:Infinity, maxWater:0, maxPrimaryTwt:0, intervals};
+    let maxDepth=0, stamp=performance.now();
+    for (let i=0;i<bins;i++) {
+        const column=regionalColumn(c,i%c.nx,Math.floor(i/c.nx));
+        qc.minWater=Math.min(qc.minWater,column.water);
+        qc.maxWater=Math.max(qc.maxWater,column.water);
+        qc.maxPrimaryTwt=Math.max(qc.maxPrimaryTwt,column.bottomTwt);
+        maxDepth=Math.max(maxDepth,column.bottom);
+        let previous=column.water;
+        for(let k=0;k<intervals.length;k++){
+            const summary=intervals[k], depth=column.bounds[k], thickness=depth-previous;
+            summary.minThickness=Math.min(summary.minThickness,thickness);
+            summary.maxThickness=Math.max(summary.maxThickness,thickness);
+            summary.totalThickness+=thickness;
+            previous=depth;
+        }
+        if ((i%32)===31 && performance.now()-stamp>=12) {
+            onProgress((i+1)/bins);
+            await new Promise(resolve=>setTimeout(resolve,0));
+            if (!isCurrent()) return null;
+            stamp=performance.now();
+        }
+    }
+    qc.intervals=intervals.map(({totalThickness,...summary})=>({...summary,meanThickness:totalThickness/bins}));
+    c.regional.qc=qc;
+    const dz=c.dz>0?c.dz:5;
+    return Math.ceil((maxDepth+150)/dz)*dz;
+}
+
+function regionalTimeSamples(c) {
+    const required=Math.ceil((c.regional.qc.maxPrimaryTwt+waveHalf(c))*1000/c.dt)+1;
+    if (required>65535) {
+        throw Error('Regional primaries and wavelet require '+required.toLocaleString()
+            +' samples, above the SEG-Y limit of 65,535. Increase the time sample interval.');
+    }
+    return Math.max(c.ns,required);
 }
 
 function regionalEvents(c, col) {
@@ -4659,6 +4729,7 @@ function regionalManifest(c) {
         survey: {regionId,region:regionalGet(regionId).name,crs:regionalCrs(zone,south), unit:'m', geographicCrs:'EPSG:4326', geographicCorners:bounds,
             x0:c.x0,y0:c.y0,azimuth:c.az,nx:c.nx,ny:c.ny,dx:c.dx,dy:c.dy},
         bathymetry: source,
+        ...(c.regional.qc ? {surveyQc:c.regional.qc} : {}),
         horizons: horizons.map(({grid, ...h}) => ({...h, grid: {...grid, values:undefined}, normalizedUnit:h.reference.endsWith('-TWT') ? 's' : 'm'})),
         intervals: {kind:'User-assigned model parameters', method:'Piecewise constant between gridded interfaces',
             units:['m/s','m/s','g/cm³'], order:['Vp','Vs','density'], belowSeabed:top,
@@ -16943,7 +17014,7 @@ function studioTraceWorkerBytes(c) {
     return copies + (parallel ? count : 1)*(block*c.ns*4 + c.ns*16);
 }
 function studioCheckBudget(c,exact){const limit=Number($('studioMemoryBudget').value)*1073741824,retained=studioRetainedBytes(),q=studioVolumeBudget(c,limit,retained,exact);if(!q.allowed)throw Error((exact?'Estimated':'Minimum')+' working memory '+(q.work/1073741824).toFixed(2)+' GiB exceeds selected '+(limit/1073741824)+' GiB budget. Reduce survey extent, increase bin size or sampling interval, or select a larger budget if available.');return q;}
-async function modelBottomAsync(c,revision){if(c.importGrid)return (c.importGrid.nz-1)*c.importGrid.dz;const n=c.nx*c.ny;if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid survey dimensions');let max=0,next=0,stamp=performance.now();while(next<n){max=Math.max(max,largeDepthBlock(c,next,next+1));next++;if(next%16===0&&performance.now()-stamp>=12){$('progress').value=.08*next/n;await new Promise(r=>setTimeout(r,0));if(revision!==liveRevision)return null;stamp=performance.now();}}const dz=c.dz>0?c.dz:5;return Math.ceil((max+150)/dz)*dz;}
+async function modelBottomAsync(c,revision){if(c.importGrid)return (c.importGrid.nz-1)*c.importGrid.dz;const n=c.nx*c.ny;if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid survey dimensions');if(c.regional)return regionalScan(c,()=>revision===liveRevision,fraction=>{$('progress').value=.08*fraction;});let max=0,next=0,stamp=performance.now();while(next<n){max=Math.max(max,largeDepthBlock(c,next,next+1));next++;if(next%16===0&&performance.now()-stamp>=12){$('progress').value=.08*next/n;await new Promise(r=>setTimeout(r,0));if(revision!==liveRevision)return null;stamp=performance.now();}}const dz=c.dz>0?c.dz:5;return Math.ceil((max+150)/dz)*dz;}
 function verticalStep(c){return c.domain==='Depth'?c.dz:c.dt}function headerStep(c){return Math.round(verticalStep(c)*1000)}function updateDomain(){let dep=val('domain')==='Depth';$('depthSampling').hidden=!dep;$('timeSamples').hidden=dep;$('timeInterval').hidden=dep;$('depthInfo').textContent=dep?'Depth sample count follows the full model, including water and 150 m bottom padding.':'Time sampling is manually controlled.';if(!D){$('sliceLabel').textContent=dep?'Depth slice (m)':'Time slice (ms)';$('sliceOption').textContent=dep?'Depth slice':'Time slice';}}function geom(c,x,y,o){let a=c.az*Math.PI/180,u=x*c.dx,v=y*c.dy,mx=c.x0+u*Math.sin(a)+v*Math.cos(a),my=c.y0+u*Math.cos(a)-v*Math.sin(a);return {mx,my,sx:mx,sy:my,gx:mx,gy:my,il:c.il+y*c.step,xl:c.xl+x*c.step}}function rng(seed){let x=seed>>>0;return()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}}function normal(r){return Math.sqrt(-2*Math.log(Math.max(1e-9,r())))*Math.cos(6.2831853*r())}function backgroundEvents(c,x,y){let out=[],last=0,t=0,v2=0,vp=2000,rho=2;let water=c.water;let tw=2*water/1500;t=tw;v2=tw*1500**2;for(let k=0;k<c.layers.length;k++){let z=depth(c,k,x,y);z=Math.max(last+1,z);let d=2*(z-last)/vp;t+=d;v2+=d*vp*vp;let [_,nv,nr]=c.layers[k],rc=(nv*nr-vp*rho)/(nv*nr+vp*rho),vr=Math.sqrt(v2/t);let time=t;out.push([time,rc,z+water,vp,vr,t]);last=z;vp=nv;rho=nr}return out}const effectDefaults={"qFactor": 0, "freqDecay": 0, "divergence": 0, "gainDecay": 0, "ghost": 0, "ghostDelay": 24, "receiverGhost": 0, "receiverDelay": 12, "noise": 5, "linearNoise": 0, "linearDip": 0.15, "surfaceNoise": 0, "surfaceFreq": 8, "blendNoise": 0, "blendDelay": 180, "burstNoise": 0, "spikeNoise": 0, "stripeNoise": 0, "coloredNoise": 0, "multiples": 0, "multipleOrder": 2, "internalMultiples": 0, "converted": 0, "convertedMinRC": 0.15, "vpvs": 1.8, "elasticAngle": 0, "waterMultiple": 0, "psfSigma": 0, "smiles": 0, "swings": 0, "artifactCount": 6, "artifactSpan": 900, "staticJitter": 0, "gainJitter": 0, "deadTraces": 0, "polarityFlip": 0, "clipLevel": 0, "dcBias": 0},effectBounds={"qFactor": [0, 1000], "freqDecay": [0, 85], "divergence": [0, 3], "gainDecay": [0, 100], "ghost": [0, 100], "ghostDelay": [1, 500], "receiverGhost": [0, 100], "receiverDelay": [1, 500], "noise": [0, 100], "linearNoise": [0, 100], "linearDip": [-2, 2], "surfaceNoise": [0, 100], "surfaceFreq": [1, 60], "blendNoise": [0, 100], "blendDelay": [1, 2000], "burstNoise": [0, 100], "spikeNoise": [0, 100], "stripeNoise": [0, 100], "coloredNoise": [0, 100], "multiples": [0, 100], "multipleOrder": [1, 4], "internalMultiples": [0, 100], "converted": [0, 100], "convertedMinRC": [0, 0.5], "vpvs": [1.1, 3], "elasticAngle": [0, 45], "waterMultiple": [0, 100], "psfSigma": [0, 2], "smiles": [0, 200], "swings": [0, 100], "artifactCount": [1, 20], "artifactSpan": [50, 10000], "staticJitter": [0, 100], "gainJitter": [0, 100], "deadTraces": [0, 50], "polarityFlip": [0, 50], "clipLevel": [0, 100], "dcBias": [-100, 100]};
 Object.assign(effectDefaults,{"latSmooth": 0, "latPatch": 0, "latStripe": 0, "latTrend": 0, "latLength": 800, "latAngle": 0, "surfAmpComp": 0, "latOracle": 0, "latWindow": 500, "latLimit": 12});Object.assign(effectBounds,{"latSmooth": [0, 30], "latPatch": [0, 30], "latStripe": [0, 30], "latTrend": [0, 30], "latLength": [10, 100000], "latAngle": [-360, 360], "surfAmpComp": [0, 100], "latOracle": [0, 100], "latWindow": [10, 100000], "latLimit": [0, 40]});
 Object.assign(effectDefaults,{"diffStrength":0,"diffCount":6,"diffSpan":500,"gasStrength":0,"gasShadow":50,"gasDelay":30,"gasWidth":500,"gasThickness":60,"karstStrength":0,"karstCount":4,"karstWidth":250,"karstRelief":50,"impStrength":0,"impPolarity":1,"impWidth":700,"impThickness":40,"geoDepth":45,"geoX":50,"geoY":50});Object.assign(effectBounds,{"diffStrength":[0,200],"diffCount":[1,30],"diffSpan":[25,5000],"gasStrength":[0,200],"gasShadow":[0,95],"gasDelay":[0,150],"gasWidth":[25,5000],"gasThickness":[5,500],"karstStrength":[0,200],"karstCount":[1,20],"karstWidth":[25,3000],"karstRelief":[5,300],"impStrength":[0,300],"impPolarity":[-1,1],"impWidth":[25,5000],"impThickness":[5,500],"geoDepth":[10,90],"geoX":[0,100],"geoY":[0,100]});
@@ -17118,7 +17189,7 @@ function workerSource(){return 'const detailed='+JSON.stringify(detailed)+';cons
 async function generateTraceBlocks(c,arr,revision){const n=c.nx*c.ny,count=Math.min(n,cpuCount()),block=Math.max(1,Math.min(64,Math.floor(262144/c.ns)));let next=0,done=0;const update=()=>{$('progress').value=done/n;};
  if(count===1||typeof Worker==='undefined'){studioPerf.workerLimit=0;$('cpuInfo').textContent='Single-thread processing';for(let start=0;start<n;start+=block){if(revision!==liveRevision)return;const end=Math.min(n,start+block);arr.set(traceBlock(c,start,end),start*c.ns);done=end;update();await new Promise(r=>setTimeout(r,0));}return;}
  const workers=[];let url,timer;studioPerf.workerLimit=count;studioPerf.workerBytes=studioTraceWorkerBytes(c);try{url=URL.createObjectURL(new Blob([workerSource()],{type:'text/javascript'}));$('cpuInfo').textContent=count+' parallel workers';await new Promise((resolve,reject)=>{let settled=false;const finish=e=>{if(settled)return;settled=true;e?reject(e):resolve();};const dispatch=w=>{if(revision!==liveRevision){finish();return;}if(next>=n){if(done===n)finish();return;}let start=next,end=Math.min(n,start+block);next=end;w.studioStart=start;w.studioEnd=end;w.studioDeadline=performance.now()+120000;w.postMessage({c:w.modelSent?null:c,start,end});if(!w.studioActive){w.studioActive=true;studioPerf.workers++;}w.modelSent=true;};timer=setInterval(()=>{if(revision!==liveRevision)finish();else if(workers.some(w=>w.studioActive&&performance.now()>w.studioDeadline))finish(Error('Trace worker response timed out'));},50);try{for(let i=0;i<count;i++){let w=new Worker(url);workers.push(w);w.onerror=e=>finish(Error(e.message||'Worker failed'));w.onmessageerror=()=>finish(Error('Trace worker message could not be decoded'));w.onmessage=e=>{if(settled)return;if(w.studioActive){w.studioActive=false;studioPerf.workers--;}try{if(e.data.error)throw Error(e.data.error);const {start,end,buffer}=e.data;if(start!==w.studioStart||end!==w.studioEnd||!(buffer instanceof ArrayBuffer)||buffer.byteLength!==(end-start)*c.ns*4)throw Error('Invalid trace worker response');arr.set(new Float32Array(buffer),start*c.ns);done+=end-start;update();dispatch(w);}catch(err){finish(err);}};dispatch(w);}}catch(e){finish(e);}});}finally{clearInterval(timer);workers.forEach(w=>w.terminate());studioPerf.workers=0;studioPerf.workerLimit=0;studioPerf.workerBytes=0;if(url)URL.revokeObjectURL(url);}}
-function index(c,x,y,o){return (y*c.nx+x)*c.nout+o}async function generate(){if(regionalWorkspaceActive&&!regionalState.enabled){$('status').textContent='Insert a regional seabed before generation.';return;}if(busy||largeProcessing||labJobActive||traceExportBusy)return;studioInitialModelPending=false;clearTimeout(liveTimer);liveTimer=null;const revision=liveRevision;busy=true;studioPerf.modelTask={start:performance.now(),state:'Running'};$('run').disabled=true;$('studioCancelModel').disabled=false;try{let started=performance.now(),c=config(true);validate({...c,ns:c.domain==='Depth'?1:c.ns});effectsConfig(c);waveValidate(c);studioCheckBudget(c,false);$('status').textContent='Calculating survey depth bounds…';$('progress').value=0;c.maxDepth=await modelBottomAsync(c,revision);if(revision!==liveRevision||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;if(c.domain==='Depth')$('depthInfo').textContent=`0–${c.maxDepth} m · ${c.ns} samples · ${c.dz} m interval`;validate(c);studioCheckBudget(c,true);let n=c.nx*c.ny*c.nout,arr=new Float32Array(n*c.ns);studioPerf.building=arr;$('status').textContent='Generating traces…';await generateTraceBlocks(c,arr,revision);if(revision!==liveRevision)return;$('status').textContent='Applying spatial amplitude corrections…';let lateral=await lateralProcess(c,arr,()=>revision!==liveRevision);if(!lateral||revision!==liveRevision)return;$('latQC').textContent=`Injected gain ${lateral.lo.toFixed(3)}–${lateral.hi.toFixed(3)} × · contrast ${(20*Math.log10(lateral.hi/lateral.lo)).toFixed(2)} dB. Main seismic export includes selected corrections.`;let peak=0,ss=0;for(let start=0;start<arr.length;start+=262144){const end=Math.min(arr.length,start+262144);for(let i=start;i<end;i++){const v=arr[i];if(!Number.isFinite(v))throw Error('Nonfinite generated sample at trace '+(Math.floor(i/c.ns)+1)+', sample '+(i%c.ns+1));peak=Math.max(peak,Math.abs(v));ss+=v*v;}if(end<arr.length){await new Promise(r=>setTimeout(r,0));if(revision!==liveRevision)return;}}D={c,arr,n,peak:peak||1,rms:Math.sqrt(ss/Math.max(1,arr.length)),lateral};liveDirty=false;$('liveInfo').textContent=$('liveUpdate').checked?'Live · up to date':'Manual · up to date';$('effectsInfo').textContent='Current effects applied.';dimensionUI();$('sliceLabel').textContent=c.domain==='Depth'?'Depth slice (m)':'Time slice (ms)';$('sliceOption').textContent=c.domain==='Depth'?'Depth slice':'Time slice';$('depthInfo').textContent=c.domain==='Depth'?`0–${c.maxDepth} m · ${c.ns} samples · ${c.dz} m interval`:'Time-domain output';$('progress').value=1;$('stTr').textContent=n.toLocaleString();$('stNs').textContent=c.ns;$('stSize').textContent=(arr.byteLength/1048576).toFixed(1)+' MB';$('stFold').textContent=c.dim;for(let [id,max] of [['ix',c.nx-1],['iy',c.ny-1],['io',c.nout-1]]){$(id).max=max;$(id).value=Math.min(max,Math.max(0,num(id)))}$('slice').max=(c.ns-1)*verticalStep(c);$('slice').step=verticalStep(c);$('slice').value=Math.round(Math.min(Number($('slice').max),num('slice'))/verticalStep(c))*verticalStep(c);$('status').textContent='Complete · '+n.toLocaleString()+' traces generated in '+((performance.now()-started)/1000).toFixed(2)+' s · '+(arr.byteLength/1048576).toFixed(1)+' MiB seismic.';draw();model();studioPerf.modelTask.state='Complete';}catch(e){studioPerf.modelTask.state='Failed';$('status').textContent='Error: '+e.message+(e instanceof RangeError?' — The browser may be unable to allocate this volume. Try a smaller survey or coarser sampling.':'')}finally{if(studioPerf.modelTask.state==='Running')studioPerf.modelTask.state='Superseded';studioPerf.modelTask.end=performance.now();studioPerf.building=null;busy=false;$('run').disabled=false;$('studioCancelModel').disabled=true;document.dispatchEvent(new Event('seismodel-generated'));if(revision!==liveRevision&&$('liveUpdate').checked)armLive();}}$('run').onclick=generate;$('studioCancelModel').onclick=()=>{if(!busy)return;liveRevision++;liveDirty=true;$('liveUpdate').checked=false;clearTimeout(liveTimer);liveTimer=null;$('liveInfo').textContent='Manual · changes pending';$('status').textContent='Generation cancelled; previous model retained.';if(studioPerf.modelTask)studioPerf.modelTask.state='Cancelled';};
+function index(c,x,y,o){return (y*c.nx+x)*c.nout+o}async function generate(){if(regionalWorkspaceActive&&!regionalState.enabled){$('status').textContent='Insert a regional seabed before generation.';return;}if(busy||largeProcessing||labJobActive||traceExportBusy)return;studioInitialModelPending=false;clearTimeout(liveTimer);liveTimer=null;const revision=liveRevision;busy=true;studioPerf.modelTask={start:performance.now(),state:'Running'};$('run').disabled=true;$('studioCancelModel').disabled=false;try{let started=performance.now(),c=config(true);validate({...c,ns:c.domain==='Depth'?1:c.ns});effectsConfig(c);waveValidate(c);studioCheckBudget(c,false);$('status').textContent='Calculating survey depth bounds…';$('progress').value=0;c.maxDepth=await modelBottomAsync(c,revision);if(revision!==liveRevision||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;const requestedSamples=c.ns;if(c.regional&&c.domain==='Time')c.ns=regionalTimeSamples(c);const regionalSamplesExtended=c.regional&&c.ns>requestedSamples;if(c.domain==='Depth')$('depthInfo').textContent=`0–${c.maxDepth} m · ${c.ns} samples · ${c.dz} m interval`;validate(c);studioCheckBudget(c,true);let n=c.nx*c.ny*c.nout,arr=new Float32Array(n*c.ns);studioPerf.building=arr;$('status').textContent='Generating traces…';await generateTraceBlocks(c,arr,revision);if(revision!==liveRevision)return;$('status').textContent='Applying spatial amplitude corrections…';let lateral=await lateralProcess(c,arr,()=>revision!==liveRevision);if(!lateral||revision!==liveRevision)return;$('latQC').textContent=`Injected gain ${lateral.lo.toFixed(3)}–${lateral.hi.toFixed(3)} × · contrast ${(20*Math.log10(lateral.hi/lateral.lo)).toFixed(2)} dB. Main seismic export includes selected corrections.`;let peak=0,ss=0;for(let start=0;start<arr.length;start+=262144){const end=Math.min(arr.length,start+262144);for(let i=start;i<end;i++){const v=arr[i];if(!Number.isFinite(v))throw Error('Nonfinite generated sample at trace '+(Math.floor(i/c.ns)+1)+', sample '+(i%c.ns+1));peak=Math.max(peak,Math.abs(v));ss+=v*v;}if(end<arr.length){await new Promise(r=>setTimeout(r,0));if(revision!==liveRevision)return;}}if(regionalSamplesExtended)$('ns').value=c.ns;D={c,arr,n,peak:peak||1,rms:Math.sqrt(ss/Math.max(1,arr.length)),lateral};liveDirty=false;$('liveInfo').textContent=$('liveUpdate').checked?'Live · up to date':'Manual · up to date';$('effectsInfo').textContent='Current effects applied.';dimensionUI();$('sliceLabel').textContent=c.domain==='Depth'?'Depth slice (m)':'Time slice (ms)';$('sliceOption').textContent=c.domain==='Depth'?'Depth slice':'Time slice';$('depthInfo').textContent=c.domain==='Depth'?`0–${c.maxDepth} m · ${c.ns} samples · ${c.dz} m interval`:'Time-domain output';$('progress').value=1;$('stTr').textContent=n.toLocaleString();$('stNs').textContent=c.ns;$('stSize').textContent=(arr.byteLength/1048576).toFixed(1)+' MB';$('stFold').textContent=c.dim;for(let [id,max] of [['ix',c.nx-1],['iy',c.ny-1],['io',c.nout-1]]){$(id).max=max;$(id).value=Math.min(max,Math.max(0,num(id)))}$('slice').max=(c.ns-1)*verticalStep(c);$('slice').step=verticalStep(c);$('slice').value=Math.round(Math.min(Number($('slice').max),num('slice'))/verticalStep(c))*verticalStep(c);$('status').textContent='Complete · '+n.toLocaleString()+' traces generated in '+((performance.now()-started)/1000).toFixed(2)+' s · '+(arr.byteLength/1048576).toFixed(1)+' MiB seismic.'+(regionalSamplesExtended?' Time window extended to '+c.ns.toLocaleString()+' samples.':'');draw();model();studioPerf.modelTask.state='Complete';}catch(e){studioPerf.modelTask.state='Failed';$('status').textContent='Error: '+e.message+(e instanceof RangeError?' — The browser may be unable to allocate this volume. Try a smaller survey or coarser sampling.':'')}finally{if(studioPerf.modelTask.state==='Running')studioPerf.modelTask.state='Superseded';studioPerf.modelTask.end=performance.now();studioPerf.building=null;busy=false;$('run').disabled=false;$('studioCancelModel').disabled=true;document.dispatchEvent(new Event('seismodel-generated'));if(revision!==liveRevision&&$('liveUpdate').checked)armLive();}}$('run').onclick=generate;$('studioCancelModel').onclick=()=>{if(!busy)return;liveRevision++;liveDirty=true;$('liveUpdate').checked=false;clearTimeout(liveTimer);liveTimer=null;$('liveInfo').textContent='Manual · changes pending';$('status').textContent='Generation cancelled; previous model retained.';if(studioPerf.modelTask)studioPerf.modelTask.state='Cancelled';};
 {const n=Math.max(1,navigator.hardwareConcurrency||2),el=$('cpuThreads');for(let i=2;i<=n;i*=2){let o=document.createElement('option');o.value=i;o.textContent=i+' threads';el.append(o);}$('cpuInfo').textContent=n+' logical CPU threads detected';el.addEventListener('change',()=>{$('cpuInfo').textContent=cpuCount()+' threads selected for next generation';});}
 
 let labJobActive=false,labJobStart=0,labJobLabel='',labJobFraction=0,labJobTimer=null;
@@ -19715,6 +19786,12 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
   #modelingWorkflow { flex-wrap: wrap; }
   #workflowLoad { margin-inline-start: 0; }
 }
+#regionalQcDetails { margin-block: 8px; overflow-x: auto; }
+#regionalQcDetails table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#regionalQcDetails caption { text-align: left; margin-block-end: 4px; }
+#regionalQcDetails th, #regionalQcDetails td { padding: 4px; border-bottom: 1px solid var(--line); }
+#regionalQcDetails th:first-child { text-align: left; overflow-wrap: anywhere; }
+#regionalQcDetails td { text-align: right; white-space: nowrap; }
 </style>
 <script>(() => {
     const map = $('regionalMap');
@@ -19748,9 +19825,18 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     const tabs=[...$('regionalSteps').querySelectorAll('button')];
     const active=()=>busy||largeProcessing||labJobActive||traceExportBusy;
     let currentStep=0, unlocked=0, pendingSurvey=null, inspiredControls=null, regionalControls=null;
+    let checking=false;
     let inspiredLive=$('liveUpdate').checked, resumeRegional=false;
     const snapshot=()=>controls.map(id=>[id,$(id).value]);
     const restore=values=>{for(const [id,value] of values??[])$(id).value=value;};
+
+    function resultHint() {
+        const generated=regionalWorkspaceActive&&!!D?.c.regional;
+        $('regionalViewResult').hidden=!generated;
+        report('regionalResultHint',!generated?'':liveDirty
+            ?'The viewer still shows your last run. Create synthetics again to apply the current settings.'
+            :'Synthetics are ready to view or export.');
+    }
 
     function showStep(index, advance=false, focus=false) {
         if(advance)unlocked=Math.max(unlocked,index);
@@ -19790,7 +19876,9 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
                 ?'Complete the modeling steps and select Create synthetics to populate this viewer.'
                 :'Choose a preset and regenerate the model to populate this viewer.';
         }
-        $('regionalCreate').disabled=busy||!regionalState.enabled;
+        $('regionalCreate').disabled=busy||checking||!regionalState.enabled;
+        $('regionalCheck').disabled=busy||checking||!regionalState.enabled;
+        resultHint();
     }
 
     function setWorkflow(regional, loading=false, previousValues=null) {
@@ -19946,7 +20034,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         map.setAttribute('aria-label',region.name+' bathymetry map. Numeric survey bounds are available below.');
         map.width=id===regionalDefaultId?600:480;
         map.height=id===regionalDefaultId?500:480;
-        report('regionalSurveySummary','Select a region · '+region.name);
+        report('regionalSurveySummary',region.name+' survey');
         report('regionalDepthLegend','Water depth below '+source.datum+' ·');
         $('regionalDataSource').href=source.url;
         report('regionalDataSource',id===regionalDefaultId?'EMODnet DTM 2024':'NOAA ETOPO 2022');
@@ -19961,6 +20049,11 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         describeRegion();
         refresh();
     });
+    $('regionalResetBounds').onclick=()=>{
+        setBounds(selectedRegion().survey);
+        drawMap();
+        report('regionalSurveyStatus','Default area restored. Continue to seabed to apply it.');
+    };
     for (const id of [...fields,'dim']) $(id).addEventListener('input',drawMap);
     map.addEventListener('pointerdown', ev => {
         if (!regionalBathymetryCache.has(regionSelect.value) || ev.button !== 0) return;
@@ -19975,8 +20068,35 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     });
     map.addEventListener('lostpointercapture', () => { drag = null; });
 
+    function clearQc() {
+        $('regionalQcDetails').hidden=true;
+        report('regionalSyntheticQc','');
+    }
+
+    function showQc(c, windowLabel) {
+        const {bins,minWater,maxWater,maxPrimaryTwt,intervals}=c.regional.qc;
+        report('regionalSyntheticQc',bins.toLocaleString()+' bins checked · Water depth '
+            +minWater.toFixed(1)+'–'+maxWater.toFixed(1)+' m · Latest primary '
+            +maxPrimaryTwt.toFixed(3)+' s TWT'+windowLabel);
+        $('regionalQcIntervals').replaceChildren(...intervals.map(interval=>{
+            const row=document.createElement('tr');
+            const label=document.createElement('th');
+            label.scope='row';
+            label.textContent=interval.base;
+            row.append(label);
+            for (const value of [interval.minThickness.toFixed(1),interval.meanThickness.toFixed(1),
+                interval.maxThickness.toFixed(1),interval.normalIncidenceRc.toFixed(3)]) {
+                row.insertCell().textContent=value;
+            }
+            return row;
+        }));
+        $('regionalQcDetails').hidden=!intervals.length;
+    }
+
     function changed() {
+        clearQc();
         requestLive();
+        resultHint();
         studioEstimateSurvey();
     }
 
@@ -19984,10 +20104,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         try{
             if(active())throw Error('Finish active operations before selecting a survey.');
             pendingSurvey=regionalSelection(currentBounds(),regionSelect.value);
-            regionalState={...regionalState,enabled:false};
-            resumeRegional=false;
             unlocked=1;
-            changed();
             report('regionalSeabedRegion',selectedRegion().name+' · '+regionalSource(pendingSurvey.regionId).title
                 +' · '+regionalSource(pendingSurvey.regionId).datum+' datum');
             report('regionalSeabedStatus','');
@@ -20032,7 +20149,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
             changed();
             showStep(2,true,true);
             refresh();
-            report('regionalCatalogueStatus',seabed.mode==='constant'?'Assigned seabed inserted.':'Published seabed inserted.');
+            report('regionalCatalogueStatus',seabed.mode==='constant'?'Constant seabed applied.':'Published seabed applied.');
         }catch(error){report('regionalSeabedStatus',error.message);}
         finally{applying=false;button.disabled=false;}
     };
@@ -20047,11 +20164,57 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         catch(error){report('regionalIntervalStatus',error.message);}
     };
 
+    $('regionalViewResult').onclick=()=>{
+        const plot=$('view');
+        plot.tabIndex=-1;
+        plot.focus();
+        plot.scrollIntoView({block:'nearest'});
+    };
+
+    for(const id of controls) {
+        $(id).addEventListener('input',clearQc);
+        $(id).addEventListener('change',()=>{clearQc();queueMicrotask(resultHint);});
+    }
+
+    $('regionalCheck').onclick=async()=>{
+        if(checking||active()||!regionalState.enabled)return;
+        checking=true;
+        resultState();
+        clearQc();
+        try {
+            validateIntervals();
+            const c=config(true);
+            validate({...c,ns:c.domain==='Depth'?1:c.ns});
+            waveValidate(c);
+            const revision=liveRevision;
+            const isCurrent=()=>regionalWorkspaceActive&&revision===liveRevision&&!active();
+            report('regionalSyntheticQc','Checking every survey bin…');
+            const bottom=await regionalScan(c,isCurrent,fraction=>{
+                report('regionalSyntheticQc','Checking survey bins · '+Math.floor(fraction*100)+'%');
+            });
+            if(bottom===null||!isCurrent())return;
+            const ns=c.domain==='Time'?regionalTimeSamples(c):Math.round(bottom/c.dz)+1;
+            validate({...c,ns});
+            const label=c.domain==='Time'
+                ?' · Time window '+((ns-1)*c.dt/1000).toFixed(3)+' s'
+                    +(ns>c.ns?' after automatic extension':'')
+                :' · Depth window 0–'+bottom+' m';
+            showQc(c,label);
+        } catch(error) {
+            report('regionalSyntheticQc',error.message);
+        } finally {
+            checking=false;
+            resultState();
+        }
+    };
+
     $('regionalCreate').onclick=async()=>{
         if(!regionalState.enabled||active())return;
         try{validateIntervals();}
         catch(error){report('regionalIntervalStatus',error.message);showStep(3,false,true);return;}
         $('regionalCreate').disabled=true;
+        clearQc();
+        report('regionalSyntheticQc','Checking every survey bin…');
         try{await generate();}
         finally{resultState();}
     };
@@ -20059,6 +20222,15 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     document.addEventListener('seismodel-generated',()=>{
         const wasHidden=!$('regionalEmpty').hidden;
         resultState();
+        if (regionalWorkspaceActive && unlocked>=4) {
+            const qc=D?.c.regional?.qc;
+            if (studioPerf.modelTask?.state==='Complete' && qc) {
+                showQc(D.c,D.c.domain==='Time'
+                    ?' · Time window '+((D.c.ns-1)*D.c.dt/1000).toFixed(3)+' s':'');
+            } else {
+                report('regionalSyntheticQc',studioPerf.modelTask?.state==='Superseded'?'':$('status').textContent);
+            }
+        }
         if(wasHidden&&D)requestAnimationFrame(()=>{draw();model();});
     });
 
@@ -20129,6 +20301,8 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         list.replaceChildren();
         intervals.replaceChildren(properties('Below seabed',top,value=>{regionalState={...regionalState,top:value};}));
         const indexes = horizons.map((h,i)=>h.regionId===id?i:-1).filter(i=>i>=0);
+        $('regionalConfirmHorizons').textContent=indexes.some(i=>horizons[i].included)
+            ?'Continue to interval properties':'Continue with seabed only';
         indexes.forEach((i,position) => {
             const h=horizons[i];
             const entry = document.createElement('details'), summary = document.createElement('summary'), meta = document.createElement('p');
@@ -20153,8 +20327,6 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
             entry.append(summary,meta,controls);
             list.append(entry);
         });
-        $('regionalConfirmHorizons').textContent=indexes.some(i=>horizons[i].included)
-            ?'Continue to interval velocities':'Continue with seabed only';
         if(regionalWorkspaceActive&&currentStep===0)drawMap();
         resultState();
     }
@@ -20248,6 +20420,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     };
 
     document.addEventListener('seismodel-workflow-project', ev => {
+        clearQc();
         regionSelect.value=regionalState.survey?.regionId??regionalDefaultId;
         setBounds(regionalState.survey?.bounds??selectedRegion().survey);
         const seabed=regionalSeabed(regionalState.seabed);

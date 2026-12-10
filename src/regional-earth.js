@@ -134,10 +134,12 @@ function regionalSample(g, x, y, ocean = false) {
 
 function regionalColumn(c, x, y) {
     const {bathymetry, zone, south, horizons, top} = c.regional;
-    const {mx, my} = geom(c, x, y, 0);
+    const {mx, my, il, xl} = geom(c, x, y, 0);
     const [lon, lat] = regionalLonLat(mx, my, zone, south);
+    const location = () => 'inline '+il+', crossline '+xl
+        +' ('+lon.toFixed(4)+'°, '+lat.toFixed(4)+'°)';
     const mapDepth = -regionalSample(bathymetry, lon, lat, true);
-    if (!(mapDepth > 0)) throw Error('No offshore bathymetry depth at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
+    if (!(mapDepth > 0)) throw Error('No offshore bathymetry coverage at '+location()+'. Move or shrink the survey.');
     const water=c.regional.seabed?.mode==='constant'?c.regional.seabed.depth:mapDepth;
     const bounds = [];
     let last = water, lastTime = 2*water/1500, interval = top;
@@ -146,16 +148,66 @@ function regionalColumn(c, x, y) {
             : horizon.crs === regionalCrs(zone,south) ? [mx,my]
                 : regionalUtm(lon,lat,Number(horizon.crs.slice(-2)),horizon.crs.startsWith('EPSG:327'));
         const value = regionalSample(horizon.grid, ...xy);
-        if (!Number.isFinite(value)) throw Error('Horizon "' + horizon.name + '" has no coverage at ' + lon.toFixed(4) + '°, ' + lat.toFixed(4) + '°.');
+        if (!Number.isFinite(value)) throw Error('Horizon "'+horizon.name+'" has no coverage at '+location()+'.');
         const z = horizon.reference === 'below-seabed' ? water + value
             : horizon.reference.endsWith('-TWT') ? last + (value-lastTime)*interval[0]/2 : value;
-        if (!(z > last + 1e-5) || z > 30000) throw Error('Horizon "' + horizon.name + '" crosses the preceding surface or exceeds 30 km.');
+        if (!(z > last + 1e-5)) throw Error('Horizon "'+horizon.name+'" meets or crosses the preceding surface at '+location()+'.');
+        if (z > 30000) throw Error('Horizon "'+horizon.name+'" exceeds 30 km depth at '+location()+'.');
         lastTime += 2*(z-last)/interval[0];
         bounds.push(z);
         last = z;
         interval = horizon.below;
     }
-    return {x, y, water, bounds, bottom: last, bodies: []};
+    return {x, y, water, bounds, bottom: last, bottomTwt: lastTime, bodies: []};
+}
+
+async function regionalScan(c, isCurrent, onProgress) {
+    const bins = c.nx*c.ny;
+    const {top,horizons}=c.regional;
+    const impedance=material=>material[0]*material[2];
+    let above=top;
+    const intervals=horizons.map(horizon=>{
+        const upper=impedance(above), lower=impedance(horizon.below);
+        above=horizon.below;
+        return {base:horizon.name,minThickness:Infinity,maxThickness:0,totalThickness:0,
+            normalIncidenceRc:(lower-upper)/(lower+upper)};
+    });
+    const qc = {bins, minWater:Infinity, maxWater:0, maxPrimaryTwt:0, intervals};
+    let maxDepth=0, stamp=performance.now();
+    for (let i=0;i<bins;i++) {
+        const column=regionalColumn(c,i%c.nx,Math.floor(i/c.nx));
+        qc.minWater=Math.min(qc.minWater,column.water);
+        qc.maxWater=Math.max(qc.maxWater,column.water);
+        qc.maxPrimaryTwt=Math.max(qc.maxPrimaryTwt,column.bottomTwt);
+        maxDepth=Math.max(maxDepth,column.bottom);
+        let previous=column.water;
+        for(let k=0;k<intervals.length;k++){
+            const summary=intervals[k], depth=column.bounds[k], thickness=depth-previous;
+            summary.minThickness=Math.min(summary.minThickness,thickness);
+            summary.maxThickness=Math.max(summary.maxThickness,thickness);
+            summary.totalThickness+=thickness;
+            previous=depth;
+        }
+        if ((i%32)===31 && performance.now()-stamp>=12) {
+            onProgress((i+1)/bins);
+            await new Promise(resolve=>setTimeout(resolve,0));
+            if (!isCurrent()) return null;
+            stamp=performance.now();
+        }
+    }
+    qc.intervals=intervals.map(({totalThickness,...summary})=>({...summary,meanThickness:totalThickness/bins}));
+    c.regional.qc=qc;
+    const dz=c.dz>0?c.dz:5;
+    return Math.ceil((maxDepth+150)/dz)*dz;
+}
+
+function regionalTimeSamples(c) {
+    const required=Math.ceil((c.regional.qc.maxPrimaryTwt+waveHalf(c))*1000/c.dt)+1;
+    if (required>65535) {
+        throw Error('Regional primaries and wavelet require '+required.toLocaleString()
+            +' samples, above the SEG-Y limit of 65,535. Increase the time sample interval.');
+    }
+    return Math.max(c.ns,required);
 }
 
 function regionalEvents(c, col) {
@@ -342,6 +394,7 @@ function regionalManifest(c) {
         survey: {regionId,region:regionalGet(regionId).name,crs:regionalCrs(zone,south), unit:'m', geographicCrs:'EPSG:4326', geographicCorners:bounds,
             x0:c.x0,y0:c.y0,azimuth:c.az,nx:c.nx,ny:c.ny,dx:c.dx,dy:c.dy},
         bathymetry: source,
+        ...(c.regional.qc ? {surveyQc:c.regional.qc} : {}),
         horizons: horizons.map(({grid, ...h}) => ({...h, grid: {...grid, values:undefined}, normalizedUnit:h.reference.endsWith('-TWT') ? 's' : 'm'})),
         intervals: {kind:'User-assigned model parameters', method:'Piecewise constant between gridded interfaces',
             units:['m/s','m/s','g/cm³'], order:['Vp','Vs','density'], belowSeabed:top,
