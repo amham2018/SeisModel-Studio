@@ -62,13 +62,19 @@ try{
  assert.equal(await page.locator('#palette').inputValue(),'Blue / red');
  assert.equal(await page.locator('#pre46Display').inputValue(),'color');
  for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert((await frame.locator('.studio-native-title').textContent()).trim().length>0,'Native plot heading: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
+ assert.equal(await page.getByLabel('Theme',{exact:true}).count(),1);
+ assert.equal(await page.locator('#bTheme option').count(),22);
  // Presentation acceptance at requested viewport sizes, both themes and focus.
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
   for(const theme of ['Light','Dark']){
-   await page.locator('#b'+theme).click();
+   await page.locator('#bTheme').selectOption(theme.toLowerCase());
    assert.equal(await page.locator('html').getAttribute('data-theme'),theme.toLowerCase());
-   assert.equal(await page.locator('#b'+theme).getAttribute('aria-pressed'),'true');
+   assert.equal(await page.locator('#bTheme').inputValue(),theme.toLowerCase());
+   for(const id of ['view','model']){
+    const label=page.locator('#'+id+' + svg .studio-native-y-label');
+    assert(await label.evaluate(el=>el.getBoundingClientRect().left>=el.ownerSVGElement.getBoundingClientRect().left+4),'Vertical plot label fits');
+   }
    const colors=await page.evaluate(()=>{
     const style=e=>getComputedStyle(e),header=document.querySelector('header.topbar'),brand=header.querySelector('.brand'),option=document.querySelector('#workspaceTab option:not(:checked)'),select=document.querySelector('#workspaceTab');
     return {header:style(header).backgroundColor,brand:style(brand).color,optionBg:style(option).backgroundColor,optionFg:style(option).color,selectBg:style(select).backgroundColor};

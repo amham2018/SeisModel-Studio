@@ -10,10 +10,7 @@ body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);f
 .topbar .brand,.topbar a{color:var(--textStrong)!important}
 .topbar .studio-logo{width:32px;height:32px}
 .b-theme-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;min-width:0}
-.b-theme-switch{display:flex;padding:3px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .b-theme-tools button{width:auto;padding:7px 12px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:8px;font:600 13px var(--typeface)}
-.b-theme-switch button{border:0;background:transparent}
-.b-theme-switch button[aria-pressed=true]{background:var(--seg);color:var(--textStrong)}
 #bFocus{border-color:var(--accent)}
 #workspaceNavigation{background:var(--bar);border-bottom:1px solid var(--line);min-width:0;max-width:100%;padding:8px 20px}
 #workspaceNavigation .workflow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:none!important;overflow:visible!important;padding:0!important}
