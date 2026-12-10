@@ -8,7 +8,7 @@
 
 Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
 
-Created by Ameur Hamdane · MIT License
+Created by Ameur Hamdane · All rights reserved
 
 **Release history:** See the [changelog](CHANGELOG.md) for the current patch and earlier releases. See [validation history](TEST-RESULTS.md) and [development roadmap](ROADMAP.md).
 
@@ -208,7 +208,7 @@ Smile controls are saved with project/effect settings and disabled in clean refe
 
 ## License
 
-MIT — Copyright (c) 2026 Ameur Hamdane. See [LICENSE](LICENSE). The full license is also embedded in the HTML.
+Copyright (c) 2026 Ameur Hamdane. The current application release is proprietary. See [LICENSE](LICENSE) for the hosted-use permission, earlier releases, and third-party materials.
 
 ## Surface-consistent amplitude compensation
 

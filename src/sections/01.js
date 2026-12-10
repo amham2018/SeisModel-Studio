@@ -305,10 +305,10 @@ function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',s
  const compact=cv.id==='model';const text=(x,y,value,anchor='middle',extra={})=>node('text',{x,y,'text-anchor':anchor,fill:ink,'font-size':compact?9:10,'font-weight':500,...extra},value);
  if(title||selectedLabel){if(title){const el=text(L,T-6,title,'start',{'font-size':compact?10:11,'font-weight':500,'class':'studio-native-title'});const room=Math.max(1,w-L-12);if(el.getComputedTextLength()>room){let short=title;while(short.length>1&&el.getComputedTextLength()>room){short=short.slice(0,-1);el.textContent=short+'…';}const tip=document.createElementNS(ns,'title');tip.textContent=title;el.append(tip);}}if(selectedLabel){text(Math.max(L+65,Math.min(R-65,selectedX)),T-6,selectedLabel,'middle',{'font-size':10,'font-weight':500,fill:'#16746d','class':'studio-native-selection'});}}
  for(const tick of yTicks){const y=T+tick.f*(B-T);node('path',{d:'M '+(L-3)+' '+y+' H '+L,stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(L-4,y,tick.label,'end',{'dominant-baseline':'middle'});}
- for(const tick of xTicks){const x=L+tick.f*(R-L);node('path',{d:'M '+x+' '+B+' V '+(B+5),stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(x,B+12,tick.label);}
+ for(const tick of xTicks){const x=L+tick.f*(R-L);node('path',{d:'M '+x+' '+B+' V '+(B+5),stroke:'#677987','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(x,B+12,tick.label,tick.f===0?'start':tick.f===1?'end':'middle');}
  if(ylabel){const tickWidth=Math.max(0,...yTicks.map(t=>String(t.label).length*(compact?5.2:5.8))),labelX=Math.max(6,L-4-tickWidth-7);text(labelX,(T+B)/2,ylabel,'middle',{transform:'rotate(-90 '+labelX+' '+((T+B)/2)+')','font-size':10,'font-weight':500});}
  if(xlabel)text((L+R)/2,B+23,xlabel,'middle',{'font-size':compact?10:11,'font-weight':500});
- if(legend){node('rect',{x:R+1,y:T-14,width:w-R-1,height:B-T+25,fill:bg});const x=R+5,bw=8;for(let j=0;j<128;j++){const c=velocityColor(5600-j/127*4100);node('rect',{x,y:T+j*(B-T)/128,width:bw,height:(B-T)/128+.3,fill:'rgb('+c.join(',')+')'});}node('rect',{x,y:T,width:bw,height:B-T,fill:'none',stroke:'#8a9ba8','stroke-width':.6});text(x,T-5,legend.unit,'start',{'font-size':9});for(let i=0;i<=4;i++){const y=T+i*(B-T)/4;node('path',{d:'M '+(x+bw)+' '+y+' h 3',stroke:'#8a9ba8','stroke-width':.7});text(x+bw+3,y,legend.labels[i],'start',{'font-size':9,'dominant-baseline':'middle'});}}
+ if(legend){node('rect',{x:R+1,y:T-14,width:w-R-1,height:B-T+14,fill:bg});const x=R+5,bw=8;for(let j=0;j<128;j++){const c=velocityColor(5600-j/127*4100);node('rect',{x,y:T+j*(B-T)/128,width:bw,height:(B-T)/128+.3,fill:'rgb('+c.join(',')+')'});}node('rect',{x,y:T,width:bw,height:B-T,fill:'none',stroke:'#8a9ba8','stroke-width':.6});text(x,T-5,legend.unit,'start',{'font-size':9});for(let i=0;i<=4;i++){const y=T+i*(B-T)/4;node('path',{d:'M '+(x+bw)+' '+y+' h 3',stroke:'#8a9ba8','stroke-width':.7});text(x+bw+3,y,legend.labels[i],'start',{'font-size':9,'dominant-baseline':'middle'});}}
 }
 function studioTickList(n,format){return Array.from({length:n+1},(_,i)=>({f:i/n,label:String(format(i/n))}));}
 const studioPlotSizes=new WeakMap();
@@ -361,18 +361,38 @@ function model(){if(!D&&studioInitialModelPending&&$('liveUpdate').checked){$('m
  const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height;
  const lut=Array.from({length:4096},(_,i)=>velocityColor(1500+4100*i/4095));
  const depths=Array.from({length:rh},(_,j)=>(vpZoom.y+(j+.5)/rh/vpZoom.zy)*max);
- for(let i=0;i<rw;i++){
-  const x=(vpZoom.x+(i+.5)/rw/vpZoom.zx)*(c.nx-1);
-  const column=earthColumn(c,c.regional?Math.round(x):x,y);
-  let previous=-1,material;
-  const layered=!c.importGrid&&!c.geoHetero&&!column.bodies.length;
-  for(let j=0;j<rh;j++){
-   const z=depths[j];
-   if(!layered||z>=previous){
-    const [vp,rho]=earthMaterial(c,column,z),value=prop==='density'?rho:prop==='impedance'?vp*rho/1000:vp;
-    material=lut[Math.round(4095*Math.max(0,Math.min(1,(value-info[1])/(info[2]-info[1]))))];
-    if(layered){const next=z<column.water?column.water:column.bounds.find(bound=>bound>z);previous=next??Infinity;}
+ const grid=c.importGrid;
+ const columns=new Map();
+ const property=(vp,rho)=>prop==='density'?rho:prop==='impedance'?vp*rho/1000:vp;
+ const columnAt=x=>{
+  if(columns.has(x))return columns.get(x);
+  const values=new Float32Array(rh);
+  if(grid){
+   const offset=(y*grid.nx+x)*grid.nz;
+   for(let j=0;j<rh;j++){
+    const sample=Math.min(grid.nz-1,depths[j]/grid.dz),lower=Math.floor(sample),upper=Math.min(grid.nz-1,lower+1),f=sample-lower;
+    const vp=grid.values[offset+lower]*(1-f)+grid.values[offset+upper]*f;
+    values[j]=property(vp,grid.rho);
    }
+  }else{
+   const column=earthColumn(c,x,y);
+   for(let j=0;j<rh;j++)values[j]=property(...earthMaterial(c,column,depths[j]));
+  }
+  columns.set(x,values);
+  return values;
+ };
+ let previousColumn=-1;
+ for(let i=0;i<rw;i++){
+  const x=Math.min(c.nx-1,(vpZoom.x+(i+.5)/rw/vpZoom.zx)*(c.nx-1));
+  const x0=Math.floor(x),x1=Math.min(c.nx-1,x0+1),fx=x-x0;
+  if(x0!==previousColumn){
+   for(const key of columns.keys())if(key<x0)columns.delete(key);
+   previousColumn=x0;
+  }
+  const a=columnAt(x0),b=columnAt(x1);
+  for(let j=0;j<rh;j++){
+   const value=a[j]*(1-fx)+b[j]*fx;
+   const material=lut[Math.round(4095*Math.max(0,Math.min(1,(value-info[1])/(info[2]-info[1]))))];
    const k=(j*rw+i)*4;
    image.data[k]=material[0];image.data[k+1]=material[1];image.data[k+2]=material[2];image.data[k+3]=255;
   }
@@ -449,17 +469,16 @@ function studioEventPreview(c,mode,x,y,o,s,arr){
 function draw(){let map=val('display')==='Time slice';for(let id of ['traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor'])$(id).disabled=map;if(!D)return;let {c,arr,peak}=D,cv=$('view'),{ctx,w,h}=studioPlotCanvas(cv),mode=val('display'),x=clamp(num('ix'),c.nx-1),y=clamp(num('iy'),c.ny-1),o=clamp(num('io'),c.nout-1),s=clamp(num('slice')/verticalStep(c),c.ns-1),W=w-STUDIO_PLOT_LEFT-20,H=h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM,cols=mode==='Crossline section'?c.ny:c.nx,rows=mode==='Time slice'?c.ny:c.ns;
 if(!zoomData||zoomData.c.nx!==c.nx||zoomData.c.ny!==c.ny||zoomData.c.ns!==c.ns||zoomData.c.domain!==c.domain||zoomMode!==mode){resetZoom();zoomData=D;zoomMode=mode;}zoomData=D;const isolated=studioEventPreview(c,mode,x,y,o,s,arr);let at=isolated?isolated.at:(i,j)=>{if(mode==='Time slice')return arr[index(c,i,j,o)*c.ns+s];return arr[(mode==='Crossline section'?index(c,x,i,o):index(c,i,y,o))*c.ns+j]};let x0=zoom.x*cols,y0=zoom.y*rows,nx=cols/zoom.zx,ny=rows/zoom.zy;let xi=u=>clamp(Math.floor(x0+u*nx),cols-1),yi=v=>clamp(Math.floor(y0+v*ny),rows-1);let step=mode==='Time slice'?1:verticalStep(c);axes(ctx,w,h,(mode==='Time slice'&&c.domain==='Depth'?'Depth slice':mode)+' · '+c.dim+(isolated?' · Isolated '+isolated.kind:''),mode==='Crossline section'?'Crossline bin':'Inline bin',mode==='Time slice'?'Crossline bin':c.domain==='Depth'?'Depth (m)':'Time (ms)',cols-1,Math.round((rows-1)*step));
 let gain=num('gain'),style=val('renderStyle'),pol=Number(val('polarity')),norm=Math.max(Math.abs(peak)||0,1e-30),amp=(i,j)=>at(i,j)*gain*pol/norm;
-let raster=style==='density'||style==='interpolated'||style.startsWith('overlay')||mode==='Time slice',interp=style!=='density';
-if(raster){
+{
  // Evaluate the displayed amplitude directly at backing-pixel centers, not a scaled CSS bitmap.
  const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height,lut=paletteLUT();
  if(studioPlotDark()&&val('palette')==='Blue / red'){const stops=[[65,105,255],[23,28,36],[255,75,75]];for(let i=0;i<256;i++){const t=i/255*2,k=Math.min(1,Math.floor(t)),f=t-k;for(let c=0;c<3;c++)lut[i*3+c]=Math.round(stops[k][c]*(1-f)+stops[k+1][c]*f);}}
  const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
- for(let j=0;j<rh;j++){let v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;for(let i=0;i<rw;i++){let u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;let a=interp?((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy:amp(xi((i+.5)/rw),yi((j+.5)/rh));let k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;for(let c=0;c<3;c++)image.data[k+c]=interp?Math.round(lut[lo*3+c]*(1-f)+lut[hi*3+c]*f):lut[Math.round(p)*3+c];image.data[k+3]=255;}}
+ for(let j=0;j<rh;j++){let v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;for(let i=0;i<rw;i++){let u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;let a=((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy;let k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;for(let c=0;c<3;c++)image.data[k+c]=Math.round(lut[lo*3+c]*(1-f)+lut[hi*3+c]*f);image.data[k+3]=255;}}
  ctx.putImageData(image,left,top);
 }
-if(mode!=='Time slice'&&style!=='density'&&style!=='interpolated'){
-ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();if(!raster){ctx.fillStyle=studioPlotDark()?'#171c24':'#ffffff';ctx.fillRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);}else ctx.globalAlpha=.72;
+if(mode!=='Time slice'&&style!=='interpolated'){
+ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();ctx.globalAlpha=.72;
 let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style),neg=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style),line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
 let skip=Math.max(1,Math.round(num('traceSkip'))||1,Math.ceil(nx/Math.max(1,W/3))),dx=W/nx*Math.max(1,skip)*num('wiggleWidth'),first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
 for(let i=first;i<Math.min(cols,x0+nx+skip);i+=skip){let base=STUDIO_PLOT_LEFT+(i+.5-x0)*W/nx,py=j=>STUDIO_PLOT_TOP+(j+.5-y0)*H/ny,ax=j=>Math.max(-1,Math.min(1,amp(i,j)))*dx;
