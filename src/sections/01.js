@@ -729,8 +729,9 @@ $('latRef').onclick=requireSeismicExport((d,h)=>exportTraceChunks(lateralVariant
 $('latCSV').onclick=requireData(d=>{let rows=['IL,XL,X,Y,injected_gain,correction_gain,net_gain\n'];for(let y=0;y<d.c.ny;y++)for(let x=0;x<d.c.nx;x++){let i=y*d.c.nx+x,g=geom(d.c,x,y,0),a=d.lateral.rawGain[i],b=d.lateral.applied[i];rows.push([g.il,g.xl,g.mx,g.my,a,b,a*b].join(',')+'\n');}download('lateral_gain_qc.csv',rows,'text/csv');});
 
 let liveTimer=null,liveRevision=0,liveDirty=true;
-function armLive(){clearTimeout(liveTimer);liveTimer=setTimeout(()=>{liveTimer=null;if(regionalWorkspaceActive||!$('liveUpdate').checked)return;if(busy||largeProcessing||labJobActive||traceExportBusy){armLive();return;}generate();},850);}
-function requestLive(){liveRevision++;liveDirty=true;clearTimeout(liveTimer);liveTimer=null;const auto=!regionalWorkspaceActive&&$('liveUpdate').checked;$('liveInfo').textContent=auto?'Live · update queued':'Manual · changes pending';$('status').textContent=auto?'Updating automatically…':regionalWorkspaceActive?'Regional settings changed. Create synthetics to apply.':'Settings changed. Regenerate now to apply.';if(auto)armLive();}
+function canLiveUpdate(){return $('liveUpdate').checked&&(!regionalWorkspaceActive||regionalState.enabled);}
+function armLive(){clearTimeout(liveTimer);liveTimer=setTimeout(()=>{liveTimer=null;if(!canLiveUpdate())return;if(busy||largeProcessing||labJobActive||traceExportBusy){armLive();return;}generate();},850);}
+function requestLive(){liveRevision++;liveDirty=true;clearTimeout(liveTimer);liveTimer=null;const auto=canLiveUpdate();$('liveInfo').textContent=auto?'Live · update queued':'Manual · changes pending';$('status').textContent=auto?'Updating automatically…':regionalWorkspaceActive?'Regional settings changed. Create synthetics to apply.':'Settings changed. Regenerate now to apply.';if(auto)armLive();}
 const liveInputs=new Set([...ids,'overridePreset']);
 function liveChange(e){const t=e.target;if(t===document||liveInputs.has(t.id)||t.closest?.('#layers'))requestLive();}
 document.addEventListener('input',liveChange);document.addEventListener('change',liveChange);

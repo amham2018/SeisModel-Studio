@@ -335,8 +335,23 @@ try{
   await idle();
  };
  await page.locator('#chooseRegional').click();
- assert(await page.locator('[data-regional-step="4"]').isDisabled());
+ await idle();
+ assert(await page.locator('#liveUpdate').isVisible());
+ assert(await page.locator('#liveUpdate').isChecked());
+ assert(!(await page.locator('[data-regional-step="4"]').isDisabled()));
  assert(await page.locator('#step1').isHidden());
+ assert(await page.evaluate(()=>{
+  const c=D.c;
+  return c.regional.regionId==='santos'&&c.dim==='2D'&&c.dx===100&&c.domain==='Time'&&
+    c.wave==='Ricker'&&c.freq===30&&c.regional.horizons[0].name===regionalPublishedName;
+ }));
+ await page.locator('[data-regional-step="4"]').click();
+ await page.locator('#freq').fill('34');
+ await page.locator('#freq').press('Tab');
+ await page.waitForFunction(()=>!liveDirty&&D?.c.freq===34);
+ await page.locator('#liveUpdate').uncheck();
+ await page.locator('[data-regional-step="0"]').click();
+ await page.locator('#regionalRegion').selectOption('dutch-north-sea');
  await page.waitForFunction(()=>regionalBathymetryCache.has(regionalDefaultId));
  await selectRegion();
  assert.equal(await page.locator('#regionalConfirmHorizons').textContent(),'Continue with seabed only');
@@ -344,7 +359,7 @@ try{
   source:{kind:'synthetic',provider:'Regression fixture',reference:'Synthetic grid',license:'CC0',processing:'Assigned constant depths'},
   grid:{x0:3.98,y0:52.99,dx:.14,dy:.12,nx:2,ny:2,values:[1000,1000,1000,1000]},below:[3000,1500,2.3]};
  await page.locator('#regionalImport').setInputFiles({name:'horizon.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(horizon))});
- await page.waitForFunction(()=>regionalState.horizons.length===1);
+ await page.waitForFunction(()=>regionalState.horizons.some(h=>h.regionId===regionalDefaultId));
  assert.equal(await page.locator('#regionalConfirmHorizons').textContent(),'Continue to interval properties');
  await page.evaluate(()=>{document.getElementById('domain').value='Time';document.getElementById('ns').value=8;});
  await createRegional(async()=>{
@@ -407,11 +422,11 @@ try{
  assert.match(newRegion.source,/NOAA ETOPO/);
  assert.equal(newRegion.scoped,0);
  assert.equal(newRegion.restored,'taranaki');
- assert.equal(newRegion.storedHorizons,1);
+ assert.equal(newRegion.storedHorizons,2);
  assert.deepEqual(errors,[]);
  await page.locator('[data-regional-step="2"]').click();
  await page.locator('#regionalAddPublished').click();
- await page.waitForFunction(()=>regionalState.horizons.some(h=>h.name===regionalPublishedName));
+ await page.waitForFunction(()=>regionalState.horizons.some(h=>h.regionId==='taranaki'&&h.name===regionalPublishedName));
  await createRegional();
  const published=await page.evaluate(()=>{
   const c=D.c,col=earthColumn(c,0,0),manifest=regionalManifest(c);
@@ -456,6 +471,11 @@ try{
  await page.locator('#regionalCreate').click();
  await idle();
  assert(await page.evaluate(()=>earthColumn(D.c,0,0).water===80));
+ await page.locator('#liveUpdate').check();
+ await page.locator('#file').setInputFiles(await project.path());
+ await page.locator('#regionalIntervalStage').waitFor();
+ await page.waitForFunction(()=>!liveDirty&&D?.c.regional?.seabed.depth===80);
+ assert(await page.locator('#liveUpdate').isChecked());
  assert.deepEqual(errors,[]);
  console.log('Dedicated regional workflow and inspired model switching passed');
  console.log('Browser regression passed');
