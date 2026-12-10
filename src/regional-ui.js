@@ -334,6 +334,7 @@
         try{validateIntervals();}
         catch(error){report('regionalIntervalStatus',error.message);showStep(3,false,true);return;}
         $('regionalCreate').disabled=true;
+        report('regionalSyntheticQc','Checking every survey bin…');
         try{await generate();}
         finally{resultState();}
     };
@@ -341,6 +342,18 @@
     document.addEventListener('seismodel-generated',()=>{
         const wasHidden=!$('regionalEmpty').hidden;
         resultState();
+        if (regionalWorkspaceActive && unlocked>=4) {
+            const qc=D?.c.regional?.qc;
+            if (studioPerf.modelTask?.state==='Complete' && qc) {
+                const {bins,minWater,maxWater,maxPrimaryTwt}=qc;
+                report('regionalSyntheticQc',bins.toLocaleString()+' bins checked · Water depth '
+                    +minWater.toFixed(1)+'–'+maxWater.toFixed(1)+' m · Latest primary '
+                    +maxPrimaryTwt.toFixed(3)+' s TWT'
+                    +(D.c.domain==='Time'?' · Time window '+((D.c.ns-1)*D.c.dt/1000).toFixed(3)+' s':''));
+            } else {
+                report('regionalSyntheticQc',studioPerf.modelTask?.state==='Superseded'?'':$('status').textContent);
+            }
+        }
         if(wasHidden&&D)requestAnimationFrame(()=>{draw();model();});
     });
 

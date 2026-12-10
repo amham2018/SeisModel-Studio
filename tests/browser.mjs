@@ -343,7 +343,14 @@ try{
   grid:{x0:3.98,y0:52.99,dx:.14,dy:.12,nx:2,ny:2,values:[1000,1000,1000,1000]},below:[3000,1500,2.3]};
  await page.locator('#regionalImport').setInputFiles({name:'horizon.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(horizon))});
  await page.waitForFunction(()=>regionalState.horizons.length===1);
+ await page.evaluate(()=>{document.getElementById('domain').value='Time';document.getElementById('ns').value=8;});
  await createRegional();
+ assert.match(await page.locator('#regionalSyntheticQc').textContent(),/bins checked.*Latest primary/);
+ assert(await page.evaluate(()=>{
+  const {c}=D;
+  return c.ns>8 && Number(document.getElementById('ns').value)===c.ns &&
+    (c.ns-1)*c.dt/1000>=c.regional.qc.maxPrimaryTwt+waveHalf(c);
+ }));
  const regional=await page.evaluate(()=>{
   const c=D.c,col=earthColumn(c,0,0);
   return {water:col.water,thickness:col.bounds[0]-col.water,time:eventList(c,0,0)[0][0],
