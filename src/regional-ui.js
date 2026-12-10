@@ -1,6 +1,7 @@
 (() => {
     const map = $('regionalMap');
     const fields = ['regionalWest','regionalSouth','regionalEast','regionalNorth'];
+    const endpointFields=['regionalStartLongitude','regionalStartLatitude','regionalEndLongitude','regionalEndLatitude'];
     const starterRegion = 'santos';
     const regionSelect = $('regionalRegion'), optionGroups = new Map();
     for (const [id,region] of Object.entries(regionalRegions)) {
@@ -175,6 +176,28 @@
         fields.forEach((id, i) => { $(id).value = bounds[i]; });
     }
 
+    function currentEndpoints() {
+        return endpointFields.map(id=>$(id).valueAsNumber);
+    }
+
+    function setEndpoints(endpoints) {
+        endpointFields.forEach((id,index)=>{$(id).value=endpoints[index];});
+    }
+
+    function showCoordinateMode() {
+        const is2D=val('dim')==='2D';
+        $('regionalLineCoordinates').hidden=!is2D;
+        $('regionalAreaCoordinates').hidden=is2D;
+        report('regionalResetBounds',is2D?'Reset to default line':'Reset to default survey area');
+    }
+
+    function setSurveyFields(bounds, survey) {
+        setBounds(bounds);
+        const [w,s,e,n]=bounds, mid=(s+n)/2;
+        setEndpoints(survey?.endpoints??(survey?.line==='centerline'?[w,mid,e,mid]:[w,n,e,s]));
+        showCoordinateMode();
+    }
+
     function coordinates(x,y) {
         const [west,south,east,north] = selectedRegion().extent;
         return [(x-west)/(east-west)*600, (north-y)/(north-south)*500];
@@ -188,6 +211,7 @@
     }
 
     function drawMap() {
+        showCoordinateMode();
         const id = regionSelect.value, g = regionalBathymetryCache.get(id);
         if (!g) {
             map.getContext('2d').clearRect(0,0,600,500);
@@ -229,16 +253,21 @@
             ctx.fillText(Math.abs(y)+'°'+(y<0?'S':'N'),4,p+4);
         }
         const [westBound,southBound,eastBound,northBound] = currentBounds();
-        if ([westBound,southBound,eastBound,northBound].every(Number.isFinite)) {
+        if (val('dim')==='2D'||[westBound,southBound,eastBound,northBound].every(Number.isFinite)) {
             const [x,y] = coordinates(westBound,northBound), [xx,yy] = coordinates(eastBound,southBound);
             ctx.strokeStyle = '#ffd458';
             ctx.lineWidth = 3;
             if (val('dim') === '2D') {
                 const survey=regionalState.survey;
-                const bounds=[westBound,southBound,eastBound,northBound];
-                const applied=regionalState.enabled&&survey?.regionId===id
-                    &&survey.bounds.every((value,index)=>Math.abs(value-bounds[index])<1e-6);
-                let start=[x,y], end=[xx,yy];
+                const line=currentEndpoints();
+                if(!line.every(Number.isFinite))return;
+                const [startX,startY,endX,endY]=line;
+                const [w,s,e,n]=survey?.bounds??[];
+                const mid=(s+n)/2;
+                const saved=survey?.endpoints??(survey?.line==='centerline'?[w,mid,e,mid]:[w,n,e,s]);
+                const applied=regionalState.enabled&&val('dim')===Object.fromEntries(committedGeometry??[]).dim
+                    &&survey?.regionId===id&&!drag&&saved.every((value,index)=>Math.abs(value-line[index])<1e-7);
+                let start=coordinates(startX,startY), end=coordinates(endX,endY);
                 if(applied){
                     const origin=[num('x0'),num('y0')], az=num('az')*Math.PI/180;
                     const dx=num('dx'), length=dx>0?Math.floor(num('lx')/dx+1e-9)*dx:0;
@@ -248,9 +277,14 @@
                 }
                 ctx.beginPath(); ctx.moveTo(...start); ctx.lineTo(...end); ctx.stroke();
                 ctx.fillStyle=ctx.strokeStyle;
-                for(const [px,py] of [start,end]){
-                    ctx.beginPath();ctx.arc(px,py,3,0,2*Math.PI);ctx.fill();
+                ctx.beginPath();ctx.arc(...start,3,0,2*Math.PI);ctx.fill();
+                const angle=Math.atan2(end[1]-start[1],end[0]-start[0]);
+                ctx.beginPath();ctx.moveTo(...end);
+                for(const side of [-1,1]){
+                    const bearing=angle+side*.5;
+                    ctx.lineTo(end[0]-11*Math.cos(bearing),end[1]-11*Math.sin(bearing));
                 }
+                ctx.closePath();ctx.fill();
             } else ctx.strokeRect(x,y,xx-x,yy-y);
         }
     }
@@ -269,7 +303,7 @@
 
     function describeRegion() {
         const id=regionSelect.value, source=regionalSource(id), region=selectedRegion();
-        map.setAttribute('aria-label',region.name+' bathymetry map. Numeric survey bounds are available below.');
+        map.setAttribute('aria-label',region.name+' bathymetry map. Exact coordinates are available below.');
         map.width=id===regionalDefaultId?600:480;
         map.height=id===regionalDefaultId?500:480;
         report('regionalSurveySummary',region.name+' survey');
@@ -282,17 +316,17 @@
     }
 
     regionSelect.addEventListener('change',()=>{
-        setBounds(selectedRegion().survey);
+        setSurveyFields(selectedRegion().survey);
         drag=null;
         describeRegion();
         applySurvey();
     });
     $('regionalResetBounds').onclick=()=>{
-        setBounds(selectedRegion().survey);
+        setSurveyFields(selectedRegion().survey);
         drawMap();
         applySurvey();
     };
-    for (const id of [...fields,'dim','dx']) $(id).addEventListener('input',drawMap);
+    for (const id of [...fields,...endpointFields,'dim','dx']) $(id).addEventListener('input',drawMap);
     map.addEventListener('pointerdown', ev => {
         if (!regionalBathymetryCache.has(regionSelect.value) || ev.button !== 0) return;
         drag = geographic(ev);
@@ -301,18 +335,21 @@
     map.addEventListener('pointermove', ev => {
         if (!drag) return;
         const [x,y] = geographic(ev);
-        setBounds([Math.min(x,drag[0]),Math.min(y,drag[1]),Math.max(x,drag[0]),Math.max(y,drag[1])].map(v=>Number(v.toFixed(4))));
+        if(val('dim')==='2D')setEndpoints([...drag,x,y].map(value=>Number(value.toFixed(5))));
+        else setBounds([Math.min(x,drag[0]),Math.min(y,drag[1]),Math.max(x,drag[0]),Math.max(y,drag[1])]
+            .map(value=>Number(value.toFixed(5))));
         drawMap();
     });
     map.addEventListener('pointerup',ev=>{
         if(!drag)return;
         const end=geographic(ev);
-        const moved=Math.abs(end[0]-drag[0])>=.001||Math.abs(end[1]-drag[1])>=.001;
+        const moved=Math.hypot(end[0]-drag[0],end[1]-drag[1])>=.0001;
+        if(moved&&val('dim')==='2D')setEndpoints([...drag,...end].map(value=>Number(value.toFixed(5))));
         drag=null;
         if(moved)applySurvey();
     });
     map.addEventListener('lostpointercapture', () => { drag = null; });
-    for(const id of [...fields,...geometryIds])$(id).addEventListener('change',()=>applySurvey());
+    for(const id of [...fields,...endpointFields,...geometryIds])$(id).addEventListener('change',()=>applySurvey());
     for(const id of ['regionalSeabedMode','regionalSeabedDepth']) {
         $(id).addEventListener('change',()=>applySurvey(false,'regionalSeabedStatus'));
     }
@@ -354,7 +391,7 @@
 
     function startRegional() {
         regionSelect.value=starterRegion;
-        setBounds(selectedRegion().survey);
+        setSurveyFields(selectedRegion().survey);
         describeRegion();
         report('regionalSurveyStatus','Loading the Santos Basin starter…');
         return applySurvey(true);
@@ -369,9 +406,9 @@
         try {
             if(researchGrid)throw Error('Clear the imported Vp grid in Inspired models before using a regional survey.');
             if(largeProcessing||labJobActive||traceExportBusy)throw Error('Finish the active operation and try again.');
-            const oldSurvey=regionalState.survey,bounds=currentBounds();
-            const sameBounds=oldSurvey?.regionId===regionSelect.value&&oldSurvey.bounds.every((value,index)=>value===bounds[index]);
-            const survey=regionalSelection(bounds,regionSelect.value,sameBounds?oldSurvey.line:'diagonal');
+            const is2D=(starter?starterControls.dim:val('dim'))==='2D';
+            const survey=is2D?regionalLineSelection(currentEndpoints(),regionSelect.value)
+                :regionalSelection(currentBounds(),regionSelect.value);
             const [w,s,e,n]=survey.bounds;
             const mode=starter?'published':val('regionalSeabedMode');
             const seabed=regionalSeabed({mode,depth:num('regionalSeabedDepth')});
@@ -383,23 +420,23 @@
                     ?regionalPublishedHorizon(survey.regionId).catch(()=>null):null
             ]);
             if(revision!==surveyRevision||!regionalWorkspaceActive)return;
-            const is2D = (starter?starterControls.dim:val('dim')) === '2D', lat = (s+n)/2, lon = (w+e)/2;
+            const lat=(s+n)/2, lon=(w+e)/2;
             const centreDepth = -regionalSample(bathymetry,lon,lat,true);
             if (!(centreDepth>0)) throw Error('Select a survey centred on offshore bathymetry coverage.');
-            const diagonal=is2D&&survey.line==='diagonal';
-            const [westX,northY]=regionalUtm(w,diagonal?n:lat,survey.zone,survey.south);
-            const [eastX,southY]=regionalUtm(e,diagonal?s:lat,survey.zone,survey.south);
+            const [startLon,startLat,endLon,endLat]=survey.endpoints??[w,lat,e,lat];
+            const [startX,startY]=regionalUtm(startLon,startLat,survey.zone,survey.south);
+            const [endX,endY]=regionalUtm(endLon,endLat,survey.zone,survey.south);
             const [,topY]=regionalUtm(lon,is2D?lat:n,survey.zone,survey.south);
             const [,bottomY]=regionalUtm(lon,s,survey.zone,survey.south);
-            const x0=westX, y0=diagonal?northY:topY;
-            const lx=diagonal?Math.hypot(eastX-x0,southY-y0):Math.round(eastX-x0);
+            const x0=startX, y0=is2D?startY:topY;
+            const lx=is2D?Math.hypot(endX-x0,endY-y0):Math.round(endX-x0);
             const dx=starter?starterControls.dx:num('dx'), dy=starter?starterControls.dy:num('dy');
             if(!(dx>0&&dy>0))throw Error('Enter positive bin spacing.');
             const ly=Math.round(topY-bottomY);
-            const az=diagonal?(Math.atan2(eastX-x0,southY-y0)*180/Math.PI+360)%360:90;
+            const az=is2D?(Math.atan2(endX-x0,endY-y0)*180/Math.PI+360)%360:90;
             if (lx < dx || (!is2D && ly < dy)) throw Error('Increase survey extent or reduce bin size.');
-            const footprint=diagonal?[[x0,y0],[eastX,southY]]
-                :[[x0,y0],[eastX,y0],...(is2D?[]:[[x0,bottomY],[eastX,bottomY]])];
+            const footprint=is2D?[[x0,y0],[endX,endY]]
+                :[[x0,y0],[endX,y0],[x0,bottomY],[endX,bottomY]];
             const depths = footprint.map(([x,y])=>-regionalSample(bathymetry,...regionalLonLat(x,y,survey.zone,survey.south),true));
             if (depths.some(depth=>!(depth>0))) throw Error(is2D?'Both line endpoints must be offshore. Move or shrink the survey.':'The survey corners must have offshore bathymetry coverage.');
             if(starter){
@@ -706,7 +743,7 @@
     document.addEventListener('seismodel-workflow-project', ev => {
         clearQc();
         regionSelect.value=regionalState.survey?.regionId??starterRegion;
-        setBounds(regionalState.survey?.bounds??selectedRegion().survey);
+        setSurveyFields(regionalState.survey?.bounds??selectedRegion().survey,regionalState.survey);
         const seabed=regionalSeabed(regionalState.seabed);
         $('regionalSeabedMode').value=seabed.mode;
         if(seabed.mode==='constant')$('regionalSeabedDepth').value=seabed.depth;
@@ -716,7 +753,7 @@
         refresh();
     });
     regionSelect.value=starterRegion;
-    setBounds(selectedRegion().survey);
+    setSurveyFields(selectedRegion().survey);
     describeRegion();
     refresh();
 })();
