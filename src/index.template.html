@@ -792,9 +792,9 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
 <style id="studio-reference-design-v604">
 :root[data-theme=light]{--bg:#edf2fa;--bar:#f8faff;--panel:#f9fbff;--line:#dce3ef;--line2:#c9d3e3;--line3:#aebdd1;--seg:#e6edf8;--textStrong:#101827;--text:#172438;--muted:#48566b;--accent:#1764ee;--button-bg:#f8faff;--button-edge:#c6d1e1;--button-hover:#e8f0ff}
 html[data-theme=light] body{background:linear-gradient(145deg,#f8faff,#e6effb 75%,#d9e7f7)}
-html[data-theme] .topbar-inner{padding:9px 18px!important;gap:10px!important}
-html[data-theme] .topbar .brand{font-size:19px;font-weight:750;letter-spacing:-.45px}
-html[data-theme] .topbar .studio-logo{width:40px;height:40px;flex-basis:40px}
+html[data-theme] .topbar-inner{padding:6px 12px!important;gap:8px!important}
+html[data-theme] .topbar .brand{font-size:16px;font-weight:750;letter-spacing:-.45px}
+html[data-theme] .topbar .studio-logo{width:32px;height:32px;flex-basis:32px}
 html[data-theme] .b-theme-tools{gap:7px}
 html[data-theme] .b-search{order:-1}
 html[data-theme] #bFind{min-width:245px;text-align:left;font-weight:400;border-radius:7px;box-shadow:0 2px 5px #213b6410}
@@ -815,8 +815,8 @@ html[data-theme] #workspace .workspace-heading p{font-size:12px}
 html[data-theme] #workspace .studio-result-tabs{gap:4px;padding-bottom:8px}
 html[data-theme] #workspace .studio-result-tabs button[data-result]{background:transparent!important;border:1px solid transparent!important;border-radius:7px!important;padding:5px 10px!important;min-height:29px!important;font-weight:500}
 html[data-theme] #workspace .studio-result-tabs button[data-result][aria-selected=true]{background:linear-gradient(160deg,#3282ff,#0753dc)!important;color:#fff!important;border-color:#1c65e5!important;box-shadow:0 3px 7px #1b60df24!important}
-html[data-theme] #workspace :is(.seismic-section,.model-section) h2{font-size:16px;font-weight:750;letter-spacing:-.2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
-html[data-theme] #workspace .desktop-controls-label{font-size:15px!important;font-weight:750;color:var(--textStrong)!important;text-transform:none;letter-spacing:0}
+html[data-theme] #workspace :is(.seismic-section,.model-section) h2{font-size:14px;font-weight:750;letter-spacing:-.2px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+html[data-theme] #workspace .desktop-controls-label{font-size:13px!important;font-weight:750;color:var(--textStrong)!important;text-transform:none;letter-spacing:0}
 html[data-theme] #workspace .group-heading{text-transform:none;font-size:12px!important;font-weight:750;letter-spacing:0}
 html[data-theme] #workspace .zoom-toolbar{background:transparent!important;border-color:transparent!important;padding:4px 0!important;gap:6px}
 html[data-theme] #workspace .property-tabs{background:var(--seg);padding:3px;border-radius:8px;gap:3px}
@@ -824,10 +824,10 @@ html[data-theme] #workspace .property-tabs button{border-radius:6px!important;bo
 html[data-theme] #workspace .property-tabs button:is([aria-selected=true],[aria-pressed=true]):enabled{background:linear-gradient(150deg,#8060f8,#5132d8)!important;color:white!important;box-shadow:0 3px 6px #6545d830!important}
 html[data-theme] #workspace #run{background:linear-gradient(155deg,#2680ff,#0752d7)!important;color:white!important;border-radius:7px!important;box-shadow:0 3px 7px #1764ee24!important}
 html[data-theme] #workspace .desktop-dashboard .stat,html[data-theme] #workspace .desktop-metric{border-radius:9px!important;background:var(--seg)!important;padding:10px!important}
-html[data-theme] #workspace .desktop-dashboard::before{font-size:16px;font-weight:750;text-transform:capitalize}
+html[data-theme] #workspace .desktop-dashboard::before{font-size:14px;font-weight:750;text-transform:capitalize}
 html[data-theme] #workspace input[type=checkbox]{accent-color:#129547}
 html[data-theme] #workspace canvas{border-radius:3px}
-@media(min-width:1151px){html[data-theme] #workspace{grid-template-columns:minmax(245px,21%) minmax(0,1fr);gap:12px;padding:10px 8px!important}html[data-theme] #workspace>article{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}html[data-theme] #workspace>aside{padding:13px!important}html[data-theme] #workspace article section{padding:13px!important}}
+@media(min-width:1151px){html[data-theme] #workspace{grid-template-columns:minmax(245px,21%) minmax(0,1fr);gap:12px;padding:10px 8px!important}html[data-theme] #workspace>article{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}html[data-theme] #workspace>aside{padding:9px!important}html[data-theme] #workspace article section{padding:9px!important}}
 :root[data-focus="1"] #workspace,:root[data-focus="1"] #workspace>article{grid-template-columns:minmax(0,1fr)!important}
 @media(max-width:950px){html[data-theme] #bFind{min-width:0}html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{border-radius:7px!important}html[data-theme] #workspace>article{padding:8px!important}}
 </style>
@@ -841,26 +841,26 @@ html[data-theme] .topbar-inner>.brand{white-space:nowrap}
 html[data-theme] .topbar-inner>.brand+div{font-size:11px;line-height:1.4}
 html[data-theme] .topbar-inner>.brand+div a{font-size:11px}
 html[data-theme] .b-theme-tools{margin-left:auto;flex-wrap:wrap}
-html[data-theme] #bFind{width:clamp(220px,24vw,350px);min-height:34px;font-size:12px}
+html[data-theme] #bFind{width:clamp(220px,24vw,350px);min-height:34px;font-size:11px}
 html[data-theme] .b-theme-switch{padding:2px;border-radius:8px}
-html[data-theme] .b-theme-tools button{min-height:31px;font-size:12px}
+html[data-theme] .b-theme-tools button{min-height:31px;font-size:11px}
 html[data-theme=light] .b-theme-switch button[aria-pressed=true]{background:#fff!important;color:#162237!important;box-shadow:0 1px 5px #233d641c}
 html[data-theme] #modelingWorkflow{max-width:none;width:auto;margin:5px 16px;gap:5px}
 html[data-theme] #modelingWorkflow button{min-height:27px;font-size:11px;border-radius:6px;padding:3px 10px}
 html[data-theme] #workspaceNavigation .nav-label{font-weight:700;font-size:11px;letter-spacing:.015em;padding:0 0 4px}
-html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{justify-content:center;text-align:center;font-size:12px;min-height:36px!important}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{justify-content:center;text-align:center;font-size:11px;min-height:36px!important}
 html[data-theme] #workspaceNavigation .workflow>.step-button[data-step] span{text-transform:capitalize}
-html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]::before{flex:0 0 auto;height:auto;background:transparent;font-size:12px}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]::before{flex:0 0 auto;height:auto;background:transparent;font-size:11px}
 html[data-theme] #workspaceNavigation .workflow>.step-button[data-step][aria-selected=true]::before{background:#ffffff30;padding:2px 6px}
-html[data-theme] #workspace .workspace-heading h1{text-transform:capitalize;font-size:21px!important;margin:0 0 3px}
-html[data-theme] #workspace .workspace-heading p{margin:0;font-size:12px}
+html[data-theme] #workspace .workspace-heading h1{text-transform:capitalize;font-size:17px!important;margin:0 0 3px}
+html[data-theme] #workspace .workspace-heading p{margin:0;font-size:11px}
 html[data-theme] #workspace .studio-result-tabs{align-items:center;gap:5px}
-html[data-theme] #workspace .studio-result-tabs button[data-result]{font-size:12px;min-height:30px!important}
+html[data-theme] #workspace .studio-result-tabs button[data-result]{font-size:11px;min-height:30px!important}
 html[data-theme] #workspace :is(.seismic-section,.model-section) h2{display:flex;align-items:center;gap:9px;line-height:1.3;margin-bottom:12px}
-html[data-theme] #workspace .seismic-section h2::before{content:"∿";font-size:24px;line-height:1;color:var(--accent)}
-html[data-theme] #workspace .model-section h2::before{content:"◇";font-size:23px;line-height:1;color:var(--textStrong)}
+html[data-theme] #workspace .seismic-section h2::before{content:"∿";font-size:18px;line-height:1;color:var(--accent)}
+html[data-theme] #workspace .model-section h2::before{content:"◇";font-size:18px;line-height:1;color:var(--textStrong)}
 html[data-theme] #workspace .desktop-dashboard::before{content:"▥  Model Summary"}
-html[data-theme] #workspace .property-tabs button{flex:1 1 0;min-width:0;font-size:12px;min-height:28px}
+html[data-theme] #workspace .property-tabs button{flex:1 1 0;min-width:0;font-size:11px;min-height:28px}
 html[data-theme=light] #workspace :is(input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea,.palette-trigger){background:#f8faff!important;border-color:#c8d3e4!important}
 html[data-theme] #workspace :is(input,select,button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 html[data-theme] #workspace .group-heading{border-color:var(--line);padding-top:9px;margin-top:10px}
@@ -871,12 +871,18 @@ html[data-theme] #workspace .live-toggle input[type=checkbox]:checked{background
 html[data-theme] #workspace .live-toggle input[type=checkbox]:checked::before{left:16px}
 html[data-theme] #workspace .desktop-dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 html[data-theme] #workspace .desktop-dashboard .stats .stat{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
-html[data-theme] #workspace .desktop-dashboard .stats .stat strong{font-size:19px!important;color:var(--textStrong)!important}
+html[data-theme] #workspace .desktop-dashboard .stats .stat strong{font-size:16px!important;color:var(--textStrong)!important}
 @media(min-width:1151px){
-html[data-theme]:not([data-focus="1"]) #workspace{max-width:none;grid-template-columns:minmax(245px,21%) minmax(0,1fr);gap:12px}
-html[data-theme]:not([data-focus="1"]) #workspace>article{grid-template-columns:minmax(0,59fr) minmax(0,41fr);align-items:start;gap:12px}
+html[data-theme]:not([data-focus="1"]) #workspace{max-width:none;grid-template-columns:clamp(224px,16vw,270px) minmax(0,1fr);gap:8px}
+html[data-theme]:not([data-focus="1"]) #workspace>article{grid-template-columns:minmax(0,59fr) minmax(0,41fr);align-items:start;gap:8px}
 html[data-theme]:not([data-focus="1"]) #workspace>article>.seismic-section{align-self:stretch;display:flex;flex-direction:column}
 html[data-theme]:not([data-focus="1"]) #workspace>article>.seismic-section.studio-result-inactive{display:none!important}
+}
+#workspace #view{min-height:clamp(320px,60vh,720px)}
+#workspace #model{min-height:clamp(300px,48vh,580px)}
+@media(max-width:600px){
+ #workspace #view{min-height:clamp(300px,45vh,400px)}
+ #workspace #model{min-height:clamp(290px,40vh,360px)}
 }
 @media(max-width:1150px){html[data-theme] #bFind{width:auto;min-width:0}}
 @media(max-width:600px){html[data-theme] .topbar-inner{padding:8px 12px!important;gap:7px!important}html[data-theme] .b-theme-tools{margin-left:0}html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{font-size:11px;min-height:40px!important}html[data-theme] #modelingWorkflow{margin-inline:8px}}
