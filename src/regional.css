@@ -31,3 +31,9 @@
   #modelingWorkflow { flex-wrap: wrap; }
   #workflowLoad { margin-inline-start: 0; }
 }
+#regionalQcDetails { margin-block: 8px; overflow-x: auto; }
+#regionalQcDetails table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#regionalQcDetails caption { text-align: left; margin-block-end: 4px; }
+#regionalQcDetails th, #regionalQcDetails td { padding: 4px; border-bottom: 1px solid var(--line); }
+#regionalQcDetails th:first-child { text-align: left; overflow-wrap: anywhere; }
+#regionalQcDetails td { text-align: right; white-space: nowrap; }

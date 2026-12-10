@@ -327,9 +327,10 @@ try{
   await page.locator('#regionalCatalogue').waitFor();
   assert(await page.evaluate(()=>liveDirty));
  };
- const createRegional=async()=>{
+ const createRegional=async(beforeGenerate)=>{
   await page.locator('#regionalConfirmHorizons').click();
   await page.locator('#regionalConfirmIntervals').click();
+  if(beforeGenerate)await beforeGenerate();
   await page.locator('#regionalCreate').click();
   await idle();
  };
@@ -344,7 +345,12 @@ try{
  await page.locator('#regionalImport').setInputFiles({name:'horizon.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(horizon))});
  await page.waitForFunction(()=>regionalState.horizons.length===1);
  await page.evaluate(()=>{document.getElementById('domain').value='Time';document.getElementById('ns').value=8;});
- await createRegional();
+ await createRegional(async()=>{
+  await page.locator('#regionalCheck').click();
+  await page.waitForFunction(()=>document.getElementById('regionalSyntheticQc').textContent.includes('after automatic extension'));
+  assert.deepEqual(await page.locator('#regionalQcIntervals td').allTextContents(),['304.8','304.8','304.8','0.266']);
+  assert(await page.evaluate(()=>liveDirty&&Number(document.getElementById('ns').value)===8));
+ });
  assert.match(await page.locator('#regionalSyntheticQc').textContent(),/bins checked.*Latest primary/);
  assert(await page.evaluate(()=>{
   const {c}=D;

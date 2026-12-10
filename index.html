@@ -136,8 +136,16 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
     <h3>Create synthetics</h3>
     <p id="regionalSyntheticSummary" class="note"></p>
     <div id="regionalSamplingMount"></div>
+    <button type="button" id="regionalCheck">Check model</button>
     <button type="button" id="regionalCreate" class="primary">Create synthetics</button>
     <p id="regionalSyntheticQc" class="note" role="status"></p>
+    <div id="regionalQcDetails" hidden>
+      <table>
+        <caption>Vertical interval thickness and modeled acoustic reflectivity</caption>
+        <thead><tr><th scope="col">Base horizon</th><th scope="col">Min (m)</th><th scope="col">Mean (m)</th><th scope="col">Max (m)</th><th scope="col">Base RC</th></tr></thead>
+        <tbody id="regionalQcIntervals"></tbody>
+      </table>
+    </div>
     <details id="regionalOutput">
       <summary>Export &amp; project</summary>
       <div class="grid" id="regionalProjectActions"><button type="button" id="regionalProvenance">Export model provenance</button></div>
@@ -4479,9 +4487,18 @@ function regionalColumn(c, x, y) {
     return {x, y, water, bounds, bottom: last, bottomTwt: lastTime, bodies: []};
 }
 
-async function regionalScan(c, revision) {
+async function regionalScan(c, isCurrent, onProgress) {
     const bins = c.nx*c.ny;
-    const qc = {bins, minWater:Infinity, maxWater:0, maxPrimaryTwt:0};
+    const {top,horizons}=c.regional;
+    const impedance=material=>material[0]*material[2];
+    let above=top;
+    const intervals=horizons.map(horizon=>{
+        const upper=impedance(above), lower=impedance(horizon.below);
+        above=horizon.below;
+        return {base:horizon.name,minThickness:Infinity,maxThickness:0,totalThickness:0,
+            normalIncidenceRc:(lower-upper)/(lower+upper)};
+    });
+    const qc = {bins, minWater:Infinity, maxWater:0, maxPrimaryTwt:0, intervals};
     let maxDepth=0, stamp=performance.now();
     for (let i=0;i<bins;i++) {
         const column=regionalColumn(c,i%c.nx,Math.floor(i/c.nx));
@@ -4489,13 +4506,22 @@ async function regionalScan(c, revision) {
         qc.maxWater=Math.max(qc.maxWater,column.water);
         qc.maxPrimaryTwt=Math.max(qc.maxPrimaryTwt,column.bottomTwt);
         maxDepth=Math.max(maxDepth,column.bottom);
+        let previous=column.water;
+        for(let k=0;k<intervals.length;k++){
+            const summary=intervals[k], depth=column.bounds[k], thickness=depth-previous;
+            summary.minThickness=Math.min(summary.minThickness,thickness);
+            summary.maxThickness=Math.max(summary.maxThickness,thickness);
+            summary.totalThickness+=thickness;
+            previous=depth;
+        }
         if ((i%32)===31 && performance.now()-stamp>=12) {
-            $('progress').value=.08*(i+1)/bins;
+            onProgress((i+1)/bins);
             await new Promise(resolve=>setTimeout(resolve,0));
-            if (revision!==liveRevision) return null;
+            if (!isCurrent()) return null;
             stamp=performance.now();
         }
     }
+    qc.intervals=intervals.map(({totalThickness,...summary})=>({...summary,meanThickness:totalThickness/bins}));
     c.regional.qc=qc;
     const dz=c.dz>0?c.dz:5;
     return Math.ceil((maxDepth+150)/dz)*dz;
@@ -16979,7 +17005,7 @@ function studioTraceWorkerBytes(c) {
     return copies + (parallel ? count : 1)*(block*c.ns*4 + c.ns*16);
 }
 function studioCheckBudget(c,exact){const limit=Number($('studioMemoryBudget').value)*1073741824,retained=studioRetainedBytes(),q=studioVolumeBudget(c,limit,retained,exact);if(!q.allowed)throw Error((exact?'Estimated':'Minimum')+' working memory '+(q.work/1073741824).toFixed(2)+' GiB exceeds selected '+(limit/1073741824)+' GiB budget. Reduce survey extent, increase bin size or sampling interval, or select a larger budget if available.');return q;}
-async function modelBottomAsync(c,revision){if(c.importGrid)return (c.importGrid.nz-1)*c.importGrid.dz;const n=c.nx*c.ny;if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid survey dimensions');if(c.regional)return regionalScan(c,revision);let max=0,next=0,stamp=performance.now();while(next<n){max=Math.max(max,largeDepthBlock(c,next,next+1));next++;if(next%16===0&&performance.now()-stamp>=12){$('progress').value=.08*next/n;await new Promise(r=>setTimeout(r,0));if(revision!==liveRevision)return null;stamp=performance.now();}}const dz=c.dz>0?c.dz:5;return Math.ceil((max+150)/dz)*dz;}
+async function modelBottomAsync(c,revision){if(c.importGrid)return (c.importGrid.nz-1)*c.importGrid.dz;const n=c.nx*c.ny;if(!Number.isSafeInteger(n)||n<1)throw Error('Invalid survey dimensions');if(c.regional)return regionalScan(c,()=>revision===liveRevision,fraction=>{$('progress').value=.08*fraction;});let max=0,next=0,stamp=performance.now();while(next<n){max=Math.max(max,largeDepthBlock(c,next,next+1));next++;if(next%16===0&&performance.now()-stamp>=12){$('progress').value=.08*next/n;await new Promise(r=>setTimeout(r,0));if(revision!==liveRevision)return null;stamp=performance.now();}}const dz=c.dz>0?c.dz:5;return Math.ceil((max+150)/dz)*dz;}
 function verticalStep(c){return c.domain==='Depth'?c.dz:c.dt}function headerStep(c){return Math.round(verticalStep(c)*1000)}function updateDomain(){let dep=val('domain')==='Depth';$('depthSampling').hidden=!dep;$('timeSamples').hidden=dep;$('timeInterval').hidden=dep;$('depthInfo').textContent=dep?'Depth sample count follows the full model, including water and 150 m bottom padding.':'Time sampling is manually controlled.';if(!D){$('sliceLabel').textContent=dep?'Depth slice (m)':'Time slice (ms)';$('sliceOption').textContent=dep?'Depth slice':'Time slice';}}function geom(c,x,y,o){let a=c.az*Math.PI/180,u=x*c.dx,v=y*c.dy,mx=c.x0+u*Math.sin(a)+v*Math.cos(a),my=c.y0+u*Math.cos(a)-v*Math.sin(a);return {mx,my,sx:mx,sy:my,gx:mx,gy:my,il:c.il+y*c.step,xl:c.xl+x*c.step}}function rng(seed){let x=seed>>>0;return()=>{x=(Math.imul(1664525,x)+1013904223)>>>0;return x/4294967296}}function normal(r){return Math.sqrt(-2*Math.log(Math.max(1e-9,r())))*Math.cos(6.2831853*r())}function backgroundEvents(c,x,y){let out=[],last=0,t=0,v2=0,vp=2000,rho=2;let water=c.water;let tw=2*water/1500;t=tw;v2=tw*1500**2;for(let k=0;k<c.layers.length;k++){let z=depth(c,k,x,y);z=Math.max(last+1,z);let d=2*(z-last)/vp;t+=d;v2+=d*vp*vp;let [_,nv,nr]=c.layers[k],rc=(nv*nr-vp*rho)/(nv*nr+vp*rho),vr=Math.sqrt(v2/t);let time=t;out.push([time,rc,z+water,vp,vr,t]);last=z;vp=nv;rho=nr}return out}const effectDefaults={"qFactor": 0, "freqDecay": 0, "divergence": 0, "gainDecay": 0, "ghost": 0, "ghostDelay": 24, "receiverGhost": 0, "receiverDelay": 12, "noise": 5, "linearNoise": 0, "linearDip": 0.15, "surfaceNoise": 0, "surfaceFreq": 8, "blendNoise": 0, "blendDelay": 180, "burstNoise": 0, "spikeNoise": 0, "stripeNoise": 0, "coloredNoise": 0, "multiples": 0, "multipleOrder": 2, "internalMultiples": 0, "converted": 0, "convertedMinRC": 0.15, "vpvs": 1.8, "elasticAngle": 0, "waterMultiple": 0, "psfSigma": 0, "smiles": 0, "swings": 0, "artifactCount": 6, "artifactSpan": 900, "staticJitter": 0, "gainJitter": 0, "deadTraces": 0, "polarityFlip": 0, "clipLevel": 0, "dcBias": 0},effectBounds={"qFactor": [0, 1000], "freqDecay": [0, 85], "divergence": [0, 3], "gainDecay": [0, 100], "ghost": [0, 100], "ghostDelay": [1, 500], "receiverGhost": [0, 100], "receiverDelay": [1, 500], "noise": [0, 100], "linearNoise": [0, 100], "linearDip": [-2, 2], "surfaceNoise": [0, 100], "surfaceFreq": [1, 60], "blendNoise": [0, 100], "blendDelay": [1, 2000], "burstNoise": [0, 100], "spikeNoise": [0, 100], "stripeNoise": [0, 100], "coloredNoise": [0, 100], "multiples": [0, 100], "multipleOrder": [1, 4], "internalMultiples": [0, 100], "converted": [0, 100], "convertedMinRC": [0, 0.5], "vpvs": [1.1, 3], "elasticAngle": [0, 45], "waterMultiple": [0, 100], "psfSigma": [0, 2], "smiles": [0, 200], "swings": [0, 100], "artifactCount": [1, 20], "artifactSpan": [50, 10000], "staticJitter": [0, 100], "gainJitter": [0, 100], "deadTraces": [0, 50], "polarityFlip": [0, 50], "clipLevel": [0, 100], "dcBias": [-100, 100]};
 Object.assign(effectDefaults,{"latSmooth": 0, "latPatch": 0, "latStripe": 0, "latTrend": 0, "latLength": 800, "latAngle": 0, "surfAmpComp": 0, "latOracle": 0, "latWindow": 500, "latLimit": 12});Object.assign(effectBounds,{"latSmooth": [0, 30], "latPatch": [0, 30], "latStripe": [0, 30], "latTrend": [0, 30], "latLength": [10, 100000], "latAngle": [-360, 360], "surfAmpComp": [0, 100], "latOracle": [0, 100], "latWindow": [10, 100000], "latLimit": [0, 40]});
 Object.assign(effectDefaults,{"diffStrength":0,"diffCount":6,"diffSpan":500,"gasStrength":0,"gasShadow":50,"gasDelay":30,"gasWidth":500,"gasThickness":60,"karstStrength":0,"karstCount":4,"karstWidth":250,"karstRelief":50,"impStrength":0,"impPolarity":1,"impWidth":700,"impThickness":40,"geoDepth":45,"geoX":50,"geoY":50});Object.assign(effectBounds,{"diffStrength":[0,200],"diffCount":[1,30],"diffSpan":[25,5000],"gasStrength":[0,200],"gasShadow":[0,95],"gasDelay":[0,150],"gasWidth":[25,5000],"gasThickness":[5,500],"karstStrength":[0,200],"karstCount":[1,20],"karstWidth":[25,3000],"karstRelief":[5,300],"impStrength":[0,300],"impPolarity":[-1,1],"impWidth":[25,5000],"impThickness":[5,500],"geoDepth":[10,90],"geoX":[0,100],"geoY":[0,100]});
@@ -19751,6 +19777,12 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
   #modelingWorkflow { flex-wrap: wrap; }
   #workflowLoad { margin-inline-start: 0; }
 }
+#regionalQcDetails { margin-block: 8px; overflow-x: auto; }
+#regionalQcDetails table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#regionalQcDetails caption { text-align: left; margin-block-end: 4px; }
+#regionalQcDetails th, #regionalQcDetails td { padding: 4px; border-bottom: 1px solid var(--line); }
+#regionalQcDetails th:first-child { text-align: left; overflow-wrap: anywhere; }
+#regionalQcDetails td { text-align: right; white-space: nowrap; }
 </style>
 <script>(() => {
     const map = $('regionalMap');
@@ -19784,6 +19816,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     const tabs=[...$('regionalSteps').querySelectorAll('button')];
     const active=()=>busy||largeProcessing||labJobActive||traceExportBusy;
     let currentStep=0, unlocked=0, pendingSurvey=null, inspiredControls=null, regionalControls=null;
+    let checking=false;
     let inspiredLive=$('liveUpdate').checked, resumeRegional=false;
     const snapshot=()=>controls.map(id=>[id,$(id).value]);
     const restore=values=>{for(const [id,value] of values??[])$(id).value=value;};
@@ -19826,7 +19859,8 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
                 ?'Complete the modeling steps and select Create synthetics to populate this viewer.'
                 :'Choose a preset and regenerate the model to populate this viewer.';
         }
-        $('regionalCreate').disabled=busy||!regionalState.enabled;
+        $('regionalCreate').disabled=busy||checking||!regionalState.enabled;
+        $('regionalCheck').disabled=busy||checking||!regionalState.enabled;
     }
 
     function setWorkflow(regional, loading=false, previousValues=null) {
@@ -20011,7 +20045,33 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     });
     map.addEventListener('lostpointercapture', () => { drag = null; });
 
+    function clearQc() {
+        $('regionalQcDetails').hidden=true;
+        report('regionalSyntheticQc','');
+    }
+
+    function showQc(c, windowLabel) {
+        const {bins,minWater,maxWater,maxPrimaryTwt,intervals}=c.regional.qc;
+        report('regionalSyntheticQc',bins.toLocaleString()+' bins checked · Water depth '
+            +minWater.toFixed(1)+'–'+maxWater.toFixed(1)+' m · Latest primary '
+            +maxPrimaryTwt.toFixed(3)+' s TWT'+windowLabel);
+        $('regionalQcIntervals').replaceChildren(...intervals.map(interval=>{
+            const row=document.createElement('tr');
+            const label=document.createElement('th');
+            label.scope='row';
+            label.textContent=interval.base;
+            row.append(label);
+            for (const value of [interval.minThickness.toFixed(1),interval.meanThickness.toFixed(1),
+                interval.maxThickness.toFixed(1),interval.normalIncidenceRc.toFixed(3)]) {
+                row.insertCell().textContent=value;
+            }
+            return row;
+        }));
+        $('regionalQcDetails').hidden=!intervals.length;
+    }
+
     function changed() {
+        clearQc();
         requestLive();
         studioEstimateSurvey();
     }
@@ -20083,11 +20143,48 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         catch(error){report('regionalIntervalStatus',error.message);}
     };
 
+    for(const id of controls) {
+        $(id).addEventListener('input',clearQc);
+        $(id).addEventListener('change',clearQc);
+    }
+
+    $('regionalCheck').onclick=async()=>{
+        if(checking||active()||!regionalState.enabled)return;
+        checking=true;
+        resultState();
+        clearQc();
+        try {
+            const c=config(true);
+            validate({...c,ns:c.domain==='Depth'?1:c.ns});
+            waveValidate(c);
+            const revision=liveRevision;
+            const isCurrent=()=>regionalWorkspaceActive&&revision===liveRevision&&!active();
+            report('regionalSyntheticQc','Checking every survey bin…');
+            const bottom=await regionalScan(c,isCurrent,fraction=>{
+                report('regionalSyntheticQc','Checking survey bins · '+Math.floor(fraction*100)+'%');
+            });
+            if(bottom===null||!isCurrent())return;
+            const ns=c.domain==='Time'?regionalTimeSamples(c):Math.round(bottom/c.dz)+1;
+            validate({...c,ns});
+            const label=c.domain==='Time'
+                ?' · Time window '+((ns-1)*c.dt/1000).toFixed(3)+' s'
+                    +(ns>c.ns?' after automatic extension':'')
+                :' · Depth window 0–'+bottom+' m';
+            showQc(c,label);
+        } catch(error) {
+            report('regionalSyntheticQc',error.message);
+        } finally {
+            checking=false;
+            resultState();
+        }
+    };
+
     $('regionalCreate').onclick=async()=>{
         if(!regionalState.enabled||active())return;
         try{validateIntervals();}
         catch(error){report('regionalIntervalStatus',error.message);showStep(3,false,true);return;}
         $('regionalCreate').disabled=true;
+        clearQc();
         report('regionalSyntheticQc','Checking every survey bin…');
         try{await generate();}
         finally{resultState();}
@@ -20099,11 +20196,8 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         if (regionalWorkspaceActive && unlocked>=4) {
             const qc=D?.c.regional?.qc;
             if (studioPerf.modelTask?.state==='Complete' && qc) {
-                const {bins,minWater,maxWater,maxPrimaryTwt}=qc;
-                report('regionalSyntheticQc',bins.toLocaleString()+' bins checked · Water depth '
-                    +minWater.toFixed(1)+'–'+maxWater.toFixed(1)+' m · Latest primary '
-                    +maxPrimaryTwt.toFixed(3)+' s TWT'
-                    +(D.c.domain==='Time'?' · Time window '+((D.c.ns-1)*D.c.dt/1000).toFixed(3)+' s':''));
+                showQc(D.c,D.c.domain==='Time'
+                    ?' · Time window '+((D.c.ns-1)*D.c.dt/1000).toFixed(3)+' s':'');
             } else {
                 report('regionalSyntheticQc',studioPerf.modelTask?.state==='Superseded'?'':$('status').textContent);
             }
@@ -20297,6 +20391,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     };
 
     document.addEventListener('seismodel-workflow-project', ev => {
+        clearQc();
         regionSelect.value=regionalState.survey?.regionId??regionalDefaultId;
         setBounds(regionalState.survey?.bounds??selectedRegion().survey);
         const seabed=regionalSeabed(regionalState.seabed);

@@ -161,9 +161,18 @@ function regionalColumn(c, x, y) {
     return {x, y, water, bounds, bottom: last, bottomTwt: lastTime, bodies: []};
 }
 
-async function regionalScan(c, revision) {
+async function regionalScan(c, isCurrent, onProgress) {
     const bins = c.nx*c.ny;
-    const qc = {bins, minWater:Infinity, maxWater:0, maxPrimaryTwt:0};
+    const {top,horizons}=c.regional;
+    const impedance=material=>material[0]*material[2];
+    let above=top;
+    const intervals=horizons.map(horizon=>{
+        const upper=impedance(above), lower=impedance(horizon.below);
+        above=horizon.below;
+        return {base:horizon.name,minThickness:Infinity,maxThickness:0,totalThickness:0,
+            normalIncidenceRc:(lower-upper)/(lower+upper)};
+    });
+    const qc = {bins, minWater:Infinity, maxWater:0, maxPrimaryTwt:0, intervals};
     let maxDepth=0, stamp=performance.now();
     for (let i=0;i<bins;i++) {
         const column=regionalColumn(c,i%c.nx,Math.floor(i/c.nx));
@@ -171,13 +180,22 @@ async function regionalScan(c, revision) {
         qc.maxWater=Math.max(qc.maxWater,column.water);
         qc.maxPrimaryTwt=Math.max(qc.maxPrimaryTwt,column.bottomTwt);
         maxDepth=Math.max(maxDepth,column.bottom);
+        let previous=column.water;
+        for(let k=0;k<intervals.length;k++){
+            const summary=intervals[k], depth=column.bounds[k], thickness=depth-previous;
+            summary.minThickness=Math.min(summary.minThickness,thickness);
+            summary.maxThickness=Math.max(summary.maxThickness,thickness);
+            summary.totalThickness+=thickness;
+            previous=depth;
+        }
         if ((i%32)===31 && performance.now()-stamp>=12) {
-            $('progress').value=.08*(i+1)/bins;
+            onProgress((i+1)/bins);
             await new Promise(resolve=>setTimeout(resolve,0));
-            if (revision!==liveRevision) return null;
+            if (!isCurrent()) return null;
             stamp=performance.now();
         }
     }
+    qc.intervals=intervals.map(({totalThickness,...summary})=>({...summary,meanThickness:totalThickness/bins}));
     c.regional.qc=qc;
     const dz=c.dz>0?c.dz:5;
     return Math.ceil((maxDepth+150)/dz)*dz;

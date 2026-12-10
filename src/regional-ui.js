@@ -30,6 +30,7 @@
     const tabs=[...$('regionalSteps').querySelectorAll('button')];
     const active=()=>busy||largeProcessing||labJobActive||traceExportBusy;
     let currentStep=0, unlocked=0, pendingSurvey=null, inspiredControls=null, regionalControls=null;
+    let checking=false;
     let inspiredLive=$('liveUpdate').checked, resumeRegional=false;
     const snapshot=()=>controls.map(id=>[id,$(id).value]);
     const restore=values=>{for(const [id,value] of values??[])$(id).value=value;};
@@ -72,7 +73,8 @@
                 ?'Complete the modeling steps and select Create synthetics to populate this viewer.'
                 :'Choose a preset and regenerate the model to populate this viewer.';
         }
-        $('regionalCreate').disabled=busy||!regionalState.enabled;
+        $('regionalCreate').disabled=busy||checking||!regionalState.enabled;
+        $('regionalCheck').disabled=busy||checking||!regionalState.enabled;
     }
 
     function setWorkflow(regional, loading=false, previousValues=null) {
@@ -257,7 +259,33 @@
     });
     map.addEventListener('lostpointercapture', () => { drag = null; });
 
+    function clearQc() {
+        $('regionalQcDetails').hidden=true;
+        report('regionalSyntheticQc','');
+    }
+
+    function showQc(c, windowLabel) {
+        const {bins,minWater,maxWater,maxPrimaryTwt,intervals}=c.regional.qc;
+        report('regionalSyntheticQc',bins.toLocaleString()+' bins checked · Water depth '
+            +minWater.toFixed(1)+'–'+maxWater.toFixed(1)+' m · Latest primary '
+            +maxPrimaryTwt.toFixed(3)+' s TWT'+windowLabel);
+        $('regionalQcIntervals').replaceChildren(...intervals.map(interval=>{
+            const row=document.createElement('tr');
+            const label=document.createElement('th');
+            label.scope='row';
+            label.textContent=interval.base;
+            row.append(label);
+            for (const value of [interval.minThickness.toFixed(1),interval.meanThickness.toFixed(1),
+                interval.maxThickness.toFixed(1),interval.normalIncidenceRc.toFixed(3)]) {
+                row.insertCell().textContent=value;
+            }
+            return row;
+        }));
+        $('regionalQcDetails').hidden=!intervals.length;
+    }
+
     function changed() {
+        clearQc();
         requestLive();
         studioEstimateSurvey();
     }
@@ -329,11 +357,48 @@
         catch(error){report('regionalIntervalStatus',error.message);}
     };
 
+    for(const id of controls) {
+        $(id).addEventListener('input',clearQc);
+        $(id).addEventListener('change',clearQc);
+    }
+
+    $('regionalCheck').onclick=async()=>{
+        if(checking||active()||!regionalState.enabled)return;
+        checking=true;
+        resultState();
+        clearQc();
+        try {
+            const c=config(true);
+            validate({...c,ns:c.domain==='Depth'?1:c.ns});
+            waveValidate(c);
+            const revision=liveRevision;
+            const isCurrent=()=>regionalWorkspaceActive&&revision===liveRevision&&!active();
+            report('regionalSyntheticQc','Checking every survey bin…');
+            const bottom=await regionalScan(c,isCurrent,fraction=>{
+                report('regionalSyntheticQc','Checking survey bins · '+Math.floor(fraction*100)+'%');
+            });
+            if(bottom===null||!isCurrent())return;
+            const ns=c.domain==='Time'?regionalTimeSamples(c):Math.round(bottom/c.dz)+1;
+            validate({...c,ns});
+            const label=c.domain==='Time'
+                ?' · Time window '+((ns-1)*c.dt/1000).toFixed(3)+' s'
+                    +(ns>c.ns?' after automatic extension':'')
+                :' · Depth window 0–'+bottom+' m';
+            showQc(c,label);
+        } catch(error) {
+            report('regionalSyntheticQc',error.message);
+        } finally {
+            checking=false;
+            resultState();
+        }
+    };
+
     $('regionalCreate').onclick=async()=>{
         if(!regionalState.enabled||active())return;
         try{validateIntervals();}
         catch(error){report('regionalIntervalStatus',error.message);showStep(3,false,true);return;}
         $('regionalCreate').disabled=true;
+        clearQc();
         report('regionalSyntheticQc','Checking every survey bin…');
         try{await generate();}
         finally{resultState();}
@@ -345,11 +410,8 @@
         if (regionalWorkspaceActive && unlocked>=4) {
             const qc=D?.c.regional?.qc;
             if (studioPerf.modelTask?.state==='Complete' && qc) {
-                const {bins,minWater,maxWater,maxPrimaryTwt}=qc;
-                report('regionalSyntheticQc',bins.toLocaleString()+' bins checked · Water depth '
-                    +minWater.toFixed(1)+'–'+maxWater.toFixed(1)+' m · Latest primary '
-                    +maxPrimaryTwt.toFixed(3)+' s TWT'
-                    +(D.c.domain==='Time'?' · Time window '+((D.c.ns-1)*D.c.dt/1000).toFixed(3)+' s':''));
+                showQc(D.c,D.c.domain==='Time'
+                    ?' · Time window '+((D.c.ns-1)*D.c.dt/1000).toFixed(3)+' s':'');
             } else {
                 report('regionalSyntheticQc',studioPerf.modelTask?.state==='Superseded'?'':$('status').textContent);
             }
@@ -543,6 +605,7 @@
     };
 
     document.addEventListener('seismodel-workflow-project', ev => {
+        clearQc();
         regionSelect.value=regionalState.survey?.regionId??regionalDefaultId;
         setBounds(regionalState.survey?.bounds??selectedRegion().survey);
         const seabed=regionalSeabed(regionalState.seabed);

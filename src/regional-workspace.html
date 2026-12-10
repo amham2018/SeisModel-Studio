@@ -34,8 +34,16 @@
     <h3>Create synthetics</h3>
     <p id="regionalSyntheticSummary" class="note"></p>
     <div id="regionalSamplingMount"></div>
+    <button type="button" id="regionalCheck">Check model</button>
     <button type="button" id="regionalCreate" class="primary">Create synthetics</button>
     <p id="regionalSyntheticQc" class="note" role="status"></p>
+    <div id="regionalQcDetails" hidden>
+      <table>
+        <caption>Vertical interval thickness and modeled acoustic reflectivity</caption>
+        <thead><tr><th scope="col">Base horizon</th><th scope="col">Min (m)</th><th scope="col">Mean (m)</th><th scope="col">Max (m)</th><th scope="col">Base RC</th></tr></thead>
+        <tbody id="regionalQcIntervals"></tbody>
+      </table>
+    </div>
     <details id="regionalOutput">
       <summary>Export &amp; project</summary>
       <div class="grid" id="regionalProjectActions"><button type="button" id="regionalProvenance">Export model provenance</button></div>
