@@ -314,16 +314,25 @@ function regionalProjectRecord(state = regionalState) {
         horizons:horizons.map(h=>({...h,grid:{...h.grid,values:Array.from(h.grid.values,v=>Number.isFinite(v)?v:null)}}))};
 }
 
-function regionalSelection(bounds, regionId = regionalDefaultId) {
+function regionalSelection(bounds, regionId = regionalDefaultId, line = 'diagonal') {
     if (!Array.isArray(bounds) || bounds.length !== 4 || !bounds.every(Number.isFinite)) throw Error('Provide four numeric survey bounds.');
     const [west,south,east,north] = bounds;
     const {extent,nx,ny} = regionalGet(regionId);
     const [w,s,e,n] = extent, dx=(e-w)/(2*nx), dy=(n-s)/(2*ny);
-    if (west < w+dx || east > e-dx || south < s+dy || north > n-dy || east-west < .001 || north < south) {
-        throw Error('Choose ordered survey bounds inside the map and an east–west span of at least 0.001°.');
+    if (west < w+dx || east > e-dx || south < s+dy || north > n-dy || (line==='endpoints'?Math.hypot(east-west,north-south)<.00001:east-west<.001) || north < south) {
+        throw Error(line==='endpoints'?'Choose two distinct line endpoints inside the map.':'Choose ordered survey bounds inside the map and an east–west span of at least 0.001°.');
     }
     if (south < 0 && north >= 0) throw Error('Keep the survey within one UTM hemisphere.');
-    return {regionId,bounds:bounds.slice(),zone:1+Math.floor(((west+east)/2+180)/6),south:south<0};
+    return {regionId,bounds:bounds.slice(),zone:1+Math.floor(((west+east)/2+180)/6),south:south<0,line};
+}
+
+function regionalLineSelection(endpoints, regionId) {
+    if(!Array.isArray(endpoints)||endpoints.length!==4||!endpoints.every(Number.isFinite)) {
+        throw Error('Enter longitude and latitude for both line endpoints.');
+    }
+    const [x0,y0,x1,y1]=endpoints;
+    const bounds=[Math.min(x0,x1),Math.min(y0,y1),Math.max(x0,x1),Math.max(y0,y1)];
+    return {...regionalSelection(bounds,regionId,'endpoints'),endpoints:endpoints.slice()};
 }
 
 function regionalReadProject(record) {
@@ -332,7 +341,11 @@ function regionalReadProject(record) {
         || record.horizons.length>12 || typeof record.enabled !== 'boolean') throw Error('Unsupported regional project.');
     const id = record.version===1 ? regionalDefaultId : record.survey?.regionId ?? regionalDefaultId;
     if (record.bathymetryId !== regionalSource(id).id) throw Error('Unsupported regional bathymetry version.');
-    const survey = record.survey ? regionalSelection(record.survey.bounds,id) : null;
+    let survey=null;
+    if(record.survey){
+        survey=record.survey.line==='endpoints'?regionalLineSelection(record.survey.endpoints,id)
+            :regionalSelection(record.survey.bounds,id,record.survey.line==='diagonal'?'diagonal':'centerline');
+    }
     if (record.enabled && !survey) throw Error('Regional project needs a geographic survey.');
     const horizons = record.horizons.map(h=>{
         const regionId = record.version===1 ? regionalDefaultId : h?.regionId ?? id;
