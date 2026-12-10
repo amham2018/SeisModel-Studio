@@ -45,6 +45,14 @@ try {
             });
             assert.deepEqual(result.geometry,[100,1,100,10,10],id);
             assert.ok(result.valid && result.seismic,id);
+            if (id === 'geofwi-942') {
+                const landmarks = await page.evaluate(() => {
+                    const {values,nz} = D.c.importGrid;
+                    return [values[4*nz+50],values[50*nz+4]];
+                });
+                // Coordinates and values independently read from the publisher's depth-first array.
+                assert.deepEqual(landmarks,[2784,1990]);
+            }
             hashes.add(result.uniqueHash);
         }
     }
