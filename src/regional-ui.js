@@ -1,6 +1,7 @@
 (() => {
     const map = $('regionalMap');
     const fields = ['regionalWest','regionalSouth','regionalEast','regionalNorth'];
+    const starterRegion = 'santos';
     const regionSelect = $('regionalRegion'), optionGroups = new Map();
     for (const [id,region] of Object.entries(regionalRegions)) {
         if (!optionGroups.has(region.group)) {
@@ -21,7 +22,8 @@
         'f1','f2','f3','f4','sweepLow','sweepHigh','sweepDuration'];
     const moves=[
         ...['dim','dx','dy'].map(id=>[$(id).parentElement,$('regionalGeometryControls')]),
-        [$('step2'),$('regionalSamplingMount')],[$('step4'),$('regionalExportMount')],[$('save'),$('regionalProjectActions')]
+        [$('step2'),$('regionalSamplingMount')],[$('step4'),$('regionalExportMount')],[$('save'),$('regionalProjectActions')],
+        [$('liveUpdate').closest('label'),$('regionalLiveMount')]
     ].map(([element,mount])=>{
         const marker=document.createComment('Inspired workflow position');
         element.before(marker);
@@ -31,7 +33,7 @@
     const active=()=>busy||largeProcessing||labJobActive||traceExportBusy;
     let currentStep=0, unlocked=0, pendingSurvey=null, inspiredControls=null, regionalControls=null;
     let checking=false;
-    let inspiredLive=$('liveUpdate').checked, resumeRegional=false;
+    let inspiredLive=$('liveUpdate').checked, regionalLive=true, resumeRegional=false;
     const snapshot=()=>controls.map(id=>[id,$(id).value]);
     const restore=values=>{for(const [id,value] of values??[])$(id).value=value;};
 
@@ -39,7 +41,8 @@
         const generated=regionalWorkspaceActive&&!!D?.c.regional;
         $('regionalViewResult').hidden=!generated;
         report('regionalResultHint',!generated?'':liveDirty
-            ?'The viewer still shows your last run. Create synthetics again to apply the current settings.'
+            ?'The viewer still shows your last run. '+($('liveUpdate').checked
+                ?'Live updates will apply valid changes.':'Select Create synthetics to apply the current settings.')
             :'Synthetics are ready to view or export.');
     }
 
@@ -78,7 +81,7 @@
         if(!empty.hidden){
             empty.querySelector('strong').textContent=regionalWorkspaceActive?'No regional synthetics yet':'No inspired synthetics yet';
             empty.querySelector('p').textContent=regionalWorkspaceActive
-                ?'Complete the modeling steps and select Create synthetics to populate this viewer.'
+                ?'The seismic section appears here after the first model run.'
                 :'Choose a preset and regenerate the model to populate this viewer.';
         }
         $('regionalCreate').disabled=busy||checking||!regionalState.enabled;
@@ -97,7 +100,7 @@
                 for(const {element,mount} of moves){mount.append(element);element.hidden=false;}
             }
             if(!loading)regionalState={...regionalState,enabled:resumeRegional};
-            $('liveUpdate').checked=false;
+            $('liveUpdate').checked=regionalLive;
             if(loading||regionalState.enabled){
                 pendingSurvey=regionalState.survey;
                 unlocked=regionalState.enabled?4:0;
@@ -106,6 +109,7 @@
             if(regionalWorkspaceActive){
                 if(!loading){
                     regionalControls=snapshot();
+                    regionalLive=$('liveUpdate').checked;
                     resumeRegional=regionalState.enabled;
                     restore(inspiredControls);
                 }else{
@@ -125,6 +129,7 @@
             regionalState={...regionalState,enabled:false};
         }
         regionalWorkspaceActive=regional;
+        report('liveUpdateState',$('liveUpdate').checked?'On':'Off');
         document.body.dataset.modelingWorkflow=regional?'regional':'inspired';
         $('regionalWorkspace').hidden=!regional;
         $('chooseRegional').setAttribute('aria-pressed',String(regional));
@@ -139,7 +144,14 @@
         if(!loading)changed();
     }
 
-    $('chooseRegional').onclick=()=>setWorkflow(true);
+    $('chooseRegional').onclick=()=>{
+        setWorkflow(true);
+        if(regionalWorkspaceActive&&!regionalState.survey&&!applying)startRegional();
+    };
+    $('liveUpdate').addEventListener('change',()=>{
+        if(regionalWorkspaceActive)regionalLive=$('liveUpdate').checked;
+        resultHint();
+    });
     $('chooseInspired').onclick=()=>{
         setWorkflow(false);
         if(!regionalWorkspaceActive)document.querySelector('[data-step="1"]').click();
@@ -318,7 +330,19 @@
         }catch(error){report('regionalSurveyStatus',error.message);}
     };
 
-    $('regionalInsertSeabed').onclick=async()=>{
+    const starterControls={dim:'2D',dx:100,dy:100,domain:'Time',dt:2,ns:2001,
+        wave:'Ricker',freq:30};
+
+    function startRegional() {
+        regionSelect.value=starterRegion;
+        setBounds(selectedRegion().survey);
+        pendingSurvey=regionalSelection(currentBounds(),starterRegion);
+        describeRegion();
+        report('regionalSurveyStatus','Loading the Santos Basin starter…');
+        return applySeabed(true);
+    }
+
+    async function applySeabed(starter=false) {
         if(applying||!pendingSurvey)return;
         applying=true;
         const button=$('regionalInsertSeabed');
@@ -327,19 +351,30 @@
             if(active())throw Error('Finish active operations before inserting the seabed.');
             if(researchGrid)throw Error('Clear the imported Vp grid in Inspired models before using a regional survey.');
             const survey=pendingSurvey,[w,s,e,n]=survey.bounds;
-            const seabed=regionalSeabed({mode:val('regionalSeabedMode'),depth:num('regionalSeabedDepth')});
-            const bathymetry = await regionalLoadBathymetry(survey.regionId);
+            const mode=starter?'published':val('regionalSeabedMode');
+            const seabed=regionalSeabed({mode,depth:num('regionalSeabedDepth')});
+            const [bathymetry, horizon] = await Promise.all([
+                regionalLoadBathymetry(survey.regionId),
+                starter?regionalPublishedHorizon(survey.regionId):null
+            ]);
             if (!regionalWorkspaceActive || pendingSurvey!==survey || busy || largeProcessing || labJobActive || traceExportBusy || researchGrid) throw Error('The current workspace is busy or has an imported Vp grid.');
-            const is2D = val('dim') === '2D', lat = (s+n)/2, lon = (w+e)/2;
+            const is2D = (starter?starterControls.dim:val('dim')) === '2D', lat = (s+n)/2, lon = (w+e)/2;
             const centreDepth = -regionalSample(bathymetry,lon,lat,true);
             if (!(centreDepth>0)) throw Error('Select a survey centred on offshore bathymetry coverage.');
             const [x0] = regionalUtm(w,lat,survey.zone), [x1] = regionalUtm(e,lat,survey.zone);
             const [,y0] = regionalUtm(lon,is2D ? lat : n,survey.zone), [,y1] = regionalUtm(lon,s,survey.zone);
             const lx = Math.round(x1-x0), ly = Math.round(y0-y1);
-            if (lx < num('dx') || (!is2D && ly < num('dy'))) throw Error('Increase survey extent or reduce bin size.');
+            if (lx < (starter?starterControls.dx:num('dx')) || (!is2D && ly < num('dy'))) throw Error('Increase survey extent or reduce bin size.');
             const footprint = [[x0,y0],[x1,y0],...(is2D?[]:[[x0,y1],[x1,y1]])];
             const depths = footprint.map(([x,y])=>-regionalSample(bathymetry,...regionalLonLat(x,y,survey.zone,survey.south),true));
             if (depths.some(depth=>!(depth>0))) throw Error('The survey corners must have offshore bathymetry coverage.');
+            if(starter){
+                restore(Object.entries(starterControls));
+                $('regionalSeabedMode').value='published';
+                $('regionalSeabedMode').onchange();
+                updateDomain();
+                updateWave();
+            }
             const dt=num('dt');
             const requiredSamples=dt>0?Math.ceil((2000*(seabed.mode==='constant'?seabed.depth:Math.max(centreDepth,...depths))/1500+350)/dt)+1:0;
             const extended=val('domain')==='Time'&&requiredSamples>num('ns')&&requiredSamples<=65535;
@@ -347,17 +382,23 @@
             for (const [id,value] of Object.entries({x0: x0.toFixed(3),y0:y0.toFixed(3),az:90,lx,ly:is2D ? num('ly') : ly})) {
                 $(id).value = value;
             }
-            regionalState = {...regionalState, enabled:true, survey, bathymetry, seabed};
+            const existing=regionalState.horizons;
+            const horizons=horizon&&!existing.some(h=>h.regionId===survey.regionId&&h.name===horizon.name)
+                &&existing.length<12?[...existing,horizon]:existing;
+            regionalState = {...regionalState, enabled:true, survey, bathymetry, seabed,horizons};
             resumeRegional=true;
-            unlocked=2;
+            unlocked=4;
             dimensionUI();
             changed();
-            showStep(2,true,true);
+            if(starter)showStep(currentStep);
+            else showStep(2,true,true);
             refresh();
             report('regionalCatalogueStatus',seabed.mode==='constant'?'Constant seabed applied.':'Published seabed applied.');
-        }catch(error){report('regionalSeabedStatus',error.message);}
-        finally{applying=false;button.disabled=false;}
-    };
+        }catch(error){
+            report(starter?'regionalSurveyStatus':'regionalSeabedStatus',error.message);
+        }finally{applying=false;button.disabled=false;resultState();}
+    }
+    $('regionalInsertSeabed').onclick=()=>applySeabed();
 
     $('regionalConfirmHorizons').onclick=()=>{
         if(!regionalState.enabled)return;
@@ -626,7 +667,7 @@
 
     document.addEventListener('seismodel-workflow-project', ev => {
         clearQc();
-        regionSelect.value=regionalState.survey?.regionId??regionalDefaultId;
+        regionSelect.value=regionalState.survey?.regionId??starterRegion;
         setBounds(regionalState.survey?.bounds??selectedRegion().survey);
         const seabed=regionalSeabed(regionalState.seabed);
         $('regionalSeabedMode').value=seabed.mode;
@@ -636,6 +677,8 @@
         describeRegion();
         refresh();
     });
+    regionSelect.value=starterRegion;
+    setBounds(selectedRegion().survey);
     describeRegion();
     refresh();
 })();

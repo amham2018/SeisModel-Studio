@@ -41,7 +41,7 @@ $('file').onchange = async () => {
         model();
         document.dispatchEvent(new CustomEvent('seismodel-workflow-project',{detail:{previousValues:previous.values}}));
         document.dispatchEvent(new Event('change'));
-        $('status').textContent = regionalWorkspaceActive ? 'Regional project loaded. Review velocities, then create synthetics.'
+        $('status').textContent = regionalWorkspaceActive ? ($('liveUpdate').checked?'Regional project loaded. Automatic generation queued.':'Regional project loaded. Create synthetics to apply.')
             : $('liveUpdate').checked ? 'Project loaded. Automatic generation queued.' : 'Project loaded. Generate to apply.';
         document.dispatchEvent(new CustomEvent('seismodel-project-load',{detail:{ok:true}}));
     } catch (error) {
