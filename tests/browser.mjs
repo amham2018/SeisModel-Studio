@@ -64,6 +64,19 @@ try{
  for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert((await frame.locator('.studio-native-title').textContent()).trim().length>0,'Native plot heading: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
  assert.equal(await page.getByLabel('Theme',{exact:true}).count(),1);
  assert.equal(await page.locator('#bTheme option').count(),22);
+ const seismicCanvas=page.locator('#view');
+ await seismicCanvas.evaluate(canvas=>{canvas.style.width='600px';canvas.style.height='540px';});
+ const seismicFrame=()=>page.evaluate(()=>{
+  draw();
+  return [document.getElementById('view').toDataURL(),document.querySelector('#view + svg').innerHTML];
+ });
+ await page.locator('#bTheme').selectOption('light');
+ const lightFrame=await seismicFrame();
+ for(const theme of ['dark','midnight','rose']){
+  await page.locator('#bTheme').selectOption(theme);
+  assert.deepEqual(await seismicFrame(),lightFrame,'Seismic pixels and axes stay the same in '+theme);
+ }
+ await seismicCanvas.evaluate(canvas=>{canvas.style.removeProperty('width');canvas.style.removeProperty('height');});
  // Presentation acceptance at requested viewport sizes, both themes and focus.
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});

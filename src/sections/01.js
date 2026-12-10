@@ -290,11 +290,11 @@ async function labJobTick(fraction,detail){labJobUpdate(fraction,detail);await l
 // Plot coordinates stay in CSS pixels; only the backing buffer uses device pixels.
 // Browser-native SVG axes sit above the canvas; the canvas still contains labels for PNG export.
 const STUDIO_PLOT_LEFT=58,STUDIO_PLOT_TOP=24,STUDIO_PLOT_BOTTOM=29,STUDIO_MODEL_RIGHT=65;
-function studioPlotDark(){return document.documentElement.dataset.theme==='dark';}
+function studioPlotDark(canvas){return canvas?.id!=='view'&&document.documentElement.dataset.theme==='dark';}
 function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',selectedLabel='',selectedX=0,legend=null}){
  const ns='http://www.w3.org/2000/svg',svg=cv.parentElement.querySelector('.studio-native-axes');
  if(!svg)return;
- const bg=studioPlotDark()?'#171c24':'#fff',ink=studioPlotDark()?'#dce3ec':'#263746';
+ const bg=studioPlotDark(cv)?'#171c24':'#fff',ink=studioPlotDark(cv)?'#dce3ec':'#263746';
  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.setAttribute('preserveAspectRatio','none');svg.replaceChildren();
  function node(tag,attrs,txt){const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));if(txt!==undefined)el.textContent=txt;svg.append(el);return el;}
  // Mask every canvas annotation outside the data rectangle before drawing native text.
@@ -352,7 +352,7 @@ function studioWatchPlots(ids,redraw){
  window.addEventListener('resize',check);
  if(window.matchMedia){let query;const monitor=()=>{query?.removeEventListener('change',monitor);query=matchMedia('(resolution: '+window.devicePixelRatio+'dppx)');query.addEventListener('change',monitor);check();};monitor();}
 }
-function axes(ctx,w,h,title,xlabel,ylabel,xend,yend){ctx.fillStyle=studioPlotDark()?'#171c24':'#ffffff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#172c42';ctx.font='11px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='left';ctx.fillText(title,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP-6,Math.max(1,w-STUDIO_PLOT_LEFT-20));ctx.font='12px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='center';ctx.fillText(xlabel,w/2,h-8);ctx.save();ctx.translate(13,h/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylabel,0,0);ctx.restore();ctx.textAlign='start';ctx.textBaseline='alphabetic';}function velocityColor(v){let name=$('vpPalette').value;if(name!=='original'&&palettes[name]){let a=palettes[name],t=Math.max(0,Math.min(1,(v-1500)/4100))*(a.length-1),k=Math.floor(t),f=t-k;return a[k].map((n,j)=>Math.round(n+(a[Math.min(k+1,a.length-1)][j]-n)*f));}let stops=[[1500,[22,39,115]],[2000,[36,115,185]],[2600,[54,194,178]],[3200,[191,217,91]],[3800,[247,173,50]],[4500,[205,69,40]],[5600,[111,22,67]]];for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){let [a,A]=stops[i-1],[b,B]=stops[i],t=Math.max(0,(v-a)/(b-a));return A.map((n,j)=>Math.round(n+(B[j]-n)*t))}return stops.at(-1)[1]}
+function axes(ctx,w,h,title,xlabel,ylabel,xend,yend){ctx.fillStyle=studioPlotDark(ctx.canvas)?'#171c24':'#ffffff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#172c42';ctx.font='11px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='left';ctx.fillText(title,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP-6,Math.max(1,w-STUDIO_PLOT_LEFT-20));ctx.font='12px system-ui, -apple-system, "Segoe UI Variable", "Segoe UI", sans-serif';ctx.textAlign='center';ctx.fillText(xlabel,w/2,h-8);ctx.save();ctx.translate(13,h/2);ctx.rotate(-Math.PI/2);ctx.fillText(ylabel,0,0);ctx.restore();ctx.textAlign='start';ctx.textBaseline='alphabetic';}function velocityColor(v){let name=$('vpPalette').value;if(name!=='original'&&palettes[name]){let a=palettes[name],t=Math.max(0,Math.min(1,(v-1500)/4100))*(a.length-1),k=Math.floor(t),f=t-k;return a[k].map((n,j)=>Math.round(n+(a[Math.min(k+1,a.length-1)][j]-n)*f));}let stops=[[1500,[22,39,115]],[2000,[36,115,185]],[2600,[54,194,178]],[3200,[191,217,91]],[3800,[247,173,50]],[4500,[205,69,40]],[5600,[111,22,67]]];for(let i=1;i<stops.length;i++)if(v<=stops[i][0]){let [a,A]=stops[i-1],[b,B]=stops[i],t=Math.max(0,(v-a)/(b-a));return A.map((n,j)=>Math.round(n+(B[j]-n)*t))}return stops.at(-1)[1]}
 const vpZoom={x:0,y:0,zx:1,zy:1};
 const earthRanges={velocity:[1500,5500],density:[.1,3.5],impedance:[0,25]};const earthRangeDefaults={velocity:[1500,5500],density:[.1,3.5],impedance:[0,25]};
 // Initial live generation computes the same depth bounds asynchronously; avoid a redundant synchronous preview.
@@ -475,13 +475,6 @@ let gain=num('gain'),style=val('renderStyle'),pol=Number(val('polarity')),norm=M
 {
  // Evaluate the displayed amplitude directly at backing-pixel centers, not a scaled CSS bitmap.
  const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height,lut=paletteLUT();
- if(studioPlotDark()&&val('palette')==='Blue / red'){
-  const neutral=[39,48,62],blue=[106,153,255],red=[255,117,111];
-  for(let i=0;i<256;i++){
-   const amplitude=i/127.5-1,color=amplitude<0?blue:red,weight=Math.abs(amplitude)**.72;
-   for(let channel=0;channel<3;channel++)lut[i*3+channel]=Math.round(neutral[channel]*(1-weight)+color[channel]*weight);
-  }
- }
  const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
  for(let j=0;j<rh;j++){let v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;for(let i=0;i<rw;i++){let u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;let a=((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy;let k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;for(let c=0;c<3;c++)image.data[k+c]=Math.round(lut[lo*3+c]*(1-f)+lut[hi*3+c]*f);image.data[k+3]=255;}}
  ctx.putImageData(image,left,top);
@@ -492,7 +485,7 @@ let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].incl
 let skip=Math.max(1,Math.round(num('traceSkip'))||1,Math.ceil(nx/Math.max(1,W/3))),dx=W/nx*Math.max(1,skip)*num('wiggleWidth'),first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
 for(let i=first;i<Math.min(cols,x0+nx+skip);i+=skip){let base=STUDIO_PLOT_LEFT+(i+.5-x0)*W/nx,py=j=>STUDIO_PLOT_TOP+(j+.5-y0)*H/ny,ax=j=>Math.max(-1,Math.min(1,amp(i,j)))*dx;
 for(let sign of [1,-1]){if(sign===1?!pos:!neg)continue;ctx.fillStyle=val(sign===1?'positiveColor':'negativeColor');ctx.beginPath();for(let j=jstart;j<jend;j++){let a=ax(j),b=ax(j+1),yA=py(j),yB=py(j+1);if(a*sign<=0&&b*sign<=0)continue;if(a*sign<0){yA+=(yB-yA)*(-a)/(b-a);a=0;}if(b*sign<0){yB=yA+(yB-yA)*a/(a-b);b=0;}ctx.moveTo(base,yA);ctx.lineTo(base+a,yA);ctx.lineTo(base+b,yB);ctx.lineTo(base,yB);ctx.closePath();}ctx.fill();}
-if(line){ctx.strokeStyle=studioPlotDark()&&/^#(?:000000|172c42|354858)$/i.test(val('traceColor'))?'#dce3ec':val('traceColor');ctx.lineWidth=.65;ctx.beginPath();for(let j=jstart;j<=jend;j++){let xx=base+ax(j),yy=py(j);j===jstart?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}}
+if(line){ctx.strokeStyle=val('traceColor');ctx.lineWidth=.65;ctx.beginPath();for(let j=jstart;j<=jend;j++){let xx=base+ax(j),yy=py(j);j===jstart?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}}
 ctx.restore();}
 paintVelocityOverlay(c,ctx,W,H,mode,x,y,s,xi,yi);
 $('renderStyle').title=mode==='Time slice'?'Map slices use variable density; wiggles apply to vertical sections.':'';
