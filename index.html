@@ -68,12 +68,12 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 </div><div id="workspaceNavigation"><nav aria-label="Modeling workflow" class="workflow"><div class="nav-label">MODEL WORKFLOW</div><button aria-selected="true" class="step-button" data-step="0" type="button"><span>Survey geometry</span></button><button aria-selected="false" class="step-button" data-step="1" type="button"><span>Earth model</span></button><button aria-selected="false" class="step-button" data-step="2" type="button"><span>Wavelet &amp; sampling</span></button><button aria-selected="false" class="step-button" data-step="3" type="button"><span>Effects &amp; correction</span></button><button aria-selected="false" class="step-button" data-step="4" type="button"><span>Export &amp; project</span></button><div class="b-advanced" hidden aria-hidden="true"><button aria-selected="false" class="step-button" data-step="5" type="button"><span>QC &amp; benchmarks</span></button><button aria-selected="false" class="step-button" data-step="6" type="button"><span>Processing</span></button><button aria-selected="false" class="step-button" data-step="7" type="button"><span>Rock physics</span></button><button aria-selected="false" class="step-button" data-step="8" type="button"><span>4D &amp; uncertainty</span></button><button aria-selected="false" class="step-button" data-step="9" type="button"><span>Interpretation</span></button><button aria-selected="false" class="step-button" data-step="10" type="button"><span>Advanced attributes</span></button><button aria-selected="false" class="step-button" data-step="11" type="button"><span>Project lab</span></button><button aria-selected="false" class="step-button" data-step="12" type="button"><span>Resolution &amp; tuning</span></button><button aria-selected="false" class="step-button" data-step="13" type="button"><span>Prestack &amp; AVO/AVA</span></button><button aria-selected="false" class="step-button" data-step="14" type="button"><span>Structural geology</span></button><button aria-selected="false" class="step-button" data-step="15" type="button"><span>Particle geomechanics</span></button><button aria-selected="false" class="step-button" data-step="16" type="button"><span>Compute &amp; Performance</span></button></div></nav></div><main id="workspace"><aside><div class="workspace-selector" id="advancedToolsPicker"><label for="workspaceTab">Advanced tools</label><select id="workspaceTab" aria-label="Choose advanced tool"></select><button type="button" id="workspaceMenuToggle" aria-expanded="true" aria-controls="workspaceNavigation" title="Show or hide workflow tabs">Hide tabs ▴</button></div><div class="desktop-controls-label">Parameters</div><div id="parameterScroll" tabindex="0" role="region" aria-label="Selected workflow parameters"><div id="regionalWorkspace" hidden>
   <h2>Regional modeling</h2>
   <div id="regionalLiveMount"></div>
-  <nav id="regionalSteps" aria-label="Regional modeling steps">
-    <button type="button" data-regional-step="0" aria-controls="regionalSurvey">1. Survey</button>
-    <button type="button" data-regional-step="1" aria-controls="regionalSeabed">2. Seabed</button>
-    <button type="button" data-regional-step="2" aria-controls="regionalCatalogue">3. Horizons</button>
-    <button type="button" data-regional-step="3" aria-controls="regionalIntervalStage">4. Properties</button>
-    <button type="button" data-regional-step="4" aria-controls="regionalSyntheticStage">5. Synthetics</button>
+  <nav id="regionalSteps" aria-label="Regional model settings">
+    <button type="button" data-regional-step="0" aria-controls="regionalSurvey">Survey</button>
+    <button type="button" data-regional-step="1" aria-controls="regionalSeabed">Seabed</button>
+    <button type="button" data-regional-step="2" aria-controls="regionalCatalogue">Horizons</button>
+    <button type="button" data-regional-step="3" aria-controls="regionalIntervalStage">Properties</button>
+    <button type="button" data-regional-step="4" aria-controls="regionalSyntheticStage">Synthetics</button>
   </nav>
   <section id="regionalSurvey">
   <h3 id="regionalSurveySummary">Choose an offshore survey</h3>
@@ -93,7 +93,6 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
     </div>
   </details>
   <div class="grid" id="regionalGeometryControls"></div>
-  <button type="button" id="regionalApply" class="primary">Apply survey and choose seabed</button>
   <p id="regionalSurveyStatus" class="note" role="status"></p>
 </section>
 
@@ -109,12 +108,11 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
       <input id="regionalSeabedDepth" type="number" min="0.1" max="12000" step="any" value="100">
     </label>
     <p id="regionalSeabedStatus" class="note" role="status"></p>
-    <button type="button" id="regionalInsertSeabed" class="primary">Apply seabed and continue</button>
   </section>
   <section id="regionalCatalogue" hidden>
   <h3>Add horizons (optional)</h3>
   <p class="note" id="regionalMode"></p>
-  <p class="note">Add a published horizon, import your own, or continue with the seabed alone. Order included horizons from shallowest to deepest.</p>
+  <p class="note">Add a published horizon, import your own, or leave the model with just the seabed. Order included horizons from shallowest to deepest.</p>
   <fieldset id="regionalPublished">
     <legend>Published horizons</legend>
     <p id="regionalPublishedStatus" class="note"></p>
@@ -129,7 +127,6 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
   </details>
   <div id="regionalHorizonList"></div>
   <p id="regionalCatalogueStatus" class="note" role="status"></p>
-  <button type="button" id="regionalConfirmHorizons" class="primary">Continue with seabed only</button>
 </section>
 
   <section id="regionalIntervalStage" hidden>
@@ -137,7 +134,6 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
     <p class="note">Review the starting Vp, Vs and density for each interval. The values are editable and control seismic travel times and reflection strength.</p>
     <div id="regionalIntervals"></div>
     <p id="regionalIntervalStatus" class="note" role="status"></p>
-    <button type="button" id="regionalConfirmIntervals" class="primary">Continue to synthetics</button>
   </section>
   <section id="regionalSyntheticStage" hidden>
     <h3>Create synthetics</h3>
@@ -17717,12 +17713,12 @@ $('latRaw').onclick=requireSeismicExport((d,h)=>exportTraceChunks(lateralVariant
 $('latRef').onclick=requireSeismicExport((d,h)=>exportTraceChunks(lateralVariant(d,'reference'),false,'seismic','seismic_lateral_reference.sgy',h),()=> 'seismic_lateral_reference.sgy');
 $('latCSV').onclick=requireData(d=>{let rows=['IL,XL,X,Y,injected_gain,correction_gain,net_gain\n'];for(let y=0;y<d.c.ny;y++)for(let x=0;x<d.c.nx;x++){let i=y*d.c.nx+x,g=geom(d.c,x,y,0),a=d.lateral.rawGain[i],b=d.lateral.applied[i];rows.push([g.il,g.xl,g.mx,g.my,a,b,a*b].join(',')+'\n');}download('lateral_gain_qc.csv',rows,'text/csv');});
 
-let liveTimer=null,liveRevision=0,liveDirty=true;
-function canLiveUpdate(){return $('liveUpdate').checked&&(!regionalWorkspaceActive||regionalState.enabled);}
+let liveTimer=null,liveRevision=0,liveDirty=true,regionalSurveyPending=false;
+function canLiveUpdate(){return $('liveUpdate').checked&&(!regionalWorkspaceActive||(regionalState.enabled&&!regionalSurveyPending));}
 function armLive(){clearTimeout(liveTimer);liveTimer=setTimeout(()=>{liveTimer=null;if(!canLiveUpdate())return;if(busy||largeProcessing||labJobActive||traceExportBusy){armLive();return;}generate();},850);}
 function requestLive(){liveRevision++;liveDirty=true;clearTimeout(liveTimer);liveTimer=null;const auto=canLiveUpdate();$('liveInfo').textContent=auto?'Live · update queued':'Manual · changes pending';$('status').textContent=auto?'Updating automatically…':regionalWorkspaceActive?'Regional settings changed. Create synthetics to apply.':'Settings changed. Regenerate now to apply.';if(auto)armLive();}
 const liveInputs=new Set([...ids,'overridePreset']);
-function liveChange(e){const t=e.target;if(t===document||liveInputs.has(t.id)||t.closest?.('#layers'))requestLive();}
+function liveChange(e){const t=e.target;if(regionalWorkspaceActive&&['dim','dx','dy'].includes(t.id))return;if(t===document||liveInputs.has(t.id)||t.closest?.('#layers'))requestLive();}
 document.addEventListener('input',liveChange);document.addEventListener('change',liveChange);
 document.addEventListener('click',e=>{if(e.target.closest('#applyPreset,#resetOverride,#add,#cleanEffects,#demoEffects,#layers button'))requestLive();});
 $('liveUpdate').addEventListener('change',()=>{if($('liveUpdate').checked){if(liveDirty)armLive();else $('liveInfo').textContent='Live · up to date';}else{clearTimeout(liveTimer);liveTimer=null;$('liveInfo').textContent=liveDirty?'Manual · changes pending':'Manual · up to date';}});
@@ -19762,7 +19758,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
 #regionalWorkspace h2 { margin-bottom: 7px; }
 #regionalSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; }
 #regionalSteps button { width: 100%; min-height: 30px; padding: 3px 4px; }
-#regionalSteps button[aria-current="step"] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
+#regionalSteps button[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
 #regionalWorkspace > section { padding: 0; margin: 0; border: 0; background: none; }
 #regionalWorkspace h3 { margin: 6px 0; }
 #regionalWorkspace .note { overflow-wrap: anywhere; }
@@ -19812,7 +19808,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     const selectedRegion = () => regionalGet(regionSelect.value);
     const catalogueRegion = () => regionalState.enabled ? regionalState.survey.regionId : regionSelect.value;
     const report = (id, message) => { $(id).textContent = message; };
-    let drag = null, image = null, applying = false, importing = false, addingPublished = false;
+    let drag = null, image = null, importing = false, addingPublished = false;
 
     const stages=['regionalSurvey','regionalSeabed','regionalCatalogue','regionalIntervalStage','regionalSyntheticStage'];
     const controls = ['dim','dx','dy','lx','ly','az','x0','y0','domain','dz','ns','dt','wave','freq',
@@ -19828,7 +19824,10 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     });
     const tabs=[...$('regionalSteps').querySelectorAll('button')];
     const active=()=>busy||largeProcessing||labJobActive||traceExportBusy;
-    let currentStep=0, unlocked=0, pendingSurvey=null, inspiredControls=null, regionalControls=null;
+    let currentStep=0, inspiredControls=null, regionalControls=null;
+    let surveyRevision=0, committedGeometry=null;
+    const initializedRegions=new Set();
+    const geometryIds=['dim','dx','dy'];
     let checking=false;
     let inspiredLive=$('liveUpdate').checked, regionalLive=true, resumeRegional=false;
     const snapshot=()=>controls.map(id=>[id,$(id).value]);
@@ -19843,12 +19842,10 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
             :'Synthetics are ready to view or export.');
     }
 
-    function showStep(index, advance=false, focus=false) {
-        if(advance)unlocked=Math.max(unlocked,index);
-        if(index>unlocked)return;
+    function showPanel(index, focus=false) {
         currentStep=index;
-        stages.forEach((id,i)=>{$(id).hidden=i!==index;tabs[i].disabled=i>unlocked;
-            if(i===index)tabs[i].setAttribute('aria-current','step');else tabs[i].removeAttribute('aria-current');
+        stages.forEach((id,i)=>{$(id).hidden=i!==index;
+            if(i===index)tabs[i].setAttribute('aria-current','true');else tabs[i].removeAttribute('aria-current');
         });
         $('parameterScroll').scrollTop=0;
         if(index===0)showMap();
@@ -19881,14 +19878,16 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
                 ?'The seismic section appears here after the first model run.'
                 :'Choose a preset and regenerate the model to populate this viewer.';
         }
-        $('regionalCreate').disabled=busy||checking||!regionalState.enabled;
-        $('regionalCheck').disabled=busy||checking||!regionalState.enabled;
+        $('regionalCreate').disabled=busy||checking||regionalSurveyPending||!regionalState.enabled;
+        $('regionalCheck').disabled=busy||checking||regionalSurveyPending||!regionalState.enabled;
         resultHint();
     }
 
     function setWorkflow(regional, loading=false, previousValues=null) {
         if(!loading&&active()){$('status').textContent='Finish active operations before switching modeling tools.';return;}
         if(regional===regionalWorkspaceActive&&!loading)return;
+        surveyRevision++;
+        regionalSurveyPending=false;
         if(regional){
             if(!regionalWorkspaceActive){
                 inspiredControls=previousValues?.filter(([id])=>controls.includes(id))??snapshot();
@@ -19898,9 +19897,11 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
             }
             if(!loading)regionalState={...regionalState,enabled:resumeRegional};
             $('liveUpdate').checked=regionalLive;
-            if(loading||regionalState.enabled){
-                pendingSurvey=regionalState.survey;
-                unlocked=regionalState.enabled?4:0;
+            if(loading&&regionalState.enabled){
+                committedGeometry=snapshot().filter(([id])=>geometryIds.includes(id));
+                initializedRegions.clear();
+                for(const horizon of regionalState.horizons)initializedRegions.add(horizon.regionId);
+                initializedRegions.add(regionalState.survey.regionId);
             }
         }else{
             if(regionalWorkspaceActive){
@@ -19912,8 +19913,8 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
                 }else{
                     regionalControls=null;
                     resumeRegional=false;
-                    pendingSurvey=null;
-                    unlocked=0;
+                    committedGeometry=null;
+                    initializedRegions.clear();
                 }
                 for(const {element,marker} of moves){
                     marker.after(element);
@@ -19934,7 +19935,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         if(!loading)D=null;
         dimensionUI();
         updateDomain();
-        if(regional)showStep(loading&&regionalState.enabled?3:Math.min(currentStep,unlocked));
+        if(regional)showPanel(currentStep);
         else updateWave();
         refresh();
         resultState();
@@ -19943,7 +19944,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
 
     $('chooseRegional').onclick=()=>{
         setWorkflow(true);
-        if(regionalWorkspaceActive&&!regionalState.survey&&!applying)startRegional();
+        if(regionalWorkspaceActive&&!regionalState.survey&&!regionalSurveyPending)startRegional();
     };
     $('liveUpdate').addEventListener('change',()=>{
         if(regionalWorkspaceActive)regionalLive=$('liveUpdate').checked;
@@ -19954,7 +19955,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         if(!regionalWorkspaceActive)document.querySelector('[data-step="1"]').click();
     };
     $('workflowLoad').onclick=()=>$('file').click();
-    tabs.forEach((tab,i)=>{tab.onclick=()=>showStep(i,false,true);});
+    tabs.forEach((tab,i)=>{tab.onclick=()=>showPanel(i,true);});
     $('regionalSeabedMode').onchange=()=>{
         $('regionalSeabedDepthField').hidden=val('regionalSeabedMode')!=='constant';
     };
@@ -20077,12 +20078,12 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         setBounds(selectedRegion().survey);
         drag=null;
         describeRegion();
-        refresh();
+        applySurvey();
     });
     $('regionalResetBounds').onclick=()=>{
         setBounds(selectedRegion().survey);
         drawMap();
-        report('regionalSurveyStatus','Default area restored. Continue to seabed to apply it.');
+        applySurvey();
     };
     for (const id of [...fields,'dim','dx']) $(id).addEventListener('input',drawMap);
     map.addEventListener('pointerdown', ev => {
@@ -20096,7 +20097,18 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         setBounds([Math.min(x,drag[0]),Math.min(y,drag[1]),Math.max(x,drag[0]),Math.max(y,drag[1])].map(v=>Number(v.toFixed(4))));
         drawMap();
     });
+    map.addEventListener('pointerup',ev=>{
+        if(!drag)return;
+        const end=geographic(ev);
+        const moved=Math.abs(end[0]-drag[0])>=.001||Math.abs(end[1]-drag[1])>=.001;
+        drag=null;
+        if(moved)applySurvey();
+    });
     map.addEventListener('lostpointercapture', () => { drag = null; });
+    for(const id of [...fields,...geometryIds])$(id).addEventListener('change',()=>applySurvey());
+    for(const id of ['regionalSeabedMode','regionalSeabedDepth']) {
+        $(id).addEventListener('change',()=>applySurvey(false,'regionalSeabedStatus'));
+    }
 
     function clearQc() {
         $('regionalQcDetails').hidden=true;
@@ -20130,47 +20142,40 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         studioEstimateSurvey();
     }
 
-    $('regionalApply').onclick=()=>{
-        try{
-            if(active())throw Error('Finish active operations before selecting a survey.');
-            pendingSurvey=regionalSelection(currentBounds(),regionSelect.value);
-            unlocked=1;
-            report('regionalSeabedRegion',selectedRegion().name+' · '+regionalSource(pendingSurvey.regionId).title
-                +' · '+regionalSource(pendingSurvey.regionId).datum+' datum');
-            report('regionalSeabedStatus','');
-            showStep(1,true,true);
-            refresh();
-        }catch(error){report('regionalSurveyStatus',error.message);}
-    };
-
     const starterControls={dim:'2D',dx:100,dy:100,domain:'Time',dt:2,ns:2001,
         wave:'Ricker',freq:30};
 
     function startRegional() {
         regionSelect.value=starterRegion;
         setBounds(selectedRegion().survey);
-        pendingSurvey=regionalSelection(currentBounds(),starterRegion);
         describeRegion();
         report('regionalSurveyStatus','Loading the Santos Basin starter…');
-        return applySeabed(true);
+        return applySurvey(true);
     }
 
-    async function applySeabed(starter=false) {
-        if(applying||!pendingSurvey)return;
-        applying=true;
-        const button=$('regionalInsertSeabed');
-        button.disabled=true;
+    async function applySurvey(starter=false, statusId='regionalSurveyStatus') {
+        if(!regionalWorkspaceActive)return;
+        const revision=++surveyRevision;
+        regionalSurveyPending=true;
+        requestLive();
+        resultState();
         try {
-            if(active())throw Error('Finish active operations before inserting the seabed.');
             if(researchGrid)throw Error('Clear the imported Vp grid in Inspired models before using a regional survey.');
-            const survey=pendingSurvey,[w,s,e,n]=survey.bounds;
+            if(largeProcessing||labJobActive||traceExportBusy)throw Error('Finish the active operation and try again.');
+            const oldSurvey=regionalState.survey,bounds=currentBounds();
+            const sameBounds=oldSurvey?.regionId===regionSelect.value&&oldSurvey.bounds.every((value,index)=>value===bounds[index]);
+            const survey=regionalSelection(bounds,regionSelect.value,sameBounds?oldSurvey.line:'diagonal');
+            const [w,s,e,n]=survey.bounds;
             const mode=starter?'published':val('regionalSeabedMode');
             const seabed=regionalSeabed({mode,depth:num('regionalSeabedDepth')});
-            const [bathymetry, horizon] = await Promise.all([
+            const first=!initializedRegions.has(survey.regionId);
+            report(statusId,'Updating the regional survey…');
+            const [bathymetry,horizon]=await Promise.all([
                 regionalLoadBathymetry(survey.regionId),
-                starter?regionalPublishedHorizon(survey.regionId):null
+                first&&Object.hasOwn(globSedRegions,survey.regionId)
+                    ?regionalPublishedHorizon(survey.regionId).catch(()=>null):null
             ]);
-            if (!regionalWorkspaceActive || pendingSurvey!==survey || busy || largeProcessing || labJobActive || traceExportBusy || researchGrid) throw Error('The current workspace is busy or has an imported Vp grid.');
+            if(revision!==surveyRevision||!regionalWorkspaceActive)return;
             const is2D = (starter?starterControls.dim:val('dim')) === '2D', lat = (s+n)/2, lon = (w+e)/2;
             const centreDepth = -regionalSample(bathymetry,lon,lat,true);
             if (!(centreDepth>0)) throw Error('Select a survey centred on offshore bathymetry coverage.');
@@ -20181,9 +20186,11 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
             const [,bottomY]=regionalUtm(lon,s,survey.zone,survey.south);
             const x0=westX, y0=diagonal?northY:topY;
             const lx=diagonal?Math.hypot(eastX-x0,southY-y0):Math.round(eastX-x0);
+            const dx=starter?starterControls.dx:num('dx'), dy=starter?starterControls.dy:num('dy');
+            if(!(dx>0&&dy>0))throw Error('Enter positive bin spacing.');
             const ly=Math.round(topY-bottomY);
             const az=diagonal?(Math.atan2(eastX-x0,southY-y0)*180/Math.PI+360)%360:90;
-            if (lx < (starter?starterControls.dx:num('dx')) || (!is2D && ly < num('dy'))) throw Error('Increase survey extent or reduce bin size.');
+            if (lx < dx || (!is2D && ly < dy)) throw Error('Increase survey extent or reduce bin size.');
             const footprint=diagonal?[[x0,y0],[eastX,southY]]
                 :[[x0,y0],[eastX,y0],...(is2D?[]:[[x0,bottomY],[eastX,bottomY]])];
             const depths = footprint.map(([x,y])=>-regionalSample(bathymetry,...regionalLonLat(x,y,survey.zone,survey.south),true));
@@ -20203,32 +20210,37 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
                 $(id).value = value;
             }
             const existing=regionalState.horizons;
-            const horizons=horizon&&!existing.some(h=>h.regionId===survey.regionId&&h.name===horizon.name)
-                &&existing.length<12?[...existing,horizon]:existing;
+            const covered=horizon&&[...footprint,regionalUtm(lon,lat,survey.zone,survey.south)]
+                .every(xy=>Number.isFinite(regionalSample(horizon.grid,...regionalLonLat(...xy,survey.zone,survey.south))));
+            const horizons=covered&&!existing.some(h=>h.regionId===survey.regionId)&&existing.length<12
+                ?[...existing,horizon]:existing;
             regionalState = {...regionalState, enabled:true, survey, bathymetry, seabed,horizons};
+            initializedRegions.add(survey.regionId);
+            committedGeometry=snapshot().filter(([id])=>geometryIds.includes(id));
             resumeRegional=true;
-            unlocked=4;
             dimensionUI();
-            changed();
-            if(starter)showStep(currentStep);
-            else showStep(2,true,true);
+            if(currentStep===0)drawMap();
+            if(currentStep===4)summarize();
             refresh();
-            report('regionalCatalogueStatus',seabed.mode==='constant'?'Constant seabed applied.':'Published seabed applied.');
+            if(statusId==='regionalSeabedStatus')report(statusId,seabed.mode==='constant'?'Constant seabed applied.':'Published seabed applied.');
+            changed();
         }catch(error){
-            report(starter?'regionalSurveyStatus':'regionalSeabedStatus',error.message);
-        }finally{applying=false;button.disabled=false;resultState();}
+            if(revision!==surveyRevision)return;
+            restore(committedGeometry);
+            const previous=regionalSeabed(regionalState.seabed);
+            $('regionalSeabedMode').value=previous.mode;
+            if(previous.mode==='constant')$('regionalSeabedDepth').value=previous.depth;
+            $('regionalSeabedMode').onchange();
+            dimensionUI();
+            report(statusId,error.message+(regionalState.enabled?' The last valid model settings are retained.':''));
+        }finally{
+            if(revision===surveyRevision){
+                regionalSurveyPending=false;
+                resultState();
+                if(canLiveUpdate()&&liveDirty)armLive();
+            }
+        }
     }
-    $('regionalInsertSeabed').onclick=()=>applySeabed();
-
-    $('regionalConfirmHorizons').onclick=()=>{
-        if(!regionalState.enabled)return;
-        showStep(3,true,true);
-    };
-
-    $('regionalConfirmIntervals').onclick=()=>{
-        try{validateIntervals();showStep(4,true,true);}
-        catch(error){report('regionalIntervalStatus',error.message);}
-    };
 
     $('regionalViewResult').onclick=()=>{
         const plot=$('view');
@@ -20243,7 +20255,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     }
 
     $('regionalCheck').onclick=async()=>{
-        if(checking||active()||!regionalState.enabled)return;
+        if(checking||active()||regionalSurveyPending||!regionalState.enabled)return;
         checking=true;
         resultState();
         clearQc();
@@ -20275,9 +20287,9 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     };
 
     $('regionalCreate').onclick=async()=>{
-        if(!regionalState.enabled||active())return;
+        if(!regionalState.enabled||active()||regionalSurveyPending)return;
         try{validateIntervals();}
-        catch(error){report('regionalIntervalStatus',error.message);showStep(3,false,true);return;}
+        catch(error){report('regionalIntervalStatus',error.message);showPanel(3,true);return;}
         $('regionalCreate').disabled=true;
         clearQc();
         report('regionalSyntheticQc','Checking every survey bin…');
@@ -20288,7 +20300,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
     document.addEventListener('seismodel-generated',()=>{
         const wasHidden=!$('regionalEmpty').hidden;
         resultState();
-        if (regionalWorkspaceActive && unlocked>=4) {
+        if (regionalWorkspaceActive) {
             const qc=D?.c.regional?.qc;
             if (studioPerf.modelTask?.state==='Complete' && qc) {
                 showQc(D.c,D.c.domain==='Time'
@@ -20317,12 +20329,13 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
             grid.append(wrapper);
             input.addEventListener('change', () => {
                 try {
-                    update(regionalInterval(inputs.map(el=>el.valueAsNumber)));
-                    inputs.forEach(el => el.removeAttribute('aria-invalid'));
+                    values=regionalInterval(inputs.map((el,index)=>el.value===''?values[index]:el.valueAsNumber));
+                    update(values);
+                    inputs.forEach((el,index)=>{el.value=values[index];});
                     report('regionalIntervalStatus','Interval properties applied.');
                     if (regionalState.enabled) changed();
                 } catch (error) {
-                    input.setAttribute('aria-invalid','true');
+                    inputs.forEach((el,index)=>{el.value=values[index];});
                     report('regionalIntervalStatus',error.message+' The previous interval is still active.');
                 }
             });
@@ -20355,9 +20368,9 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         report('regionalPublishedStatus',available
             ?'GlobSed estimates the base of sediment below the seabed. The supplied interval properties are editable modeling defaults.'
             :'GlobSed has incomplete coverage at this region’s default survey. You can import a local grid.');
-        if(pendingSurvey){
-            const source=regionalSource(pendingSurvey.regionId);
-            report('regionalSeabedRegion',regionalGet(pendingSurvey.regionId).name+' · '+source.title+' · '+source.datum+' datum');
+        if(survey){
+            const source=regionalSource(survey.regionId);
+            report('regionalSeabedRegion',regionalGet(survey.regionId).name+' · '+source.title+' · '+source.datum+' datum');
         }
         const active=enabled?'Active · '+regionalGet(survey.regionId).name+' · WGS 84 / UTM '+survey.zone+(survey.south?'S':'N')
             +' · '+regionalCrs(survey.zone,survey.south)+' · '+regionalSource(survey.regionId).datum+' datum. Seismic output is synthetic.'
@@ -20367,8 +20380,6 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
         list.replaceChildren();
         intervals.replaceChildren(properties('Below seabed',top,value=>{regionalState={...regionalState,top:value};}));
         const indexes = horizons.map((h,i)=>h.regionId===id?i:-1).filter(i=>i>=0);
-        $('regionalConfirmHorizons').textContent=indexes.some(i=>horizons[i].included)
-            ?'Continue to interval properties':'Continue with seabed only';
         indexes.forEach((i,position) => {
             const h=horizons[i];
             const entry = document.createElement('details'), summary = document.createElement('summary'), meta = document.createElement('p');
