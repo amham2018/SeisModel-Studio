@@ -12,7 +12,17 @@ const gridStatus = text => e('earthGridStatus').textContent = text;
 let gridRequest = 0;
 e('earthGridImportHost').append(e('rdImport').closest('details'));
 const benchmarkSelect=e('earthBenchmark');
-for(const [id,grid] of benchmarkGrids)benchmarkSelect.add(new Option(grid.name,id));
+const benchmarkGroups=new Map();
+for(const [id,grid] of benchmarkGrids){
+ const label=grid.group??'Published benchmarks';
+ if(!benchmarkGroups.has(label)){
+  const group=document.createElement('optgroup');
+  group.label=label;
+  benchmarkSelect.append(group);
+  benchmarkGroups.set(label,group);
+ }
+ benchmarkGroups.get(label).append(new Option(grid.name,id));
+}
 function showBenchmark(){
  const {nx,ny,nz,dx,dy,dz,source,note}=benchmarkGrids.get(benchmarkSelect.value);
  const horizontal=ny===1?dx+' m':dx+' × '+dy+' m';

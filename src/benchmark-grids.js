@@ -6,6 +6,7 @@
 @@SEIS_INCLUDE:src/data/los-angeles-basin-vp.js@@
 @@SEIS_INCLUDE:src/data/fwi-fault-vp.js@@
 @@SEIS_INCLUDE:src/data/fwi-overthrust-vp.js@@
+@@SEIS_INCLUDE:src/data/geofwi-vp.js@@
 const benchmarkGrids = new Map([
     ['marmousi2-vp-10m', {name:'Marmousi2', nx:1701, ny:1, nz:351, dx:10, dz:10, data:marmousi2Vp, source:'https://zenodo.org/records/23469300'}],
     ['seg-eage-salt-vp', {name:'SEG/EAGE 3D Salt', nx:136, ny:136, nz:70, dx:100, dy:100, dz:60,
@@ -24,10 +25,22 @@ const benchmarkGrids = new Map([
         data:fwiOverthrustVp, source:'https://zenodo.org/records/23126067'}],
 ]);
 
+const geoFwiFamilies = {fold:'Folded layers',fault:'Faults',salt:'Salt bodies'};
+for (const [index,family,layers,data] of geoFwiVp) {
+    benchmarkGrids.set('geofwi-'+index, {
+        name:layers+' layers · sample '+index,
+        displayName:'GeoFWI '+family+' · '+layers+' layers · sample '+index,
+        group:'GeoFWI · '+geoFwiFamilies[family],
+        nx:100, ny:1, nz:100, dx:10, dz:10, data,
+        source:'https://zenodo.org/records/24061019',
+        note:'Published synthetic realization, zero-based source index '+index+'.',
+    });
+}
+
 async function readBenchmarkGrid(id) {
     const source = benchmarkGrids.get(id);
     if (!source) throw Error('Unknown bundled benchmark grid');
-    const {nx,ny,nz,dx,dy,dz,name,data} = source;
+    const {nx,ny,nz,dx,dy,dz,name,data,displayName} = source;
     studioCheckAllocation(nx*ny*nz*6,'Benchmark velocity grid');
     const bytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));
     const decoded = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -38,5 +51,5 @@ async function readBenchmarkGrid(id) {
         const previous = i%(nx*nz)<nz ? 0 : values[i-nz];
         values[i] = (previous + packed.getUint16(i*2,true)) & 65535;
     }
-    return {benchmarkId:id,name,nx,ny,nz,dx,dy,dz,rho:2.2,values};
+    return {benchmarkId:id,name:displayName??name,nx,ny,nz,dx,dy,dz,rho:2.2,values};
 }

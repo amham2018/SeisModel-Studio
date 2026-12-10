@@ -19,6 +19,38 @@ try {
     await page.locator('#earthGridTab').click();
     assert.equal(await page.locator('#earthAnaloguePanel').isVisible(),false);
 
+    const geoFwiOptions = await page.locator('#earthBenchmark optgroup').evaluateAll(groups =>
+        groups.filter(group => group.label.startsWith('GeoFWI')).map(group => ({
+            label:group.label, ids:[...group.children].map(option => option.value),
+        })));
+    assert.deepEqual(geoFwiOptions.map(group => group.label),[
+        'GeoFWI · Folded layers','GeoFWI · Faults','GeoFWI · Salt bodies',
+    ]);
+    const hashes = new Set();
+    for (const {ids} of geoFwiOptions) {
+        assert.equal(ids.length,20);
+        for (const id of ids) {
+            await page.locator('#earthBenchmark').selectOption(id);
+            await page.locator('#earthBenchmarkLoad').click();
+            await page.waitForFunction(id => D?.c.importGrid?.benchmarkId === id && !busy && !liveDirty,id);
+            const result = await page.evaluate(async () => {
+                const {nx,ny,nz,dx,dz,values} = D.c.importGrid;
+                const hash = await crypto.subtle.digest('SHA-256',values);
+                return {
+                    geometry:[nx,ny,nz,dx,dz],
+                    uniqueHash:[...new Uint8Array(hash)].join(','),
+                    valid:values.length===10000 && values.every(v => v>=1000 && v<=12000),
+                    seismic:D.arr.some(v => v!==0),
+                };
+            });
+            assert.deepEqual(result.geometry,[100,1,100,10,10],id);
+            assert.ok(result.valid && result.seismic,id);
+            hashes.add(result.uniqueHash);
+        }
+    }
+    assert.equal(hashes.size,60);
+    console.log('All 60 GeoFWI grids loaded offline and generated seismic.');
+
     for (const [id, expected] of [
         ['marmousi2-vp-10m', [1701,1,351,10,10,1028,4700]],
         ['seg-eage-salt-vp', [136,136,70,100,60,1500,4482]],
