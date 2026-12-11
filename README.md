@@ -177,6 +177,10 @@ Compute envelope, instantaneous phase (radians), instantaneous frequency (Hz in 
 
 QC plots show amplitude histogram, a central-trace amplitude spectrum and current/clean trace comparison. The reported reference-to-difference energy ratio includes all enabled effects, not just random noise. Phase spectrum, F-K spectrum, spatial RMS/SNR maps, dip/azimuth, curvature and spectral decomposition remain future work.
 
+### Pseudo-relief seismic display
+
+In the **Seismic** viewer, select **Seismic rendering → Pseudo-relief + RWB amplitude** for an inline or crossline section. The display computes the analytic envelope of each trace, applies the Hilbert transform to that envelope, and blends the resulting signed shading with red–white–blue seismic amplitudes. Adjust **Gain** to control contrast. Horizontal slices use variable density. The rendering affects the display and the section PNG. Numerical exports retain the seismic amplitudes.
+
 ### ML dataset generation
 
 Choose 1–1000 realizations. Each ZIP is intended to contain noisy.npy, clean.npy, velocity.npy, density.npy, impedance.npy, body_mask.npy and metadata.json. The mask is binary occupancy of modeled geological bodies, not a per-facies or per-fault label. The seed is incremented per realization; geometry and selected preset are otherwise held fixed, so models are not independently randomized in all parameters. The clean reference keeps body-mode material contrasts while removing modeled seismic effects; verify pairs and material alignment before research use. Current batch synthesis uses direct trace generation rather than the complete lateral-correction pipeline.
