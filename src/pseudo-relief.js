@@ -23,7 +23,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     const length = labFFTSize(2*rows);
     try{
         if(cols*rows>4*1024*1024)throw Error('section exceeds display limit');
-        studioCheckAllocation(cols*rows*16+length*16,'Pseudo-relief');
+        studioCheckAllocation(cols*rows*24+length*16,'Pseudo-relief');
     }catch(error){
         entry.status = error.message;
         return entry;
@@ -61,7 +61,17 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
             }
             // Center and normalize each sample within a vertical window.
             // A section-wide floor limits the boost in quiet intervals.
-            const floor=Math.max(.22*Math.sqrt(power/values.length),.19*peak,1e-30);
+            const floor=Math.max(.24*Math.sqrt(power/values.length),.12*peak,1e-30);
+            // Scale the confidence gate from the section, so one bright spike does not
+            // suppress every other event. Sample uniformly without sorting the full grid.
+            const sampled=[];
+            const stride=Math.max(1,Math.floor(envelope.length/8192));
+            for(let i=0;i<envelope.length;i+=stride)sampled.push(envelope[i]);
+            sampled.sort((a,b)=>a-b);
+            const median=sampled[Math.floor(.5*(sampled.length-1))];
+            const reference=sampled[Math.floor(.985*(sampled.length-1))];
+            const noise=Math.max(1.8*median,.04*reference);
+            const span=Math.max(.40*reference,.75*noise,.012*peak,1e-30);
             const window=dataset.c.domain==='Depth'?240:160;
             const radius=Math.min(rows-1,Math.max(4,Math.round(window/(2*verticalStep(dataset.c)))));
             for(let i=0;i<cols;i++){
@@ -97,8 +107,8 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                 for(let j=0;j<rows;j++){
                     const up=Math.max(0,j-2), down=Math.min(rows-1,j+2);
                     // Reduce relief where the trace envelope is at the noise floor.
-                    const energy=(envelope[center+up]+2*envelope[center+j]+envelope[center+down])*.25/peak;
-                    const confidence=Math.max(0,Math.min(1,(energy-.065)/.22));
+                    const energy=(envelope[center+up]+2*envelope[center+j]+envelope[center+down])*.25;
+                    const confidence=Math.max(0,Math.min(1,(energy-noise)/span));
                     const weight=confidence*confidence*(3-2*confidence);
                     slopeX[center+j]=weight*(values[right+up]-values[left+up]
                         +2*(values[right+j]-values[left+j])+values[right+down]-values[left+down])/8;
@@ -111,7 +121,29 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     deadline=performance.now()+10;
                 }
             }
-            entry.slopes={x:slopeX,y:slopeY};
+            // Average only similar local slopes. This limits speckle on continuous
+            // reflectors while retaining abrupt changes at faults.
+            const smoothX=new Float32Array(values.length),smoothY=new Float32Array(values.length);
+            for(let i=0;i<cols;i++){
+                const left=Math.max(0,i-1)*rows, center=i*rows, right=Math.min(cols-1,i+1)*rows;
+                for(let j=0;j<rows;j++){
+                    const k=center+j, dx=slopeX[k],dy=slopeY[k];
+                    const tilt=Math.max(-2,Math.min(2,Math.round(-dx*2*dy/(dy*dy+.012))));
+                    const a=left+Math.max(0,Math.min(rows-1,j-tilt));
+                    const b=right+Math.max(0,Math.min(rows-1,j+tilt));
+                    const wa=studioReliefSlopeWeight(dx,dy,slopeX[a],slopeY[a]);
+                    const wb=studioReliefSlopeWeight(dx,dy,slopeX[b],slopeY[b]);
+                    const total=2+wa+wb;
+                    smoothX[k]=(2*dx+wa*slopeX[a]+wb*slopeX[b])/total;
+                    smoothY[k]=(2*dy+wa*slopeY[a]+wb*slopeY[b])/total;
+                }
+                if(performance.now()>=deadline){
+                    await new Promise(resolve=>setTimeout(resolve,0));
+                    if(studioReliefCache!==entry||D!==dataset)return;
+                    deadline=performance.now()+10;
+                }
+            }
+            entry.slopes={x:smoothX,y:smoothY};
             entry.status='';
         }catch(error){
             entry.status=error.message;
@@ -148,9 +180,16 @@ function studioReliefSettings(c){
     return {top,bottom,strength:valid?slider.valueAsNumber/100:0};
 }
 
+function studioReliefSlopeWeight(dx,dy,x,y){
+    if(dx*x+dy*y<=0)return 0;
+    return 1/(1+24*((dx-x)**2+(dy-y)**2));
+}
+
 function studioReliefShade(dx,dy){
-    // Upper-left illumination of the local surface normal.
-    const incidence=(.62+.32*dx+.72*dy)/Math.sqrt(1+dx*dx+dy*dy);
-    const contrast=incidence-.62;
-    return 156+contrast*(contrast<0?166:214);
+    // One oblique key and a broad, high fill from the opposite side.
+    const length=Math.sqrt(1+dx*dx+dy*dy);
+    const key=Math.max(0,(.56+.40*dx+.725*dy)/length);
+    const fill=Math.max(0,(.91-.32*dx+.26*dy)/length);
+    const diffuse=.79*(key-.56)+.21*(fill-.91);
+    return 152+diffuse*(diffuse<0?218:235);
 }
