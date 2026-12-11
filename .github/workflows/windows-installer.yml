@@ -1,0 +1,102 @@
+name: Windows desktop installer
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop/windows-installer, main]
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/windows-installer.yml', 'src/**', 'scripts/build.mjs']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Verify standalone application
+        run: |
+          node scripts/build.mjs --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --check desktop/main.cjs
+      - name: Resolve and audit dependencies before executing install scripts
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force reports
+          if (!(Test-Path package-lock.json)) {
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          Copy-Item package-lock.json reports/package-lock.json
+          npm audit --audit-level=high --json | Out-File -Encoding utf8 reports/npm-audit.json
+          $audit = $LASTEXITCODE
+          npm sbom --package-lock-only --sbom-format cyclonedx | Out-File -Encoding utf8 reports/sbom.cdx.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($audit -ne 0) { throw "Dependency audit failed or reported high/critical vulnerabilities" }
+          npm ci --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $verified = $false
+          for ($attempt = 1; $attempt -le 4; $attempt++) {
+            # Preserve output and exit status; only retry transport/registry failures.
+            $output = & npm audit signatures 2>&1
+            $code = $LASTEXITCODE
+            $output | Tee-Object -FilePath reports/npm-signatures.txt -Append
+            if ($code -eq 0) { $verified = $true; break }
+            $message = $output | Out-String
+            if ($message -notmatch 'FETCH_ERROR|ECONNRESET|ETIMEDOUT|EAI_AGAIN|E502|E503|E504|E429' -or $message -match 'EINTEGRITY|invalid signature|signature mismatch|missing signature|verification failed') {
+              throw "Package signature verification failed (exit $code)"
+            }
+            if ($attempt -lt 4) {
+              Write-Warning "Registry request failed; retrying signature verification ($attempt/4)"
+              Start-Sleep -Seconds (10 * $attempt)
+            }
+          }
+          if (!$verified) { throw 'Package signature verification unavailable after retries; installer publication blocked' }
+          npm rebuild
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Stage and package desktop application
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop/app
+          Copy-Item index.html,logo.svg desktop/app/
+          $version = (Get-Content src/version.txt -Raw).Trim()
+          Set-Location desktop
+          npm version $version --no-git-tag-version --allow-same-version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Scan installer and unpacked application with Microsoft Defender
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $report = 'desktop/reports/defender.txt'
+          $status = Get-MpComputerStatus
+          $status | Select-Object AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureVersion,AntivirusSignatureLastUpdated | Out-File $report
+          if (!$status.AntivirusEnabled) { throw 'Defender unavailable; cannot verify installer' }
+          Update-MpSignature
+          $mp = Get-ChildItem "$env:ProgramData/Microsoft/Windows Defender/Platform/*/MpCmdRun.exe" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if (!$mp) { throw 'Defender CLI unavailable' }
+          $setup = @(Get-ChildItem desktop/dist/*Setup.exe)
+          if ($setup.Count -ne 1) { throw 'Expected exactly one installer' }
+          foreach ($target in @($setup[0].FullName, (Resolve-Path desktop/dist/win-unpacked).Path)) {
+            & $mp.FullName -Scan -ScanType 3 -File $target -DisableRemediation -ReturnHR 2>&1 | Tee-Object -FilePath $report -Append
+            if ($LASTEXITCODE -ne 0) { throw "Defender scan failed or detected a threat: $LASTEXITCODE" }
+          }
+          Get-FileHash $setup[0].FullName -Algorithm SHA256 | Format-List | Out-File desktop/reports/SHA256.txt
+          Get-AuthenticodeSignature $setup[0].FullName | Select-Object Status,StatusMessage | Format-List | Out-File desktop/reports/authenticode.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: SeisModel-Studio-security-reports
+          path: desktop/reports/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: SeisModel-Studio-Windows-x64
+          path: desktop/dist/*Setup.exe
+          if-no-files-found: error
