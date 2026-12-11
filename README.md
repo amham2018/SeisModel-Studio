@@ -6,6 +6,8 @@
 
 **[Launch SeisModel Studio — Live website](https://amham2018.github.io/SeisModel-Studio/)**
 
+[Seismic Explorers](https://amham2018.github.io/SeisModel-Studio/explorers/) · [Design Toolkit](https://amham2018.github.io/SeisModel-Studio/design-toolkit/) · [Layout Editor](https://amham2018.github.io/SeisModel-Studio/layout-editor/)
+
 Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
 
 Created by Ameur Hamdane · All rights reserved
@@ -30,7 +32,7 @@ Edit the ordered source fragments under `src/`, then run `node scripts/build.mjs
 
 ## Run
 
-Open `index.html` in a modern browser. The application is self-contained; no build, backend, external JavaScript libraries or numerical dataset downloads are needed for modeling. A browser must support Blob-backed Web Workers for parallel generation. Single-thread mode is available.
+Open [SeisModel Studio](https://amham2018.github.io/SeisModel-Studio/) in a modern browser. The application is self-contained; no build, backend, external JavaScript libraries or numerical dataset downloads are needed for modeling. A browser must support Blob-backed Web Workers for parallel generation. Single-thread mode is available.
 
 ## Features
 
@@ -67,7 +69,7 @@ Published model and dataset links appear in the application. See [SEG Open Data]
 
 ### Published benchmark grids
 
-In **Earth model → Grid-Based Models**, select a benchmark and click **Load benchmark grid**. The standalone app contains the compressed Vp data and can load it offline. Loading sets the survey geometry to the grid’s extent and horizontal spacing. The synthetic output starts at 10 m depth sampling and the velocity grid keeps its listed sample interval. A saved Studio project records the selected bundled benchmark so it can reopen the same grid without embedding the volume in the project JSON. External NPY and raw float32 imports are available in the same panel.
+In **Earth model → Grid-Based Models**, select a benchmark and click **Load benchmark grid**. The hosted app includes the compressed Vp data. Loading sets the survey geometry to the grid’s extent and horizontal spacing. The synthetic output starts at 10 m depth sampling and the velocity grid keeps its listed sample interval. A saved Studio project records the selected bundled benchmark so it can reopen the same grid without embedding the volume in the project JSON. External NPY and raw float32 imports are available in the same panel.
 
 | Benchmark | Grid (X × Y × depth) | Spacing | Source |
 |---|---:|---|---|
