@@ -471,16 +471,18 @@ function studioEventPreview(c,mode,x,y,o,s,arr){
  return studioEventCache={dataset:D,key,kind,at:(i,j)=>values[i*c.ns+j]};
 }
 @@SEIS_INCLUDE:src/pseudo-relief.js@@
+@@SEIS_INCLUDE:src/relief-orbit.js@@
 function draw(){const style=val('renderStyle'),map=val('display')==='Time slice',reliefMode=style==='pseudoRelief'&&!map;
 for(let id of ['traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor'])$(id).disabled=map||reliefMode;
 $('paletteTrigger')?.toggleAttribute('disabled',reliefMode);
 $('reliefSetup').hidden=!reliefMode||!D;
-if(!reliefMode||!D)studioReliefCache=null;
+if(!reliefMode||!D){studioReliefCache=null;updateReliefOrbit(null);}
 if(!D)return;let {c,arr,peak}=D,cv=$('view'),{ctx,w,h}=studioPlotCanvas(cv),mode=val('display'),x=clamp(num('ix'),c.nx-1),y=clamp(num('iy'),c.ny-1),o=clamp(num('io'),c.nout-1),s=clamp(num('slice')/verticalStep(c),c.ns-1),W=w-STUDIO_PLOT_LEFT-20,H=h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM,cols=mode==='Crossline section'?c.ny:c.nx,rows=mode==='Time slice'?c.ny:c.ns;
 if(!zoomData||zoomData.c.nx!==c.nx||zoomData.c.ny!==c.ny||zoomData.c.ns!==c.ns||zoomData.c.domain!==c.domain||zoomMode!==mode){resetZoom();zoomData=D;zoomMode=mode;}zoomData=D;const isolated=studioEventPreview(c,mode,x,y,o,s,arr);let at=isolated?isolated.at:(i,j)=>{if(mode==='Time slice')return arr[index(c,i,j,o)*c.ns+s];return arr[(mode==='Crossline section'?index(c,x,i,o):index(c,i,y,o))*c.ns+j]};let x0=zoom.x*cols,y0=zoom.y*rows,nx=cols/zoom.zx,ny=rows/zoom.zy;let xi=u=>clamp(Math.floor(x0+u*nx),cols-1),yi=v=>clamp(Math.floor(y0+v*ny),rows-1);const norm=Math.max(Math.abs(peak)||0,1e-30);
 const relief=reliefMode?studioPseudoRelief(D,mode,mode==='Crossline section'?x:y,o,isolated,cols,rows,at,norm):null;
 const step=map?1:verticalStep(c);
 const reliefSettings=reliefMode?studioReliefSettings(c):null;
+if(reliefMode)updateReliefOrbit({entry:relief,at,cols,rows,step,materialGain:num('gain')*Number(val('polarity')),...reliefSettings});
 const title=(map&&c.domain==='Depth'?'Depth slice':mode)+' · '+c.dim+(isolated?' · Isolated '+isolated.kind:'')
     +(reliefMode?' · '+(relief.status||'Pseudo-relief'):'');
 axes(ctx,w,h,title,mode==='Crossline section'?'Crossline bin':'Inline bin',map?'Crossline bin':c.domain==='Depth'?'Depth (m)':'Time (ms)',cols-1,Math.round((rows-1)*step));

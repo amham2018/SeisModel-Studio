@@ -157,7 +157,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     deadline=performance.now()+10;
                 }
             }
-            entry.slopes={x:smoothX,y:smoothY,horizon,materialScale};
+            entry.slopes={x:smoothX,y:smoothY,horizon,materialScale,height};
             entry.status='';
         }catch(error){
             entry.status=error.message;
