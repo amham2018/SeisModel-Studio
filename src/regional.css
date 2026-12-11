@@ -1,7 +1,6 @@
 #modelingWorkflow { display: flex; gap: 6px; width: min(100% - 20px, 1800px); margin: 8px auto 5px; }
 #modelingWorkflow button { width: auto; min-height: 32px; padding: 4px 12px; }
 #modelingWorkflow button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
-#workflowLoad { margin-inline-start: auto; }
 #regionalWorkspace h2 { margin-bottom: 7px; }
 #regionalSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: 10px; }
 #regionalSteps button { width: 100%; min-height: 30px; padding: 3px 4px; }
@@ -29,7 +28,6 @@
 #regionalEmpty { padding: 24px 16px; min-height: 220px; color: var(--text); }
 @media(max-width: 425px) {
   #modelingWorkflow { flex-wrap: wrap; }
-  #workflowLoad { margin-inline-start: 0; }
 }
 #regionalQcDetails { margin-block: 8px; overflow-x: auto; }
 #regionalQcDetails table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
