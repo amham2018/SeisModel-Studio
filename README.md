@@ -179,7 +179,7 @@ QC plots show amplitude histogram, a central-trace amplitude spectrum and curren
 
 ### Pseudo-relief seismic display
 
-In the **Seismic** viewer, select **Seismic rendering → Pseudo-relief + RWB amplitude** for an inline or crossline section. The display computes the analytic envelope of each trace, applies the Hilbert transform to that envelope, and blends the resulting signed shading with red–white–blue seismic amplitudes. Adjust **Gain** to control contrast. Horizontal slices use variable density. The rendering affects the display and the section PNG. Numerical exports retain the seismic amplitudes.
+In the **Seismic** viewer, select **Seismic rendering → Pseudo-relief + RWB amplitude** for an inline or crossline section. The display computes the analytic envelope of each trace, applies the Hilbert transform to that envelope, and blends the resulting signed shading with red–white–blue seismic amplitudes. Open **Pseudo-relief setup** to enter the top and bottom of the shaded interval and choose the relief strength. Leave both bounds blank to shade the full section. The bounds use metres in depth sections and milliseconds in time sections. Adjust **Gain** to control contrast. Horizontal slices use variable density. The rendering affects the display and the section PNG. Numerical exports retain the seismic amplitudes.
 
 ### ML dataset generation
 

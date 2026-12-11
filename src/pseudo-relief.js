@@ -66,3 +66,27 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     },0);
     return entry;
 }
+
+
+let studioReliefDomain = null;
+function studioReliefSettings(c){
+    const unit = c.domain==='Depth'?'m':'ms';
+    const axis = c.domain==='Depth'?'depth':'time';
+    const max = Number(((c.ns-1)*verticalStep(c)).toFixed(6));
+    const first = $('reliefTop'), last = $('reliefBottom');
+    if(studioReliefDomain!==c.domain){
+        first.value = last.value = '';
+        $('reliefTopLabel').textContent = 'Top '+axis+' ('+unit+')';
+        $('reliefBottomLabel').textContent = 'Bottom '+axis+' ('+unit+')';
+        studioReliefDomain = c.domain;
+    }
+    first.max = last.max = last.placeholder = max;
+    const top = first.value===''?0:first.valueAsNumber;
+    const bottom = last.value===''?max:last.valueAsNumber;
+    const valid = first.validity.valid&&last.validity.valid&&top<bottom;
+    const message = valid?'Shading interval: '+top+'–'+bottom+' '+unit+'. Leave bounds blank for the full section.'
+        :'Enter an increasing interval between 0 and '+max+' '+unit+'.';
+    const status = $('reliefRangeStatus');
+    if(status.textContent!==message)status.textContent=message;
+    return {top,bottom,strength:valid?num('reliefStrength'):0};
+}

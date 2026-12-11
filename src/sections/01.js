@@ -474,11 +474,13 @@ function studioEventPreview(c,mode,x,y,o,s,arr){
 function draw(){const style=val('renderStyle'),map=val('display')==='Time slice',reliefMode=style==='pseudoRelief'&&!map;
 for(let id of ['traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor'])$(id).disabled=map||reliefMode;
 $('paletteTrigger')?.toggleAttribute('disabled',reliefMode);
+$('reliefSetup').hidden=!reliefMode||!D;
 if(!reliefMode||!D)studioReliefCache=null;
 if(!D)return;let {c,arr,peak}=D,cv=$('view'),{ctx,w,h}=studioPlotCanvas(cv),mode=val('display'),x=clamp(num('ix'),c.nx-1),y=clamp(num('iy'),c.ny-1),o=clamp(num('io'),c.nout-1),s=clamp(num('slice')/verticalStep(c),c.ns-1),W=w-STUDIO_PLOT_LEFT-20,H=h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM,cols=mode==='Crossline section'?c.ny:c.nx,rows=mode==='Time slice'?c.ny:c.ns;
 if(!zoomData||zoomData.c.nx!==c.nx||zoomData.c.ny!==c.ny||zoomData.c.ns!==c.ns||zoomData.c.domain!==c.domain||zoomMode!==mode){resetZoom();zoomData=D;zoomMode=mode;}zoomData=D;const isolated=studioEventPreview(c,mode,x,y,o,s,arr);let at=isolated?isolated.at:(i,j)=>{if(mode==='Time slice')return arr[index(c,i,j,o)*c.ns+s];return arr[(mode==='Crossline section'?index(c,x,i,o):index(c,i,y,o))*c.ns+j]};let x0=zoom.x*cols,y0=zoom.y*rows,nx=cols/zoom.zx,ny=rows/zoom.zy;let xi=u=>clamp(Math.floor(x0+u*nx),cols-1),yi=v=>clamp(Math.floor(y0+v*ny),rows-1);const norm=Math.max(Math.abs(peak)||0,1e-30);
 const relief=reliefMode?studioPseudoRelief(D,mode,mode==='Crossline section'?x:y,o,isolated,cols,rows,at,norm):null;
 const step=map?1:verticalStep(c);
+const reliefSettings=reliefMode?studioReliefSettings(c):null;
 const title=(map&&c.domain==='Depth'?'Depth slice':mode)+' · '+c.dim+(isolated?' · Isolated '+isolated.kind:'')
     +(reliefMode?' · '+(relief.status||'Pseudo-relief'):'');
 axes(ctx,w,h,title,mode==='Crossline section'?'Crossline bin':'Inline bin',map?'Crossline bin':c.domain==='Depth'?'Depth (m)':'Time (ms)',cols-1,Math.round((rows-1)*step));
@@ -489,19 +491,20 @@ let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/nor
  const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
  for(let j=0;j<rh;j++){
   const v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;
+  const mix=reliefValues&&v*step>=reliefSettings.top&&v*step<=reliefSettings.bottom?reliefSettings.strength:0;
   for(let i=0;i<rw;i++){
    const u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;
    const a=((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy;
    const k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;
    let shade=0;
-   if(reliefValues){
+   if(mix){
     const r=reliefValues,m0=i0*rows,m1=i1*rows;
     const value=((1-fx)*r[m0+j0]+fx*r[m1+j0])*(1-fy)+((1-fx)*r[m0+j1]+fx*r[m1+j1])*fy;
     shade=160+83*Math.tanh(value*gain/relief.scale);
    }
    for(let channel=0;channel<3;channel++){
     const color=lut[lo*3+channel]*(1-f)+lut[hi*3+channel]*f;
-    image.data[k+channel]=reliefValues?Math.round(.43*color+.57*shade):Math.round(color);
+    image.data[k+channel]=Math.round(color+mix*(shade-color));
    }
    image.data[k+3]=255;
   }
@@ -521,7 +524,7 @@ $('renderStyle').title=map?'Map slices use variable density. Pseudo-relief and w
     :reliefMode?'Hilbert transform of the amplitude envelope blended with red–white–blue seismic.':'';
 ctx.strokeStyle='#a4b1bb';ctx.lineWidth=1;ctx.strokeRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.fillStyle='#4b6175';ctx.font='12px Arial, sans-serif';for(let k=0;k<=5;k++){let u=k/5;ctx.textAlign='center';ctx.fillText(String(xi(u)),STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H+15);ctx.beginPath();ctx.moveTo(STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H);ctx.lineTo(STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H+4);ctx.moveTo(STUDIO_PLOT_LEFT-5,STUDIO_PLOT_TOP+u*H);ctx.lineTo(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP+u*H);ctx.stroke();ctx.textAlign='right';ctx.fillText(String(Math.round(yi(u)*step)),STUDIO_PLOT_LEFT-9,STUDIO_PLOT_TOP+3+u*H);}ctx.textAlign='start';studioNativeAxes(cv,w,h,{L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,R:STUDIO_PLOT_LEFT+W,B:STUDIO_PLOT_TOP+H,title,xlabel:mode==='Crossline section'?'Crossline bin':'Inline bin',ylabel:mode==='Time slice'?'Crossline bin':c.domain==='Depth'?'Depth (m)':'Time (ms)',xTicks:studioTickList(5,xi),yTicks:studioTickList(5,u=>Math.round(yi(u)*step))});viewInfo={at,cols,rows,mode,W,H,xi,yi};}
 studioWatchPlots(['view','model'],()=>{draw();model();});
-for(let id of ['renderStyle','traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
+for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
 for(let id of ['display','gain','palette','io'])$(id).addEventListener('input',()=>{draw();model()});
 function cursorUV(e){const p=studioPlotPointer($('view'),e);return [p.x-STUDIO_PLOT_LEFT,p.y-STUDIO_PLOT_TOP];}
 $('view').onmousemove=e=>{if(!D||!viewInfo)return;let [x,y]=cursorUV(e),v=viewInfo;if(x<0||y<0||x>=v.W||y>=v.H)return;let i=v.xi(x/v.W),j=v.yi(y/v.H);$('cursor').textContent=`Index ${i} · ${v.mode==='Time slice'?'Crossline index '+j:(D.c.domain==='Depth'?'Depth ':'Time ')+(j*verticalStep(D.c)).toFixed(2)+(D.c.domain==='Depth'?' m':' ms')} · Amplitude ${v.at(i,j).toExponential(4)}`;};
