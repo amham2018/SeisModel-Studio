@@ -738,10 +738,12 @@ html[data-theme=dark] #workspace .studio-plot-frame:not(:has(>#view)),html[data-
 #workspace #step4 .studio-export-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:end;grid-column:1/-1}
 #workspace #step4 .studio-export-picker select{width:100%;min-width:0}
 #workspace #step4 .studio-export-picker button{width:auto;white-space:nowrap}
-.studio-help{display:inline-flex;position:relative;align-items:center;justify-content:flex-end;min-width:18px;vertical-align:middle}
-html[data-theme] #workspace button.studio-help-trigger{width:17px!important;height:17px!important;min-height:17px!important;padding:0!important;border-radius:50%!important;background:transparent!important;color:var(--muted)!important;border:1px solid var(--line2)!important;font:600 11px/15px Arial!important}
-.studio-help>.studio-help-content{display:none!important;position:fixed;z-index:1000;width:min(320px,calc(100vw - 20px));max-height:40vh;overflow:auto;padding:8px!important;margin:0!important;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--text);box-shadow:0 4px 18px #0003;font-size:12px!important;line-height:1.4!important;text-align:left;white-space:normal}
-.studio-help:hover>.studio-help-content:not([hidden]),.studio-help:focus-within>.studio-help-content:not([hidden]),.studio-help[data-open=true]>.studio-help-content:not([hidden]){display:block!important}
+.studio-help{display:inline-flex;vertical-align:middle;margin-inline-start:3px;line-height:1}
+html[data-theme] body #workspace .studio-help button.studio-help-trigger{display:inline-grid!important;place-items:center;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;transform:none!important}
+.studio-help-trigger span{display:grid;place-items:center;width:15px;height:15px;border:1px solid var(--line2);border-radius:50%;font:650 10px/1 system-ui}
+#workspace .studio-help-label{display:inline}
+#workspace p.studio-help-content{display:none!important;position:fixed;z-index:1000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));max-height:40vh;overflow:auto;padding:8px!important;margin:0!important;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--text);box-shadow:0 4px 18px #0003;font-size:12px!important;line-height:1.4!important;text-align:left;white-space:normal}
+#workspace p.studio-help-content[data-open=true]:not([hidden]){display:block!important}
 </style><script id="firstedit-controller-v5020">
 (()=>{
 const by=id=>document.getElementById(id),step=by('step4'),grid=step.querySelector('.grid');
@@ -755,16 +757,81 @@ function refresh(){const target=by(select.value);const disabled=!target||target.
 select.addEventListener('change',refresh);go.addEventListener('click',()=>{const target=by(select.value);if(target&&!target.disabled)target.click();});
 new MutationObserver(refresh).observe(step,{subtree:true,attributes:true,attributeFilter:['disabled']});refresh();
 const notes=[...document.querySelectorAll('#parameterScroll p.note:not([aria-live]):not([role=status]),#parameterScroll p.intro,#step4 #exportSamplingInfo,#workspace .seismic-section p.note,#workspace .model-section p.note')];
-for(const p of notes){if(!p.textContent.trim()||p.hidden||p.querySelector('button,input,select,progress')||p.id&&!['exportSamplingInfo','traceGPUInfo'].includes(p.id))continue;
- const wrap=document.createElement('div');wrap.className='studio-help'+(p.classList.contains('wide')?' wide':'');const btn=document.createElement('button');btn.type='button';btn.className='studio-help-trigger';btn.textContent='?';btn.setAttribute('aria-label','Show explanation');btn.setAttribute('aria-expanded','false');p.before(wrap);wrap.append(btn,p);p.classList.add('studio-help-content');if(!p.id)p.id='studioHelp'+notes.indexOf(p);btn.setAttribute('aria-controls',p.id);
- const nearby=p.previousElementSibling===wrap?wrap.previousElementSibling:p.previousElementSibling;
- const heading=(p.matches('.intro')&&p.parentElement.querySelector(':scope > h2'))||
-  (nearby?.matches('h2,h3')&&nearby)||
-  (p.closest('.seismic-section,.model-section')?.querySelector('h2'));
- if(heading)heading.append(wrap);
- function place(){const r=btn.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.left,window.innerWidth-328))+'px';p.style.top=Math.max(8,Math.min(r.bottom+4,window.innerHeight-p.offsetHeight-8))+'px';}
- wrap.addEventListener('mouseenter',place);btn.addEventListener('focus',place);btn.addEventListener('click',()=>{const open=wrap.dataset.open!=='true';wrap.dataset.open=String(open);btn.setAttribute('aria-expanded',String(open));place();});btn.addEventListener('keydown',e=>{if(e.key==='Escape'){wrap.dataset.open='false';btn.setAttribute('aria-expanded','false');btn.blur();}});document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target)){wrap.dataset.open='false';btn.setAttribute('aria-expanded','false');}});
+const titleSelector='h2,h3,h4,legend,summary,.slider-group-title';
+let activeHelp=null;
+function closeHelp(){
+ if(!activeHelp)return;
+ const {btn,p}=activeHelp;
+ delete p.dataset.open;
+ btn.setAttribute('aria-expanded','false');
+ activeHelp=null;
 }
+function placeHelp(){
+ if(!activeHelp)return;
+ const {btn,p}=activeHelp;
+ const r=btn.getBoundingClientRect();
+ if(!btn.getClientRects().length||r.bottom<0||r.top>innerHeight){closeHelp();return;}
+ p.style.left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8))+'px';
+ const top=r.bottom+4+p.offsetHeight>innerHeight-8?r.top-p.offsetHeight-4:r.bottom+4;
+ p.style.top=Math.max(8,Math.min(top,innerHeight-p.offsetHeight-8))+'px';
+}
+for(const [index,p] of notes.entries()){
+ if(!p.textContent.trim()||p.hidden||p.querySelector('button,input,select,progress')||p.id&&!['exportSamplingInfo','traceGPUInfo'].includes(p.id))continue;
+ const previous=p.previousElementSibling;
+ const regionMap=p.closest('#regionalSurvey');
+ let label=regionMap&&previous?.matches('#regionalRegion')?previous.labels?.[0]:null;
+ if(!label&&!regionMap){
+  if(previous?.matches('select,input'))label=previous.labels?.[0];
+  else if(previous?.matches('.effect-slider'))label=previous.querySelector('label');
+ }
+ if(label?.querySelector('input,select,button'))label=null;
+ let anchor=label||p.parentElement.querySelector(':scope > '+titleSelector.split(',').join(', :scope > '));
+ if(previous?.matches(titleSelector))anchor=previous;
+ anchor??=p.closest('.workflow-page,section,details')?.querySelector(':scope > h2,:scope > h3,:scope > summary');
+ if(!anchor)continue;
+ const topic=[...anchor.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent.trim()).filter(Boolean).join(' ')||anchor.textContent.trim();
+ const wrap=document.createElement('span');
+ wrap.className='studio-help';
+ const btn=document.createElement('button');
+ btn.type='button';
+ btn.className='studio-help-trigger';
+ btn.setAttribute('aria-label','Help for '+topic);
+ btn.setAttribute('aria-expanded','false');
+ const mark=document.createElement('span');
+ mark.textContent='?';
+ mark.setAttribute('aria-hidden','true');
+ btn.append(mark);
+ wrap.append(btn);
+ if(anchor===label){label.classList.add('studio-help-label');label.after(wrap);}
+ else anchor.append(wrap);
+ p.classList.add('studio-help-content');
+ if(!p.id)p.id='studioHelp'+index;
+ btn.setAttribute('aria-controls',p.id);
+ btn.addEventListener('click',event=>{
+  event.preventDefault();
+  event.stopPropagation();
+  const wasOpen=activeHelp?.btn===btn;
+  closeHelp();
+  if(wasOpen)return;
+  activeHelp={btn,p};
+  p.dataset.open='true';
+  btn.setAttribute('aria-expanded','true');
+  placeHelp();
+ });
+}
+document.addEventListener('pointerdown',event=>{
+ if(activeHelp&&!activeHelp.btn.contains(event.target)&&!activeHelp.p.contains(event.target))closeHelp();
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&activeHelp){
+  event.preventDefault();
+  const {btn}=activeHelp;
+  closeHelp();
+  btn.focus();
+ }
+});
+window.addEventListener('scroll',placeHelp,true);
+window.addEventListener('resize',placeHelp);
 new MutationObserver(()=>{requestAnimationFrame(()=>{draw();model();});}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
 </script><style id="event-analysis-v5021">#workspace .studio-event-tools{display:flex;align-items:end;gap:4px;flex-wrap:wrap}#workspace .studio-event-tools>div{flex:1 1 120px;min-width:0}#workspace .studio-event-tools label{font-size:10px;margin:0}#workspace .studio-event-tools :is(select,button){font-size:11px!important;min-height:22px!important;height:22px!important;padding:1px 6px!important;border-radius:3px!important}#workspace .studio-event-tools button{width:auto;background:var(--panel)!important;color:var(--text)!important;border-color:var(--line2)!important}#eventPreviewStatus{margin:3px 0!important;font-size:10px}#eventReadout:empty,#physicsResults:empty{display:none}#eventReadout{font:11px/1.4 monospace;max-height:180px;overflow:auto;margin:3px 0} @media(pointer:coarse){#workspace .studio-event-tools :is(select,button){min-height:36px!important;height:36px!important}}</style><style id="rgb-domain-v5022">.studio-rgb-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}.studio-rgb-tools label{display:flex;align-items:center;gap:4px;font-size:11px}.studio-rgb-tools input{width:85px}.studio-rgb-tools button{width:auto;min-height:22px;padding:2px 6px}</style><style id="rgb-sharp-v5023">#workspace #studioRGBCanvas{width:100%;height:clamp(300px,62vh,780px);max-height:none;image-rendering:auto}#workspace .studio-rgb-tools{gap:3px 9px;margin:3px 0}#workspace .studio-rgb-tools label{font-size:11px;white-space:nowrap}#workspace .studio-rgb-tools input[type=checkbox]{width:auto}#workspace .studio-rgb-tools input[type=range]{width:90px}#workspace #studioRGBIndex{width:clamp(100px,22vw,300px)}#workspace .studio-rgb-tools :is(button,select){width:auto;min-height:22px;padding:2px 6px;font-size:11px}#workspace .studio-rgb-tools output{min-width:40px;font-variant-numeric:tabular-nums}</style><style id="sharp-lab-v5027">#workspace #labCanvas{width:100%;height:clamp(320px,62vh,800px);max-height:none;image-rendering:auto}#workspace #labCanvas[hidden]{display:none!important}#workspace .studio-lab-frame:has(#labCanvas[hidden]){display:none}</style><style id="visual-preset-style-v5031">#workspace .studio-preset-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}#workspace .studio-preset-picker{position:relative;min-width:0}#workspace .studio-preset-trigger,#workspace .studio-preset-row{display:flex!important;align-items:center;gap:7px;width:100%;text-align:left;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line2)!important;border-radius:4px!important;padding:3px 5px!important;min-height:35px!important;font-size:11px!important;box-shadow:none!important}#workspace .studio-preset-trigger span:nth-child(2),#workspace .studio-preset-row span{flex:1;min-width:0}#workspace .studio-preset-trigger canvas,#workspace .studio-preset-row img{width:56px!important;height:32px!important;flex:none;object-fit:contain;border-radius:2px;max-height:none}#workspace .studio-preset-menu{position:absolute;z-index:90;top:100%;left:0;right:0;min-width:240px;padding:4px;background:var(--panel);border:1px solid var(--line2);border-radius:5px;box-shadow:0 4px 16px #0003}#workspace .studio-preset-menu[hidden]{display:none!important}#workspace .studio-preset-list{max-height:48vh;overflow:auto}#workspace .studio-preset-group{font-size:10px;font-weight:650;padding:6px 3px 3px;color:var(--muted)}#workspace .studio-preset-row{border-color:transparent!important;margin:1px 0}#workspace .studio-preset-row[aria-pressed=true]{background:var(--seg)!important;border-color:var(--line2)!important}</style><script id="visual-preset-picker-v5031">
