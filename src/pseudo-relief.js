@@ -23,7 +23,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     const length = labFFTSize(2*rows);
     try{
         if(cols*rows>4*1024*1024)throw Error('section exceeds display limit');
-        studioCheckAllocation(cols*rows*32+length*16,'Pseudo-relief');
+        studioCheckAllocation(cols*rows*32+length*16+rows*12,'Pseudo-relief');
     }catch(error){
         entry.status = error.message;
         return entry;
@@ -33,12 +33,17 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
         try{
             const values = new Float32Array(cols*rows), envelope = new Float32Array(values.length);
             const real = new Float64Array(length), imaginary = new Float64Array(length);
+            const rowEnergy = new Float64Array(rows);
             const start = Math.floor((length-rows)/2);
             let power = 0, deadline = performance.now()+10;
             for(let i=0;i<cols;i++){
                 real.fill(0);
                 imaginary.fill(0);
-                for(let j=0;j<rows;j++)real[start+j]=at(i,j);
+                for(let j=0;j<rows;j++){
+                    const amplitude=at(i,j);
+                    real[start+j]=amplitude;
+                    rowEnergy[j]+=amplitude*amplitude;
+                }
                 studioReliefQuadrature(real,imaginary);
                 for(let j=0;j<rows;j++){
                     const magnitude=Math.hypot(at(i,j),imaginary[start+j]);
@@ -74,6 +79,10 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
             const span=Math.max(.40*reference,.75*noise,.012*peak,1e-30);
             const window=dataset.c.domain==='Depth'?240:160;
             const radius=Math.min(rows-1,Math.max(4,Math.round(window/(2*verticalStep(dataset.c)))));
+            // Use one smooth display gain curve for the whole section. This recovers
+            // weak reflectors through depth without equalizing one trace against another.
+            const materialScale=studioReliefMaterialScale(rowEnergy,cols,radius,
+                Math.max(.10*reference,.055*peak,2.3*median,1e-30));
             for(let i=0;i<cols;i++){
                 const base=i*rows;
                 real.set(values.subarray(base,base+rows));
@@ -148,7 +157,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     deadline=performance.now()+10;
                 }
             }
-            entry.slopes={x:smoothX,y:smoothY,horizon};
+            entry.slopes={x:smoothX,y:smoothY,horizon,materialScale};
             entry.status='';
         }catch(error){
             entry.status=error.message;
@@ -185,6 +194,19 @@ function studioReliefSettings(c){
     return {top,bottom,strength:valid?slider.valueAsNumber/100:0};
 }
 
+function studioReliefMaterialScale(rowEnergy,cols,radius,floor){
+    const scale=new Float32Array(rowEnergy.length);
+    let left=0,right=0,power=0;
+    for(let j=0;j<rowEnergy.length;j++){
+        const end=Math.min(rowEnergy.length,j+radius+1);
+        while(right<end)power+=rowEnergy[right++];
+        while(left<j-radius)power-=rowEnergy[left++];
+        const rms=Math.sqrt(Math.max(0,power)/((right-left)*cols));
+        scale[j]=Math.max(floor,2.1*rms);
+    }
+    return scale;
+}
+
 function studioReliefSlopeWeight(dx,dy,x,y){
     if(dx*x+dy*y<=0)return 0;
     return 1/(1+24*((dx-x)**2+(dy-y)**2));
@@ -213,6 +235,6 @@ function studioReliefShade(dx,dy,horizon,strength){
     const halfDirection=Math.max(0,(.217*dx+.394*dy+.912)/normal);
     const highlight=Math.max(0,halfDirection**18-studioReliefFlatHighlight);
     const shadow=Math.min(1,Math.max(0,(horizon*strength-.09)*2.35));
-    const lit=154+diffuse*(diffuse<0?190:202)+70*highlight;
-    return lit-(lit-34)*shadow*.65;
+    const lit=154+diffuse*(diffuse<0?165:137)+34*highlight;
+    return lit-(lit-38)*shadow*.62;
 }

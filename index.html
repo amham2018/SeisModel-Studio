@@ -14,7 +14,7 @@ It does not revoke permissions granted for earlier releases. Third-party
 materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.26"/><title>SeisModel Studio v6.1.26</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.27"/><title>SeisModel Studio v6.1.27</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
 </style><style>
@@ -61,7 +61,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.26</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.27</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
 </div><div id="workspaceNavigation"><nav aria-label="Modeling workflow" class="workflow"><div class="nav-label">MODEL WORKFLOW</div><button aria-selected="true" class="step-button" data-step="0" type="button"><span>Survey geometry</span></button><button aria-selected="false" class="step-button" data-step="1" type="button"><span>Earth model</span></button><button aria-selected="false" class="step-button" data-step="2" type="button"><span>Wavelet &amp; sampling</span></button><button aria-selected="false" class="step-button" data-step="3" type="button"><span>Effects &amp; correction</span></button><button aria-selected="false" class="step-button" data-step="4" type="button"><span>Export &amp; project</span></button><div class="b-advanced" hidden aria-hidden="true"><button aria-selected="false" class="step-button" data-step="5" type="button"><span>QC &amp; benchmarks</span></button><button aria-selected="false" class="step-button" data-step="6" type="button"><span>Processing</span></button><button aria-selected="false" class="step-button" data-step="7" type="button"><span>Rock physics</span></button><button aria-selected="false" class="step-button" data-step="8" type="button"><span>4D &amp; uncertainty</span></button><button aria-selected="false" class="step-button" data-step="9" type="button"><span>Interpretation</span></button><button aria-selected="false" class="step-button" data-step="10" type="button"><span>Advanced attributes</span></button><button aria-selected="false" class="step-button" data-step="11" type="button"><span>Project lab</span></button><button aria-selected="false" class="step-button" data-step="12" type="button"><span>Resolution &amp; tuning</span></button><button aria-selected="false" class="step-button" data-step="13" type="button"><span>Prestack &amp; AVO/AVA</span></button><button aria-selected="false" class="step-button" data-step="14" type="button"><span>Structural geology</span></button><button aria-selected="false" class="step-button" data-step="15" type="button"><span>Particle geomechanics</span></button><button aria-selected="false" class="step-button" data-step="16" type="button"><span>Compute &amp; Performance</span></button></div></nav></div><main id="workspace"><aside><div class="workspace-selector" id="advancedToolsPicker"><label for="workspaceTab">Advanced tools</label><select id="workspaceTab" aria-label="Choose advanced tool"></select><button type="button" id="workspaceMenuToggle" aria-expanded="true" aria-controls="workspaceNavigation" title="Show or hide workflow tabs">Hide tabs ▴</button></div><div class="desktop-controls-label">Parameters</div><div id="parameterScroll" tabindex="0" role="region" aria-label="Selected workflow parameters"><div id="regionalWorkspace" hidden>
@@ -17521,7 +17521,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     const length = labFFTSize(2*rows);
     try{
         if(cols*rows>4*1024*1024)throw Error('section exceeds display limit');
-        studioCheckAllocation(cols*rows*32+length*16,'Pseudo-relief');
+        studioCheckAllocation(cols*rows*32+length*16+rows*12,'Pseudo-relief');
     }catch(error){
         entry.status = error.message;
         return entry;
@@ -17531,12 +17531,17 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
         try{
             const values = new Float32Array(cols*rows), envelope = new Float32Array(values.length);
             const real = new Float64Array(length), imaginary = new Float64Array(length);
+            const rowEnergy = new Float64Array(rows);
             const start = Math.floor((length-rows)/2);
             let power = 0, deadline = performance.now()+10;
             for(let i=0;i<cols;i++){
                 real.fill(0);
                 imaginary.fill(0);
-                for(let j=0;j<rows;j++)real[start+j]=at(i,j);
+                for(let j=0;j<rows;j++){
+                    const amplitude=at(i,j);
+                    real[start+j]=amplitude;
+                    rowEnergy[j]+=amplitude*amplitude;
+                }
                 studioReliefQuadrature(real,imaginary);
                 for(let j=0;j<rows;j++){
                     const magnitude=Math.hypot(at(i,j),imaginary[start+j]);
@@ -17572,6 +17577,10 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
             const span=Math.max(.40*reference,.75*noise,.012*peak,1e-30);
             const window=dataset.c.domain==='Depth'?240:160;
             const radius=Math.min(rows-1,Math.max(4,Math.round(window/(2*verticalStep(dataset.c)))));
+            // Use one smooth display gain curve for the whole section. This recovers
+            // weak reflectors through depth without equalizing one trace against another.
+            const materialScale=studioReliefMaterialScale(rowEnergy,cols,radius,
+                Math.max(.10*reference,.055*peak,2.3*median,1e-30));
             for(let i=0;i<cols;i++){
                 const base=i*rows;
                 real.set(values.subarray(base,base+rows));
@@ -17646,7 +17655,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     deadline=performance.now()+10;
                 }
             }
-            entry.slopes={x:smoothX,y:smoothY,horizon};
+            entry.slopes={x:smoothX,y:smoothY,horizon,materialScale};
             entry.status='';
         }catch(error){
             entry.status=error.message;
@@ -17683,6 +17692,19 @@ function studioReliefSettings(c){
     return {top,bottom,strength:valid?slider.valueAsNumber/100:0};
 }
 
+function studioReliefMaterialScale(rowEnergy,cols,radius,floor){
+    const scale=new Float32Array(rowEnergy.length);
+    let left=0,right=0,power=0;
+    for(let j=0;j<rowEnergy.length;j++){
+        const end=Math.min(rowEnergy.length,j+radius+1);
+        while(right<end)power+=rowEnergy[right++];
+        while(left<j-radius)power-=rowEnergy[left++];
+        const rms=Math.sqrt(Math.max(0,power)/((right-left)*cols));
+        scale[j]=Math.max(floor,2.1*rms);
+    }
+    return scale;
+}
+
 function studioReliefSlopeWeight(dx,dy,x,y){
     if(dx*x+dy*y<=0)return 0;
     return 1/(1+24*((dx-x)**2+(dy-y)**2));
@@ -17711,8 +17733,8 @@ function studioReliefShade(dx,dy,horizon,strength){
     const halfDirection=Math.max(0,(.217*dx+.394*dy+.912)/normal);
     const highlight=Math.max(0,halfDirection**18-studioReliefFlatHighlight);
     const shadow=Math.min(1,Math.max(0,(horizon*strength-.09)*2.35));
-    const lit=154+diffuse*(diffuse<0?190:202)+70*highlight;
-    return lit-(lit-34)*shadow*.65;
+    const lit=154+diffuse*(diffuse<0?165:137)+34*highlight;
+    return lit-(lit-38)*shadow*.62;
 }
 
 function draw(){const style=val('renderStyle'),map=val('display')==='Time slice',reliefMode=style==='pseudoRelief'&&!map;
@@ -17736,6 +17758,7 @@ let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/nor
  for(let j=0;j<rh;j++){
   const v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;
   const mix=slopes&&v*step>=reliefSettings.top&&v*step<=reliefSettings.bottom?reliefSettings.strength:0;
+  const materialGain=mix?norm/((1-fy)*slopes.materialScale[j0]+fy*slopes.materialScale[j1]):0;
   for(let i=0;i<rw;i++){
    const u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;
    const a=((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy;
@@ -17748,12 +17771,15 @@ let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/nor
     const horizon=((1-fx)*shadows[m0+j0]+fx*shadows[m1+j0])*(1-fy)
         +((1-fx)*shadows[m0+j1]+fx*shadows[m1+j1])*fy;
     const shade=studioReliefShade(scale*dx,scale*dy,horizon,mix);
-    // Keep the amplitude tint concentrated around reflectors. Quiet areas stay gray.
-    const tint=Math.tanh(a*2.8), warm=Math.max(0,tint), cool=Math.max(0,-tint);
-    const shadow=.45+.55*Math.min(1,shade/175);
-    image.data[k]=shade+shadow*(38*warm-15*cool);
-    image.data[k+1]=shade+shadow*(14*warm-9*cool);
-    image.data[k+2]=shade+shadow*(-12*warm+7*cool);
+    // The signed seismic amplitude supplies the surface color and luminance.
+    // Light and shadow modulate that image, so the relief follows the reflectors.
+    const material=Math.tanh(.80*a*materialGain);
+    const warm=Math.max(0,material), cool=Math.max(0,-material);
+    const brightness=(150-59*warm+39*cool)*(shade/154);
+    const chroma=.48+.52*Math.min(1,shade/154);
+    image.data[k]=brightness+chroma*(52*warm-13*cool);
+    image.data[k+1]=brightness+chroma*(20*warm-4*cool);
+    image.data[k+2]=brightness+chroma*(-16*warm+14*cool);
    }
    if(mix<.25){
     const blend=mix*4;

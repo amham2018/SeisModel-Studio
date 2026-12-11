@@ -492,6 +492,7 @@ let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/nor
  for(let j=0;j<rh;j++){
   const v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;
   const mix=slopes&&v*step>=reliefSettings.top&&v*step<=reliefSettings.bottom?reliefSettings.strength:0;
+  const materialGain=mix?norm/((1-fy)*slopes.materialScale[j0]+fy*slopes.materialScale[j1]):0;
   for(let i=0;i<rw;i++){
    const u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;
    const a=((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy;
@@ -504,12 +505,15 @@ let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/nor
     const horizon=((1-fx)*shadows[m0+j0]+fx*shadows[m1+j0])*(1-fy)
         +((1-fx)*shadows[m0+j1]+fx*shadows[m1+j1])*fy;
     const shade=studioReliefShade(scale*dx,scale*dy,horizon,mix);
-    // Keep the amplitude tint concentrated around reflectors. Quiet areas stay gray.
-    const tint=Math.tanh(a*2.8), warm=Math.max(0,tint), cool=Math.max(0,-tint);
-    const shadow=.45+.55*Math.min(1,shade/175);
-    image.data[k]=shade+shadow*(38*warm-15*cool);
-    image.data[k+1]=shade+shadow*(14*warm-9*cool);
-    image.data[k+2]=shade+shadow*(-12*warm+7*cool);
+    // The signed seismic amplitude supplies the surface color and luminance.
+    // Light and shadow modulate that image, so the relief follows the reflectors.
+    const material=Math.tanh(.80*a*materialGain);
+    const warm=Math.max(0,material), cool=Math.max(0,-material);
+    const brightness=(150-59*warm+39*cool)*(shade/154);
+    const chroma=.48+.52*Math.min(1,shade/154);
+    image.data[k]=brightness+chroma*(52*warm-13*cool);
+    image.data[k+1]=brightness+chroma*(20*warm-4*cool);
+    image.data[k+2]=brightness+chroma*(-16*warm+14*cool);
    }
    if(mix<.25){
     const blend=mix*4;
