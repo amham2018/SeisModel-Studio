@@ -18,13 +18,14 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     if(studioReliefCache?.dataset===dataset&&studioReliefCache.key===key&&studioReliefCache.isolated===isolated){
         return studioReliefCache;
     }
-    const entry = {dataset,key,isolated,slopes:null,status:'Preparing pseudo-relief'};
+    const entry = {dataset,key,isolated,slopes:null,pending:true,status:'Preparing pseudo-relief'};
     studioReliefCache = entry;
     const length = labFFTSize(2*rows);
     try{
         if(cols*rows>4*1024*1024)throw Error('section exceeds display limit');
         studioCheckAllocation(cols*rows*32+length*16+rows*12,'Pseudo-relief');
     }catch(error){
+        entry.pending=false;
         entry.status = error.message;
         return entry;
     }
@@ -162,6 +163,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
         }catch(error){
             entry.status=error.message;
         }
+        entry.pending=false;
         if(studioReliefCache===entry&&D===dataset)draw();
     },0);
     return entry;

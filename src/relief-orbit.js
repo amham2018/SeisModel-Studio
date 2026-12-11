@@ -144,7 +144,7 @@ function buildReliefOrbitMesh(input){
 
 function renderReliefOrbit(){
     reliefOrbitFrame=0;
-    if(!reliefOrbitPanel.open||$('reliefSetup').hidden||!reliefOrbitInput?.entry.slopes)return;
+    if(reliefOrbitPanel.hidden||!reliefOrbitInput?.entry.slopes)return;
     try{
         const {gl,program,vertices,triangles,vao,uniforms}=reliefOrbitGPU??=createReliefOrbitGPU();
         const input=reliefOrbitInput;
@@ -176,24 +176,35 @@ function renderReliefOrbit(){
         gl.drawElements(gl.TRIANGLES,reliefOrbitGPU.count,gl.UNSIGNED_INT,0);
         reliefOrbitMessage('');
     }catch(error){
-        reliefOrbitMessage(error.message);
+        fallbackReliefOrbit(error.message);
     }
 }
 
+function fallbackReliefOrbit(reason){
+    reliefOrbitMessage(reason+' Showing 2D relief.');
+    chooseSeismicStyle('pseudoRelief');
+}
 function queueReliefOrbit(){
-    if(!reliefOrbitFrame)reliefOrbitFrame=requestAnimationFrame(renderReliefOrbit);
+    if(!reliefOrbitPanel.hidden&&!reliefOrbitFrame)reliefOrbitFrame=requestAnimationFrame(renderReliefOrbit);
 }
 function updateReliefOrbit(input){
-    if(!input||!reliefOrbitPanel.open){
+    if(!input||reliefOrbitPanel.hidden){
+        if(reliefOrbitInput?.entry.pending)reliefOrbitMessage('');
         reliefOrbitInput=null;
         if(reliefOrbitGPU)reliefOrbitGPU.mesh=null;
         return;
     }
     reliefOrbitInput=input;
     if(!input.entry.slopes){
-        reliefOrbitMessage(input.entry.status);
-        const gl=reliefOrbitGPU?.gl;
-        if(gl)gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+        if(input.entry.pending){
+            reliefOrbitMessage('Preparing 3D relief…');
+            const gl=reliefOrbitGPU?.gl;
+            if(gl)gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+            return;
+        }
+        queueMicrotask(()=>{
+            if(reliefOrbitInput===input)fallbackReliefOrbit(input.entry.status);
+        });
         return;
     }
     queueReliefOrbit();
@@ -206,7 +217,9 @@ function moveReliefOrbit(yaw,pitch,zoom=reliefOrbitView.zoom){
     };
     queueReliefOrbit();
 }
-reliefOrbitPanel.addEventListener('toggle',()=>{if(reliefOrbitPanel.open)draw();else updateReliefOrbit(null);});
+for(const [id,factor] of [['orbitZoomIn',1.15],['orbitZoomOut',1/1.15]]){
+    $(id).addEventListener('click',()=>moveReliefOrbit(reliefOrbitView.yaw,reliefOrbitView.pitch,reliefOrbitView.zoom*factor));
+}
 $('reliefOrbitReset').addEventListener('click',()=>{reliefOrbitView={...reliefOrbitHome};queueReliefOrbit();});
 reliefOrbitCanvas.addEventListener('pointerdown',event=>{
     if(!event.isPrimary||event.button!==0)return;
@@ -228,6 +241,6 @@ reliefOrbitCanvas.addEventListener('keydown',event=>{
     event.preventDefault();
     moveReliefOrbit(...actions[event.key]);
 });
-reliefOrbitCanvas.addEventListener('webglcontextlost',event=>{event.preventDefault();reliefOrbitMessage('3D rendering paused.');});
+reliefOrbitCanvas.addEventListener('webglcontextlost',event=>{event.preventDefault();reliefOrbitGPU=null;if(!reliefOrbitPanel.hidden)fallbackReliefOrbit('3D graphics paused.');});
 reliefOrbitCanvas.addEventListener('webglcontextrestored',()=>{reliefOrbitGPU=null;queueReliefOrbit();});
 new ResizeObserver(queueReliefOrbit).observe(reliefOrbitCanvas);

@@ -491,8 +491,8 @@
     }
 
     $('regionalViewResult').onclick=()=>{
-        const plot=$('view');
-        plot.tabIndex=-1;
+        const plot=$('reliefOrbit').hidden?$('view'):$('reliefOrbitCanvas');
+        if(plot.id==='view')plot.tabIndex=-1;
         plot.focus();
         plot.scrollIntoView({block:'nearest'});
     };

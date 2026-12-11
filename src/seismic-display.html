@@ -1,0 +1,286 @@
+<section class="seismic-section">
+<h2>Seismic section <small id="fixedSectionPosition" hidden></small></h2>
+<div class="display-position" id="displayPosition">
+<div><label for="display">Section</label>
+<select id="display">
+<option>Inline section</option>
+<option>Crossline section</option>
+<option id="sliceOption" value="Time slice">Depth slice</option>
+</select>
+</div>
+<div class="slice-dragger"><label for="ix">Crossline</label><output id="ixReadout" for="ix">—</output>
+<input id="ix" min="0" max="40" step="1" type="range" value="40"/></div>
+<div class="slice-dragger"><label for="iy">Inline</label><output id="iyReadout" for="iy">—</output>
+<input id="iy" min="0" max="0" step="1" type="range" value="0"/></div>
+<input id="io" type="hidden" value="0"/>
+<div class="slice-dragger"><label for="slice" id="sliceLabel">Depth slice (m)</label><output id="sliceReadout" for="slice">—</output>
+<input id="slice" min="0" max="800" step="1" type="range" value="800"/></div>
+</div>
+<details id="advancedDisplay">
+<summary><span>Advanced display</span><span id="displayModeSummary">Amplitude</span></summary>
+<div class="display-tabs" role="tablist" aria-label="Display settings">
+<button type="button" role="tab" id="tabStyle" aria-controls="displayStyle" aria-selected="true" tabindex="0">Style</button>
+<button type="button" role="tab" id="tabZoom" aria-controls="displayZoom" aria-selected="false" tabindex="-1">Zoom</button>
+<button type="button" role="tab" id="tabVelocity" aria-controls="displayVelocity" aria-selected="false" tabindex="-1">Velocity</button>
+<button type="button" role="tab" id="tabEvents" aria-controls="displayEvents" aria-selected="false" tabindex="-1">Events</button>
+</div>
+<div role="tabpanel" id="displayStyle" aria-labelledby="tabStyle">
+<fieldset class="display-modes"><legend>Rendering</legend>
+<div>
+<label for="modeAmplitude">
+<input id="modeAmplitude" type="radio" name="seismicMode" value="interpolated" checked><span>Amplitude</span></label>
+<label for="modeWiggle">
+<input id="modeWiggle" type="radio" name="seismicMode" value="wiggle"><span>Wiggle</span></label>
+<label for="modeRelief2D">
+<input id="modeRelief2D" type="radio" name="seismicMode" value="pseudoRelief"><span>2D relief</span></label>
+<label for="modeRelief3D">
+<input id="modeRelief3D" type="radio" name="seismicMode" value="orbitRelief"><span>3D relief</span></label>
+</div></fieldset>
+<p id="displayMapHint" class="display-hint" hidden>Wiggle and relief are available on inline and crossline sections.</p>
+<div id="reliefSetup" hidden>
+<div><label for="reliefStrength">Relief strength <output id="reliefStrengthValue" for="reliefStrength">72%</output></label>
+<input type="range" id="reliefStrength" min="0" max="100" value="72" step="1"></div>
+<details><summary>Depth or time interval</summary>
+<div class="display-fields">
+<div><label id="reliefTopLabel" for="reliefTop">Top depth (m)</label>
+<input id="reliefTop" type="number" min="0" step="any" placeholder="0"/></div>
+<div><label id="reliefBottomLabel" for="reliefBottom">Bottom depth (m)</label>
+<input id="reliefBottom" type="number" min="0" step="any" aria-describedby="reliefRangeStatus"/></div>
+</div>
+<p id="reliefRangeStatus" class="note" role="status"></p>
+</details>
+</div>
+<div class="display-fields">
+<div id="wiggleStyleField" hidden><label for="renderStyle">Trace style</label>
+<select id="renderStyle">
+<option hidden selected value="interpolated">Variable density (interpolated)</option>
+<option hidden value="orbitRelief">3D relief</option>
+<option hidden value="pseudoRelief">Pseudo-relief (embossed)</option>
+<option value="wiggle">Wiggle line</option>
+<option value="positive">Variable area (+ lobe)</option>
+<option value="negative">Variable area (− lobe)</option>
+<option value="both">Variable area (both lobes)</option>
+<option value="wigglePositive">Wiggle / positive fill</option>
+<option value="wiggleNegative">Wiggle / negative fill</option>
+<option value="wiggleBoth">Wiggle / both fills</option>
+</select>
+</div>
+<div id="displayPaletteField"><label for="palette">Palette</label><canvas height="16" id="paletteBar" hidden style="display:none" width="256"></canvas>
+<select id="palette">
+<option selected>Blue / red</option>
+<option>Grayscale</option>
+<option>Black / white / red</option>
+<option>Blue / white / black</option>
+<option>seismic</option>
+<option>seismic (reversed)</option>
+<option>RdBu_r</option>
+<option>RdBu_r (reversed)</option>
+<option>RdGy_r</option>
+<option>RdGy_r (reversed)</option>
+<option>coolwarm</option>
+<option>coolwarm (reversed)</option>
+<option>bwr</option>
+<option>bwr (reversed)</option>
+<option>gray</option>
+<option>gray (reversed)</option>
+<option>bone</option>
+<option>bone (reversed)</option>
+<option>pink</option>
+<option>pink (reversed)</option>
+<option>copper</option>
+<option>copper (reversed)</option>
+<option>hot</option>
+<option>hot (reversed)</option>
+<option>afmhot</option>
+<option>afmhot (reversed)</option>
+<option>inferno</option>
+<option>inferno (reversed)</option>
+<option>magma</option>
+<option>magma (reversed)</option>
+<option>plasma</option>
+<option>plasma (reversed)</option>
+<option>viridis</option>
+<option>viridis (reversed)</option>
+<option>cividis</option>
+<option>cividis (reversed)</option>
+<option>turbo</option>
+<option>turbo (reversed)</option>
+<option>jet</option>
+<option>jet (reversed)</option>
+<option>rainbow</option>
+<option>rainbow (reversed)</option>
+<option>nipy_spectral</option>
+<option>nipy_spectral (reversed)</option>
+<option>gist_earth</option>
+<option>gist_earth (reversed)</option>
+<option>terrain</option>
+<option>terrain (reversed)</option>
+<option>ocean</option>
+<option>ocean (reversed)</option>
+<option>twilight</option>
+<option>twilight (reversed)</option>
+<option>twilight_shifted</option>
+<option>twilight_shifted (reversed)</option>
+<option>Spectral</option>
+<option>Spectral (reversed)</option>
+<option>BrBG</option>
+<option>BrBG (reversed)</option>
+<option>PiYG</option>
+<option>PiYG (reversed)</option>
+<option>PRGn</option>
+<option>PRGn (reversed)</option>
+<option>PuOr</option>
+<option>PuOr (reversed)</option>
+<option>RdYlBu</option>
+<option>RdYlBu (reversed)</option>
+<option>RdYlGn</option>
+<option>RdYlGn (reversed)</option>
+<option>cubehelix</option>
+<option>cubehelix (reversed)</option>
+<option>Greys</option>
+<option>Greys (reversed)</option>
+<option>Blues</option>
+<option>Blues (reversed)</option>
+<option>Reds</option>
+<option>Reds (reversed)</option>
+<option>Greens</option>
+<option>Greens (reversed)</option>
+<option>Purples</option>
+<option>Purples (reversed)</option>
+<option>Oranges</option>
+<option>Oranges (reversed)</option>
+<option>YlGnBu</option>
+<option>YlGnBu (reversed)</option>
+<option>YlOrRd</option>
+<option>YlOrRd (reversed)</option>
+<option>PuBuGn</option>
+<option>PuBuGn (reversed)</option>
+<option>BuPu</option>
+<option>BuPu (reversed)</option>
+<option>GnBu</option>
+<option>GnBu (reversed)</option>
+<option>cool</option>
+<option>cool (reversed)</option>
+<option>spring</option>
+<option>spring (reversed)</option>
+<option>summer</option>
+<option>summer (reversed)</option>
+<option>autumn</option>
+<option>autumn (reversed)</option>
+<option>winter</option>
+<option>winter (reversed)</option>
+<option>Wistia</option>
+<option>Wistia (reversed)</option>
+<option>gist_heat</option>
+<option>gist_heat (reversed)</option>
+<option>CMRmap</option>
+<option>CMRmap (reversed)</option>
+<option>gnuplot</option>
+<option>gnuplot (reversed)</option>
+<option>gnuplot2</option>
+<option>gnuplot2 (reversed)</option>
+<option>brg</option>
+<option>brg (reversed)</option>
+<option>hsv</option>
+<option>hsv (reversed)</option>
+<option>gist_ncar</option>
+<option>gist_ncar (reversed)</option>
+<option>gist_stern</option>
+<option>gist_stern (reversed)</option>
+<option>flag</option>
+<option>flag (reversed)</option>
+<option>prism</option>
+<option>prism (reversed)</option>
+</select>
+</div>
+<div class="viewer-gain"><label for="gain">Gain <output id="displayGainValue" for="gain">1.5×</output></label>
+<input id="gain" max="5" min="0.2" step="0.1" type="range" value="1.5"/></div>
+<div><label for="polarity">Polarity</label>
+<select id="polarity">
+<option value="1">Normal</option>
+<option value="-1">Reverse</option>
+</select>
+</div>
+</div>
+<div class="display-fields" id="wiggleFields" hidden>
+<div><label for="traceSkip">Trace spacing (skip)</label>
+<input id="traceSkip" max="1000" min="1" type="number" value="1"/></div>
+<div><label for="wiggleWidth">Wiggle excursion</label>
+<input id="wiggleWidth" max="2" min="0.1" step="0.1" type="range" value="0.8"/></div>
+<div><label for="positiveColor">Positive lobe</label>
+<input id="positiveColor" type="color" value="#17232d"/></div>
+<div><label for="negativeColor">Negative lobe</label>
+<input id="negativeColor" type="color" value="#bd4545"/></div>
+<div><label for="traceColor">Trace line</label>
+<input id="traceColor" type="color" value="#18232d"/></div>
+</div>
+</div>
+<div role="tabpanel" id="displayZoom" aria-labelledby="tabZoom" hidden>
+<div id="sectionZoomTools">
+<div class="display-zoom-buttons">
+<button id="zoomIn" data-ui-role="tool">Zoom +</button>
+<button id="zoomOut" data-ui-role="tool">Zoom −</button>
+<button id="zoomReset" data-ui-role="tool">Fit / reset</button><output id="zoomInfo">1× / 1×</output></div>
+<div class="display-fields">
+<div><label for="zoomX">Horizontal zoom</label>
+<input id="zoomX" max="20" min="1" step="0.1" type="range" value="1"/></div>
+<div><label for="zoomY">Vertical zoom</label>
+<input id="zoomY" max="20" min="1" step="0.1" type="range" value="1"/></div>
+</div>
+<p class="display-hint">Scroll to zoom around the pointer. Drag to pan or double-click to fit.</p>
+</div>
+<div id="orbitZoomTools" hidden>
+<div class="display-zoom-buttons">
+<button type="button" id="orbitZoomIn">Zoom +</button>
+<button type="button" id="orbitZoomOut">Zoom −</button>
+<button type="button" id="reliefOrbitReset">Reset angle &amp; zoom</button>
+</div>
+</div>
+</div>
+<div role="tabpanel" id="displayVelocity" aria-labelledby="tabVelocity" hidden>
+<div id="velocityFlatHint" hidden>Velocity overlays use the 2D section. <button type="button" id="velocityFlatView">View 2D relief</button></div>
+<div id="velocityFlatTools">
+<div class="velocity-overlay-tools"><label class="overlay-toggle">
+<input type="checkbox" id="seisVpOverlay"> Show interval velocity (Vp) <span id="seisVpState" class="control-state">Off</span></label>
+<div class="slice-dragger"><label for="seisVpOpacity">Opacity</label><output id="seisVpOpacityValue" for="seisVpOpacity">35%</output>
+<input type="range" id="seisVpOpacity" min="0" max="100" step="1" value="35"></div>
+<div class="overlay-range"><label for="seisVpMin">Vp minimum (m/s)</label>
+<input type="number" id="seisVpMin" min="0" value="1500" step="100"></div>
+<div class="overlay-range"><label for="seisVpMax">Vp maximum (m/s)</label>
+<input type="number" id="seisVpMax" min="1" value="5500" step="100"></div>
+<button type="button" id="seisVpReset" data-ui-role="tool">Reset overlay range</button></div>
+<div id="seisVpLegend" hidden><canvas id="seisVpLegendBar" width="256" height="10" aria-label="Velocity color scale"></canvas><span id="seisVpLegendText"></span></div>
+<p id="seisVpNote" class="note">Uses the earth-model velocity palette. Time sections use vertical two-way time conversion; display only.</p></div>
+</div>
+<div role="tabpanel" id="displayEvents" aria-labelledby="tabEvents" hidden>
+<div class="studio-event-tools">
+<div><label for="eventView">Display</label>
+<select id="eventView">
+<option value="combined">Combined seismic</option>
+<option value="isolated">Isolated component</option>
+</select>
+</div>
+<div><label for="eventComponent">Event family</label>
+<select id="eventComponent">
+<option>PP</option>
+<option>PS</option>
+<option>water primary</option>
+<option>water multiple</option>
+<option>surface proxy</option>
+<option>internal proxy</option>
+</select>
+</div>
+<button id="inspectEvents" type="button" data-ui-role="secondary">Inspect bin</button>
+<button id="eventExport" type="button" data-ui-role="export">Export isolated SEG-Y</button>
+<button id="eventHelp" type="button" aria-label="Event analysis help" title="Isolated previews use the same event synthesis as export, before noise, trace gain, clipping and global corrections. Click a seismic event to inspect its modeled arrival.">?</button></div>
+<p id="eventPreviewStatus" role="status" class="note" aria-live="polite">Combined seismic</p><pre id="eventReadout" style="white-space:pre-wrap"></pre>
+<details id="displayEventHelp"><summary>Event analysis help</summary><p>PP: P-to-P; PS: P-to-S conversion; water primary and multiple: water-bottom events; surface and internal proxy: approximate multiples. Disabled families require the corresponding modeling effect. Preview and export include event attenuation, ghosts and optional PSF, but not noise, trace gain, clipping or global corrections. They are not an exact decomposition of nonlinear processing. Preview uses the combined amplitude scale; isolated preview is available on vertical sections only.</p></details></div>
+</details>
+<p id="reliefOrbitStatus" role="status"></p>
+<div id="reliefOrbit" hidden>
+<canvas id="reliefOrbitCanvas" width="640" height="500" tabindex="0" aria-label="Interactive 3D relief surface" aria-describedby="reliefOrbitHint"></canvas>
+<p id="reliefOrbitHint" class="display-hint">Drag or use the arrow keys to rotate. Use + and − to zoom. Height represents seismic relief.</p>
+</div>
+<div class="studio-plot-frame" id="seismicFlatFrame"><canvas height="610" id="view" style="touch-action:none;cursor:grab" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div>
+<p class="note" id="cursor">Move over seismic to inspect amplitudes.</p>
+</section>

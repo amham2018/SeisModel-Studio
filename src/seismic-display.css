@@ -1,0 +1,68 @@
+/* Keep the plot and its section selector together at every panel width. */
+#workspace .seismic-section{container-type:inline-size}
+#workspace .display-position{display:grid;grid-template-columns:minmax(9em,1fr) minmax(8em,1fr);align-items:end;gap:12px;margin:0 0 10px}
+#workspace .display-position .slice-dragger{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 6px}
+#workspace .display-position .slice-dragger input{grid-column:1/-1}
+#workspace .display-position .slice-dragger output{justify-self:end}
+#workspace #advancedDisplay{
+    --display-accent:var(--accent);
+    border:1px solid var(--line2)!important;border-radius:10px;padding:0!important;margin:0 0 10px!important;
+}
+#workspace #advancedDisplay>summary{
+    display:flex;align-items:center;gap:9px;min-height:42px;padding:6px 12px!important;
+    font-size:14px!important;font-weight:700;cursor:pointer;list-style:none;
+}
+#advancedDisplay>summary::-webkit-details-marker{display:none}
+#workspace #advancedDisplay>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);flex:none}
+#workspace #advancedDisplay[open]>summary::before{transform:rotate(45deg)}
+#workspace #displayModeSummary{margin-inline-start:auto;color:var(--muted);font-size:12px;font-weight:500}
+#workspace #advancedDisplay .display-tabs{display:flex;gap:12px;padding:0 12px;border-block:1px solid var(--line)}
+html[data-theme] body #workspace #advancedDisplay .display-tabs button[role=tab]:enabled{
+    width:auto;flex:0 1 auto;min-width:0;min-height:36px!important;padding:4px 3px!important;margin:0;
+    border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;
+    background:transparent!important;color:var(--muted)!important;box-shadow:none!important;font-size:13px!important;
+}
+html[data-theme] body #workspace #advancedDisplay .display-tabs button[role=tab][aria-selected=true]:enabled{
+    color:var(--textStrong)!important;border-bottom-color:var(--display-accent)!important;
+}
+#workspace #advancedDisplay>[role=tabpanel]{padding:10px 12px 12px;min-width:0}
+#workspace #advancedDisplay .display-modes{min-width:0;margin:0;padding:0;border:0}
+#workspace #advancedDisplay .display-modes legend{font-size:12px;font-weight:600;color:var(--muted);padding:0;margin:0 0 5px}
+#workspace #advancedDisplay .display-modes>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#workspace #advancedDisplay .display-modes label{position:relative;display:block;margin:0;min-width:0}
+#workspace #advancedDisplay .display-modes input{
+    position:absolute;opacity:0;width:1px;height:1px;padding:0;margin:0;
+}
+#workspace #advancedDisplay .display-modes span{
+    display:grid;place-items:center;padding:5px 3px;min-height:35px;
+    border:1px solid var(--line2);border-radius:6px;background:var(--bar);color:var(--text);
+    font-size:13px;font-weight:550;white-space:nowrap;cursor:pointer;
+}
+#workspace #advancedDisplay .display-modes input:checked+span{border-color:var(--display-accent);background:color-mix(in srgb,var(--display-accent) 12%,var(--panel));color:var(--textStrong);font-weight:700}
+#workspace #advancedDisplay .display-modes input:focus-visible+span{outline:2px solid var(--display-accent);outline-offset:2px}
+#workspace #advancedDisplay .display-modes input:disabled+span{opacity:.5;cursor:default}
+#workspace #advancedDisplay .display-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px 12px;margin:9px 0 0;align-items:start}
+#workspace #advancedDisplay :is(.display-fields,.velocity-overlay-tools)>div{min-width:0}
+#workspace #advancedDisplay .display-fields label,#workspace .display-position label,#workspace #reliefSetup label{display:block;margin:0 0 4px;font-size:12px!important;line-height:1.3!important}
+#workspace #advancedDisplay label output{float:right;margin:0;color:var(--text);font-size:12px}
+#workspace #advancedDisplay #reliefSetup{margin:10px 0 4px;padding:0}
+#workspace #advancedDisplay #reliefSetup details{border:0!important;padding:0!important;margin:2px 0 0;background:transparent!important}
+#workspace #advancedDisplay #reliefSetup summary{font-size:12px!important;padding:3px 0!important}
+#workspace #advancedDisplay .display-zoom-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#workspace #advancedDisplay .display-zoom-buttons button{width:auto}
+#workspace #advancedDisplay #zoomInfo{margin-left:auto;color:var(--muted);font-size:12px}
+#workspace #advancedDisplay #velocityFlatHint button{width:auto}
+#workspace .seismic-section .display-hint,#workspace #reliefOrbitStatus{color:var(--muted);font-size:12px;line-height:1.4;margin:7px 0 0}
+#workspace #reliefOrbitCanvas{display:block;width:100%;height:clamp(320px,57vh,620px);max-height:none;margin:0;border:0;touch-action:none;border-radius:6px}
+#workspace :is(#seismicFlatFrame,#reliefOrbit,.display-position>div,#advancedDisplay [hidden])[hidden]{display:none!important}
+@container (max-width:430px){
+    #workspace #advancedDisplay .display-modes span{font-size:12px;min-height:40px}
+    #workspace #advancedDisplay .display-tabs button[role=tab]{flex:1}
+    #workspace #advancedDisplay .display-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #workspace #reliefOrbitCanvas{height:clamp(300px,46vh,440px)}
+}
+#workspace .seismic-section #fixedSectionPosition{margin-inline-start:auto;font-size:12px;font-weight:500;letter-spacing:0}
+#workspace #displayPosition[hidden]{display:none!important}
+@media(min-width:1151px){
+    html[data-theme]:not([data-focus="1"]) #workspace>article>.seismic-section{align-self:start}
+}
