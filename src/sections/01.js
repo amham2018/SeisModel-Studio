@@ -500,11 +500,13 @@ let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/nor
    if(mix){
     const r=reliefValues,m0=i0*rows,m1=i1*rows;
     const value=((1-fx)*r[m0+j0]+fx*r[m1+j0])*(1-fy)+((1-fx)*r[m0+j1]+fx*r[m1+j1])*fy;
-    shade=160+83*Math.tanh(value*gain/relief.scale);
+    shade=145+108*Math.tanh(value*gain*(.52+1.06*mix));
    }
    for(let channel=0;channel<3;channel++){
     const color=lut[lo*3+channel]*(1-f)+lut[hi*3+channel]*f;
-    image.data[k+channel]=Math.round(color+mix*(shade-color));
+    // Retain amplitude color in the relief while letting shadows reach near black.
+    const styled=shade+(color-245)*.38*(shade/255);
+    image.data[k+channel]=Math.round(color+mix*(styled-color));
    }
    image.data[k+3]=255;
   }

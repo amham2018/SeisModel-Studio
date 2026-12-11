@@ -56,8 +56,38 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     deadline=performance.now()+10;
                 }
             }
+            // Center and normalize each sample within a vertical window.
+            // A section-wide floor limits the boost in quiet intervals.
+            const floor=Math.max(.22*Math.sqrt(power/values.length),.075*peak,1e-30);
+            const window=dataset.c.domain==='Depth'?240:160;
+            const radius=Math.min(rows-1,Math.max(4,Math.round(window/(2*verticalStep(dataset.c)))));
+            for(let i=0;i<cols;i++){
+                const base=i*rows;
+                real.set(values.subarray(base,base+rows));
+                let left=0,right=0,sum=0,squares=0;
+                for(let j=0;j<rows;j++){
+                    const end=Math.min(rows,j+radius+1);
+                    while(right<end){
+                        const value=real[right++];
+                        sum+=value;
+                        squares+=value*value;
+                    }
+                    while(left<j-radius){
+                        const value=real[left++];
+                        sum-=value;
+                        squares-=value*value;
+                    }
+                    const count=right-left,mean=sum/count;
+                    const deviation=Math.sqrt(Math.max(0,squares/count-mean*mean));
+                    values[base+j]=(real[j]-mean)/Math.max(floor,deviation);
+                }
+                if(performance.now()>=deadline){
+                    await new Promise(resolve=>setTimeout(resolve,0));
+                    if(studioReliefCache!==entry||D!==dataset)return;
+                    deadline=performance.now()+10;
+                }
+            }
             entry.values=values;
-            entry.scale=Math.max(2*Math.sqrt(power/values.length),.12*peak,1e-30);
             entry.status='';
         }catch(error){
             entry.status=error.message;
