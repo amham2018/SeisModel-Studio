@@ -1,0 +1,178 @@
+function updateWave(){
+    const wave=val('wave');
+    $('ormsbyControls').hidden=wave!=='Ormsby';
+    $('klauderControls').hidden=wave!=='Klauder';
+    $('freq').disabled=wave==='Ormsby'||wave==='Klauder';
+    if(wavePreview)renderWavePreview();
+}
+
+// Theme initialization can call updateWave before this preview is mounted.
+var wavePreview=$('wavePreview');
+const wavePreviewButtons=[...document.querySelectorAll('[data-wave-preview]')];
+let wavePreviewMode='time', wavePreviewCursor=null, waveSpectrumCache=null;
+const wavePreviewParameters=['freq','f1','f2','f3','f4','sweepLow','sweepHigh','sweepDuration'];
+const wavePreviewInsets={left:43,right:15,top:23,bottom:35};
+
+function wavePreviewConfig(){
+    const c={wave:val('wave'),...Object.fromEntries(wavePreviewParameters.map(id=>[id,num(id)]))};
+    const high=c.wave==='Ormsby'?c.f4:c.wave==='Klauder'?c.sweepHigh:c.freq;
+    const half=waveHalf(c);
+    if(!Number.isFinite(high)||high<=0||!Number.isFinite(half)||half<=0)return null;
+    if(c.wave==='Ormsby'&&!(c.f1<c.f2&&c.f2<c.f3&&c.f3<c.f4))return null;
+    if(c.wave==='Klauder'&&!(c.sweepLow>0&&c.sweepLow<c.sweepHigh&&half>=.05&&half<=10))return null;
+    return {c,high,half:Math.min(10,Math.max(.04,half))};
+}
+
+function wavePreviewSpectrum(c,high,half){
+    const key=JSON.stringify(c);
+    if(waveSpectrumCache?.key===key)return waveSpectrumCache;
+    // Sample the source function above the displayed frequency range, independently of model sampling.
+    const samples=Math.min(32768,Math.max(1024,Math.ceil(2*half*high*12)));
+    const dt=2*half/(samples-1);
+    const size=labFFTSize(samples*4);
+    const real=new Float64Array(size), imaginary=new Float64Array(size);
+    for(let index=0;index<samples;index++)real[index]=waveValue(c,index*dt-half);
+    labFFT(real,imaginary);
+    const df=1/(size*dt);
+    const end=Math.min(size/2,Math.ceil(3*high/df));
+    const amplitudes=new Float64Array(end+1);
+    let peak=0,peakIndex=0;
+    for(let index=0;index<=end;index++){
+        const magnitude=Math.hypot(real[index],imaginary[index]);
+        amplitudes[index]=magnitude;
+        if(magnitude>peak){peak=magnitude;peakIndex=index;}
+    }
+    if(peak>0)for(let index=0;index<=end;index++)amplitudes[index]/=peak;
+    waveSpectrumCache={key,amplitudes,df,peakHz:peakIndex*df,maxHz:end*df};
+    return waveSpectrumCache;
+}
+
+const waveIntegerFormat=new Intl.NumberFormat(undefined,{maximumFractionDigits:0});
+const waveDecimalFormat=new Intl.NumberFormat(undefined,{maximumFractionDigits:1});
+
+function wavePlotNumber(value){
+    return (Math.abs(value)<10?waveDecimalFormat:waveIntegerFormat).format(value);
+}
+
+function renderWavePreview(){
+    const {ctx,w,h}=studioPlotCanvas(wavePreview);
+    const theme=getComputedStyle(wavePreview);
+    const color=(name,fallback)=>theme.getPropertyValue(name).trim()||fallback;
+    const ink=color('--ink','#172c42'), muted=color('--muted','#4b6175');
+    const accent=color('--accent','#126580'), grid=color('--line','#d3dfe8');
+    ctx.fillStyle=color('--panel','#ffffff');
+    ctx.fillRect(0,0,w,h);
+    const setup=wavePreviewConfig();
+    const note=$('waveNote'), readout=$('waveReadout');
+    readout.textContent='';
+    if(!setup){
+        note.textContent='Enter valid wavelet parameters to show the preview.';
+        return;
+    }
+
+    const {c,high,half}=setup, frequency=wavePreviewMode==='frequency';
+    const spectrum=frequency?wavePreviewSpectrum(c,high,half):null;
+    const {left,right,top,bottom}=wavePreviewInsets, width=w-left-right, height=h-top-bottom;
+    const lowX=frequency?0:-half*1000;
+    const highX=frequency?Math.min(spectrum.maxHz,Math.ceil(2.5*high/10)*10):half*1000;
+    const lowY=frequency?0:-1.1, highY=1.1;
+    const xPixel=value=>left+(value-lowX)/(highX-lowX)*width;
+    const yPixel=value=>top+(highY-value)/(highY-lowY)*height;
+    const valueAt=frequency?value=>{
+        const index=value/spectrum.df, i=Math.min(spectrum.amplitudes.length-1,Math.floor(index));
+        return spectrum.amplitudes[i]+(index-i)*((spectrum.amplitudes[i+1]??spectrum.amplitudes[i])-spectrum.amplitudes[i]);
+    }:value=>waveValue(c,value/1000);
+
+    ctx.font='11px system-ui, sans-serif';
+    ctx.fillStyle=muted;
+    ctx.textAlign='left';
+    ctx.fillText(frequency?'Relative amplitude':'Normalized amplitude',left,15);
+    ctx.strokeStyle=grid;
+    ctx.lineWidth=1;
+    ctx.textAlign='right';
+    for(const value of frequency?[0,.5,1]:[-1,0,1]){
+        const y=yPixel(value);
+        ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();
+        ctx.fillText(String(value),left-7,y+4);
+    }
+    ctx.textAlign='center';
+    for(let index=0;index<5;index++){
+        const value=lowX+(highX-lowX)*index/4,x=xPixel(value);
+        ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-bottom);ctx.stroke();
+        ctx.fillText(wavePlotNumber(value),x,h-bottom+15);
+    }
+    ctx.fillText(frequency?'Frequency (Hz)':'Time lag (ms)',left+width/2,h-4);
+
+    const count=Math.max(200,Math.ceil(width)), zero=yPixel(0);
+    const curve=new Path2D();
+    for(let index=0;index<=count;index++){
+        const fraction=index/count;
+        const x=left+fraction*width,y=yPixel(valueAt(lowX+fraction*(highX-lowX)));
+        if(index===0)curve.moveTo(x,y);
+        else curve.lineTo(x,y);
+    }
+    const area=new Path2D(curve);
+    area.lineTo(w-right,zero);area.lineTo(left,zero);area.closePath();
+    ctx.save();
+    ctx.beginPath();ctx.rect(left,top,width,height);ctx.clip();
+    ctx.save();
+    ctx.beginPath();ctx.rect(left,top,width,zero-top);ctx.clip();
+    ctx.globalAlpha=.18;ctx.fillStyle=accent;ctx.fill(area);
+    ctx.restore();
+    if(!frequency){
+        ctx.save();
+        ctx.beginPath();ctx.rect(left,zero,width,h-bottom-zero);ctx.clip();
+        ctx.fillStyle='#d47d38';ctx.globalAlpha=.26;ctx.fill(area);
+        ctx.restore();
+    }
+    ctx.strokeStyle=accent;ctx.lineWidth=2;ctx.stroke(curve);
+    const nominalDt=num('dt');
+    const nyquist=val('domain')==='Time'&&nominalDt>0?500/nominalDt:null;
+    if(frequency&&nyquist&&nyquist<=highX){
+        const marker=xPixel(nyquist);
+        ctx.strokeStyle='#b7652c';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+        ctx.beginPath();ctx.moveTo(marker,top);ctx.lineTo(marker,h-bottom);ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    if(wavePreviewCursor!==null){
+        const value=lowX+wavePreviewCursor*(highX-lowX);
+        const x=xPixel(value), amplitude=valueAt(value), y=yPixel(amplitude);
+        ctx.strokeStyle=muted;ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-bottom);ctx.stroke();
+        ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x,y,3.2,0,2*Math.PI);ctx.fill();
+        readout.textContent=wavePlotNumber(value)+(frequency?' Hz':' ms')+' · amplitude '+amplitude.toFixed(3);
+    }
+    ctx.restore();
+
+    note.textContent=frequency?c.wave+' · peak '+wavePlotNumber(spectrum.peakHz)+' Hz'
+        +(nyquist?' · model Nyquist '+wavePlotNumber(nyquist)+' Hz':'')
+        :c.wave+' · ±'+wavePlotNumber(half*1000)+' ms';
+}
+
+for(const button of wavePreviewButtons)button.addEventListener('click',()=>{
+    wavePreviewMode=button.dataset.wavePreview;
+    wavePreviewCursor=null;
+    for(const item of wavePreviewButtons)item.setAttribute('aria-pressed',String(item===button));
+    wavePreview.setAttribute('aria-label',(wavePreviewMode==='time'?'Normalized wavelet waveform':'Wavelet amplitude spectrum')
+        +'. Use arrow keys to inspect values.');
+    renderWavePreview();
+});
+wavePreview.addEventListener('pointermove',event=>{
+    const {x}=studioPlotPointer(wavePreview,event), {left,right}=wavePreviewInsets;
+    const width=studioPlotSizes.get(wavePreview).w-left-right;
+    wavePreviewCursor=Math.max(0,Math.min(1,(x-left)/width));
+    renderWavePreview();
+});
+wavePreview.addEventListener('pointerleave',()=>{wavePreviewCursor=null;renderWavePreview();});
+wavePreview.addEventListener('blur',()=>{wavePreviewCursor=null;renderWavePreview();});
+wavePreview.addEventListener('keydown',event=>{
+    const {key}=event;
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(key))return;
+    event.preventDefault();
+    const current=wavePreviewCursor??.5;
+    wavePreviewCursor=key==='Home'?0:key==='End'?1:Math.max(0,Math.min(1,current+(key==='ArrowLeft'?-.02:.02)));
+    renderWavePreview();
+});
+for(const id of ['domain','dt'])$(id).addEventListener('input',renderWavePreview);
+studioWatchPlots(['wavePreview'],renderWavePreview);
