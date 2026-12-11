@@ -1,12 +1,12 @@
 const reliefOrbitPanel=$('reliefOrbit'), reliefOrbitCanvas=$('reliefOrbitCanvas');
-const reliefOrbitHome={yaw:-.39,pitch:.27,zoom:1};
+const reliefOrbitHome={yaw:-.39,pitch:.27,zoom:1,offsetX:0,offsetY:0};
 let reliefOrbitView={...reliefOrbitHome}, reliefOrbitPointer=null;
 let reliefOrbitGPU=null, reliefOrbitInput=null, reliefOrbitFrame=0;
 const reliefOrbitVertex=`#version 300 es
 layout(location=0) in vec3 point;
 layout(location=1) in vec2 gradient;
 layout(location=2) in vec2 geology;
-uniform vec2 angles;
+uniform vec2 angles, offset;
 uniform float aspect, zoom, elevation;
 out vec3 normal, viewPoint;
 out vec2 colorData;
@@ -17,12 +17,17 @@ vec3 rotate(vec3 p){
 }
 void main(){
     float slab=geology.y;
-    vec3 p=rotate(vec3(point.xy,slab==0.0?elevation*point.z:point.z));
-    normal=rotate(slab==0.0?vec3(-elevation*gradient,1.0):vec3(gradient,0.0));
+    // Beyond reference height, lift reflector crests while keeping troughs inside the slab.
+    float base=min(elevation,.14), extra=elevation-base, crest=max(0.0,point.z);
+    float height=base*point.z+extra*crest*crest*(2.0-crest);
+    float slope=base+extra*crest*(4.0-3.0*crest);
+    vec3 p=rotate(vec3(point.xy,slab==0.0?height:point.z));
+    normal=rotate(slab==0.0?vec3(-slope*gradient,1.0):vec3(gradient,0.0));
     viewPoint=vec3(0,0,3.7)-p;
     colorData=geology;
     float distance=viewPoint.z;
-    gl_Position=vec4(p.x*2.95*zoom/aspect,p.y*2.95*zoom,1.02*distance-.4,distance);
+    vec2 projected=2.95*zoom*vec2(p.x/aspect,p.y);
+    gl_Position=vec4(projected+offset*distance,1.02*distance-.4,distance);
 }`;
 const reliefOrbitFragment=`#version 300 es
 precision highp float;
@@ -83,7 +88,7 @@ function createReliefOrbitGPU(){
         gl.enableVertexAttribArray(location);
         gl.vertexAttribPointer(location,size,gl.FLOAT,false,7*4,offset*4);
     }
-    const uniforms=Object.fromEntries(['angles','aspect','zoom','elevation','materialGain'].map(name=>[name,gl.getUniformLocation(program,name)]));
+    const uniforms=Object.fromEntries(['angles','offset','aspect','zoom','elevation','materialGain'].map(name=>[name,gl.getUniformLocation(program,name)]));
     gl.enable(gl.DEPTH_TEST);
     gl.clearColor(.065,.085,.11,1);
     return {gl,program,vertices,triangles,vao,uniforms,count:0,mesh:null};
@@ -91,7 +96,7 @@ function createReliefOrbitGPU(){
 
 function buildReliefOrbitMesh(input){
     const {entry,at,cols,rows,step,top,bottom}=input;
-    const across=Math.max(2,Math.min(208,cols)), down=Math.max(2,Math.min(300,rows));
+    const across=Math.max(2,Math.min(320,cols)), down=Math.max(2,Math.min(720,rows));
     studioCheckAllocation(across*down*96+1024,'Orbit relief');
     const heights=new Float32Array(across*down), material=new Float32Array(heights.length);
     const scale=entry.slopes.materialScale;
@@ -171,7 +176,8 @@ function renderReliefOrbit(){
         gl.uniform2f(uniforms.angles,reliefOrbitView.yaw,reliefOrbitView.pitch);
         gl.uniform1f(uniforms.aspect,width/height);
         gl.uniform1f(uniforms.zoom,reliefOrbitView.zoom*Math.min(1,width/height));
-        gl.uniform1f(uniforms.elevation,.14*input.strength);
+        gl.uniform2f(uniforms.offset,reliefOrbitView.offsetX,reliefOrbitView.offsetY);
+        gl.uniform1f(uniforms.elevation,input.valid ? .14*num('orbitEventHeight') : 0);
         gl.uniform1f(uniforms.materialGain,input.materialGain);
         gl.drawElements(gl.TRIANGLES,reliefOrbitGPU.count,gl.UNSIGNED_INT,0);
         reliefOrbitMessage('');
@@ -209,18 +215,45 @@ function updateReliefOrbit(input){
     }
     queueReliefOrbit();
 }
-function moveReliefOrbit(yaw,pitch,zoom=reliefOrbitView.zoom){
+function moveReliefOrbit(yaw,pitch,zoom=reliefOrbitView.zoom,anchorX=0,anchorY=0){
+    const nextZoom=Math.max(.6,Math.min(8,zoom));
+    const ratio=nextZoom/reliefOrbitView.zoom;
+    // Screen-space scaling around the pointer holds at every depth in the perspective mesh.
     reliefOrbitView={
         yaw:Math.max(-1.05,Math.min(1.05,yaw)),
         pitch:Math.max(-.95,Math.min(.95,pitch)),
-        zoom:Math.max(.6,Math.min(2,zoom))
+        zoom:nextZoom,
+        offsetX:ratio*reliefOrbitView.offsetX+(1-ratio)*anchorX,
+        offsetY:ratio*reliefOrbitView.offsetY+(1-ratio)*anchorY
     };
     queueReliefOrbit();
 }
 for(const [id,factor] of [['orbitZoomIn',1.15],['orbitZoomOut',1/1.15]]){
     $(id).addEventListener('click',()=>moveReliefOrbit(reliefOrbitView.yaw,reliefOrbitView.pitch,reliefOrbitView.zoom*factor));
 }
-$('reliefOrbitReset').addEventListener('click',()=>{reliefOrbitView={...reliefOrbitHome};queueReliefOrbit();});
+function resetReliefOrbit(){
+    reliefOrbitView={...reliefOrbitHome};
+    queueReliefOrbit();
+}
+$('reliefOrbitReset').addEventListener('click',resetReliefOrbit);
+reliefOrbitCanvas.addEventListener('dblclick',resetReliefOrbit);
+$('orbitEventHeight').addEventListener('input',event=>{
+    const height=event.target.valueAsNumber.toFixed(1);
+    $('orbitHeightValue').value=height+'×';
+    event.target.setAttribute('aria-valuetext',height+' times');
+    queueReliefOrbit();
+});
+$('orbitWheelZoom').addEventListener('change',event=>{$('orbitWheelHint').hidden=!event.target.checked;});
+reliefOrbitCanvas.addEventListener('wheel',event=>{
+    if(!$('orbitWheelZoom').checked||!reliefOrbitInput?.entry.slopes||!event.deltaY)return;
+    const rect=reliefOrbitCanvas.getBoundingClientRect();
+    const x=2*(event.clientX-rect.left)/rect.width-1;
+    const y=1-2*(event.clientY-rect.top)/rect.height;
+    const unit=event.deltaMode===1?16:event.deltaMode===2?rect.height:1;
+    const factor=Math.exp(Math.max(-.5,Math.min(.5,-event.deltaY*unit*.002)));
+    event.preventDefault();
+    moveReliefOrbit(reliefOrbitView.yaw,reliefOrbitView.pitch,reliefOrbitView.zoom*factor,x,y);
+},{passive:false});
 reliefOrbitCanvas.addEventListener('pointerdown',event=>{
     if(!event.isPrimary||event.button!==0)return;
     reliefOrbitPointer={id:event.pointerId,x:event.clientX,y:event.clientY};

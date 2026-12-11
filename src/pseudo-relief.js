@@ -193,7 +193,7 @@ function studioReliefSettings(c){
     const slider=$('reliefStrength');
     const output=$('reliefStrengthValue');
     if(output.value!==slider.value+'%')output.value=slider.value+'%';
-    return {top,bottom,strength:valid?slider.valueAsNumber/100:0};
+    return {top,bottom,valid,strength:valid?slider.valueAsNumber/100:0};
 }
 
 function studioReliefMaterialScale(rowEnergy,cols,radius,floor){

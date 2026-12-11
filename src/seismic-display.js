@@ -61,6 +61,8 @@ function syncSeismicDisplay(style,map,reliefMode,orbit){
     $('displayMapHint').hidden=!map;
     $('wiggleStyleField').hidden=$('wiggleFields').hidden=!wiggle;
     $('reliefSetup').hidden=!reliefMode;
+    $('flatReliefStrength').hidden=orbit;
+    $('orbitHeightControl').hidden=!orbit;
     $('displayPaletteField').hidden=reliefMode;
     if(wiggle){
         $('positiveColor').parentElement.hidden=!['positive','both','wigglePositive','wiggleBoth'].includes(style);
