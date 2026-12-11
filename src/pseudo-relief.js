@@ -23,7 +23,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     const length = labFFTSize(2*rows);
     try{
         if(cols*rows>4*1024*1024)throw Error('section exceeds display limit');
-        studioCheckAllocation(cols*rows*12+length*16,'Pseudo-relief');
+        studioCheckAllocation(cols*rows*16+length*16,'Pseudo-relief');
     }catch(error){
         entry.status = error.message;
         return entry;
@@ -31,7 +31,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     setTimeout(async()=>{
         if(studioReliefCache!==entry||D!==dataset)return;
         try{
-            const values = new Float32Array(cols*rows);
+            const values = new Float32Array(cols*rows), envelope = new Float32Array(values.length);
             const real = new Float64Array(length), imaginary = new Float64Array(length);
             const start = Math.floor((length-rows)/2);
             let power = 0, deadline = performance.now()+10;
@@ -40,7 +40,10 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                 imaginary.fill(0);
                 for(let j=0;j<rows;j++)real[start+j]=at(i,j);
                 studioReliefQuadrature(real,imaginary);
-                for(let j=0;j<rows;j++)real[start+j]=Math.hypot(at(i,j),imaginary[start+j]);
+                for(let j=0;j<rows;j++){
+                    const magnitude=Math.hypot(at(i,j),imaginary[start+j]);
+                    real[start+j]=envelope[i*rows+j]=magnitude;
+                }
                 real.fill(0,0,start);
                 real.fill(0,start+rows);
                 imaginary.fill(0);
@@ -93,9 +96,13 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                 const left=Math.max(0,i-1)*rows, center=i*rows, right=Math.min(cols-1,i+1)*rows;
                 for(let j=0;j<rows;j++){
                     const up=Math.max(0,j-2), down=Math.min(rows-1,j+2);
-                    slopeX[center+j]=(values[right+up]-values[left+up]
+                    // Reduce relief where the trace envelope is at the noise floor.
+                    const energy=(envelope[center+up]+2*envelope[center+j]+envelope[center+down])*.25/peak;
+                    const confidence=Math.max(0,Math.min(1,(energy-.065)/.22));
+                    const weight=confidence*confidence*(3-2*confidence);
+                    slopeX[center+j]=weight*(values[right+up]-values[left+up]
                         +2*(values[right+j]-values[left+j])+values[right+down]-values[left+down])/8;
-                    slopeY[center+j]=(values[left+down]-values[left+up]
+                    slopeY[center+j]=weight*(values[left+down]-values[left+up]
                         +2*(values[center+down]-values[center+up])+values[right+down]-values[right+up])/8;
                 }
                 if(performance.now()>=deadline){
@@ -135,13 +142,15 @@ function studioReliefSettings(c){
         :'Enter an increasing interval between 0 and '+max+' '+unit+'.';
     const status = $('reliefRangeStatus');
     if(status.textContent!==message)status.textContent=message;
-    const light=val('reliefLight');
-    return {top,bottom,strength:valid?num('reliefStrength'):0,
-        lightX:light.endsWith('right')?.45:-.45,lightY:light.startsWith('lower')?.72:-.72};
+    const slider=$('reliefStrength');
+    const output=$('reliefStrengthValue');
+    if(output.value!==slider.value+'%')output.value=slider.value+'%';
+    return {top,bottom,strength:valid?slider.valueAsNumber/100:0};
 }
 
-function studioReliefShade(dx,dy,xLight,yLight){
-    const incidence=(.53-dx*xLight-dy*yLight)/Math.sqrt(1+dx*dx+dy*dy);
-    const light=Math.max(0,incidence);
-    return 150+(light-.53)*(light<.53?250:205);
+function studioReliefShade(dx,dy){
+    // Upper-left illumination of the local surface normal.
+    const incidence=(.62+.32*dx+.72*dy)/Math.sqrt(1+dx*dx+dy*dy);
+    const contrast=incidence-.62;
+    return 156+contrast*(contrast<0?166:214);
 }

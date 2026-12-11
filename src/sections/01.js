@@ -487,7 +487,7 @@ axes(ctx,w,h,title,mode==='Crossline section'?'Crossline bin':'Inline bin',map?'
 let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/norm;
 {
  // Evaluate the displayed amplitude directly at backing-pixel centers, not a scaled CSS bitmap.
- const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height,slopes=relief?.slopes,lut=paletteLUT(slopes?'RdBu_r':undefined);
+ const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height,slopes=relief?.slopes,lut=paletteLUT();
  const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
  for(let j=0;j<rh;j++){
   const v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;
@@ -498,17 +498,26 @@ let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/nor
    const k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;
    let shade=0;
    if(mix){
-    const m0=i0*rows,m1=i1*rows, scale=1.4+3*mix;
+    const m0=i0*rows,m1=i1*rows, scale=5*mix;
     const sx=slopes.x, sy=slopes.y;
     const dx=((1-fx)*sx[m0+j0]+fx*sx[m1+j0])*(1-fy)+((1-fx)*sx[m0+j1]+fx*sx[m1+j1])*fy;
     const dy=((1-fx)*sy[m0+j0]+fx*sy[m1+j0])*(1-fy)+((1-fx)*sy[m0+j1]+fx*sy[m1+j1])*fy;
-    shade=studioReliefShade(scale*dx,scale*dy,reliefSettings.lightX,reliefSettings.lightY);
+    shade=studioReliefShade(scale*dx,scale*dy);
    }
-   for(let channel=0;channel<3;channel++){
-    const color=lut[lo*3+channel]*(1-f)+lut[hi*3+channel]*f;
-    // Modulate the amplitude tint by the light on the relief surface.
-    const styled=shade+(color-245)*.62*(shade/255);
-    image.data[k+channel]=Math.round(color+mix*(styled-color));
+   if(mix){
+    // Keep the amplitude tint concentrated around reflectors. Quiet areas stay gray.
+    const tint=Math.tanh(a*2.8), warm=Math.max(0,tint), cool=Math.max(0,-tint);
+    const shadow=.45+.55*Math.min(1,shade/175);
+    image.data[k]=shade+shadow*(38*warm-15*cool);
+    image.data[k+1]=shade+shadow*(14*warm-9*cool);
+    image.data[k+2]=shade+shadow*(-12*warm+7*cool);
+   }
+   if(mix<.25){
+    const blend=mix*4;
+    for(let channel=0;channel<3;channel++){
+     const color=lut[lo*3+channel]*(1-f)+lut[hi*3+channel]*f;
+     image.data[k+channel]=Math.round(color+blend*(image.data[k+channel]-color));
+    }
    }
    image.data[k+3]=255;
   }
@@ -525,10 +534,10 @@ if(line){ctx.strokeStyle=val('traceColor');ctx.lineWidth=.65;ctx.beginPath();for
 ctx.restore();}
 paintVelocityOverlay(c,ctx,W,H,mode,x,y,s,xi,yi);
 $('renderStyle').title=map?'Map slices use variable density. Pseudo-relief and wiggles apply to vertical sections.'
-    :reliefMode?'Hilbert transform of the amplitude envelope blended with red–white–blue seismic.':'';
+    :reliefMode?'Directional relief from the Hilbert transform of the amplitude envelope, with a muted amplitude tint.':'';
 ctx.strokeStyle='#a4b1bb';ctx.lineWidth=1;ctx.strokeRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.fillStyle='#4b6175';ctx.font='12px Arial, sans-serif';for(let k=0;k<=5;k++){let u=k/5;ctx.textAlign='center';ctx.fillText(String(xi(u)),STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H+15);ctx.beginPath();ctx.moveTo(STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H);ctx.lineTo(STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H+4);ctx.moveTo(STUDIO_PLOT_LEFT-5,STUDIO_PLOT_TOP+u*H);ctx.lineTo(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP+u*H);ctx.stroke();ctx.textAlign='right';ctx.fillText(String(Math.round(yi(u)*step)),STUDIO_PLOT_LEFT-9,STUDIO_PLOT_TOP+3+u*H);}ctx.textAlign='start';studioNativeAxes(cv,w,h,{L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,R:STUDIO_PLOT_LEFT+W,B:STUDIO_PLOT_TOP+H,title,xlabel:mode==='Crossline section'?'Crossline bin':'Inline bin',ylabel:mode==='Time slice'?'Crossline bin':c.domain==='Depth'?'Depth (m)':'Time (ms)',xTicks:studioTickList(5,xi),yTicks:studioTickList(5,u=>Math.round(yi(u)*step))});viewInfo={at,cols,rows,mode,W,H,xi,yi};}
 studioWatchPlots(['view','model'],()=>{draw();model();});
-for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','reliefLight','traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
+for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
 for(let id of ['display','gain','palette','io'])$(id).addEventListener('input',()=>{draw();model()});
 function cursorUV(e){const p=studioPlotPointer($('view'),e);return [p.x-STUDIO_PLOT_LEFT,p.y-STUDIO_PLOT_TOP];}
 $('view').onmousemove=e=>{if(!D||!viewInfo)return;let [x,y]=cursorUV(e),v=viewInfo;if(x<0||y<0||x>=v.W||y>=v.H)return;let i=v.xi(x/v.W),j=v.yi(y/v.H);$('cursor').textContent=`Index ${i} · ${v.mode==='Time slice'?'Crossline index '+j:(D.c.domain==='Depth'?'Depth ':'Time ')+(j*verticalStep(D.c)).toFixed(2)+(D.c.domain==='Depth'?' m':' ms')} · Amplitude ${v.at(i,j).toExponential(4)}`;};
