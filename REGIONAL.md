@@ -22,12 +22,15 @@ To reproduce the extract, run `python scripts/prepare-bathymetry.py <tile-cache-
 
 ## Published horizons
 
+**Published grid** uses the local GlobSed thickness at each survey bin. **Survey mean (analogue)** averages the valid GlobSed samples on the current line or survey grid, then applies that one thickness everywhere below the local seabed. The model records the mean and the count of contributing bins in its provenance. Use **Recalculate survey mean** after moving the survey if you want the analogue to reflect the new location. [GlobSed source](https://doi.org/10.25921/xs0z-z845)
+
+
 In the Dutch North Sea, open **Horizons → Published horizons → Dutch North Sea** for four interpreted DGM-deep V5 surfaces from TNO/NLOG.NL. These are the bases of the Upper North Sea, Chalk, Lower Germanic Triassic and Zechstein groups. **Load Dutch North Sea 2D example** selects a line with coverage for all four. The source ED50 / UTM zone 31N depth grids are resampled to 0.02° WGS 84 and referenced to NAP. Before insertion, enter the locally verified number of metres to add to NAP depth to express it below LAT. The app checks every survey bin and records the applied correction in exported provenance. Assigned Vp, Vs and density are editable modeling defaults. [Source downloads](https://www.nlog.nl/en/dgm-deep-v5-and-offshore) · [NLOG.NL reuse terms](https://www.nlog.nl/en/disclaimer)
 
 To regenerate the attributed subsets, download the ArcGIS archives for NU, CK, RB and ZE in that order and run `python scripts/prepare-dgm-deep.py NU.zip CK.zip RB.zip ZE.zip` with GDAL and NumPy.
 
 
-After inserting a seabed, open **Horizons → Published horizons**. Select **Add GlobSed base of sediment** to append the published-grid estimate beneath the other included horizons. The 5 arc-minute GlobSed thickness is used as depth below the local seabed. The underlying surface is a regional estimate and its assigned Vp, Vs and density are editable starting values. [NOAA NCEI GlobSed archive and CC0 terms](https://doi.org/10.25921/xs0z-z845) · [Straume et al. (2019) methods](https://doi.org/10.1029/2018GC008115)
+After inserting a seabed, open **Horizons → Published horizons**. Select **Add published grid** to append the published-grid estimate beneath the other included horizons. The 5 arc-minute GlobSed thickness is used as depth below the local seabed. The underlying surface is a regional estimate and its assigned Vp, Vs and density are editable starting values. [NOAA NCEI GlobSed archive and CC0 terms](https://doi.org/10.25921/xs0z-z845) · [Straume et al. (2019) methods](https://doi.org/10.1029/2018GC008115)
 
 The bundle provides subsets in 97 regions. The Irish Sea default footprint has incomplete source coverage. Custom survey boxes must have valid source cells at every modeled bin, and crossings cause validation to fail. Imported project horizons keep their previous inclusion state and stratigraphic order until you add or change an entry.
 

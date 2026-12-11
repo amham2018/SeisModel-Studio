@@ -603,6 +603,24 @@
         refresh();
     }
 
+    function publishedControls(id, enabled, horizons) {
+        const available=Object.hasOwn(globSedRegions,id);
+        const added=horizons.find(h=>h.regionId===id&&h.name===regionalPublishedName);
+        const useMean=val('regionalPublishedMode')==='mean';
+        const alreadyGrid=added?.included&&added.source.kind!=='analogue'&&!useMean;
+        const select=$('regionalPublishedMode');
+        select.disabled=!enabled||!available||addingPublished;
+        $('regionalAddPublished').disabled=select.disabled||alreadyGrid;
+        report('regionalAddPublished',alreadyGrid?'Published grid is active':useMean
+            ?(added?.source.kind==='analogue'?'Recalculate survey mean':'Use survey mean')
+            :(added?'Use published grid':'Add published grid'));
+        report('regionalPublishedStatus',available
+            ?(added?.source.kind==='analogue'?'Current horizon uses the last calculated survey mean. '
+                :added?'Current horizon uses the published grid. ':'')
+                +'The grid varies by location. The survey mean uses one thickness below the local seabed.'
+            :'No GlobSed subset is bundled for this region. Import a local grid to add a horizon.');
+    }
+
     function refresh() {
         const {enabled,survey,horizons,top} = regionalState;
         $('regionalProvenance').disabled = !enabled;
@@ -611,14 +629,7 @@
         const dutch=enabled&&id===regionalDefaultId;
         $('regionalDgmControls').hidden=!dutch;
         $('regionalAddDgm').disabled=!dutch||addingPublished;
-        const available=Object.hasOwn(globSedRegions,id);
-        const added=horizons.some(h=>h.regionId===id&&h.name===regionalPublishedName);
-        const add=$('regionalAddPublished');
-        add.disabled=!enabled||!available||added||addingPublished;
-        add.textContent=added?'GlobSed base of sediment added':'Add GlobSed base of sediment';
-        report('regionalPublishedStatus',available
-            ?'GlobSed estimates the base of sediment below the seabed. The supplied interval properties are editable modeling defaults.'
-            :'GlobSed has incomplete coverage at this region’s default survey. You can import a local grid.');
+        publishedControls(id,enabled,horizons);
         if(survey){
             const source=regionalSource(survey.regionId);
             report('regionalSeabedRegion',regionalGet(survey.regionId).name+' · '+source.title+' · '+source.datum+' datum');
@@ -634,7 +645,7 @@
         indexes.forEach((i,position) => {
             const h=horizons[i];
             const entry = document.createElement('details'), summary = document.createElement('summary'), meta = document.createElement('p');
-            summary.textContent = h.name + (h.included ? '' : ' (excluded)');
+            summary.textContent = h.name + (h.source.kind==='analogue'?' (survey mean)':'') + (h.included ? '' : ' (excluded)');
             meta.className = 'note';
             meta.textContent = [h.source.kind+' · '+h.crs+' · '+h.reference+' · '+h.unit,h.source.provider,h.source.reference,
                 h.source.license,h.source.processing].join(' · ');
@@ -668,80 +679,73 @@
         applySurvey();
     };
 
-    $('regionalAddDgm').onclick=async()=>{
-        if(addingPublished||regionalSurveyPending||!regionalState.enabled||catalogueRegion()!==regionalDefaultId)return;
-        const before=regionalState;
-        const code=val('regionalDgmSurface'), offset=$('regionalDgmOffset').valueAsNumber;
-        const current=()=>regionalWorkspaceActive&&regionalState===before&&!regionalSurveyPending;
+    function publishedPlacement(c, catalogue, horizon) {
+        const x=Math.floor((c.nx-1)/2), y=Math.floor((c.ny-1)/2);
+        const {mx,my}=geom(c,x,y,0);
+        const xy=regionalLonLat(mx,my,c.regional.zone,c.regional.south);
+        const value=regionalSample(horizon.grid,...xy);
+        if(!Number.isFinite(value))throw Error('This horizon has no coverage at the survey midpoint.');
+        const existing=catalogue.filter(h=>h.regionId===c.regional.regionId&&h.included);
+        c.regional.horizons=existing;
+        const midpoint=regionalColumn(c,x,y);
+        const z=horizon.reference==='below-seabed'?midpoint.water+value:value;
+        const next=existing[midpoint.bounds.findIndex(depth=>depth>z)];
+        catalogue.splice(next?catalogue.indexOf(next):catalogue.length,0,horizon);
+        c.regional.horizons=catalogue.filter(h=>h.regionId===c.regional.regionId&&h.included);
+    }
+
+    async function insertPublished(load, replaceName) {
+        if(addingPublished||regionalSurveyPending||!regionalState.enabled)return;
+        const before=regionalState, regionId=before.survey.regionId;
+        const revision=liveRevision;
+        const current=()=>regionalWorkspaceActive&&regionalState===before&&!regionalSurveyPending&&revision===liveRevision;
         addingPublished=true;
         refresh();
         report('regionalCatalogueStatus','Checking horizon coverage and order…');
         try{
-            if(before.horizons.length>=12)throw Error('The catalogue holds up to 12 horizons.');
-            const horizon=await regionalDgmHorizon(code,offset);
-            if(!current())return;
-            if(before.horizons.some(h=>h.regionId===regionalDefaultId&&h.name===horizon.name)){
-                throw Error('This horizon is already in the catalogue.');
-            }
+            const previous=replaceName&&before.horizons.find(h=>h.regionId===regionId&&h.name===replaceName);
+            if(!previous&&before.horizons.length>=12)throw Error('The catalogue holds up to 12 horizons.');
             const c=config(true);
             validate({...c,ns:c.domain==='Depth'?1:c.ns});
-            const x=Math.floor((c.nx-1)/2), y=Math.floor((c.ny-1)/2);
-            const midpoint=regionalColumn(c,x,y);
-            const {mx,my}=geom(c,x,y,0);
-            const z=regionalSample(horizon.grid,...regionalLonLat(mx,my,c.regional.zone,c.regional.south));
-            if(!Number.isFinite(z))throw Error('This horizon has no coverage at the survey midpoint.');
-            const next=midpoint.bounds.findIndex(depth=>depth>z);
-            const anchor=c.regional.horizons[next];
-            const horizons=before.horizons.slice();
-            horizons.splice(anchor?horizons.indexOf(anchor):horizons.length,0,horizon);
-            c.regional={...c.regional,horizons:horizons.filter(h=>h.regionId===regionalDefaultId&&h.included)};
+            const result=await load(c,current);
+            if(!result||!current())return;
+            const {horizon,mean,covered,bins}=result;
+            if(!previous&&before.horizons.some(h=>h.regionId===regionId&&h.name===horizon.name)){
+                throw Error('This horizon is already in the catalogue.');
+            }
+            if(previous)horizon.below=previous.below;
+            const horizons=before.horizons.filter(h=>h!==previous);
+            publishedPlacement(c,horizons,horizon);
             const maxDepth=await regionalScan(c,current,()=>{});
             if(maxDepth===null||!current())return;
             regionalState={...before,horizons};
             changed();
-            report('regionalCatalogueStatus',horizon.name+' added. Every survey bin passed the coverage and horizon order checks.');
+            report('regionalCatalogueStatus',mean===undefined
+                ?horizon.name+' applied. Every survey bin passed the coverage and horizon order checks.'
+                :'Applied '+mean.toFixed(1)+' m of sediment below the seabed, averaged from '+covered.toLocaleString()
+                    +' of '+bins.toLocaleString()+' survey bins with valid GlobSed data.');
         }catch(error){
             if(current())report('regionalCatalogueStatus',error.message);
         }finally{
             addingPublished=false;
             refresh();
         }
+    }
+
+    $('regionalAddDgm').onclick=()=>{
+        if(catalogueRegion()!==regionalDefaultId)return;
+        const code=val('regionalDgmSurface'), offset=$('regionalDgmOffset').valueAsNumber;
+        return insertPublished(async()=>({horizon:await regionalDgmHorizon(code,offset)}));
     };
 
-    $('regionalAddPublished').onclick = async () => {
-        if (addingPublished || !regionalState.enabled) return;
-        const before=regionalState.survey, button=$('regionalAddPublished');
-        addingPublished=true;
-        button.disabled=true;
-        try {
-            const horizon=await regionalPublishedHorizon(before.regionId);
-            if (!regionalState.enabled || regionalState.survey!==before) throw Error('The active survey changed. Select the horizon again.');
-            if (regionalState.horizons.length>=12) throw Error('The catalogue holds up to 12 horizons.');
-            if (regionalState.horizons.some(h=>h.regionId===before.regionId&&h.name===horizon.name)) {
-                throw Error('GlobSed is already in this region’s catalogue.');
-            }
-            const c=config(true);
-            c.regional={...c.regional,horizons:[...c.regional.horizons,horizon]};
-            let maxMs=0;
-            for(const x of new Set([0,Math.floor((c.nx-1)/2),c.nx-1])) {
-                for(const y of new Set([0,Math.floor((c.ny-1)/2),c.ny-1])) {
-                    const events=regionalEvents(c,regionalColumn(c,x,y));
-                    maxMs=Math.max(maxMs,1000*events.at(-1)[0]);
-                }
-            }
-            const required=c.dt>0?Math.ceil((maxMs+350)/c.dt)+1:0;
-            const extended=c.domain==='Time'&&required>num('ns')&&required<=65535;
-            if(extended)$('ns').value=required;
-            regionalState={...regionalState,horizons:[...regionalState.horizons,horizon]};
-            changed();
-            report('regionalCatalogueStatus','GlobSed added as the deepest horizon.'
-                +(extended?' Time sampling extended to '+required.toLocaleString()+' samples.':''));
-        } catch (error) {
-            report('regionalCatalogueStatus','Unable to add GlobSed. '+error.message);
-        } finally {
-            addingPublished=false;
-            refresh();
-        }
+    $('regionalPublishedMode').onchange=()=>publishedControls(catalogueRegion(),regionalState.enabled,regionalState.horizons);
+    $('regionalAddPublished').onclick=()=>{
+        const mean=val('regionalPublishedMode')==='mean';
+        return insertPublished(async(c,current)=>{
+            const published=await regionalPublishedHorizon(c.regional.regionId);
+            if(!current())return null;
+            return mean?regionalMeanHorizon(c,published,current):{horizon:published};
+        },regionalPublishedName);
     };
 
     $('regionalImport').onchange = async ev => {
@@ -800,6 +804,8 @@
         clearQc();
         regionSelect.value=regionalState.survey?.regionId??starterRegion;
         setSurveyFields(regionalState.survey?.bounds??selectedRegion().survey,regionalState.survey);
+        $('regionalPublishedMode').value=regionalState.horizons.some(h=>h.regionId===catalogueRegion()
+            &&h.name===regionalPublishedName&&h.source.kind==='analogue')?'mean':'grid';
         const seabed=regionalSeabed(regionalState.seabed);
         $('regionalSeabedMode').value=seabed.mode;
         if(seabed.mode==='constant')$('regionalSeabedDepth').value=seabed.depth;

@@ -253,6 +253,37 @@ async function regionalPublishedHorizon(regionId) {
     return {...horizon,regionId};
 }
 
+async function regionalMeanHorizon(c, published, isCurrent) {
+    const {zone,south,regionId}=c.regional;
+    const bins=c.nx*c.ny;
+    let sum=0, covered=0, stamp=performance.now();
+    for(let index=0;index<bins;index++){
+        const {mx,my}=geom(c,index%c.nx,Math.floor(index/c.nx),0);
+        const thickness=regionalSample(published.grid,...regionalLonLat(mx,my,zone,south));
+        if(Number.isFinite(thickness)&&thickness>0){
+            sum+=thickness;
+            covered++;
+        }
+        if((index%64)===63&&performance.now()-stamp>=12){
+            await new Promise(resolve=>setTimeout(resolve,0));
+            if(!isCurrent())return null;
+            stamp=performance.now();
+        }
+    }
+    if(!covered)throw Error('GlobSed has no valid sediment thickness samples along this survey.');
+    const mean=Math.fround(sum/covered);
+    const [west,southBound,east,north]=regionalGet(regionId).extent;
+    const analogue=regionalHorizon({
+        ...published,
+        source:{...published.source,kind:'analogue',
+            processing:'Constant sediment thickness below the local seabed. Mean '+mean.toFixed(1)+' m from '
+                +covered+' of '+bins+' survey bins with valid bilinear GlobSed samples. Missing samples excluded. '
+                +published.source.processing},
+        grid:{x0:west,y0:southBound,dx:east-west,dy:north-southBound,nx:2,ny:2,values:[mean,mean,mean,mean]}
+    });
+    return {horizon:{...analogue,regionId},mean,covered,bins};
+}
+
 const regionalDgmSource = 'https://www.nlog.nl/en/dgm-deep-v5-and-offshore';
 
 async function regionalDgmHorizon(code, depthOffset) {
@@ -304,7 +335,7 @@ function regionalHorizon(input) {
     if (!['LAT-depth','below-seabed','LAT-TWT','EGM2008-depth','EGM2008-TWT'].includes(reference) || !(time ? ['s','ms'] : ['m','ft']).includes(unit)) {
         throw Error('Set a supported vertical reference and unit.');
     }
-    if (!source || !['interpreted', 'estimated', 'synthetic', 'unspecified'].includes(source.kind)) throw Error('Specify the horizon source classification.');
+    if (!source || !['interpreted', 'estimated', 'analogue', 'synthetic', 'unspecified'].includes(source.kind)) throw Error('Specify the horizon source classification.');
     const metadata = {
         kind: source.kind,
         provider: clean(source.provider, 'provider'),
