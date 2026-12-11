@@ -13,6 +13,9 @@
         }
         optionGroups.get(region.group).append(new Option(region.name,id));
     }
+    for(const [code,surface] of Object.entries(regionalDgmSurfaces)){
+        $('regionalDgmSurface').append(new Option(surface.name,code));
+    }
     const selectedRegion = () => regionalGet(regionSelect.value);
     const catalogueRegion = () => regionalState.enabled ? regionalState.survey.regionId : regionSelect.value;
     const report = (id, message) => { $(id).textContent = message; };
@@ -88,6 +91,7 @@
         }
         $('regionalCreate').disabled=busy||checking||regionalSurveyPending||!regionalState.enabled;
         $('regionalCheck').disabled=busy||checking||regionalSurveyPending||!regionalState.enabled;
+        $('regionalOpenDgm').disabled=regionalSurveyPending;
         resultHint();
     }
 
@@ -604,6 +608,9 @@
         $('regionalProvenance').disabled = !enabled;
         const id=catalogueRegion(), region=regionalGet(id);
         report('regionalMode',region.name+' horizons · '+(enabled?'assigned Vp, Vs and density':'apply a geographic survey to use this catalogue.'));
+        const dutch=enabled&&id===regionalDefaultId;
+        $('regionalDgmControls').hidden=!dutch;
+        $('regionalAddDgm').disabled=!dutch||addingPublished;
         const available=Object.hasOwn(globSedRegions,id);
         const added=horizons.some(h=>h.regionId===id&&h.name===regionalPublishedName);
         const add=$('regionalAddPublished');
@@ -651,6 +658,55 @@
         if(regionalWorkspaceActive&&currentStep===0)drawMap();
         resultState();
     }
+
+    $('regionalOpenDgm').onclick=()=>{
+        const example=regionalLineSelection([4.015,53.025,4.105,52.975],regionalDefaultId);
+        regionSelect.value=regionalDefaultId;
+        $('dim').value='2D';
+        setSurveyFields(example.bounds,example);
+        describeRegion();
+        applySurvey();
+    };
+
+    $('regionalAddDgm').onclick=async()=>{
+        if(addingPublished||regionalSurveyPending||!regionalState.enabled||catalogueRegion()!==regionalDefaultId)return;
+        const before=regionalState;
+        const code=val('regionalDgmSurface'), offset=$('regionalDgmOffset').valueAsNumber;
+        const current=()=>regionalWorkspaceActive&&regionalState===before&&!regionalSurveyPending;
+        addingPublished=true;
+        refresh();
+        report('regionalCatalogueStatus','Checking horizon coverage and order…');
+        try{
+            if(before.horizons.length>=12)throw Error('The catalogue holds up to 12 horizons.');
+            const horizon=await regionalDgmHorizon(code,offset);
+            if(!current())return;
+            if(before.horizons.some(h=>h.regionId===regionalDefaultId&&h.name===horizon.name)){
+                throw Error('This horizon is already in the catalogue.');
+            }
+            const c=config(true);
+            validate({...c,ns:c.domain==='Depth'?1:c.ns});
+            const x=Math.floor((c.nx-1)/2), y=Math.floor((c.ny-1)/2);
+            const midpoint=regionalColumn(c,x,y);
+            const {mx,my}=geom(c,x,y,0);
+            const z=regionalSample(horizon.grid,...regionalLonLat(mx,my,c.regional.zone,c.regional.south));
+            if(!Number.isFinite(z))throw Error('This horizon has no coverage at the survey midpoint.');
+            const next=midpoint.bounds.findIndex(depth=>depth>z);
+            const anchor=c.regional.horizons[next];
+            const horizons=before.horizons.slice();
+            horizons.splice(anchor?horizons.indexOf(anchor):horizons.length,0,horizon);
+            c.regional={...c.regional,horizons:horizons.filter(h=>h.regionId===regionalDefaultId&&h.included)};
+            const maxDepth=await regionalScan(c,current,()=>{});
+            if(maxDepth===null||!current())return;
+            regionalState={...before,horizons};
+            changed();
+            report('regionalCatalogueStatus',horizon.name+' added. Every survey bin passed the coverage and horizon order checks.');
+        }catch(error){
+            if(current())report('regionalCatalogueStatus',error.message);
+        }finally{
+            addingPublished=false;
+            refresh();
+        }
+    };
 
     $('regionalAddPublished').onclick = async () => {
         if (addingPublished || !regionalState.enabled) return;

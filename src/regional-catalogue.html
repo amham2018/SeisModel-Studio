@@ -6,6 +6,21 @@
     <legend>Published horizons</legend>
     <p id="regionalPublishedStatus" class="note"></p>
     <button type="button" id="regionalAddPublished">Add GlobSed base of sediment</button>
+    <details id="regionalDgmCatalogue">
+      <summary>Dutch North Sea · TNO/NLOG interpreted horizons</summary>
+      <p class="note">DGM-deep V5 includes the base of the Upper North Sea, Chalk, Lower Germanic Triassic and Zechstein groups. The example line crosses coverage for all four surfaces.</p>
+      <button type="button" id="regionalOpenDgm">Load Dutch North Sea 2D example</button>
+      <div id="regionalDgmControls" hidden>
+        <label for="regionalDgmSurface">Interpreted horizon</label>
+        <select id="regionalDgmSurface"></select>
+        <label>Correction to add to depth below NAP (m)
+          <input id="regionalDgmOffset" type="number" step="any" aria-describedby="regionalDgmDatumHelp">
+        </label>
+        <p id="regionalDgmDatumHelp" class="note">Supply a locally verified NAP-to-LAT depth correction for this survey. Use a constant only if it is appropriate for the entire line or grid.</p>
+        <button type="button" id="regionalAddDgm">Check and add horizon</button>
+      </div>
+      <p class="note"><a href="https://www.nlog.nl/en/dgm-deep-v5-and-offshore" target="_blank" rel="noopener">TNO/NLOG source grids</a></p>
+    </details>
   </fieldset>
   <details id="regionalImportOptions">
     <summary>Import a horizon grid</summary>

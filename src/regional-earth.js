@@ -253,6 +253,35 @@ async function regionalPublishedHorizon(regionId) {
     return {...horizon,regionId};
 }
 
+const regionalDgmSource = 'https://www.nlog.nl/en/dgm-deep-v5-and-offshore';
+
+async function regionalDgmHorizon(code, depthOffset) {
+    if(!Object.hasOwn(regionalDgmSurfaces,code))throw Error('Choose a DGM-deep horizon.');
+    if(!Number.isFinite(depthOffset))throw Error('Enter the verified correction from depth below NAP to depth below LAT.');
+    const {name,sourceGrid,sha256,payload,...grid}=regionalDgmSurfaces[code];
+    studioCheckAllocation(grid.nx*grid.ny*48,'DGM-deep horizon');
+    const compressed=Uint8Array.from(atob(payload),character=>character.charCodeAt(0));
+    const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+    const bytes=await new Response(stream).arrayBuffer();
+    if(bytes.byteLength!==grid.nx*grid.ny*2)throw Error('Invalid bundled DGM-deep horizon.');
+    const view=new DataView(bytes);
+    const values=Array.from({length:grid.nx*grid.ny},(_,index)=>{
+        const depth=view.getInt16(index*2,true);
+        const adjusted=depth+depthOffset;
+        return depth===-32768||adjusted<=0||adjusted>30000?null:adjusted;
+    });
+    const properties={NU:[2500,1300,2.2],CK:[3000,1550,2.3],RB:[4100,2250,2.5],ZE:[4300,2350,2.55]};
+    return {...regionalHorizon({
+        name:name+' · DGM-deep V5',crs:'EPSG:4326',reference:'LAT-depth',unit:'m',
+        source:{kind:'interpreted',provider:'TNO / NLOG.NL · DGM-deep V5',reference:regionalDgmSource,
+            license:'NLOG.NL source attribution · https://www.nlog.nl/en/disclaimer',
+            processing:sourceGrid+'; ED50 / UTM 31N reprojected and sampled to 0.02° WGS 84; '
+                +'NAP elevations converted to positive-down depths in metres; user-supplied depth offset '
+                +depthOffset+' m added to reference LAT. Decoded subset SHA-256: '+sha256},
+        grid:{...grid,values},below:properties[code]
+    }),regionId:regionalDefaultId};
+}
+
 function regionalInterval(values) {
     if (!Array.isArray(values) || values.length !== 3 || !values.every(Number.isFinite)) throw Error('Provide Vp, Vs and density for each interval.');
     const [vp, vs, rho] = values;
