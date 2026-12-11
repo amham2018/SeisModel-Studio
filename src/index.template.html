@@ -742,8 +742,10 @@ html[data-theme=dark] #workspace .studio-plot-frame:not(:has(>#view)),html[data-
 html[data-theme] body #workspace .studio-help button.studio-help-trigger{display:inline-grid!important;place-items:center;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;transform:none!important}
 .studio-help-trigger span{display:grid;place-items:center;width:15px;height:15px;border:1px solid var(--line2);border-radius:50%;font:650 10px/1 system-ui}
 #workspace .studio-help-label{display:inline}
-#workspace p.studio-help-content{display:none!important;position:fixed;z-index:1000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));max-height:40vh;overflow:auto;padding:8px!important;margin:0!important;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--text);box-shadow:0 4px 18px #0003;font-size:12px!important;line-height:1.4!important;text-align:left;white-space:normal}
-#workspace p.studio-help-content[data-open=true]:not([hidden]){display:block!important}
+#workspace .studio-help-content{display:none!important;position:fixed;z-index:1000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));max-height:40vh;overflow:auto;padding:8px!important;margin:0!important;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--text);box-shadow:0 4px 18px #0003;font-size:12px!important;line-height:1.4!important;text-align:left;white-space:normal}
+#workspace .studio-help-content[data-open=true]{display:block!important}
+#workspace .studio-help-content > p.note,#workspace .studio-help-content > p.intro{padding:0;margin:0;color:inherit;font:inherit}
+#workspace .studio-help-content > p + :is(p.note,p.intro){margin-block-start:.6em}
 </style><script id="firstedit-controller-v5020">
 (()=>{
 const by=id=>document.getElementById(id),step=by('step4'),grid=step.querySelector('.grid');
@@ -775,7 +777,8 @@ function placeHelp(){
  const top=r.bottom+4+p.offsetHeight>innerHeight-8?r.top-p.offsetHeight-4:r.bottom+4;
  p.style.top=Math.max(8,Math.min(top,innerHeight-p.offsetHeight-8))+'px';
 }
-for(const [index,p] of notes.entries()){
+const helpGroups=new Map();
+for(const p of notes){
  if(!p.textContent.trim()||p.hidden||p.querySelector('button,input,select,progress')||p.id&&!['exportSamplingInfo','traceGPUInfo'].includes(p.id))continue;
  const previous=p.previousElementSibling;
  const regionMap=p.closest('#regionalSurvey');
@@ -789,6 +792,11 @@ for(const [index,p] of notes.entries()){
  if(previous?.matches(titleSelector))anchor=previous;
  anchor??=p.closest('.workflow-page,section,details')?.querySelector(':scope > h2,:scope > h3,:scope > summary');
  if(!anchor)continue;
+ if(!helpGroups.has(anchor))helpGroups.set(anchor,[]);
+ helpGroups.get(anchor).push(p);
+}
+let helpIndex=0;
+for(const [anchor,paragraphs] of helpGroups){
  const topic=[...anchor.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent.trim()).filter(Boolean).join(' ')||anchor.textContent.trim();
  const wrap=document.createElement('span');
  wrap.className='studio-help';
@@ -802,19 +810,22 @@ for(const [index,p] of notes.entries()){
  mark.setAttribute('aria-hidden','true');
  btn.append(mark);
  wrap.append(btn);
- if(anchor===label){label.classList.add('studio-help-label');label.after(wrap);}
+ if(anchor.matches('label')){anchor.classList.add('studio-help-label');anchor.after(wrap);}
  else anchor.append(wrap);
- p.classList.add('studio-help-content');
- if(!p.id)p.id='studioHelp'+index;
- btn.setAttribute('aria-controls',p.id);
+ const panel=document.createElement('div');
+ panel.className='studio-help-content';
+ panel.id='studioHelpPanel'+(++helpIndex);
+ paragraphs[0].before(panel);
+ panel.append(...paragraphs);
+ btn.setAttribute('aria-controls',panel.id);
  btn.addEventListener('click',event=>{
   event.preventDefault();
   event.stopPropagation();
   const wasOpen=activeHelp?.btn===btn;
   closeHelp();
   if(wasOpen)return;
-  activeHelp={btn,p};
-  p.dataset.open='true';
+  activeHelp={btn,p:panel};
+  panel.dataset.open='true';
   btn.setAttribute('aria-expanded','true');
   placeHelp();
  });
