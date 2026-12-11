@@ -18,12 +18,12 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     if(studioReliefCache?.dataset===dataset&&studioReliefCache.key===key&&studioReliefCache.isolated===isolated){
         return studioReliefCache;
     }
-    const entry = {dataset,key,isolated,values:null,status:'Preparing pseudo-relief'};
+    const entry = {dataset,key,isolated,slopes:null,status:'Preparing pseudo-relief'};
     studioReliefCache = entry;
     const length = labFFTSize(2*rows);
     try{
         if(cols*rows>4*1024*1024)throw Error('section exceeds display limit');
-        studioCheckAllocation(cols*rows*4+length*16,'Pseudo-relief');
+        studioCheckAllocation(cols*rows*12+length*16,'Pseudo-relief');
     }catch(error){
         entry.status = error.message;
         return entry;
@@ -58,7 +58,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
             }
             // Center and normalize each sample within a vertical window.
             // A section-wide floor limits the boost in quiet intervals.
-            const floor=Math.max(.22*Math.sqrt(power/values.length),.075*peak,1e-30);
+            const floor=Math.max(.22*Math.sqrt(power/values.length),.19*peak,1e-30);
             const window=dataset.c.domain==='Depth'?240:160;
             const radius=Math.min(rows-1,Math.max(4,Math.round(window/(2*verticalStep(dataset.c)))));
             for(let i=0;i<cols;i++){
@@ -87,7 +87,24 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     deadline=performance.now()+10;
                 }
             }
-            entry.values=values;
+            // Estimate slopes of the relief surface, smoothing across the perpendicular axis.
+            const slopeX=new Float32Array(values.length), slopeY=new Float32Array(values.length);
+            for(let i=0;i<cols;i++){
+                const left=Math.max(0,i-1)*rows, center=i*rows, right=Math.min(cols-1,i+1)*rows;
+                for(let j=0;j<rows;j++){
+                    const up=Math.max(0,j-2), down=Math.min(rows-1,j+2);
+                    slopeX[center+j]=(values[right+up]-values[left+up]
+                        +2*(values[right+j]-values[left+j])+values[right+down]-values[left+down])/8;
+                    slopeY[center+j]=(values[left+down]-values[left+up]
+                        +2*(values[center+down]-values[center+up])+values[right+down]-values[right+up])/8;
+                }
+                if(performance.now()>=deadline){
+                    await new Promise(resolve=>setTimeout(resolve,0));
+                    if(studioReliefCache!==entry||D!==dataset)return;
+                    deadline=performance.now()+10;
+                }
+            }
+            entry.slopes={x:slopeX,y:slopeY};
             entry.status='';
         }catch(error){
             entry.status=error.message;
@@ -118,5 +135,13 @@ function studioReliefSettings(c){
         :'Enter an increasing interval between 0 and '+max+' '+unit+'.';
     const status = $('reliefRangeStatus');
     if(status.textContent!==message)status.textContent=message;
-    return {top,bottom,strength:valid?num('reliefStrength'):0};
+    const light=val('reliefLight');
+    return {top,bottom,strength:valid?num('reliefStrength'):0,
+        lightX:light.endsWith('right')?.45:-.45,lightY:light.startsWith('lower')?.72:-.72};
+}
+
+function studioReliefShade(dx,dy,xLight,yLight){
+    const incidence=(.53-dx*xLight-dy*yLight)/Math.sqrt(1+dx*dx+dy*dy);
+    const light=Math.max(0,incidence);
+    return 150+(light-.53)*(light<.53?250:205);
 }
