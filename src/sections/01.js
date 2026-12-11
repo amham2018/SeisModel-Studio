@@ -498,10 +498,12 @@ let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/nor
    const k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;
    if(mix){
     const m0=i0*rows,m1=i1*rows, scale=5*mix;
-    const sx=slopes.x, sy=slopes.y;
+    const sx=slopes.x, sy=slopes.y, shadows=slopes.horizon;
     const dx=((1-fx)*sx[m0+j0]+fx*sx[m1+j0])*(1-fy)+((1-fx)*sx[m0+j1]+fx*sx[m1+j1])*fy;
     const dy=((1-fx)*sy[m0+j0]+fx*sy[m1+j0])*(1-fy)+((1-fx)*sy[m0+j1]+fx*sy[m1+j1])*fy;
-    const shade=studioReliefShade(scale*dx,scale*dy);
+    const horizon=((1-fx)*shadows[m0+j0]+fx*shadows[m1+j0])*(1-fy)
+        +((1-fx)*shadows[m0+j1]+fx*shadows[m1+j1])*fy;
+    const shade=studioReliefShade(scale*dx,scale*dy,horizon,mix);
     // Keep the amplitude tint concentrated around reflectors. Quiet areas stay gray.
     const tint=Math.tanh(a*2.8), warm=Math.max(0,tint), cool=Math.max(0,-tint);
     const shadow=.45+.55*Math.min(1,shade/175);

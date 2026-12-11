@@ -23,7 +23,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
     const length = labFFTSize(2*rows);
     try{
         if(cols*rows>4*1024*1024)throw Error('section exceeds display limit');
-        studioCheckAllocation(cols*rows*24+length*16,'Pseudo-relief');
+        studioCheckAllocation(cols*rows*32+length*16,'Pseudo-relief');
     }catch(error){
         entry.status = error.message;
         return entry;
@@ -102,6 +102,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
             }
             // Estimate slopes of the relief surface, smoothing across the perpendicular axis.
             const slopeX=new Float32Array(values.length), slopeY=new Float32Array(values.length);
+            const height=new Float32Array(values.length);
             for(let i=0;i<cols;i++){
                 const left=Math.max(0,i-1)*rows, center=i*rows, right=Math.min(cols-1,i+1)*rows;
                 for(let j=0;j<rows;j++){
@@ -110,6 +111,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     const energy=(envelope[center+up]+2*envelope[center+j]+envelope[center+down])*.25;
                     const confidence=Math.max(0,Math.min(1,(energy-noise)/span));
                     const weight=confidence*confidence*(3-2*confidence);
+                    height[center+j]=weight*(values[center+up]+2*values[center+j]+values[center+down])*.25;
                     slopeX[center+j]=weight*(values[right+up]-values[left+up]
                         +2*(values[right+j]-values[left+j])+values[right+down]-values[left+down])/8;
                     slopeY[center+j]=weight*(values[left+down]-values[left+up]
@@ -124,6 +126,8 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
             // Average only similar local slopes. This limits speckle on continuous
             // reflectors while retaining abrupt changes at faults.
             const smoothX=new Float32Array(values.length),smoothY=new Float32Array(values.length);
+            const horizon=new Float32Array(values.length);
+            const shadowStep=Math.max(1,Math.round((dataset.c.domain==='Depth'?10:4)/verticalStep(dataset.c)));
             for(let i=0;i<cols;i++){
                 const left=Math.max(0,i-1)*rows, center=i*rows, right=Math.min(cols-1,i+1)*rows;
                 for(let j=0;j<rows;j++){
@@ -136,6 +140,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     const total=2+wa+wb;
                     smoothX[k]=(2*dx+wa*slopeX[a]+wb*slopeX[b])/total;
                     smoothY[k]=(2*dy+wa*slopeY[a]+wb*slopeY[b])/total;
+                    horizon[k]=studioReliefHorizon(height,i,j,rows,shadowStep);
                 }
                 if(performance.now()>=deadline){
                     await new Promise(resolve=>setTimeout(resolve,0));
@@ -143,7 +148,7 @@ function studioPseudoRelief(dataset, mode, section, offset, isolated, cols, rows
                     deadline=performance.now()+10;
                 }
             }
-            entry.slopes={x:smoothX,y:smoothY};
+            entry.slopes={x:smoothX,y:smoothY,horizon};
             entry.status='';
         }catch(error){
             entry.status=error.message;
@@ -185,11 +190,29 @@ function studioReliefSlopeWeight(dx,dy,x,y){
     return 1/(1+24*((dx-x)**2+(dy-y)**2));
 }
 
-function studioReliefShade(dx,dy){
-    // One oblique key and a broad, high fill from the opposite side.
-    const length=Math.sqrt(1+dx*dx+dy*dy);
-    const key=Math.max(0,(.56+.40*dx+.725*dy)/length);
-    const fill=Math.max(0,(.91-.32*dx+.26*dy)/length);
-    const diffuse=.79*(key-.56)+.21*(fill-.91);
-    return 152+diffuse*(diffuse<0?218:235);
+// Look toward the key light to find raised surfaces that occlude this sample.
+// The distances are short so the shadows stay close to the reflector.
+function studioReliefHorizon(height,trace,sample,rows,step){
+    const base=height[trace*rows+sample];
+    let horizon=0;
+    for(let distance=1;distance<=4;distance++){
+        const y=sample-distance*step;
+        if(y<0)break;
+        const x=Math.max(0,trace-Math.floor(distance/2));
+        horizon=Math.max(horizon,(height[x*rows+y]-base)/distance);
+    }
+    return horizon;
+}
+
+const studioReliefFlatHighlight=.912**18;
+function studioReliefShade(dx,dy,horizon,strength){
+    const normal=Math.sqrt(1+dx*dx+dy*dy);
+    const key=Math.max(0,(.56+.40*dx+.725*dy)/normal);
+    const fill=Math.max(0,(.91-.32*dx+.26*dy)/normal);
+    const diffuse=.83*(key-.56)+.17*(fill-.91);
+    const halfDirection=Math.max(0,(.217*dx+.394*dy+.912)/normal);
+    const highlight=Math.max(0,halfDirection**18-studioReliefFlatHighlight);
+    const shadow=Math.min(1,Math.max(0,(horizon*strength-.09)*2.35));
+    const lit=154+diffuse*(diffuse<0?190:202)+70*highlight;
+    return lit-(lit-34)*shadow*.65;
 }
