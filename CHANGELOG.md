@@ -1,5 +1,9 @@
 # Changelog
 
+## v6.1.31 — Hybrid geoscience workstation
+
+- Refine panel framing, compact workflow navigation, result tabs, keyboard focus, slider accents and reduced-motion behavior. Presentation only; numerical engines and exports are unchanged.
+
 ## v6.1.2 — Faster startup
 
 - Skip a redundant synchronous model preview while the initial live generation is pending; the model note reads "Preparing initial earth model…" until it completes.

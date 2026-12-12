@@ -32,3 +32,29 @@ html[data-palette] body :is(#workspace,#modelingWorkflow,#workspaceNavigation) b
 @media(max-width:600px){
  #modelingWorkflow #advancedToolsPicker{flex:1 1 100%;margin-inline-start:0}
 }
+
+/* Hybrid geoscience workstation: presentation-only, theme-aware overrides. */
+html[data-theme] #workspace>aside{border:1px solid var(--line2);border-radius:8px;box-shadow:0 2px 8px #1018270d}
+html[data-theme] #workspace :is(.seismic-section,.model-section){border:1px solid var(--line2);border-radius:8px;box-shadow:0 2px 8px #10182712}
+html[data-theme] #workspace :is(.seismic-section,.model-section)>h2{padding-block:5px 8px;border-bottom:1px solid var(--line);letter-spacing:.01em}
+html[data-theme] #workspace .group-heading{font-weight:700;letter-spacing:.025em}
+html[data-theme] #workspace .desktop-dashboard{border:1px solid var(--line2);border-radius:8px}
+html[data-theme] #workspace .desktop-dashboard .stat strong,
+html[data-theme] #workspace .desktop-metric strong{font-variant-numeric:tabular-nums}
+html[data-theme] #workspace :is(.run-dock,#advancedToolsPicker){border-color:var(--line2)}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{text-align:left;justify-content:flex-start;border-radius:5px!important}
+html[data-theme] #workspace :is(input,select,textarea,button):focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px}
+html[data-theme] #workspace input[type=range]{accent-color:var(--accent)}
+html[data-theme] #workspace :is(#parameterScroll,#workspaceNavigation){scrollbar-width:thin;scrollbar-color:var(--line3) transparent}
+html[data-theme] #workspace .studio-result-tabs{gap:4px;flex-wrap:wrap}
+html[data-theme] #workspace .property-tabs{gap:3px}
+html[data-theme] .topbar{border-bottom:1px solid var(--line2)!important}
+@media(min-width:1151px){
+ html[data-theme]:not([data-focus="1"]) #workspace>article{gap:10px}
+}
+@media(pointer:coarse){
+ html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]{min-height:40px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-theme] body button:enabled:active{transform:none!important}
+}
