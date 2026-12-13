@@ -14,7 +14,7 @@ It does not revoke permissions granted for earlier releases. Third-party
 materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.41"/><title>SeisModel Studio v6.1.41</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.42"/><title>SeisModel Studio v6.1.42</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
 
@@ -67,7 +67,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.41</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.42</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -20701,7 +20701,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed · v6.1.41',
+            passed+'/'+rows.length+' passed · v6.1.42',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -20709,8 +20709,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' · limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['6.1.41',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-6.1.41.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['6.1.42',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-6.1.42.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted · '+e.message}
 };
@@ -23850,6 +23850,16 @@ scene.onkeydown=e=>{
 #quality #qPSF{width:150px;cursor:default}
 #quality details{color:#b5cedd;margin:6px 0}
 #qStatus{color:#91e0cf}
+#quality figcaption{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#quality figcaption button{color:#91ebdf;min-height:25px;padding:2px 10px}
+#qOrbit{width:min(94vw,1250px);margin:auto;background:#0e1c2b;color:#dfedf5;border:1px solid #45647c;border-radius:10px;padding:14px}
+#qOrbit::backdrop{background:#030b16cc}
+#quality #qScene{height:clamp(220px,58dvh,700px);cursor:grab;background:#081420}
+#qOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:8px}
+#qOptions label{color:#cee0ed;font:13px system-ui}
+#qOptions input{width:100%;accent-color:#64d6cc}
+#qOptions output{float:right;color:#91ebdf}
+#qKey{padding:6px 0;color:#bbd1e2}
 </style>
 <dialog id="quality" aria-labelledby="qTitle">
 <header><strong id="qTitle">Illumination, resolution &amp; image quality</strong>
@@ -23864,14 +23874,25 @@ The selected inline is sampled at up to 181 bins. All maps use depth increasing 
 <br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
 <br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.
 <br>Peak shift is the strongest absolute sample within half a nominal period of each nonzero model reflection, converted to metres using local Vp. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
-</details></dialog>
+</details>
+<dialog id="qOrbit" aria-labelledby="qName">
+<header><strong id="qName"></strong>
+<select id="qStyle" aria-label="Rendering"><option>Surface</option><option>Mesh</option><option>Points</option></select>
+<select id="qPalette" aria-label="Color scale"><option>Original</option><option>Ocean</option><option>Thermal</option><option>Grayscale</option><option>Blue–red</option></select>
+<button id="qDefaults">Reset view</button><button id="qImage">PNG</button><button id="qBack">Back to QC</button></header>
+<canvas id="qScene" aria-label="Inline relief. Drag to orbit, scroll to zoom."></canvas>
+<div id="qKey"></div><div id="qOptions"></div>
+</dialog></dialog>
 <script>(()=>{
 const box=$('quality'), status=$('qStatus'), bed=$('qBed'), metric=$('qMetric');
 const maps=Array.from({length:6},()=>{
     const fig=document.createElement('figure'),title=document.createElement('figcaption'),cv=document.createElement('canvas');
     cv.width=720;cv.height=330;
+    const caption=document.createElement('span'),open=document.createElement('button');
+    open.type='button';open.textContent='3D';open.onclick=()=>openRelief(maps.findIndex(m=>m.cv===cv));
+    title.append(caption,open);
     fig.append(title,cv);$('qMaps').append(fig);
-    return {cv,title,layer:document.createElement('canvas')};
+    return {cv,title,caption,layer:document.createElement('canvas')};
 });
 const bound=(v,m=1)=>Math.max(0,Math.min(m,v)), fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';
 let run=0, state, zoom=1,left=0,top=0,u=.5,v=.5,drag;
@@ -23941,6 +23962,7 @@ function build(){
     const events=cols.flatMap(selected),k=metric.selectedIndex;
     const max=events.reduce((a,b)=>Math.max(a,b.scales[k]||0),1);
     const picks=events.filter(b=>b.shift!=null),mae=picks.reduce((a,b)=>a+Math.abs(b.shift),0)/picks.length;
+    for(const map of maps)map.values=new Float32Array(n*h).fill(NaN);
     const density=new Uint32Array(n*h);
     const ctx=maps.map(({layer})=>{layer.width=n;layer.height=h;return layer.getContext('2d')});
     const scale=h/depth,dx=(n-1)/Math.max(1,(c.nx-1)*c.dx);
@@ -23965,13 +23987,23 @@ function build(){
             const a=col.beds[j-1],b=col.beds[j],vp=b?.vp??a?.vp??1500;
             const t=b?(a?.t||0)+(b.t-(a?.t||0))*(z-(a?.z||0))/(b.z-(a?.z||0)): (a?.t||0)+2*(z-(a?.z||0))/vp;
             const val=col.trace[Math.round(time?t*1000/c.dt:z/c.dz)];
+            maps[0].values[r*n+i]=bound((vp-1400)/4100);
+            if(val!=null)maps[1].values[r*n+i]=Math.max(-1,Math.min(1,val/amp));
             const colors=[ramp((vp-1400)/4100),val==null?'#132335':'hsl('+(val<0?207:14)+' 70% '+(96-64*bound(Math.abs(val)/amp))+'%)'];
             for(let m=0;m<2;m++){ctx[m].fillStyle=colors[m];ctx[m].fillRect(i,r,1,1)}
             const hits=density[r*n+i];
+            maps[4].values[r*n+i]=high?Math.log1p(hits)/Math.log1p(high):0;
             if(hits){ctx[4].fillStyle=ramp(Math.log1p(hits)/Math.log1p(high));ctx[4].fillRect(i,r,1,1)}
         }
         for(const b of selected(col)){
             const line=(m,color,w=6)=>{ctx[m].fillStyle=color;ctx[m].fillRect(i,Math.round(b.z*scale)-w/2,1,w)};
+            const row=Math.round(b.z*scale);
+            for(let j=Math.max(0,row-2);j<Math.min(h,row+3);j++){
+                const idx=j*n+i;
+                maps[2].values[idx]=b.pairs.length/expected;
+                maps[3].values[idx]=b.scales[k]==null?NaN:b.scales[k]/max;
+                maps[5].values[idx]=b.shift==null?NaN:Math.max(-1,Math.min(1,b.shift/b.scales[0]));
+            }
             line(0,'#fff',2);
             if(+bed.value>=0)line(1,'#16aa7a',2);
             line(2,b.pairs.length?ramp(b.pairs.length/expected):'#ff5555');
@@ -23979,7 +24011,7 @@ function build(){
             if(b.shift!=null)line(5,'hsl('+(b.shift<0?208:24)+' 90% '+(98-51*bound(Math.abs(b.shift)/b.scales[0]))+'%)');
         }
     });
-    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength'].forEach((s,i)=>maps[i].title.textContent=s);
+    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength'].forEach((s,i)=>maps[i].caption.textContent=s);
     status.textContent='Inline '+y+' · '+n+' bins · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
     draw();
 }
@@ -24036,6 +24068,114 @@ for(const {cv} of maps){
         left=bound(u-x/zoom,1-1/zoom);top=bound(v-y/zoom,1-1/zoom);draw();
     };
 }
+// Relief coordinates are inline distance, depth and normalized QC value.
+const orbit=$('qOrbit'), scene=$('qScene'), palette=$('qPalette'), style=$('qStyle');
+const fields=[
+    ['yaw','Rotation',-180,180,-30,'°'],['pitch','Elevation',5,90,42,'°'],
+    ['zoom','Zoom',40,250,100,'%'],['height','Relief',0,200,70,'%'],
+    ['gain','Contrast',20,300,100,'%'],['cut','Hide below',0,100,0,'%']
+];
+const defaults=()=>({...Object.fromEntries(fields.map(([key,,,,value])=>[key,value])),palette:0,style:0});
+let active,settings,origin,frame;
+const sessionViews=new Map();
+const controls=fields.map(([key,name,min,max])=>{
+    const label=document.createElement('label'),input=document.createElement('input'),out=document.createElement('output');
+    input.type='range';input.min=min;input.max=max;input.setAttribute('aria-label',name);
+    input.oninput=()=>{settings[key]=+input.value;refresh()};
+    label.append(out,name,input);$('qOptions').append(label);
+    return {input,out};
+});
+function refresh(){
+    fields.forEach(([key,,,,,unit],i)=>{
+        controls[i].input.value=settings[key];controls[i].out.value=settings[key]+unit;
+    });
+    palette.selectedIndex=settings.palette;style.selectedIndex=settings.style;
+    sessionViews.set(active,settings);
+    try{localStorage.setItem('seismodel.qc3d.'+active,JSON.stringify(settings))}catch{}
+    cancelAnimationFrame(frame);frame=requestAnimationFrame(renderRelief);
+}
+function openRelief(i){
+    active=i;settings=sessionViews.get(i)??defaults();
+    try{
+        const saved=sessionViews.get(i)??JSON.parse(localStorage.getItem('seismodel.qc3d.'+i));
+        for(const [k,,lo,hi] of [...fields,['palette','',0,4],['style','',0,2]]){
+            if(Number.isInteger(saved?.[k])&&saved[k]>=lo&&saved[k]<=hi)settings[k]=saved[k];
+        }
+    }catch{}
+    $('qName').textContent='3D · '+maps[i].caption.textContent;
+    $('qKey').textContent='Inline '+state.y+' · Drag to orbit · Scroll to zoom · Height = '+[
+        'Vp scaled from 1,400 to 5,500 m/s','signed amplitude clipped at ±4 RMS','fraction of accepted pairs',
+        metric.value+' relative to displayed maximum','log crossings relative to maximum','signed shift clipped at ±¼ wavelength'
+    ][i]+'. Hide below uses absolute normalized height.';
+    orbit.showModal();refresh();
+}
+palette.onchange=()=>{settings.palette=palette.selectedIndex;refresh()};
+style.onchange=()=>{settings.style=style.selectedIndex;refresh()};
+$('qDefaults').onclick=()=>{settings=defaults();refresh()};
+$('qBack').onclick=()=>orbit.close();
+$('qImage').onclick=()=>{renderRelief();scene.toBlob(blob=>{if(blob)download('qc-'+active+'-inline-'+state.y+'.png',[blob],'image/png')})};
+scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);origin=[e.clientX,e.clientY,settings.yaw,settings.pitch]};
+scene.onlostpointercapture=()=>origin=null;
+scene.onpointermove=e=>{
+    if(!origin)return;
+    settings.yaw=Math.round((origin[2]+(e.clientX-origin[0])*.45+3780)%360-180);
+    settings.pitch=Math.round(Math.max(5,Math.min(90,origin[3]+(e.clientY-origin[1])*.3)));
+    refresh();
+};
+scene.onwheel=e=>{e.preventDefault();settings.zoom=Math.max(40,Math.min(250,settings.zoom+(e.deltaY<0?10:-10)));refresh()};
+new ResizeObserver(()=>{if(orbit.open)refresh()}).observe(scene);
+function renderRelief(){
+    if(!orbit.open||!state)return;
+    const {n,depth,c}=state,{values,layer}=maps[active],s=settings;
+    const w=scene.width=Math.round(scene.clientWidth*1.5),h=scene.height=Math.round(scene.clientHeight*1.5);
+    const g=scene.getContext('2d'),a=s.yaw*Math.PI/180,b=s.pitch*Math.PI/180;
+    const scale=Math.min(w*.72,h*.92)*s.zoom/100;
+    const project=(x,z,t)=>{
+        const u=x-.5,v=(z-.5)*.64;
+        return [w/2+scale*(u*Math.cos(a)-v*Math.sin(a)),h*.55+scale*((u*Math.sin(a)+v*Math.cos(a))*Math.sin(b)-t*.003*s.height*Math.cos(b))];
+    };
+    g.fillStyle='#081420';g.fillRect(0,0,w,h);
+    function line(p,q){g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}
+    g.strokeStyle='#294157';
+    for(let j=0;j<=10;j++){
+        line(project(j/10,0,0),project(j/10,1,0));line(project(0,j/10,0),project(1,j/10,0));
+    }
+    const signed=active===1||active===5;
+    const rgb=layer.getContext('2d').getImageData(0,0,n,360).data;
+    function color(i,t){
+        const v=bound(signed?.5+t*s.gain/200:t*s.gain/100);
+        if(!s.palette)return 'rgb('+[0,1,2].map(j=>Math.round(128+(rgb[i*4+j]-128)*s.gain/100)).join(',')+')';
+        if(s.palette===1)return ramp(v);
+        if(s.palette===2)return 'hsl('+(270+150*v)+' 92% '+(15+60*v)+'%)';
+        if(s.palette===3)return 'hsl(0 0% '+v*100+'%)';
+        return 'hsl('+(v<.5?212:9)+' 86% '+(98-125*Math.abs(v-.5))+'%)';
+    }
+    // Draw far rows and columns first for the orthographic camera.
+    const dz=origin?4:2,dx=origin?2:1;
+    const point=(x,z)=>project(x/Math.max(1,n-1),z/359,values[z*n+x]);
+    for(let r=0;r<360;r+=dz){
+        const z=Math.cos(a)<0?359-r:r;
+        for(let j=0;j<n;j+=dx){
+            const x=Math.sin(a)<0?n-1-j:j,i=z*n+x,t=values[i];
+            if(!Number.isFinite(t)||Math.abs(t)*100<s.cut)continue;
+            const p=point(x,z),ink=color(i,t);
+            g.fillStyle=ink;g.strokeStyle=ink;
+            const X=x+dx,Z=z+dz;
+            if(s.style===2||X>=n||Z>=360||![z*n+X,Z*n+X,Z*n+x].every(k=>Number.isFinite(values[k])&&Math.abs(values[k])*100>=s.cut)){
+                g.fillRect(p[0],p[1],2,2);continue;
+            }
+            g.beginPath();g.moveTo(...p);g.lineTo(...point(X,z));g.lineTo(...point(X,Z));g.lineTo(...point(x,Z));g.closePath();
+            if(!s.style)g.fill();
+            g.lineWidth=s.style?.7:1;g.stroke();
+        }
+    }
+    g.font='18px system-ui';g.fillStyle='#e4f6ff';
+    for(const [x,z,label] of [[0,0,'0'],[1,0,'X '+Math.round((c.nx-1)*c.dx)+' m'],[0,1,'Z '+Math.round(depth)+' m']]){
+        const [px,py]=project(x,z,0);
+        g.fillText(label,Math.max(6,Math.min(w-108,px)),Math.max(22,Math.min(h-6,py+18)));
+    }
+}
+
 bed.onchange=metric.onchange=build;
 $('qFit').onclick=()=>{zoom=1;left=top=0;draw()};
 $('qSave').onclick=()=>{

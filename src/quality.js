@@ -3,8 +3,11 @@ const box=$('quality'), status=$('qStatus'), bed=$('qBed'), metric=$('qMetric');
 const maps=Array.from({length:6},()=>{
     const fig=document.createElement('figure'),title=document.createElement('figcaption'),cv=document.createElement('canvas');
     cv.width=720;cv.height=330;
+    const caption=document.createElement('span'),open=document.createElement('button');
+    open.type='button';open.textContent='3D';open.onclick=()=>openRelief(maps.findIndex(m=>m.cv===cv));
+    title.append(caption,open);
     fig.append(title,cv);$('qMaps').append(fig);
-    return {cv,title,layer:document.createElement('canvas')};
+    return {cv,title,caption,layer:document.createElement('canvas')};
 });
 const bound=(v,m=1)=>Math.max(0,Math.min(m,v)), fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';
 let run=0, state, zoom=1,left=0,top=0,u=.5,v=.5,drag;
@@ -74,6 +77,7 @@ function build(){
     const events=cols.flatMap(selected),k=metric.selectedIndex;
     const max=events.reduce((a,b)=>Math.max(a,b.scales[k]||0),1);
     const picks=events.filter(b=>b.shift!=null),mae=picks.reduce((a,b)=>a+Math.abs(b.shift),0)/picks.length;
+    for(const map of maps)map.values=new Float32Array(n*h).fill(NaN);
     const density=new Uint32Array(n*h);
     const ctx=maps.map(({layer})=>{layer.width=n;layer.height=h;return layer.getContext('2d')});
     const scale=h/depth,dx=(n-1)/Math.max(1,(c.nx-1)*c.dx);
@@ -98,13 +102,23 @@ function build(){
             const a=col.beds[j-1],b=col.beds[j],vp=b?.vp??a?.vp??1500;
             const t=b?(a?.t||0)+(b.t-(a?.t||0))*(z-(a?.z||0))/(b.z-(a?.z||0)): (a?.t||0)+2*(z-(a?.z||0))/vp;
             const val=col.trace[Math.round(time?t*1000/c.dt:z/c.dz)];
+            maps[0].values[r*n+i]=bound((vp-1400)/4100);
+            if(val!=null)maps[1].values[r*n+i]=Math.max(-1,Math.min(1,val/amp));
             const colors=[ramp((vp-1400)/4100),val==null?'#132335':'hsl('+(val<0?207:14)+' 70% '+(96-64*bound(Math.abs(val)/amp))+'%)'];
             for(let m=0;m<2;m++){ctx[m].fillStyle=colors[m];ctx[m].fillRect(i,r,1,1)}
             const hits=density[r*n+i];
+            maps[4].values[r*n+i]=high?Math.log1p(hits)/Math.log1p(high):0;
             if(hits){ctx[4].fillStyle=ramp(Math.log1p(hits)/Math.log1p(high));ctx[4].fillRect(i,r,1,1)}
         }
         for(const b of selected(col)){
             const line=(m,color,w=6)=>{ctx[m].fillStyle=color;ctx[m].fillRect(i,Math.round(b.z*scale)-w/2,1,w)};
+            const row=Math.round(b.z*scale);
+            for(let j=Math.max(0,row-2);j<Math.min(h,row+3);j++){
+                const idx=j*n+i;
+                maps[2].values[idx]=b.pairs.length/expected;
+                maps[3].values[idx]=b.scales[k]==null?NaN:b.scales[k]/max;
+                maps[5].values[idx]=b.shift==null?NaN:Math.max(-1,Math.min(1,b.shift/b.scales[0]));
+            }
             line(0,'#fff',2);
             if(+bed.value>=0)line(1,'#16aa7a',2);
             line(2,b.pairs.length?ramp(b.pairs.length/expected):'#ff5555');
@@ -112,7 +126,7 @@ function build(){
             if(b.shift!=null)line(5,'hsl('+(b.shift<0?208:24)+' 90% '+(98-51*bound(Math.abs(b.shift)/b.scales[0]))+'%)');
         }
     });
-    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength'].forEach((s,i)=>maps[i].title.textContent=s);
+    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength'].forEach((s,i)=>maps[i].caption.textContent=s);
     status.textContent='Inline '+y+' · '+n+' bins · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
     draw();
 }
@@ -169,6 +183,7 @@ for(const {cv} of maps){
         left=bound(u-x/zoom,1-1/zoom);top=bound(v-y/zoom,1-1/zoom);draw();
     };
 }
+@@SEIS_INCLUDE:src/quality-relief.js@@
 bed.onchange=metric.onchange=build;
 $('qFit').onclick=()=>{zoom=1;left=top=0;draw()};
 $('qSave').onclick=()=>{

@@ -33,6 +33,21 @@ const fs=require('node:fs');
     assert.equal(row[14],Math.sqrt(row[4]*row[13]/2));
     assert.ok(row[8]>0);
     assert.equal(await page.locator('#qMaps canvas').count(),6);
+    for(let i=0;i<6;i++){
+        await page.locator('#qMaps button').nth(i).click();
+        await page.waitForFunction(()=>$('qScene').width>300);
+        assert.equal(await page.inputValue('#qPalette'),'Original');
+        if(i===0)await page.selectOption('#qPalette','Ocean');
+        await page.locator('#qScene').hover();
+        await page.mouse.wheel(0,-80);
+        await page.click('#qBack');
+    }
+    await page.locator('#qMaps button').first().click();
+    assert.equal(await page.inputValue('#qPalette'),'Ocean');
+    const png=page.waitForEvent('download');
+    await page.click('#qImage');
+    assert.ok(fs.statSync(await (await png).path()).size>1000);
+    await page.click('#qBack');
     await page.click('#qClose');
     assert.deepEqual(errors,[]);
     console.log('Flat model, coverage, tuning, Fresnel radius, CSV and ghost switches passed');

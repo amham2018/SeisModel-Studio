@@ -12,6 +12,16 @@
 #quality #qPSF{width:150px;cursor:default}
 #quality details{color:#b5cedd;margin:6px 0}
 #qStatus{color:#91e0cf}
+#quality figcaption{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#quality figcaption button{color:#91ebdf;min-height:25px;padding:2px 10px}
+#qOrbit{width:min(94vw,1250px);margin:auto;background:#0e1c2b;color:#dfedf5;border:1px solid #45647c;border-radius:10px;padding:14px}
+#qOrbit::backdrop{background:#030b16cc}
+#quality #qScene{height:clamp(220px,58dvh,700px);cursor:grab;background:#081420}
+#qOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:8px}
+#qOptions label{color:#cee0ed;font:13px system-ui}
+#qOptions input{width:100%;accent-color:#64d6cc}
+#qOptions output{float:right;color:#91ebdf}
+#qKey{padding:6px 0;color:#bbd1e2}
 </style>
 <dialog id="quality" aria-labelledby="qTitle">
 <header><strong id="qTitle">Illumination, resolution &amp; image quality</strong>
@@ -26,5 +36,13 @@ The selected inline is sampled at up to 181 bins. All maps use depth increasing 
 <br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
 <br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.
 <br>Peak shift is the strongest absolute sample within half a nominal period of each nonzero model reflection, converted to metres using local Vp. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
-</details></dialog>
+</details>
+<dialog id="qOrbit" aria-labelledby="qName">
+<header><strong id="qName"></strong>
+<select id="qStyle" aria-label="Rendering"><option>Surface</option><option>Mesh</option><option>Points</option></select>
+<select id="qPalette" aria-label="Color scale"><option>Original</option><option>Ocean</option><option>Thermal</option><option>Grayscale</option><option>Blue–red</option></select>
+<button id="qDefaults">Reset view</button><button id="qImage">PNG</button><button id="qBack">Back to QC</button></header>
+<canvas id="qScene" aria-label="Inline relief. Drag to orbit, scroll to zoom."></canvas>
+<div id="qKey"></div><div id="qOptions"></div>
+</dialog></dialog>
 <script>@@SEIS_INCLUDE:src/quality.js@@</script>
