@@ -14,7 +14,7 @@ It does not revoke permissions granted for earlier releases. Third-party
 materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.38"/><title>SeisModel Studio v6.1.38</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.39"/><title>SeisModel Studio v6.1.39</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
 
@@ -67,7 +67,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.38</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.39</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -17418,7 +17418,7 @@ async function readBenchmarkGrid(id) {
 
 function config(deferDepth=false, useRegional=true){geometryUI();let c=Object.fromEntries(ids.map(k=>[k,['number','range'].includes($(k).type)?num(k):val(k)]));if(['ray','eikonal','fmm','dijkstra'].includes(c.modelMethod)){
  for(const key of ['rayCount','rayAngle','rayPad','rayOffsetMax',...(c.modelMethod==='ray'?['rayAzimuth']:['eikonalStep','eikonalShots'])]){
-  if(!$(key).value||!$(key).checkValidity())throw Error('Check ray tracing input: '+$(key).labels[0].textContent);
+  if(!$(key).value||!$(key).checkValidity())throw Error('Check ray tracing input: '+$(key).labels[0].textContent+(key==='rayCount'?' (enter a whole number from 1 to 31)':''));
  }
 }
 c.customBodies=researchBodies.map(b=>({...b}));c.customFaults=labFaults.map(b=>({...b}));if(researchGrid){c.importGrid=researchGrid;if(c.nx!==researchGrid.nx||c.ny!==researchGrid.ny||(researchGrid.benchmarkId&&(c.dx!==researchGrid.dx||(c.ny>1&&c.dy!==researchGrid.dy))))throw Error('Grid geometry must match the survey. Reload the grid to restore its geometry, or clear it.');}c.stack='Post-stack';c.stage='Post-migration';c.overridePreset=overriding();c.layers=earthPresets[c.structure]&&!c.overridePreset?earthPresets[c.structure][5].map(a=>a.slice()):[...$('layers').rows].map(r=>[...r.querySelectorAll('input')].map(x=>Number(x.value))).sort((a,b)=>a[0]-b[0]);if(earthPresets[c.structure]&&!c.overridePreset){c.relief=earthPresets[c.structure][3];c.fault=earthPresets[c.structure][4];}c.layers=c.layers.map(a=>a.length===3?[...a,a[1]/(c.vpvs||1.8)]:a);c.ny=c.dim==='2D'?1:c.ny;c.nout=1;if(c.nx<2||c.ny<1||(c.dim==='3D'&&c.ny<2))throw Error('Survey requires at least 2 inline-direction bins and, in 3D, at least 2 crossline-direction bins. Adjust length or bin size.');if(c.domain==='Depth'&&!(c.dz>=0.5&&c.dz<=65))throw Error('Depth sampling must be 0.5–65 m');if(c.importGrid)c.water=0;if(useRegional)regionalConfiguration(c);if(!deferDepth){c.maxDepth=modelBottom(c);if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;}return c}function validate(c){
@@ -20685,7 +20685,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed · v6.1.38',
+            passed+'/'+rows.length+' passed · v6.1.39',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -20693,8 +20693,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' · limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['6.1.38',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-6.1.38.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['6.1.39',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-6.1.39.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted · '+e.message}
 };
@@ -22871,6 +22871,10 @@ html[data-theme] .topbar{border-bottom:1px solid var(--line2)!important}
     action('plus','Increase display gain',()=>gain(.1));
     action('fit','Fit seismic section',()=>$('zoomReset').click());
     const focusButton=action('focus','Toggle focus mode',()=>$('bFocus').click());
+    const volumeButton=document.createElement("button");
+    volumeButton.type="button";volumeButton.textContent="3D";volumeButton.id="openVolume";
+    volumeButton.title="Explore 3D seismic volume";volumeButton.setAttribute("aria-label",volumeButton.title);
+    tools.append(volumeButton);
     const rayButton=action('rays','Toggle ray paths',()=>$('rayVisible').click());
     function readout(){
         const m=D?.c.modelMethod;
@@ -23420,6 +23424,9 @@ const studioHelpEntries = [
   ["Attributes · Signal processing", "Gaussian vertical smoothing", "Σ wa/Σw, w = exp(−k²/2σ²)", "Smooth vertically with σ equal to half the window radius, at least one sample.", "attribute:gaussian"],
   ["Attributes · Signal processing", "Local RMS normalization", "a/RMSlocal", "Scale by local RMS.", "attribute:normalize"],
   ["Attributes · Signal processing", "Local demeaned normalization", "(a − μ)/σ", "Remove the local mean and standardize.", "attribute:agc"],
+  ["3D viewer", "Section cache", "i = round(k (N−1)/(M−1))", "Map preview pixel k to one of N original samples along each axis. Sections use up to M = 1536 pixels per axis, or 384 while changing slices. A singleton axis uses index zero.", ""],
+  ["3D viewer", "GPU volume preview", "q = 128 + round(127 clamp(a/peak, −1, 1))", "Store one byte per preview voxel. The texture is limited to 16 or 48 MiB and 768 samples per axis. Subsampling can miss thin events.", ""],
+  ["3D viewer", "Opacity and cutoff", "α = 1 − exp(−50 Δs clamp(∣a × gain∣ − cutoff, 0, 1))", "Composite samples from front to back. Here a is normalized amplitude and Δs is the step in display space. Raising cutoff hides weaker events.", ""],
 ];
 
  const dialog=document.getElementById('studioHelp');
@@ -23471,6 +23478,345 @@ const studioHelpEntries = [
     if(event.key==='F1'){event.preventDefault();openHelp()}
  });
 })();
+</script>
+
+<style>
+#studioErrorPopup {
+ position:fixed;right:14px;bottom:48px;z-index:10000;
+ width:min(390px,calc(100vw - 28px));box-sizing:border-box;
+ max-height:45dvh;overflow:auto;padding:16px;border-radius:10px;
+ background:var(--panel);color:var(--textStrong);border:1px solid var(--line2);
+ border-inline-start:5px solid #e15b48;box-shadow:0 8px 34px #0004;
+ font-size:14px;line-height:1.5;overflow-wrap:anywhere;
+}
+#studioErrorPopup[hidden]{display:none!important}
+#studioErrorPopup button{float:right;width:auto;margin:0 0 6px 12px;padding:5px 10px}
+#studioErrorMessage{margin-top:5px;white-space:pre-wrap}
+</style>
+<div id="studioErrorPopup" hidden>
+ <button type="button" aria-label="Dismiss error">Close ×</button>
+ <div role="alert"><strong>Error</strong><div id="studioErrorMessage"></div></div>
+</div>
+<script>
+(()=>{
+    const status=document.getElementById('status');
+    const popup=document.getElementById('studioErrorPopup');
+    const message=document.getElementById('studioErrorMessage');
+    const dismiss=()=>{popup.hidden=true};
+    popup.querySelector('button').onmousedown=event=>event.preventDefault();
+    popup.querySelector('button').onclick=dismiss;
+    document.addEventListener('keydown',event=>{
+        if(event.key==='Escape'&&!document.querySelector('dialog[open]')) dismiss();
+    });
+    // Generation and other tools write directly to the shared status element.
+    function update(){
+        const match=status.textContent.trim().match(/^(?:Error|.+? error):\s*([\s\S]+)/i);
+        if(!match){dismiss();return}
+        popup.hidden=false;
+        message.textContent=match[1];
+    }
+    new MutationObserver(update).observe(status,{childList:true,subtree:true,characterData:true});
+    update();
+})();
+</script>
+
+<style>
+#volumeView{width:96vw;height:92dvh;max-width:1600px;padding:0;margin:auto;background:var(--panel);color:var(--textStrong);border:1px solid var(--line2);border-radius:12px}
+#volumeView[open]{display:flex;flex-direction:column}
+#volumeView::backdrop{background:#040c18aa}
+#volumeView .vbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px}
+#volumeView :is(button,select){width:auto;min-height:34px}
+#volumeView strong{margin-right:auto}
+#volumeView .vstage{position:relative;flex:1;min-height:155px;background:radial-gradient(ellipse,#20354a,#091321);overflow:hidden}
+#volumeView canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab;background:transparent}
+#volumeView canvas:active{cursor:grabbing}
+#volumeView .vsliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;padding:10px 16px}
+#volumeView label{margin:0;font-size:12px;color:inherit}
+#volumeView input{width:100%;margin:5px 0 0;accent-color:var(--accent)}
+#volumeView output{float:right;font-variant-numeric:tabular-nums}
+#volumeNote{font-size:12px;line-height:1.5;padding:0 16px 10px;color:var(--muted)}
+#volumeView .vlegend{position:absolute;bottom:10px;left:12px;color:white;font-size:12px;pointer-events:none;background:#08131ebd;padding:5px;border-radius:4px}
+#volumeView .vlegend i{display:inline-block;width:80px;height:8px;background:linear-gradient(90deg,#245ee5,white,#dc293f)}
+@media(max-width:550px){#volumeView .vsliders{grid-template-columns:1fr 1fr}#volumeView .vbar{gap:4px;padding:6px}}
+</style>
+<dialog id="volumeView" aria-label="3D seismic viewer">
+ <div class="vbar">
+  <strong>3D seismic</strong>
+  <select id="volumeMode" aria-label="Rendering mode"><option>Sections</option><option>Volume</option></select>
+  <button id="volumeReset" type="button">Reset</button>
+  <button id="volumeClose" type="button">Close ×</button>
+ </div>
+ <div class="vstage">
+  <canvas id="volumeGPU"></canvas>
+  <canvas id="volumeScene" tabindex="0" aria-label="Drag or use arrows to rotate. Scroll or press plus and minus to zoom."></canvas>
+  <span class="vlegend">− <i></i> +　 Drag to orbit · Scroll to zoom</span>
+ </div>
+ <div class="vsliders"></div>
+ <div id="volumeNote" role="status"></div>
+</dialog>
+<script>
+(()=>{
+const dialog=$('volumeView'), scene=$('volumeScene'), ctx=scene.getContext('2d'), mode=$('volumeMode');
+const gpu=$('volumeGPU'), note=$('volumeNote'), controls=dialog.querySelector('.vsliders');
+let data, dims, sizes, offset, yaw, pitch, zoom, frame, timer, revision=0, renderGPU, pointer;
+const cache=new Map(), limit=(x,a,b)=>Math.max(a,Math.min(b,x));
+const sliders=['Inline bin','Crossline bin','Depth / time','Gain','Zoom','Vertical scale','Cutoff'].map(name=>{
+    const label=document.createElement('label'), out=document.createElement('output'), input=document.createElement('input');
+    input.type='range';input.setAttribute('aria-label',name);
+    label.append(name,out,input);controls.append(label);
+    input.oninput=()=>{zoom=+sliders[4].value;schedule(true)};
+    return input;
+});
+function reset(){
+    yaw=.58;pitch=.46;zoom=1;
+    sliders.forEach((s,i)=>{
+        s.min=i<3?0:[.2,.3,.25,0][i-3];
+        s.max=i<3?dims[i]-1:[10,4,3,.95][i-3];
+        s.step=i<3?1:i===6?.01:.05;
+        s.value=i<3?Math.floor(dims[i]/2):[1.5,1,1,.18][i-3];
+    });
+    schedule();
+}
+function schedule(moving=false){
+    if(!dialog.open||!data)return;
+    clearTimeout(timer);
+    if(moving)timer=setTimeout(()=>schedule(),150);
+    if(!frame)frame=requestAnimationFrame(()=>{frame=0;if(data&&dialog.open)draw(moving)});
+}
+function sample(x,y,z){
+    return data.arr[index(data.c,x,y,offset)*dims[2]+z]/(data.peak||1);
+}
+// One texture per axis. Moving a section invalidates only its own raster.
+function section(axis,pos,gain,moving){
+    const u=(axis+1)%3,v=(axis+2)%3;
+    const cap=moving?384:1536;
+    const key=[pos,gain,cap].join('/');
+    if(cache.get(axis)?.key===key||moving&&cache.get(axis)?.key===[pos,gain,1536].join("/"))return cache.get(axis).canvas;
+    const canvas=cache.get(axis)?.canvas||document.createElement('canvas');
+    const w=canvas.width=Math.min(cap,dims[u]),h=canvas.height=Math.min(cap,dims[v]);
+    const g=canvas.getContext('2d'),image=g.createImageData(w,h),pixels=image.data,p=[0,0,0];
+    p[axis]=pos;
+    for(let j=0,k=0;j<h;j++){
+        p[v]=Math.round(j*(dims[v]-1)/Math.max(1,h-1));
+        for(let i=0;i<w;i++,k+=4){
+            p[u]=Math.round(i*(dims[u]-1)/Math.max(1,w-1));
+            const a=limit(sample(p[0],p[1],p[2])*gain,-1,1),t=Math.abs(a);
+            pixels[k]=255-t*(a<0?219:35);pixels[k+1]=255-t*(a<0?161:214);
+            pixels[k+2]=255-t*(a<0?26:192);pixels[k+3]=255;
+        }
+    }
+    g.putImageData(image,0,0);cache.set(axis,{key,canvas});return canvas;
+}
+function draw(moving){
+    const val=sliders.map(s=>+s.value),c=data.c;
+    const volume=mode.value==='Volume';
+    sliders.forEach((s,i)=>{
+        s.parentElement.hidden=i<3?volume:i===6?!volume:false;
+        s.previousElementSibling.value=i<2?val[i]+1:i===2?+(val[i]*verticalStep(c)).toFixed(3)+(c.domain==='Depth'?' m':' ms'):i===6?Math.round(100*val[i])+'%':val[i]+'×';
+    });
+    const ratio=Math.min(devicePixelRatio,2,2000/scene.clientWidth);
+    const w=Math.round(scene.clientWidth*ratio),h=Math.round(scene.clientHeight*ratio);
+    if(!w||!h)return;
+    if(scene.width!==w||scene.height!==h){scene.width=w;scene.height=h}
+    ctx.clearRect(0,0,w,h);
+    const ca=Math.cos(yaw),sa=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const right=[ca,-sa,0],down=[sa*sp,ca*sp,cp],eye=[sa*cp,ca*cp,-sp];
+    const size=[sizes[0],sizes[1],sizes[2]*val[5]];
+    const scale=.92*zoom*Math.min(w,h)/Math.hypot(...sizes);
+    const project=p=>[right,down].map((d,i)=>(i?h:w)/2+scale*d.reduce((sum,x,j)=>sum+x*(p[j]-.5)*size[j],0));
+    const cut=dims.map((n,i)=>n===1?.5:val[i]/(n-1));
+    const planes=dims.map((_,i)=>volume||dims[1]===1&&i!==1?null:section(i,val[i],val[3],moving));
+    // Partition at each section, traversing the far half before the near half.
+    function paint(axis,lo,hi){
+        if(axis===3)return;
+        if(!planes[axis])return paint(axis+1,lo,hi);
+        const a=lo.slice(),b=hi.slice();a[axis]=b[axis]=cut[axis];
+        const sides=[[lo,b],[a,hi]];
+        if(eye[axis]<0)sides.reverse();
+        paint(axis+1,...sides[0]);
+        const u=(axis+1)%3,v=(axis+2)%3,p=a.slice();
+        p[u]=p[v]=0;
+        const [x,y]=project(p);p[u]=1;const U=project(p);p[u]=0;p[v]=1;const V=project(p);
+        ctx.save();ctx.setTransform(U[0]-x,U[1]-y,V[0]-x,V[1]-y,x,y);
+        ctx.beginPath();ctx.rect(lo[u],lo[v],hi[u]-lo[u],hi[v]-lo[v]);ctx.clip();
+        ctx.drawImage(planes[axis],0,0,1,1);ctx.restore();
+        paint(axis+1,...sides[1]);
+    }
+    gpu.hidden=!volume;
+    if(volume)renderGPU?.(w,h,right,down,eye,size,scale,val[3],val[6],moving);
+    else paint(0,[0,0,0],[1,1,1]);
+    ctx.strokeStyle='#b1d7ff77';ctx.lineWidth=ratio;ctx.font=12*ratio+'px system-ui';ctx.fillStyle='#e2f2ff';
+    for(let i=0;i<8;i++){
+        const p=[i&1,(i>>1)&1,i>>2];
+        for(let j=0;j<3;j++)if(!p[j]){
+            const q=p.slice();q[j]=1;
+            ctx.beginPath();ctx.moveTo(...project(p));ctx.lineTo(...project(q));ctx.stroke();
+            if(!i){const [x,y]=project(q);ctx.fillText(['X','Y',c.domain==='Depth'?'Z':'T'][j],x+4*ratio,y)}
+        }
+    }
+}
+let gl,program,texture;
+function release(){
+    revision++;renderGPU=null;
+    if(texture)gl.deleteTexture(texture);
+    texture=null;gpu.width=gpu.height=1;
+}
+function setup(){
+    gl=gpu.getContext('webgl2',{alpha:true,depth:false,antialias:false});
+    if(!gl||gl.isContextLost())throw Error('WebGL 2 unavailable');
+    if(program)return;
+    const prog=gl.createProgram();
+    function attach(type,source){
+        const shader=gl.createShader(type);
+        gl.shaderSource(shader,'#version 300 es\n'+source);gl.compileShader(shader);
+        if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+        gl.attachShader(prog,shader);gl.deleteShader(shader);
+    }
+    attach(gl.VERTEX_SHADER,`
+        void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}
+    `);
+    attach(gl.FRAGMENT_SHADER,`
+        precision highp float;
+        uniform highp sampler3D cube;
+        uniform vec3 rightDir,downDir,eye,extent;
+        uniform vec2 viewport;
+        uniform float scale,gain,cutoff,steps;
+        out vec4 color;
+        void main(){
+            vec2 uv=(gl_FragCoord.xy-viewport*.5)/scale;
+            vec3 origin=(uv.x*rightDir-uv.y*downDir)/extent+.5;
+            vec3 dir=-eye/extent+vec3(1e-8);
+            vec3 a=-origin/dir,b=(1.-origin)/dir;
+            vec3 lo=min(a,b),hi=max(a,b);
+            float start=max(lo.x,max(lo.y,lo.z)),end=min(hi.x,min(hi.y,hi.z));
+            if(end<=start)discard;
+            float dt=(end-start)/steps;
+            vec4 acc=vec4(0.);
+            for(int i=0;i<512;i++){
+                if(float(i)>=steps||acc.a>.985)break;
+                vec3 p=origin+dir*(start+(float(i)+.5)*dt);
+                float amp=(texture(cube,p.zxy).r*255.-128.)*gain/127.;
+                float strength=clamp(abs(amp)-cutoff,0.,1.);
+                if(strength<=0.)continue;
+                vec3 tint=amp<0.?vec3(.14,.37,.9):vec3(.86,.16,.25);
+                float alpha=1.-exp(-strength*dt*50.);
+                acc+=(1.-acc.a)*alpha*vec4(mix(vec3(1.),tint,min(1.,abs(amp))),1.);
+            }
+            color=acc;
+        }
+    `);
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+    program=prog;gl.useProgram(program);
+}
+function description(){
+    return dims.join(' × ')+' samples'+(data.c.nout>1?' · offset index '+offset:'')+' · Display axes scaled for viewing. ';
+}
+function fallback(reason){
+    release();mode.value='Sections';gpu.hidden=true;
+    note.textContent=description()+reason+' · Using cached sections.';schedule();
+}
+async function changeMode(){
+    if(!data)return;
+    if(mode.value==='Sections'){
+        gpu.hidden=true;
+        note.textContent=description()+(dims[1]===1?'2D line only. Generate a 3D survey to explore a volume.':'Cached sections · up to 1536 pixels per axis.');
+        if(!renderGPU)revision++;
+        schedule();return;
+    }
+    if(renderGPU){note.textContent=description()+renderGPU.info;schedule();return}
+    const id=++revision;
+    try{
+        setup();
+        const cap=Math.min(gl.getParameter(gl.MAX_3D_TEXTURE_SIZE),768);
+        const budget=(navigator.deviceMemory<=4?16:48)*1024**2;
+        const shape=dims.map(n=>Math.min(n,cap));
+        while(shape[0]*shape[1]*shape[2]>budget){
+            const axis=shape.indexOf(Math.max(...shape));shape[axis]--;
+        }
+        const [nx,ny,nz]=shape, bytes=new Uint8Array(nx*ny*nz);
+        const coords=shape.map((n,i)=>Array.from({length:n},(_,k)=>Math.round(k*(dims[i]-1)/Math.max(1,n-1))));
+        let k=0,deadline=performance.now()+6;
+        for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+            const base=index(data.c,coords[0][x],coords[1][y],offset)*dims[2];
+            for(const z of coords[2])bytes[k++]=128+Math.round(limit(data.arr[base+z]/(data.peak||1),-1,1)*127);
+            if(performance.now()>deadline){
+                note.textContent='Preparing GPU preview · '+Math.round(100*k/bytes.length)+'%';
+                await new Promise(done=>requestAnimationFrame(done));
+                if(id!==revision)return;
+                deadline=performance.now()+6;
+            }
+        }
+        const target=gl.TEXTURE_3D;
+        texture=gl.createTexture();gl.bindTexture(target,texture);
+        gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+        for(const param of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(target,param,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        gl.texImage3D(target,0,gl.R8,nz,nx,ny,0,gl.RED,gl.UNSIGNED_BYTE,bytes);
+        if(gl.getError()!==gl.NO_ERROR)throw Error('Texture allocation failed');
+        const debug=gl.getExtension("WEBGL_debug_renderer_info");
+        const software=debug&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
+        const loc=name=>gl.getUniformLocation(program,name);
+        renderGPU=(w,h,right,down,eye,size,scale,gain,cutoff,moving)=>{
+            const r=Math.min(1,Math.sqrt((moving?(software?32000:100000):(software?260000:750000))/(w*h)));
+            const W=Math.max(1,Math.round(w*r)),H=Math.max(1,Math.round(h*r));
+            if(gpu.width!==W||gpu.height!==H){gpu.width=W;gpu.height=H}
+            gl.viewport(0,0,W,H);
+            gl.clear(gl.COLOR_BUFFER_BIT);
+            gl.uniform2f(loc('viewport'),W,H);
+            for(const [key,value] of Object.entries({rightDir:right,downDir:down,eye,extent:size}))gl.uniform3fv(loc(key),value);
+            for(const [key,value] of Object.entries({scale:scale*r,gain,cutoff,steps:moving?(software?40:80):Math.min(software?192:512,Math.max(160,...shape))}))gl.uniform1f(loc(key),value);
+            gl.drawArrays(gl.TRIANGLES,0,3);
+        };
+        renderGPU.info='GPU preview · '+shape.join(' × ')+' · '+(bytes.length/1048576).toFixed(1)+' MiB · 8-bit amplitudes. Inspect sections for finer detail.';
+        note.textContent=description()+renderGPU.info;schedule();
+    }catch(error){console.warn(error);fallback('GPU preview unavailable')}
+}
+gpu.addEventListener('webglcontextlost',e=>{
+    e.preventDefault();program=null;
+    if(data)fallback('Graphics context lost');
+});
+mode.onchange=changeMode;
+$('openVolume').onclick=()=>{
+    if(!D?.arr){$('status').textContent='Error: Generate a seismic survey before opening the 3D viewer.';return}
+    data=D;
+    const c=data.c;
+    dims=[c.nx,c.ny,c.ns];offset=limit(Math.round(num('io')||0),0,c.nout-1);
+    const x=c.dx*(c.nx-1),y=c.dy*(c.ny-1),span=Math.max(x,y,1);
+    sizes=[Math.max(.15,x/span),Math.max(.15,y/span),.68];
+    mode.options[1].disabled=c.ny===1;
+    mode.value='Sections';dialog.showModal();reset();changeMode();scene.focus();
+};
+$('volumeReset').onclick=reset;
+$('volumeClose').onclick=()=>dialog.close();
+dialog.onclose=()=>{
+    release();cache.clear();data=null;pointer=null;clearTimeout(timer);
+    scene.width=scene.height=1;
+};
+document.addEventListener('studio-draw',()=>{if(dialog.open&&data!==D)dialog.close()});
+new ResizeObserver(()=>schedule()).observe(scene.parentElement);
+function orbit(dx,dy){
+    yaw+=dx*.009;pitch=limit(pitch+dy*.009,-1.55,1.55);schedule(true);
+}
+function magnify(factor){
+    sliders[4].value=zoom*factor;zoom=+sliders[4].value;schedule(true);
+}
+scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);pointer=e};
+scene.onpointermove=e=>{
+    if(pointer?.pointerId!==e.pointerId)return;
+    orbit(e.clientX-pointer.clientX,e.clientY-pointer.clientY);pointer=e;
+};
+scene.onlostpointercapture=e=>{if(pointer?.pointerId===e.pointerId)pointer=null};
+scene.onwheel=e=>{e.preventDefault();magnify(e.deltaY<0?1.12:1/1.12)};
+scene.onkeydown=e=>{
+    const move={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];
+    if(move)orbit(...move);
+    else if(['+','=','-'].includes(e.key))magnify(e.key==='-'?.9:1.1);
+    else return;
+    e.preventDefault();
+};
+})();
+
 </script>
 
 </body></html>

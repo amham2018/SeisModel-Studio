@@ -1,8 +1,10 @@
 # SeisModel Studio
 
+Select **3D** above the seismic plot to orbit the generated survey. Use **Sections** for movable planes or **Volume** for a WebGL 2 preview. The display uses scaled axes and the selected offset. The GPU preview uses a bounded 8-bit texture and a temporary CPU staging buffer of the same size. The original volume must fit in memory. Closing the viewer releases the caches.
+
 Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
 
-**v6.1.37** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.39** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 

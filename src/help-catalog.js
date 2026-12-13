@@ -285,4 +285,7 @@ const studioHelpEntries = [
   ["Attributes · Signal processing", "Gaussian vertical smoothing", "Σ wa/Σw, w = exp(−k²/2σ²)", "Smooth vertically with σ equal to half the window radius, at least one sample.", "attribute:gaussian"],
   ["Attributes · Signal processing", "Local RMS normalization", "a/RMSlocal", "Scale by local RMS.", "attribute:normalize"],
   ["Attributes · Signal processing", "Local demeaned normalization", "(a − μ)/σ", "Remove the local mean and standardize.", "attribute:agc"],
+  ["3D viewer", "Section cache", "i = round(k (N−1)/(M−1))", "Map preview pixel k to one of N original samples along each axis. Sections use up to M = 1536 pixels per axis, or 384 while changing slices. A singleton axis uses index zero.", ""],
+  ["3D viewer", "GPU volume preview", "q = 128 + round(127 clamp(a/peak, −1, 1))", "Store one byte per preview voxel. The texture is limited to 16 or 48 MiB and 768 samples per axis. Subsampling can miss thin events.", ""],
+  ["3D viewer", "Opacity and cutoff", "α = 1 − exp(−50 Δs clamp(∣a × gain∣ − cutoff, 0, 1))", "Composite samples from front to back. Here a is normalized amplitude and Δs is the step in display space. Raising cutoff hides weaker events.", ""],
 ];

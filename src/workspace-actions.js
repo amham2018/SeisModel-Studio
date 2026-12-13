@@ -81,6 +81,10 @@
     action('plus','Increase display gain',()=>gain(.1));
     action('fit','Fit seismic section',()=>$('zoomReset').click());
     const focusButton=action('focus','Toggle focus mode',()=>$('bFocus').click());
+    const volumeButton=document.createElement("button");
+    volumeButton.type="button";volumeButton.textContent="3D";volumeButton.id="openVolume";
+    volumeButton.title="Explore 3D seismic volume";volumeButton.setAttribute("aria-label",volumeButton.title);
+    tools.append(volumeButton);
     const rayButton=action('rays','Toggle ray paths',()=>$('rayVisible').click());
     function readout(){
         const m=D?.c.modelMethod;

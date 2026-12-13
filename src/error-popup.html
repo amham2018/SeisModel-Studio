@@ -1,0 +1,39 @@
+<style>
+#studioErrorPopup {
+ position:fixed;right:14px;bottom:48px;z-index:10000;
+ width:min(390px,calc(100vw - 28px));box-sizing:border-box;
+ max-height:45dvh;overflow:auto;padding:16px;border-radius:10px;
+ background:var(--panel);color:var(--textStrong);border:1px solid var(--line2);
+ border-inline-start:5px solid #e15b48;box-shadow:0 8px 34px #0004;
+ font-size:14px;line-height:1.5;overflow-wrap:anywhere;
+}
+#studioErrorPopup[hidden]{display:none!important}
+#studioErrorPopup button{float:right;width:auto;margin:0 0 6px 12px;padding:5px 10px}
+#studioErrorMessage{margin-top:5px;white-space:pre-wrap}
+</style>
+<div id="studioErrorPopup" hidden>
+ <button type="button" aria-label="Dismiss error">Close ×</button>
+ <div role="alert"><strong>Error</strong><div id="studioErrorMessage"></div></div>
+</div>
+<script>
+(()=>{
+    const status=document.getElementById('status');
+    const popup=document.getElementById('studioErrorPopup');
+    const message=document.getElementById('studioErrorMessage');
+    const dismiss=()=>{popup.hidden=true};
+    popup.querySelector('button').onmousedown=event=>event.preventDefault();
+    popup.querySelector('button').onclick=dismiss;
+    document.addEventListener('keydown',event=>{
+        if(event.key==='Escape'&&!document.querySelector('dialog[open]')) dismiss();
+    });
+    // Generation and other tools write directly to the shared status element.
+    function update(){
+        const match=status.textContent.trim().match(/^(?:Error|.+? error):\s*([\s\S]+)/i);
+        if(!match){dismiss();return}
+        popup.hidden=false;
+        message.textContent=match[1];
+    }
+    new MutationObserver(update).observe(status,{childList:true,subtree:true,characterData:true});
+    update();
+})();
+</script>
