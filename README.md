@@ -8,7 +8,17 @@
 
 [Seismic Explorers](https://amham2018.github.io/SeisModel-Studio/explorers/) · [Design Toolkit](https://amham2018.github.io/SeisModel-Studio/design-toolkit/) · [Layout Editor](https://amham2018.github.io/SeisModel-Studio/layout-editor/)
 
-Browser-based 2D/3D convolutional synthetic seismic modeling and visualization.
+Browser-based 2D/3D synthetic seismic modeling and visualization.
+
+### Post-stack migrated synthetics
+
+In **Wavelet & sampling → Synthetic modelling method**, choose **Convolution** (default) or **Ray tracing** and regenerate. Both produce one trace per bin in depth or vertical two-way time.
+
+Ray tracing models the migrated PP image directly. It follows the normal from each reflector through local tangent planes, refracts with Snell’s law and applies two-way acoustic transmission. Rays outside the survey or beyond critical incidence contribute no primary. Ray travel time controls Q and divergence. The selected wavelet is projected onto the vertical axis at the migrated reflector position. Elastic PP uses normal incidence.
+
+This is a single-path approximation. Sharp faults and strong curvature can invalidate the tangent planes. Body and imported grid cuts are treated as horizontal, so flat models may differ only in transmission loss. PS, multiples and noise retain their existing approximations. The browser worker supports this mode. Native generation is disabled for it.
+
+Run `node tests/image-rays.mjs` for analytical checks.
 
 Created by Ameur Hamdane · All rights reserved
 
