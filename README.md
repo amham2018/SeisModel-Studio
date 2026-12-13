@@ -1,6 +1,6 @@
 # SeisModel Studio
 
-**v6.1.2** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.33** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
@@ -14,9 +14,13 @@ Browser-based 2D/3D synthetic seismic modeling and visualization.
 
 In **Wavelet & sampling → Synthetic modelling method**, choose **Convolution** (default) or **Ray tracing** and regenerate. Both produce one trace per bin in depth or vertical two-way time.
 
-Ray tracing models the migrated PP image directly. It follows the normal from each reflector through local tangent planes, refracts with Snell’s law and applies two-way acoustic transmission. Rays outside the survey or beyond critical incidence contribute no primary. Ray travel time controls Q and divergence. The selected wavelet is projected onto the vertical axis at the migrated reflector position. Elastic PP uses normal incidence.
+For **Ray tracing**, each reflector point launches reciprocal PP source and receiver rays at equal angles about its normal. Each leg intersects sampled horizons along its path, bends by Snell’s law and accumulates travel time and acoustic transmission. The acoustic or elastic PP coefficient is evaluated at the sampled angle. The generator applies travel-time-dependent attenuation and divergence, projects the wavelet onto the vertical axis and averages accepted contributions at the reflector depth or vertical two-way time. This models an ideally migrated stack directly.
 
-This is a single-path approximation. Sharp faults and strong curvature can invalidate the tangent planes. Body and imported grid cuts are treated as horizontal, so flat models may differ only in transmission loss. PS, multiples and noise retain their existing approximations. The browser worker supports this mode. Native generation is disabled for it.
+- Start with five angles from 0° to 25°. One sample gives the zero-offset normal ray. In 3D, azimuth selects a tangent direction measured from survey X.
+- Padding extends edge columns by 1,500 m on either side. Use zero for strict survey boundaries. The offset limit is horizontal source–receiver distance. Zero allows all offsets.
+- Open **Inspect ray paths**, choose X and target depth, and trace the closest reflector on the selected inline. The plot projects paths onto X and depth. The readout shows geometrically accepted pairs, offset and two-leg time before elastic filtering. Critical or out-of-aperture paths can leave gaps.
+
+The solver follows direct transmitted legs through ordered interfaces. It uses one-sided slopes at sharp throws and horizontal local cuts for additional bodies. Imported grids use refracting voxel faces and horizontal reflection targets. It omits turning rays, multipath searches, diffraction and caustic focusing. PS and multiples retain the existing approximations. Use the browser engine for this mode. Dense grids and larger angle counts increase runtime.
 
 Run `node tests/image-rays.mjs` for analytical checks.
 

@@ -9,7 +9,22 @@ let last=water,st=0;const selection=(c.convertedInterfaces||'').trim(),selected=
 for(let k=0;k<events.length;k++){const [t,a,z,v]=events[k];if(c.regional&&z===water)continue;let layer=col?col.bounds.findIndex(b=>Math.abs(b-z)<1e-5):-1,above=col?col.bounds.filter(b=>b<z-1e-5).length-1:-1;let mid=(last+z)/2;
 if(c.converted)st+=psIntervalTime(c,col||{x,y},last,z,v);last=z;
 const parent=layer>=0?(c.regional?c.regional.horizons[layer].name:'Interface '+(layer+1)):c.importGrid?'Grid boundary at '+z.toFixed(1)+' m':'Body / cell boundary at '+z.toFixed(1)+' m';let coeff=null;
-if(c.elasticMode==='zoeppritz'){const upper=col?earthMaterial(c,col,Math.max(water,z-1e-6)):[v,c.importGrid.rho],lower=col?earthMaterial(c,col,z+1e-6):[c.importGrid.values[(y*c.importGrid.nx+x)*c.importGrid.nz+Math.min(c.importGrid.nz-1,Math.round(z/c.importGrid.dz))],c.importGrid.rho];coeff=elasticCoefficients(upper[0],elasticVs(c,upper[0],c.importGrid?-1:above),upper[1],lower[0],elasticVs(c,lower[0],c.importGrid?-1:layer>=0?layer:above),lower[1],rays?0:c.elasticAngle||0);if(!coeff)throw Error('Elastic angle exceeds critical angle at '+parent+'; reduce incidence angle.');}
+if(c.elasticMode==='zoeppritz'){const upper=col?earthMaterial(c,col,Math.max(water,z-1e-6)):[v,c.importGrid.rho],lower=col?earthMaterial(c,col,z+1e-6):[c.importGrid.values[(y*c.importGrid.nx+x)*c.importGrid.nz+Math.min(c.importGrid.nz-1,Math.round(z/c.importGrid.dz))],c.importGrid.rho];const solve=angle=>elasticCoefficients(upper[0],elasticVs(c,upper[0],c.importGrid?-1:above),upper[1],lower[0],elasticVs(c,lower[0],c.importGrid?-1:layer>=0?layer:above),lower[1],angle);
+coeff=solve(c.elasticAngle||0);
+if(rays){
+    const ray=rays.get(z);
+    if(ray){
+        ray.pairs=ray.pairs.filter(pair=>{
+            const result=solve(pair.angle);
+            if(!result)return false;
+            pair.rc=result.pp;
+            return true;
+        });
+        ray.fold=ray.pairs.length;
+    }
+    if(!c.converted)coeff=solve(0);
+}
+if(!coeff)throw Error('Elastic angle exceeds critical angle at '+parent+'; reduce incidence angle.');}
 out.push({t,a:coeff?coeff.pp:a,z,v,kind:'PP',parent});
 if(c.converted&&Math.abs(a)>=(c.convertedMinRC??.15)&&(!selected||layer>=0&&selected.includes(layer+1))){let ps=psVerticalTime(t,water,st);out.push({t:ps,a:(coeff?coeff.ps:a)*c.converted/100,z,v,kind:'PS',parent});}
 if(c.multiples)for(let n=1;n<=c.multipleOrder;n++)out.push({t:t*(n+1),a:a*Math.pow(-c.multiples/100,n),z:z*(n+1),v,kind:'surface proxy',parent});
@@ -18,6 +33,13 @@ if(water&&(c.regional||c.waterMultiple)){const m=earthMaterial(c,col,water+1e-6)
 if(rays)for(const arrival of out){
     if(arrival.kind!=='PP'&&arrival.kind!=='water primary')continue;
     const ray=rays.get(arrival.z);
-    if(ray){arrival.a*=ray.gain;arrival.ray=ray;}
+    if(!ray)continue;
+    const scale=arrival.kind==='water primary'&&!c.regional?c.waterMultiple/100:1;
+    arrival.a=0;
+    for(const pair of ray.pairs){
+        pair.amplitude=scale*pair.rc*pair.gain/ray.fold;
+        arrival.a+=pair.amplitude;
+    }
+    arrival.ray=ray;
 }
 return out;}
