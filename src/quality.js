@@ -5,7 +5,9 @@ const maps=Array.from({length:6},()=>{
     cv.width=720;cv.height=330;
     const caption=document.createElement('span'),open=document.createElement('button');
     open.type='button';open.textContent='3D';open.onclick=()=>openRelief(maps.findIndex(m=>m.cv===cv));
-    title.append(caption,open);
+    const flat=document.createElement('button');
+    flat.type='button';flat.textContent='2D';
+    title.append(caption,flat,open);
     fig.append(title,cv);$('qMaps').append(fig);
     return {cv,title,caption,layer:document.createElement('canvas')};
 });
@@ -93,6 +95,7 @@ function build(){
             }
         }
     }
+    state.density=density;state.high=high;state.max=max;
     const amp=Math.max(1e-10,4*D.rms);
     cols.forEach((col,i)=>{
         let j=0;
@@ -146,6 +149,7 @@ function draw(){
         const w=(c.nx-1)*c.dx;
         g.fillText('X '+Math.round(w*left)+'–'+Math.round(w*(left+1/zoom))+' m     Z '+Math.round(depth*top)+'–'+Math.round(depth*(top+1/zoom))+' m',10,323);
     }
+    state.target=b;state.bin=col.x;$('psExplain').disabled=!b;
     const p=$('qPSF').getContext('2d');
     p.fillStyle='#081420';p.fillRect(0,0,300,160);
     const read=$('qRead');
@@ -184,6 +188,7 @@ for(const {cv} of maps){
     };
 }
 @@SEIS_INCLUDE:src/quality-relief.js@@
+@@SEIS_INCLUDE:src/quality-section.js@@
 bed.onchange=metric.onchange=build;
 $('qFit').onclick=()=>{zoom=1;left=top=0;draw()};
 $('qSave').onclick=()=>{

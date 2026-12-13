@@ -34,7 +34,20 @@ const fs=require('node:fs');
     assert.ok(row[8]>0);
     assert.equal(await page.locator('#qMaps canvas').count(),6);
     for(let i=0;i<6;i++){
-        await page.locator('#qMaps button').nth(i).click();
+        await page.locator('#qMaps button:first-of-type').nth(i).click();
+        await page.click('#flatPlot');
+        assert.match(await page.innerText('#flatRead'),/nearest reflector|depth/);
+        await page.selectOption('#flatColor','Thermal');
+        if(i===1){
+            await page.click('#flatWig');
+            await page.click('#flatPS');
+            const before=await page.evaluate(()=>$('psPlot').toDataURL());
+            await page.fill('#psFreq','40');
+            assert.notEqual(await page.evaluate(()=>$('psPlot').toDataURL()),before);
+            await page.click('#psClose');
+        }
+        await page.click('#flatBack');
+        await page.locator('#qMaps button:last-child').nth(i).click();
         await page.waitForFunction(()=>$('qScene').width>300);
         assert.equal(await page.inputValue('#qPalette'),'Original');
         if(i===0)await page.selectOption('#qPalette','Ocean');
@@ -42,7 +55,7 @@ const fs=require('node:fs');
         await page.mouse.wheel(0,-80);
         await page.click('#qBack');
     }
-    await page.locator('#qMaps button').first().click();
+    await page.locator('#qMaps button:last-child').first().click();
     assert.equal(await page.inputValue('#qPalette'),'Ocean');
     const png=page.waitForEvent('download');
     await page.click('#qImage');

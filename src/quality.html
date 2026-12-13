@@ -14,8 +14,8 @@
 #qStatus{color:#91e0cf}
 #quality figcaption{display:flex;align-items:center;justify-content:space-between;gap:4px}
 #quality figcaption button{color:#91ebdf;min-height:25px;padding:2px 10px}
-#qOrbit{width:min(94vw,1250px);margin:auto;background:#0e1c2b;color:#dfedf5;border:1px solid #45647c;border-radius:10px;padding:14px}
-#qOrbit::backdrop{background:#030b16cc}
+#qOrbit,#qFlat,#psLab{width:min(94vw,1250px);margin:auto;background:#0e1c2b;color:#dfedf5;border:1px solid #45647c;border-radius:10px;padding:14px}
+#qOrbit::backdrop,#qFlat::backdrop,#psLab::backdrop{background:#030b16cc}
 #quality #qScene{height:clamp(220px,58dvh,700px);cursor:grab;background:#081420}
 #qOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:8px}
 #qOptions label{color:#cee0ed;font:13px system-ui}
@@ -30,13 +30,14 @@
 <button id="qFit">Fit</button><button id="qSave">CSV</button><button id="qClose">Close</button></header>
 <div id="qStatus" role="status"></div>
 <div id="qMaps"></div>
-<footer><canvas id="qPSF" width="300" height="160" aria-label="Estimated point-spread function"></canvas><div id="qRead"></div></footer>
+<footer><button id="psExplain" disabled>Explore PSF</button><canvas id="qPSF" width="300" height="160" aria-label="Estimated point-spread function"></canvas><div id="qRead"></div></footer>
 <details><summary>Methods &amp; limitations</summary>
 The selected inline is sampled at up to 181 bins. All maps use depth increasing downward. Time traces are stretched between known reflectors using vertical two-way times. The last interval uses local velocity. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
 <br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
 <br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.
 <br>Peak shift is the strongest absolute sample within half a nominal period of each nonzero model reflection, converted to metres using local Vp. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
 </details>
+@@SEIS_INCLUDE:src/quality-section.html@@
 <dialog id="qOrbit" aria-labelledby="qName">
 <header><strong id="qName"></strong>
 <select id="qStyle" aria-label="Rendering"><option>Surface</option><option>Mesh</option><option>Points</option></select>

@@ -1,0 +1,31 @@
+<style>
+#qMaps figcaption span{margin-right:auto}
+#quality #flatPlot{height:clamp(270px,60dvh,720px);background:#091623}
+#quality #psPlot{cursor:default}
+#quality :is(#qFlat,#psLab) label{display:flex;gap:6px;align-items:center;color:#cce1ed;font:13px system-ui}
+#qFlat input[type=range],#psLab input[type=range]{width:110px}
+#flatRead,#psRead{color:#85edda;font-variant-numeric:tabular-nums;padding:7px 0}
+#qFlat p,#psLab p{margin:7px 0;line-height:1.55;color:#c9dbe8}
+</style>
+<dialog id="qFlat" aria-labelledby="flatName">
+<header><strong id="flatName"></strong>
+<select id="flatColor" aria-label="2D palette"><option>Ocean</option><option>Blue–white–red</option><option>Grayscale</option><option>Thermal</option></select>
+<label>Gain <input id="flatGain" type="range" min="25" max="400" step="5"><output id="gainText"></output></label>
+<label><input id="flatGrid" type="checkbox">Grid</label>
+<label id="wigLabel"><input id="flatWig" type="checkbox">Wiggles</label>
+<button id="flatFit">Fit</button><button id="flatPNG">PNG</button><button id="flatBack">Back to QC</button></header>
+<canvas id="flatPlot" aria-label="Distance and depth section"></canvas>
+<div id="flatRead"></div><p id="flatHint"></p>
+<footer><button id="flatPS">Explore PSF at pick</button>Scroll to zoom · Drag to pan · Click a target to pick the nearest reflector</footer>
+</dialog>
+<dialog id="psLab" aria-labelledby="psTitle">
+<header><strong id="psTitle">Point-spread function · PSF</strong><button id="psReset">Use model values</button><button id="psClose">Close</button></header>
+<p>A tiny isolated reflector appears as a finite spot. The central red peak marks its position. Blue lobes are opposite-polarity wavelet energy and can look like extra layers. Compare the same target on identical distance and depth scales.</p>
+<header><label>Trial frequency <input id="psFreq" type="range" min="1" max="250" step="0.1"><output id="psHz"></output></label>
+<label>Trial maximum incidence <input id="psAngle" type="range" min="0" max="85" step="0.1"><output id="psDeg"></output></label></header>
+<canvas id="psPlot" width="1040" height="320" aria-label="Model and trial point responses in metres"></canvas>
+<div id="psRead"></div>
+<p><b>Try doubling frequency.</b> At fixed velocity and angle, wavelength and both estimated scales halve. Increasing the angle narrows the lateral spot while vertical tuning stays the same. Nearby targets can merge when their responses overlap.</p>
+<p><b>How to read the numbers.</b> Wavelength λ = Vp / frequency. The quarter-wavelength tuning thickness estimates where reflections from the top and base of a thin bed interfere. Lateral width = λ / (4 sin θmax) sets the full width of the Gaussian at half its peak. The dashed line spans that width. At zero angle the lateral width is undefined.</p>
+<p>This illustrative model multiplies a zero-phase Ricker pulse in depth by a lateral Gaussian. It assumes local constant velocity and uses the largest accepted PP angle. It omits irregular illumination, phase distortion, attenuation and migration artifacts. Trial settings leave the synthetic unchanged.</p>
+</dialog>

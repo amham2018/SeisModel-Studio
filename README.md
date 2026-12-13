@@ -2,6 +2,8 @@
 
 ### Illumination, resolution and image quality
 
+Choose **2D** on any map for a full-size depth section with independent palette, gain, grid and PNG export. Synthetic supports a wiggle overlay. Click a target and choose **Explore PSF** to compare the analytical response with a trial frequency and angle on fixed axes. The dashed line shows the estimated lateral half-maximum width. Trial settings do not modify seismic data.
+
 Select **3D** on any QC panel for an inline relief plot. The base spans distance and depth, with normalized values as height. Drag to orbit, scroll to zoom and use the controls for rendering, palette, relief, contrast and threshold. Each panel saves its own settings in browser storage when available. Reset view restores that panel alone. PNG exports the current plot.
 
 Choose **QC** next to **3D** after generation. QC samples the selected inline using a separate PP ray experiment. Configure angle samples, aperture and padding under Wavelet & sampling. Use the reflector selector to isolate a target, scroll to zoom, drag to pan and export the measurements with CSV. Read Methods in the dialog for the analytical PSF assumptions and peak-picking limits. Sampling adapts to the path budget, with at most 181 bins and 128 interfaces per column.
@@ -12,7 +14,7 @@ Select **3D** above the seismic plot to orbit the generated survey. Use **Sectio
 
 Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
 
-**v6.1.42** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.43** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
