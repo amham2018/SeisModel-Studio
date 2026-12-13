@@ -1,6 +1,6 @@
 # SeisModel Studio
 
-**v6.1.33** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.34** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
@@ -12,7 +12,11 @@ Browser-based 2D/3D synthetic seismic modeling and visualization.
 
 ### Post-stack migrated synthetics
 
-In **Wavelet & sampling → Synthetic modelling method**, choose **Convolution** (default) or **Ray tracing** and regenerate. Both produce one trace per bin in depth or vertical two-way time.
+In **Wavelet & sampling → Synthetic modelling method**, choose **Convolution** (default), **Ray tracing** or **Eikonal** and regenerate. All three produce one trace per bin in depth or vertical two-way time.
+
+Ray paths appear on the inline section after generation. Click the section to move the yellow pick to the nearest interface. Orange lines lead to sources and teal lines to receivers. Coincident paths overlap. Use **Show rays on inline section** to hide them. Zoom and pan preserve the pick. **Inspect ray paths** includes the padded area and geometric times before elastic filtering.
+
+**Eikonal** solves first-arrival travel times on a square velocity grid using upwind fast sweeping from each surface station. It pairs stations by closest local takeoff angles and backtracks the travel-time gradients for display. The stack uses the two-leg times for Q and divergence and cosine-squared angular mismatch weighting. Migrated positions remain at depth or vertical two-way time. This is an approximate first-arrival stack with no transmission or focusing calculation. 3D surveys use independent 2D inline solves. Finer grids and closer stations improve accuracy at increased cost. Each worker limits the grid to six million station-cell combinations.
 
 For **Ray tracing**, each reflector point launches reciprocal PP source and receiver rays at equal angles about its normal. Each leg intersects sampled horizons along its path, bends by Snell’s law and accumulates travel time and acoustic transmission. The acoustic or elastic PP coefficient is evaluated at the sampled angle. The generator applies travel-time-dependent attenuation and divergence, projects the wavelet onto the vertical axis and averages accepted contributions at the reflector depth or vertical two-way time. This models an ideally migrated stack directly.
 

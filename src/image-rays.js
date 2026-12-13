@@ -132,7 +132,7 @@ function rayMesh(c){
     return mesh;
 }
 
-function migratedRays(c,x,y,events,col,record=false){
+function migratedRays(c,x,y,events,col,record=false,target=null){
     const mesh=rayMesh(c),water=col?.water||0,X=x*mesh.dx,Y=y*mesh.dy;
     const planes=[],rays=new Map();
     if(water){
@@ -146,11 +146,19 @@ function migratedRays(c,x,y,events,col,record=false){
     }
     const max=c.rayAngle??25,count=max?(c.rayCount??5):1;
     for(let k=0;k<planes.length;k++){
+        if(target!=null&&planes[k].z!==target)continue;
         const bed=planes[k], [dx,dy]=mesh.slope(bed,X,Y);
         const projection=1/Math.hypot(dx,dy,1);
         const nx=dx*projection,ny=dy*projection,nz=-projection;
-        const pairs=[];
+
         const below=planes[k+1]?.speed??earthMaterial(c,col||{x,y},bed.z+1e-6)[0];
+        if(c.modelMethod==='eikonal'){
+            const pairs=eikonalPairs(c,X,Y,bed,below,dx,record);
+            const mean=key=>pairs.reduce((s,p)=>s+p[key],0)/(pairs.length||1);
+            rays.set(bed.z,{pairs,projection,time:mean('time'),gain:mean('gain'),offset:mean('offset'),fold:pairs.length});
+            continue;
+        }
+        const pairs=[];
         let time=0,gain=0,total=0;
         for(let i=0;i<count;i++){
             const angle=max*i/Math.max(1,count-1),rad=angle*Math.PI/180;

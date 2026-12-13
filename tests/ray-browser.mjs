@@ -27,7 +27,22 @@ try{
     });
     assert.ok(coverage.count>1000&&coverage.missing/coverage.count<.01);
     console.log('Default image coverage',coverage);
-    for(const domain of ['Depth','Time']){
+    for(const method of ['ray','eikonal']){
+        await page.selectOption('#modelMethod',method);
+        await page.evaluate(()=>generate());
+        await page.waitForFunction(m=>!busy&&D?.c.modelMethod===m,method);
+        const overlay=()=>page.evaluate(()=>[overlayPaths.last.key,overlayPaths.last.pairs.length]);
+        const [key,count]=await overlay();
+        assert.ok(count>0);
+        const view=page.locator('#view');
+        const bounds=await view.boundingBox();
+        await view.click({position:{x:bounds.width*.32,y:bounds.height*.46}});
+        assert.notEqual((await overlay())[0],key);
+        await page.locator('#rayVisible').uncheck();
+        const hidden=await view.evaluate(canvas=>canvas.toDataURL());
+        await page.locator('#rayVisible').check();
+        assert.ok(await view.evaluate((canvas,prior)=>canvas.toDataURL()!==prior,hidden));
+        for(const domain of ['Depth','Time']){
         await page.selectOption('#domain',domain);
         const ok=await page.evaluate(async()=>{
             const c=config(),start=Math.floor(c.nx/2),end=start+3;
@@ -44,6 +59,7 @@ try{
                 data.length===expected.length&&data.some(Boolean)&&
                 data.every((v,i)=>Number.isFinite(v)&&v===expected[i]);
         });
-        assert.ok(ok,domain+' worker parity');
+        assert.ok(ok,method+' '+domain+' worker parity');
+        }
     }
 }finally{await browser.close();}
