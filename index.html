@@ -14,7 +14,7 @@ It does not revoke permissions granted for earlier releases. Third-party
 materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.36"/><title>SeisModel Studio v6.1.36</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.37"/><title>SeisModel Studio v6.1.37</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
 
@@ -67,9 +67,10 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.36</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.37</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
+  <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
 </div><div id="workspaceNavigation"><nav aria-label="Modeling workflow" class="workflow"><div class="nav-label">MODEL WORKFLOW</div><button aria-selected="true" class="step-button" data-step="0" type="button"><span>Survey geometry</span></button><button aria-selected="false" class="step-button" data-step="1" type="button"><span>Earth model</span></button><button aria-selected="false" class="step-button" data-step="2" type="button"><span>Wavelet &amp; sampling</span></button><button aria-selected="false" class="step-button" data-step="3" type="button"><span>Effects &amp; correction</span></button><button aria-selected="false" class="step-button" data-step="4" type="button"><span>Export &amp; project</span></button><div class="b-advanced" hidden aria-hidden="true"><button aria-selected="false" class="step-button" data-step="5" type="button"><span>QC &amp; benchmarks</span></button><button aria-selected="false" class="step-button" data-step="6" type="button"><span>Processing</span></button><button aria-selected="false" class="step-button" data-step="7" type="button"><span>Rock physics</span></button><button aria-selected="false" class="step-button" data-step="8" type="button"><span>4D &amp; uncertainty</span></button><button aria-selected="false" class="step-button" data-step="9" type="button"><span>Interpretation</span></button><button aria-selected="false" class="step-button" data-step="10" type="button"><span>Advanced attributes</span></button><button aria-selected="false" class="step-button" data-step="11" type="button"><span>Project lab</span></button><button aria-selected="false" class="step-button" data-step="12" type="button"><span>Resolution &amp; tuning</span></button><button aria-selected="false" class="step-button" data-step="13" type="button"><span>Prestack &amp; AVO/AVA</span></button><button aria-selected="false" class="step-button" data-step="14" type="button"><span>Structural geology</span></button><button aria-selected="false" class="step-button" data-step="15" type="button"><span>Particle geomechanics</span></button><button aria-selected="false" class="step-button" data-step="16" type="button"><span>Compute &amp; Performance</span></button></div></nav></div><main id="workspace"><aside><div class="workspace-selector" id="advancedToolsPicker"><label for="workspaceTab">Advanced tools</label><select id="workspaceTab" aria-label="Choose advanced tool"></select><button type="button" id="workspaceMenuToggle" aria-expanded="true" aria-controls="workspaceNavigation" title="Show or hide workflow tabs">Hide tabs</button></div><div class="desktop-controls-label">Parameters</div><div id="parameterScroll" tabindex="0" role="region" aria-label="Selected workflow parameters"><div id="regionalWorkspace" hidden>
   <h2>Regional modeling</h2>
   <div id="regionalLiveMount"></div>
@@ -23051,4 +23052,390 @@ html[data-theme] #studioResourceChevron{
 html[data-theme] #studioResourceToggle[aria-expanded=false] #studioResourceChevron,
 html[data-theme] #workspace .palette-trigger[aria-expanded=true] span:last-child{transform:rotate(225deg);margin:3px 4px 0}
 </style>
+<style>
+#modelingWorkflow #studioHelpTab {display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#studioHelp {width:min(980px,95vw);height:88dvh;padding:0;margin:auto;color:var(--textStrong);background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 80px #0005}
+#studioHelp[open] {display:flex;flex-direction:column}
+#studioHelp::backdrop {background:#06142399}
+#studioHelp .helpHeader {display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line2)}
+#studioHelp h2 {font-size:20px;margin:0;color:inherit}
+#studioHelp button {width:auto;min-height:34px;padding:4px 10px}
+#studioHelp .filters {grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr auto;gap:8px}
+#studioHelp :is(input,select) {min-width:0;width:100%;min-height:36px;font-size:14px}
+#studioHelp #helpSearch {background:var(--bg);color:var(--textStrong);border:1px solid var(--line2);border-radius:6px;padding:6px 10px}
+#helpSearch::placeholder {color:var(--muted)}
+#helpList {overflow:auto;overscroll-behavior:contain;padding:0 20px 20px;background:var(--bg)}
+#helpList section {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#helpList h3 {grid-column:1/-1;margin:20px 0 0;font-size:15px;color:inherit}
+#helpList article {padding:14px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;overflow-wrap:anywhere}
+#helpList h4 {margin:0;font-size:14px;color:inherit}
+#helpList code {display:block;font:15px/1.45 ui-monospace,monospace;margin:8px 0;color:var(--accent)}
+#helpList p,#studioHelp output {margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+#helpList .notation {margin-top:16px}
+@media(max-width:680px){
+ #modelingWorkflow {flex-wrap:wrap}
+ #modelingWorkflow :is(#chooseInspired,#chooseRegional,#studioHelpTab) {padding:4px;font-size:11px}
+ #studioHelp .helpHeader {padding:10px;gap:8px}
+ #studioHelp h2 {font-size:16px}
+ #studioHelp .filters {grid-template-columns:1fr auto}
+ #helpSearch {grid-column:1/-1}
+ #helpList {padding:0 10px 10px}
+ #helpList section {grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<dialog id="studioHelp" aria-labelledby="helpTitle">
+ <div class="helpHeader">
+  <h2 id="helpTitle">Equations &amp; algorithms</h2>
+  <button type="button" id="helpClose" aria-label="Close help">Close ×</button>
+  <div class="filters">
+   <input type="search" id="helpSearch" aria-label="Search equations and algorithms" placeholder="Search for Eikonal, Ricker, RMS…" autofocus>
+   <select id="helpTopic" aria-label="Filter by topic"><option value="">All topics</option></select>
+   <button type="button" id="helpReset">Reset</button>
+  </div>
+  <output id="helpCount" aria-live="polite"></output>
+ </div>
+ <div id="helpList" tabindex="0"></div>
+</dialog>
+<script>
+(()=>{
+const studioHelpEntries = [
+  ["Survey & sampling", "Survey geometry", "Lₓ = (Nₓ−1)Δx, Lᵧ = (Nᵧ−1)Δy", "N bins span N−1 intervals. A 2D line uses one row.", ""],
+  ["Survey & sampling", "Inline and crossline numbering", "IL = IL₀ + j·step, XL = XL₀ + i·step", "Indices i and j start at zero.", ""],
+  ["Survey & sampling", "Grid rotation and origin", "E = E₀ + u sin α + v cos α, N = N₀ + u cos α − v sin α", "u = iΔx and v = jΔy. Azimuth α is clockwise from north.", ""],
+  ["Survey & sampling", "Depth sampling", "N = round(zmax/Δz) + 1", "Include the surface and bottom padding. Procedural models allow 150 m below the deepest interface.", ""],
+  ["Survey & sampling", "Time sampling", "tᵢ = i Δt, duration = (N−1)Δt", "Convert milliseconds to seconds before using velocities.", ""],
+  ["Survey & sampling", "Nyquist and aliasing", "fNyq = 1/(2Δ)", "The highest representable frequency is half the sample rate. Depth uses cycles per metre.", ""],
+  ["Survey & sampling", "Wavelength and resolution", "λ = Vp/f, h ≈ λ/4", "Quarter wavelength estimates thin-bed resolution. Actual tuning depends on the wavelet.", ""],
+  ["Survey & sampling", "Trace indexing", "k = ((jNₓ + i)Noffset + o)Ns + s", "Trace samples are consecutive. A migrated stack has one offset index.", ""],
+  ["Earth model", "Layer construction", "zₖ = max(zₖ₋₁ + 1 m, proposed depth)", "Order procedural interfaces before adding water depth.", ""],
+  ["Earth model", "Structural presets", "z = reference depth + relief + displacement", "Each geological scenario combines its own folds, trends and fault offsets. Presets are synthetic interpretations.", ""],
+  ["Earth model", "Fault throw and transition", "Δz = throw × [1+tanh(d/w)]/2", "d is signed fault distance and w transition width. Zero width gives a step.", ""],
+  ["Earth model", "Body geometry", "r² = (x′/rₓ)² + (y′/rᵧ)², z = z₀ ± r_z√(1−r²)", "Inside an ellipsoidal body, cut each column at its top and base.", ""],
+  ["Earth model", "Material blending", "m′ = m + α(mbody − m)", "Blend absolute properties by strength α. Relative anomalies multiply the background by 1 + αδ.", ""],
+  ["Earth model", "Heterogeneity and correlation", "Vp′ = Vp(1+η), ρ′ = ρ(1+0.35η)", "A seeded spatial variation η uses lateral and vertical correlation lengths and cell depth.", ""],
+  ["Earth model", "Velocity grids", "index = (jNₓ+i)Nz + k", "Read the cell at k = floor(z/Δz). Constant density gives R = ΔV/(V₂+V₁).", ""],
+  ["Earth model", "Regional coordinates", "zone = floor((longitude+180)/6)+1", "Use the survey’s UTM zone and hemisphere to project geographic coordinates into metres.", ""],
+  ["Earth model", "Regional grid sampling", "m = (1−v)[(1−u)m₀₀+um₁₀] + v[(1−u)m₀₁+um₁₁]", "Bilinear weights use fractional cell positions u,v and valid coverage.", ""],
+  ["Earth model", "Seabed and bathymetry", "tw = 2zw/1500", "Convert water depth zw to two-way seconds using 1500 m/s.", ""],
+  ["Earth model", "Interval thickness and velocity", "h = zbase − ztop, Δt = 2h/Vinterval", "Build a local column from ordered regional horizons. Check source coverage and reference datum.", ""],
+  ["Earth model", "Acoustic impedance", "Z = ρ Vp", "Multiply density by compressional velocity. With g/cm³ and m/s the numerical value is in kRayl.", ""],
+  ["Earth model", "Normal reflectivity", "R = (Z₂−Z₁)/(Z₂+Z₁)", "Positive R means impedance increases downward.", ""],
+  ["Earth model", "Vertical two-way time", "t₀ = Σ 2hₖ/Vₖ", "Sum down-and-back interval times from the surface.", ""],
+  ["Earth model", "RMS velocity", "Vrms = √[Σ(Vₖ² Δtₖ)/ΣΔtₖ]", "Time-weighted velocity for moveout approximations.", ""],
+  ["Wavelets & synthetics", "Ricker wavelet", "w = (1−2p²) exp(−p²), p = πft", "Zero-phase pulse at dominant frequency f.", ""],
+  ["Wavelets & synthetics", "Gaussian derivative", "w = −2.3316 p exp(−p²)", "Odd pulse with p = πft.", ""],
+  ["Wavelets & synthetics", "Ormsby wavelet", "w = [D(f₃,f₄)−D(f₁,f₂)]/(f₄+f₃−f₂−f₁)", "D(a,b) = [F(b)−F(a)]/(b−a), F(f) = f² sinc²(πft). Four ordered band corners.", ""],
+  ["Wavelets & synthetics", "Klauder wavelet", "w = u sinc(πBtu) cos[π(flow+fhigh)t]", "u = max(0,1−abs(t)/T). T is sweep duration and B sweep bandwidth.", ""],
+  ["Wavelets & synthetics", "Sinc and finite support", "sinc(x) = sin(x)/x, sinc(0) = 1", "Half-length is 3/f for Gaussian pulses, 3/f₁ for Ormsby and T for Klauder.", ""],
+  ["Wavelets & synthetics", "Convolution modelling", "s(t) = Σ Rₖ w(t−tₖ)", "Sum shifted wavelets at interface arrivals, preserving fractional sample positions.", ""],
+  ["Wavelets & synthetics", "Depth-domain wavelet", "τ = 2(z−zₖ)/Vₖ", "Convert local depth separation to wavelet time using the incident P velocity.", ""],
+  ["Wavelets & synthetics", "Converted PS events", "tPS = zw/1500 + (tPP−tw)/2 + Σ h/Vs", "Use down-going P and up-going S intervals for selected interfaces. The converted-event control scales amplitude.", ""],
+  ["Wavelets & synthetics", "Surface multiples", "tₙ = (n+1)t₀, Aₙ = R(−m)ⁿ", "Repeat a primary at integer travel times with multiple strength m.", ""],
+  ["Wavelets & synthetics", "Internal multiples", "t = 2tₖ−tₖ₋₁, A = mRₖRₖ₋₁", "Add a reverberation between consecutive reflectors.", ""],
+  ["Wavelets & synthetics", "Water reverberations", "tₙ = (n+1)tw, Aₙ = m Rw(−Rw)ⁿ", "Rw is seabed reflectivity. The free surface reverses polarity.", ""],
+  ["Wavelets & synthetics", "Point spread function · PSF", "s′ = Σ wᵢsᵢ / Σ wᵢ, wᵢ = exp(−rᵢ²/2σ²)", "Blend nearby traces with a lateral Gaussian measured in bins.", ""],
+  ["Ray tracing & imaging", "Reflector normal", "n = (∂z/∂x, ∂z/∂y, −1)/√(1+zₓ²+zᵧ²)", "Estimate local dip from neighboring depths. Favor the gentler side at sharp throws.", ""],
+  ["Ray tracing & imaging", "Geometric PP ray pairs", "d± = n cos θ ± τ sin θ", "Shoot reciprocal legs around the upward normal. τ is a unit tangent at the chosen survey azimuth.", ""],
+  ["Ray tracing & imaging", "Angle sampling", "θᵢ = i θmax/(N−1)", "Sample from normal incidence to the maximum angle. One angle gives the normal ray.", ""],
+  ["Ray tracing & imaging", "Horizon intersection", "z + ℓd_z = horizon(x+ℓdₓ,y+ℓdᵧ)", "Bracket the first crossing, then refine by secant and bisection.", ""],
+  ["Ray tracing & imaging", "Voxel traversal", "ℓ = min(ℓₓ,ℓᵧ,ℓ_z)", "Step to the next cell face in an imported velocity volume and refract at velocity jumps.", ""],
+  ["Ray tracing & imaging", "Snell refraction", "p = sin θ₁/V₁ = sin θ₂/V₂", "Conserve tangential slowness. Reject critical and post-critical transmitted legs.", ""],
+  ["Ray tracing & imaging", "Acoustic reflection at angle", "R = (Z₂ cos θ₁ − Z₁ cos θ₂)/(Z₂ cos θ₁ + Z₁ cos θ₂)", "Use Snell’s law for the transmitted angle.", ""],
+  ["Ray tracing & imaging", "Transmission loss", "T = √(1−R²)", "Multiply flux-normalized transmissions along both legs. At normal incidence a reciprocal crossing gives 1−R².", ""],
+  ["Ray tracing & imaging", "Ray travel time", "Tpair = Σsource ℓ/V + Σreceiver ℓ/V", "Accumulate segment times along both paths for attenuation and divergence.", ""],
+  ["Ray tracing & imaging", "Aperture, edge padding and offset", "offset = √[(xr−xs)²+(yr−ys)²]", "Reject paths outside the padded footprint or above the offset limit. Zero limit allows all offsets.", ""],
+  ["Ray tracing & imaging", "Post-stack migrated image", "I = Σ Aₖ w(τ cos δ cos θₖ)/Nvalid", "Average accepted PP pairs at reflector depth or vertical time. δ is reflector dip. No valid pair gives no PP contribution.", ""],
+  ["Ray tracing & imaging", "Eikonal equation", "‖∇T‖ = 1/V", "Calculate first-arrival time from each surface station. 3D volumes use independent 2D inlines.", ""],
+  ["Ray tracing & imaging", "Upwind time update", "T = [a+b+√(2q²−(a−b)²)]/2", "a,b are minimum times along each axis and q = grid spacing/V. Use min(a,b)+q when abs(a−b) ≥ q.", ""],
+  ["Ray tracing & imaging", "Fast sweeping", "T ← min(T,Tupwind)", "Sweep in four directions until changes fall below 10⁻⁸ s. Stop with an error after 24 passes.", ""],
+  ["Ray tracing & imaging", "Fast marching", "next = argmin Ttrial", "Accept the earliest trial node from a binary heap and update its unaccepted neighbors.", ""],
+  ["Ray tracing & imaging", "Dijkstra shortest paths", "Tⱼ ← min(Tⱼ,Tᵢ+ℓᵢⱼ s̄ᵢⱼ)", "Search 16 neighboring directions using mean slowness s̄. Long edges sample intermediate cells.", ""],
+  ["Ray tracing & imaging", "Backtracking rays", "rnext = r − 0.5h ∇T/‖∇T‖", "Follow decreasing travel time in half-cell steps. Dijkstra follows stored predecessors instead.", ""],
+  ["Ray tracing & imaging", "Station matching", "θ = (βr−βs)/2, gain = cos²[(βr+βs)/2]", "Match station directions β relative to the reflector normal. Penalize asymmetry and skip duplicate pairs.", ""],
+  ["Ray tracing & imaging", "Wavefront contours", "T = n ΔT, u = (T−T₁)/(T₂−T₁)", "Interpolate triangle-edge crossings for one-way time from the widest pair’s source.", ""],
+  ["Ray tracing & imaging", "Fold and illumination", "fold = count(valid ray pairs)", "Count paths after aperture and angle checks. The geometric overlay precedes elastic filtering.", ""],
+  ["Effects & correction", "Effect strength", "Aeffect = Aref × percent/100", "Most additive effects scale with the largest absolute reflection coefficient, floored at 0.001.", ""],
+  ["Effects & correction", "Random seed", "snext = (1664525s + 1013904223) mod 2³²", "Divide by 2³² for uniform draws. Trace seeds add 2654435761 times the trace index.", ""],
+  ["Effects & correction", "White noise and gain jitter", "g = √(−2 ln U) cos(2πV)", "Box–Muller converts uniform draws U,V to Gaussian noise. Jitter multiplies by 1 + strength × g.", ""],
+  ["Effects & correction", "Colored noise", "nᵢ = 0.94 nᵢ₋₁ + 0.34 gᵢ", "Reinforce long-period fluctuations.", ""],
+  ["Effects & correction", "Burst noise", "nᵢ = gᵢ exp[−0.5((i−c)/w)²]", "Localize noise around a random center c, with w = max(3,0.025N).", ""],
+  ["Effects & correction", "Spike noise", "n = ±4s with probability 0.008", "Add isolated spikes of fractional strength s.", ""],
+  ["Effects & correction", "Stripe and low-frequency noise", "sin(2πx/9) sin(2π·0.2ft), sin(4πt+φ)", "Add periodic stripes or a spatially phased 2 Hz component.", ""],
+  ["Effects & correction", "Surface wave noise", "u = t−0.05−r/650, n = exp[−(u/0.30)²] cos[2π(fu+3u²)]", "A tapered chirp travels away from the origin.", ""],
+  ["Effects & correction", "Linear arrivals", "t = tstart + slope × (x−xmid) + 0.00003y", "Three dipping events model coherent interference.", ""],
+  ["Effects & correction", "Blending", "s′(t) = s(t) + b sneighbor(t−τ)", "Mix a distant trace with a randomized delay.", ""],
+  ["Effects & correction", "DC bias and clipping", "s′ = clamp(s + bias, −L, L)", "Bias scales with reference amplitude. Final clip limit L is a fraction of trace peak.", ""],
+  ["Effects & correction", "Phase rotation", "s′ = s cos φ − H(s) sin φ", "Use a windowed odd-tap Hilbert filter for synthetic phase variation.", ""],
+  ["Effects & correction", "Static jitter and line misties", "τ = σg + shift sin ψ + lineShift(−1)ʲ", "Move the wavelet center by τ in time or Vτ/2 in depth.", ""],
+  ["Effects & correction", "Q attenuation", "A′ = A exp(−π f T/Qlocal)", "Reduce amplitude with propagation time T. Zero Q disables this effect.", ""],
+  ["Effects & correction", "Geometric divergence", "A′ = A(1+T/0.3)⁻ᵈ", "Exponent d controls time-dependent decay.", ""],
+  ["Effects & correction", "Gain and frequency decay", "A′ = A(1−g u), b = max(0.15,1−fdecay u)", "u is arrival time divided by final arrival time, clipped to 0–1. Evaluate the pulse at bτ.", ""],
+  ["Effects & correction", "Spatial Q and wavelet variation", "Qlocal = Q(1+q sin ψ), blocal = b(1+w sin ψ)", "ψ = 0.13i + 0.19j + 0.01seed. The same pattern drives phase and illumination.", ""],
+  ["Effects & correction", "Source and receiver ghosts", "s′ = s − gs s(t−τs) − gr s(t−τr) + gs gr s(t−τs−τr)", "Delayed polarity reversals combine when both ghosts are on.", ""],
+  ["Effects & correction", "Diffraction and fault edges", "T = √[T₀² + (2r/V)²]", "Simulate hyperbolic arrivals with distance taper. Fault-edge strength falls as exp[−r²/(2·300²)].", ""],
+  ["Effects & correction", "Gas pocket and shadow", "w = exp[−2(r/width)²], h = thickness √w", "Add a negative top and 0.8-strength positive base. Subjacent amplitudes scale by 1−shadow·w with optional delay.", ""],
+  ["Effects & correction", "Impedance anomaly", "Atop = polarity × strength × w × Aref, Abase = −Atop", "Place the base 2h/V seconds later.", ""],
+  ["Effects & correction", "Karst", "w = exp[−2(r/width)²]", "Seed local collapse centers and perturb reflection depth within each footprint.", ""],
+  ["Effects & correction", "Migration smiles", "Δt = curvature × [√(t₀²+(2r/Ve)²)−t₀]", "Ve includes velocity error. Apply a cosine aperture taper, polarity and bandwidth controls.", ""],
+  ["Effects & correction", "Migration swings", "t = t₀ − 0.00024Δx + 0.08 sin(3Δx/span)", "Add spatially tapered oscillatory residuals.", ""],
+  ["Effects & correction", "Migration noise and aliasing", "n = sin(0.35i+0.22j+0.17k+sin(0.037k+φ))", "Add a separate half-strength sin(πi+0.6k+φ) term for aliasing.", ""],
+  ["Effects & correction", "Fault and salt shadows", "g = 1 − s exp(−abs(d)/250)", "d is fault distance in metres. Beneath fast absolute bodies, apply the salt factor 1−s.", ""],
+  ["Effects & correction", "Acquisition footprint and illumination", "g = [1+0.5F cos(2πi/8)] [1+0.5I sin ψ]", "Periodic gain variation multiplies the trace.", ""],
+  ["Effects & correction", "Dead traces, missing lines and polarity", "s′ = m s, m ∈ {−1,0,1}", "Random masks or periodic line selection reverse, remove or retain traces.", ""],
+  ["Effects & correction", "Lateral amplitude field", "g = 10^[(smooth + patch + stripe + trend)/40]", "Combine weighted spatial patterns in rotated survey coordinates.", ""],
+  ["Effects & correction", "Oracle correction", "gnet = g × g⁻ᵖ", "Fraction p removes the known imposed gain. At p = 1 the product is unity.", ""],
+  ["Effects & correction", "Surface amplitude compensation", "g = exp[clip(−s mean(log RMS residual)+b, ±L)]", "Reject dead traces, cap outliers by MAD and smooth in two directions. Choose b by bisection for zero mean log gain.", ""],
+  ["Elastic & prestack", "Elastic properties", "μ = ρVs², K = ρ(Vp²−4Vs²/3)", "Shear and bulk moduli must be positive. Use consistent density and velocity units.", ""],
+  ["Elastic & prestack", "Shear velocity", "Vs = Vp/(Vp/Vs)", "Use the specified ratio when an explicit layer Vs is unavailable.", ""],
+  ["Elastic & prestack", "Zoeppritz PP and PS", "M [Rpp, Rps, Tpp, Tps]ᵀ = b", "Solve continuity of two displacements and two tractions at a solid interface. Angles obey Snell’s law.", ""],
+  ["Elastic & prestack", "Elastic solver", "rowᵢ ← rowᵢ − factor × pivot row", "Use pivoted elimination to recover reflection and transmission coefficients for subcritical angles.", ""],
+  ["Elastic & prestack", "Prestack PP and PS gathers", "T = Σ h/(V cos θ), X = Σ h tan θ", "Sum both legs in a local layered model. PS returns through solids at shear speed.", ""],
+  ["Elastic & prestack", "Offset inversion", "pnext = (plow + phigh)/2", "Bisect ray parameter until predicted horizontal distance matches requested offset.", ""],
+  ["Elastic & prestack", "Angle sampling and AVA", "p = sin θ/Vp", "Convert the specified incident angle to conserved horizontal slowness.", ""],
+  ["Elastic & prestack", "AVO intercept and gradient", "Rpp ≈ A + B sin²θ", "Fit B = cov(sin²θ,Rpp)/var(sin²θ) and A = mean(Rpp)−B mean(sin²θ).", ""],
+  ["Elastic & prestack", "Thin-bed tuning", "s = R[w(t)−w(t−2h/Vp)]", "Sweep frequency and thickness h for a bed surrounded by identical host material.", ""],
+  ["Elastic & prestack", "Tuning peak", "gain = (max s − min s)/(2 abs(R))", "Report the sampled thickness with largest normalized peak-to-peak amplitude.", ""],
+  ["Rock physics & 4D", "Dry frame inversion", "Kdry = (Ksat a−Km)/(a+Ksat/Km−2)", "a = φKm/Kfluid + 1−φ. φ is porosity and Km mineral bulk modulus.", ""],
+  ["Rock physics & 4D", "Fluid mixing", "1/Kf = (1−S)/K₁ + S/K₂", "Use the harmonic fluid modulus and arithmetic density at saturation S.", ""],
+  ["Rock physics & 4D", "Gassmann substitution", "Ksat = Kdry + (1−Kdry/Km)²/[φ/Kf+(1−φ)/Km−Kdry/Km²]", "Change pore fluid while keeping frame and shear stiffness fixed.", ""],
+  ["Rock physics & 4D", "Updated density and velocities", "ρ′ = ρ+φS(ρ₂−ρ₁), Vp′ = √[(Ksat+4μ/3)/ρ′], Vs′ = √(μ/ρ′)", "Recalculate velocities from the substituted rock.", ""],
+  ["Rock physics & 4D", "Pressure sensitivity", "Vp′ = Vp(1 + ΔP × sensitivity/100)", "Linear pressure proxy applied after fluid substitution.", ""],
+  ["Rock physics & 4D", "Time-lapse monitoring", "Δs = smonitor − sbaseline", "Perturb the selected layer or body properties by percentages and regenerate.", ""],
+  ["Rock physics & 4D", "Normalized RMS difference", "NRMS = 200 ‖a−b‖/(‖a‖+‖b‖)", "Zero indicates matching baseline and monitor arrays.", ""],
+  ["Rock physics & 4D", "Correlation and predictability", "r = (a·b)/(‖a‖‖b‖), predictability = r²", "Compare aligned arrays without removing the mean.", ""],
+  ["Rock physics & 4D", "Uncertainty ensemble", "m′ = m[1+(2U−1)p/100]", "Uniform random draws U perturb depth, Vp, density, fault throw, frequency and noise.", ""],
+  ["Rock physics & 4D", "Percentiles P10, P50 and P90", "k = p(N−1), Qp = (1−u)a⌊k⌋ + u a⌈k⌉", "Sort each sample across realizations and interpolate using u = fractional part of k.", ""],
+  ["Structure & geomechanics", "Normal and listric faults", "xf = 0.35W + z cot δ", "For listric geometry replace z by D ln(1+z/D), where D is detachment depth.", ""],
+  ["Structure & geomechanics", "Incremental displacement", "zsource = z − Σ Δthrow × shape × growth", "Map deformed cells back into the original column. Normal and listric throw decay away from the fault.", ""],
+  ["Structure & geomechanics", "Graben", "0.3W+0.15z < x < 0.7W−0.15z", "Displace the central block inside the converging boundaries.", ""],
+  ["Structure & geomechanics", "Fold and diapir", "shape = −exp[−((x−W/2)/s)²]", "Use width scale s for a fold. Diapir uplift narrows and fades with depth.", ""],
+  ["Structure & geomechanics", "Thrust, inversion and flower", "envelope = exp(−abs(x−xf)/s)", "Thrust reverses throw. Inversion changes its multiplier from 1 to −0.65. Flower displacement changes sign across the center.", ""],
+  ["Structure & geomechanics", "Damage and seismic tie", "V′ = V(1−damage), σblur = blur(0.5+0.5z/D)", "Reduce P and S speeds near faults. Smooth the synthetic laterally with depth-dependent Gaussian width.", ""],
+  ["Structure & geomechanics", "Particle packing and mass", "Δx = 2r, Δz = √3r, m = πr²ρ", "Stagger alternate rows of disks using unit out-of-plane thickness.", ""],
+  ["Structure & geomechanics", "DEM time step", "Δt ≤ 0.05√[m/(kn+kt+kb)]", "Conservative limit from particle mass and contact and bond stiffnesses.", ""],
+  ["Structure & geomechanics", "Normal contact", "Fn = max(0,kn(2r−L)−c√(kn m)vn)", "Overlapping particles repel. L is separation and vn relative normal speed.", ""],
+  ["Structure & geomechanics", "Tangential contact", "Ft = clamp[kt(slip+vt Δt), ±μFn]", "Limit the history-dependent spring force by Coulomb friction.", ""],
+  ["Structure & geomechanics", "Bond rupture and damage", "ε = (L−L₀)/L₀, damage = broken/initial bonds", "Break the spring when tensile strain exceeds strength. Intact force is kb(L−L₀).", ""],
+  ["Structure & geomechanics", "Particle integration", "v′ = (v + FΔt/m) exp[−c Δt√(kn/m)], x′ = x+v′Δt", "Combine gravity, contacts and bonds. The basal row follows imposed extension.", ""],
+  ["Structure & geomechanics", "Kinetic energy and speed", "Ek = Σ m‖v‖²/2, vmax = max ‖v‖", "Monitor motion and stability during stepping.", ""],
+  ["Structure & geomechanics", "Neighbor search and rasterization", "cell = floor(position/2r), nearest = argmin distance", "Search adjacent cells for contacts and a spatial tree for nearest particle properties.", ""],
+  ["Acoustic wave modelling", "Acquisition geometry", "midpoint = (S + R)/2, offset = ‖R − S‖", "Pair each shot S with receiver R. Fold counts traces per bin.", ""],
+  ["Acoustic wave modelling", "Acoustic wave equation", "∂²p/∂t² = Vp² ∇²p + source", "Propagate scalar pressure p in a constant-density medium.", ""],
+  ["Acoustic wave modelling", "Finite differences · 2D and 3D", "∇²p ≈ Σaxes (p₊ − 2p + p₋)/Δaxis²", "Use the two adjacent cells along each active axis.", ""],
+  ["Acoustic wave modelling", "Time stepping", "pₙ₊₁ = 2pₙ − pₙ₋₁ + (Vp Δt)² ∇²pₙ + injection", "Add the source pulse at the shot and sample the field at receivers.", ""],
+  ["Acoustic wave modelling", "CFL stability", "Vmax Δt √(Σaxes 1/Δaxis²) ≤ 0.95", "Smaller cells and faster rock require shorter time steps.", ""],
+  ["Acoustic wave modelling", "Absorbing boundary", "g = exp[−0.12 (1 − d/w)²]", "Damp waves within sponge width w at distance d from the edge.", ""],
+  ["Acoustic wave modelling", "Reverse time migration · RTM", "I(x) = Σₜ forward(x,t) backward(x,t)", "Back-propagate receiver data and correlate matching time slices.", ""],
+  ["Acoustic wave modelling", "Kirchhoff migration", "I(x) = Σ traces[(‖x−S‖ + ‖x−R‖)/V]", "Interpolate each trace at its straight-path travel time and sum at the image point.", ""],
+  ["Signal analysis", "Fourier transform · FFT", "Xₖ = Σₙ aₙ exp(−2πi kn/N)", "Radix-2 butterflies combine even and odd samples. Pad with zeros to a power of two.", ""],
+  ["Signal analysis", "Inverse FFT", "aₙ = Σₖ Xₖ exp(2πi kn/N)/N", "Reverse the phase sign and normalize by the transform length.", ""],
+  ["Signal analysis", "Frequency bins", "Δf = 1/(N Δt), fₖ = k Δf", "Use the positive half for real signal spectra. Padding refines bin spacing.", ""],
+  ["Signal analysis", "Spectral filtering", "y = IFFT(H X)", "Multiply each complex coefficient by the filter response H.", ""],
+  ["Signal analysis", "Analytic trace and Hilbert transform", "z = a + i H(a)", "Double positive frequencies, preserve DC and Nyquist, and zero negative frequencies before inversion.", ""],
+  ["Signal analysis", "Linear interpolation", "y = (1−u)aᵢ + u aᵢ₊₁", "u is the fractional sample position. Repeat along each axis for bilinear or trilinear interpolation.", ""],
+  ["Signal analysis", "Cross-correlation lag", "score(ℓ) = r(ℓ) − 0.003 ∣ℓ∣", "Prefer high correlation r with small shifts in the penalized lag search.", ""],
+  ["Signal analysis", "Texture · GLCM", "Pᵢⱼ = count(i,j)/Σ counts", "Quantize to eight levels and count neighboring pairs in both directions.", ""],
+  ["Signal analysis", "Mixed curvature derivative", "C ≈ (z₊₊ − z₊₋ − z₋₊ + z₋₋)/(4 Δx Δy)", "Use four diagonal samples to estimate cross-axis variation.", ""],
+  ["Signal analysis", "Display gain and clipping", "u = clamp(g a / scale, −1, 1)", "Map signed amplitudes to a diverging palette. Display gain leaves stored values unchanged.", ""],
+  ["Signal analysis", "RGB spectral blend", "(R,G,B) ∝ (A₁,A₂,A₃)", "Assign the three band strengths to color channels.", ""],
+  ["Signal analysis", "Opacity overlay", "color = α foreground + (1−α) background", "Blend the overlay into the base view with opacity α.", ""],
+  ["Compute & export", "Volume size", "bytes = 4 Nₓ Nᵧ Noffset Ns", "Each Float32 sample takes four bytes. Divide by 2²⁰ for MiB.", ""],
+  ["Compute & export", "Memory budget", "resident bytes = Σ unique buffer sizes", "Shared views count once. Temporary working arrays can raise peak usage.", ""],
+  ["Compute & export", "Parallel processing", "output = join(process(chunkᵢ))", "Workers divide independent work. GPU kernels execute supported operations across many elements.", ""],
+  ["Compute & export", "Checkpoint restart", "stateₙ → stateₙ₊₁", "Save simulation state and step number to resume integration.", ""],
+  ["Compute & export", "Processing sequence", "y = Fₙ(…F₂(F₁(a)))", "Apply operations in order. Reordering can change the result.", ""],
+  ["Compute & export", "SEG-Y size", "bytes = 3600 + Ntr (240 + 4 Ns)", "Include textual and binary headers, then a header and float samples per trace.", ""],
+  ["Compute & export", "Seismic Unix · SU", "bytes = Ntr (240 + 4 Ns)", "Write little-endian traces without a file header.", ""],
+  ["Compute & export", "Trace interval", "header step = round(1000 Δ)", "Convert milliseconds to microseconds. Depth exports use millimetres for metre spacing.", ""],
+  ["Processing", "Bandpass", "H = 1 for L ≤ f ≤ U, else 0", "Retain only selected FFT bins.", "operator:bandpass"],
+  ["Processing", "Notch", "H = 0 for L ≤ f ≤ U, else 1", "Remove the selected frequency band.", "operator:notch"],
+  ["Processing", "AGC", "a/RMSwindow", "Equalize amplitudes over a moving window.", "operator:agc"],
+  ["Processing", "Trace RMS balance", "a/RMStrace", "Scale the full trace to unit RMS.", "operator:rms"],
+  ["Processing", "Spectral whitening", "H = peak/max(∣X∣, 0.05 peak)", "Flatten spectral magnitude with a gain ceiling.", "operator:whiten"],
+  ["Processing", "Phase rotation", "Y(f) = X(f) exp[i sign(f) φ]", "Rotate conjugate bins oppositely. Preserve DC and Nyquist.", "operator:phase"],
+  ["Processing", "Predictive deconvolution", "yᵢ = aᵢ − Σ bₖ aᵢ₋lag₋ₖ", "Fit up to 20 prediction coefficients to autocorrelation with 1% diagonal loading.", "operator:deconv"],
+  ["Processing", "Vertical median", "yᵢ = median(window)", "Reject isolated excursions.", "operator:median"],
+  ["Processing", "Inline F-K fan filter", "keep ∣k∣ ≤ slope × ∣f∣ + 1/Nₓ", "Apply an inline fan mask in normalized frequency and wavenumber.", "operator:fk"],
+  ["Processing", "Interpolate zero traces", "y = (1−u)aLeft + u aRight", "Fill all-zero traces from nearest live neighbors. Copy a single available side.", "operator:interp"],
+  ["Processing", "Dip-guided smoothing", "mean(aᵢ, leftᵢ₊ₗ, rightᵢ₊ᵣ)", "Align adjacent traces by correlation before averaging.", "operator:dip"],
+  ["Processing", "Butterworth low-pass", "Hₗ = 1/√[1+(f/U)⁸]", "Fourth-order low-pass magnitude.", "operator:lowpass"],
+  ["Processing", "Butterworth high-pass", "Hₕ = 1/√[1+(L/f)⁸]", "Fourth-order high-pass magnitude with zero DC.", "operator:highpass"],
+  ["Processing", "Butterworth bandpass", "H = Hₗ Hₕ", "Combine the two Butterworth responses.", "operator:butterband"],
+  ["Processing", "Cosine-tapered bandpass", "ramp(u) = [1−cos(πu)]/2", "Rise from L/2 to L and fall from U to 1.25U.", "operator:cosband"],
+  ["Processing", "Gaussian low-pass", "H = exp[−ln(2)(f/U)²]", "Half amplitude at the high corner.", "operator:gaussfreq"],
+  ["Processing", "Spectral differentiation", "Y = i2πf X", "Differentiate using signed frequency. Zero the Nyquist bin.", "operator:spectdiff"],
+  ["Processing", "Hilbert transform", "q = Im[analytic(a)]", "Return the quadrature component.", "operator:hilbert"],
+  ["Processing", "Reflection envelope", "√(a²+q²)", "Keep analytic amplitude.", "operator:envelopeproc"],
+  ["Processing", "DC removal", "a − mean(a)", "Remove full-trace DC.", "operator:demean"],
+  ["Processing", "Linear detrending", "aᵢ − μ − b(i−ī)", "Subtract the least-squares line. b = Σ(i−ī)aᵢ / Σ(i−ī)².", "operator:detrend"],
+  ["Processing", "Peak normalization", "a/max∣a∣", "Normalize the largest excursion to one.", "operator:peaknorm"],
+  ["Processing", "Mean absolute balance", "a/mean∣a∣", "Normalize by mean absolute amplitude.", "operator:l1norm"],
+  ["Processing", "Reverse polarity", "−a", "Reverse the amplitude sign.", "operator:polarityflip"],
+  ["Processing", "RMS-based hard clipping", "clamp(a,−s RMS,s RMS)", "Limit excursions at the selected RMS multiple s.", "operator:hardclip"],
+  ["Processing", "RMS-based soft clipping", "K tanh(a/K), K = s RMS", "Compress large peaks smoothly.", "operator:softclip"],
+  ["Processing", "Sample power gain", "a uˢ", "Apply power gain with fractional trace position u.", "operator:powergain"],
+  ["Processing", "Exponential gain", "a sᵘ", "End at gain s.", "operator:expgain"],
+  ["Processing", "Cosine edge taper", "a [1−cos(πu)]/2", "Fade both ends over the selected percentage of the trace.", "operator:taper"],
+  ["Processing", "Top mute", "aᵢ = 0 for i < lag", "Silence leading samples.", "operator:topmute"],
+  ["Processing", "Bottom mute", "aᵢ = 0 for i ≥ N−lag", "Silence trailing samples.", "operator:bottommute"],
+  ["Processing", "Trace delay", "yᵢ = aᵢ₋shift", "Translate by whole samples and zero-fill gaps.", "operator:shift"],
+  ["Processing", "Moving average", "Σa/N", "Average a moving window.", "operator:boxsmooth"],
+  ["Processing", "Gaussian smoothing", "Σ wₖaₖ/Σwₖ, wₖ = exp(−k²/2σ²)", "Emphasize nearby samples with Gaussian weights.", "operator:gausssmooth"],
+  ["Processing", "Triangular smoothing", "wₖ = radius + 1 − ∣k∣", "Average with linearly decreasing weights.", "operator:triangular"],
+  ["Processing", "Hampel despiking", "replace if ∣a−median∣ > 1.4826 s MAD", "Substitute the median for detected outliers.", "operator:hampel"],
+  ["Processing", "Local Wiener denoising", "μ + max(0,1−s σ²trace/σ²local)(a−μ)", "Shrink toward the local mean where variance is low.", "operator:wienerlocal"],
+  ["Processing", "Trimmed mean filter", "trim = floor(sN) per tail", "Remove sorted extremes and average the remainder.", "operator:trimmean"],
+  ["Processing", "Unsharp masking", "a + s(a−μlocal)", "Boost departures from a running mean.", "operator:unsharp"],
+  ["Processing", "Moving mean removal", "a − μlocal", "Remove slow baseline drift.", "operator:localdc"],
+  ["Processing", "Inline spatial mean", "Σₓ a/Nₓ", "Average adjacent inline samples at the same level.", "operator:inlineavg"],
+  ["Processing", "Crossline spatial mean", "Σᵧ a/Nᵧ", "Average the crossline neighborhood.", "operator:crossavg"],
+  ["Processing", "Spatial median filter", "medianₓᵧ(a)", "Reject lateral outliers in a square neighborhood.", "operator:spatialmedian"],
+  ["Processing", "Spatial Gaussian filter", "Σ wₓᵧ a/Σ wₓᵧ", "Weight lateral neighbors by a Gaussian of bin distance.", "operator:spatialgauss"],
+  ["Processing", "Edge-preserving diffusion step", "a + 0.2 Σ d exp[−(d/(s RMS))²]", "Diffuse small differences d to each vertical neighbor.", "operator:diffusion"],
+  ["Processing", "Spiking deconvolution", "prediction lag = 1", "Run predictive deconvolution one sample ahead.", "operator:spiking"],
+  ["Processing", "First sample difference", "aᵢ − aᵢ₋₁", "Backward difference without interval scaling.", "operator:firstdiff"],
+  ["Processing", "Second sample difference", "aᵢ₊₁ − 2aᵢ + aᵢ₋₁", "Second difference without interval scaling.", "operator:seconddiff"],
+  ["Processing", "Cumulative integration", "yᵢ = yᵢ₋₁ + Δ(aᵢ+aᵢ₋₁)/2", "Running trapezoidal integral from zero.", "operator:integrate"],
+  ["Attributes · Amplitude & statistics", "Original amplitude", "aᵢ", "Read the original sample.", "attribute:raw"],
+  ["Attributes · Amplitude & statistics", "Mean amplitude", "μ = Σa/N", "Average the window.", "attribute:mean"],
+  ["Attributes · Amplitude & statistics", "Mean absolute amplitude", "Σ∣a∣/N", "Average magnitudes without cancellation.", "attribute:absmean"],
+  ["Attributes · Amplitude & statistics", "RMS amplitude", "√(Σa²/N)", "Measure typical amplitude.", "attribute:rms"],
+  ["Attributes · Amplitude & statistics", "Maximum amplitude", "max(a)", "Largest signed sample.", "attribute:max"],
+  ["Attributes · Amplitude & statistics", "Minimum amplitude", "min(a)", "Smallest signed sample.", "attribute:min"],
+  ["Attributes · Amplitude & statistics", "Maximum absolute amplitude", "P = max∣a∣", "Largest excursion of either sign.", "attribute:peakabs"],
+  ["Attributes · Amplitude & statistics", "Peak-to-peak amplitude", "max(a) − min(a)", "Measure the full swing.", "attribute:p2p"],
+  ["Attributes · Amplitude & statistics", "Amplitude variance", "σ² = mean(a²) − μ²", "Population spread about the mean.", "attribute:variance"],
+  ["Attributes · Amplitude & statistics", "Standard deviation / contrast", "σ = √variance", "Standard deviation in amplitude units.", "attribute:contrast"],
+  ["Attributes · Amplitude & statistics", "Integrated energy", "Δ Σa²", "Integrate squared amplitude.", "attribute:energy"],
+  ["Attributes · Amplitude & statistics", "Mean squared amplitude", "Σa²/N", "Mean squared amplitude.", "attribute:intensity"],
+  ["Attributes · Amplitude & statistics", "Skewness", "mean[(a − μ)³]/σ³", "Measure distribution asymmetry.", "attribute:skew"],
+  ["Attributes · Amplitude & statistics", "Excess kurtosis", "mean[(a − μ)⁴]/σ⁴ − 3", "Excess kurtosis relative to a Gaussian.", "attribute:kurt"],
+  ["Attributes · Amplitude & statistics", "Positive amplitude sum", "Σ max(a,0)", "Sum positive lobes.", "attribute:positive"],
+  ["Attributes · Amplitude & statistics", "Negative amplitude sum", "Σ min(a,0)", "Sum negative lobes with sign.", "attribute:negative"],
+  ["Attributes · Amplitude & statistics", "Median amplitude", "Q₅₀(a)", "Middle value after sorting.", "attribute:median"],
+  ["Attributes · Amplitude & statistics", "Median absolute deviation", "median∣a − median(a)∣", "Robust local spread.", "attribute:mad"],
+  ["Attributes · Amplitude & statistics", "Crest factor", "P/RMS", "Compare peak and typical amplitude.", "attribute:crest"],
+  ["Attributes · Amplitude & statistics", "Zero crossing rate", "count(aᵢaᵢ₋₁ < 0)/[(N−1)Δ]", "Count strict sign changes per unit interval.", "attribute:zerocross"],
+  ["Attributes · Complex trace", "Envelope / reflection strength", "E = √(a² + q²)", "Magnitude of the analytic trace with quadrature q.", "attribute:envelope"],
+  ["Attributes · Complex trace", "Instantaneous phase", "φ = atan2(q,a) × 180/π", "Phase angle in degrees.", "attribute:phase"],
+  ["Attributes · Complex trace", "Cosine of phase", "a/E", "Phase component in phase with the trace.", "attribute:cosphase"],
+  ["Attributes · Complex trace", "Sine of phase", "q/E", "Quadrature phase component.", "attribute:sinphase"],
+  ["Attributes · Complex trace", "Quadrature / Hilbert trace", "q = Im[analytic(a)]", "Hilbert transform from a padded FFT.", "attribute:quadrature"],
+  ["Attributes · Complex trace", "Instantaneous frequency", "f = wrap(φᵢ − φᵢ₋₁)/(2πΔ)", "Use radians and wrap to ±π.", "attribute:instfreq"],
+  ["Attributes · Complex trace", "Instantaneous bandwidth", "B = min(fNyq, ∣E′∣/(2πE))", "Measure relative envelope change.", "attribute:instband"],
+  ["Attributes · Complex trace", "Instantaneous Q proxy", "min(1000, ∣f∣/(2B))", "Local Q proxy with a small denominator floor.", "attribute:instq"],
+  ["Attributes · Complex trace", "Envelope derivative", "E′ ≈ (Eᵢ₊₁ − Eᵢ₋₁)/(2Δ)", "Rate of envelope change.", "attribute:envslope"],
+  ["Attributes · Complex trace", "Envelope second derivative", "E″ ≈ (Eᵢ₊₁ − 2Eᵢ + Eᵢ₋₁)/Δ²", "Curvature of the envelope.", "attribute:envcurv"],
+  ["Attributes · Complex trace", "Sweetness", "E/√max(0.001, ∣f∣)", "Highlight strong, low-frequency events.", "attribute:sweetness"],
+  ["Attributes · Complex trace", "Apparent polarity proxy", "sign(a)", "Sign at the current sample.", "attribute:polarity"],
+  ["Attributes · Complex trace", "Envelope-weighted local frequency", "Σ(E f)/ΣE", "Give strong events greater weight.", "attribute:weightedfreq"],
+  ["Attributes · Spectral", "Spectral magnitude at target frequency", "2∣Σ hₖaₖ exp(−i2πfkΔ)∣/Σhₖ", "Magnitude at chosen frequency f with cosine taper h.", "attribute:spectral"],
+  ["Attributes · Spectral", "Spectral phase at target frequency", "arg Σ hₖaₖ exp(−i2πfkΔ)", "Phase of the tapered Fourier coefficient in degrees.", "attribute:specphase"],
+  ["Attributes · Spectral", "Peak / dominant frequency", "argmaxᶠ P(f)", "Frequency of maximum local FFT power.", "attribute:dominant"],
+  ["Attributes · Spectral", "Spectral centroid", "f̄ = Σ f p(f)", "Mean frequency with p = power / total power.", "attribute:centroid"],
+  ["Attributes · Spectral", "Spectral bandwidth", "√[Σ f²p(f) − f̄²]", "Power-weighted spectral spread.", "attribute:specwidth"],
+  ["Attributes · Spectral", "Spectral entropy", "−Σ p log₂ p", "Uncertainty of normalized spectral power.", "attribute:specentropy"],
+  ["Attributes · Spectral", "Low-frequency energy fraction", "L = Σ p(f), f ≤ fNyq/2", "Fraction in the lower half of the band.", "attribute:lowenergy"],
+  ["Attributes · Spectral", "High-frequency energy fraction", "1 − L", "Power fraction above half Nyquist.", "attribute:highenergy"],
+  ["Attributes · Spectral", "Low/high energy ratio", "min(10⁶, L/max(1−L,10⁻⁶))", "Compare low and high bands.", "attribute:energyratio"],
+  ["Attributes · Spectral", "85% spectral roll-off", "min f with Σᵤ≤ᶠ p(u) ≥ 0.85", "Frequency below which 85% of power lies.", "attribute:rolloff"],
+  ["Attributes · Spectral", "Spectral flatness", "geometric mean(P)/mean(P)", "Flat spectra approach one.", "attribute:flatness"],
+  ["Attributes · Structure & curvature", "Inline slope", "sₓ = (lagRight − lagLeft)/2", "Inline shift in samples per bin.", "attribute:dip"],
+  ["Attributes · Structure & curvature", "Crossline slope", "sᵧ = (lagNext − lagPrevious)/2", "Crossline shift in samples per bin.", "attribute:crossdip"],
+  ["Attributes · Structure & curvature", "Dip magnitude", "√[(sₓΔ/Δx)² + (sᵧΔ/Δy)²]", "Magnitude of the physical slope.", "attribute:dipmag"],
+  ["Attributes · Structure & curvature", "Dip azimuth from local X", "atan2(sᵧ/Δy, sₓ/Δx) mod 360°", "Direction from survey X.", "attribute:azimuth"],
+  ["Attributes · Structure & curvature", "Inline curvature proxy", "A = (lagRight + lagLeft)Δ/Δx²", "Inline second difference.", "attribute:curvature"],
+  ["Attributes · Structure & curvature", "Crossline curvature proxy", "B = (lagNext + lagPrevious)Δ/Δy²", "Crossline second difference.", "attribute:crosscurv"],
+  ["Attributes · Structure & curvature", "Mean curvature (small-slope proxy)", "H = (A + B)/2", "Average the two axial curvatures.", "attribute:meancurv"],
+  ["Attributes · Structure & curvature", "Gaussian curvature (small-slope proxy)", "K = k₁ k₂", "Product of principal curvatures.", "attribute:gausscurv"],
+  ["Attributes · Structure & curvature", "Maximum principal curvature proxy", "k₁ = H + r", "Larger Hessian eigenvalue with r = √[((A−B)/2)² + C²] and mixed derivative C.", "attribute:maxcurv"],
+  ["Attributes · Structure & curvature", "Minimum principal curvature proxy", "k₂ = H − r", "Smaller Hessian eigenvalue.", "attribute:mincurv"],
+  ["Attributes · Structure & curvature", "Most positive curvature", "max(0,k₁)", "Keep positive curvature only.", "attribute:poscurv"],
+  ["Attributes · Structure & curvature", "Most negative curvature", "min(0,k₂)", "Keep negative curvature only.", "attribute:negcurv"],
+  ["Attributes · Structure & curvature", "Shape index", "2 atan(H/r)/π", "Signed shape index with a limiting value at r = 0.", "attribute:shapeindex"],
+  ["Attributes · Structure & curvature", "Curvedness", "√[(k₁²+k₂²)/2]", "RMS of principal curvatures.", "attribute:curvedness"],
+  ["Attributes · Continuity & discontinuity", "Multi-trace semblance", "S = Σᵢ[(Σⱼ aᵢⱼ)²/mᵢ] / Σᵢⱼ aᵢⱼ²", "Semblance across m valid traces at each sample.", "attribute:coherence"],
+  ["Attributes · Continuity & discontinuity", "Chaos (1 − semblance)", "1 − S", "Highlight locally disorganized energy.", "attribute:chaos"],
+  ["Attributes · Continuity & discontinuity", "Fault likelihood proxy", "1 − S", "Low semblance can indicate breaks or noise.", "attribute:fault"],
+  ["Attributes · Continuity & discontinuity", "Dip-aligned reflector continuity", "S(aⱼ shifted by lagⱼ)", "Align neighbors before calculating semblance.", "attribute:continuity"],
+  ["Attributes · Continuity & discontinuity", "Adjacent-trace correlation", "mean[(a·b)/(‖a‖‖b‖)]", "Average normalized correlation with neighboring traces b.", "attribute:corr"],
+  ["Attributes · Continuity & discontinuity", "Correlation discontinuity", "(1 − correlation)/2", "Scale anticorrelation toward one.", "attribute:discontinuity"],
+  ["Attributes · Continuity & discontinuity", "Spatial variance", "meanᵢ varianceⱼ(aᵢⱼ)", "Average lateral spread over the window.", "attribute:spatialvar"],
+  ["Attributes · Continuity & discontinuity", "Eigenstructure coherence", "λmax(C)/trace(C)", "Power iteration estimates the leading eigenvalue of the trace Gram matrix C.", "attribute:eigcoh"],
+  ["Attributes · Continuity & discontinuity", "Lateral edge strength", "√(aₓ² + aᵧ²)", "Magnitude of lateral change.", "attribute:edge"],
+  ["Attributes · Texture", "Local amplitude histogram entropy", "−Σ p log₂ p", "Histogram entropy using eight local amplitude bins.", "attribute:entropy"],
+  ["Attributes · Texture", "Histogram uniformity", "Σ p²", "Concentration of the eight-bin histogram.", "attribute:uniformity"],
+  ["Attributes · Texture", "GLCM homogeneity", "Σ Pᵢⱼ/[1+(i−j)²]", "Weight similar adjacent gray levels most strongly.", "attribute:homogeneity"],
+  ["Attributes · Texture", "GLCM contrast", "Σ Pᵢⱼ(i−j)²", "Emphasize large gray-level changes.", "attribute:glcmcontrast"],
+  ["Attributes · Texture", "GLCM dissimilarity", "Σ Pᵢⱼ∣i−j∣", "Average absolute gray-level difference.", "attribute:dissimilarity"],
+  ["Attributes · Texture", "GLCM correlation", "cov(i,j)/(σᵢσⱼ)", "Correlation of adjacent quantized levels.", "attribute:glcmcorr"],
+  ["Attributes · Texture", "GLCM entropy", "−Σ Pᵢⱼ log₂ Pᵢⱼ", "Uncertainty of adjacent level pairs.", "attribute:glcmentropy"],
+  ["Attributes · Texture", "GLCM angular second moment", "Σ Pᵢⱼ²", "Concentration of co-occurrence probabilities.", "attribute:glcmenergy"],
+  ["Attributes · Texture", "Mean absolute sample difference", "mean∣aᵢ − aᵢ₋₁∣", "Average adjacent amplitude change.", "attribute:roughness"],
+  ["Attributes · Reservoir & integrated", "Relative log-impedance proxy", "Δ ln Z ≈ 2 Σₖ≤ᵢ aₖ", "Relative impedance proxy without calibration.", "attribute:impedance"],
+  ["Attributes · Reservoir & integrated", "Local signed amplitude integral", "Δ Σa", "Signed local area.", "attribute:integrated"],
+  ["Attributes · Reservoir & integrated", "Above-threshold interval thickness", "Δ count(∣a∣ ≥ P × threshold/100)", "Count qualifying samples in a nonzero window.", "attribute:thickness"],
+  ["Attributes · Reservoir & integrated", "Half-cycle thickness proxy", "min(Ntrace Δ, 1/(2∣f∣))", "Local half-period proxy.", "attribute:tuning"],
+  ["Attributes · Reservoir & integrated", "Relative high-frequency depletion proxy", "Σ p(f), f ≤ fNyq/2", "Low-frequency energy fraction used as an attenuation proxy.", "attribute:attenuation"],
+  ["Attributes · Signal processing", "Vertical derivative", "(aᵢ₊₁ − aᵢ₋₁)/(2Δ)", "Vertical first derivative.", "attribute:vertical"],
+  ["Attributes · Signal processing", "Inline derivative", "aₓ = (aRight − aLeft)/(2Δx)", "Inline derivative per metre.", "attribute:horizontal"],
+  ["Attributes · Signal processing", "Crossline derivative", "aᵧ = (aNext − aPrevious)/(2Δy)", "Crossline derivative per metre.", "attribute:crossderiv"],
+  ["Attributes · Signal processing", "Vertical second derivative", "(aᵢ₊₁ − 2aᵢ + aᵢ₋₁)/Δ²", "Vertical second derivative only.", "attribute:laplacian"],
+  ["Attributes · Signal processing", "Lateral gradient magnitude", "√(aₓ² + aᵧ²)", "Horizontal gradient magnitude.", "attribute:gradient"],
+  ["Attributes · Signal processing", "Gaussian vertical smoothing", "Σ wa/Σw, w = exp(−k²/2σ²)", "Smooth vertically with σ equal to half the window radius, at least one sample.", "attribute:gaussian"],
+  ["Attributes · Signal processing", "Local RMS normalization", "a/RMSlocal", "Scale by local RMS.", "attribute:normalize"],
+  ["Attributes · Signal processing", "Local demeaned normalization", "(a − μ)/σ", "Remove the local mean and standardize.", "attribute:agc"],
+];
+
+ const dialog=document.getElementById('studioHelp');
+ const search=dialog.querySelector('#helpSearch'), topic=dialog.querySelector('#helpTopic');
+ const list=dialog.querySelector('#helpList');
+ const normalize=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[-‐–]/g,' ');
+ const entries=studioHelpEntries.map(row=>({row,index:normalize(row.join(' '))}));
+ for(const name of new Set(studioHelpEntries.map(row=>row[0]))) topic.add(new Option(name,name));
+ function add(parent,tag,label){
+    const node=document.createElement(tag);
+    node.textContent=label;
+    parent.append(node);
+    return node;
+ }
+ function render(){
+    const words=normalize(search.value.trim()).split(/\s+/);
+    const fragment=document.createDocumentFragment();
+    const groups=new Map();
+    let count=0;
+    for(const {row:[group,title,equation,note],index} of entries){
+        if((topic.value && group!==topic.value)||!words.every(word=>index.includes(word))) continue;
+        if(!groups.has(group)){
+            const section=add(fragment,'section','');
+            add(section,'h3',group);
+            groups.set(group,section);
+        }
+        const card=add(groups.get(group),'article','');
+        add(card,'h4',title);
+        add(card,'code',equation);
+        add(card,'p',note);
+        count++;
+    }
+    dialog.querySelector('#helpCount').textContent=count+' of '+entries.length+' entries';
+    list.replaceChildren();
+    add(list,'p',count?'a = sample · N = count · Δ = step · μ = mean · σ = standard deviation · Vp, Vs = P and S speeds · ρ = density · Z = impedance. Time is in seconds and depth in metres unless indicated. Symbols are local to each method.':'No matches. Try a shorter search or reset the filters.').className='notation';
+    list.append(fragment);
+    list.scrollTop=0;
+ }
+ function openHelp(){
+    if(!dialog.open){render();dialog.showModal()}
+    search.focus();
+ }
+ document.getElementById('studioHelpTab').onclick=openHelp;
+ dialog.querySelector('#helpClose').onclick=()=>dialog.close();
+ dialog.querySelector('#helpReset').onclick=()=>{topic.value=search.value='';render();search.focus()};
+ search.oninput=topic.onchange=render;
+ document.addEventListener('keydown',event=>{
+    if(dialog.open && event.key==="Escape"){event.preventDefault();dialog.close();return}
+    if(event.key==='F1'){event.preventDefault();openHelp()}
+ });
+})();
+</script>
+
 </body></html>

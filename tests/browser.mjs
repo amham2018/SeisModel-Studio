@@ -17,6 +17,16 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ await page.click("#studioHelpTab");
+ await page.fill("#helpSearch","eikonal");
+ assert.match(await page.innerText("#helpList"),/Eikonal equation/);
+ await page.keyboard.press("Escape");
+ assert.equal(await page.isVisible("#studioHelp"),false);
+ await page.keyboard.press("F1");
+ await page.click("#helpReset");
+ await page.selectOption("#helpTopic","Processing");
+ assert.equal(await page.locator("#helpList article").count(),await page.locator("#labOp option").count());
+ await page.click("#helpClose");
  // Palette menus must remain unbuilt until opened, then retain all choices.
  for(const [select,trigger,popup] of [['palette','paletteTrigger','palettePopup'],['vpPalette','vpPaletteTrigger','vpPalettePopup']]){
   assert.equal(await page.locator('#'+popup+' .palette-option').count(),0);
@@ -101,6 +111,8 @@ try{
  // Presentation acceptance at requested viewport sizes, both themes and focus.
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
+  // Let ResizeObserver and the scheduled axes redraw finish before measuring.
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   for(const theme of ['Light','Dark']){
    await page.locator('#bTheme').selectOption(theme.toLowerCase());
    assert.equal(await page.locator('html').getAttribute('data-theme'),theme.toLowerCase());

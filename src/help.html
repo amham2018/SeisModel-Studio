@@ -1,0 +1,97 @@
+<style>
+#modelingWorkflow #studioHelpTab {display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#studioHelp {width:min(980px,95vw);height:88dvh;padding:0;margin:auto;color:var(--textStrong);background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:0 20px 80px #0005}
+#studioHelp[open] {display:flex;flex-direction:column}
+#studioHelp::backdrop {background:#06142399}
+#studioHelp .helpHeader {display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line2)}
+#studioHelp h2 {font-size:20px;margin:0;color:inherit}
+#studioHelp button {width:auto;min-height:34px;padding:4px 10px}
+#studioHelp .filters {grid-column:1/-1;display:grid;grid-template-columns:2fr 1fr auto;gap:8px}
+#studioHelp :is(input,select) {min-width:0;width:100%;min-height:36px;font-size:14px}
+#studioHelp #helpSearch {background:var(--bg);color:var(--textStrong);border:1px solid var(--line2);border-radius:6px;padding:6px 10px}
+#helpSearch::placeholder {color:var(--muted)}
+#helpList {overflow:auto;overscroll-behavior:contain;padding:0 20px 20px;background:var(--bg)}
+#helpList section {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#helpList h3 {grid-column:1/-1;margin:20px 0 0;font-size:15px;color:inherit}
+#helpList article {padding:14px;background:var(--panel);border:1px solid var(--line2);border-radius:8px;overflow-wrap:anywhere}
+#helpList h4 {margin:0;font-size:14px;color:inherit}
+#helpList code {display:block;font:15px/1.45 ui-monospace,monospace;margin:8px 0;color:var(--accent)}
+#helpList p,#studioHelp output {margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+#helpList .notation {margin-top:16px}
+@media(max-width:680px){
+ #modelingWorkflow {flex-wrap:wrap}
+ #modelingWorkflow :is(#chooseInspired,#chooseRegional,#studioHelpTab) {padding:4px;font-size:11px}
+ #studioHelp .helpHeader {padding:10px;gap:8px}
+ #studioHelp h2 {font-size:16px}
+ #studioHelp .filters {grid-template-columns:1fr auto}
+ #helpSearch {grid-column:1/-1}
+ #helpList {padding:0 10px 10px}
+ #helpList section {grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<dialog id="studioHelp" aria-labelledby="helpTitle">
+ <div class="helpHeader">
+  <h2 id="helpTitle">Equations &amp; algorithms</h2>
+  <button type="button" id="helpClose" aria-label="Close help">Close ×</button>
+  <div class="filters">
+   <input type="search" id="helpSearch" aria-label="Search equations and algorithms" placeholder="Search for Eikonal, Ricker, RMS…" autofocus>
+   <select id="helpTopic" aria-label="Filter by topic"><option value="">All topics</option></select>
+   <button type="button" id="helpReset">Reset</button>
+  </div>
+  <output id="helpCount" aria-live="polite"></output>
+ </div>
+ <div id="helpList" tabindex="0"></div>
+</dialog>
+<script>
+(()=>{
+@@SEIS_INCLUDE:src/help-catalog.js@@
+ const dialog=document.getElementById('studioHelp');
+ const search=dialog.querySelector('#helpSearch'), topic=dialog.querySelector('#helpTopic');
+ const list=dialog.querySelector('#helpList');
+ const normalize=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[-‐–]/g,' ');
+ const entries=studioHelpEntries.map(row=>({row,index:normalize(row.join(' '))}));
+ for(const name of new Set(studioHelpEntries.map(row=>row[0]))) topic.add(new Option(name,name));
+ function add(parent,tag,label){
+    const node=document.createElement(tag);
+    node.textContent=label;
+    parent.append(node);
+    return node;
+ }
+ function render(){
+    const words=normalize(search.value.trim()).split(/\s+/);
+    const fragment=document.createDocumentFragment();
+    const groups=new Map();
+    let count=0;
+    for(const {row:[group,title,equation,note],index} of entries){
+        if((topic.value && group!==topic.value)||!words.every(word=>index.includes(word))) continue;
+        if(!groups.has(group)){
+            const section=add(fragment,'section','');
+            add(section,'h3',group);
+            groups.set(group,section);
+        }
+        const card=add(groups.get(group),'article','');
+        add(card,'h4',title);
+        add(card,'code',equation);
+        add(card,'p',note);
+        count++;
+    }
+    dialog.querySelector('#helpCount').textContent=count+' of '+entries.length+' entries';
+    list.replaceChildren();
+    add(list,'p',count?'a = sample · N = count · Δ = step · μ = mean · σ = standard deviation · Vp, Vs = P and S speeds · ρ = density · Z = impedance. Time is in seconds and depth in metres unless indicated. Symbols are local to each method.':'No matches. Try a shorter search or reset the filters.').className='notation';
+    list.append(fragment);
+    list.scrollTop=0;
+ }
+ function openHelp(){
+    if(!dialog.open){render();dialog.showModal()}
+    search.focus();
+ }
+ document.getElementById('studioHelpTab').onclick=openHelp;
+ dialog.querySelector('#helpClose').onclick=()=>dialog.close();
+ dialog.querySelector('#helpReset').onclick=()=>{topic.value=search.value='';render();search.focus()};
+ search.oninput=topic.onchange=render;
+ document.addEventListener('keydown',event=>{
+    if(dialog.open && event.key==="Escape"){event.preventDefault();dialog.close();return}
+    if(event.key==='F1'){event.preventDefault();openHelp()}
+ });
+})();
+</script>
