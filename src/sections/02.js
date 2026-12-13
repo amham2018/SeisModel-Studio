@@ -1,4 +1,4 @@
-(()=>{const tabs=[...document.querySelectorAll('.step-button')];function show(i){tabs.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));document.getElementById('step'+j).hidden=i!==j;});}tabs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));const panels=[...document.querySelectorAll('#effectsPanel details, #geologicalBodies')];const strengthIds=new Set('qFactor freqDecay divergence gainDecay waterMultiple psfSigma ghost receiverGhost noise linearNoise surfaceNoise blendNoise burstNoise spikeNoise stripeNoise coloredNoise multiples internalMultiples converted smiles swings staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias latSmooth latPatch latStripe latTrend surfAmpComp latOracle diffStrength gasStrength karstStrength impStrength rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdLowNoise rdShift rdIllum rdPolarity geoHetero geoFaultShadow geoSaltShadow geoPhaseVar geoAlias geoLineMistie geoMigNoise geoEdgeDiff'.split(' '));const switches=['ghost','receiverGhost'];
+(()=>{const tabs=[...document.querySelectorAll('.step-button')];function show(i){tabs.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));document.getElementById('step'+j).hidden=i!==j;});}tabs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));const panels=[...document.querySelectorAll('#effectsPanel details')];const strengthIds=new Set('qFactor freqDecay divergence gainDecay waterMultiple psfSigma ghost receiverGhost noise linearNoise surfaceNoise blendNoise burstNoise spikeNoise stripeNoise coloredNoise multiples internalMultiples converted smiles swings staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias latSmooth latPatch latStripe latTrend surfAmpComp latOracle diffStrength gasStrength karstStrength impStrength rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdLowNoise rdShift rdIllum rdPolarity geoHetero geoFaultShadow geoSaltShadow geoPhaseVar geoAlias geoLineMistie geoMigNoise geoEdgeDiff'.split(' '));const switches=['ghost','receiverGhost'];
 for(const id of switches){
  const slider=$(id);
  let previous=50;
@@ -14,4 +14,35 @@ function counts(){
    button.setAttribute('aria-pressed',String(active));
    button.textContent=(id==='ghost'?'Source':'Receiver')+' ghost · '+(active?'On':'Off');
  }
-document.querySelectorAll("[data-effect-value]").forEach(o=>{const e=document.getElementById(o.dataset.effectValue);o.value=strengthIds.has(e.id)&&!Number(e.value)?'Off':e.value;});panels.forEach(p=>{let n=[...p.querySelectorAll('input')].filter(e=>strengthIds.has(e.id)&&Number(e.value)!==0).length;let a=p.querySelector('.effect-count');if(!a){a=document.createElement('span');a.className='effect-count';p.querySelector('summary').append(a)}a.textContent=n?n+' active':'Off';});}document.addEventListener('input',counts);document.addEventListener('change',counts);document.addEventListener('click',()=>setTimeout(counts,0));document.addEventListener('studio-draw',counts);counts();})();
+ const overridden=!!researchGrid;
+ const faults=overridden?0:labFaults.filter(f=>Number(f.throw)!==0).length;
+ const bodies=overridden?0:researchBodies.length;
+ const on=e=>strengthIds.has(e.id)&&Number(e.value)!==0&&!(overridden&&e.id==='geoHetero');
+ function badge(label,text){
+   let tag=label.querySelector('.effect-count');
+   if(!tag){tag=document.createElement('span');tag.className='effect-count';label.append(tag)}
+   if(tag.textContent!==text)tag.textContent=text;
+ }
+ for(const [id,n] of [['labFaultList',faults],['rdBody',bodies]]){
+   badge($(id).previousElementSibling,n?n+' active':'Off');
+ }
+ for(const o of document.querySelectorAll('#effectsPanel [data-effect-value]')){
+   const e=$(o.dataset.effectValue);
+   const value=strengthIds.has(e.id)&&!on(e)?'Off':e.value;
+   if(o.value!==value)o.value=value;
+ }
+ for(const p of panels){
+   const inputs=[...p.querySelectorAll('input')];
+   const n=inputs.filter(on).length+(p.id==='faultEffects'?faults:p.id==='bodyEffects'?bodies:0);
+   badge(p.querySelector('summary'),n?n+' active':'Off');
+   for(const g of p.querySelectorAll('.slider-group')){
+     const title=g.querySelector('.slider-group-title');
+     if(!title||title.querySelector('button'))continue;
+     const controls=inputs.filter(e=>g.contains(e)&&strengthIds.has(e.id));
+     if(controls.length)badge(title,controls.some(on)?'':'Off');
+   }
+ }
+}
+const watcher=new MutationObserver(counts);
+for(const id of ['labFaultList','rdBody'])watcher.observe($(id),{childList:true});
+document.addEventListener('input',counts);document.addEventListener('change',counts);document.addEventListener('click',()=>setTimeout(counts,0));document.addEventListener('studio-draw',counts);counts();})();
