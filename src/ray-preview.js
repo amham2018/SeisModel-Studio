@@ -60,10 +60,11 @@ function overlayPaths(c,x,y){
     const ray=migratedRays(c,x,y,events,col,true,z).get(z);
     const project=([a,b,d])=>[a/c.dx,rayVertical(c,a,b,d)];
     const pairs=(ray?.pairs||[]).map(p=>({source:p.source.map(project),receiver:p.receiver.map(project)}));
-    return overlayPaths.last={key,c,pairs,z,point:project([x*c.dx,y*c.dy,z])};
+    const widest=ray?.pairs.reduce((best,p)=>!best||p.offset>best.offset?p:best,null);
+    return overlayPaths.last={key,c,pairs,z,sourceBin:widest?.sourceBin,point:project([x*c.dx,y*c.dy,z])};
 }
 function paintRayOverlay(c,ctx,W,H,x0,y0,nx,ny,y){
-    if(!$('rayVisible').checked||!['ray','eikonal'].includes(c.modelMethod))return;
+    if(!$('rayVisible').checked||!['ray','eikonal','fmm','dijkstra'].includes(c.modelMethod))return;
     const x=Math.round(num('rayBin')*(c.nx-1)/100);
     const L=STUDIO_PLOT_LEFT,T=STUDIO_PLOT_TOP;
     const point=([a,b])=>[L+(a+.5-x0)*W/nx,T+(b+.5-y0)*H/ny];
@@ -71,6 +72,13 @@ function paintRayOverlay(c,ctx,W,H,x0,y0,nx,ny,y){
     try{
         const result=overlayPaths(c,x,y);
         ctx.beginPath();ctx.rect(L,T,W,H);ctx.clip();ctx.lineJoin='round';
+        if(result.sourceBin!=null&&$('rayFronts').checked){
+            ctx.beginPath();
+            for(const [a,b] of wavefrontLines(c,y,result,num('frontStep')/1000)){
+                ctx.moveTo(...point(a));ctx.lineTo(...point(b));
+            }
+            ctx.strokeStyle='#552484b0';ctx.lineWidth=1.15;ctx.stroke();
+        }
         for(const pair of result.pairs)for(const side of ['source','receiver']){
             ctx.beginPath();
             for(const p of pair[side])ctx.lineTo(...point(p));
@@ -81,19 +89,20 @@ function paintRayOverlay(c,ctx,W,H,x0,y0,nx,ny,y){
         }
         ctx.beginPath();ctx.arc(...point(result.point),5,0,Math.PI*2);
         ctx.fillStyle='#ffda43';ctx.fill();ctx.strokeStyle='#102338';ctx.stroke();
-        const label=(c.modelMethod==='ray'?'PP':'Eikonal')+' · '+result.pairs.length+' pairs · '+Math.round(result.z)+' m';
+        const label=({ray:'PP',eikonal:'Fast sweeping',fmm:'Fast marching',dijkstra:'Dijkstra'})[c.modelMethod]+' · '+result.pairs.length+' pairs · '+Math.round(result.z)+' m'+
+            (result.sourceBin!=null&&$('rayFronts').checked?' · '+num('frontStep')+' ms fronts':'');
         ctx.font='bold 12px sans-serif';ctx.fillStyle='#102338ee';
         ctx.fillRect(L+6,T+H-28,ctx.measureText(label).width+16,22);
         ctx.fillStyle='white';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(label,L+14,T+H-17);
     }catch(error){$('rayStats').textContent=error.message;}
     finally{ctx.restore();}
 }
-for(const id of ['rayBin','rayDepth','rayVisible'])$(id).addEventListener('change',()=>draw());
+for(const id of ['rayBin','rayDepth','rayVisible','rayFronts','frontStep'])$(id).addEventListener('change',()=>draw());
 let rayStart;
 $('view').addEventListener('pointerdown',e=>{rayStart=[e.clientX,e.clientY];});
 $('view').addEventListener('click',e=>{
     if(!D||!rayStart||Math.hypot(e.clientX-rayStart[0],e.clientY-rayStart[1])>4||
-       !['ray','eikonal'].includes(D.c.modelMethod)||!$('rayVisible').checked||viewInfo?.mode!=='Inline section')return;
+       !['ray','eikonal','fmm','dijkstra'].includes(D.c.modelMethod)||!$('rayVisible').checked||viewInfo?.mode!=='Inline section')return;
     const [u,v]=cursorUV(e),{W,H,xi,yi}=viewInfo;
     if(u<0||v<0||u>W||v>H)return;
     const c=D.c,x=xi(u/W),y=clamp(num('iy'),c.ny-1),sample=yi(v/H);
@@ -102,3 +111,34 @@ $('view').addEventListener('click',e=>{
     const picked=events.reduce((a,b)=>distance(a)<distance(b)?a:b);
     $('rayBin').value=100*x/(c.nx-1);$('rayDepth').value=picked[2];draw();
 });
+
+// Isolines of one-way travel time, split each cell into triangles so even
+// saddle cells have unambiguous connectivity. Cache in model coordinates.
+function wavefrontLines(c,y,result,interval){
+    if(result.fronts?.interval===interval)return result.fronts.lines;
+    const f=inlineFields(c,y),station=f.stations.find(s=>s.source===result.sourceBin);
+    if(!station)return [];
+    const lines=[],t=station.t;
+    function segment(a,b,d){
+        const lo=Math.min(t[a],t[b],t[d]),hi=Math.max(t[a],t[b],t[d]);
+        for(let level=Math.floor(lo/interval)+1;level*interval<=hi;level++){
+            const value=level*interval,ends=[];
+            function intersect(i,j){
+                if((t[i]<value)===(t[j]<value))return;
+                const r=(value-t[i])/(t[j]-t[i]);
+                const x=((i%f.nx)*(1-r)+(j%f.nx)*r)*f.h-f.pad;
+                const z=(Math.floor(i/f.nx)*(1-r)+Math.floor(j/f.nx)*r)*f.h;
+                ends.push([x/c.dx,rayVertical(c,x,y*c.dy,z)]);
+            }
+            intersect(a,b);intersect(b,d);intersect(d,a);
+            if(ends.length===2)lines.push(ends);
+        }
+    }
+    const start=Math.floor(f.pad/f.h),end=Math.ceil((f.pad+(c.nx-1)*c.dx)/f.h);
+    for(let j=0;j<f.nz-1;j++)for(let i=start;i<end;i++){
+        const k=j*f.nx+i;
+        segment(k,k+1,k+f.nx);segment(k+1,k+f.nx+1,k+f.nx);
+    }
+    result.fronts={interval,lines};
+    return lines;
+}

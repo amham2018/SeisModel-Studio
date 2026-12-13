@@ -25,3 +25,24 @@ assert.ok(pairs.length>=3);
 assert.ok(Math.abs(pairs[0].time-.6)<1e-9);
 for(const p of pairs)assert.ok(Math.abs(p.time-Math.hypot(1200,p.offset)/2000)<.02);
 console.log('Eikonal times, path descent, endpoints, layers and angle pairs passed');
+const front=new Function(src+';return frontField')();
+const mixed=Float64Array.from(cost,(v,i)=>v*(1+.18*Math.cos(i*.21)));
+const swept=eikonalField(f.nx,f.nz,mixed,50);
+const marched=front(f.nx,f.nz,mixed,50);
+assert.ok(swept.every((v,i)=>Math.abs(v-marched.t[i])<1e-7));
+const graph=front(f.nx,f.nz,new Float64Array(cost.length).fill(.005),50,true);
+assert.ok(Math.abs(graph.t[40*101+70]-.005*20*Math.sqrt(5))<1e-10);
+const nodes=eikonalPath(f,graph,70,40,0);
+assert.equal(nodes.length,21);
+assert.deepEqual(nodes.at(-1),[500,0,0]);
+for(const modelMethod of ['fmm','dijkstra']){
+    const pairs=eikonalPairs({...c,modelMethod,rayOffsetMax:420},500,0,{z:600,speed:2000,rc:.2},2400,0,true);
+    assert.ok(pairs.length>=2);
+    for(const pair of pairs){
+        assert.ok(pair.offset<=420);
+        assert.ok(Math.abs(pair.time-Math.hypot(1200,pair.offset)/2000)<.025);
+        assert.equal(pair.source.at(-1)[2],0);
+        assert.equal(pair.receiver.at(-1)[2],0);
+    }
+}
+console.log('Marching/sweeping agreement, shortest paths and constrained pairs passed');

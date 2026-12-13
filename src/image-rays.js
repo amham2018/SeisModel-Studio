@@ -152,7 +152,7 @@ function migratedRays(c,x,y,events,col,record=false,target=null){
         const nx=dx*projection,ny=dy*projection,nz=-projection;
 
         const below=planes[k+1]?.speed??earthMaterial(c,col||{x,y},bed.z+1e-6)[0];
-        if(c.modelMethod==='eikonal'){
+        if(['eikonal','fmm','dijkstra'].includes(c.modelMethod)){
             const pairs=eikonalPairs(c,X,Y,bed,below,dx,record);
             const mean=key=>pairs.reduce((s,p)=>s+p[key],0)/(pairs.length||1);
             rays.set(bed.z,{pairs,projection,time:mean('time'),gain:mean('gain'),offset:mean('offset'),fold:pairs.length});

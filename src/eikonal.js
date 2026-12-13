@@ -25,6 +25,80 @@ function eikonalField(nx,nz,cost,source){
     throw Error('Eikonal sweeps did not converge. Increase the grid interval.');
 }
 
+// Indexed binary heap. A node is either unseen (-1), accepted (-2), or
+// stored exactly once on the trial front. Both solvers use time in seconds.
+function frontField(nx,nz,cost,source,graph=false){
+    const size=nx*nz,t=new Float64Array(size).fill(Infinity);
+    const heap=new Int32Array(size),pos=new Int32Array(size).fill(-1);
+    const parent=graph?new Int8Array(size).fill(-1):null;
+    const steps=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1],
+        [1,2],[1,-2],[-1,2],[-1,-2],[2,1],[2,-1],[-2,1],[-2,-1]];
+    const offsets=steps.map(([x,z])=>x+z*nx),lengths=steps.map(([x,z])=>Math.hypot(x,z));
+    let n=0;
+    function offer(i,value){
+        t[i]=value;
+        let k=pos[i]<0?n++:pos[i];
+        while(k){
+            const j=(k-1)>>1,p=heap[j];
+            if(t[p]<=value)break;
+            heap[k]=p;pos[p]=k;k=j;
+        }
+        heap[k]=i;pos[i]=k;
+    }
+    function accepted(i){return pos[i]===-2?t[i]:Infinity;}
+    offer(source,0);
+    while(n){
+        const current=heap[0],last=heap[--n];
+        pos[current]=-2;
+        if(n){
+            let k=0;
+            while(2*k+1<n){
+                let child=2*k+1;
+                if(child+1<n&&t[heap[child+1]]<t[heap[child]])child++;
+                if(t[last]<=t[heap[child]])break;
+                heap[k]=heap[child];pos[heap[k]]=k;k=child;
+            }
+            heap[k]=last;pos[last]=k;
+        }
+        const x=current%nx,z=Math.floor(current/nx);
+        for(let d=0;d<(graph?16:4);d++){
+            const a=x+steps[d][0],b=z+steps[d][1];
+            if(a<0||a>=nx||b<0||b>=nz)continue;
+            const i=current+offsets[d];
+            if(pos[i]===-2)continue;
+            if(graph){
+                // Include both intermediate cells on long edges to resolve thin beds.
+                let h=(cost[current]+cost[i])*.5;
+                if(d>=8){
+                    const mid=Math.abs(steps[d][0])===2?Math.sign(steps[d][0]):Math.sign(steps[d][1])*nx;
+                    h=.5*h+.25*(cost[current+mid]+cost[i-mid]);
+                }
+                const value=t[current]+lengths[d]*h;
+                if(value<t[i]){parent[i]=d;offer(i,value);}
+            }else{
+                const tx=Math.min(a?accepted(i-1):Infinity,a<nx-1?accepted(i+1):Infinity);
+                const tz=Math.min(b?accepted(i-nx):Infinity,b<nz-1?accepted(i+nx):Infinity);
+                const diff=Math.abs(tx-tz),h=cost[i];
+                const value=diff<h?(tx+tz+Math.sqrt(2*h*h-diff*diff))/2:Math.min(tx,tz)+h;
+                if(value<t[i])offer(i,value);
+            }
+        }
+    }
+    return {source,t,parent,offsets};
+}
+
+function graphPath(f,station,x,z,Y){
+    const path=[[x*f.h-f.pad,Y,z*f.h]];
+    let k=Math.round(z)*f.nx+Math.round(x);
+    for(;;){
+        const a=k%f.nx,b=Math.floor(k/f.nx);
+        if(a!==x||b!==z)path.push([a*f.h-f.pad,Y,b*f.h]);
+        if(k===station.source)return path;
+        const next=k-station.offsets[station.parent[k]];
+        if(!(station.t[next]<station.t[k]))throw Error('Invalid shortest path');
+        k=next;
+    }
+}
 function inlineFields(c,y){
     const cache=inlineFields.cache??=new WeakMap();
     if(cache.get(c)?.y===y)return cache.get(c);
@@ -32,7 +106,8 @@ function inlineFields(c,y){
     const bottom=Math.max(c.maxDepth||0,c.importGrid?c.importGrid.nz*c.importGrid.dz:0,
         ...c.layers.map(l=>l[0]+(c.water||0)),1);
     const h=c.eikonalStep??40,nx=Math.ceil(span/h)+1,nz=Math.ceil(bottom/h)+2;
-    const count=Math.min(nx,c.eikonalShots??41);
+    const count=Math.min(Math.floor(span/h)+1,c.eikonalShots??41);
+    if(count<2)throw Error("Use a finer grid or more padding for at least two surface stations.");
     if(nx*nz*count>6000000)throw Error('Eikonal grid exceeds 6 million samples per worker. Increase grid spacing or reduce stations.');
     const cost=new Float64Array(nx*nz);
     for(let i=0;i<nx;i++){
@@ -48,7 +123,9 @@ function inlineFields(c,y){
     for(let k=0;k<count;k++){
         const source=Math.round(Math.floor(span/h)*k/(count-1));
         if(stations.at(-1)?.source===source)continue;
-        stations.push({source,t:eikonalField(nx,nz,cost,source)});
+        stations.push(c.modelMethod==='fmm'||c.modelMethod==='dijkstra'
+            ?frontField(nx,nz,cost,source,c.modelMethod==='dijkstra')
+            :{source,t:eikonalField(nx,nz,cost,source)});
     }
     const field={y,h,nx,nz,stations,pad};
     cache.set(c,field);
@@ -76,6 +153,7 @@ function eikonalSample(f,t,x,z){
 }
 
 function eikonalPath(f,station,x,z,Y){
+    if(station.parent)return graphPath(f,station,x,z,Y);
     const {source,t}=station,path=[];
     for(let n=0;n<6*(f.nx+f.nz);n++){
         path.push([x*f.h-f.pad,Y,z*f.h]);
@@ -116,7 +194,24 @@ function eikonalPairs(c,X,Y,bed,below,dx,record){
     const closest=target=>legs.reduce((best,l)=>!best||Math.abs(l.angle-target)<Math.abs(best.angle-target)?l:best,null);
     for(let i=0;i<n&&legs.length;i++){
         const target=max*i/Math.max(1,n-1);
-        const a=closest(-target),b=closest(target);
+        let a=closest(-target),b=closest(target);
+        // A discrete nearest receiver can be just outside the aperture.
+        // Try the next feasible receiver before discarding the angle.
+        const feasible=(left,right)=>{
+            const angle=(right.angle-left.angle)/2;
+            return angle>=0&&angle<=max+1e-8&&Math.sin(angle)*below<bed.speed&&
+                (!(c.rayOffsetMax>0)||Math.abs(left.station.source-right.station.source)*f.h<=c.rayOffsetMax);
+        };
+        if(!feasible(a,b)){
+            let error=Infinity,alternate=null;
+            for(const leg of legs){
+                if(feasible(a,leg)&&Math.abs(leg.angle-target)<error){
+                    error=Math.abs(leg.angle-target);alternate=leg;
+                }
+            }
+            if(!alternate||error>max/Math.max(1,n-1))continue;
+            b=alternate;
+        }
         const key=a.station.source+','+b.station.source;
         if(used.has(key))continue;
         const angle=Math.abs(a.angle-b.angle)/2;
@@ -128,7 +223,7 @@ function eikonalPairs(c,X,Y,bed,below,dx,record){
         const mismatch=(a.angle+b.angle)/2;
         if(Math.abs(mismatch)>=Math.PI/2)continue;
         used.add(key);
-        pairs.push({time:a.time+b.time,offset,angle:angle*180/Math.PI,rc:(p-q)/(p+q),
+        pairs.push({sourceBin:a.station.source,receiverBin:b.station.source,time:a.time+b.time,offset,angle:angle*180/Math.PI,rc:(p-q)/(p+q),
             gain:Math.cos(mismatch)**2,projection:Math.cos(dip)*Math.cos(angle),
             source:record?eikonalPath(f,a.station,x,z,Y):null,
             receiver:record?eikonalPath(f,b.station,x,z,Y):null});

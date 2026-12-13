@@ -27,16 +27,23 @@ try{
     });
     assert.ok(coverage.count>1000&&coverage.missing/coverage.count<.01);
     console.log('Default image coverage',coverage);
-    for(const method of ['ray','eikonal']){
+    for(const method of ['ray','eikonal','fmm','dijkstra']){
+        console.log('Testing',method);
         await page.selectOption('#modelMethod',method);
+        await page.selectOption('#domain','Depth');
         await page.evaluate(()=>generate());
         await page.waitForFunction(m=>!busy&&D?.c.modelMethod===m,method);
         const overlay=()=>page.evaluate(()=>[overlayPaths.last.key,overlayPaths.last.pairs.length]);
         const [key,count]=await overlay();
         assert.ok(count>0);
         const view=page.locator('#view');
+        if(method!=='ray'){
+            await page.locator('#rayFronts').check();
+            assert.ok(await page.evaluate(()=>overlayPaths.last.fronts.lines.length>0));
+            await page.locator('#rayFronts').uncheck();
+        }
         const bounds=await view.boundingBox();
-        await view.click({position:{x:bounds.width*.32,y:bounds.height*.46}});
+        await view.click({position:{x:bounds.width*(parseInt(key)<100?.72:.32),y:bounds.height*.46}});
         assert.notEqual((await overlay())[0],key);
         await page.locator('#rayVisible').uncheck();
         const hidden=await view.evaluate(canvas=>canvas.toDataURL());
