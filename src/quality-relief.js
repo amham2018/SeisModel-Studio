@@ -35,7 +35,7 @@ function openRelief(i){
     $('qName').textContent='3D · '+maps[i].caption.textContent;
     $('qKey').textContent='Inline '+state.y+' · Drag to orbit · Scroll to zoom · Height = '+[
         'Vp scaled from 1,400 to 5,500 m/s','signed amplitude clipped at ±4 RMS','fraction of accepted pairs',
-        metric.value+' relative to displayed maximum','log crossings relative to maximum','signed shift clipped at ±¼ wavelength'
+        metric.value+' relative to displayed maximum','log crossings relative to maximum','signed shift clipped at ±¼ wavelength',lossName()+' / 100'
     ][i]+'. Hide below uses absolute normalized height.';
     orbit.showModal();refresh();
 }
@@ -74,6 +74,7 @@ function renderRelief(){
     const rgb=layer.getContext('2d').getImageData(0,0,n,360).data;
     function color(i,t){
         const v=bound(signed?.5+t*s.gain/200:t*s.gain/100);
+        if(active===6&&!s.palette)return lossColor(t);
         if(!s.palette)return 'rgb('+[0,1,2].map(j=>Math.round(128+(rgb[i*4+j]-128)*s.gain/100)).join(',')+')';
         if(s.palette===1)return ramp(v);
         if(s.palette===2)return 'hsl('+(270+150*v)+' 92% '+(15+60*v)+'%)';

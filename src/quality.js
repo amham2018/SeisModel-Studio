@@ -1,6 +1,6 @@
 (()=>{
 const box=$('quality'), status=$('qStatus'), bed=$('qBed'), metric=$('qMetric');
-const maps=Array.from({length:6},()=>{
+const maps=Array.from({length:7},()=>{
     const fig=document.createElement('figure'),title=document.createElement('figcaption'),cv=document.createElement('canvas');
     cv.width=720;cv.height=330;
     const caption=document.createElement('span'),open=document.createElement('button');
@@ -64,13 +64,14 @@ $('openQuality').onclick=async()=>{
         }
         if(!count)throw Error('No reflectors found on this inline.');
         state={cols,c,y,f,n,depth:depth*1.06,time,expected:c.rayAngle?c.rayCount:1};
-        bed.add(new Option('All reflectors','-1'));
+        prepareLoss();bed.add(new Option('All reflectors','-1'));
         for(let j=0;j<count;j++)bed.add(new Option('Reflector '+(j+1),j));
         $('qMaps').hidden=false;$('qMaps').style.display='';$('qPSF').hidden=false;
         $('qSave').disabled=false;
         u=v=.5;zoom=1;left=top=0;build();
     }catch(e){status.textContent=e.message}
 };
+@@SEIS_INCLUDE:src/deficiency.js@@
 function selected(col){return +bed.value<0?col.beds:col.beds.slice(+bed.value,+bed.value+1)}
 const ramp=a=>'hsl('+(208-169*bound(a))+' 78% '+(23+39*bound(a))+'%)';
 function build(){
@@ -118,19 +119,24 @@ function build(){
             const row=Math.round(b.z*scale);
             for(let j=Math.max(0,row-2);j<Math.min(h,row+3);j++){
                 const idx=j*n+i;
+                maps[6].values[idx]=loss(b)??NaN;
                 maps[2].values[idx]=b.pairs.length/expected;
                 maps[3].values[idx]=b.scales[k]==null?NaN:b.scales[k]/max;
                 maps[5].values[idx]=b.shift==null?NaN:Math.max(-1,Math.min(1,b.shift/b.scales[0]));
             }
-            line(0,'#fff',2);
+            if(!b.pairs.length){line(0,'#fff',7);line(0,'#000',5)}else line(0,'#fff',2);
+            if(loss(b)!=null)line(6,lossColor(loss(b)),5);
             if(+bed.value>=0)line(1,'#16aa7a',2);
             line(2,b.pairs.length?ramp(b.pairs.length/expected):'#ff5555');
             if(b.scales[k])line(3,ramp(b.scales[k]/max));
             if(b.shift!=null)line(5,'hsl('+(b.shift<0?208:24)+' 90% '+(98-51*bound(Math.abs(b.shift)/b.scales[0]))+'%)');
         }
     });
-    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength'].forEach((s,i)=>maps[i].caption.textContent=s);
+    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength',lossName()+' · %'].forEach((s,i)=>maps[i].caption.textContent=s);
     status.textContent='Inline '+y+' · '+n+' bins · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
+    const valid=events.map(loss).filter(t=>t!=null);
+    status.textContent+=' · '+lossName()+' mean '+fmt(100*valid.reduce((a,b)=>a+b,0)/valid.length)+'% ('+valid.length+' targets)';
+    if(overlay.checked)updateOverlay();
     draw();
 }
 function draw(){
@@ -165,7 +171,7 @@ function draw(){
         p.putImageData(img,0,0);
     }
     p.fillStyle='#fff';p.font='19px system-ui';p.fillText(lateral?'PSF · '+fmt(3.75*wave)+' m wide':'PSF unavailable',8,23);
-    read.textContent='Bin '+col.x+' · X '+fmt(col.x*c.dx)+' m · reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
+    read.textContent='Bin '+col.x+' · X '+fmt(col.x*c.dx)+' m · reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · deficiency '+fmt(100*b.deficit)+'% · missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' · transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
 }
 for(const {cv} of maps){
     function point(e){
@@ -193,8 +199,8 @@ bed.onchange=metric.onchange=build;
 $('qFit').onclick=()=>{zoom=1;left=top=0;draw()};
 $('qSave').onclick=()=>{
     if(!state)return;
-    const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m'];
-    for(const col of state.cols)for(const b of selected(col))rows.push([state.y,col.x,col.x*state.c.dx,col.beds.indexOf(b)+1,b.z,b.t*1000,b.vp,state.f,b.pairs.length,b.angle,b.offset,b.gain,...b.scales,b.shift].join(','));
+    const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m,requested_pairs,deficiency_pct,missing_angles_deg,transmission_loss_pct'];
+    for(const col of state.cols)for(const b of selected(col))rows.push([state.y,col.x,col.x*state.c.dx,col.beds.indexOf(b)+1,b.z,b.t*1000,b.vp,state.f,b.pairs.length,b.angle,b.offset,b.gain,...b.scales,b.shift,state.expected,100*b.deficit,b.missing.join('|'),b.pairs.length?100*(1-b.gain):null].join(','));
     download('inline-'+state.y+'-quality.csv',[rows.join('\n')],'text/csv');
 };
 })();

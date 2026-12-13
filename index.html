@@ -14,7 +14,7 @@ It does not revoke permissions granted for earlier releases. Third-party
 materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.43"/><title>SeisModel Studio v6.1.43</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.44"/><title>SeisModel Studio v6.1.44</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
 
@@ -67,7 +67,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.43</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.44</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -19102,6 +19102,7 @@ for(let sign of [1,-1]){if(sign===1?!pos:!neg)continue;ctx.fillStyle=val(sign===
 if(line){ctx.strokeStyle=val('traceColor');ctx.lineWidth=.65;ctx.beginPath();for(let j=jstart;j<=jend;j++){let xx=base+ax(j),yy=py(j);j===jstart?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}}
 ctx.restore();}
 paintVelocityOverlay(c,ctx,W,H,mode,x,y,s,xi,yi);
+if(mode==='Inline section'&&!reliefMode)window.paintDeficiency?.(c,ctx,W,H,x0,y0,nx,ny,y);
 if(mode==='Inline section')paintRayOverlay(c,ctx,W,H,x0,y0,nx,ny,y);
 $('renderStyle').title=map?'Map slices use variable density. Pseudo-relief and wiggles apply to vertical sections.'
     :reliefMode?'Directional relief from the Hilbert transform of the amplitude envelope, with a muted amplitude tint.':'';
@@ -20701,7 +20702,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed · v6.1.43',
+            passed+'/'+rows.length+' passed · v6.1.44',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -20709,8 +20710,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' · limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['6.1.43',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-6.1.43.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['6.1.44',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-6.1.44.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted · '+e.message}
 };
@@ -23867,9 +23868,14 @@ scene.onkeydown=e=>{
 <select id="qMetric" aria-label="Resolution measure"><option>Vertical tuning</option><option>Wavelength</option><option>Fresnel radius</option><option>Lateral resolution</option></select>
 <button id="qFit">Fit</button><button id="qSave">CSV</button><button id="qClose">Close</button></header>
 <div id="qStatus" role="status"></div>
+<header><select id="qLoss" aria-label="Deficiency diagnostic"></select>
+<label style="display:flex;align-items:center;gap:6px;color:inherit"><input type="checkbox" id="qOverlay">Overlay deficiency on main 2D inline</label>
+<label style="display:flex;align-items:center;gap:6px;color:inherit">Opacity<input style="width:90px" type="range" id="qAlpha" min="10" max="100" value="75"></label></header>
+<div id="qBands">Loss (%) · <span style="color:#28ca7a">● 0–10</span> · <span style="color:#a1de56">● 10–25</span> · <span style="color:#ffdb3b">● 25–50</span> · <span style="color:#ff8828">● 50–75</span> · <span style="color:#ff5360">● 75–&lt;100</span> · <span style="background:black;padding:2px 5px">100</span> · White outlines on Earth mark geometric shadows.</div>
 <div id="qMaps"></div>
 <footer><button id="psExplain" disabled>Explore PSF</button><canvas id="qPSF" width="300" height="160" aria-label="Estimated point-spread function"></canvas><div id="qRead"></div></footer>
 <details><summary>Methods &amp; limitations</summary>
+Deficiency is the percentage of requested PP angles without a valid ray pair. Choose a single angle to see accepted (green) or missing (black) pairs. Transmission loss is 100 × (1 − mean two-leg amplitude factor) for accepted paths only. Blank indicates no estimate. Select a reflector to restrict statistics and overlay. The overlay always shows total geometric deficiency at sampled bins on the analyzed inline. Reopen QC after regenerating or changing inline.<br>
 The selected inline is sampled at up to 181 bins. All maps use depth increasing downward. Time traces are stretched between known reflectors using vertical two-way times. The last interval uses local velocity. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
 <br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
 <br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.
@@ -23886,7 +23892,7 @@ The selected inline is sampled at up to 181 bins. All maps use depth increasing 
 </style>
 <dialog id="qFlat" aria-labelledby="flatName">
 <header><strong id="flatName"></strong>
-<select id="flatColor" aria-label="2D palette"><option>Ocean</option><option>Blue–white–red</option><option>Grayscale</option><option>Thermal</option></select>
+<select id="flatColor" aria-label="2D palette"><option>Ocean</option><option>Blue–white–red</option><option>Grayscale</option><option>Thermal</option><option>Loss bands</option></select>
 <label>Gain <input id="flatGain" type="range" min="25" max="400" step="5"><output id="gainText"></output></label>
 <label><input id="flatGrid" type="checkbox">Grid</label>
 <label id="wigLabel"><input id="flatWig" type="checkbox">Wiggles</label>
@@ -23917,7 +23923,7 @@ The selected inline is sampled at up to 181 bins. All maps use depth increasing 
 </dialog></dialog>
 <script>(()=>{
 const box=$('quality'), status=$('qStatus'), bed=$('qBed'), metric=$('qMetric');
-const maps=Array.from({length:6},()=>{
+const maps=Array.from({length:7},()=>{
     const fig=document.createElement('figure'),title=document.createElement('figcaption'),cv=document.createElement('canvas');
     cv.width=720;cv.height=330;
     const caption=document.createElement('span'),open=document.createElement('button');
@@ -23981,13 +23987,58 @@ $('openQuality').onclick=async()=>{
         }
         if(!count)throw Error('No reflectors found on this inline.');
         state={cols,c,y,f,n,depth:depth*1.06,time,expected:c.rayAngle?c.rayCount:1};
-        bed.add(new Option('All reflectors','-1'));
+        prepareLoss();bed.add(new Option('All reflectors','-1'));
         for(let j=0;j<count;j++)bed.add(new Option('Reflector '+(j+1),j));
         $('qMaps').hidden=false;$('qMaps').style.display='';$('qPSF').hidden=false;
         $('qSave').disabled=false;
         u=v=.5;zoom=1;left=top=0;build();
     }catch(e){status.textContent=e.message}
 };
+const diagnostic=$('qLoss'),overlay=$('qOverlay');
+const bands=['#169957','#a1de56','#ffdb3b','#ff8828','#ef3546','#000000'];
+const lossColor=t=>bands[t>=1?5:t>=.75?4:t>=.5?3:t>=.25?2:t>=.1?1:0];
+const lossName=()=>diagnostic.selectedOptions[0]?.textContent||'Illumination deficiency';
+function loss(b){
+    if(!b)return null;
+    if(diagnostic.value==='transmission')return b.pairs.length?bound(1-b.gain):null;
+    if(diagnostic.value==='all')return b.deficit;
+    return b.missing.includes(+diagnostic.value)?1:0;
+}
+function prepareLoss(){
+    const {expected,c,cols}=state;
+    const angles=Array.from({length:expected},(_,i)=>c.rayAngle*i/Math.max(1,expected-1));
+    diagnostic.replaceChildren(new Option('Illumination deficiency','all'),new Option('Transmission loss','transmission'));
+    for(const a of angles)diagnostic.add(new Option('Missing '+fmt(a)+'° pair',String(a)));
+    for(const col of cols)for(const b of col.beds){
+        b.deficit=(expected-b.pairs.length)/expected;
+        b.missing=angles.filter(a=>!b.pairs.some(p=>Math.abs(p.angle-a)<1e-6));
+    }
+}
+let snapshot;
+function updateOverlay(){
+    snapshot=null;
+    if(state&&overlay.checked){
+        snapshot={c:D.c,y:state.y,points:state.cols.flatMap(col=>selected(col).map(b=>[col.x,b.z,b.t,b.deficit]))};
+    }
+    window.draw();
+}
+window.paintDeficiency=(c,ctx,W,H,x0,y0,nx,ny,y)=>{
+    if(!snapshot||snapshot.c!==c||snapshot.y!==y||!overlay.checked)return;
+    ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();
+    ctx.globalAlpha=num('qAlpha')/100;
+    const width=Math.max(2,W/nx);
+    for(const [x,z,t,d] of snapshot.points){
+        const j=c.domain==='Depth'?z/c.dz:t*1000/c.dt;
+        const px=STUDIO_PLOT_LEFT+(x+.5-x0)*W/nx,py=STUDIO_PLOT_TOP+(j+.5-y0)*H/ny;
+        ctx.fillStyle=lossColor(d);ctx.fillRect(px-width/2,py-2,width,4);
+        if(d===1){ctx.strokeStyle='white';ctx.strokeRect(px-width/2,py-2,width,4)}
+    }
+    ctx.restore();
+};
+overlay.onchange=updateOverlay;
+$('qAlpha').oninput=()=>window.draw();
+diagnostic.onchange=build;
+
 function selected(col){return +bed.value<0?col.beds:col.beds.slice(+bed.value,+bed.value+1)}
 const ramp=a=>'hsl('+(208-169*bound(a))+' 78% '+(23+39*bound(a))+'%)';
 function build(){
@@ -24035,19 +24086,24 @@ function build(){
             const row=Math.round(b.z*scale);
             for(let j=Math.max(0,row-2);j<Math.min(h,row+3);j++){
                 const idx=j*n+i;
+                maps[6].values[idx]=loss(b)??NaN;
                 maps[2].values[idx]=b.pairs.length/expected;
                 maps[3].values[idx]=b.scales[k]==null?NaN:b.scales[k]/max;
                 maps[5].values[idx]=b.shift==null?NaN:Math.max(-1,Math.min(1,b.shift/b.scales[0]));
             }
-            line(0,'#fff',2);
+            if(!b.pairs.length){line(0,'#fff',7);line(0,'#000',5)}else line(0,'#fff',2);
+            if(loss(b)!=null)line(6,lossColor(loss(b)),5);
             if(+bed.value>=0)line(1,'#16aa7a',2);
             line(2,b.pairs.length?ramp(b.pairs.length/expected):'#ff5555');
             if(b.scales[k])line(3,ramp(b.scales[k]/max));
             if(b.shift!=null)line(5,'hsl('+(b.shift<0?208:24)+' 90% '+(98-51*bound(Math.abs(b.shift)/b.scales[0]))+'%)');
         }
     });
-    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength'].forEach((s,i)=>maps[i].caption.textContent=s);
+    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength',lossName()+' · %'].forEach((s,i)=>maps[i].caption.textContent=s);
     status.textContent='Inline '+y+' · '+n+' bins · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
+    const valid=events.map(loss).filter(t=>t!=null);
+    status.textContent+=' · '+lossName()+' mean '+fmt(100*valid.reduce((a,b)=>a+b,0)/valid.length)+'% ('+valid.length+' targets)';
+    if(overlay.checked)updateOverlay();
     draw();
 }
 function draw(){
@@ -24082,7 +24138,7 @@ function draw(){
         p.putImageData(img,0,0);
     }
     p.fillStyle='#fff';p.font='19px system-ui';p.fillText(lateral?'PSF · '+fmt(3.75*wave)+' m wide':'PSF unavailable',8,23);
-    read.textContent='Bin '+col.x+' · X '+fmt(col.x*c.dx)+' m · reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
+    read.textContent='Bin '+col.x+' · X '+fmt(col.x*c.dx)+' m · reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · deficiency '+fmt(100*b.deficit)+'% · missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' · transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
 }
 for(const {cv} of maps){
     function point(e){
@@ -24141,7 +24197,7 @@ function openRelief(i){
     $('qName').textContent='3D · '+maps[i].caption.textContent;
     $('qKey').textContent='Inline '+state.y+' · Drag to orbit · Scroll to zoom · Height = '+[
         'Vp scaled from 1,400 to 5,500 m/s','signed amplitude clipped at ±4 RMS','fraction of accepted pairs',
-        metric.value+' relative to displayed maximum','log crossings relative to maximum','signed shift clipped at ±¼ wavelength'
+        metric.value+' relative to displayed maximum','log crossings relative to maximum','signed shift clipped at ±¼ wavelength',lossName()+' / 100'
     ][i]+'. Hide below uses absolute normalized height.';
     orbit.showModal();refresh();
 }
@@ -24180,6 +24236,7 @@ function renderRelief(){
     const rgb=layer.getContext('2d').getImageData(0,0,n,360).data;
     function color(i,t){
         const v=bound(signed?.5+t*s.gain/200:t*s.gain/100);
+        if(active===6&&!s.palette)return lossColor(t);
         if(!s.palette)return 'rgb('+[0,1,2].map(j=>Math.round(128+(rgb[i*4+j]-128)*s.gain/100)).join(',')+')';
         if(s.palette===1)return ramp(v);
         if(s.palette===2)return 'hsl('+(270+150*v)+' 92% '+(15+60*v)+'%)';
@@ -24214,7 +24271,7 @@ function renderRelief(){
 
 (()=>{
 const panel=$('qFlat'),plot=$('flatPlot'),ps=$('psLab'),gain=$('flatGain'),colors=$('flatColor');
-const prefs=maps.map((_,i)=>({color:[1,5].includes(i)?1:0,gain:100,grid:false,wig:false}));
+const prefs=maps.map((_,i)=>({color:i===6?4:[1,5].includes(i)?1:0,gain:100,grid:false,wig:false}));
 let id,opt,panning,area,texture,range,units;
 const hints=[
     'Velocity changes mark material boundaries. Compare them with events in the synthetic.',
@@ -24222,11 +24279,13 @@ const hints=[
     'Accepted ray pairs measure geometric coverage. Zero pairs indicate a shadow for the configured angles and aperture.',
     'Larger distances imply coarser scales. Fresnel radius describes the contributing region before migration.',
     'Brighter values on the default palette indicate more projected ray crossings. Density depends on sampling and uses a logarithmic scale.',
-    'Negative shifts are shallow, positive shifts deep. A nearby strong peak or wavelet phase can bias this measurement.'
+    'Negative shifts are shallow, positive shifts deep. A nearby strong peak or wavelet phase can bias this measurement.',
+    'Lower loss is better. Black marks 100% loss in the loss palette. Missing paths have no transmission estimate.'
 ];
 function ink(t){
     const a=bound(t);
     switch(opt.color){
+        case 4:return lossColor(a);
         case 1:return 'hsl('+(a<.5?212:8)+' 82% '+(99-118*Math.abs(a-.5))+'%)';
         case 2:return 'hsl(0 0% '+a*100+'%)';
         case 3:return 'hsl('+(270+150*a)+' 93% '+(15+60*a)+'%)';
@@ -24236,13 +24295,13 @@ function ink(t){
 function shade(){
     const {n,expected,max,high}=state;
     const signed=id===1||id===5;
-    range=[4100,4*D.rms,expected,max,Math.log1p(high),.25][id];
-    units=['m/s','amplitude','pairs','m','crossings','λ'][id];
+    range=[4100,4*D.rms,expected,max,Math.log1p(high),.25,100][id];
+    units=['m/s','amplitude','pairs','m','crossings','λ','%'][id];
     texture=document.createElement('canvas');texture.width=n;texture.height=360;
     const g=texture.getContext('2d');
     maps[id].values.forEach((t,i)=>{
         if(!Number.isFinite(t))return;
-        g.fillStyle=ink(signed?.5+t*opt.gain/200:t*opt.gain/100);
+        g.fillStyle=ink(signed?.5+t*opt.gain/200:t*(opt.color===4?1:opt.gain/100));
         g.fillRect(i%n,Math.floor(i/n),1,1);
     });
     $('gainText').value=(opt.gain/100).toFixed(2)+'×';
@@ -24288,7 +24347,7 @@ function paint(){
     const signed=id===1||id===5;
     for(let j=0;j<w;j++){
         const t=j/w;
-        g.fillStyle=ink(signed?.5+(t-.5)*opt.gain/100:t*opt.gain/100);g.fillRect(x+j,H-59,1,13);
+        g.fillStyle=ink(signed?.5+(t-.5)*opt.gain/100:t*(opt.color===4?1:opt.gain/100));g.fillRect(x+j,H-59,1,13);
     }
     g.fillStyle='#dce9f7';
     for(const t of [0,.5,1]){
@@ -24299,8 +24358,8 @@ function paint(){
     const i=Math.round(u*(n-1)),row=bound(Math.floor(v*360),359),col=cols[i];
     const b=selected(col).reduce((a,e)=>!a||Math.abs(e.z-depth*v)<Math.abs(a.z-depth*v)?e:a,null);
     const t=maps[id].values[row*n+i];
-    const value=[1400+4100*t,t*range,b?.pairs.length,b?.scales[metric.selectedIndex],state.density[row*n+i],b?.shift][id];
-    const horizon=[2,3,5].includes(id);
+    const value=[1400+4100*t,t*range,b?.pairs.length,b?.scales[metric.selectedIndex],state.density[row*n+i],b?.shift,loss(b)==null?null:100*loss(b)][id];
+    const horizon=[2,3,5,6].includes(id);
     $('flatRead').textContent='Inline '+state.y+' · X '+fmt(col.x*c.dx)+' m · depth '+fmt(v*depth)+' m · '+
         (horizon?'nearest reflector '+fmt(b?.z)+' m · ':'')+(Number.isFinite(value)?Number(value.toPrecision(5))+' '+(id===5?'m':units):'No value')+
         (id===5?' · colors in wavelengths':'')+(!horizon&&Math.abs(t)===1?' · display limit':'');
@@ -24309,14 +24368,14 @@ function paint(){
 function show(i){
     id=i;opt=prefs[i];
     $('flatName').textContent='2D · '+maps[i].caption.textContent.split(' · ')[0];
-    $('flatHint').textContent=hints[i]+([2,3,5].includes(i)?' Blank space has no mapped value.':'');
-    gain.value=opt.gain;colors.selectedIndex=opt.color;$('flatGrid').checked=opt.grid;
+    $('flatHint').textContent=hints[i]+([2,3,5,6].includes(i)?' Blank space has no mapped value.':'');
+    gain.disabled=opt.color===4;gain.value=opt.gain;colors.selectedIndex=opt.color;$('flatGrid').checked=opt.grid;
     $('wigLabel').style.display=id===1?'flex':'none';$('flatWig').checked=opt.wig;
     panel.showModal();shade();
 }
 maps.forEach(({title},i)=>title.querySelector('button').onclick=()=>show(i));
 gain.oninput=()=>{opt.gain=+gain.value;shade()};
-colors.onchange=()=>{opt.color=colors.selectedIndex;shade()};
+colors.onchange=()=>{opt.color=colors.selectedIndex;gain.disabled=opt.color===4;shade()};
 $('flatGrid').onchange=e=>{opt.grid=e.target.checked;paint()};
 $('flatWig').onchange=e=>{opt.wig=e.target.checked;paint()};
 $('flatBack').onclick=()=>panel.close();
@@ -24384,8 +24443,8 @@ bed.onchange=metric.onchange=build;
 $('qFit').onclick=()=>{zoom=1;left=top=0;draw()};
 $('qSave').onclick=()=>{
     if(!state)return;
-    const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m'];
-    for(const col of state.cols)for(const b of selected(col))rows.push([state.y,col.x,col.x*state.c.dx,col.beds.indexOf(b)+1,b.z,b.t*1000,b.vp,state.f,b.pairs.length,b.angle,b.offset,b.gain,...b.scales,b.shift].join(','));
+    const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m,requested_pairs,deficiency_pct,missing_angles_deg,transmission_loss_pct'];
+    for(const col of state.cols)for(const b of selected(col))rows.push([state.y,col.x,col.x*state.c.dx,col.beds.indexOf(b)+1,b.z,b.t*1000,b.vp,state.f,b.pairs.length,b.angle,b.offset,b.gain,...b.scales,b.shift,state.expected,100*b.deficit,b.missing.join('|'),b.pairs.length?100*(1-b.gain):null].join(','));
     download('inline-'+state.y+'-quality.csv',[rows.join('\n')],'text/csv');
 };
 })();

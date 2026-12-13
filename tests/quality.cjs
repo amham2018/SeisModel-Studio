@@ -32,8 +32,18 @@ const fs=require('node:fs');
     assert.equal(row[12],row[6]/row[7]/4);
     assert.equal(row[14],Math.sqrt(row[4]*row[13]/2));
     assert.ok(row[8]>0);
-    assert.equal(await page.locator('#qMaps canvas').count(),6);
-    for(let i=0;i<6;i++){
+    assert.ok(Math.abs(row[18]-100*(row[17]-row[8])/row[17])<1e-8);
+    const image=()=>page.evaluate(()=>$('view').toDataURL());
+    const beforeOverlay=await image();
+    await page.check('#qOverlay');
+    assert.ok(beforeOverlay!==await image());
+    await page.selectOption('#qLoss','transmission');
+    assert.match(await page.innerText('#qStatus'),/Transmission loss mean/);
+    await page.selectOption('#qLoss','0');
+    await page.selectOption('#qLoss','all');
+    await page.uncheck('#qOverlay');
+    assert.equal(await page.locator('#qMaps canvas').count(),7);
+    for(let i=0;i<7;i++){
         await page.locator('#qMaps button:first-of-type').nth(i).click();
         await page.click('#flatPlot');
         assert.match(await page.innerText('#flatRead'),/nearest reflector|depth/);

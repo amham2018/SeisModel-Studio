@@ -29,9 +29,14 @@
 <select id="qMetric" aria-label="Resolution measure"><option>Vertical tuning</option><option>Wavelength</option><option>Fresnel radius</option><option>Lateral resolution</option></select>
 <button id="qFit">Fit</button><button id="qSave">CSV</button><button id="qClose">Close</button></header>
 <div id="qStatus" role="status"></div>
+<header><select id="qLoss" aria-label="Deficiency diagnostic"></select>
+<label style="display:flex;align-items:center;gap:6px;color:inherit"><input type="checkbox" id="qOverlay">Overlay deficiency on main 2D inline</label>
+<label style="display:flex;align-items:center;gap:6px;color:inherit">Opacity<input style="width:90px" type="range" id="qAlpha" min="10" max="100" value="75"></label></header>
+<div id="qBands">Loss (%) · <span style="color:#28ca7a">● 0–10</span> · <span style="color:#a1de56">● 10–25</span> · <span style="color:#ffdb3b">● 25–50</span> · <span style="color:#ff8828">● 50–75</span> · <span style="color:#ff5360">● 75–&lt;100</span> · <span style="background:black;padding:2px 5px">100</span> · White outlines on Earth mark geometric shadows.</div>
 <div id="qMaps"></div>
 <footer><button id="psExplain" disabled>Explore PSF</button><canvas id="qPSF" width="300" height="160" aria-label="Estimated point-spread function"></canvas><div id="qRead"></div></footer>
 <details><summary>Methods &amp; limitations</summary>
+Deficiency is the percentage of requested PP angles without a valid ray pair. Choose a single angle to see accepted (green) or missing (black) pairs. Transmission loss is 100 × (1 − mean two-leg amplitude factor) for accepted paths only. Blank indicates no estimate. Select a reflector to restrict statistics and overlay. The overlay always shows total geometric deficiency at sampled bins on the analyzed inline. Reopen QC after regenerating or changing inline.<br>
 The selected inline is sampled at up to 181 bins. All maps use depth increasing downward. Time traces are stretched between known reflectors using vertical two-way times. The last interval uses local velocity. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
 <br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
 <br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.

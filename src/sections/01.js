@@ -559,6 +559,7 @@ for(let sign of [1,-1]){if(sign===1?!pos:!neg)continue;ctx.fillStyle=val(sign===
 if(line){ctx.strokeStyle=val('traceColor');ctx.lineWidth=.65;ctx.beginPath();for(let j=jstart;j<=jend;j++){let xx=base+ax(j),yy=py(j);j===jstart?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}}
 ctx.restore();}
 paintVelocityOverlay(c,ctx,W,H,mode,x,y,s,xi,yi);
+if(mode==='Inline section'&&!reliefMode)window.paintDeficiency?.(c,ctx,W,H,x0,y0,nx,ny,y);
 if(mode==='Inline section')paintRayOverlay(c,ctx,W,H,x0,y0,nx,ny,y);
 $('renderStyle').title=map?'Map slices use variable density. Pseudo-relief and wiggles apply to vertical sections.'
     :reliefMode?'Directional relief from the Hilbert transform of the amplitude envelope, with a muted amplitude tint.':'';

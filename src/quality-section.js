@@ -1,6 +1,6 @@
 (()=>{
 const panel=$('qFlat'),plot=$('flatPlot'),ps=$('psLab'),gain=$('flatGain'),colors=$('flatColor');
-const prefs=maps.map((_,i)=>({color:[1,5].includes(i)?1:0,gain:100,grid:false,wig:false}));
+const prefs=maps.map((_,i)=>({color:i===6?4:[1,5].includes(i)?1:0,gain:100,grid:false,wig:false}));
 let id,opt,panning,area,texture,range,units;
 const hints=[
     'Velocity changes mark material boundaries. Compare them with events in the synthetic.',
@@ -8,11 +8,13 @@ const hints=[
     'Accepted ray pairs measure geometric coverage. Zero pairs indicate a shadow for the configured angles and aperture.',
     'Larger distances imply coarser scales. Fresnel radius describes the contributing region before migration.',
     'Brighter values on the default palette indicate more projected ray crossings. Density depends on sampling and uses a logarithmic scale.',
-    'Negative shifts are shallow, positive shifts deep. A nearby strong peak or wavelet phase can bias this measurement.'
+    'Negative shifts are shallow, positive shifts deep. A nearby strong peak or wavelet phase can bias this measurement.',
+    'Lower loss is better. Black marks 100% loss in the loss palette. Missing paths have no transmission estimate.'
 ];
 function ink(t){
     const a=bound(t);
     switch(opt.color){
+        case 4:return lossColor(a);
         case 1:return 'hsl('+(a<.5?212:8)+' 82% '+(99-118*Math.abs(a-.5))+'%)';
         case 2:return 'hsl(0 0% '+a*100+'%)';
         case 3:return 'hsl('+(270+150*a)+' 93% '+(15+60*a)+'%)';
@@ -22,13 +24,13 @@ function ink(t){
 function shade(){
     const {n,expected,max,high}=state;
     const signed=id===1||id===5;
-    range=[4100,4*D.rms,expected,max,Math.log1p(high),.25][id];
-    units=['m/s','amplitude','pairs','m','crossings','λ'][id];
+    range=[4100,4*D.rms,expected,max,Math.log1p(high),.25,100][id];
+    units=['m/s','amplitude','pairs','m','crossings','λ','%'][id];
     texture=document.createElement('canvas');texture.width=n;texture.height=360;
     const g=texture.getContext('2d');
     maps[id].values.forEach((t,i)=>{
         if(!Number.isFinite(t))return;
-        g.fillStyle=ink(signed?.5+t*opt.gain/200:t*opt.gain/100);
+        g.fillStyle=ink(signed?.5+t*opt.gain/200:t*(opt.color===4?1:opt.gain/100));
         g.fillRect(i%n,Math.floor(i/n),1,1);
     });
     $('gainText').value=(opt.gain/100).toFixed(2)+'×';
@@ -74,7 +76,7 @@ function paint(){
     const signed=id===1||id===5;
     for(let j=0;j<w;j++){
         const t=j/w;
-        g.fillStyle=ink(signed?.5+(t-.5)*opt.gain/100:t*opt.gain/100);g.fillRect(x+j,H-59,1,13);
+        g.fillStyle=ink(signed?.5+(t-.5)*opt.gain/100:t*(opt.color===4?1:opt.gain/100));g.fillRect(x+j,H-59,1,13);
     }
     g.fillStyle='#dce9f7';
     for(const t of [0,.5,1]){
@@ -85,8 +87,8 @@ function paint(){
     const i=Math.round(u*(n-1)),row=bound(Math.floor(v*360),359),col=cols[i];
     const b=selected(col).reduce((a,e)=>!a||Math.abs(e.z-depth*v)<Math.abs(a.z-depth*v)?e:a,null);
     const t=maps[id].values[row*n+i];
-    const value=[1400+4100*t,t*range,b?.pairs.length,b?.scales[metric.selectedIndex],state.density[row*n+i],b?.shift][id];
-    const horizon=[2,3,5].includes(id);
+    const value=[1400+4100*t,t*range,b?.pairs.length,b?.scales[metric.selectedIndex],state.density[row*n+i],b?.shift,loss(b)==null?null:100*loss(b)][id];
+    const horizon=[2,3,5,6].includes(id);
     $('flatRead').textContent='Inline '+state.y+' · X '+fmt(col.x*c.dx)+' m · depth '+fmt(v*depth)+' m · '+
         (horizon?'nearest reflector '+fmt(b?.z)+' m · ':'')+(Number.isFinite(value)?Number(value.toPrecision(5))+' '+(id===5?'m':units):'No value')+
         (id===5?' · colors in wavelengths':'')+(!horizon&&Math.abs(t)===1?' · display limit':'');
@@ -95,14 +97,14 @@ function paint(){
 function show(i){
     id=i;opt=prefs[i];
     $('flatName').textContent='2D · '+maps[i].caption.textContent.split(' · ')[0];
-    $('flatHint').textContent=hints[i]+([2,3,5].includes(i)?' Blank space has no mapped value.':'');
-    gain.value=opt.gain;colors.selectedIndex=opt.color;$('flatGrid').checked=opt.grid;
+    $('flatHint').textContent=hints[i]+([2,3,5,6].includes(i)?' Blank space has no mapped value.':'');
+    gain.disabled=opt.color===4;gain.value=opt.gain;colors.selectedIndex=opt.color;$('flatGrid').checked=opt.grid;
     $('wigLabel').style.display=id===1?'flex':'none';$('flatWig').checked=opt.wig;
     panel.showModal();shade();
 }
 maps.forEach(({title},i)=>title.querySelector('button').onclick=()=>show(i));
 gain.oninput=()=>{opt.gain=+gain.value;shade()};
-colors.onchange=()=>{opt.color=colors.selectedIndex;shade()};
+colors.onchange=()=>{opt.color=colors.selectedIndex;gain.disabled=opt.color===4;shade()};
 $('flatGrid').onchange=e=>{opt.grid=e.target.checked;paint()};
 $('flatWig').onchange=e=>{opt.wig=e.target.checked;paint()};
 $('flatBack').onclick=()=>panel.close();
