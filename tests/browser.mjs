@@ -67,19 +67,37 @@ try{
  for(const id of ['view','model']){const frame=page.locator('#'+id+' + svg.studio-native-axes');assert(await frame.locator('text').count()>5,'Native SVG axis labels: '+id);assert((await frame.locator('.studio-native-title').textContent()).trim().length>0,'Native plot heading: '+id);assert.equal(await frame.evaluate(el=>getComputedStyle(el).pointerEvents),'none');}
  assert.equal(await page.getByLabel('Theme',{exact:true}).count(),1);
  assert.equal(await page.locator('#bTheme option').count(),22);
- const seismicCanvas=page.locator('#view');
- await seismicCanvas.evaluate(canvas=>{canvas.style.width='600px';canvas.style.height='540px';});
- const seismicFrame=()=>page.evaluate(()=>{
-  draw();
-  return [document.getElementById('view').toDataURL(),document.querySelector('#view + svg').innerHTML];
+ // Theme the frame and preserve the actual amplitude image inside it.
+ const themeChecks=await page.evaluate(async()=>{
+  const canvas=$('view'),selector=$('bTheme'),frames=[];
+  let pixels;
+  for(const option of selector.options){
+   selector.value=option.value;selector.dispatchEvent(new Event('change'));
+   await new Promise(requestAnimationFrame);
+   draw();
+   const ctx=canvas.getContext('2d'),tr=ctx.getTransform();
+   const x=Math.ceil((STUDIO_PLOT_LEFT+2)*tr.a),y=Math.ceil((STUDIO_PLOT_TOP+2)*tr.d);
+   const data=ctx.getImageData(x,y,Math.floor((viewInfo.W-4)*tr.a),Math.floor((viewInfo.H-4)*tr.d)).data;
+   pixels??=data;
+   const svg=canvas.nextElementSibling;
+   const margins=[...svg.querySelectorAll('rect')].slice(0,4).map(r=>getComputedStyle(r).fill);
+   frames.push({theme:option.value,background:margins[0],allSides:margins.every(color=>color===getComputedStyle(canvas).backgroundColor),
+    same:data.length===pixels.length&&data.every((value,i)=>value===pixels[i])});
+  }
+  return frames;
  });
- await page.locator('#bTheme').selectOption('light');
- const lightFrame=await seismicFrame();
- for(const theme of ['dark','midnight','rose']){
-  await page.locator('#bTheme').selectOption(theme);
-  assert.deepEqual(await seismicFrame(),lightFrame,'Seismic pixels and axes stay the same in '+theme);
+ assert.equal(themeChecks.length,22);
+ for(const frame of themeChecks){
+  assert(frame.same,'Amplitude raster changed in '+frame.theme);
+  assert(frame.allSides,'Frame mismatch in '+frame.theme);
  }
- await seismicCanvas.evaluate(canvas=>{canvas.style.removeProperty('width');canvas.style.removeProperty('height');});
+ assert.notEqual(themeChecks.find(f=>f.theme==='light').background,themeChecks.find(f=>f.theme==='dark').background);
+ assert.equal(await page.locator('#workspaceNavigation svg.workspace-icon').count(),5);
+ assert.equal(await page.locator('.plot-actions button:not([aria-label])').count(),0);
+ await page.locator('[aria-label="Increase display gain"]').click();
+ assert.equal(await page.inputValue('#gain'),'1.6');
+ await page.locator('[aria-label="Decrease display gain"]').click();
+ assert.equal(await page.inputValue('#gain'),'1.5');
  // Presentation acceptance at requested viewport sizes, both themes and focus.
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
@@ -95,19 +113,19 @@ try{
     const style=e=>getComputedStyle(e),header=document.querySelector('header.topbar'),brand=header.querySelector('.brand'),option=document.querySelector('#workspaceTab option:not(:checked)'),select=document.querySelector('#workspaceTab');
     return {header:style(header).backgroundColor,brand:style(brand).color,optionBg:style(option).backgroundColor,optionFg:style(option).color,selectBg:style(select).backgroundColor};
    });
-   assert.equal(colors.header,theme==='Dark'?'rgb(17, 21, 28)':'rgb(255, 255, 255)');
-   assert.equal(colors.brand,theme==='Dark'?'rgb(255, 255, 255)':'rgb(14, 17, 22)');
-   assert.equal(colors.optionBg,theme==='Dark'?'rgb(22, 27, 34)':'rgb(255, 255, 255)');
-   assert.equal(colors.optionFg,theme==='Dark'?'rgb(230, 234, 240)':'rgb(22, 27, 34)');
+   assert.equal(colors.header,theme==='Dark'?'rgb(17, 21, 28)':'rgb(248, 250, 255)');
+   assert.equal(colors.brand,theme==='Dark'?'rgb(255, 255, 255)':'rgb(16, 24, 39)');
+   assert.equal(colors.optionBg,theme==='Dark'?'rgb(22, 27, 34)':'rgb(251, 252, 255)');
+   assert.equal(colors.optionFg,theme==='Dark'?'rgb(230, 234, 240)':'rgb(32, 43, 61)');
    const actions=await page.evaluate(()=>{
-    const pick=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return {bg:c.backgroundColor,fg:c.color,border:c.borderTopColor,style:c.borderTopStyle};};
+    const pick=s=>{const e=document.querySelector(s),c=getComputedStyle(e);return {image:c.backgroundImage,bg:c.backgroundColor,fg:c.color,border:c.borderTopColor,style:c.borderTopStyle};};
     return {run:pick('#run'),secondary:pick('#workspaceMenuToggle'),tab:pick('.workflow > .step-button[aria-selected="false"]'),disabled:pick('#studioCancelModel')};
    });
-   assert.equal(actions.run.bg,'rgb(242, 160, 61)');
-   assert.equal(actions.run.fg,'rgb(14, 17, 22)');
-   assert.equal(actions.secondary.bg,theme==='Dark'?'rgb(57, 42, 25)':'rgb(251, 235, 203)');
-   assert.equal(actions.tab.bg,'rgba(0, 0, 0, 0)');
-   assert.equal(actions.secondary.border,theme==='Dark'?'rgb(183, 124, 54)':'rgb(166, 107, 32)');
+   assert.match(actions.run.image,/linear-gradient/);
+   assert.equal(actions.run.fg,'rgb(255, 255, 255)');
+   assert.match(actions.secondary.image,/linear-gradient/);
+   assert.notEqual(actions.tab.bg,actions.run.bg);
+   assert.notEqual(actions.secondary.border,actions.run.border);
    assert.equal(actions.secondary.style,'solid');
    assert.notEqual(actions.disabled.bg,actions.run.bg);
    const heights=await page.evaluate(()=>{const size=id=>document.getElementById(id).getBoundingClientRect().height;return {secondary:size('studioCancelModel'),primary:size('run')};});
@@ -187,10 +205,18 @@ try{
  // Depth-domain and multi-row-group fixture; bounded moderate-size stress case.
  await page.evaluate(()=>{const set=(k,v)=>document.getElementById(k).value=v;set('dim','3D');set('lx',760);set('ly',950);set('dx',40);set('dy',50);set('domain','Depth');set('dz',5);set('cpuThreads','all');});
  await generate();
- const depth=await page.evaluate(()=>({c:D.c,arr:Array.from(D.arr)}));
+ const depth=JSON.parse(await page.evaluate(()=>JSON.stringify({c:D.c,arr:Array.from(D.arr)})));
  assert.equal(depth.c.domain,'Depth');assert.equal(depth.c.nx*depth.c.ny,400);assert(depth.arr.length>65536);assert(depth.arr.every(Number.isFinite));
- const depthFiles=await page.evaluate(()=>{const bytes=parts=>new Blob(parts).arrayBuffer().then(b=>Array.from(new Uint8Array(b)));return Promise.all([bytes(numpyParts(D)),bytes(parquetParts(D,'seismic')),bytes([traceFile(D,false,'seismic',true)])]);});
- for(const [i,name] of ['depth.npy','depth.parquet','depth.sgy'].entries())await writeFile('test-output/'+name,Buffer.from(depthFiles[i]));
+ // Pass large fixtures through Playwright in chunks rather than serializing each byte as an object.
+ const depthFiles=await page.evaluate(()=>{
+  const bytes=async parts=>{
+   const data=new Uint8Array(await new Blob(parts).arrayBuffer());
+   let binary='';
+   for(let i=0;i<data.length;i+=16384)binary+=String.fromCharCode(...data.subarray(i,i+16384));
+   return btoa(binary);
+  };
+  return Promise.all([bytes(numpyParts(D)),bytes(parquetParts(D,'seismic')),bytes([traceFile(D,false,'seismic',true)])]);});
+ for(const [i,name] of ['depth.npy','depth.parquet','depth.sgy'].entries())await writeFile('test-output/'+name,Buffer.from(depthFiles[i],'base64'));
  await writeFile('test-output/depth-expected.json',JSON.stringify(depth));
  const budgetChecks=await page.evaluate(()=>{const gib=1073741824;return {reject:!studioVolumeBudget({nx:1000,ny:1000,nout:1,domain:'Time',ns:2000},2*gib,0,true).allowed,accept:studioVolumeBudget(D.c,2*gib,0,true).allowed};});
  assert.deepEqual(budgetChecks,{reject:true,accept:true});

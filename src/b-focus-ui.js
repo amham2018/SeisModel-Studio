@@ -29,7 +29,7 @@ function theme(v,remember=false){
   const blend=(color,pct)=>'color-mix(in srgb, '+bg+' '+pct+'%, '+color+')';
   const neutral=base==='light'?'white':'#53647e';
   const values=[accent,bg,blend(neutral,70),blend(neutral,85),blend(accent,87),blend(accent,85),blend(accent,70),blend(accent,58),
-   'color-mix(in srgb, '+accent+' 74%, #111827)','color-mix(in srgb, '+accent+' 47%, #111827)'];
+   'color-mix(in srgb, '+accent+' '+(base==='dark'?37:78)+'%, #111827)','color-mix(in srgb, '+accent+' '+(base==='dark'?23:54)+'%, #111827)'];
   themedVariables.forEach((name,index)=>root.style.setProperty(name,values[index]));
  }else{
   delete root.dataset.palette;

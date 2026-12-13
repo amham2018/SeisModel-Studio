@@ -1,0 +1,126 @@
+/* Plot chrome follows the active palette. Amplitude pixels stay untouched. */
+html[data-theme] {--plot-rule:color-mix(in srgb,var(--textStrong) 45%,var(--panel))}
+html[data-theme] #workspace :is(#view,#model,.studio-native-axes+canvas){
+ background-color:var(--panel)!important;color:var(--textStrong)!important
+}
+html[data-theme] #workspace .studio-native-axes text{font-family:inherit;font-variant-numeric:tabular-nums}
+html[data-theme] #workspace .studio-native-axes .studio-native-title{font-weight:600}
+html[data-theme] body svg.workspace-icon{
+ width:16px;height:16px;display:inline-block;vertical-align:-3px;flex:0 0 16px;
+ stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;
+ fill:none;color:inherit;margin:0 6px 0 0;pointer-events:none
+}
+html[data-theme] body svg.workspace-icon:is([data-icon=play],[data-icon=stop]){fill:currentColor;width:13px;height:13px;vertical-align:-2px}
+html[data-theme] #workspaceMenuToggle[aria-expanded=true] svg{transform:rotate(180deg)}
+html[data-theme] #bFind::before,html[data-theme] #workspace :is(.seismic-section,.model-section) h2::before,
+html[data-theme] #workspace .desktop-dashboard::before{content:none!important}
+html[data-theme] #workspace h2 svg.workspace-icon{margin:0;color:var(--textStrong);width:18px;height:18px}
+html[data-theme] #workspace .metric-heading{grid-column:1/-1;font-size:14px;color:var(--textStrong)}
+html[data-theme] #workspace .studio-result-tabs button[data-result]:disabled{
+ opacity:1!important;color:var(--text)!important;background:none!important;box-shadow:none!important
+}
+html[data-theme] #workspace .studio-result-tabs button[data-result]:disabled{color:color-mix(in srgb,var(--textStrong) 70%,var(--panel))!important}
+html[data-theme] #workspace .plot-actions{
+ display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap;margin:0 0 6px
+}
+#workspace .plot-method{font-size:12px;font-weight:600;margin-right:auto;color:var(--textStrong)}
+html[data-theme] #workspace .plot-actions button{
+ width:28px!important;height:28px!important;min-height:28px!important;display:grid;place-items:center;padding:0!important;
+ border-radius:6px!important;background:var(--seg)!important;color:var(--textStrong)!important;
+ border:1px solid var(--line2)!important;box-shadow:none!important
+}
+html[data-theme] #workspace .plot-actions button[hidden]{display:none!important}
+html[data-theme] #workspace .plot-actions button:is(:hover,[aria-pressed=true]){border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 22%,var(--panel))!important}
+html[data-theme] #workspace .plot-actions button svg{margin:0}
+#workspace .plot-actions output{font-size:11px;min-width:66px;text-align:center;color:var(--textStrong);font-variant-numeric:tabular-nums}
+html[data-theme] #workspace #advancedDisplay>summary{min-height:32px;padding:6px 10px;font-size:12px}
+html[data-theme] #workspace #advancedDisplay{margin-bottom:5px}
+html[data-theme] #workspace #advancedDisplay .display-tabs button{white-space:nowrap}
+html[data-theme] #workspace #advancedDisplay .display-tabs{display:flex;flex-wrap:wrap}
+html[data-theme] #workspace #advancedDisplay .display-tabs button{flex:1 1 auto}
+html[data-theme] #workspace #advancedDisplay .display-tabs button svg{width:14px;height:14px}
+html[data-theme] #workspace .seismic-section h2{margin-bottom:6px;padding-bottom:6px}
+html[data-theme] #workspace .workspace-heading p{margin:0}
+html[data-theme] #workspaceNavigation .workflow::before{display:none!important;content:none!important}
+html[data-theme] #workspaceNavigation .workflow{row-gap:4px}
+html[data-theme] #workspaceNavigation .workflow>.step-button[data-step] span{display:flex;align-items:center;line-height:1.25}
+html[data-theme] #workspace .studio-result-tabs{row-gap:4px}
+@media(min-width:1151px){
+ html[data-theme] #workspace .workspace-heading{display:flex;gap:12px;align-items:baseline}
+ html[data-theme] #workspace .workspace-heading h1{margin:0!important}
+ html[data-theme] .topbar-inner{min-height:48px!important;padding-block:7px!important}
+ html[data-theme] #workspaceNavigation{padding-block:5px!important}
+ html[data-theme] #workspace>article{row-gap:6px!important}
+}
+@media(max-width:1150px){
+ html[data-theme] #workspace>article>.desktop-dashboard{order:4}
+ html[data-theme] #workspace>article>.app-footer{order:5}
+}
+@media(max-width:650px){
+ html[data-theme] #workspaceNavigation .workflow>.step-button[data-step="4"]{grid-column:1/-1}
+ html[data-theme] #workspace .plot-actions button{width:34px!important;height:34px!important}
+ html[data-theme] #workspace .plot-method{font-size:11px}
+ html[data-theme] #workspace #advancedDisplay .display-tabs button{flex:1 1 40%}
+ html[data-theme] #workspace .studio-result-tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;min-width:0}
+ html[data-theme] #workspace .studio-result-tabs button{flex:none}
+ html[data-theme] #workspace .plot-actions output{min-width:57px}
+ html[data-theme] #workspace .model-section h2{flex-wrap:wrap}
+ html[data-theme] #workspaceMenuToggle svg.workspace-icon{display:none}
+}
+html[data-theme] #workspaceNavigation .workflow .nav-label{display:none!important}
+html[data-theme] #workspace :is(.seismic-section,.model-section) h2{min-height:26px;margin:0 0 6px!important;padding-bottom:6px!important}
+html[data-theme] #workspace .property-tabs{min-height:28px;margin:0 0 6px!important}
+html[data-theme] #workspace :is(#propertyDisplay,#advancedDisplay){
+ margin:0 0 6px!important;border:1px solid var(--line2)!important;background:var(--panel)!important;
+ padding:0!important;border-radius:8px
+}
+html[data-theme] #workspace :is(#propertyDisplay,#advancedDisplay)>summary{
+ display:flex;align-items:center;gap:9px;font-size:13px!important;font-weight:600;min-height:34px;
+ list-style:none;cursor:pointer;padding:6px 12px!important
+}
+#workspace #propertyDisplay>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg)}
+#workspace #propertyDisplay[open]>summary::before{transform:rotate(45deg)}
+#propertyDisplay>summary::-webkit-details-marker{display:none}
+#workspace #propertyDisplay .velocity-tools{padding:10px!important;border-top:1px solid var(--line)}
+#workspace #propertyDisplay summary small{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted)}
+#workspace :is(#advancedDisplay,#propertyDisplay)>summary:hover{background:var(--seg);border-radius:8px}
+html[data-theme] #workspace .plot-actions{min-height:28px}
+@media(min-width:1151px){
+ html[data-theme]:not([data-focus]) #workspace :is(#view,#model){height:clamp(280px,calc(100dvh - 406px),910px)!important;min-height:280px!important}
+}
+@media(max-width:950px){
+ html[data-theme] #workspace>article{min-width:0}
+ html[data-theme] #workspace .studio-result-tabs{padding-bottom:6px}
+}
+/* Reserve focus mode for the active plot. */
+html[data-focus="1"] :is(#modelingWorkflow,#workspaceNavigation,#workspace .workspace-heading,#workspace .studio-result-tabs){display:none!important}
+html[data-focus="1"] #workspace #view{height:calc(100dvh - 238px)!important;min-height:300px!important}
+html[data-theme] #workspace #propertyDisplay>summary{height:34px}
+html[data-theme] #workspace #propertyDisplay .vp-buttons{grid-column:1/-1}
+html[data-theme] #workspace #propertyDisplay .velocity-tools>div:has(#earthRangeReset){grid-column:1/-1;display:flex;align-items:center;gap:8px}
+html[data-theme] #workspace #propertyDisplay #earthRangeReset{width:auto!important}
+html[data-theme] #workspace #propertyDisplay .velocity-tools button{background:var(--seg)!important;color:var(--textStrong)!important}
+html[data-theme] #workspace #propertyDisplay .velocity-tools button:hover{border-color:var(--accent)!important}
+html[data-theme] #jumpToSection{display:none}
+@media(max-width:950px){
+ html[data-theme]:not([data-focus]) #jumpToSection{display:inline-flex;align-items:center;margin-left:auto;min-height:34px!important}
+ html[data-theme] #workspace .desktop-controls-label{display:flex;align-items:center}
+ html[data-focus="1"] #workspace #view{height:calc(100dvh - 340px)!important}
+}
+html[data-theme] body #workspace>article{
+ padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important
+}
+html[data-theme] body #workspace .studio-plot-frame{background:var(--panel)!important}
+@container (max-width:300px){
+ #workspace .plot-actions .plot-method{flex-basis:100%}
+ #workspace .plot-actions{justify-content:center}
+ #workspace .plot-actions .plot-method{text-align:center}
+}
+html[data-theme] #workspace .vp-buttons{display:flex;flex-wrap:wrap;gap:4px}
+html[data-theme] #workspace .palette-trigger span:last-child:not(.palette-name),
+html[data-theme] #studioResourceChevron{
+ display:inline-block;width:7px;height:7px;font-size:0!important;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin:0 4px 3px
+}
+html[data-theme] #studioResourceToggle[aria-expanded=false] #studioResourceChevron,
+html[data-theme] #workspace .palette-trigger[aria-expanded=true] span:last-child{transform:rotate(225deg);margin:3px 4px 0}
