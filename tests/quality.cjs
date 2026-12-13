@@ -1,0 +1,40 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+ try{
+    const page=await browser.newPage({viewport:{width:1440,height:900}});
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.setContent(fs.readFileSync('index.html','utf8'));
+    await page.waitForFunction(()=>D&&!busy&&!liveDirty);
+    await page.click('[data-step="3"]');
+    assert.equal(await page.locator('#step3 #geologicalBodies').count(),1);
+    await page.click('#marineGhosts summary');
+    for(const id of ['ghost','receiverGhost']){
+        await page.click('#'+id+'Switch');
+        assert.equal(await page.inputValue('#'+id),'50');
+        await page.click('#'+id+'Switch');
+        assert.equal(await page.innerText('[data-effect-value="'+id+'"]'),'Off');
+    }
+    await page.click('[data-step="1"]');
+    await page.selectOption('#structure',{label:'Flat layers'},{force:true});
+    await page.waitForFunction(()=>D.c.structure==='Flat layers'&&!liveDirty&&!busy);
+    await page.click('#openQuality');
+    await page.waitForFunction(()=>!$('qSave').disabled);
+    await page.selectOption('#qBed','0');
+    const ready=page.waitForEvent('download');
+    await page.click('#qSave');
+    const csv=fs.readFileSync(await (await ready).path(),'utf8').split('\n');
+    assert.ok(csv.length>2);
+    const row=csv[1].split(',').map(Number);
+    assert.equal(row[12],row[6]/row[7]/4);
+    assert.equal(row[14],Math.sqrt(row[4]*row[13]/2));
+    assert.ok(row[8]>0);
+    assert.equal(await page.locator('#qMaps canvas').count(),6);
+    await page.click('#qClose');
+    assert.deepEqual(errors,[]);
+    console.log('Flat model, coverage, tuning, Fresnel radius, CSV and ghost switches passed');
+ }finally{await browser.close()}
+})();

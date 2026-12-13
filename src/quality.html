@@ -1,0 +1,30 @@
+<style>
+#quality{width:min(96vw,1460px);max-height:94dvh;margin:auto;padding:14px;background:#0e1c2b;color:#dfedf5;border:1px solid #51677e;border-radius:10px;font:13px/1.45 system-ui}
+#quality::backdrop{background:#020915ad}
+#quality header,#quality footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:none;padding:4px 0;position:static}
+#quality strong{font-size:17px;margin-right:auto;color:#79e3d4}
+#quality :is(button,select){width:auto;min-height:30px;background:#21394e;color:#e6f6ff;border:1px solid #496782;border-radius:5px;padding:4px 9px}
+#qMaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin:9px 0}
+#quality figure{margin:0;background:#162c40;border-radius:6px;overflow:hidden}
+#quality figcaption{padding:6px 9px;font-weight:600}
+#quality canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
+#qRead{flex:1;min-width:220px;color:#cce2f4;font-variant-numeric:tabular-nums}
+#quality #qPSF{width:150px;cursor:default}
+#quality details{color:#b5cedd;margin:6px 0}
+#qStatus{color:#91e0cf}
+</style>
+<dialog id="quality" aria-labelledby="qTitle">
+<header><strong id="qTitle">Illumination, resolution &amp; image quality</strong>
+<select id="qBed" aria-label="Reflector"></select>
+<select id="qMetric" aria-label="Resolution measure"><option>Vertical tuning</option><option>Wavelength</option><option>Fresnel radius</option><option>Lateral resolution</option></select>
+<button id="qFit">Fit</button><button id="qSave">CSV</button><button id="qClose">Close</button></header>
+<div id="qStatus" role="status"></div>
+<div id="qMaps"></div>
+<footer><canvas id="qPSF" width="300" height="160" aria-label="Estimated point-spread function"></canvas><div id="qRead"></div></footer>
+<details><summary>Methods &amp; limitations</summary>
+The selected inline is sampled at up to 181 bins. All maps use depth increasing downward. Time traces are stretched between known reflectors using vertical two-way times. The last interval uses local velocity. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
+<br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
+<br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.
+<br>Peak shift is the strongest absolute sample within half a nominal period of each nonzero model reflection, converted to metres using local Vp. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
+</details></dialog>
+<script>@@SEIS_INCLUDE:src/quality.js@@</script>

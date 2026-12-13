@@ -85,6 +85,7 @@
     volumeButton.type="button";volumeButton.textContent="3D";volumeButton.id="openVolume";
     volumeButton.title="Explore 3D seismic volume";volumeButton.setAttribute("aria-label",volumeButton.title);
     tools.append(volumeButton);
+    const qc=document.createElement("button");qc.type="button";qc.id="openQuality";qc.textContent="QC";qc.title="Illumination, resolution and image quality";qc.setAttribute("aria-label",qc.title);tools.append(qc);
     const rayButton=action('rays','Toggle ray paths',()=>$('rayVisible').click());
     function readout(){
         const m=D?.c.modelMethod;
