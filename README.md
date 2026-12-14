@@ -10,13 +10,13 @@ Select **3D** on any QC panel for an inline relief plot. The base spans distance
 
 Choose **QC** next to **3D** after generation. QC samples the selected inline using a separate PP ray experiment. Configure angle samples, aperture and padding under Wavelet & sampling. Use the reflector selector to isolate a target, scroll to zoom, drag to pan and export the measurements with CSV. Read Methods in the dialog for the analytical PSF assumptions and peak-picking limits. Sampling adapts to the path budget, with at most 181 bins and 128 interfaces per column.
 
-Under **Effects**, source and receiver ghosts have separate switches, strengths and delays. Zero strength displays Off. Geological effects, Advanced geology & independent faults, and Geological body editor are also located here.
+Under **Effects**, source and receiver ghosts have separate switches, strengths and delays. Zero strength displays Off. Under Geology, use Features, Faults & texture or Body editor. Select ? beside a panel for guidance.
 
 Select **3D** above the seismic plot to orbit the generated survey. Use **Sections** for movable planes or **Volume** for a WebGL 2 preview. The display uses scaled axes and the selected offset. The GPU preview uses a bounded 8-bit texture and a temporary CPU staging buffer of the same size. The original volume must fit in memory. Closing the viewer releases the caches.
 
 Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
 
-**v6.1.45** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.46** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 

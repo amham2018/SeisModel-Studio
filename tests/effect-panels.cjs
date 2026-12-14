@@ -9,6 +9,16 @@ const assert=require('node:assert/strict');
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  await page.setContent(require('fs').readFileSync('index.html','utf8'));
  await page.click('[data-step="3"]');
+ const help=page.locator('#effectsPanel .studio-help-trigger');
+ assert.equal(await help.count(),12);
+ for(const btn of await help.all()){
+    await btn.click();
+    const content=page.locator('#'+await btn.getAttribute('aria-controls'));
+    assert.ok(await content.isVisible());
+    assert.equal(await page.locator('#effectsPanel details[open]').count(),0);
+    await page.keyboard.press('Escape');
+    assert.ok(!await content.isVisible());
+ }
  for(const [id,add,del] of [['faultEffects','labFaultAdd','labFaultDelete'],['bodyEffects','rdAdd','rdDelete']]){
     const summary=page.locator('#effectsPanel #'+id+' summary');
     const badge=summary.locator('.effect-count');

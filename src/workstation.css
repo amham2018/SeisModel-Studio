@@ -124,3 +124,15 @@ html[data-theme] #studioResourceChevron{
 }
 html[data-theme] #studioResourceToggle[aria-expanded=false] #studioResourceChevron,
 html[data-theme] #workspace .palette-trigger[aria-expanded=true] span:last-child{transform:rotate(225deg);margin:3px 4px 0}
+
+/* Keep Effects controls and status columns aligned on narrow workstations. */
+#workspace #effectsPanel .fxTools{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px;margin-bottom:6px}
+#workspace #effectsPanel .fxTools h3{display:flex;align-items:center;margin:0!important;gap:4px;font-size:13px}
+#workspace #effectsPanel .fxTools>button{padding-inline:3px!important;min-height:29px;font-size:12px;white-space:normal}
+#workspace #effectsPanel .fxHeading{display:flex;align-items:center;gap:9px;margin:10px 0 4px!important;font:600 11px/16px system-ui;letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}
+#workspace #effectsPanel .fxHeading::after{content:"";height:1px;background:currentColor;opacity:.28;flex:1}
+#workspace #effectsPanel>details{margin:3px 0!important}
+#workspace #effectsPanel>details>summary{display:flex;align-items:center;gap:6px;line-height:17px!important;font-size:13px!important}
+#workspace #effectsPanel>details>summary>.effect-count{margin-left:auto;white-space:nowrap;flex:none}
+#workspace #effectsPanel>details>summary>.studio-help{margin-left:3px;flex:none}
+#workspace #effectsPanel #effectsInfo{font-size:11px;color:var(--muted)}
