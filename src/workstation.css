@@ -136,3 +136,61 @@ html[data-theme] #workspace .palette-trigger[aria-expanded=true] span:last-child
 #workspace #effectsPanel>details>summary>.effect-count{margin-left:auto;white-space:nowrap;flex:none}
 #workspace #effectsPanel>details>summary>.studio-help{margin-left:3px;flex:none}
 #workspace #effectsPanel #effectsInfo{font-size:11px;color:var(--muted)}
+
+/* Shared workflow typography. Keep chart scales and native touch targets intact. */
+html[data-theme] #workspace #parameterScroll{
+ --panel-title:12px;--panel-label:11px;--panel-heading:11.5px;
+ font-variant-numeric:tabular-nums;
+}
+html[data-theme] #workspace #parameterScroll .workflow-page :is(h2,h3,.group-heading,.slider-group-title,summary){
+ letter-spacing:normal;line-height:1.3!important;text-wrap:pretty
+}
+html[data-theme] #workspace #parameterScroll .workflow-page h2,
+html[data-theme] #workspace #parameterScroll #effectsPanel .fxTools h3{
+ font-size:var(--panel-title)!important;font-weight:650;margin-block:0 5px!important
+}
+html[data-theme] #workspace #parameterScroll .workflow-page :is(h3,.group-heading,.slider-group-title){
+ font-weight:600;font-size:var(--panel-label)!important
+}
+html[data-theme] #workspace #parameterScroll .workflow-page details>summary,
+html[data-theme] #workspace #parameterScroll #effectsPanel>details>summary{
+ font-size:var(--panel-heading)!important;line-height:1.3!important;gap:4px;min-height:24px;align-items:center;font-weight:550
+}
+html[data-theme] #workspace #parameterScroll .workflow-page details[open]>summary{
+ border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:5px;color:var(--textStrong)
+}
+html[data-theme] #workspace #parameterScroll .workflow-page details[open]{border-inline-start:2px solid var(--accent)}
+html[data-theme] #workspace #parameterScroll .workflow-page :is(label,.note,.intro,.effect-count){
+ font-size:var(--panel-label)!important;line-height:1.3!important
+}
+html[data-theme] #workspace #parameterScroll .workflow-page button:not(.studio-help-trigger,.palette-option,.palette-trigger,.studio-preset-row,.studio-preset-trigger){
+ font-size:var(--panel-label)!important;line-height:1.25!important;white-space:normal;word-break:normal;overflow-wrap:normal;text-wrap:balance
+}
+html[data-theme] #workspace #parameterScroll .workflow-page :is(button,select,input,summary):focus-visible{
+ outline:2px solid var(--accent);outline-offset:1px
+}
+html[data-theme] #workspace #parameterScroll #effectsPanel .fxHeading{font-size:10px!important;line-height:13px;margin:7px 0 3px!important}
+html[data-theme] #workspace #parameterScroll #effectsPanel .fxTools{gap:3px;align-items:center}
+html[data-theme] #workspace #parameterScroll #effectsPanel .fxTools h3{margin:0!important}
+html[data-theme] #workspace #parameterScroll #effectsPanel .fxTools>button{padding-inline:2px!important}
+html[data-theme] #workspace .desktop-controls-label,
+html[data-theme] #workspace :is(.seismic-section,.model-section) h2,
+html[data-theme] #workspace .desktop-dashboard .metric-heading{font-size:12px!important;line-height:1.35}
+html[data-theme] #workspace .workspace-heading h1{font-size:15px!important}
+html[data-theme] #workspace .desktop-dashboard .stats .stat strong{font-size:14px!important}
+@media(pointer:fine) and (min-width:951px){
+ html[data-theme] #workspace #parameterScroll{--panel-label:10px;--panel-title:11.5px;--panel-heading:10.5px}
+ html[data-theme] #workspace #parameterScroll .workflow-page .grid:not(:has(>.slider-group)){gap:4px 5px!important}
+ html[data-theme] #workspace #parameterScroll .workflow-page .grid>div{min-width:0}
+ html[data-theme] #workspace #parameterScroll .workflow-page details{margin:3px 0!important}
+ html[data-theme] #workspace #parameterScroll .workflow-page summary{min-height:21px}
+}
+@media(pointer:coarse),(max-width:950px){
+ html[data-theme] #workspace #parameterScroll{--panel-label:12px;--panel-title:13px;--panel-heading:12px}
+ html[data-theme] #workspace #parameterScroll .workflow-page details>summary,
+ html[data-theme] #workspace #parameterScroll #effectsPanel>details>summary{min-height:34px}
+}
+html[data-theme] #workspace #parameterScroll #step10 .grid>div:has(+#labAttrRun),
+html[data-theme] #workspace #parameterScroll #step4 #load{grid-column:1/-1}
+html[data-theme] #workspace #parameterScroll .workflow-page summary .effect-count{font-weight:400}
+html[data-theme] #workspace #parameterScroll .workflow-page .grid>button{align-self:stretch}
