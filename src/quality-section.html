@@ -9,11 +9,15 @@
 </style>
 <dialog id="qFlat" aria-labelledby="flatName">
 <header><strong id="flatName"></strong>
-<select id="flatColor" aria-label="2D palette"><option>Ocean</option><option>Blue–white–red</option><option>Grayscale</option><option>Thermal</option><option>Loss bands</option></select>
+<select id="flatColor" aria-label="2D palette"><option>Ocean</option><option>Blue–white–red</option><option>Grayscale</option><option>Thermal</option><option>Loss bands</option><option>Custom</option></select>
 <label>Gain <input id="flatGain" type="range" min="25" max="400" step="5"><output id="gainText"></output></label>
 <label><input id="flatGrid" type="checkbox">Grid</label>
 <label id="wigLabel"><input id="flatWig" type="checkbox">Wiggles</label>
 <button id="flatFit">Fit</button><button id="flatPNG">PNG</button><button id="flatBack">Back to QC</button></header>
+<div class="qcbar"><label><input type="checkbox" id="qReverse">Reverse</label>
+<select id="qClip" aria-label="2D stretch"><option>Linear</option><option>2–98 percentile</option><option>Equalize</option></select>
+<label>Low <input type="color" id="qLo"></label><label>Mid <input type="color" id="qMid"></label><label>High <input type="color" id="qHi"></label>
+<button id="qPaletteSave">Save colors</button><button id="qNative">Native PNG</button></div>
 <canvas id="flatPlot" aria-label="Distance and depth section"></canvas>
 <div id="flatRead"></div><p id="flatHint"></p>
 <footer><button id="flatPS">Explore PSF at pick</button>Scroll to zoom · Drag to pan · Click a target to pick the nearest reflector</footer>

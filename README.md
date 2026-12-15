@@ -1,5 +1,15 @@
 # SeisModel Studio
 
+[Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
+
+### QC guide · 6.1.49
+
+1. Generate seismic. Use ↔ above the main inline to link its cursor with the Earth section. Open QC for the current inline. Select physical boundaries, extended boundaries or a comparison of both and press Recalculate. A background worker traces the selected bins and keeps the last calculation for reuse. Stop cancels a running trace or survey job.
+2. Full checks each bin. Preview uses up to 61, Adaptive up to 181 and Target up to 121 around a chosen location. Inspect the reported sample count. For dense columns the target limit retains geological boundaries first and then stronger reflectors. Reflector numbers are local. The displayed material grid uses the geological model even when rays are simplified. Large path sets require a smaller interval. Depth grids use up to 8,192 rows and 2.5 million cells.
+3. Choose a layout, comparison or custom map set. Use arrows to move the pick, M to measure, F to fit, I for illumination and P for the PSF. Click two points to measure distance, apparent dip and approximate vertical time difference. Under 2D, set display gain, stretch or three color stops. Native PNG exports the QC raster without display axes.
+4. Coverage describes accepted specular PP paths at the configured angles. Energy deficit compares transmission, absorption and divergence to ideal unit paths. Padding dependence is the fraction gained beyond the survey edge. Verify results with different angle counts and padding. For a 3D model choose a survey grid, metric and threshold, then Survey cube. This computes spatially sampled columns at actual X and Y positions. The cube keeps the maximum per depth cell, with zero for unsampled cells. Transmission energy excludes Q and divergence. The volume viewer uses scaled axes and positive amplitudes. These are diagnostic experiments, not acquisition fold maps.
+5. Select Analysis lab. Pick a target in QC and change the bin for a virtual well, five post-stack inversion experiments, effect isolation, spatial PSF convolution, point response metrics, a frequency sweep, thin-bed interference or azimuth coverage. Use Calculate after changing numeric settings. The CSV contains the plotted series. Spectra use the first 4,096 samples at most, with a Hann taper. Spatial PSFs use bounded local kernels. Point migration uses a homogeneous local diffraction sum. Inversions use synthetic reference information for calibration and do not provide independent estimates of absolute impedance. The picker assumes the nominal wavelet and modeled polarity. Correlation is a screening statistic. Shared peaks are excluded from shift statistics.
+
 ### Illumination, resolution and image quality
 
 The seventh QC panel shows the fraction of requested PP ray pairs that are missing. Use the diagnostic selector for individual angles or mean transmission amplitude loss on accepted paths. Select a reflector to see its statistics and enable the optional deficiency overlay, then close QC to inspect the main 2D inline. Overlay colors always show geometric deficiency. CSV includes the requested count, missing angles and both loss measures.
@@ -8,7 +18,7 @@ Choose **2D** on any map for a full-size depth section with independent palette,
 
 Select **3D** on any QC panel for an inline relief plot. The base spans distance and depth, with normalized values as height. Drag to orbit, scroll to zoom and use the controls for rendering, palette, relief, contrast and threshold. Each panel saves its own settings in browser storage when available. Reset view restores that panel alone. PNG exports the current plot.
 
-Choose **QC** next to **3D** after generation. QC samples the selected inline using a separate PP ray experiment. Configure angle samples, aperture and padding under Wavelet & sampling. Use the reflector selector to isolate a target, scroll to zoom, drag to pan and export the measurements with CSV. Read Methods in the dialog for the analytical PSF assumptions and peak-picking limits. Sampling adapts to the path budget, with at most 181 bins and 128 interfaces per column.
+Choose **QC** next to **3D** after generation. QC samples the selected inline using a separate PP ray experiment. Configure angle samples, aperture and padding under Wavelet & sampling. Use the reflector selector to isolate a target, scroll to zoom, drag to pan and export the measurements with CSV. Read Methods in the dialog for the analytical PSF assumptions and peak-picking limits. Full inline is the default. Choose Preview, Adaptive or Target for large models. See the QC guide below.
 
 Under **Effects**, source and receiver ghosts have separate switches, strengths and delays. Zero strength displays Off. Under Geology, use Features, Faults & texture or Body editor. Select ? beside a panel for guidance.
 
@@ -16,7 +26,7 @@ Select **3D** above the seismic plot to orbit the generated survey. Use **Sectio
 
 Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
 
-**v6.1.48** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.49** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 

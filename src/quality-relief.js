@@ -71,7 +71,7 @@ function renderRelief(){
         line(project(j/10,0,0),project(j/10,1,0));line(project(0,j/10,0),project(1,j/10,0));
     }
     const signed=active===1||active===5;
-    const rgb=layer.getContext('2d').getImageData(0,0,n,360).data;
+    const rgb=layer.getContext('2d').getImageData(0,0,n,state.h).data;
     function color(i,t){
         const v=bound(signed?.5+t*s.gain/200:t*s.gain/100);
         if(active===6&&!s.palette)return lossColor(t);
@@ -83,16 +83,16 @@ function renderRelief(){
     }
     // Draw far rows and columns first for the orthographic camera.
     const dz=origin?4:2,dx=origin?2:1;
-    const point=(x,z)=>project(x/Math.max(1,n-1),z/359,values[z*n+x]);
-    for(let r=0;r<360;r+=dz){
-        const z=Math.cos(a)<0?359-r:r;
+    const point=(x,z)=>project(x/Math.max(1,n-1),z/(state.h-1),values[z*n+x]);
+    for(let r=0;r<state.h;r+=dz){
+        const z=Math.cos(a)<0?(state.h-1)-r:r;
         for(let j=0;j<n;j+=dx){
             const x=Math.sin(a)<0?n-1-j:j,i=z*n+x,t=values[i];
             if(!Number.isFinite(t)||Math.abs(t)*100<s.cut)continue;
             const p=point(x,z),ink=color(i,t);
             g.fillStyle=ink;g.strokeStyle=ink;
             const X=x+dx,Z=z+dz;
-            if(s.style===2||X>=n||Z>=360||![z*n+X,Z*n+X,Z*n+x].every(k=>Number.isFinite(values[k])&&Math.abs(values[k])*100>=s.cut)){
+            if(s.style===2||X>=n||Z>=state.h||![z*n+X,Z*n+X,Z*n+x].every(k=>Number.isFinite(values[k])&&Math.abs(values[k])*100>=s.cut)){
                 g.fillRect(p[0],p[1],2,2);continue;
             }
             g.beginPath();g.moveTo(...p);g.lineTo(...point(X,z));g.lineTo(...point(X,Z));g.lineTo(...point(x,Z));g.closePath();

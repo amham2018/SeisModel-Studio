@@ -28,19 +28,26 @@
 <select id="qBed" aria-label="Reflector"></select>
 <select id="qMetric" aria-label="Resolution measure"><option>Vertical tuning</option><option>Wavelength</option><option>Fresnel radius</option><option>Lateral resolution</option></select>
 <button id="qFit">Fit</button><button id="qSave">CSV</button><button id="qClose">Close</button></header>
+<div class="qcbar"><select id="qAccuracy" aria-label="QC sampling"><option value="full">Full inline</option><option value="balanced">Adaptive · ≤181</option><option value="preview">Preview · 61</option><option value="target">Target ±60 bins</option></select>
+<label>Target % <input type="range" id="qCenter" value="50" style="width:80px"></label>
+<select id="qEdge" aria-label="Survey boundary"><option value="compare">Compare padding</option><option value="physical">Physical survey</option><option value="extended">Extended survey</option></select>
+<select id="qLimit" title="Maximum targets per bin" aria-label="Max targets per bin"><option>64</option><option>128</option><option>256</option><option>512</option></select>
+<span>targets/bin</span><button id="qRun">Recalculate</button><button id="qStop">Stop</button></div>
 <div id="qStatus" role="status"></div>
-<header><select id="qLoss" aria-label="Deficiency diagnostic"></select>
+<div class="qcbar"><select id="qLoss" aria-label="Deficiency diagnostic"></select>
 <label style="display:flex;align-items:center;gap:6px;color:inherit"><input type="checkbox" id="qOverlay">Overlay deficiency on main 2D inline</label>
-<label style="display:flex;align-items:center;gap:6px;color:inherit">Opacity<input style="width:90px" type="range" id="qAlpha" min="10" max="100" value="75"></label></header>
+<label style="display:flex;align-items:center;gap:6px;color:inherit">Opacity<input style="width:90px" type="range" id="qAlpha" min="10" max="100" value="75"></label></div>
 <div id="qBands">Loss (%) · <span style="color:#28ca7a">● 0–10</span> · <span style="color:#a1de56">● 10–25</span> · <span style="color:#ffdb3b">● 25–50</span> · <span style="color:#ff8828">● 50–75</span> · <span style="color:#ff5360">● 75–&lt;100</span> · <span style="background:black;padding:2px 5px">100</span> · White outlines on Earth mark geometric shadows.</div>
+@@SEIS_INCLUDE:src/qc-tools.html@@
+@@SEIS_INCLUDE:src/study.html@@
 <div id="qMaps"></div>
 <footer><button id="psExplain" disabled>Explore PSF</button><canvas id="qPSF" width="300" height="160" aria-label="Estimated point-spread function"></canvas><div id="qRead"></div></footer>
 <details><summary>Methods &amp; limitations</summary>
 Deficiency is the percentage of requested PP angles without a valid ray pair. Choose a single angle to see accepted (green) or missing (black) pairs. Transmission loss is 100 × (1 − mean two-leg amplitude factor) for accepted paths only. Blank indicates no estimate. Select a reflector to restrict statistics and overlay. The overlay always shows total geometric deficiency at sampled bins on the analyzed inline. Reopen QC after regenerating or changing inline.<br>
-The selected inline is sampled at up to 181 bins. All maps use depth increasing downward. Time traces are stretched between known reflectors using vertical two-way times. The last interval uses local velocity. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
+Full inline uses every bin. Adaptive uses a work estimate from the central column. Preview caps the bin count at 61. Target selects up to 121 contiguous bins. Recalculate after changing these settings. Energy deficit compares mean squared transmission, Q and spreading to ideal unit paths, counting rejected pairs as zero. Padding dependence measures the extra fraction of accepted pairs from extending the boundary. Dense columns prioritize structural boundaries then strongest contrasts. Omitted interfaces also simplify procedural ray paths. Depth sampling follows the trace count up to 8,192 rows and 2.5 million cells. All maps use depth increasing downward. Time traces are converted using integrated vertical slowness. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
 <br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
 <br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.
-<br>Peak shift is the strongest absolute sample within half a nominal period of each nonzero model reflection, converted to metres using local Vp. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
+<br>Peak shift uses a polarity-consistent local extremum within a quarter period, quadratic refinement and nominal wavelet correlation ≥0.55. Shared peaks are unresolved. Scores are diagnostic, especially for mixed phase. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
 </details>
 @@SEIS_INCLUDE:src/quality-section.html@@
 <dialog id="qOrbit" aria-labelledby="qName">

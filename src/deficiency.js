@@ -4,6 +4,8 @@ const lossColor=t=>bands[t>=1?5:t>=.75?4:t>=.5?3:t>=.25?2:t>=.1?1:0];
 const lossName=()=>diagnostic.selectedOptions[0]?.textContent||'Illumination deficiency';
 function loss(b){
     if(!b)return null;
+    if(diagnostic.value==='energy')return 1-b.energy;
+    if(diagnostic.value==='edge')return bound((b.pairs.length-b.physical)/state.expected);
     if(diagnostic.value==='transmission')return b.pairs.length?bound(1-b.gain):null;
     if(diagnostic.value==='all')return b.deficit;
     return b.missing.includes(+diagnostic.value)?1:0;
@@ -12,8 +14,11 @@ function prepareLoss(){
     const {expected,c,cols}=state;
     const angles=Array.from({length:expected},(_,i)=>c.rayAngle*i/Math.max(1,expected-1));
     diagnostic.replaceChildren(new Option('Illumination deficiency','all'),new Option('Transmission loss','transmission'));
+    diagnostic.add(new Option('Energy deficit','energy'));
+    if(state.edge==='compare')diagnostic.add(new Option('Padding dependence','edge'));
     for(const a of angles)diagnostic.add(new Option('Missing '+fmt(a)+'° pair',String(a)));
     for(const col of cols)for(const b of col.beds){
+        b.energy=b.pairs.reduce((sum,p)=>sum+(p.gain*Math.exp(-Math.PI*state.f*p.time/(c.qFactor||Infinity))*(1+p.time/.3)**(-c.divergence))**2,0)/expected;
         b.deficit=(expected-b.pairs.length)/expected;
         b.missing=angles.filter(a=>!b.pairs.some(p=>Math.abs(p.angle-a)<1e-6));
     }

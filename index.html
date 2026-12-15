@@ -14,9 +14,9 @@ It does not revoke permissions granted for earlier releases. Third-party
 materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
-<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.48"/><title>SeisModel Studio v6.1.48</title><style>
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.49"/><title>SeisModel Studio v6.1.49</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
-[hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55} 
+[hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55}
 
 #reliefOrbitCanvas{display:block;width:100%;height:clamp(300px,52vh,570px);max-height:none;touch-action:none;cursor:grab;border-radius:7px;background:#11161d;margin-block:8px}
 #reliefOrbitCanvas:active{cursor:grabbing}
@@ -67,7 +67,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.48</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.49</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -20734,7 +20734,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed · v6.1.48',
+            passed+'/'+rows.length+' passed · v6.1.49',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -20742,8 +20742,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' · limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['6.1.48',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-6.1.48.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['6.1.49',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-6.1.49.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted · '+e.message}
 };
@@ -23845,7 +23845,7 @@ function setup(){
     program=prog;gl.useProgram(program);
 }
 function description(){
-    return dims.join(' × ')+' samples'+(data.c.nout>1?' · offset index '+offset:'')+' · Display axes scaled for viewing. ';
+    return (data.qc||'')+dims.join(' × ')+' samples'+(data.c.nout>1?' · offset index '+offset:'')+' · Display axes scaled for viewing. ';
 }
 function fallback(reason){
     release();mode.value='Sections';gpu.hidden=true;
@@ -23912,15 +23912,18 @@ gpu.addEventListener('webglcontextlost',e=>{
     if(data)fallback('Graphics context lost');
 });
 mode.onchange=changeMode;
-$('openVolume').onclick=()=>{
+window.openQCCube=dataset=>openVolumeData(dataset);
+$('openVolume').onclick=()=>openVolumeData(D);
+function openVolumeData(dataset){
     if(!D?.arr){$('status').textContent='Error: Generate a seismic survey before opening the 3D viewer.';return}
-    data=D;
+    data=dataset;cache.clear();
+    dialog.querySelector('.vlegend').innerHTML=data.qc?'0 <i></i> 100% · positive half of scale':'− <i></i> +　 Drag to orbit · Scroll to zoom';
     const c=data.c;
     dims=[c.nx,c.ny,c.ns];offset=limit(Math.round(num('io')||0),0,c.nout-1);
     const x=c.dx*(c.nx-1),y=c.dy*(c.ny-1),span=Math.max(x,y,1);
     sizes=[Math.max(.15,x/span),Math.max(.15,y/span),.68];
     mode.options[1].disabled=c.ny===1;
-    mode.value='Sections';dialog.showModal();reset();changeMode();scene.focus();
+    mode.value='Sections';dialog.showModal();reset();if(data.qc)sliders[3].value=1;changeMode();scene.focus();
 };
 $('volumeReset').onclick=reset;
 $('volumeClose').onclick=()=>dialog.close();
@@ -23928,7 +23931,7 @@ dialog.onclose=()=>{
     release();cache.clear();data=null;pointer=null;clearTimeout(timer);
     scene.width=scene.height=1;
 };
-document.addEventListener('studio-draw',()=>{if(dialog.open&&data!==D)dialog.close()});
+document.addEventListener('studio-draw',()=>{if(dialog.open&&!data?.qc&&data!==D)dialog.close()});
 new ResizeObserver(()=>schedule()).observe(scene.parentElement);
 function orbit(dx,dy){
     yaw+=dx*.009;pitch=limit(pitch+dy*.009,-1.55,1.55);schedule(true);
@@ -23984,19 +23987,77 @@ scene.onkeydown=e=>{
 <select id="qBed" aria-label="Reflector"></select>
 <select id="qMetric" aria-label="Resolution measure"><option>Vertical tuning</option><option>Wavelength</option><option>Fresnel radius</option><option>Lateral resolution</option></select>
 <button id="qFit">Fit</button><button id="qSave">CSV</button><button id="qClose">Close</button></header>
+<div class="qcbar"><select id="qAccuracy" aria-label="QC sampling"><option value="full">Full inline</option><option value="balanced">Adaptive · ≤181</option><option value="preview">Preview · 61</option><option value="target">Target ±60 bins</option></select>
+<label>Target % <input type="range" id="qCenter" value="50" style="width:80px"></label>
+<select id="qEdge" aria-label="Survey boundary"><option value="compare">Compare padding</option><option value="physical">Physical survey</option><option value="extended">Extended survey</option></select>
+<select id="qLimit" title="Maximum targets per bin" aria-label="Max targets per bin"><option>64</option><option>128</option><option>256</option><option>512</option></select>
+<span>targets/bin</span><button id="qRun">Recalculate</button><button id="qStop">Stop</button></div>
 <div id="qStatus" role="status"></div>
-<header><select id="qLoss" aria-label="Deficiency diagnostic"></select>
+<div class="qcbar"><select id="qLoss" aria-label="Deficiency diagnostic"></select>
 <label style="display:flex;align-items:center;gap:6px;color:inherit"><input type="checkbox" id="qOverlay">Overlay deficiency on main 2D inline</label>
-<label style="display:flex;align-items:center;gap:6px;color:inherit">Opacity<input style="width:90px" type="range" id="qAlpha" min="10" max="100" value="75"></label></header>
+<label style="display:flex;align-items:center;gap:6px;color:inherit">Opacity<input style="width:90px" type="range" id="qAlpha" min="10" max="100" value="75"></label></div>
 <div id="qBands">Loss (%) · <span style="color:#28ca7a">● 0–10</span> · <span style="color:#a1de56">● 10–25</span> · <span style="color:#ffdb3b">● 25–50</span> · <span style="color:#ff8828">● 50–75</span> · <span style="color:#ff5360">● 75–&lt;100</span> · <span style="background:black;padding:2px 5px">100</span> · White outlines on Earth mark geometric shadows.</div>
+<style>
+#quality .qcbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}
+#quality .qcbar :is(button,select){font-size:12px;min-height:28px;padding:3px 7px}
+#quality .qcbar label{display:flex;width:auto;white-space:nowrap;align-items:center;color:inherit;gap:4px;font:12px system-ui}
+#quality .qcbar input[type=checkbox]{width:auto}
+#quality .qcbar input[type=range]{width:78px}
+#quality .qcbar input[type=number]{width:65px}
+#quality :is(button[aria-pressed=true],button:hover){background:#166064;border-color:#80edda}
+#quality canvas:focus-visible{outline:2px solid #85e7d0;outline-offset:-3px}
+#quality #qMaps figure[hidden]{display:none}
+#quality #qMaps figure{min-width:0}
+#quality #qMaps canvas{width:100%;aspect-ratio:720/330}
+#quality #qMeasurements{color:#ffce79}
+#quality #qInspector{color:#9edbec}
+#quality #qStudy{width:min(95vw,1240px);margin:auto;padding:12px;color:#e8f4fc;background:#0d2032;border:1px solid #568198;border-radius:10px}
+#quality #qStudy::backdrop{background:#051320cb}
+#quality #qStudy canvas{cursor:crosshair}
+#quality #qStudy p{max-width:100%;font:13px/1.5 system-ui;color:#cee3f5}
+#quality .qcbar [hidden]{display:none}
+</style>
+<div class="qcbar">
+<select id="qGroup" aria-label="Comparison"><option>Overview</option><option>Illumination</option><option>Resolution</option><option>Image quality</option><option>Custom</option></select>
+<select id="qLayout" aria-label="Panel layout"><option>Auto</option><option>Single</option><option>Side by side</option><option>Vertical</option><option>Four</option><option>Six</option></select>
+<select id="qMain" aria-label="Primary map"></select>
+<label>Split <input type="range" id="qSplit" min="25" max="75" value="50"></label>
+<button id="qMeasure" aria-pressed="false">Measure</button>
+<button id="qScreen">Fullscreen</button><button id="qStudyOpen">Analysis lab</button>
+<select id="qChannel" aria-label="Survey metric"><option>Deficiency</option><option>Coverage</option><option>Transmission energy</option></select>
+<select id="qCubeSize" aria-label="Survey sample grid"><option value="9">9 × 9</option><option value="21">21 × 21</option><option value="41">41 × 41</option></select>
+<label>Min % <input id="qIso" type="number" min="0" max="100" value="0"></label>
+<button id="qCube">Survey cube</button>
+</div>
+<div class="qcbar" id="qCustom" hidden></div>
+<div id="qInspector"></div><div id="qMeasurements"></div>
+
+<dialog id="qStudy" aria-labelledby="studyName">
+<header><strong id="studyName">Analysis lab</strong>
+<select id="studyMode" aria-label="Experiment"><option>Well tie</option><option>Inversion</option><option>Effect isolation</option><option>Spatial PSF</option><option>PSF metrics</option><option>Frequency sweep</option><option>Detectability</option><option>Azimuth coverage</option></select>
+<button id="studyCSV">CSV</button><button id="studyPNG">PNG</button><button id="studyClose">Back to QC</button></header>
+<div class="qcbar">
+<label>Bin <input id="studyBin" type="range" min="0" style="width:140px"></label>
+<label>Frequency (Hz) <input id="studyHz" type="number" min="1" max="250" step="1"></label>
+<label>Bed (m) <input id="studyThickness" type="number" min="1" max="1000" value="25"></label>
+<select id="studyInv" aria-label="Inversion method"><option>Recursive</option><option>Model constrained</option><option>Sparse spikes</option><option>Regularized</option><option>Colored relative</option></select>
+<select id="studyEffect" aria-label="Effect group"></select>
+<select id="studyKernel" aria-label="PSF kernel"><option>Angle spectrum</option><option>Gaussian</option><option>Point migration</option></select>
+<label><input type="checkbox" id="studySpectrum">Spectrum</label><button id="studyRun">Calculate</button>
+</div>
+<div id="studyInfo" role="status"></div>
+<canvas width="1152" height="456" id="studyGraph" aria-label="Computed profiles or spatial response"></canvas>
+<p id="studyNote"></p>
+</dialog>
+
 <div id="qMaps"></div>
 <footer><button id="psExplain" disabled>Explore PSF</button><canvas id="qPSF" width="300" height="160" aria-label="Estimated point-spread function"></canvas><div id="qRead"></div></footer>
 <details><summary>Methods &amp; limitations</summary>
 Deficiency is the percentage of requested PP angles without a valid ray pair. Choose a single angle to see accepted (green) or missing (black) pairs. Transmission loss is 100 × (1 − mean two-leg amplitude factor) for accepted paths only. Blank indicates no estimate. Select a reflector to restrict statistics and overlay. The overlay always shows total geometric deficiency at sampled bins on the analyzed inline. Reopen QC after regenerating or changing inline.<br>
-The selected inline is sampled at up to 181 bins. All maps use depth increasing downward. Time traces are stretched between known reflectors using vertical two-way times. The last interval uses local velocity. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
+Full inline uses every bin. Adaptive uses a work estimate from the central column. Preview caps the bin count at 61. Target selects up to 121 contiguous bins. Recalculate after changing these settings. Energy deficit compares mean squared transmission, Q and spreading to ideal unit paths, counting rejected pairs as zero. Padding dependence measures the extra fraction of accepted pairs from extending the boundary. Dense columns prioritize structural boundaries then strongest contrasts. Omitted interfaces also simplify procedural ray paths. Depth sampling follows the trace count up to 8,192 rows and 2.5 million cells. All maps use depth increasing downward. Time traces are converted using integrated vertical slowness. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
 <br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
 <br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.
-<br>Peak shift is the strongest absolute sample within half a nominal period of each nonzero model reflection, converted to metres using local Vp. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
+<br>Peak shift uses a polarity-consistent local extremum within a quarter period, quadratic refinement and nominal wavelet correlation ≥0.55. Shared peaks are unresolved. Scores are diagnostic, especially for mixed phase. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
 </details>
 <style>
 #qMaps figcaption span{margin-right:auto}
@@ -24009,11 +24070,15 @@ The selected inline is sampled at up to 181 bins. All maps use depth increasing 
 </style>
 <dialog id="qFlat" aria-labelledby="flatName">
 <header><strong id="flatName"></strong>
-<select id="flatColor" aria-label="2D palette"><option>Ocean</option><option>Blue–white–red</option><option>Grayscale</option><option>Thermal</option><option>Loss bands</option></select>
+<select id="flatColor" aria-label="2D palette"><option>Ocean</option><option>Blue–white–red</option><option>Grayscale</option><option>Thermal</option><option>Loss bands</option><option>Custom</option></select>
 <label>Gain <input id="flatGain" type="range" min="25" max="400" step="5"><output id="gainText"></output></label>
 <label><input id="flatGrid" type="checkbox">Grid</label>
 <label id="wigLabel"><input id="flatWig" type="checkbox">Wiggles</label>
 <button id="flatFit">Fit</button><button id="flatPNG">PNG</button><button id="flatBack">Back to QC</button></header>
+<div class="qcbar"><label><input type="checkbox" id="qReverse">Reverse</label>
+<select id="qClip" aria-label="2D stretch"><option>Linear</option><option>2–98 percentile</option><option>Equalize</option></select>
+<label>Low <input type="color" id="qLo"></label><label>Mid <input type="color" id="qMid"></label><label>High <input type="color" id="qHi"></label>
+<button id="qPaletteSave">Save colors</button><button id="qNative">Native PNG</button></div>
 <canvas id="flatPlot" aria-label="Distance and depth section"></canvas>
 <div id="flatRead"></div><p id="flatHint"></p>
 <footer><button id="flatPS">Explore PSF at pick</button>Scroll to zoom · Drag to pan · Click a target to pick the nearest reflector</footer>
@@ -24052,15 +24117,130 @@ const maps=Array.from({length:7},()=>{
     return {cv,title,caption,layer:document.createElement('canvas')};
 });
 const bound=(v,m=1)=>Math.max(0,Math.min(m,v)), fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';
+// Independent matching score, not a calibrated probability.
+function pickQC(trace,beds,c,f){
+    const used=new Map();
+    let variance=0,mean=0;
+    for(const a of trace)mean+=a/trace.length;
+    for(const a of trace)variance+=(a-mean)**2;
+    const floor=Math.max(1e-12,.15*Math.sqrt(variance/trace.length));
+    for(const b of beds){
+        b.shift=null;b.confidence=0;b.flag='missing';
+        if(!b.rc)continue;
+        const dt=c.domain==='Depth'?2*c.dz/b.vp:c.dt/1000;
+        const center=c.domain==='Depth'?b.z/c.dz:b.t*1000/c.dt;
+        if(center>trace.length-1)continue;
+        const half=Math.min(256,Math.max(2,Math.ceil(.65/f/dt)));
+        let winner,score=0;
+        for(let j=Math.max(1,Math.ceil(center-.25/f/dt));j<=Math.min(trace.length-2,center+.25/f/dt);j++){
+            const sign=Math.sign(b.rc),y=sign*(trace[j]-mean),a=sign*(trace[j-1]-mean),d=sign*(trace[j+1]-mean);
+            if(y<=floor||y<=a||y<d)continue;
+            const delta=.5*(a-d)/(a-2*y+d);
+            let dot=0,p=0,q=0,lo=y;
+            for(let k=Math.max(0,j-half);k<=Math.min(trace.length-1,j+half);k++){
+                const val=sign*(trace[k]-mean),w=waveValue(c,(k-j-delta)*dt);
+                dot+=w*val;p+=val*val;q+=w*w;lo=Math.min(lo,val);
+            }
+            const corr=dot/Math.sqrt(p*q||1);
+            if(y-lo<floor||corr<.25)continue;
+            const rank=corr/(1+Math.abs(j+delta-center)*dt*f);
+            if(rank>score){score=rank;winner={j,shift:(j+delta-center)*dt*b.vp/2,confidence:corr,peak:y}}
+        }
+        if(!winner)continue;
+        Object.assign(b,winner);
+        b.flag=b.confidence>=.55?'matched':'ambiguous';
+        const prev=used.get(b.j);
+        if(prev){prev.flag=b.flag='unresolved';prev.shift=null}
+        used.set(b.j,b);
+        if(b.flag!=='matched')b.shift=null;
+    }
+}
+// Executed in a worker using the exact same geological and ray kernels as generation.
+function qcColumn(c,x,y,limit,paths=true){
+    const col=c.importGrid?{x,y}:earthColumn(c,x,y);
+    const raw=eventList(c,x,y).filter(e=>e[2]>0);
+    const structural=new Set(col.bounds||[]);
+    let events=raw;
+    if(raw.length>limit){
+        const ranked=raw.slice().sort((a,b)=>Number(structural.has(b[2]))-Number(structural.has(a[2]))||Math.abs(b[1])-Math.abs(a[1]));
+        events=ranked.slice(0,limit).sort((a,b)=>a[2]-b[2]);
+    }
+    const rays=migratedRays(c,x,y,events,c.importGrid?null:col,paths);
+    const beds=events.map(([t,rc,z,vp])=>{
+        const ray=rays.get(z),pairs=ray?.pairs||[];
+        return {z,t,rc,vp,pairs,angle:Math.max(0,...pairs.map(p=>p.angle)),gain:ray?.gain||0,offset:ray?.offset||0};
+    });
+    return {x,y,beds,dropped:raw.length-events.length};
+}
+function qcWorker(){
+    self.onmessage=({data})=>{
+        const {c,xs,ys,limit,cube,compare,angle}=data,physical={...c,rayPad:0};
+        let n=0,vertices=0;
+        try{
+            for(const y of ys)for(const x of xs){
+                const col=qcColumn(c,x,y,limit,!cube);
+                const ref=compare&&c.rayPad?qcColumn(physical,x,y,limit,false):col;
+                col.beds.forEach((b,i)=>{
+                    b.physical=ref.beds[i].pairs.length;
+                    if(cube){
+                        b.count=b.pairs.length;
+                        b.energy=b.pairs.reduce((s,p)=>s+p.gain**2,0);
+                        delete b.pairs;
+                    }else for(const p of b.pairs){
+                        for(const key of ['source','receiver']){
+                            const path=p[key];
+                            vertices+=path.length;
+                            if(vertices>6000000)throw Error('Path memory limit reached. Narrow the target interval or reduce angle samples.');
+                            const packed=new Float32Array(path.length*2);
+                            path.forEach(([x,,z],j)=>{packed[2*j]=x;packed[2*j+1]=z});
+                            p[key]=packed;
+                        }
+                    }
+                });
+                postMessage({col,done:++n});
+            }
+        }catch(e){postMessage({error:e.message})}
+    };
+}
+let stopQC,cacheQC;
+function traceQC(data,progress){
+    stopQC?.();
+    const key=JSON.stringify([data.xs,data.ys,data.limit,data.c.rayPad,data.compare,data.c.rayAzimuth,data.cube]);
+    if(cacheQC?.dataset===D&&cacheQC.key===key)return Promise.resolve(cacheQC.rows);
+    if(cacheQC?.dataset!==D)cacheQC=null;
+    return new Promise((resolve,reject)=>{
+        const code=workerSource()+'\n'+qcColumn.toString()+'\n('+qcWorker.toString()+')()';
+        const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+        const worker=new Worker(url),rows=[],start=performance.now();
+        URL.revokeObjectURL(url);
+        const finish=err=>{worker.terminate();stopQC=null;if(err)reject(Error(err));else resolve(rows)};
+        stopQC=()=>finish('Calculation stopped.');
+        worker.onerror=e=>finish(e.message);
+        worker.onmessage=({data:{error,col,done}})=>{
+            if(error)return finish(error);
+            rows.push(col);
+            const total=data.xs.length*data.ys.length;
+            if(done%4===0||done===total)progress(done,total,(performance.now()-start)/done*(total-done)/1000);
+            if(done===total){
+                if(!data.cube)cacheQC={dataset:D,key,rows};
+                finish();
+            }
+        };
+        worker.postMessage(data);
+    });
+}
+
 let run=0, state, zoom=1,left=0,top=0,u=.5,v=.5,drag;
 $('qClose').onclick=()=>box.close();
-box.onclose=()=>{run++;state=null;drag=null};
+box.onclose=()=>{run++;stopQC?.();state=null;drag=null};
 $('openQuality').onclick=async()=>{
-    if(box.open)return;
-    box.showModal();
+    if(!box.open)box.showModal();
+    stopQC?.();state=null;anchorQC=null;$('qMeasurements').textContent='';$('qInspector').textContent='';arrangeQC();$('psExplain').disabled=true;
     $('qMaps').hidden=true;$('qMaps').style.display='none';
     $('qRead').textContent='';$('qPSF').hidden=true;bed.replaceChildren();
     $('qSave').disabled=true;
+    $('qCube').disabled=$('qStudyOpen').disabled=true;
+    $('qStop').disabled=false;
     const id=++run;
     try{
         if(!D||liveDirty||busy)throw Error('Finish generating the seismic section, then reopen QC.');
@@ -24068,48 +24248,43 @@ $('openQuality').onclick=async()=>{
         const y=bound(Math.round(num('iy')),c.ny-1),o=bound(Math.round(num('io')),c.nout-1);
         const f=effectFreq(c),time=c.domain!=='Depth',cols=[];
         if(!Number.isInteger(c.rayCount)||c.rayCount<1||c.rayCount>31||!(c.rayAngle>=0&&c.rayAngle<=75))throw Error('Check ray angle and sample count under Wavelet & sampling.');
-        const layers=Math.max(1,eventList(c,Math.floor(c.nx/2),y).length);
-        const work=layers*(c.importGrid?.nz||layers)*(c.rayAngle?c.rayCount:1);
-        const n=Math.min(181,c.nx,Math.max(2,Math.floor(900000/work)));
-        let depth=1,count=0,last=0,vertices=0;
-        for(let i=0;i<n;i++){
-            if(performance.now()-last>24||!i){
-                status.textContent='Tracing inline '+y+' · '+i+' / '+n+' bins';
-                await new Promise(r=>requestAnimationFrame(r));
-                if(id!==run||!box.open)return;
-                last=performance.now();
-            }
-            const x=Math.round(i*(c.nx-1)/Math.max(1,n-1)),events=eventList(c,x,y);
-            if(events.length>128)throw Error('QC supports up to 128 interfaces per column. Use a coarser model or reduce heterogeneity.');
-            const rays=migratedRays(c,x,y,events,c.importGrid?null:earthColumn(c,x,y),true);
+        const mode=val('qAccuracy'),edge=val('qEdge'),limit=num('qLimit');
+        if(edge==='physical')c.rayPad=0;
+        const focused=mode==='target',mid=Math.round((c.nx-1)*num('qCenter')/100);
+        const first=focused?Math.max(0,mid-60):0,end=focused?Math.min(c.nx-1,mid+60):c.nx-1;
+        const layers=Math.min(limit,eventList(c,mid,y).length);
+        const adaptive=Math.min(181,Math.max(5,Math.floor(900000/(Math.max(1,layers**2)*(c.rayCount||1)))));
+        const n=Math.min(end-first+1,mode==='preview'?61:mode==='balanced'?adaptive:Infinity);
+        const xs=Array.from({length:n},(_,i)=>first+Math.round(i*(end-first)/Math.max(1,n-1)));
+        const h=Math.max(2,Math.min(8192,c.ns,Math.floor(2500000/n)));
+        if(n>16384||n*h>2500000)throw Error('Use Target mode to inspect a smaller interval.');
+        status.textContent='Tracing '+n+' bins in background…';
+        const rows=await traceQC({c,xs,ys:[y],limit,compare:edge==='compare'},(j,total,sec)=>{
+            status.textContent='Tracing '+j+' / '+total+' · about '+Math.ceil(sec)+' s left';
+        });
+        if(id!==run||!box.open)return;
+        let depth=c.maxDepth||1,count=0,dropped=0;
+        for(const {x,beds,dropped:skip} of rows){
+            dropped+=skip;
             const base=index(c,x,y,o)*c.ns,trace=arr.subarray(base,base+c.ns);
-            const beds=events.filter(e=>e[2]>0).map(([t,rc,z,vp])=>{
-                const ray=rays.get(z),pairs=ray?.pairs||[],angle=Math.max(0,...pairs.map(p=>p.angle));
-                for(const pair of pairs)vertices+=pair.source.length+pair.receiver.length;
-                if(vertices>1800000)throw Error('Ray path budget reached. Reduce angle samples or grid density.');
-                const lambda=vp/f,step=time?vp*c.dt/2000:c.dz,sample=time?t*1000/c.dt:z/c.dz;
-                let peak=0,shift=null;
-                if(rc&&sample<=c.ns-1){
-                    const radius=lambda/4/step;
-                    for(let j=Math.max(0,Math.ceil(sample-radius));j<=Math.min(c.ns-1,sample+radius);j++){
-                        if(Math.abs(trace[j])>peak){peak=Math.abs(trace[j]);shift=(j-sample)*step}
-                    }
-                }
-                depth=Math.max(depth,z);
-                return {z,t,rc,vp,pairs,angle,shift,peak,gain:ray?.gain??0,offset:ray?.offset??0,
-                    scales:[lambda/4,lambda,Math.sqrt(z*lambda/2),angle>0?lambda/(4*Math.sin(angle*Math.PI/180)):null]};
-            });
+            for(const b of beds){
+                const lambda=b.vp/f;
+                b.scales=[lambda/4,lambda,Math.sqrt(b.z*lambda/2),b.angle?lambda/(4*Math.sin(b.angle*Math.PI/180)):null];
+                depth=Math.max(depth,b.z);
+            }
+            pickQC(trace,beds,c,f);
             count=Math.max(count,beds.length);
-            cols.push({x,trace,beds});
+            cols.push({x,trace,beds,material:c.importGrid?{x,y}:earthColumn(c,x,y)});
         }
         if(!count)throw Error('No reflectors found on this inline.');
-        state={cols,c,y,f,n,depth:depth*1.06,time,expected:c.rayAngle?c.rayCount:1};
+        state={cols,c,y,f,n,h,first,end,depth,time,dropped,edge,limit,expected:c.rayAngle?c.rayCount:1};
         prepareLoss();bed.add(new Option('All reflectors','-1'));
         for(let j=0;j<count;j++)bed.add(new Option('Reflector '+(j+1),j));
         $('qMaps').hidden=false;$('qMaps').style.display='';$('qPSF').hidden=false;
         $('qSave').disabled=false;
+        $('qCube').disabled=$('qStudyOpen').disabled=false;
         u=v=.5;zoom=1;left=top=0;build();
-    }catch(e){status.textContent=e.message}
+     }catch(e){if(id===run)status.textContent=e.message}finally{if(id===run)$('qStop').disabled=true}
 };
 const diagnostic=$('qLoss'),overlay=$('qOverlay');
 const bands=['#169957','#a1de56','#ffdb3b','#ff8828','#ef3546','#000000'];
@@ -24117,6 +24292,8 @@ const lossColor=t=>bands[t>=1?5:t>=.75?4:t>=.5?3:t>=.25?2:t>=.1?1:0];
 const lossName=()=>diagnostic.selectedOptions[0]?.textContent||'Illumination deficiency';
 function loss(b){
     if(!b)return null;
+    if(diagnostic.value==='energy')return 1-b.energy;
+    if(diagnostic.value==='edge')return bound((b.pairs.length-b.physical)/state.expected);
     if(diagnostic.value==='transmission')return b.pairs.length?bound(1-b.gain):null;
     if(diagnostic.value==='all')return b.deficit;
     return b.missing.includes(+diagnostic.value)?1:0;
@@ -24125,8 +24302,11 @@ function prepareLoss(){
     const {expected,c,cols}=state;
     const angles=Array.from({length:expected},(_,i)=>c.rayAngle*i/Math.max(1,expected-1));
     diagnostic.replaceChildren(new Option('Illumination deficiency','all'),new Option('Transmission loss','transmission'));
+    diagnostic.add(new Option('Energy deficit','energy'));
+    if(state.edge==='compare')diagnostic.add(new Option('Padding dependence','edge'));
     for(const a of angles)diagnostic.add(new Option('Missing '+fmt(a)+'° pair',String(a)));
     for(const col of cols)for(const b of col.beds){
+        b.energy=b.pairs.reduce((sum,p)=>sum+(p.gain*Math.exp(-Math.PI*state.f*p.time/(c.qFactor||Infinity))*(1+p.time/.3)**(-c.divergence))**2,0)/expected;
         b.deficit=(expected-b.pairs.length)/expected;
         b.missing=angles.filter(a=>!b.pairs.some(p=>Math.abs(p.angle-a)<1e-6));
     }
@@ -24156,23 +24336,25 @@ overlay.onchange=updateOverlay;
 $('qAlpha').oninput=()=>window.draw();
 diagnostic.onchange=build;
 
+$('qRun').onclick=$('openQuality').onclick;
+$('qStop').onclick=()=>stopQC?.();
 function selected(col){return +bed.value<0?col.beds:col.beds.slice(+bed.value,+bed.value+1)}
 const ramp=a=>'hsl('+(208-169*bound(a))+' 78% '+(23+39*bound(a))+'%)';
 function build(){
     if(!state)return;
-    const {cols,c,y,f,n,depth,time,expected}=state,h=360;
+    const {cols,c,y,f,n,depth,time,expected,h}=state;
     const events=cols.flatMap(selected),k=metric.selectedIndex;
     const max=events.reduce((a,b)=>Math.max(a,b.scales[k]||0),1);
     const picks=events.filter(b=>b.shift!=null),mae=picks.reduce((a,b)=>a+Math.abs(b.shift),0)/picks.length;
     for(const map of maps)map.values=new Float32Array(n*h).fill(NaN);
     const density=new Uint32Array(n*h);
     const ctx=maps.map(({layer})=>{layer.width=n;layer.height=h;return layer.getContext('2d')});
-    const scale=h/depth,dx=(n-1)/Math.max(1,(c.nx-1)*c.dx);
+    const scale=(h-1)/depth,dx=(n-1)/Math.max(1,(state.end-state.first)*c.dx);
     let high=0;
     for(const b of events)for(const pair of b.pairs)for(const path of [pair.source,pair.receiver]){
         let prev=-1;
-        for(let j=1;j<path.length;j++){
-            const [x,,z]=path[j-1],X=path[j][0]-x,Z=path[j][2]-z;
+        for(let j=2;j<path.length;j+=2){
+            const x=path[j-2]-state.first*c.dx,z=path[j-1],X=path[j]-path[j-2],Z=path[j+1]-z;
             const steps=Math.ceil(Math.max(Math.abs(X*dx),Math.abs(Z*scale),1));
             for(let a=0;a<=steps;a++){
                 const i=Math.round((x+X*a/steps)*dx),r=Math.floor((z+Z*a/steps)*scale),idx=r*n+i;
@@ -24183,13 +24365,18 @@ function build(){
     state.density=density;state.high=high;state.max=max;
     const amp=Math.max(1e-10,4*D.rms);
     cols.forEach((col,i)=>{
+        let last=0,t=0;
+        const cuts=[...new Set([col.material.water,...eventList(c,col.x,y).map(e=>e[2])].filter(z=>z>0))].sort((a,b)=>a-b);
         let j=0;
         for(let r=0;r<h;r++){
             const z=r/scale;
-            while(j<col.beds.length&&col.beds[j].z<z)j++;
-            const a=col.beds[j-1],b=col.beds[j],vp=b?.vp??a?.vp??1500;
-            const t=b?(a?.t||0)+(b.t-(a?.t||0))*(z-(a?.z||0))/(b.z-(a?.z||0)): (a?.t||0)+2*(z-(a?.z||0))/vp;
-            const val=col.trace[Math.round(time?t*1000/c.dt:z/c.dz)];
+            while(j<cuts.length&&cuts[j]<=z){
+                const cut=cuts[j++];
+                t+=2*(cut-last)/earthMaterial(c,col.material,(last+cut)/2)[0];last=cut;
+            }
+            const vp=earthMaterial(c,col.material,z)[0];
+            const sample=time?(t+2*(z-last)/vp)*1000/c.dt:z/c.dz;
+            const val=col.trace[Math.round(sample)];
             maps[0].values[r*n+i]=bound((vp-1400)/4100);
             if(val!=null)maps[1].values[r*n+i]=Math.max(-1,Math.min(1,val/amp));
             const colors=[ramp((vp-1400)/4100),val==null?'#132335':'hsl('+(val<0?207:14)+' 70% '+(96-64*bound(Math.abs(val)/amp))+'%)'];
@@ -24199,9 +24386,9 @@ function build(){
             if(hits){ctx[4].fillStyle=ramp(Math.log1p(hits)/Math.log1p(high));ctx[4].fillRect(i,r,1,1)}
         }
         for(const b of selected(col)){
-            const line=(m,color,w=6)=>{ctx[m].fillStyle=color;ctx[m].fillRect(i,Math.round(b.z*scale)-w/2,1,w)};
+            const line=(m,color,w=3)=>{ctx[m].fillStyle=color;ctx[m].fillRect(i,Math.round(b.z*scale)-w/2,1,w)};
             const row=Math.round(b.z*scale);
-            for(let j=Math.max(0,row-2);j<Math.min(h,row+3);j++){
+            for(let j=Math.max(0,row-1);j<Math.min(h,row+2);j++){
                 const idx=j*n+i;
                 maps[6].values[idx]=loss(b)??NaN;
                 maps[2].values[idx]=b.pairs.length/expected;
@@ -24209,7 +24396,7 @@ function build(){
                 maps[5].values[idx]=b.shift==null?NaN:Math.max(-1,Math.min(1,b.shift/b.scales[0]));
             }
             if(!b.pairs.length){line(0,'#fff',7);line(0,'#000',5)}else line(0,'#fff',2);
-            if(loss(b)!=null)line(6,lossColor(loss(b)),5);
+            if(loss(b)!=null)line(6,lossColor(loss(b)),3);
             if(+bed.value>=0)line(1,'#16aa7a',2);
             line(2,b.pairs.length?ramp(b.pairs.length/expected):'#ff5555');
             if(b.scales[k])line(3,ramp(b.scales[k]/max));
@@ -24217,7 +24404,7 @@ function build(){
         }
     });
     ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength',lossName()+' · %'].forEach((s,i)=>maps[i].caption.textContent=s);
-    status.textContent='Inline '+y+' · '+n+' bins · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
+    status.textContent='Inline '+y+' · '+n+' / '+c.nx+' bins ('+fmt(100*n/c.nx)+'%) · '+h+' rows · '+state.edge+' · '+state.dropped+' interfaces omitted · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
     const valid=events.map(loss).filter(t=>t!=null);
     status.textContent+=' · '+lossName()+' mean '+fmt(100*valid.reduce((a,b)=>a+b,0)/valid.length)+'% ('+valid.length+' targets)';
     if(overlay.checked)updateOverlay();
@@ -24231,15 +24418,15 @@ function draw(){
     for(const {cv,layer} of maps){
         const g=cv.getContext('2d');
         g.fillStyle='#081420';g.fillRect(0,0,720,330);
-        g.drawImage(layer,left*n,top*360,n/zoom,360/zoom,0,0,720,330);
+        g.drawImage(layer,left*n,top*state.h,n/zoom,state.h/zoom,0,0,720,330);
         const x=(u-left)*zoom*720,y=((b?.z??z)/depth-top)*zoom*330;
         g.fillStyle='#ffcd4b';g.fillRect(x,0,2,330);g.fillRect(0,y,720,2);
         g.fillStyle='#081420d9';g.fillRect(0,301,720,29);
         g.fillStyle='#fff';g.font='19px system-ui';
-        const w=(c.nx-1)*c.dx;
-        g.fillText('X '+Math.round(w*left)+'–'+Math.round(w*(left+1/zoom))+' m     Z '+Math.round(depth*top)+'–'+Math.round(depth*(top+1/zoom))+' m',10,323);
+        const w=(state.end-state.first)*c.dx;
+        g.fillText('X '+Math.round(state.first*c.dx+w*left)+'–'+Math.round(state.first*c.dx+w*(left+1/zoom))+' m     Z '+Math.round(depth*top)+'–'+Math.round(depth*(top+1/zoom))+' m',10,323);
     }
-    state.target=b;state.bin=col.x;$('psExplain').disabled=!b;
+    inspectorQC(col,z);state.target=b;state.bin=col.x;$('psExplain').disabled=!b;
     const p=$('qPSF').getContext('2d');
     p.fillStyle='#081420';p.fillRect(0,0,300,160);
     const read=$('qRead');
@@ -24255,7 +24442,7 @@ function draw(){
         p.putImageData(img,0,0);
     }
     p.fillStyle='#fff';p.font='19px system-ui';p.fillText(lateral?'PSF · '+fmt(3.75*wave)+' m wide':'PSF unavailable',8,23);
-    read.textContent='Bin '+col.x+' · X '+fmt(col.x*c.dx)+' m · reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · deficiency '+fmt(100*b.deficit)+'% · missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' · transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
+    read.textContent='Bin '+col.x+' · X '+fmt(col.x*c.dx)+' m · reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · RC '+b.rc.toFixed(4)+' · energy '+fmt(100*b.energy)+'% · '+b.flag+' (correlation '+fmt(b.confidence)+') · deficiency '+fmt(100*b.deficit)+'% · missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' · transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
 }
 for(const {cv} of maps){
     function point(e){
@@ -24277,6 +24464,453 @@ for(const {cv} of maps){
         left=bound(u-x/zoom,1-1/zoom);top=bound(v-y/zoom,1-1/zoom);draw();
     };
 }
+const titles=['Velocity','Synthetic','Illumination','Resolution','Ray density','Peak shift','Deficiency'];
+const byGroup=[[0,1,2,3,4,5,6],[2,4,6,0],[3,1,0],[1,5,6,0]];
+const group=$('qGroup'),layout=$('qLayout'),mainMap=$('qMain'),grid=$('qMaps');
+let anchorQC=null;
+titles.forEach((name,i)=>{
+    mainMap.add(new Option(name,i));
+    const label=document.createElement('label'),input=document.createElement('input');
+    input.type='checkbox';input.checked=true;label.append(input,name);$('qCustom').append(label);
+    const {cv,title}=maps[i];
+    cv.tabIndex=0;cv.setAttribute('aria-label',name+' section. Arrow keys move the pick.');
+    for(const btn of title.querySelectorAll('button'))btn.setAttribute('aria-label',name+' '+btn.textContent);
+    cv.addEventListener('click',()=>{if(state&&$('qMeasure').ariaPressed==='true')measureQC()});
+});
+function arrangeQC(){
+    const custom=group.value==='Custom';
+    $('qCustom').style.display=custom?'flex':'none';$('qCustom').hidden=!custom;
+    const ids=custom?[...$('qCustom').querySelectorAll('input')].flatMap((el,i)=>el.checked?[i]:[]):byGroup[group.selectedIndex];
+    const count=[7,1,2,2,4,6][layout.selectedIndex];
+    const order=[+mainMap.value,...ids.filter(i=>i!==+mainMap.value)].slice(0,count);
+    maps.forEach(({cv},i)=>{cv.parentNode.hidden=!order.includes(i);cv.parentNode.style.order=order.indexOf(i)});
+    const dual=['Side by side','Four','Six'].includes(layout.value);
+    grid.style.gridTemplateColumns=innerWidth<740||['Vertical','Single'].includes(layout.value)?'1fr':
+        dual?num('qSplit')+'fr '+(100-num('qSplit'))+'fr':'';
+    $('qSplit').disabled=!dual;
+    try{localStorage.setItem('qcLayout',JSON.stringify([group.selectedIndex,layout.selectedIndex,mainMap.selectedIndex,num('qSplit'),[...$('qCustom').querySelectorAll('input')].map(el=>el.checked)]))}catch{}
+}
+try{
+    const [a,b,d,s,checks]=JSON.parse(localStorage.getItem('qcLayout'));
+    group.selectedIndex=a;layout.selectedIndex=b;mainMap.selectedIndex=d;$('qSplit').value=s;
+    $('qCustom').querySelectorAll('input').forEach((e,i)=>e.checked=checks[i]);
+}catch{}
+group.onchange=()=>{mainMap.value=byGroup[group.selectedIndex]?.[0]??0;arrangeQC()};
+mainMap.onchange=layout.onchange=$('qSplit').oninput=$('qCustom').onchange=arrangeQC;
+window.addEventListener('resize',()=>{if(box.open)arrangeQC()});
+arrangeQC();
+$('qScreen').onclick=()=>{
+    const on=box.classList.toggle('qcMax');
+    box.style.cssText=on?'width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0':'';
+    $('qScreen').textContent=on?'Restore':'Fullscreen';
+};
+function inspectorQC(col,z){
+    const {c,y}=state,[vp,rho]=earthMaterial(c,col.material,z);
+    const layer=c.importGrid?-1:col.material.bounds.filter(t=>t<=z).length-1;
+    const vs=z<col.material.water?0:c.importGrid?vp/(c.vpvs||1.8):elasticVs(c,vp,layer);
+    $('qInspector').textContent='Inline '+y+' · X '+fmt(col.x*c.dx)+' m · Y '+fmt(y*c.dy)+' m · Z '+fmt(z)+' m · Vp '+fmt(vp)+' m/s · Vs estimate '+fmt(vs)+' m/s · ρ '+rho.toFixed(3)+' g/cm³ · Ip '+fmt(vp*rho)+' kRayl';
+}
+function measureQC(){
+    const {c,cols,n,depth}=state,col=cols[Math.round(u*(n-1))];
+    const x=col.x*c.dx,z=depth*v;
+    const t=col.beds.find(e=>e.z>=z);
+    const twt=t?1000*t.t-2000*(t.z-z)/t.vp:null;
+    if(!anchorQC){
+        anchorQC={x,z,twt};$('qMeasurements').textContent='Start '+fmt(x)+', '+fmt(z)+' m · click endpoint';return;
+    }
+    const dx=x-anchorQC.x,dz=z-anchorQC.z;
+    $('qMeasurements').textContent='ΔX '+fmt(dx)+' m · ΔZ '+fmt(dz)+' m · distance '+fmt(Math.hypot(dx,dz))+' m · apparent dip '+fmt(Math.atan2(dz,Math.abs(dx))*180/Math.PI)+'° · ΔTWT '+(twt!=null&&anchorQC.twt!=null?fmt(twt-anchorQC.twt)+' ms (approx.)':'—');
+    anchorQC=null;
+}
+$('qMeasure').onclick=()=>{
+    anchorQC=null;const on=$('qMeasure').ariaPressed!=='true';$('qMeasure').ariaPressed=String(on);
+    $('qMeasurements').textContent=on?'Click two locations to measure.':'';
+};
+box.addEventListener('keydown',e=>{
+    if(!state||e.target.closest('dialog')!==box||e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey)return;
+    const move={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(move){
+        e.preventDefault();u=bound(u+move[0]/Math.max(1,state.n-1));v=bound(v+move[1]/state.h);
+        left=bound(Math.max(u-1/zoom,Math.min(u,left)),1-1/zoom);
+        top=bound(Math.max(v-1/zoom,Math.min(v,top)),1-1/zoom);draw();
+    }
+    if(e.key==='Enter'&&e.target.tagName==='CANVAS')measureQC();
+    if(e.key==='f')$('qFit').click();
+    if(e.key==='m')$('qMeasure').click();
+    if(e.key==='i'){group.selectedIndex=1;group.onchange()}
+    if(e.key==='p')$('psExplain').click();
+});
+for(const input of document.querySelectorAll('#parameterScroll :is(input,select,textarea)')){
+    if(input.id&&!input.labels?.length&&!input.hasAttribute('aria-label')&&!input.hasAttribute('aria-labelledby')){
+        const l=input.previousElementSibling;
+        if(l?.matches('label:not([for])'))l.htmlFor=input.id;
+        else input.setAttribute('aria-label',input.title||input.placeholder||input.id.replace(/([A-Z])/g,' $1'));
+    }
+}
+
+// Link the main inline and property panels using the modeled vertical time curve.
+(()=>{
+const toggle=document.createElement('button');
+toggle.type='button';toggle.textContent='↔';toggle.title='Link seismic and Earth cursors';
+toggle.setAttribute('aria-label',toggle.title);toggle.ariaPressed='false';
+$('openQuality').after(toggle);
+const marker=document.createElement('span'),label=document.createElement('span');
+marker.style.cssText='position:fixed;pointer-events:none;z-index:90;width:15px;height:15px;transform:translate(-50%,-50%);border:2px solid #ffce45;box-shadow:0 0 0 1px #112033;border-radius:50%';
+label.style.cssText='position:fixed;pointer-events:none;z-index:91;padding:5px;background:#091623;color:white;font:12px system-ui;border-radius:5px';
+function hide(){marker.hidden=label.hidden=true}
+document.body.append(marker,label);hide();
+toggle.onclick=()=>{toggle.ariaPressed=String(toggle.ariaPressed!=='true');toggle.style.outline=toggle.ariaPressed==='true'?'2px solid var(--accent)':'';hide()};
+document.addEventListener('scroll',hide,true);document.addEventListener('studio-draw',hide);
+for(const cv of [$('model'),$('view')]){
+    cv.addEventListener('pointerleave',hide);
+    cv.addEventListener('pointermove',e=>{
+        hide();
+        if(!D||liveDirty||e.buttons||toggle.ariaPressed!=='true'||val('display')!=='Inline section'||val('renderStyle')==='orbitRelief')return;
+        const {c}=D,isModel=cv.id==='model',other=isModel?$('view'):$('model');
+        const s=studioPlotSizes.get(cv),d=studioPlotSizes.get(other);
+        if(!s||!d||!other.clientWidth)return;
+        const pos=studioPlotPointer(cv,e),x=(pos.x-STUDIO_PLOT_LEFT)/(s.w-STUDIO_PLOT_LEFT-(isModel?STUDIO_MODEL_RIGHT:20)),y=(pos.y-STUDIO_PLOT_TOP)/(s.h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM);
+        if(x<0||x>1||y<0||y>1)return;
+        const bin=bound(Math.round(isModel?(vpZoom.x+x/vpZoom.zx)*(c.nx-1):(zoom.x+x/zoom.zx)*c.nx-.5),c.nx-1);
+        const line=bound(Math.round(num('iy')),c.ny-1),col=c.importGrid?{x:bin,y:line}:earthColumn(c,bin,line);
+        const sample=(zoom.y+y/zoom.zy)*c.ns-.5;
+        const time=!isModel&&c.domain==='Time',target=isModel?(vpZoom.y+y/vpZoom.zy)*c.maxDepth:sample*verticalStep(c);
+        const cuts=[...new Set([col.water,...eventList(c,bin,line).map(e=>e[2]),c.maxDepth].filter(z=>z>0))].sort((a,b)=>a-b);
+        let z=0,t=0;
+        for(const end of cuts){
+            const speed=earthMaterial(c,col,(z+end)/2)[0];
+            const dz=Math.min(end-z,time?(target-t)*speed/2000:target-z);
+            if(dz<=0)break;
+            z+=dz;t+=2000*dz/speed;
+            if(z<end)break;
+        }
+        if(time&&t+1e-4<target)return;
+        const j=c.domain==='Time'?t/c.dt:z/c.dz;
+        const a=isModel?((bin+.5)/c.nx-zoom.x)*zoom.zx:(bin/Math.max(1,c.nx-1)-vpZoom.x)*vpZoom.zx;
+        const b=isModel?((j+.5)/c.ns-zoom.y)*zoom.zy:(z/c.maxDepth-vpZoom.y)*vpZoom.zy;
+        if(a<0||a>1||b<0||b>1)return;
+        const r=other.getBoundingClientRect();
+        marker.style.left=r.left+STUDIO_PLOT_LEFT+a*(d.w-STUDIO_PLOT_LEFT-(isModel?20:STUDIO_MODEL_RIGHT))+'px';
+        marker.style.top=r.top+STUDIO_PLOT_TOP+b*(d.h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM)+'px';
+        label.style.left=Math.max(0,Math.min(innerWidth-300,e.clientX+10))+'px';label.style.top=Math.max(0,e.clientY-30)+'px';
+        label.textContent='X '+fmt(bin*c.dx)+' m · Z '+fmt(z)+' m · '+fmt(t)+' ms · Vp '+fmt(earthMaterial(c,col,z)[0]);
+        marker.hidden=label.hidden=false;
+    });
+}
+})();
+
+// Sample independent real survey columns. Empty depth cells carry no observations.
+let cubeRun=0;
+$('qCube').onclick=async()=>{
+    if(!state)return;
+    const {c,depth,expected}=state;
+    if(c.ny===1){status.textContent='Survey cube needs multiple inlines. Choose 3D in Survey geometry and regenerate.';return}
+    const id=++cubeRun;
+    const size=num('qCubeSize'),channel=val('qChannel'),rows=256,which=+bed.value;
+    const axis=count=>Array.from({length:Math.min(size,count)},(_,i)=>Math.round(i*(count-1)/(Math.min(size,count)-1)));
+    const xs=axis(c.nx),ys=axis(c.ny),nx=xs.length,ny=ys.length;
+    const arr=new Float32Array(nx*ny*rows),limit=state.limit;
+    if(!$('qIso').checkValidity())return $('qIso').reportValidity();
+    $('qStop').disabled=false;
+    const threshold=num('qIso')/100;
+    status.textContent='Tracing '+nx*ny+' survey columns…';
+    try{
+        const all=await traceQC({c,xs,ys,limit,cube:true},(i,n,t)=>status.textContent='Survey · '+i+' / '+n+' · '+Math.ceil(t)+' s left');
+        if(!box.open||!state||id!==cubeRun)return;
+        let maxDepth=depth,omitted=0;
+        for(const col of all){
+            omitted+=col.dropped;
+            for(const b of col.beds)maxDepth=Math.max(maxDepth,b.z);
+        }
+        all.forEach(({beds},i)=>beds.forEach((b,j)=>{
+            if(which>=0&&which!==j)return;
+            const a=channel==='Deficiency'?1-b.count/expected:channel==='Coverage'?b.count/expected:b.energy/expected;
+            if(a<threshold)return;
+            const k=i*rows+Math.round((rows-1)*b.z/maxDepth);
+            arr[k]=Math.max(arr[k],a);
+        }));
+        const info=channel+' · ≥'+fmt(threshold*100)+'% · max per depth cell · '+fmt(maxDepth)+' m · '+omitted+' omitted targets · white = zero or unsampled · ';
+        window.openQCCube({arr,peak:1,qc:info,c:{nx,ny,ns:rows,nout:1,domain:'Depth',dx:c.dx*(c.nx-1)/(nx-1),dy:c.dy*(c.ny-1)/(ny-1),dz:maxDepth/(rows-1)}});
+        status.textContent=info+'Change the metric or threshold and rerun Survey cube.';
+    }catch(e){if(id===cubeRun)status.textContent=e.message}finally{if(id===cubeRun)$('qStop').disabled=true}
+};
+
+(()=>{
+const lab=$('qStudy'),chart=$('studyGraph'),g=chart.getContext('2d'),mode=$('studyMode'),note=$('studyNote');
+const groups={
+    'Source ghost':'ghost','Receiver ghost':'receiverGhost','Absorption':'qFactor freqDecay divergence gainDecay',
+    'Random noise':'noise coloredNoise spikeNoise burstNoise','Coherent noise':'linearNoise surfaceNoise blendNoise stripeNoise rdLowNoise',
+    'Multiples':'multiples internalMultiples waterMultiple','Conversions':'converted','Imaging':'smiles swings geoMigNoise geoEdgeDiff psfSigma',
+    'Trace defects':'staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias','Spatial variation':'rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdShift rdIllum rdPolarity geoPhaseVar geoAlias geoLineMistie geoFaultShadow geoSaltShadow',
+    'Amplitude field':'latSmooth latPatch latStripe latTrend'
+};
+for(const key in groups)$('studyEffect').add(new Option(key,key));
+const vec=n=>new Float64Array(n);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const rms=a=>Math.sqrt(sum(a.map(v=>v*v))/a.length);
+const peak=a=>a.reduce((x,y)=>Math.max(x,Math.abs(y)),1e-15);
+const corr=(a,b)=>sum(a.map((x,i)=>x*b[i]))/(a.length*rms(a)*rms(b)||1);
+let csv,job,revision=0;
+function bandwidth(b,hz,k){
+    if(!b.angle){note.textContent='No angular aperture. Select an illuminated target.';return}
+    const n=401,dx=b.vp/hz/40,x=vec(n).map((_,i)=>(i-200)*dx);
+    const lateral=x.map(d=>point(b,hz,d,0,k)),vertical=x.map(d=>point(b,hz,0,d,k));
+    function metrics(a){
+        const edge=a.findIndex((v,i)=>i>=200&&v<.5);
+        const zero=a.findIndex((v,i)=>i>=200&&v<=0);
+        const outside=a.map((v,i)=>zero>=0&&Math.abs(i-200)>=zero-200?v:0);
+        return 'FWHM '+(edge<0?'outside window':fmt(2*x[edge])+' m')+' · sidelobe energy '+(zero<0?'no zero in window':fmt(100*(rms(outside)/rms(a))**2)+'%');
+    }
+    const mtf=vec(n).map((_,j)=>{
+        let re=0,im=0;
+        for(let i=0;i<n;i++){const a=Math.PI*i*j/n;re+=lateral[i]*Math.cos(a);im+=lateral[i]*Math.sin(a)}
+        return Math.hypot(re,im);
+    });
+    const norm=peak(mtf);
+    profiles(['Lateral','Vertical','Lateral MTF'],[lateral,vertical,mtf.map(v=>v/norm)],x,'m');
+    table(['distance_m','lateral','vertical','cycles_per_m','mtf'],[x,lateral,vertical,x.map((_,j)=>j/(2*n*dx)),mtf.map(v=>v/norm)]);
+    note.textContent='Lateral '+metrics(lateral)+' · vertical '+metrics(vertical)+'. First two tracks use distance from the target. MTF uses spatial frequency 0 to '+(1/(2*dx)).toPrecision(3)+' cycles/m, downward. Sidelobes are measured beyond the first zero. Symmetry and zero displacement are imposed by these local kernels.';
+}
+function detect(b,hz,th){
+    const times=vec(301).map((_,i)=>(i-100)*.01/hz),dt=2*th/b.vp;
+    const w=t=>{const a=(Math.PI*hz*t)**2;return (1-2*a)*Math.exp(-a)};
+    const top=times.map(t=>b.rc*w(t)),base=times.map(t=>-b.rc*w(t-dt));
+    const sumTrace=top.map((a,i)=>a+base[i]),scaled=sumTrace.map(a=>a*Math.sqrt(b.energy));
+    profiles(['Top','Base','Interference','Illumination scaled'],[top,base,sumTrace,scaled],times.map(t=>t*1000),'ms');
+    note.textContent='Trial bed '+th+' m · tuning '+fmt(b.vp/(4*hz))+' m · '+(th<b.vp/(4*hz)?'likely interference':'above nominal tuning')+' · two-way separation '+fmt(dt*1000)+' ms · relative peak '+fmt(100*peak(scaled)/peak(top))+'%. Equal and opposite interfaces, independently scaled tracks, energy at model frequency. A deep base may fall outside this three-period window. This is a sensitivity test, not a detection probability.';
+}
+function azimuth(b,col){
+    const {c,y,expected}=state;
+    if(c.ny===1){note.textContent='Azimuth coverage requires a 3D survey.';return}
+    const az=vec(12).map((_,i)=>15*i),coverage=vec(12),energy=vec(12);
+    az.forEach((a,i)=>{
+        const cc={...c,rayAzimuth:a},events=eventList(cc,col.x,y);
+        const ray=migratedRays(cc,col.x,y,events,cc.importGrid?null:col.material,false,b.z).get(b.z);
+        coverage[i]=100*(ray?.fold||0)/expected;
+        energy[i]=100*sum((ray?.pairs||[]).map(p=>p.gain**2))/expected;
+    });
+    profiles(['Coverage %','Transmission energy %'],[coverage,energy],az,'deg');
+    note.textContent='12 reciprocal PP directions sampled every 15°. Full interfaces at the selected bin. Directional coverage mean '+fmt(sum(coverage)/12)+'% · spread '+fmt(Math.max(...coverage)-Math.min(...coverage))+' percentage points.';
+}
+function table(names,series){
+    csv=[names.join(',')];
+    for(let i=0;i<series[0].length;i++)csv.push(series.map(a=>a[i]??'').join(','));
+}
+function clear(){
+    g.fillStyle='#081725';g.fillRect(0,0,1152,456);g.font='16px system-ui';g.textAlign='left';
+}
+function profiles(labels,series,axis,unit){
+    clear();
+    const w=1070/labels.length;
+    g.fillStyle='#add2ec';g.fillText(unit,8,24);
+    for(let j=0;j<=5;j++){
+        const y=54+74*j;
+        g.fillText(fmt(axis[Math.round(j*(axis.length-1)/5)]),4,y+4);
+        g.fillStyle='#203950';g.fillRect(73,y,1070,1);g.fillStyle='#add2ec';
+    }
+    series.forEach((a,i)=>{
+        const x=76+i*w,min=a.reduce((m,t)=>Math.min(m,t),Infinity),max=a.reduce((m,t)=>Math.max(m,t),-Infinity);
+        const lo=min<0?-peak(a):min,hi=min<0?peak(a):max;
+        g.fillStyle=i%2?'#ffc283':'#78e0d2';g.strokeStyle=g.fillStyle;
+        g.fillText(labels[i],x+4,24,w-8);g.fillText(fmt(lo)+' … '+fmt(hi),x+4,449,w-6);
+        g.beginPath();a.forEach((t,j)=>g.lineTo(x+4+(w-10)*(t-lo)/(hi-lo||1),54+370*j/(a.length-1)));g.stroke();
+    });
+    table([unit,...labels],[axis,...series]);
+}
+function well(col){
+    const {c,h,depth,y,time}=state,dz=depth/(h-1),z=vec(h),vp=vec(h),rho=vec(h),ip=vec(h),rc=vec(h),t=vec(h),syn=vec(h),obs=vec(h);
+    for(let i=0;i<h;i++){
+        z[i]=i*dz;
+        [vp[i],rho[i]]=earthMaterial(c,col.material,z[i]);
+        ip[i]=vp[i]*rho[i];
+        if(i){rc[i]=(ip[i]-ip[i-1])/(ip[i]+ip[i-1]);t[i]=t[i-1]+2000*dz/vp[i-1]}
+        obs[i]=col.trace[Math.round(time?t[i]/c.dt:z[i]/c.dz)]||0;
+    }
+    for(let i=1;i<h;i++)if(rc[i]){
+        const r=Math.min(h,Math.ceil(waveHalf(c)*vp[i-1]/(2*dz)));
+        for(let j=Math.max(0,i-r);j<=Math.min(h-1,i+r);j++)syn[j]+=rc[i]*waveValue(c,2*(j-i)*dz/vp[i-1]);
+    }
+    return {z,vp,rho,ip,rc,t,syn,obs,dz};
+}
+function invert(log,b,hz){
+    const {obs,ip,z,dz}=log,n=z.length,method=$('studyInv').selectedIndex;
+    const radius=Math.max(1,Math.min(80,Math.ceil(b.vp/(hz*dz))));
+    const wave=vec(2*radius+1).map((_,k)=>{
+        const a=(Math.PI*hz*2*(k-radius)*dz/b.vp)**2;return (1-2*a)*Math.exp(-a)
+    });
+    const filter=a=>a.map((_,i)=>{
+        let y=0;for(let j=-radius;j<=radius;j++)y+=(a[i+j]||0)*wave[j+radius];return y;
+    });
+    const smooth=a=>a.map((_,i)=>{
+        const low=Math.max(0,i-radius),high=Math.min(n,i+radius+1);return sum(a.subarray(low,high))/(high-low);
+    });
+    const base=smooth(ip),alpha=.88/sum(wave.map(Math.abs))**2;
+    let r=method===0?obs.slice():vec(n);
+    if(method===4){
+        // Match the observed spectrum to the model log-impedance spectrum in octave bands.
+        const logIp=ip.map(Math.log),reference=logIp.map((v,i)=>v-smoothLog(i));
+        function smoothLog(i){const a=logIp.subarray(Math.max(0,i-radius),Math.min(n,i+radius+1));return sum(a)/a.length}
+        let last=obs;
+        for(let stride=1;stride<=radius;stride*=2){
+            const blur=a=>a.map((v,i)=>(2*v+(a[i-stride]??v)+(a[i+stride]??v))/4);
+            const next=blur(last),band=last.map((v,i)=>v-next[i]),model=blur(reference);
+            const target=rms(reference.map((v,i)=>v-model[i]));
+            let integral=0;const shape=band.map(v=>integral+=v),scale=target/(rms(shape)||1);
+            r=r.map((v,i)=>v+scale*shape[i]);last=next;
+        }
+        profiles(['True Δln Z','Colored Δln Z','Error'],[reference,r,r.map((v,i)=>v-reference[i])],z,'m');
+        note.textContent='Relative log impedance. Octave-scale integrated trace bands are scaled to the known well spectrum. This synthetic calibration uses the target well and is optimistic.';return;
+    }
+    if(method)for(let k=0;k<24;k++){
+        const pred=filter(r),grad=filter(obs.map((v,i)=>v-pred[i]));
+        r=r.map((v,i)=>{
+            const w=v+alpha*(grad[i]-.01*v);
+            return method===2?Math.sign(w)*Math.max(0,Math.abs(w)-.002*alpha):w;
+        });
+    }
+    let integral=0;
+    const logR=r.map(v=>integral+=2*Math.atanh(Math.max(-.95,Math.min(.95,v))));
+    const low=smooth(logR),estimate=logR.map((v,i)=>(method===1?base[i]:ip[0])*Math.exp(Math.max(-5,Math.min(5,v-(method===1?low[i]:0)))));
+    const pred=filter(r),res=obs.map((v,i)=>v-pred[i]);
+    profiles(['True Ip','Prior','Inverted Ip','Observed','Predicted','Residual'],[ip,method===1?base:ip.map(()=>ip[0]),estimate,obs,pred,res],z,'m');
+    note.textContent='Ip RMSE '+fmt(rms(ip.map((v,i)=>v-estimate[i])))+' kRayl · residual RMS '+rms(res).toPrecision(4)+'. Recursive mode treats amplitudes as reflectivity. Iterative modes use 24 damped gradient steps with a stationary Ricker wavelet at target velocity. Model constrained restores the smoothed true log trend. Absolute scale uses known surface impedance. Use clean, amplitude-preserved data.';
+}
+function isolate(col,token){
+    const {c,y}=state,key=val('studyEffect'),ids=groups[key].split(' ');
+    const clean={...c};for(const k of Object.values(groups).join(' ').split(' '))clean[k]=0;
+    const single={...clean},without={...c};
+    for(const k of ids){single[k]=c[k];without[k]=0}
+    const src=workerSource()+'\n'+lateralGain.toString()+'\nonmessage=({data:{configs,x,y}})=>{postMessage(configs.map(c=>{const i=y*c.nx+x,g=lateralGain(c,x,y);return traceBlock(c,i,i+1).map(v=>v*g)}))}';
+    const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
+    job=new Worker(url);URL.revokeObjectURL(url);
+    job.onerror=e=>note.textContent=e.message;
+    job.onmessage=e=>{
+        if(token!==revision)return;
+        const [base,one,all,minus]=e.data,diff=all.map((v,i)=>v-minus[i]);
+        const axis=vec(c.ns).map((_,i)=>i*verticalStep(c));
+        const labels=['Clean','Single','Combined','Without','Difference'],series=[base,one,all,minus,diff];
+        if($('studySpectrum').checked){
+            const n=Math.min(4096,c.ns);
+            const spectra=series.map(samples=>{
+
+                // Power-of-two zero padding and Hann taper.
+                const size=2**Math.ceil(Math.log2(n)),a=vec(size),b=vec(size);
+                for(let i=0;i<n;i++)a[i]=samples[i]*(.5-.5*Math.cos(2*Math.PI*i/(n-1)));
+                for(let i=1,j=0;i<size;i++){
+                    let bit=size>>1;
+                    while(j&bit){j^=bit;bit>>=1}j^=bit;
+                    if(i<j)[a[i],a[j]]=[a[j],a[i]];
+                }
+                for(let span=2;span<=size;span*=2)for(let i=0;i<size;i+=span)for(let j=0;j<span/2;j++){
+                    const k=i+j,l=k+span/2,phi=-2*Math.PI*j/span;
+                    const u=a[l]*Math.cos(phi)-b[l]*Math.sin(phi),v=a[l]*Math.sin(phi)+b[l]*Math.cos(phi);
+                    a[l]=a[k]-u;b[l]=b[k]-v;a[k]+=u;b[k]+=v;
+                }
+                return vec(size/2+1).map((_,i)=>2*Math.hypot(a[i],b[i])/n);
+            });
+            const freq=vec(spectra[0].length).map((_,i)=>i/((spectra[0].length-1)*2*verticalStep(c))*(c.domain==='Depth'?1:1000));
+            profiles(labels,spectra,freq,c.domain==='Depth'?'cyc/m':'Hz');
+        }else profiles(labels,series,axis,c.domain==='Depth'?'m':'ms');
+        note.textContent=key+' · '+(ids.some(k=>+c[k])?'enabled':'off in model')+' · removed RMS '+rms(diff).toPrecision(4)+' · correlation '+corr(all,minus).toFixed(3)+'. Same seed and geometry, before survey-wide compensation. Difference = combined minus run without group. Random draws and nonlinear interactions can change.';
+        job.terminate();$('studyCSV').disabled=false;
+    };
+    job.postMessage({configs:[clean,single,c,without],x:col.x,y});
+}
+function point(b,hz,x,z,kind){
+    const lambda=b.vp/hz;
+    if(!b.angle)return 0;
+    const w=lambda/(4*Math.sin(b.angle*Math.PI/180));
+    const ricker=t=>(1-2*t*t)*Math.exp(-t*t);
+    if(kind===1)return Math.exp(-4*Math.LN2*(x/w)**2)*ricker(2*Math.PI*z/lambda);
+    let sum=0,weight=0;
+    for(const pair of b.pairs){
+        const a=pair.angle*Math.PI/180;
+        for(const sign of [-1,1]){
+            const station=sign*b.z*Math.tan(a);
+            const delay=kind===2?Math.hypot(x-station,b.z+z)-Math.hypot(station,b.z):z*Math.cos(a)+sign*x*Math.sin(a);
+            sum+=pair.gain*ricker(2*Math.PI*delay/lambda);weight+=pair.gain;
+        }
+    }
+    return sum/(weight||1);
+}
+function spatial(b,hz){
+    const {cols,n,depth,c}=state,k=$('studyKernel').selectedIndex;
+    const nx=Math.min(321,n),nz=360,dz=depth/(nz-1),dx=Math.max(1,(cols.at(-1).x-cols[0].x)*c.dx/Math.max(1,nx-1));
+    const field=vec(nx*nz),truth=vec(nx*nz);
+    let skipped=0;
+    for(let i=0;i<nx;i++){
+        const col=cols[Math.round(i*(n-1)/Math.max(1,nx-1))];
+        for(const e of selected(col)){
+            const row=Math.round(e.z/dz);truth[row*nx+i]+=e.rc;
+            if(!e.angle){skipped++;continue}
+            const lambda=e.vp/hz,rx=Math.min(12,Math.ceil(lambda/(2*dx*Math.sin(e.angle*Math.PI/180)))),rz=Math.min(16,Math.ceil(lambda/dz));
+            for(let x=Math.max(0,i-rx);x<=Math.min(nx-1,i+rx);x++)
+                for(let z=Math.max(0,row-rz);z<=Math.min(nz-1,row+rz);z++)
+                    field[z*nx+x]+=e.rc*Math.sqrt(e.energy)*point(e,hz,(x-i)*dx,z*dz-e.z,k);
+        }
+    }
+    clear();csv=['x_m,z_m,reflectivity,psf_response'];
+    for(let i=0;i<field.length;i++)csv.push([cols[0].x*c.dx+(i%nx)*dx,Math.floor(i/nx)*dz,truth[i],field[i]].join(','));
+    [truth,field].forEach((a,j)=>{
+        const max=Math.max(rms(a)*4,1e-12);
+        g.fillStyle='#fff';g.fillText(j?'Spatially varying response':'Reflectivity',12+570*j,24);
+        for(let i=0;i<a.length;i++){
+            const v=a[i]/max;
+            g.fillStyle='hsl('+(v<0?210:8)+' 75% '+(95-60*bound(Math.abs(v)))+'%)';
+            g.fillRect(12+570*j+i%nx*555/nx,38+Math.floor(i/nx),Math.ceil(555/nx),1);
+        }
+    });
+    g.fillStyle='#ffca5b';g.fillText('Target response',12,433);g.beginPath();g.strokeStyle='#ffca5b';
+    for(let i=-200;i<=200;i++)g.lineTo(690+i*2,427-24*point(b,hz,i*b.vp/hz/60,0,k));g.stroke();
+    note.textContent='X '+fmt(cols[0].x*c.dx)+'–'+fmt(cols.at(-1).x*c.dx)+' m · depth 0–'+fmt(depth)+' m · independent 4 RMS clipping. '+skipped+' targets lack angular aperture. Response uses local amplitude and nominal model energy. Finite kernel ±12 bins / ±16 rows. Angle spectrum uses symmetric plane waves. Point migration sums homogeneous zero-offset diffraction times over inferred stations. Neither represents a measured survey PSF.';
+}
+function runStudy(){
+    if(!state)return;
+    const token=++revision;job?.terminate();clear();csv=null;
+    const i=num('studyBin'),col=state.cols[i],hz=num('studyHz'),th=num('studyThickness'),m=mode.selectedIndex;
+    const b=selected(col).reduce((a,b)=>!a||Math.abs(b.z-v*state.depth)<Math.abs(a.z-v*state.depth)?b:a,null);
+    $('studyCSV').disabled=true;note.textContent='';
+    $('studySpectrum').parentElement.style.display=m===2?'flex':'none';
+    $('studyThickness').parentElement.style.display=m===5||m===6?'flex':'none';
+    $('studyHz').parentElement.style.display=[1,3,4,5,6].includes(m)?'flex':'none';
+    $('studyInv').hidden=m!==1;$('studyEffect').hidden=m!==2;$('studyKernel').hidden=m!==3&&m!==4;
+    if(!b||hz<1||hz>250||th<1||th>1000){$('studyInfo').textContent='Select a bin with a target, 1–250 Hz and thickness 1–1000 m.';return}
+    $('studyInfo').textContent='Bin '+col.x+' · Z '+fmt(b.z)+' m · Vp '+fmt(b.vp)+' m/s · '+b.flag+' · reference '+fmt(state.f)+' Hz';
+    if(m===2){note.textContent='Synthesizing controlled comparison…';isolate(col,token);return}
+    if(m===3)spatial(b,hz);
+    else if(m===4)bandwidth(b,hz,$('studyKernel').selectedIndex);
+    else if(m===6)detect(b,hz,th);
+    else if(m===7)azimuth(b,col);
+    else if(m===5){
+        const freq=vec(120).map((_,i)=>i+1);
+        const tune=freq.map(f=>b.vp/(4*f)),width=tune.map(t=>b.angle?t/Math.sin(b.angle*Math.PI/180):0);
+        const energy=freq.map(f=>sum(b.pairs.map(p=>(p.gain*Math.exp(-Math.PI*f*p.time/(state.c.qFactor||Infinity))*(1+p.time/.3)**(-state.c.divergence))**2))/state.expected);
+        profiles(['Tuning m','Width m','Energy %','Thickness / tuning'],[tune,width,energy.map(x=>100*x),tune.map(t=>th/t)],freq,'Hz');
+        const q=b.vp/(4*hz);
+        note.textContent='At '+hz+' Hz, '+fmt(th)+' m is '+fmt(th/q)+' × tuning ('+fmt(q)+' m). '+(th<q?'Likely top/base interference.':'Above the tuning estimate.')+' Coverage '+fmt(100*(1-b.deficit))+'% · |RC| '+Math.abs(b.rc).toFixed(3)+' · '+(b.angle?'lateral width '+fmt(q/Math.sin(b.angle*Math.PI/180))+' m':'width unavailable, zero plotted')+'. Frequency increases downward. Nominal path energy includes transmission, Q and spreading. These indicators cannot guarantee detection.';
+    }else{
+        const log=well(col);
+        if(m===1)invert(log,b,hz);
+        else{
+            const {vp,rho,ip,z,rc,t,syn,obs}=log;
+            profiles(['Vp m/s','ρ g/cm³','Ip kRayl','TWT ms','RC','Well','Trace'],[vp,rho,ip,t,rc,syn,obs],z,'m');
+            note.textContent='Zero-lag normalized correlation '+corr(obs,syn).toFixed(3)+' · modeled well uses sampled normal-incidence reflectivity and the configured source wavelet. The trace includes enabled modeling effects. Vertical time is integrated from sampled Vp.';
+        }
+    }
+    $('studyCSV').disabled=!csv;
+}
+$('qStudyOpen').onclick=()=>{
+    if(!state)return;
+    $('studyBin').max=state.n-1;$('studyBin').value=Math.round(u*(state.n-1));$('studyHz').value=state.f;
+    lab.showModal();runStudy();
+};
+$('studyRun').onclick=mode.onchange=$('studySpectrum').onchange=$('studyBin').onchange=$('studyInv').onchange=$('studyEffect').onchange=$('studyKernel').onchange=runStudy;
+$('studyCSV').onclick=()=>{if(csv)download('study-'+mode.selectedIndex+'.csv',[csv.join('\n')],'text/csv')};
+$('studyPNG').onclick=()=>chart.toBlob(blob=>download('study.png',[blob],'image/png'));
+$('studyClose').onclick=()=>lab.close();
+lab.onclose=()=>{revision++;job?.terminate();csv=null};
+})();
+
 // Relief coordinates are inline distance, depth and normalized QC value.
 const orbit=$('qOrbit'), scene=$('qScene'), palette=$('qPalette'), style=$('qStyle');
 const fields=[
@@ -24350,7 +24984,7 @@ function renderRelief(){
         line(project(j/10,0,0),project(j/10,1,0));line(project(0,j/10,0),project(1,j/10,0));
     }
     const signed=active===1||active===5;
-    const rgb=layer.getContext('2d').getImageData(0,0,n,360).data;
+    const rgb=layer.getContext('2d').getImageData(0,0,n,state.h).data;
     function color(i,t){
         const v=bound(signed?.5+t*s.gain/200:t*s.gain/100);
         if(active===6&&!s.palette)return lossColor(t);
@@ -24362,16 +24996,16 @@ function renderRelief(){
     }
     // Draw far rows and columns first for the orthographic camera.
     const dz=origin?4:2,dx=origin?2:1;
-    const point=(x,z)=>project(x/Math.max(1,n-1),z/359,values[z*n+x]);
-    for(let r=0;r<360;r+=dz){
-        const z=Math.cos(a)<0?359-r:r;
+    const point=(x,z)=>project(x/Math.max(1,n-1),z/(state.h-1),values[z*n+x]);
+    for(let r=0;r<state.h;r+=dz){
+        const z=Math.cos(a)<0?(state.h-1)-r:r;
         for(let j=0;j<n;j+=dx){
             const x=Math.sin(a)<0?n-1-j:j,i=z*n+x,t=values[i];
             if(!Number.isFinite(t)||Math.abs(t)*100<s.cut)continue;
             const p=point(x,z),ink=color(i,t);
             g.fillStyle=ink;g.strokeStyle=ink;
             const X=x+dx,Z=z+dz;
-            if(s.style===2||X>=n||Z>=360||![z*n+X,Z*n+X,Z*n+x].every(k=>Number.isFinite(values[k])&&Math.abs(values[k])*100>=s.cut)){
+            if(s.style===2||X>=n||Z>=state.h||![z*n+X,Z*n+X,Z*n+x].every(k=>Number.isFinite(values[k])&&Math.abs(values[k])*100>=s.cut)){
                 g.fillRect(p[0],p[1],2,2);continue;
             }
             g.beginPath();g.moveTo(...p);g.lineTo(...point(X,z));g.lineTo(...point(X,Z));g.lineTo(...point(x,Z));g.closePath();
@@ -24400,8 +25034,18 @@ const hints=[
     'Lower loss is better. Black marks 100% loss in the loss palette. Missing paths have no transmission estimate.'
 ];
 function ink(t){
-    const a=bound(t);
+    let a=bound(t);
+    if(opt.color!==4){
+        if(opt.stretch===1)a=bound((a-opt.p2)/Math.max(.0001,opt.p98-opt.p2));
+        if(opt.stretch===2)a=opt.cdf[Math.round(a*255)];
+        if(opt.reverse)a=1-a;
+    }
     switch(opt.color){
+        case 5:{
+            const i=a<.5?0:1,d=a*2-i;
+            const channel=(j,k)=>parseInt(opt.stops[j].slice(k,k+2),16);
+            return 'rgb('+[1,3,5].map(k=>Math.round(channel(i,k)*(1-d)+channel(i+1,k)*d)).join(',')+')';
+        }
         case 4:return lossColor(a);
         case 1:return 'hsl('+(a<.5?212:8)+' 82% '+(99-118*Math.abs(a-.5))+'%)';
         case 2:return 'hsl(0 0% '+a*100+'%)';
@@ -24414,8 +25058,17 @@ function shade(){
     const signed=id===1||id===5;
     range=[4100,4*D.rms,expected,max,Math.log1p(high),.25,100][id];
     units=['m/s','amplitude','pairs','m','crossings','λ','%'][id];
-    texture=document.createElement('canvas');texture.width=n;texture.height=360;
+    texture=document.createElement('canvas');texture.width=n;texture.height=state.h;
     const g=texture.getContext('2d');
+    const bins=new Float64Array(256);
+    let total=0;
+    for(const v of maps[id].values)if(Number.isFinite(v)){
+        bins[Math.round(255*bound(signed?.5+v/2:v))]++;total++;
+    }
+    let accum=0;
+    opt.cdf=bins.map(n=>(accum+=n)/Math.max(1,total));
+    opt.p2=opt.cdf.findIndex(v=>v>=.02)/255;
+    opt.p98=opt.cdf.findIndex(v=>v>=.98)/255;
     maps[id].values.forEach((t,i)=>{
         if(!Number.isFinite(t))return;
         g.fillStyle=ink(signed?.5+t*opt.gain/200:t*(opt.color===4?1:opt.gain/100));
@@ -24427,17 +25080,17 @@ function shade(){
 function paint(){
     if(!panel.open)return;
     const {n,c,depth,cols}=state,W=plot.width=Math.round(plot.clientWidth*1.5),H=plot.height=Math.round(plot.clientHeight*1.5);
-    const g=plot.getContext('2d'),w=W-105,h=H-125,x=79,y=42,L=(c.nx-1)*c.dx;
+    const g=plot.getContext('2d'),w=W-105,h=H-125,x=79,y=42,L=(state.end-state.first)*c.dx;
     area={x,y,w,h};
     g.fillStyle='#091623';g.fillRect(0,0,W,H);
     g.imageSmoothingEnabled=false;
-    g.drawImage(texture,left*n,top*360,n/zoom,360/zoom,x,y,w,h);
+    g.drawImage(texture,left*n,top*state.h,n/zoom,state.h/zoom,x,y,w,h);
     g.font='17px system-ui';g.fillStyle='#dce9f7';g.strokeStyle='#90adc36b';
     g.fillText('Z (m)',8,26);g.fillText('X (m)',W-65,26);
     const nx=Math.max(2,Math.floor(w/125)),nz=Math.max(2,Math.floor(h/75));
     for(let i=0;i<=nx;i++){
         const a=i/nx;
-        g.textAlign='center';g.fillText(fmt(L*(left+a/zoom)),x+w*a,y-10);
+        g.textAlign='center';g.fillText(fmt(state.first*c.dx+L*(left+a/zoom)),x+w*a,y-10);
         if(opt.grid)g.strokeRect(x+w*a,y,0,h);
     }
     g.textAlign='right';
@@ -24452,9 +25105,9 @@ function paint(){
         g.strokeStyle='#162032';
         for(let i=0;i<n;i+=step){
             g.beginPath();
-            for(let j=0;j<360;j++){
+            for(let j=0;j<state.h;j++){
                 const t=maps[1].values[j*n+i];
-                if(Number.isFinite(t))g.lineTo(x+w*((i+.5)/n-left)*zoom+t*opt.gain*.13,y+h*((j+.5)/360-top)*zoom);
+                if(Number.isFinite(t))g.lineTo(x+w*((i+.5)/n-left)*zoom+t*opt.gain*.13,y+h*((j+.5)/state.h-top)*zoom);
             }
             g.stroke();
         }
@@ -24472,7 +25125,7 @@ function paint(){
         g.textAlign=t===0?'left':t===1?'right':'center';
         g.fillText(Number(value.toPrecision(4))+' '+units,x+t*w,H-20);
     }
-    const i=Math.round(u*(n-1)),row=bound(Math.floor(v*360),359),col=cols[i];
+    const i=Math.round(u*(n-1)),row=bound(Math.floor(v*state.h),(state.h-1)),col=cols[i];
     const b=selected(col).reduce((a,e)=>!a||Math.abs(e.z-depth*v)<Math.abs(a.z-depth*v)?e:a,null);
     const t=maps[id].values[row*n+i];
     const value=[1400+4100*t,t*range,b?.pairs.length,b?.scales[metric.selectedIndex],state.density[row*n+i],b?.shift,loss(b)==null?null:100*loss(b)][id];
@@ -24488,9 +25141,23 @@ function show(i){
     $('flatHint').textContent=hints[i]+([2,3,5,6].includes(i)?' Blank space has no mapped value.':'');
     gain.disabled=opt.color===4;gain.value=opt.gain;colors.selectedIndex=opt.color;$('flatGrid').checked=opt.grid;
     $('wigLabel').style.display=id===1?'flex':'none';$('flatWig').checked=opt.wig;
+    opt.stops??=['#233e94','#e8f3ef','#d64021'];
+    $('qClip').selectedIndex=opt.stretch||0;$('qReverse').checked=!!opt.reverse;
+    for(const [i,k] of ['qLo','qMid','qHi'].entries())$(k).value=opt.stops[i];
     panel.showModal();shade();
 }
 maps.forEach(({title},i)=>title.querySelector('button').onclick=()=>show(i));
+try{const saved=JSON.parse(localStorage.getItem('qc2d'));saved?.forEach((e,i)=>Object.assign(prefs[i],e))}catch{}
+$('qReverse').onchange=e=>{opt.reverse=e.target.checked;shade()};
+$('qClip').onchange=e=>{opt.stretch=e.target.selectedIndex;shade()};
+for(const [i,k] of ['qLo','qMid','qHi'].entries())$(k).onchange=()=>{
+    opt.stops[i]=$(k).value;colors.selectedIndex=5;colors.onchange();
+};
+$('qPaletteSave').onclick=()=>{
+    try{localStorage.setItem('qc2d',JSON.stringify(prefs,(k,v)=>k==='cdf'?undefined:v));$('flatHint').textContent='Saved on this browser.'}
+    catch{$('flatHint').textContent='Settings retained for this session only.'}
+};
+$('qNative').onclick=()=>texture.toBlob(blob=>download('qc-grid-'+id+'.png',[blob],'image/png'));
 gain.oninput=()=>{opt.gain=+gain.value;shade()};
 colors.onchange=()=>{opt.color=colors.selectedIndex;gain.disabled=opt.color===4;shade()};
 $('flatGrid').onchange=e=>{opt.grid=e.target.checked;paint()};
@@ -24560,8 +25227,8 @@ bed.onchange=metric.onchange=build;
 $('qFit').onclick=()=>{zoom=1;left=top=0;draw()};
 $('qSave').onclick=()=>{
     if(!state)return;
-    const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m,requested_pairs,deficiency_pct,missing_angles_deg,transmission_loss_pct'];
-    for(const col of state.cols)for(const b of selected(col))rows.push([state.y,col.x,col.x*state.c.dx,col.beds.indexOf(b)+1,b.z,b.t*1000,b.vp,state.f,b.pairs.length,b.angle,b.offset,b.gain,...b.scales,b.shift,state.expected,100*b.deficit,b.missing.join('|'),b.pairs.length?100*(1-b.gain):null].join(','));
+    const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m,requested_pairs,deficiency_pct,missing_angles_deg,transmission_loss_pct,pick_status,correlation,physical_pairs,energy_pct,edge_dependence_pct'];
+    for(const col of state.cols)for(const b of selected(col))rows.push([state.y,col.x,col.x*state.c.dx,col.beds.indexOf(b)+1,b.z,b.t*1000,b.vp,state.f,b.pairs.length,b.angle,b.offset,b.gain,...b.scales,b.shift,state.expected,100*b.deficit,b.missing.join('|'),b.pairs.length?100*(1-b.gain):null,b.flag,b.confidence,state.edge==='extended'?null:b.physical,b.energy*100,state.edge==='compare'?100*(b.pairs.length-b.physical)/state.expected:null].join(','));
     download('inline-'+state.y+'-quality.csv',[rows.join('\n')],'text/csv');
 };
 })();

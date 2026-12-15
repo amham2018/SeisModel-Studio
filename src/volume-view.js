@@ -153,7 +153,7 @@ function setup(){
     program=prog;gl.useProgram(program);
 }
 function description(){
-    return dims.join(' × ')+' samples'+(data.c.nout>1?' · offset index '+offset:'')+' · Display axes scaled for viewing. ';
+    return (data.qc||'')+dims.join(' × ')+' samples'+(data.c.nout>1?' · offset index '+offset:'')+' · Display axes scaled for viewing. ';
 }
 function fallback(reason){
     release();mode.value='Sections';gpu.hidden=true;
@@ -220,15 +220,18 @@ gpu.addEventListener('webglcontextlost',e=>{
     if(data)fallback('Graphics context lost');
 });
 mode.onchange=changeMode;
-$('openVolume').onclick=()=>{
+window.openQCCube=dataset=>openVolumeData(dataset);
+$('openVolume').onclick=()=>openVolumeData(D);
+function openVolumeData(dataset){
     if(!D?.arr){$('status').textContent='Error: Generate a seismic survey before opening the 3D viewer.';return}
-    data=D;
+    data=dataset;cache.clear();
+    dialog.querySelector('.vlegend').innerHTML=data.qc?'0 <i></i> 100% · positive half of scale':'− <i></i> +　 Drag to orbit · Scroll to zoom';
     const c=data.c;
     dims=[c.nx,c.ny,c.ns];offset=limit(Math.round(num('io')||0),0,c.nout-1);
     const x=c.dx*(c.nx-1),y=c.dy*(c.ny-1),span=Math.max(x,y,1);
     sizes=[Math.max(.15,x/span),Math.max(.15,y/span),.68];
     mode.options[1].disabled=c.ny===1;
-    mode.value='Sections';dialog.showModal();reset();changeMode();scene.focus();
+    mode.value='Sections';dialog.showModal();reset();if(data.qc)sliders[3].value=1;changeMode();scene.focus();
 };
 $('volumeReset').onclick=reset;
 $('volumeClose').onclick=()=>dialog.close();
@@ -236,7 +239,7 @@ dialog.onclose=()=>{
     release();cache.clear();data=null;pointer=null;clearTimeout(timer);
     scene.width=scene.height=1;
 };
-document.addEventListener('studio-draw',()=>{if(dialog.open&&data!==D)dialog.close()});
+document.addEventListener('studio-draw',()=>{if(dialog.open&&!data?.qc&&data!==D)dialog.close()});
 new ResizeObserver(()=>schedule()).observe(scene.parentElement);
 function orbit(dx,dy){
     yaw+=dx*.009;pitch=limit(pitch+dy*.009,-1.55,1.55);schedule(true);

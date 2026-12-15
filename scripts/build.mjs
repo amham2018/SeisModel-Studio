@@ -40,3 +40,21 @@ if(release>=0){
         console.log('Bundle matches the comparison revision.');
     }
 }
+
+// The optional connected edition reuses the published data files as plain text.
+// File hashes prevent a cached shell from reading offsets in a newer data set.
+const {createHash}=await import('node:crypto');
+let connected=html;
+const files=readFileSync(resolve(root,'src/sections/01.js'),'utf8')+readFileSync(resolve(root,'src/benchmark-grids.js'),'utf8');
+for(const [,path] of files.matchAll(/@@SEIS_INCLUDE:(src\/data\/[^@]+)@@/g)){
+    const body=readFileSync(resolve(root,path),'utf8');
+    const digest=createHash('sha256').update(body).digest('hex');
+    const thin=body.replace(/H4sI[A-Za-z0-9+/=\n]{100,}/g,(match,start)=>'@grid:'+path+':'+digest+':'+start+':'+match.length);
+    connected=connected.replace(body,()=>thin);
+}
+connected=connected.replace(/atob\((payload|data)\)/g,'atob(await studioLoadGrid($1))')
+    .replace('<head>','<head><script>'+readFileSync(resolve(root,'src/online.js'),'utf8')+'</script>');
+const online=resolve(root,'online.html');
+if(flags.includes('--check')){
+    if(readFileSync(online,'utf8')!==connected)throw Error('Online build stale');
+}else if(release<0)writeFileSync(online,connected);

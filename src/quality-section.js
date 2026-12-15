@@ -12,8 +12,18 @@ const hints=[
     'Lower loss is better. Black marks 100% loss in the loss palette. Missing paths have no transmission estimate.'
 ];
 function ink(t){
-    const a=bound(t);
+    let a=bound(t);
+    if(opt.color!==4){
+        if(opt.stretch===1)a=bound((a-opt.p2)/Math.max(.0001,opt.p98-opt.p2));
+        if(opt.stretch===2)a=opt.cdf[Math.round(a*255)];
+        if(opt.reverse)a=1-a;
+    }
     switch(opt.color){
+        case 5:{
+            const i=a<.5?0:1,d=a*2-i;
+            const channel=(j,k)=>parseInt(opt.stops[j].slice(k,k+2),16);
+            return 'rgb('+[1,3,5].map(k=>Math.round(channel(i,k)*(1-d)+channel(i+1,k)*d)).join(',')+')';
+        }
         case 4:return lossColor(a);
         case 1:return 'hsl('+(a<.5?212:8)+' 82% '+(99-118*Math.abs(a-.5))+'%)';
         case 2:return 'hsl(0 0% '+a*100+'%)';
@@ -26,8 +36,17 @@ function shade(){
     const signed=id===1||id===5;
     range=[4100,4*D.rms,expected,max,Math.log1p(high),.25,100][id];
     units=['m/s','amplitude','pairs','m','crossings','λ','%'][id];
-    texture=document.createElement('canvas');texture.width=n;texture.height=360;
+    texture=document.createElement('canvas');texture.width=n;texture.height=state.h;
     const g=texture.getContext('2d');
+    const bins=new Float64Array(256);
+    let total=0;
+    for(const v of maps[id].values)if(Number.isFinite(v)){
+        bins[Math.round(255*bound(signed?.5+v/2:v))]++;total++;
+    }
+    let accum=0;
+    opt.cdf=bins.map(n=>(accum+=n)/Math.max(1,total));
+    opt.p2=opt.cdf.findIndex(v=>v>=.02)/255;
+    opt.p98=opt.cdf.findIndex(v=>v>=.98)/255;
     maps[id].values.forEach((t,i)=>{
         if(!Number.isFinite(t))return;
         g.fillStyle=ink(signed?.5+t*opt.gain/200:t*(opt.color===4?1:opt.gain/100));
@@ -39,17 +58,17 @@ function shade(){
 function paint(){
     if(!panel.open)return;
     const {n,c,depth,cols}=state,W=plot.width=Math.round(plot.clientWidth*1.5),H=plot.height=Math.round(plot.clientHeight*1.5);
-    const g=plot.getContext('2d'),w=W-105,h=H-125,x=79,y=42,L=(c.nx-1)*c.dx;
+    const g=plot.getContext('2d'),w=W-105,h=H-125,x=79,y=42,L=(state.end-state.first)*c.dx;
     area={x,y,w,h};
     g.fillStyle='#091623';g.fillRect(0,0,W,H);
     g.imageSmoothingEnabled=false;
-    g.drawImage(texture,left*n,top*360,n/zoom,360/zoom,x,y,w,h);
+    g.drawImage(texture,left*n,top*state.h,n/zoom,state.h/zoom,x,y,w,h);
     g.font='17px system-ui';g.fillStyle='#dce9f7';g.strokeStyle='#90adc36b';
     g.fillText('Z (m)',8,26);g.fillText('X (m)',W-65,26);
     const nx=Math.max(2,Math.floor(w/125)),nz=Math.max(2,Math.floor(h/75));
     for(let i=0;i<=nx;i++){
         const a=i/nx;
-        g.textAlign='center';g.fillText(fmt(L*(left+a/zoom)),x+w*a,y-10);
+        g.textAlign='center';g.fillText(fmt(state.first*c.dx+L*(left+a/zoom)),x+w*a,y-10);
         if(opt.grid)g.strokeRect(x+w*a,y,0,h);
     }
     g.textAlign='right';
@@ -64,9 +83,9 @@ function paint(){
         g.strokeStyle='#162032';
         for(let i=0;i<n;i+=step){
             g.beginPath();
-            for(let j=0;j<360;j++){
+            for(let j=0;j<state.h;j++){
                 const t=maps[1].values[j*n+i];
-                if(Number.isFinite(t))g.lineTo(x+w*((i+.5)/n-left)*zoom+t*opt.gain*.13,y+h*((j+.5)/360-top)*zoom);
+                if(Number.isFinite(t))g.lineTo(x+w*((i+.5)/n-left)*zoom+t*opt.gain*.13,y+h*((j+.5)/state.h-top)*zoom);
             }
             g.stroke();
         }
@@ -84,7 +103,7 @@ function paint(){
         g.textAlign=t===0?'left':t===1?'right':'center';
         g.fillText(Number(value.toPrecision(4))+' '+units,x+t*w,H-20);
     }
-    const i=Math.round(u*(n-1)),row=bound(Math.floor(v*360),359),col=cols[i];
+    const i=Math.round(u*(n-1)),row=bound(Math.floor(v*state.h),(state.h-1)),col=cols[i];
     const b=selected(col).reduce((a,e)=>!a||Math.abs(e.z-depth*v)<Math.abs(a.z-depth*v)?e:a,null);
     const t=maps[id].values[row*n+i];
     const value=[1400+4100*t,t*range,b?.pairs.length,b?.scales[metric.selectedIndex],state.density[row*n+i],b?.shift,loss(b)==null?null:100*loss(b)][id];
@@ -100,9 +119,23 @@ function show(i){
     $('flatHint').textContent=hints[i]+([2,3,5,6].includes(i)?' Blank space has no mapped value.':'');
     gain.disabled=opt.color===4;gain.value=opt.gain;colors.selectedIndex=opt.color;$('flatGrid').checked=opt.grid;
     $('wigLabel').style.display=id===1?'flex':'none';$('flatWig').checked=opt.wig;
+    opt.stops??=['#233e94','#e8f3ef','#d64021'];
+    $('qClip').selectedIndex=opt.stretch||0;$('qReverse').checked=!!opt.reverse;
+    for(const [i,k] of ['qLo','qMid','qHi'].entries())$(k).value=opt.stops[i];
     panel.showModal();shade();
 }
 maps.forEach(({title},i)=>title.querySelector('button').onclick=()=>show(i));
+try{const saved=JSON.parse(localStorage.getItem('qc2d'));saved?.forEach((e,i)=>Object.assign(prefs[i],e))}catch{}
+$('qReverse').onchange=e=>{opt.reverse=e.target.checked;shade()};
+$('qClip').onchange=e=>{opt.stretch=e.target.selectedIndex;shade()};
+for(const [i,k] of ['qLo','qMid','qHi'].entries())$(k).onchange=()=>{
+    opt.stops[i]=$(k).value;colors.selectedIndex=5;colors.onchange();
+};
+$('qPaletteSave').onclick=()=>{
+    try{localStorage.setItem('qc2d',JSON.stringify(prefs,(k,v)=>k==='cdf'?undefined:v));$('flatHint').textContent='Saved on this browser.'}
+    catch{$('flatHint').textContent='Settings retained for this session only.'}
+};
+$('qNative').onclick=()=>texture.toBlob(blob=>download('qc-grid-'+id+'.png',[blob],'image/png'));
 gain.oninput=()=>{opt.gain=+gain.value;shade()};
 colors.onchange=()=>{opt.color=colors.selectedIndex;gain.disabled=opt.color===4;shade()};
 $('flatGrid').onchange=e=>{opt.grid=e.target.checked;paint()};

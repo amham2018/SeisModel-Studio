@@ -1,0 +1,17 @@
+<dialog id="qStudy" aria-labelledby="studyName">
+<header><strong id="studyName">Analysis lab</strong>
+<select id="studyMode" aria-label="Experiment"><option>Well tie</option><option>Inversion</option><option>Effect isolation</option><option>Spatial PSF</option><option>PSF metrics</option><option>Frequency sweep</option><option>Detectability</option><option>Azimuth coverage</option></select>
+<button id="studyCSV">CSV</button><button id="studyPNG">PNG</button><button id="studyClose">Back to QC</button></header>
+<div class="qcbar">
+<label>Bin <input id="studyBin" type="range" min="0" style="width:140px"></label>
+<label>Frequency (Hz) <input id="studyHz" type="number" min="1" max="250" step="1"></label>
+<label>Bed (m) <input id="studyThickness" type="number" min="1" max="1000" value="25"></label>
+<select id="studyInv" aria-label="Inversion method"><option>Recursive</option><option>Model constrained</option><option>Sparse spikes</option><option>Regularized</option><option>Colored relative</option></select>
+<select id="studyEffect" aria-label="Effect group"></select>
+<select id="studyKernel" aria-label="PSF kernel"><option>Angle spectrum</option><option>Gaussian</option><option>Point migration</option></select>
+<label><input type="checkbox" id="studySpectrum">Spectrum</label><button id="studyRun">Calculate</button>
+</div>
+<div id="studyInfo" role="status"></div>
+<canvas width="1152" height="456" id="studyGraph" aria-label="Computed profiles or spatial response"></canvas>
+<p id="studyNote"></p>
+</dialog>
