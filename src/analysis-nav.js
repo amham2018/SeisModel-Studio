@@ -28,14 +28,8 @@ function showMaps(groupName){
  $('qGroup').onchange();
  box.scrollTop=0;
 }
-async function navigate(i){
+function navigate(i){
  const [,value]=tabs[i];
- if(!box.open){
-    const pending=$('openQuality').onclick();
-    const token=run;
-    await pending;
-    if(token!==run||!box.open)return;
- }
  if(!state)return;
  if(value)return openMode(value);
  showMaps('Illumination');
@@ -63,9 +57,6 @@ function mount(parent,before){
  };
  bar.append(help);bars.push(bar);parent.insertBefore(bar,before);bar.after(hint);
 }
-const results=document.querySelector('#workspace .studio-result-tabs');
-const strip=document.createElement("div");strip.className="analysisStrip";
-results.before(strip);strip.append(results);mount(strip,null);
 mount(box,$('qTitle').parentNode.nextSibling);
 mount(lab,$('studyName').parentNode.nextSibling);
 function shortcut(id,label,action){
@@ -94,7 +85,7 @@ function refresh(){
  const ready=!!state&&!$('qStudyOpen').disabled;
  az.disabled=!ready||state.c.ny===1;
  requirement.hidden=!ready||state.c.ny!==1;
- bars[1].querySelectorAll('button').forEach(b=>b.disabled=!ready);
+ bars[0].querySelectorAll('button').forEach(b=>b.disabled=!ready);
 }
 new MutationObserver(refresh).observe($('qStudyOpen'),{attributes:true,attributeFilter:['disabled']});
 refresh();
