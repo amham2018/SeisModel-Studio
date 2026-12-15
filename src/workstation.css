@@ -194,3 +194,16 @@ html[data-theme] #workspace #parameterScroll #step10 .grid>div:has(+#labAttrRun)
 html[data-theme] #workspace #parameterScroll #step4 #load{grid-column:1/-1}
 html[data-theme] #workspace #parameterScroll .workflow-page summary .effect-count{font-weight:400}
 html[data-theme] #workspace #parameterScroll .workflow-page .grid>button{align-self:stretch}
+
+/* Use the entire plot row for the eight model metrics. */
+#workspace>article>.desktop-dashboard{
+ scroll-margin-bottom:64px;
+ grid-column:1/-1;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+@media(min-width:720px){
+ #workspace>article>.desktop-dashboard{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1600px){
+ #workspace>article>.desktop-dashboard{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
