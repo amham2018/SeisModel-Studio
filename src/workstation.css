@@ -207,3 +207,23 @@ html[data-theme] #workspace #parameterScroll .workflow-page .grid>button{align-s
 @media(min-width:1600px){
  #workspace>article>.desktop-dashboard{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+html[data-theme] :is(#workspace,#quality) .analysisNav{
+ display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 9px;grid-column:1/-1
+}
+html[data-theme] :is(#workspace,#quality) .analysisNav button{
+ flex:1 0 auto;width:auto!important;min-height:29px;padding:4px 8px!important;
+ font:600 12px/1.25 system-ui!important;white-space:nowrap;border-radius:5px
+}
+html[data-theme] :is(#workspace,#quality) .analysisNav button:last-child{flex:0 0 29px;border-radius:50%}
+#quality .analysisNav button[aria-pressed=true],#quality .analysisNav button:hover{background:#166064;border-color:#80edda}
+#quality .surveyFocus{outline:1px solid #80edda;outline-offset:3px;border-radius:4px}
+.analysisHint{font:13px/1.45 system-ui;margin:6px 0 10px;grid-column:1/-1}
+#quality button[hidden]{display:none!important}
+#workspace .analysisStrip{grid-column:1/-1;min-width:0}
+#workspace .analysisStrip .studio-result-tabs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:0;padding:0;border-bottom:1px solid var(--line2)}
+html[data-theme] #workspace .analysisStrip .analysisNav{margin:5px 0 0}
+html[data-focus="1"] #workspace .analysisStrip{display:none}
+@media(max-width:740px){
+ #workspace .analysisStrip .studio-result-tabs{flex-wrap:nowrap;overflow-x:auto}
+ html[data-theme] #workspace .analysisStrip .analysisNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}

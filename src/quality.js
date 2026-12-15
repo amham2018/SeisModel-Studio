@@ -202,6 +202,7 @@ for(const {cv} of maps){
 @@SEIS_INCLUDE:src/qc-link.js@@
 @@SEIS_INCLUDE:src/qc-cube.js@@
 @@SEIS_INCLUDE:src/study.js@@
+@@SEIS_INCLUDE:src/analysis-nav.js@@
 @@SEIS_INCLUDE:src/quality-relief.js@@
 @@SEIS_INCLUDE:src/quality-section.js@@
 bed.onchange=metric.onchange=build;

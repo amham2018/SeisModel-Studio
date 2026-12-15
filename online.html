@@ -31,7 +31,7 @@ async function studioLoadGrid(value){
     }
     return (await gridFiles.get(hash)).slice(+start,+start+Number(length));
 }
-</script><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.49"/><title>SeisModel Studio v6.1.49</title><style>
+</script><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="6.1.50"/><title>SeisModel Studio v6.1.50</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55}
 
@@ -84,7 +84,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.49</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation · <strong id="studioBuildVersion">v6.1.50</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -4819,7 +4819,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed · v6.1.49',
+            passed+'/'+rows.length+' passed · v6.1.50',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -4827,8 +4827,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' · limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['6.1.49',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-6.1.49.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['6.1.50',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-6.1.50.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted · '+e.message}
 };
@@ -7310,6 +7310,26 @@ html[data-theme] #workspace #parameterScroll .workflow-page .grid>button{align-s
 @media(min-width:1600px){
  #workspace>article>.desktop-dashboard{grid-template-columns:repeat(8,minmax(0,1fr))}
 }
+html[data-theme] :is(#workspace,#quality) .analysisNav{
+ display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 9px;grid-column:1/-1
+}
+html[data-theme] :is(#workspace,#quality) .analysisNav button{
+ flex:1 0 auto;width:auto!important;min-height:29px;padding:4px 8px!important;
+ font:600 12px/1.25 system-ui!important;white-space:nowrap;border-radius:5px
+}
+html[data-theme] :is(#workspace,#quality) .analysisNav button:last-child{flex:0 0 29px;border-radius:50%}
+#quality .analysisNav button[aria-pressed=true],#quality .analysisNav button:hover{background:#166064;border-color:#80edda}
+#quality .surveyFocus{outline:1px solid #80edda;outline-offset:3px;border-radius:4px}
+.analysisHint{font:13px/1.45 system-ui;margin:6px 0 10px;grid-column:1/-1}
+#quality button[hidden]{display:none!important}
+#workspace .analysisStrip{grid-column:1/-1;min-width:0}
+#workspace .analysisStrip .studio-result-tabs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:0;padding:0;border-bottom:1px solid var(--line2)}
+html[data-theme] #workspace .analysisStrip .analysisNav{margin:5px 0 0}
+html[data-focus="1"] #workspace .analysisStrip{display:none}
+@media(max-width:740px){
+ #workspace .analysisStrip .studio-result-tabs{flex-wrap:nowrap;overflow-x:auto}
+ html[data-theme] #workspace .analysisStrip .analysisNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 </style>
 <style>
 #modelingWorkflow #studioHelpTab {display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -8994,6 +9014,108 @@ $('studyCSV').onclick=()=>{if(csv)download('study-'+mode.selectedIndex+'.csv',[c
 $('studyPNG').onclick=()=>chart.toBlob(blob=>download('study.png',[blob],'image/png'));
 $('studyClose').onclick=()=>lab.close();
 lab.onclose=()=>{revision++;job?.terminate();csv=null};
+})();
+
+(()=>{
+const lab=$('qStudy'),mode=$('studyMode');
+const tabs=[
+ ['Illumination',null,'Compare physical and extended surveys. Choose Energy deficit or Padding dependence in the deficiency menu. Use CSV for reflector data.'],
+ ['Resolution & PSF','Spatial PSF','Choose a kernel and frequency. PSF metrics measures the point response. Use Resolution maps to pick a different reflector.'],
+ ['Inversion','Inversion','Select a method and bin to estimate impedance from the synthetic trace. Some methods use known model information.'],
+ ['Well Analysis','Well tie','Move the bin slider to compare synthetic logs, a modeled well trace and the seismic trace.'],
+ ['Detectability','Detectability','Set bed thickness and frequency. Frequency sweep shows how the response changes across frequencies.'],
+ ['Effect Analysis','Effect isolation','Select an effect group and toggle Spectrum to compare frequency content. Enable the effects in the model first.'],
+ ['3D Diagnostics',null,'Choose a metric, sample grid and minimum percentage, then run Survey cube. Azimuth coverage evaluates the picked location.']
+];
+const bars=[];
+function selectTab(i){
+ $("qChannel").closest(".qcbar").classList.remove("surveyFocus");
+ for(const bar of bars){
+    Array.from(bar.children).forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+    bar.nextElementSibling.hidden=true;
+ }
+}
+function openMode(value){
+ mode.value=value;
+ if(lab.open)mode.dispatchEvent(new Event("change"));
+ else $('qStudyOpen').click();
+}
+function showMaps(groupName){
+ if(lab.open)lab.close();
+ $('qGroup').value=groupName;
+ $('qGroup').onchange();
+ box.scrollTop=0;
+}
+async function navigate(i){
+ const [,value]=tabs[i];
+ if(!box.open){
+    const pending=$('openQuality').onclick();
+    const token=run;
+    await pending;
+    if(token!==run||!box.open)return;
+ }
+ if(!state)return;
+ if(value)return openMode(value);
+ showMaps('Illumination');
+ selectTab(i);
+ if(i===6){
+    $('qChannel').focus();
+    $('qChannel').closest('.qcbar').classList.add('surveyFocus');
+ }else $('qLoss').focus();
+}
+function mount(parent,before){
+ const bar=document.createElement('div'),hint=document.createElement('div');
+ bar.className='analysisNav';bar.setAttribute('role','group');bar.setAttribute('aria-label','Seismic analysis');
+ hint.className='analysisHint';hint.hidden=true;
+ tabs.forEach(([name,,help],i)=>{
+    const button=document.createElement('button');
+    button.type='button';button.textContent=name;button.title=help;
+    button.onclick=()=>navigate(i);bar.append(button);
+ });
+ const help=document.createElement('button');
+ help.type='button';help.textContent='?';help.setAttribute('aria-label','Analysis help');
+ help.onclick=()=>{
+    const i=Array.from(bar.children).findIndex(b=>b.getAttribute('aria-pressed')==='true');
+    hint.textContent=tabs[i]?.[2]||'Generate a seismic section, then choose an analysis. Use QC to pick a reflector first. Survey cubes and azimuth coverage require a 3D survey.';
+    hint.hidden=!hint.hidden;
+ };
+ bar.append(help);bars.push(bar);parent.insertBefore(bar,before);bar.after(hint);
+}
+const results=document.querySelector('#workspace .studio-result-tabs');
+const strip=document.createElement("div");strip.className="analysisStrip";
+results.before(strip);strip.append(results);mount(strip,null);
+mount(box,$('qTitle').parentNode.nextSibling);
+mount(lab,$('studyName').parentNode.nextSibling);
+function shortcut(id,label,action){
+ const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=action;
+ $(id).after(b);return b;
+}
+const az=shortcut('qCube','Azimuth coverage',()=>openMode('Azimuth coverage'));
+const requirement=document.createElement('span');
+requirement.textContent='For cubes and azimuth, choose 3D in Survey geometry and regenerate.';
+requirement.style.color='#ffce79';az.after(requirement);
+const resolution=shortcut('studyMode','Resolution maps',()=>showMaps('Resolution'));
+const related=shortcut('studyMode','',()=>openMode(related.textContent));
+function sync(){
+ const i=[3,2,5,1,1,4,4,6][mode.selectedIndex];
+ selectTab(i);
+ $('studyName').textContent=tabs[i][0];
+ resolution.hidden=i!==1;
+ const next=['','','','PSF metrics','Spatial PSF','Detectability','Frequency sweep',''][mode.selectedIndex];
+ related.hidden=!next;related.textContent=next;
+}
+mode.addEventListener('change',sync);
+$('qStudyOpen').addEventListener('click',sync);
+lab.addEventListener("close",()=>{if(!lab.open&&!document.querySelector(".surveyFocus"))selectTab(-1)});
+box.addEventListener('close',()=>selectTab(-1));
+function refresh(){
+ const ready=!!state&&!$('qStudyOpen').disabled;
+ az.disabled=!ready||state.c.ny===1;
+ requirement.hidden=!ready||state.c.ny!==1;
+ bars[1].querySelectorAll('button').forEach(b=>b.disabled=!ready);
+}
+new MutationObserver(refresh).observe($('qStudyOpen'),{attributes:true,attributeFilter:['disabled']});
+refresh();
 })();
 
 // Relief coordinates are inline distance, depth and normalized QC value.
