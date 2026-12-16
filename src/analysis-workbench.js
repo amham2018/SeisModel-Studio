@@ -32,7 +32,7 @@ dialog.innerHTML=`
     <div class="ab-foot">
         <input id="abName" aria-label="Snapshot name" placeholder="Snapshot name" maxlength="70">
         <button id="abSave" type="button">Capture current run</button>
-        <span id="abNotice" role="status">Snapshots stay in this tab. Manage them in Project lab.</span>
+        <span id="abNotice" role="status">Manage snapshots in Project lab and unload saved runs in Dataset library.</span>
     </div>`;
 document.body.append(dialog);
 const ref=by('abReference'),mon=by('abMonitor'),layout=by('abLayout'),line=by('abLine');
@@ -181,7 +181,7 @@ function open(processing=false){
     if(!dialog.open)dialog.showModal();
     line.max=Math.max(0,(D?.c.ny||1)-1);
     line.value=by('iy').value;
-    notice.textContent='Snapshots stay in this tab. Manage them in Project lab.';
+    notice.textContent='Manage snapshots in Project lab and unload saved runs in Dataset library.';
     const runs=lab.runs(),processed=runs.some(r=>r.id==='processed');
     const recent=runs.filter(r=>r.id.startsWith('saved-')).at(-1);
     if(processing&&processed)populate('original','processed');

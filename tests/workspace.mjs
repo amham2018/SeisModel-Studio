@@ -13,6 +13,17 @@ try {
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  await p.evaluate(()=>document.fonts.ready);
  p.setDefaultTimeout(6000);
+ // A one-sample impulse in the final row must survive display compression.
+ await p.evaluate(()=>{
+  window.originalSamples=D.arr;D.arr=new Float32Array(D.arr.length);
+  D.arr[D.c.ns-1]=1;
+ });
+ await p.click('#wsCommands');
+ await p.locator('#commandMenu').getByText('Linked sections').click();
+ assert.deepEqual(await p.locator('#linkedViewer canvas').first().evaluate(cv=>
+  [...cv.getContext('2d').getImageData(0,cv.height-1,1,1).data]),[255,0,0,255]);
+ await p.keyboard.press('Escape');
+ await p.evaluate(()=>{D.arr=window.originalSamples;delete window.originalSamples});
  await p.keyboard.press('b');
  await p.click('#run');
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
@@ -39,7 +50,36 @@ try {
  const readout=p.locator('#linkedViewer output'),before=await readout.textContent();
  await p.locator('#linkedViewer canvas').first().press('ArrowRight');
  assert.notEqual(before,await readout.textContent());
+ assert.equal(await p.locator('#linkedViewer canvas:visible').count(),2);
+ await p.selectOption('#linkedViewer select','4');
  await p.keyboard.press('Escape');
+ const lib=p.locator('#datasetLibrary');
+ for(let j=0;j<3;j++){
+  await lib.getByText('Compare',{exact:true}).click();
+  await p.locator('#abClose').waitFor();
+  assert.equal(await p.evaluate(()=>studioLabSources.runs().filter(r=>r.id.startsWith('saved-')).length),1);
+  await p.keyboard.press('Escape');
+  await p.click('#wsCommands');
+  await p.locator('#commandMenu').getByText('Dataset library').click();
+ }
+ await lib.getByText('Unload comparison').click();
+ await lib.getByText('Unload comparison').waitFor({state:'detached'});
+ assert.equal(await p.evaluate(()=>studioLabSources.runs().filter(r=>r.id.startsWith('saved-')).length),0);
+ const ready=p.waitForEvent('download');
+ await lib.getByText('Back up project').click();
+ const buffer=await readFile(await (await ready).path());
+ const upload=async()=>{
+  const chooser=p.waitForEvent('filechooser');
+  await lib.getByText('Import backup').click();
+  await (await chooser).setFiles({name:'test.seispack',mimeType:'application/octet-stream',buffer});
+ };
+ await upload();
+ await lib.locator('section').nth(1).waitFor();
+ assert.equal(await lib.locator('details').count(),2);
+ buffer[buffer.length-1]^=1;
+ await upload();
+ await lib.getByText(/damaged project backup/).waitFor();
+ assert.equal(await lib.locator('section').count(),2);
  await p.keyboard.press('Escape');
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  for(const [width,height] of [[1366,768],[1280,720],[1920,1080],[2560,1440],[1440,900],[1024,768],[768,1024],[390,844],[360,800]]){

@@ -71,7 +71,8 @@ function labSlope(a,b,ns,j,w,maxLag){let best=-Infinity,shift=0;for(let l=-maxLa
 
 (()=>{'use strict';
 const e=$,n=id=>Number(e(id).value),v=id=>e(id).value,canvas=e('labCanvas'),ctx=canvas.getContext('2d');
-let processed=null,history=[],pair=null,ensemble=null,advanced=null,rock=null,picks=[],pickMode=null,mapRows=[],wellRows=[],snapshots=[],undone=[],running=false,cancel=false,lastReport='';studioPerf.labRoots=()=>[processed,pair,ensemble,advanced,snapshots,undone,...rgbCache.values()];
+const libraryRuns=new Map();
+let processed=null,history=[],pair=null,ensemble=null,advanced=null,rock=null,picks=[],pickMode=null,mapRows=[],wellRows=[],snapshots=[],undone=[],running=false,cancel=false,lastReport='';studioPerf.labRoots=()=>[processed,pair,ensemble,advanced,snapshots,undone,libraryRuns,...rgbCache.values()];
 function report(t){lastReport=t;e('labResults').hidden=false;e('labResultText').textContent=t;if(t.startsWith('Error:')){canvas.hidden=true;e('studioLabAxes').style.display='none';labView=null;pickMode=null;}}
 function safe(fn,label){return async()=>{if(running||labJobActive){report('A laboratory calculation is running.');return;}if(label){labJobBegin(label);await labJobTick(0,'Preparing');}try{await fn();if(label)labJobEnd();}catch(err){if(label)labJobEnd(err);report('Error: '+err.message);}};}
 function ready(){if(!D||busy||liveDirty)throw Error('Generate current model first');return D;}
@@ -158,11 +159,16 @@ window.studioLabSources={
   }
   procRefresh(0);
  },
- retain(name,data){snapshots.push({name,date:new Date().toISOString(),data});refresh();},
-
+ cached(key){return libraryRuns.get(key)?.data;},
+ release(key){libraryRuns.delete(key);},
+ retain(name,data,key){
+  libraryRuns.delete(key);
+  libraryRuns.set(key,{id:'saved-library-'+key,label:name,data});
+ },
  runs(){
   const current=D&&!busy&&!liveDirty;
   const runs=snapshots.map((s,i)=>({id:'saved-'+i,label:(i+1)+' · '+s.name,data:s.data}));
+  runs.push(...libraryRuns.values());
   if(current)runs.push({id:'original',label:'Generated seismic',data:D});
   if(current&&processed?.source===D&&history.length)runs.push({id:'processed',label:'Processed seismic',data:processed});
   return runs;
@@ -304,7 +310,7 @@ window.studioInterpretation={
         pickMode=null;
         if(!fromHistory){
             processed=pair=ensemble=advanced=rock=null;
-            mapRows=[];wellRows=[];snapshots=[];undone=[];history=[];
+            mapRows=[];wellRows=[];snapshots=[];undone=[];history=[];libraryRuns.clear();
             refresh();
         }
         labView=labGeometry=null;

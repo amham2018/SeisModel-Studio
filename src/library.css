@@ -14,3 +14,11 @@ dialog.studioLibrary{background:var(--panel);color:var(--text);width:min(94vw,74
 .libGrid canvas:focus-visible{outline:3px solid var(--accent)}
 @media(max-width:650px){.libCommands,.libGrid{grid-template-columns:1fr}}
 @media(max-width:420px){@layer shell{.topbar #workflowLoad{display:none!important}}}
+.libGrid>div[hidden]{display:none!important}
+.libGrid strong,.libScale{font:12px/1.5 var(--mono)}
+.libScale:before{content:"";display:inline-block;width:80px;height:10px;margin-right:8px;background:linear-gradient(90deg,blue,white,red)}
+#linkedViewer select{width:auto}
+#libraryPrompt{width:min(420px,92vw)}
+#libraryPrompt form{display:flex;gap:8px}
+#libraryPrompt input{min-width:0}
+@media(min-width:651px){.libGrid.lineOnly{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}.libGrid.lineOnly canvas{height:58dvh}}

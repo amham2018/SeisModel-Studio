@@ -38,6 +38,7 @@ const note=s=>$('projectMessage').textContent=s;
 const filename=name=>(name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,'-').trim()||'seismodel_project')+'.json';
 const auto=$('projectAutosave');
 try{auto.checked=localStorage.getItem('seismodel.autosave')!=='off';}catch{}
+let libraryId=id();
 let projectName='Untitled model',projectId=id(),history=[],future=[],current='',saved='',timer=null,writing=false;
 let state='New project',recovery=false;
 function paint(){
@@ -66,7 +67,7 @@ function capture(name=projectName){
         externalGrid={name,size,nx,ny,nz,dz,rho,sha256};
     }
     return JSON.stringify({...c,importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
-        externalGrid,regionalProject:regionalProjectRecord(),projectName:name,
+        externalGrid,regionalProject:regionalProjectRecord(),projectName:name,libraryId,
         bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record()});
 }
 // Keep history bounded. No generated trace volume is retained by the project journal.
@@ -107,6 +108,7 @@ function loaded(c,opts){
     projectName=cleanName(c.projectName)||cleanName(opts.filename?.replace(/\.json$/i,''))||'Untitled model';
     if(!opts.history){
         projectId=opts.openId||id();
+        libraryId=typeof c.libraryId==='string'&&/^[a-z0-9-]{8,80}$/i.test(c.libraryId)?c.libraryId:id();
         history=[];future=[];
     }
     try{current=capture();}catch{current=JSON.stringify(c);}
@@ -149,11 +151,11 @@ function save(asCopy=false){
         const name=asCopy?cleanName($('projectName').value):projectName;
         if(!name)throw Error('Enter a project name.');
         studioCheckAllocation(studioTrackedBytes([regionalState])*8,'Project export');
-        const text=capture(name);
+        const text=asCopy?JSON.stringify({...JSON.parse(capture(name)),libraryId:id()}):capture(name);
         if(new Blob([text]).size>45*1048576)throw Error('The project exceeds the 45 MiB import limit. Reduce regional grid size.');
         download(filename(name),[text],'application/json');
         if(asCopy){
-            projectId=id();
+            projectId=id();libraryId=JSON.parse(text).libraryId;
             projectName=name;
             history=[];future=[];
         }

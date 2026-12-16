@@ -16,7 +16,7 @@ const library=modal('datasetLibrary','Dataset library'),menu=modal('commandMenu'
 const row=add(library,'div');row.className='libRow';
 const name=add(row,'input');name.placeholder='Dataset name';name.maxLength=80;name.setAttribute('aria-label','Dataset name');
 const capture=action(row,'Store current run',store);
-add(library,'p','Local to this browser. Export settings and samples separately for backup. Restore replaces current settings. Imported grids require the original file.');
+add(library,'p','Local to this browser. Back up a project to include all stored runs and their settings. Restore replaces current settings. Imported grids require the original file.');
 const info=add(library,'output');info.role='status';
 const list=add(library,'div');
 let db;
@@ -71,8 +71,11 @@ async function refresh(){
   if(!records.length)add(list,'p','No stored runs yet.');
   const groups=new Map();
   for(const r of records.sort((a,b)=>b.created.localeCompare(a.created))){
-   const project=JSON.parse(r.settings).projectName;
-   if(!groups.has(project)){const group=add(list,'details');group.open=true;add(group,'summary',project);groups.set(project,group)}
+   const metadata=JSON.parse(r.settings),project=metadata.libraryId||'legacy:'+metadata.projectName;
+   if(!groups.has(project)){const group=add(list,'details');group.open=true;add(group,'summary',metadata.projectName+' · '+(metadata.libraryId?.slice(0,8)||'Legacy'));
+    action(group,'Back up project',()=>backup(records.filter(item=>{
+     const m=JSON.parse(item.settings);return (m.libraryId||'legacy:'+m.projectName)===project;
+    })).catch(error));groups.set(project,group)}
    const item=add(groups.get(project),'section'),c=r.c;
    add(item,'strong',r.name);
    add(item,'p',[r.version,r.created.slice(0,19)+' UTC',c.modelMethod,c.domain,[c.nx,c.ny,c.ns].join(' × '),(r.bytes/1048576).toFixed(2)+' MiB','Seed '+c.seed].join(' · '));
@@ -86,32 +89,117 @@ async function refresh(){
    cmd('Inspect',async()=>openViews(await data(),r.name));
    cmd('Compare',async()=>{
     if(c.nout!==1)throw Error('Comparison requires one trace per bin.');
-    studioLabSources.retain(r.name,await data());library.close();studioComparison.open();
+    studioLabSources.retain(r.name,studioLabSources.cached(r.key)||await data(),r.key);library.close();studioComparison.open();
    });
+   if(studioLabSources.cached(r.key))cmd('Unload comparison',async()=>{studioLabSources.release(r.key);await refresh()});
    cmd('Restore settings',async()=>{
-    if(confirm('Replace current settings with '+r.name+'? Save unsaved work first.')&&await studioApplyProject(r.settings))library.close();
+    if(await ask('Replace current settings with '+r.name+'? Save unsaved work first.')&&await studioApplyProject(r.settings))library.close();
    });
-   cmd('Rename',async()=>{const n=prompt('Dataset name',r.name)?.trim();if(n){r.name=n.slice(0,80);await write(r);await refresh()}});
+   cmd('Rename',async()=>{const n=(await ask('Dataset name',r.name))?.trim();if(n){r.name=n.slice(0,80);await write(r);await refresh()}});
    cmd('Settings JSON',()=>download('settings.json',[r.settings],'application/json'));
    cmd('Float32 samples',async()=>download('samples.f32',[(await data()).arr]));
-   cmd('Delete',async()=>{if(confirm('Delete local dataset '+r.name+'?')){await write(r,null);await refresh()}});
+   cmd('Delete',async()=>{if(await ask('Delete local dataset '+r.name+'?')){await write(r,null);studioLabSources.release(r.key);await refresh()}});
   }
  }catch(e){error(e)}
 }
+function ask(message,value){
+ return new Promise(resolve=>{
+  const d=modal('libraryPrompt',message),form=add(d,'form');form.method='dialog';
+  const input=value===undefined?null:add(form,'input');
+  if(input){input.value=value;input.maxLength=80;input.setAttribute('aria-label',message)}
+  const submit=add(form,'button',input?'Rename':message.startsWith('Delete')?'Delete':'Restore');
+  submit.value='accept';
+  d.onclose=()=>{resolve(d.returnValue==='accept'?(input?input.value:true):null);d.remove()};
+  d.showModal();input?.select();
+ });
+}
+const picker=add(document.body,'input');picker.type='file';picker.hidden=true;picker.accept='.seispack';
+action(row,'Import backup',()=>picker.click());
+const limit=512*1048576;
+async function digest(blob){
+ if(!crypto.subtle)throw Error('Backup verification requires HTTPS or a local file.');
+ const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
+ return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
+}
+async function backup(records){
+ const chunks=[],manifest=[];let size=0;
+ for(const r of records){
+  const meta=new Blob([JSON.stringify({...r,key:undefined})]);
+  size+=meta.size+r.bytes;
+  if(size>limit||meta.size>48*1048576)throw Error('Backup exceeds the 512 MiB package or 48 MiB metadata limit.');
+  studioCheckAllocation(size+2*r.bytes+meta.size,'Project backup',[D]);
+  const arr=await read(r.key);
+  if(arr?.byteLength!==r.bytes)throw Error('Missing samples for '+r.name);
+  const chunk=new Blob([meta,arr]);
+  manifest.push([meta.size,arr.byteLength,await digest(chunk)]);chunks.push(chunk);
+ }
+ const header=new Blob([JSON.stringify({format:'SeisPack-1',manifest})]);
+ if(header.size>1048576)throw Error('Too many runs for one package.');
+ const prefix=new DataView(new ArrayBuffer(4));prefix.setUint32(0,header.size);
+ download('project-'+records[0].key+'.seispack',[prefix.buffer,header,...chunks],'application/octet-stream');
+ info.textContent='Backed up '+records.length+' stored runs. Keep original external grids separately.';
+}
+async function importPack(file){
+ const invalid=()=>{throw Error('Invalid or damaged project backup.')};
+ if(file.size>limit+1048580||file.size<5)invalid();
+ const length=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
+ if(length>1048576)invalid();
+ let start=4+length;
+ const {format,manifest}=JSON.parse(await file.slice(4,start).text());
+ if(format!=='SeisPack-1'||!Array.isArray(manifest)||!manifest.length||file.size-start>limit)invalid();
+ studioCheckAllocation(file.size*3,'Import backup',[D]);
+ const entries=[],libraryId=crypto.getRandomValues(new Uint32Array(4)).join('-');
+ for(const [m,n,hash] of manifest){
+  if(!Number.isSafeInteger(m)||m<1||m>48*1048576||!Number.isSafeInteger(n)||n<4||n>256*1048576||n%4||start+m+n>file.size)invalid();
+  const chunk=file.slice(start,start+m+n);start+=m+n;
+  if(await digest(chunk)!==hash)invalid();
+  const r=JSON.parse(await chunk.slice(0,m).text()),c=r.c;
+  const settings=JSON.parse(r.settings);
+  normalizeProject(structuredClone(settings));
+  if(typeof settings.projectName!=='string'||typeof r.name!=='string'||typeof r.created!=='string'||typeof r.version!=='string'||
+     ![c.nx,c.ny,c.ns,c.nout].every(v=>Number.isSafeInteger(v)&&v>0)||4*c.nx*c.ny*c.ns*c.nout!==n||r.bytes!==n||
+     ![c.il,c.xl,c.step,verticalStep(c)].every(Number.isFinite)||verticalStep(c)<=0)invalid();
+  r.settings=JSON.stringify({...settings,libraryId});r.key=crypto.getRandomValues(new Uint32Array(4)).join('-');
+  const arr=new Float32Array(await chunk.slice(m).arrayBuffer());
+  if(!arr.every(Number.isFinite))invalid();
+  entries.push([r,arr]);
+ }
+ if(start!==file.size)invalid();
+ const conn=await database();
+ await new Promise((resolve,reject)=>{
+  const tx=conn.transaction(['records','samples'],'readwrite');
+  tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
+  try{for(const [r,arr] of entries){
+   tx.objectStore('records').add(r,r.key);tx.objectStore('samples').add(arr,r.key);
+  }}catch(e){tx.abort();reject(e)}
+ });
+ await refresh();info.textContent='Imported '+entries.length+' runs as a separate project.';
+}
+picker.onchange=async()=>{
+ const file=picker.files[0];picker.value='';
+ if(file)try{await importPack(file)}catch(e){error(e)}
+};
+
 function openLibrary(){library.showModal();info.textContent='';refresh()}
+const tools=add(viewer,'div');tools.className='libRow';
+const zoom=add(tools,'select');zoom.setAttribute('aria-label','Vertical zoom');
+for(const k of [1,2,4,8,16,32])zoom.add(new Option('Vertical '+k+'×',k));
+zoom.onchange=drawViews;
+action(tools,'Reset view',()=>{zoom.value='1';drawViews()});
+const scale=add(tools,'span');scale.className='libScale';
 const readout=add(viewer,'output');readout.role='status';
 const grid=add(viewer,'div');grid.className='libGrid';
-let source,label,x,y,z,peak;
+let source,label,x,y,z,peak,start,count;
 const panels=['Inline','Crossline','Horizontal slice','Trace'].map((title,i)=>{
  const box=add(grid,'div');add(box,'strong',title);
- const cv=add(box,'canvas');cv.width=640;cv.height=320;cv.tabIndex=0;cv.setAttribute('aria-label',title+' · click or use arrow keys');
+ const cv=add(box,'canvas');cv.tabIndex=0;cv.setAttribute('aria-label',title+' · click or use arrow keys');
  cv.onclick=e=>{
-  const {nx,ny,ns}=source.c;
-  const pos=(v,n)=>Math.min(n-1,Math.floor(v*n));
+  const {nx,ny}=source.c;
+  const pos=(v,n)=>Math.max(0,Math.min(n-1,Math.floor(v*n)));
   const u=e.offsetX/cv.clientWidth,v=e.offsetY/cv.clientHeight;
   if(i===0||i===2)x=pos(u,nx);
   if(i===1)y=pos(u,ny);
-  if(i===2)y=pos(v,ny);else z=pos(v,ns);
+  if(i===2)y=pos(v,ny);else z=start+pos(v,count);
   drawViews();
  };
  cv.onkeydown=e=>{
@@ -126,38 +214,64 @@ const panels=['Inline','Crossline','Horizontal slice','Trace'].map((title,i)=>{
 function openViews(data,title){
  if(data.c.nout!==1)throw Error('Linked sections require one trace per bin.');
  source=data;label=title;const {nx,ny,ns}=data.c;
- x=nx>>1;y=ny>>1;z=ns>>1;peak=1e-12;
- const stride=Math.max(1,Math.floor(data.arr.length/100000));
- for(let j=0;j<data.arr.length;j+=stride)peak=Math.max(peak,Math.abs(data.arr[j]));
+ x=nx>>1;y=ny>>1;z=ns>>1;peak=0;
+ for(let j=0;j<data.arr.length;j++)peak=Math.max(peak,Math.abs(data.arr[j]));
+ scale.textContent='Blue −'+peak.toPrecision(4)+'  ·  White 0  ·  Red +'+peak.toPrecision(4);
+ peak=peak||1;zoom.value='1';
+ grid.classList.toggle('lineOnly',ny===1);
+ for(const i of [1,2])panels[i].parentElement.hidden=ny===1;
  viewer.showModal();drawViews();
 }
-viewer.onclose=()=>source=null;
+viewer.onclose=()=>{if(!viewer.open)source=null};
+new ResizeObserver(()=>{if(viewer.open&&source)drawViews()}).observe(grid);
 function drawViews(){
  const {arr,c}=source,{nx,ny,ns}=c;
  const clamp=(j,n)=>Math.max(0,Math.min(n-1,j));
  x=clamp(x,nx);y=clamp(y,ny);z=clamp(z,ns);
+ count=Math.ceil(ns/Number(zoom.value));start=clamp(z-(count>>1),ns-count+1);
  const sample=(a,b,t)=>arr[(b*nx+a)*ns+t];
- readout.textContent=label+' · IL '+(c.il+y*c.step)+' · XL '+(c.xl+x*c.step)+' · '+(z*verticalStep(c)).toFixed(2)+(c.domain==='Depth'?' m':' ms')+' · Amplitude '+sample(x,y,z).toPrecision(5)+' · '+(ny===1?'2D line · ':'')+'Click or use arrows';
+ const unit=c.domain==='Depth'?' m':' ms',coord=t=>(t*verticalStep(c)).toFixed(2);
+ const il=c.il+y*c.step,xl=c.xl+x*c.step;
+ readout.textContent=label+' · IL '+il+' · XL '+xl+' · '+coord(z)+unit+' · Amplitude '+sample(x,y,z).toPrecision(5)+' · '+(ny===1?'2D line · ':'')+'Click or use arrows';
  panels.forEach((cv,i)=>{
-  const g=cv.getContext('2d'),w=cv.width,h=cv.height;
-  const xx=i===1?y:x,yy=i===2?y:z,n=i===1?ny:nx,m=i===2?ny:ns;
-  g.fillStyle='#101926';g.fillRect(0,0,w,h);
+  if(cv.parentElement.hidden)return;
+  const dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr));
+  if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
+  const g=cv.getContext('2d');
+  const xx=i===1?y:x,yy=i===2?y:z-start,n=i===1?ny:nx,m=i===2?ny:count;
+  const range=coord(start)+'–'+coord(start+count-1)+unit;
+  const xs='XL '+c.xl+'–'+(c.xl+(nx-1)*c.step),ys='IL '+c.il+'–'+(c.il+(ny-1)*c.step);
+  cv.previousElementSibling.textContent=[
+   'Inline '+il+' · '+xs+' · '+range,'Crossline '+xl+' · '+ys+' · '+range,
+   'Slice '+coord(z)+unit+' · '+xs+' · '+ys,'Trace · '+range+' · ±'+peak.toPrecision(4)
+  ][i];
   if(i===3){
-   g.strokeStyle='#84cdff';g.beginPath();
-   for(let j=0;j<h;j++)g.lineTo(w*(.5+.46*sample(x,y,Math.floor(j*ns/h))/peak),j);
+   g.fillStyle='#101926';g.fillRect(0,0,w,h);
+   g.strokeStyle='#84cdff';g.lineWidth=dpr;g.beginPath();
+   // Draw every sample, including extrema sharing a pixel row.
+   for(let j=0;j<count;j++)g.lineTo(w*(.5+.46*sample(x,y,start+j)/peak),(j+.5)*h/count);
    g.stroke();
   }else{
    const img=g.createImageData(w,h),p=img.data;
-   for(let j=0;j<h;j++)for(let k=0;k<w;k++){
-    const a=Math.floor(k*n/w),b=Math.floor(j*m/h);
-    const v=sample(i===1?x:a,i===1?a:i===2?b:y,i===2?z:b)/peak;
-    const q=255-Math.min(255,Math.abs(v)*255),o=(j*w+k)*4;
-    p[o]=v>0?255:q;p[o+1]=q;p[o+2]=v<0?255:q;p[o+3]=255;
+   for(let j=0;j<h;j++){
+    const b=Math.floor(j*m/h),endB=Math.max(b+1,Math.floor((j+1)*m/h));
+    for(let k=0;k<w;k++){
+     const a=Math.floor(k*n/w),endA=Math.max(a+1,Math.floor((k+1)*n/w));
+     // Preserve the strongest signed event in the entire pixel footprint.
+     let strongest=0;
+     for(let t=b;t<endB;t++)for(let u=a;u<endA;u++){
+      const value=sample(i===1?x:u,i===1?u:i===2?t:y,i===2?z:start+t);
+      if(Math.abs(value)>Math.abs(strongest))strongest=value;
+     }
+     const v=strongest/peak,q=255-Math.min(255,Math.abs(v)*255),o=(j*w+k)*4;
+     p[o]=v>0?255:q;p[o+1]=q;p[o+2]=v<0?255:q;p[o+3]=255;
+    }
    }
    g.putImageData(img,0,0);
   }
-  g.fillStyle='#008568';if(i!==3)g.fillRect((xx+.5)*w/n,0,2,h);
-  g.fillRect(0,(yy+.5)*h/m,w,2);
+  g.fillStyle='rgba(0,133,104,.68)';if(i!==3)g.fillRect(Math.floor((xx+.5)*w/n),0,2*dpr,h);
+  g.fillRect(0,Math.floor((yy+.5)*h/m),w,2*dpr);
  });
 }
 const actions=[
