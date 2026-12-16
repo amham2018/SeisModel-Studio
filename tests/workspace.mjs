@@ -44,6 +44,23 @@ try {
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  for(const [width,height] of [[1366,768],[1280,720],[1920,1080],[2560,1440],[1440,900],[1024,768],[768,1024],[390,844],[360,800]]){
   await p.setViewportSize({width,height});
+  if([1366,1024,390].includes(width)){
+   await p.evaluate(()=>studioShell.layout('split'));
+   for(const [panel,key] of [['advancedDisplay','palette'],['propertyDisplay','vpPalette']]){
+    const details=p.locator('#'+panel);
+    await details.evaluate(n=>n.open=true);
+    await p.click('#'+key+'Trigger');
+    const popup=p.locator('#'+key+'Popup');
+    assert(await popup.evaluate(n=>{
+     const r=n.getBoundingClientRect();
+     return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight&&
+      [24,62].every(y=>n.contains(document.elementFromPoint(r.left+18,r.top+y)));
+    }),key+' menu clipped at '+width);
+    await p.keyboard.press('Escape');
+    assert(await popup.isHidden());
+    await details.evaluate(n=>n.open=false);
+   }
+  }
   for(const mode of ['split','stack','earth','seismic']){
    const result=await p.evaluate(async mode=>{
     studioShell.layout(mode);
