@@ -2,7 +2,7 @@
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 
-### QC guide · 6.1.54
+### QC guide · 6.1.55
 
 Open Advanced tools → Advanced QC to choose an analysis. Use ? for guidance. Survey cubes and azimuth coverage require a 3D survey.
 
@@ -28,7 +28,7 @@ Select **3D** above the seismic plot to orbit the generated survey. Use **Sectio
 
 Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
 
-**v6.1.54** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.55** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
@@ -295,3 +295,11 @@ In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp
 ## Release version
 
 Advance the patch in `src/version.txt` for each app release (for example, 6.0.1 to 6.0.2). Run `node scripts/build.mjs`, then `node scripts/build.mjs --check-release origin/main` before submitting the PR. The version in the application header, page title and build metadata comes from this file. GitHub Actions runs the same version check against the base revision.
+
+### Workstation menu · 6.1.55
+
+Open ☰ in the header for projects, views and analysis. In **Dataset library**, store an up-to-date generated run with its settings and inspect, rename, compare or delete it. Runs are grouped by project name and stored in this browser's IndexedDB, up to 256 MiB per run and subject to device quota. Back up settings JSON and raw Float32 samples separately. Raw sample order is crossline index, inline-direction bin, offset, vertical sample (fastest). Keep original imported grids for relinking.
+
+**Linked sections** shares one cursor across inline, crossline, horizontal slice and trace. Click a panel or use arrow keys. The viewer uses a sampled peak for display scaling. A 2D line has one crossline position. Comparison and linked sections require one trace per bin.
+
+Project JSON includes bookmarks and processing stages. Bookmarks are disabled on incompatible survey geometry. Stored volumes are separate from JSON. Run the workstation checks with Node and Playwright using `node tests/workspace.mjs`. The browser regression also runs them.

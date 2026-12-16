@@ -209,12 +209,14 @@
         $('zoomReset').click();$('vpReset').click();
     }
     $('wsFitBoth').onclick=fit;
+    const geometry=c=>JSON.stringify([c.nx,c.ny,c.ns,c.nout,c.il,c.xl,c.step,c.dx,c.dy,c.az,c.x0,c.y0,c.domain,verticalStep(c),c.regional?.zone,c.regional?.south]);
     function showBookmarks(){
         $('wsBookmarks').replaceChildren();
         for(const mark of marks){
             const row=document.createElement('div'),go=document.createElement('button'),remove=document.createElement('button');
             row.className='ws-probe-row';go.type=remove.type='button';
-            go.textContent=mark.name;go.title=mark.point?.label||mark.mode;
+            go.disabled=!D||geometry(D.c)!==mark.geometry;
+            go.textContent=mark.name+(go.disabled?' · different geometry':'');go.title=mark.point?.label||mark.mode;
             go.onclick=()=>{
                 if(!ready())return;
                 close();start=end=point=null;
@@ -232,7 +234,7 @@
                 }
             };
             remove.textContent='×';remove.setAttribute('aria-label','Remove '+mark.name);
-            remove.onclick=()=>{marks=marks.filter(x=>x!==mark);showBookmarks();$('wsProbeName').focus()};
+            remove.onclick=()=>{marks=marks.filter(x=>x!==mark);showBookmarks();window.studioProjects.changed();$('wsProbeName').focus()};
             row.append(go,remove);$('wsBookmarks').append(row);
         }
     }
@@ -240,14 +242,14 @@
         if(!ready()||!$('reliefOrbit').hidden){status('Generate a flat section to bookmark');return}
         const name=$('wsProbeName').value.trim()||point?.label||val('display')+' '+(marks.length+1);
         const inputs=Object.fromEntries(['display','iy','ix','slice','io'].map(id=>[id,val(id)]));
-        marks.push({name,point,mode:val('display'),inputs,zoom:{...zoom},earthZoom:{...vpZoom}});
+        marks.push({geometry:geometry(D.c),name,point,mode:val('display'),inputs,zoom:{...zoom},earthZoom:{...vpZoom}});
         $('wsProbeName').value='';
-        showBookmarks();status('Saved · '+name);
+        showBookmarks();window.studioProjects.changed();status('Saved · '+name);
     }
     $('wsProbeSave').onclick=bookmark;
     $('wsProbeName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();bookmark()}};
     function resetMarkers(){start=end=point=null;clear();status('')}
-    document.addEventListener('seismodel-generated',()=>{marks=[];showBookmarks();resetMarkers()});
+    document.addEventListener('seismodel-generated',()=>{showBookmarks();resetMarkers()});
     for(const id of ['iy','ix','slice','display','io','earthProperty','renderStyle'])$(id).addEventListener('input',resetMarkers);
     document.addEventListener('studio-draw',()=>{
         clear();
@@ -308,5 +310,21 @@
         },true);
         for(const name of ['wheel','dblclick'])cv.addEventListener(name,()=>{clear();synchronize(cv)});
     }
-    window.studioViews={fit,measure,link,open,bookmark};
+    window.studioViews={fit,measure,link,open,bookmark,
+        record:()=>marks.map(({point,...m})=>({...m,point:point?{i:point.i,j:point.j,earth:point.cv===earth}:null})),
+        restore(list){
+            marks=[];
+            for(const m of Array.isArray(list)?list:[]){
+                if(!m||typeof m.name!=='string'||typeof m.geometry!=='string'||!m.inputs)continue;
+                const inputs={};
+                for(const id of ['display','iy','ix','slice','io'])inputs[id]=String(m.inputs[id]??'0');
+                if(!Array.from($('display').options).some(o=>o.value===inputs.display))continue;
+                const view=v=>Object.fromEntries(['x','y','zx','zy'].filter(k=>Number.isFinite(v?.[k])&&v[k]>=0&&v[k]<=1e6&&(!k.startsWith('z')||v[k]>=1)).map(k=>[k,v[k]]));
+                const pt=m.point;
+                marks.push({name:m.name,geometry:m.geometry,inputs,mode:inputs.display,zoom:view(m.zoom),earthZoom:view(m.earthZoom),
+                    point:pt&&[pt.i,pt.j].every(n=>Number.isInteger(n)&&n>=0&&n<1e7)?{cv:pt.earth?earth:seismic,i:pt.i,j:pt.j}:null});
+            }
+            showBookmarks();
+        }
+    };
 })();

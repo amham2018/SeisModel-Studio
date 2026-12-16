@@ -149,6 +149,17 @@ function procRefresh(index=0){
 }
 // The comparison dialog reads existing Project lab buffers and never clones an entire survey.
 window.studioLabSources={
+ recipe(){return {domain:procDomain,dt:procSampling,steps:structuredClone(procStages)}},
+ restoreRecipe(recipe){
+  const ops=new Set(Array.from(e('labOp').options,o=>o.value));
+  procStages=[];
+  if(Array.isArray(recipe?.steps)&&recipe.steps.length<=50&&recipe.steps.every(s=>s&&ops.has(s.op)&&s.params&&typeof s.params==='object')){
+   procStages=structuredClone(recipe.steps);procDomain=recipe.domain;procSampling=recipe.dt;
+  }
+  procRefresh(0);
+ },
+ retain(name,data){snapshots.push({name,date:new Date().toISOString(),data});refresh();},
+
  runs(){
   const current=D&&!busy&&!liveDirty;
   const runs=snapshots.map((s,i)=>({id:'saved-'+i,label:(i+1)+' · '+s.name,data:s.data}));
@@ -158,7 +169,7 @@ window.studioLabSources={
  },
  get stages(){return procStages.map(s=>({name:procName(s.op),bypass:!!s.bypass}));},
  toggle(i){
-  if(!labJobActive&&!running&&procStages[i])procStages[i].bypass=!procStages[i].bypass;
+  if(!labJobActive&&!running&&procStages[i])procStages[i].bypass=!procStages[i].bypass;window.studioProjects?.changed();
   procRefresh(procSelected());
  },
  capture(name){
@@ -172,7 +183,7 @@ window.studioLabSources={
 };
 function procSelected(){return e('procStages').selectedIndex;}
 function procCheckContext(){const ctx=procContext();if(procStages.length&&(procDomain!==ctx.domain||procSampling!==ctx.dt))throw Error('Sampling changed. Clear or reload the workflow for the current model.');procDomain=ctx.domain;procSampling=ctx.dt;return ctx;}
-function procEdit(fn){return safe(()=>{fn();});}
+function procEdit(fn){return safe(()=>{fn();window.studioProjects?.changed();});}
 e('procLoad').onclick=procEdit(()=>{const ctx=procContext();procDomain=ctx.domain;procSampling=ctx.dt;procStages=procPresets[n('procPreset')][1].map(op=>({op,params:procDefault(op,ctx)}));procRefresh();});
 e('procAdd').onclick=procEdit(()=>{procCheckContext();if(procStages.length>=50)throw Error('Maximum 50 stages');procStages.push({op:v('labOp'),params:procParams()});procRefresh(procStages.length-1);});
 e('procStages').onchange=()=>{const s=procStages[procSelected()];if(!s||labJobActive)return;e('labOp').value=s.op;e('labOp').dispatchEvent(new Event('change'));for(const id of procFields)e(id).value=s.params[id];};

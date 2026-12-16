@@ -12,6 +12,36 @@ try {
  await p.goto('http://localhost/');
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  await p.evaluate(()=>document.fonts.ready);
+ p.setDefaultTimeout(6000);
+ await p.keyboard.press('b');
+ await p.click('#run');
+ await p.waitForFunction(()=>!busy&&D&&!liveDirty);
+ assert.equal(await p.locator('#wsBookmarks .ws-probe-row').count(),1);
+ await p.selectOption('#workspaceTab','6');
+ await p.click('#procLoad');
+ const project=await p.evaluate(()=>studioProjects.capture());
+ assert(JSON.parse(project).processing.steps.length);
+ await p.click('#wsCommands');
+ await p.locator('#commandMenu').getByText('Dataset library').click();
+ await p.fill('#datasetLibrary input','Audit');
+ await p.getByText('Store current run',{exact:true}).click();
+ await p.locator('#datasetLibrary section').waitFor();
+ await p.reload();
+ await p.waitForFunction(()=>!busy&&D&&!liveDirty);
+ assert(await p.evaluate(text=>studioApplyProject(text),project));
+ await p.waitForFunction(()=>!busy);
+ assert.equal(await p.locator('#wsBookmarks .ws-probe-row').count(),1);
+ assert.deepEqual(await p.evaluate(()=>studioLabSources.recipe()),JSON.parse(project).processing);
+ await p.click('#wsCommands');
+ await p.locator('#commandMenu').getByText('Dataset library').click();
+ await p.locator('#datasetLibrary').getByText('Inspect',{exact:true}).click();
+ assert.equal(await p.locator('#linkedViewer canvas').count(),4);
+ const readout=p.locator('#linkedViewer output'),before=await readout.textContent();
+ await p.locator('#linkedViewer canvas').first().press('ArrowRight');
+ assert.notEqual(before,await readout.textContent());
+ await p.keyboard.press('Escape');
+ await p.keyboard.press('Escape');
+ await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  for(const [width,height] of [[1366,768],[1280,720],[1920,1080],[2560,1440],[1440,900],[1024,768],[768,1024],[390,844],[360,800]]){
   await p.setViewportSize({width,height});
   for(const mode of ['split','stack','earth','seismic']){
@@ -43,6 +73,28 @@ try {
    }
   }
  }
+ await p.setViewportSize({width:1366,height:768});
+ await p.selectOption('#dim','3D');
+ await p.fill('#ly','250');
+ await p.keyboard.press('Tab');
+ await p.waitForFunction(()=>D?.c.ny>1&&!liveDirty&&!busy);
+ await p.click('#wsCommands');
+ await p.locator('#commandMenu').getByText('Linked sections').click();
+ const location=await readout.textContent();
+ await p.locator('#linkedViewer canvas').nth(1).press('ArrowLeft');
+ assert.notEqual(await readout.textContent(),location);
+ await p.keyboard.press('Escape');
+ await p.click('#chooseRegional');
+ await p.locator('#wsRegion').waitFor();
+ const themes=await p.evaluate(()=>{
+  const el=document.getElementById('bTheme');
+  return Array.from(el.options,opt=>{
+   el.value=opt.value;el.dispatchEvent(new Event('change'));
+   const panel=document.getElementById('wsRegion');
+   return getComputedStyle(panel).backgroundColor==='rgba(0, 0, 0, 0)'&&panel.querySelectorAll('button[aria-current=true]').length===1;
+  });
+ });
+ assert(themes.length>=27&&themes.every(Boolean));
  assert.deepEqual(errors,[]);
  console.log('36 layout checks and divider drags passed');
 }finally{await browser.close()}

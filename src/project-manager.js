@@ -18,7 +18,7 @@ ui.innerHTML=`
         <button type="button" id="projectDownload">Save project JSON</button>
         <label><input id="projectAutosave" type="checkbox" checked> Autosave on this device</label>
     </div>
-    <p>Includes settings, regional horizons, benchmark references and interpretation sets.
+    <p>Includes settings, regional horizons, benchmark references bookmarks, processing steps and interpretation sets.
     Keep imported velocity files for relinking. Export generated data and Lab results separately.</p>
     <div id="projectMessage" role="status"></div>
     <div class="project-head"><h3>Local snapshots</h3></div>
@@ -67,7 +67,7 @@ function capture(name=projectName){
     }
     return JSON.stringify({...c,importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
         externalGrid,regionalProject:regionalProjectRecord(),projectName:name,
-        interpretation:window.studioInterpretation.record()});
+        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record()});
 }
 // Keep history bounded. No generated trace volume is retained by the project journal.
 function remember(stack,record){
@@ -129,10 +129,12 @@ async function travel(back){
     try{
         // Picking and renaming do not invalidate the generated traces.
         const a=JSON.parse(previous),b=JSON.parse(text);
-        const model=c=>JSON.stringify({...c,interpretation:undefined,projectName:undefined});
+        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,projectName:undefined});
         if(model(a)===model(b)){
             if(JSON.stringify(a.interpretation)!==JSON.stringify(b.interpretation))
                 window.studioInterpretation.restore(window.studioInterpretation.validate(b.interpretation),true);
+            window.studioViews.restore(b.bookmarks);
+            window.studioLabSources.restoreRecipe(b.processing);
             projectName=b.projectName;
             current=text;
             if(auto.checked)persist('draft',current);
@@ -342,7 +344,7 @@ auto.onchange=()=>{
     else note('Autosave paused. Existing local copies remain available.');
 };
 const commands={open:()=>open(),save:()=>save(),saveAs:()=>open(true),undo:()=>travel(true),redo:()=>travel(false)};
-window.studioProjects={...commands,changed,loaded,flush,relink};
+window.studioProjects={...commands,capture,changed,loaded,flush,relink};
 for(const [id,action] of Object.entries({wsName:'open',wsSave:'save',wsUndo:'undo',wsRedo:'redo'}))$(id).onclick=commands[action];
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
 window.addEventListener('pagehide',flush);

@@ -54,6 +54,8 @@ async function studioApplyProject(source, options = {}) {
         $('status').textContent = regionalWorkspaceActive ? ($('liveUpdate').checked?'Regional project loaded. Automatic generation queued.':'Regional project loaded. Create synthetics to apply.')
             : $('liveUpdate').checked ? 'Project loaded. Automatic generation queued.' : 'Project loaded. Generate to apply.';
         window.studioInterpretation.restore(picks, !!options.history);
+        window.studioViews?.restore(c.bookmarks);
+        window.studioLabSources.restoreRecipe(c.processing);
         projects.loaded(c,options);
         document.dispatchEvent(new CustomEvent('seismodel-project-load',{detail:{ok:true,history:!!options.history}}));
         return true;
