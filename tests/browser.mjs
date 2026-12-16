@@ -129,7 +129,7 @@ try{
    assert(!(await page.locator('#workspace>aside').isVisible()));
    assert(await page.locator('#view').isVisible());
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Focus overflow: '+width+' '+theme);
-   await page.locator('#bFocus').click();
+   await page.locator('#wsExit').click();
    assert(await page.locator('#workspace>aside').isVisible());
   }
  }
