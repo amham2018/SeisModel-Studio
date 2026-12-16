@@ -1,12 +1,4 @@
-<style>
-#qMaps figcaption span{margin-right:auto}
-#quality #flatPlot{height:clamp(270px,60dvh,720px);background:#091623}
-#quality #psPlot{cursor:default}
-#quality :is(#qFlat,#psLab) label{display:flex;gap:6px;align-items:center;color:#cce1ed;font:13px system-ui}
-#qFlat input[type=range],#psLab input[type=range]{width:110px}
-#flatRead,#psRead{color:#85edda;font-variant-numeric:tabular-nums;padding:7px 0}
-#qFlat p,#psLab p{margin:7px 0;line-height:1.55;color:#c9dbe8}
-</style>
+
 <dialog id="qFlat" aria-labelledby="flatName">
 <header><strong id="flatName"></strong>
 <select id="flatColor" aria-label="2D palette"><option>Ocean</option><option>Blue–white–red</option><option>Grayscale</option><option>Thermal</option><option>Loss bands</option><option>Custom</option></select>
@@ -18,9 +10,9 @@
 <select id="qClip" aria-label="2D stretch"><option>Linear</option><option>2–98 percentile</option><option>Equalize</option></select>
 <label>Low <input type="color" id="qLo"></label><label>Mid <input type="color" id="qMid"></label><label>High <input type="color" id="qHi"></label>
 <button id="qPaletteSave">Save colors</button><button id="qNative">Native PNG</button></div>
-<canvas id="flatPlot" aria-label="Distance and depth section"></canvas>
-<div id="flatRead"></div><p id="flatHint"></p>
-<footer><button id="flatPS">Explore PSF at pick</button>Scroll to zoom · Drag to pan · Click a target to pick the nearest reflector</footer>
+<canvas id="flatPlot" tabindex="0" aria-label="Distance and depth section. Arrow keys move the pick. Plus and minus zoom."></canvas>
+<div id="flatRead" role="status"></div><p id="flatHint"></p>
+<footer><button id="flatPS">Explore PSF at pick</button>Click or use arrows to pick · Scroll or use + / − to zoom · Drag to pan</footer>
 </dialog>
 <dialog id="psLab" aria-labelledby="psTitle">
 <header><strong id="psTitle">Point-spread function · PSF</strong><button id="psReset">Use model values</button><button id="psClose">Close</button></header>

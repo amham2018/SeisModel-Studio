@@ -90,7 +90,8 @@ function paint(){
             g.stroke();
         }
     }
-    g.fillStyle='#ffd24a';g.fillRect(x+w*(u-left)*zoom,y,2,h);g.fillRect(x,y+h*(v-top)*zoom,w,2);
+    const {index:i,col,b,z,xRatio}=pickPositionQC();
+    g.fillStyle='#ffd24a';g.fillRect(x+w*(xRatio-left)*zoom,y,2,h);g.fillRect(x,y+h*(z/depth-top)*zoom,w,2);
     g.restore();
     const signed=id===1||id===5;
     for(let j=0;j<w;j++){
@@ -103,12 +104,11 @@ function paint(){
         g.textAlign=t===0?'left':t===1?'right':'center';
         g.fillText(Number(value.toPrecision(4))+' '+units,x+t*w,H-20);
     }
-    const i=Math.round(u*(n-1)),row=bound(Math.floor(v*state.h),(state.h-1)),col=cols[i];
-    const b=selected(col).reduce((a,e)=>!a||Math.abs(e.z-depth*v)<Math.abs(a.z-depth*v)?e:a,null);
+    const row=Math.round(z/depth*(state.h-1));
     const t=maps[id].values[row*n+i];
     const value=[1400+4100*t,t*range,b?.pairs.length,b?.scales[metric.selectedIndex],state.density[row*n+i],b?.shift,loss(b)==null?null:100*loss(b)][id];
     const horizon=[2,3,5,6].includes(id);
-    $('flatRead').textContent='Inline '+state.y+' · X '+fmt(col.x*c.dx)+' m · depth '+fmt(v*depth)+' m · '+
+    $('flatRead').textContent='IL '+state.line+' · XL '+geom(c,col.x,state.y,state.o).xl+' · X '+fmt(col.x*c.dx)+' m · depth '+fmt(z)+' m · '+
         (horizon?'nearest reflector '+fmt(b?.z)+' m · ':'')+(Number.isFinite(value)?Number(value.toPrecision(5))+' '+(id===5?'m':units):'No value')+
         (id===5?' · colors in wavelengths':'')+(!horizon&&Math.abs(t)===1?' · display limit':'');
     $('flatPS').disabled=!b;
@@ -149,6 +149,7 @@ function location(e){
     const r=plot.getBoundingClientRect();
     return [bound(((e.clientX-r.left)*plot.width/r.width-area.x)/area.w),bound(((e.clientY-r.top)*plot.height/r.height-area.y)/area.h)];
 }
+plot.onkeydown=e=>{if(movePickQC(e))paint()};
 plot.onpointerdown=e=>{plot.setPointerCapture(e.pointerId);panning=[...location(e),left,top];plot.onpointermove(e)};
 plot.onlostpointercapture=()=>panning=null;
 plot.onpointermove=e=>{
@@ -162,8 +163,7 @@ plot.onpointermove=e=>{
 plot.onwheel=e=>{
     e.preventDefault();
     const [a,b]=location(e);
-    u=left+a/zoom;v=top+b/zoom;zoom=Math.max(1,Math.min(12,zoom*(e.deltaY<0?1.25:.8)));
-    left=bound(u-a/zoom,1-1/zoom);top=bound(v-b/zoom,1-1/zoom);paint();
+    zoomAtQC(e.deltaY<0?1.25:.8,a,b);paint();
 };
 function compare(){
     const b=state.target,f=num('psFreq'),angle=num('psAngle');
@@ -188,7 +188,7 @@ function compare(){
         g.strokeStyle='#fff';g.setLineDash([5,4]);g.beginPath();g.moveTo(x+235-half,150);g.lineTo(x+235+half,150);g.stroke();
         g.fillText('Tuning '+fmt(lambda/4)+' m · width '+fmt(w)+' m'+(w>span?' (cropped)':''),x,294);
     });
-    $('psRead').textContent='Bin '+state.bin+' · depth '+fmt(b.z)+' m · Vp '+fmt(b.vp)+' m/s · each frame spans '+fmt(span)+' m across × '+fmt(b.scales[1])+' m deep. Center = point target.';
+    $('psRead').textContent='IL '+state.line+' · XL '+geom(state.c,state.bin,state.y,state.o).xl+' · depth '+fmt(b.z)+' m · Vp '+fmt(b.vp)+' m/s · each frame spans '+fmt(span)+' m across × '+fmt(b.scales[1])+' m deep. Center = point target.';
 }
 function resetPS(){
     $('psFreq').max=Math.max(250,state.f*2);$('psFreq').value=state.f;$('psAngle').value=state.target.angle;compare();

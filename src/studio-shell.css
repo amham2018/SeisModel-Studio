@@ -1,0 +1,113 @@
+@layer shell {
+.ws-icon,.workspace-icon{width:16px!important;height:16px!important;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body{display:flex!important;flex-direction:column;height:100dvh!important;overflow:hidden!important;padding:0!important}
+.topbar,#modelingWorkflow,#wsStatus{background:var(--bar)!important;border-bottom:1px solid var(--line)!important;position:relative!important;margin:0!important;padding:0!important;width:100%!important;max-width:none!important;flex:none}
+.topbar-inner,#modelingWorkflow,#wsStatus,#wsDeck,.desktop-controls-label,.ws-modal-head{display:flex!important;align-items:center!important;gap:8px!important;padding:6px 12px!important;min-height:0!important;max-width:none!important;flex-wrap:nowrap!important}
+.topbar-inner{height:49px!important}
+.brand,#wsProject,#wsFiles,.b-theme-tools,#wsExecution,#wsLayouts,#wsDeckActions,#wsMode,#wsBuild,.live-toggle{display:flex!important;gap:4px!important;align-items:center!important;margin:0!important;white-space:nowrap}
+.brand{font-size:16px!important;letter-spacing:-.45px;color:var(--textStrong)!important}
+.brand svg{width:30px;margin-right:5px}
+.brand span{color:var(--accent)!important}
+:where(.topbar,#modelingWorkflow,#wsExplorer,#wsDeck,#wsStatus,.desktop-controls-label) button:not(:where(#bSearchResults button)){display:inline-flex!important;align-items:center!important;justify-content:center;gap:6px;background:transparent!important;color:var(--text)!important;border:1px solid transparent!important;box-shadow:none!important;padding:5px 7px!important;width:auto!important;min-width:0!important;min-height:29px!important;font:500 12px var(--font)!important;border-radius:5px!important;white-space:nowrap;transform:none!important;clip-path:none!important}
+:is(.topbar,#modelingWorkflow,#wsExplorer,#wsDeck,#wsStatus) button:enabled:hover{background:var(--ws-hover)!important}
+:where(#modelingWorkflow,#wsExplorer,#wsDeck) button:is([aria-selected=true],[aria-pressed=true],[aria-current=true]){background:var(--ws-tint)!important;color:var(--accent)!important}
+#wsProject{border-left:1px solid var(--line);padding-left:8px}
+#wsName{max-width:180px;overflow:hidden}
+.b-search{position:relative!important;margin:auto!important;display:block!important}
+.topbar #bFind{width:clamp(208px,25vw,380px)!important;background:var(--bg)!important;border-color:var(--line)!important;color:var(--muted)!important}
+kbd{margin-left:auto;border:1px solid var(--line2);padding:1px 4px;border-radius:4px;font-size:10px}
+#bSearchPanel{position:fixed!important;top:48px!important;left:50%!important;transform:translateX(-50%);width:min(96vw,520px)!important;z-index:999}
+#modelingWorkflow{height:44px;z-index:4!important}
+#modelingWorkflow #advancedToolsPicker{display:block!important;background:none!important;border:0!important;margin:0!important;padding:0!important}
+#advancedToolsPicker label,#wsExit,#wsRegion,.workspace-heading,#wsCompute .eyebrow,#wsStage .studio-footer,#wsStage .desktop-dashboard,#wsStage .nav-label,#wsStage .studio-result-tabs button:disabled,#studioResourceToggle:after,#wsRail .step-button:before,#liveUpdateState{display:none!important}
+#modelingWorkflow select{width:155px!important;font-size:12px!important}
+#wsExecution{margin-left:auto!important;gap:12px!important}
+#modelingWorkflow #run{background:var(--ws-primary)!important;color:white!important;padding-inline:16px!important}
+#modelingWorkflow #studioCancelModel:enabled{color:var(--ws-danger)!important}
+.live-toggle{font:12px var(--font)!important;color:var(--muted)!important}
+#wsStage,#workspace{display:flex!important;flex:1;min-width:0;min-height:0!important;padding:0!important;gap:0!important;width:100%!important;max-width:none!important;margin:0!important;height:auto!important;overflow:hidden!important}
+#wsExplorer,#workspace>aside{display:flex!important;position:relative!important;flex-direction:column!important;top:auto!important;padding:0!important;gap:0!important;max-height:none!important;height:100%!important;flex:none;width:var(--ws-rail)!important;background:var(--bar)!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
+#workspace>aside{order:2;width:var(--ws-width)!important;background:var(--panel)!important}
+#wsRail,#parameterScroll{flex:1;min-height:0!important;max-height:none!important;overflow:auto!important;padding:9px!important}
+#wsRail details:not(#wsRegion),#workspaceNavigation,#wsRail nav{padding:0!important;margin:0!important;border:none!important;background:none!important;display:block!important;position:static!important;max-height:none!important;width:100%!important;overflow:visible!important}
+#wsRail summary,#wsBuild{display:flex;align-items:center;gap:5px;font:600 10px var(--font)!important;letter-spacing:1px;text-transform:uppercase;color:var(--muted)!important;padding:15px 3px 7px!important;cursor:pointer}
+#wsRail details:not([open]) summary svg{transform:rotate(-90deg)}
+#wsRail details button{width:100%!important;justify-content:start!important;min-height:33px!important;text-transform:none!important;letter-spacing:0!important;margin:1px 0!important}
+#wsRail .step-button span{display:flex;align-items:center}
+#wsRail svg{margin-right:4px!important}
+#wsMode{background:var(--bg);padding:3px;border-radius:6px}
+#wsMode button{flex:1;padding-inline:2px!important}
+#wsBuild{font-size:10px!important;letter-spacing:0;text-transform:none;padding:5px!important}
+#wsStage #workspace>article{display:grid!important;grid-template-columns:minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important;grid-template-rows:38px minmax(0,1fr)!important;flex:1;min-width:0;min-height:0;height:100%!important;overflow:auto!important;gap:0!important;padding:0 7px 7px!important;align-items:stretch!important;scrollbar-gutter:auto!important}
+#wsDeck{grid-column:1/-1;grid-row:1;padding:0!important;min-width:0}
+#wsDeckActions{margin-left:auto!important}
+#wsDeck .studio-result-tabs{display:flex!important;overflow:auto;flex-wrap:nowrap;min-width:0;border:none;padding:0!important}
+#wsDeck button[aria-selected=true]{border-bottom:2px solid var(--accent)!important}
+#workspace article>:is(.model-section,.seismic-section){grid-area:2/1!important;display:flex!important;flex-direction:column;min-height:0!important;min-width:0!important;padding:9px!important;border:1px solid var(--line)!important;border-radius:7px!important;overflow:auto!important;background:var(--panel)!important;gap:0!important}
+#workspace article>.model-section{grid-column:3!important}
+#workspace article>.studio-special-result{grid-area:2/1/3/-1!important;overflow:auto;min-width:0}
+#workspace article>.studio-result-inactive,#workspace article>[hidden],#workspace .studio-result-inactive~#wsSplitGrip{display:none!important}
+#workspace :is(.seismic-section,.model-section)>h2{font-size:13px!important;min-height:29px!important}
+#workspace .studio-plot-frame{flex:1;min-height:210px!important}
+#workspace :is(#view,#model){height:100%!important;min-height:0!important;max-height:none!important;width:100%!important}
+#cursor,#modelnote{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px!important;height:18px;flex:none}
+#workspace .plot-actions{gap:2px!important}
+#workspace .plot-actions button{width:25px!important;height:26px!important;min-height:26px!important}
+#workspace .property-tabs{min-height:28px!important}
+#workspace #parameterScroll{padding:12px!important}
+.desktop-controls-label,#wsCompute{border-bottom:1px solid var(--line);padding:8px 12px!important;font-size:13px!important}
+#wsCollapse{margin-left:auto}
+#parameterScroll label{font:450 12px/16px var(--font)!important;margin-bottom:4px!important}
+#parameterScroll .grid{gap:8px!important;align-items:end!important}
+#parameterScroll h2{font-size:15px!important;margin:0 0 10px!important}
+#parameterScroll .group-heading{font:600 12px var(--font)!important;padding-top:10px!important}
+#wsCompute{max-height:50%;overflow:auto;border-top:1px solid var(--line);margin:0!important}
+#wsCompute summary{display:flex;gap:8px;cursor:pointer}
+#wsStatus{height:32px!important;padding:0 8px!important;border-top:1px solid var(--line);font:11px var(--font)}
+#studioResourceMonitor{position:static!important;width:auto!important;max-width:none!important;background:none!important;border:0!important;box-shadow:none!important}
+#studioResourceDetails{position:absolute;bottom:32px;left:0}
+#wsJob{display:flex;flex:1;overflow:hidden;white-space:nowrap;gap:6px}
+#wsJob>*{overflow:hidden;text-overflow:ellipsis;font-size:11px!important;margin:0!important}
+#wsCoordinates{font:11px var(--mono)}
+.ws-grip{width:6px;cursor:col-resize;touch-action:none;z-index:3}
+.ws-grip:hover,.ws-grip:focus{background:var(--accent)}
+#wsSplitGrip{grid-area:2/2}
+#wsExplorerGrip,#wsInspectorGrip{position:absolute;inset:0 0 0 auto}
+#wsInspectorGrip{left:0}
+[data-layout=stack] #wsStage #workspace>article{grid-template-rows:38px minmax(330px,var(--ws-a)) 6px minmax(330px,var(--ws-b))!important}
+[data-layout=stack] #workspace article>.model-section{grid-area:4/1/5/-1!important}
+[data-layout=stack] #wsSplitGrip{grid-area:3/1/4/-1;width:auto;height:6px;cursor:row-resize}
+:is([data-layout=seismic],[data-layout=earth],[data-focus]) #wsSplitGrip,[data-layout=earth] #workspace article>.seismic-section,[data-layout=seismic] #workspace article>.model-section,[data-focus] :is(#wsExplorer,#workspace>aside,#wsDeck,#wsStatus,#modelingWorkflow),[data-maximized=seismic] #workspace article>.model-section{display:none!important}
+:is([data-layout=stack],[data-layout=seismic],[data-focus]) #workspace article>.seismic-section,[data-layout=earth] #workspace article>.model-section{grid-column:1/-1!important}
+[data-focus] #wsStage #workspace>article{grid-template-rows:0 minmax(0,1fr)!important}
+[data-focus] #wsExit,[data-modeling-workflow=regional] #wsRegion{display:flex!important;flex-direction:column}
+@media(max-width:1120px){#wsBaseline,#wsLayouts,kbd,#wsProject{display:none!important}}
+@media(max-width:950px){
+ #wsExplorer,#workspace>aside{position:fixed!important;top:93px!important;bottom:32px!important;height:auto!important;z-index:10;box-shadow:var(--ws-shadow)!important}
+ #workspace>aside{right:0;width:min(90vw,320px)!important}
+ #wsExplorer{width:195px!important}
+ #wsInspectorGrip,#wsExplorerGrip{display:none!important}
+}
+@media(max-width:760px){
+ #wsStage #workspace>article{grid-template-rows:38px 490px 490px!important}
+ #workspace article>.seismic-section{grid-column:1/-1!important}
+ #workspace article>.model-section{grid-area:3/1/4/-1!important}
+ #wsSplitGrip,#wsPreset,#wsActivity,#wsJob,#wsCoordinates,#wsUndo,#wsRedo,.brand span,#wsExecution .live-toggle{display:none!important}
+ .topbar-inner,#modelingWorkflow{gap:2px!important;padding-inline:4px!important}
+ .topbar #bFind,.brand,#workflowLoad{font-size:0!important;width:32px!important;overflow:hidden}
+ #modelingWorkflow select{width:118px!important}
+ #modelingWorkflow #run{padding:4px!important}
+}
+body [hidden],body #wsStage [hidden],body #modelingWorkflow [hidden],body #workspace article [hidden]{display:none!important}
+}
+@layer shell {
+#wsStage #workspace{width:0!important;flex:1 1 0!important;min-width:0!important}
+#wsStage #workspace>article{width:0!important;min-width:0!important;flex:1 1 0!important}
+#wsStage #workspace article>.seismic-section,#wsStage #workspace article>.model-section{height:100%!important;max-height:none!important;align-self:stretch!important}
+#wsStage #workspace article>.studio-result-inactive,body #modelingWorkflow #workspaceMenuToggle,body:not([data-modeling-workflow=regional]) #wsRail #wsRegion{display:none!important}
+#wsStage #workspace article .studio-plot-frame{height:0!important;flex:1 0 210px!important}
+#wsStage #workspace article .studio-plot-frame canvas{height:100%!important}
+#wsStage #workspace article .studio-plot-frame[hidden]{display:none!important}
+#wsStatus #progress{max-width:65px}
+#wsStage #wsRail button[aria-selected=true]{background:var(--ws-tint)!important;color:var(--accent)!important}
+}

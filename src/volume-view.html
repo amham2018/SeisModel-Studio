@@ -1,5 +1,5 @@
 <style>
-#volumeView{width:96vw;height:92dvh;max-width:1600px;padding:0;margin:auto;background:var(--panel);color:var(--textStrong);border:1px solid var(--line2);border-radius:12px}
+#volumeView{width:96vw;height:92dvh;max-width:1600px;padding:0;margin:auto;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:12px}
 #volumeView[open]{display:flex;flex-direction:column}
 #volumeView::backdrop{background:#040c18aa}
 #volumeView .vbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px}
@@ -20,13 +20,23 @@
 <dialog id="volumeView" aria-label="3D seismic viewer">
  <div class="vbar">
   <strong>3D seismic</strong>
+  <select id="volumeCamera" aria-label="Camera preset" title="Camera orientation">
+   <option value="iso">Oblique</option><option value="front">Inline</option>
+   <option value="side">Crossline</option><option value="top">Plan</option>
+   <option value="custom" disabled>Free orbit</option>
+  </select>
+  <select id="volumeClip" aria-label="Clip volume" hidden>
+   <option value="">No clipping</option>
+   <option value="0">Clip from low X</option><option value="1">Clip from low Y</option>
+   <option value="2">Clip from top</option>
+  </select>
   <select id="volumeMode" aria-label="Rendering mode"><option>Sections</option><option>Volume</option></select>
   <button id="volumeReset" type="button">Reset</button>
   <button id="volumeClose" type="button">Close ×</button>
  </div>
  <div class="vstage">
-  <canvas id="volumeGPU"></canvas>
-  <canvas id="volumeScene" tabindex="0" aria-label="Drag or use arrows to rotate. Scroll or press plus and minus to zoom."></canvas>
+  <canvas id="volumeGPU" aria-hidden="true"></canvas>
+  <canvas id="volumeScene" tabindex="0" aria-label="Drag or use arrows to rotate. Scroll or press plus and minus to zoom. Use 1 through 4 for oblique, inline, crossline and plan views."></canvas>
   <span class="vlegend">− <i></i> +　 Drag to orbit · Scroll to zoom</span>
  </div>
  <div class="vsliders"></div>

@@ -1,9 +1,18 @@
 (()=>{
 const dialog=$('volumeView'), scene=$('volumeScene'), ctx=scene.getContext('2d'), mode=$('volumeMode');
 const gpu=$('volumeGPU'), note=$('volumeNote'), controls=dialog.querySelector('.vsliders');
+const camera=$('volumeCamera'),clip=$('volumeClip');
+const views={iso:[.58,.46],front:[0,0],side:[-Math.PI/2,0],top:[0,Math.PI/2]};
+function orient(name){
+    if(!views[name]||dims[1]===1&&['top','side'].includes(name))return;
+    camera.value=name;
+    [yaw,pitch]=views[name];schedule();
+}
+camera.onchange=()=>orient(camera.value);
+clip.onchange=()=>schedule();
 let data, dims, sizes, offset, yaw, pitch, zoom, frame, timer, revision=0, renderGPU, pointer;
 const cache=new Map(), limit=(x,a,b)=>Math.max(a,Math.min(b,x));
-const sliders=['Inline bin','Crossline bin','Depth / time','Gain','Zoom','Vertical scale','Cutoff'].map(name=>{
+const sliders=['X bin','Y bin','Depth / time','Gain','Zoom','Vertical scale','Cutoff','Clip position'].map(name=>{
     const label=document.createElement('label'), out=document.createElement('output'), input=document.createElement('input');
     input.type='range';input.setAttribute('aria-label',name);
     label.append(name,out,input);controls.append(label);
@@ -11,12 +20,14 @@ const sliders=['Inline bin','Crossline bin','Depth / time','Gain','Zoom','Vertic
     return input;
 });
 function reset(){
-    yaw=.58;pitch=.46;zoom=1;
+    camera.value='iso';clip.value='';
+    camera.options[2].disabled=camera.options[3].disabled=dims[1]===1;
+    [yaw,pitch]=views.iso;zoom=1;
     sliders.forEach((s,i)=>{
-        s.min=i<3?0:[.2,.3,.25,0][i-3];
-        s.max=i<3?dims[i]-1:[10,4,3,.95][i-3];
-        s.step=i<3?1:i===6?.01:.05;
-        s.value=i<3?Math.floor(dims[i]/2):[1.5,1,1,.18][i-3];
+        s.min=i<3?0:[.2,.3,.25,0,0][i-3];
+        s.max=i<3?dims[i]-1:[10,4,3,.95,.99][i-3];
+        s.step=i<3?1:i>=6?.01:.05;
+        s.value=i<3?Math.floor(dims[i]/2):[1.5,1,1,.18,.25][i-3];
     });
     schedule();
 }
@@ -50,12 +61,44 @@ function section(axis,pos,gain,moving){
     }
     g.putImageData(image,0,0);cache.set(axis,{key,canvas});return canvas;
 }
+// Small orientation cube, independent of data extent and zoom.
+function compass(right,down,eye,ratio,w){
+    const half=14*ratio, cx=w-48*ratio,cy=47*ratio;
+    const pt=v=>[right,down].map((d,i)=>(i?cy:cx)+half*d.reduce((sum,x,k)=>sum+x*v[k],0));
+    ctx.save();
+    ctx.lineWidth=ratio;
+    ctx.strokeStyle='#aac8e2';ctx.fillStyle='#182e49';
+    for(let axis=0;axis<3;axis++){
+        const v=[0,0,0];v[axis]=Math.sign(eye[axis])||1;
+        ctx.beginPath();
+        for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+            v[(axis+1)%3]=a;v[(axis+2)%3]=b;
+            ctx.lineTo(...pt(v));
+        }
+        ctx.closePath();ctx.fill();ctx.stroke();
+    }
+    ctx.font='bold '+11*ratio+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+    for(let i=0;i<3;i++){
+        const v=[0,0,0];v[i]=2.45;
+        ctx.fillStyle=['#ffaaa3','#84e0c6','#7fbdff'][i];
+        if(Math.abs(eye[i])<.96)ctx.fillText(['X','Y',data.c.domain==='Depth'?'Z':'T'][i],...pt(v));
+    }
+    ctx.restore();
+}
 function draw(moving){
     const val=sliders.map(s=>+s.value),c=data.c;
     const volume=mode.value==='Volume';
+    clip.hidden=!volume;
+    const clipFrom=[0,0,0];
+    if(volume&&clip.value!=='')clipFrom[Number(clip.value)]=val[7];
     sliders.forEach((s,i)=>{
-        s.parentElement.hidden=i<3?volume:i===6?!volume:false;
-        s.previousElementSibling.value=i<2?val[i]+1:i===2?+(val[i]*verticalStep(c)).toFixed(3)+(c.domain==='Depth'?' m':' ms'):i===6?Math.round(100*val[i])+'%':val[i]+'×';
+        s.parentElement.hidden=i<3?volume:i===6?!volume:i===7&&(!volume||clip.value==='');
+        const numbered=i<2&&!data.qc&&Number.isFinite(c.step);
+        const text=numbered?(i===0?'XL '+(c.xl+val[i]*c.step):'IL '+(c.il+val[i]*c.step)):
+            i<2?val[i]+1:i===2?+(val[i]*verticalStep(c)).toFixed(3)+(c.domain==='Depth'?' m':' ms'):
+            i>=6?Math.round(100*val[i])+'%':val[i]+'×';
+        s.previousElementSibling.value=text;
+        s.setAttribute('aria-valuetext',text);
     });
     const ratio=Math.min(devicePixelRatio,2,2000/scene.clientWidth);
     const w=Math.round(scene.clientWidth*ratio),h=Math.round(scene.clientHeight*ratio);
@@ -68,7 +111,7 @@ function draw(moving){
     const scale=.92*zoom*Math.min(w,h)/Math.hypot(...sizes);
     const project=p=>[right,down].map((d,i)=>(i?h:w)/2+scale*d.reduce((sum,x,j)=>sum+x*(p[j]-.5)*size[j],0));
     const cut=dims.map((n,i)=>n===1?.5:val[i]/(n-1));
-    const planes=dims.map((_,i)=>volume||dims[1]===1&&i!==1?null:section(i,val[i],val[3],moving));
+    const planes=dims.map((_,i)=>volume||Math.abs(eye[i])<1e-10||dims[1]===1&&i!==1?null:section(i,val[i],val[3],moving));
     // Partition at each section, traversing the far half before the near half.
     function paint(axis,lo,hi){
         if(axis===3)return;
@@ -86,7 +129,7 @@ function draw(moving){
         paint(axis+1,...sides[1]);
     }
     gpu.hidden=!volume;
-    if(volume)renderGPU?.(w,h,right,down,eye,size,scale,val[3],val[6],moving);
+    if(volume)renderGPU?.(w,h,right,down,eye,size,scale,val[3],val[6],moving,clipFrom);
     else paint(0,[0,0,0],[1,1,1]);
     ctx.strokeStyle='#b1d7ff77';ctx.lineWidth=ratio;ctx.font=12*ratio+'px system-ui';ctx.fillStyle='#e2f2ff';
     for(let i=0;i<8;i++){
@@ -97,6 +140,15 @@ function draw(moving){
             if(!i){const [x,y]=project(q);ctx.fillText(['X','Y',c.domain==='Depth'?'Z':'T'][j],x+4*ratio,y)}
         }
     }
+    if(volume&&clip.value!==''){
+        const axis=Number(clip.value),p=clipFrom.slice();
+        ctx.strokeStyle='#ffdc7a';ctx.lineWidth=1.5*ratio;ctx.beginPath();
+        for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]){
+            p[(axis+1)%3]=a;p[(axis+2)%3]=b;ctx.lineTo(...project(p));
+        }
+        ctx.closePath();ctx.stroke();
+    }
+    if(w>310*ratio&&h>220*ratio)compass(right,down,eye,ratio,w);
 }
 let gl,program,texture;
 function release(){
@@ -121,7 +173,7 @@ function setup(){
     attach(gl.FRAGMENT_SHADER,`
         precision highp float;
         uniform highp sampler3D cube;
-        uniform vec3 rightDir,downDir,eye,extent;
+        uniform vec3 rightDir,downDir,eye,extent,clipFrom;
         uniform vec2 viewport;
         uniform float scale,gain,cutoff,steps;
         out vec4 color;
@@ -129,7 +181,7 @@ function setup(){
             vec2 uv=(gl_FragCoord.xy-viewport*.5)/scale;
             vec3 origin=(uv.x*rightDir-uv.y*downDir)/extent+.5;
             vec3 dir=-eye/extent+vec3(1e-8);
-            vec3 a=-origin/dir,b=(1.-origin)/dir;
+            vec3 a=(clipFrom-origin)/dir,b=(1.-origin)/dir;
             vec3 lo=min(a,b),hi=max(a,b);
             float start=max(lo.x,max(lo.y,lo.z)),end=min(hi.x,min(hi.y,hi.z));
             if(end<=start)discard;
@@ -200,14 +252,14 @@ async function changeMode(){
         const debug=gl.getExtension("WEBGL_debug_renderer_info");
         const software=debug&&/swiftshader|llvmpipe|software/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL));
         const loc=name=>gl.getUniformLocation(program,name);
-        renderGPU=(w,h,right,down,eye,size,scale,gain,cutoff,moving)=>{
+        renderGPU=(w,h,right,down,eye,size,scale,gain,cutoff,moving,clipFrom)=>{
             const r=Math.min(1,Math.sqrt((moving?(software?32000:100000):(software?260000:750000))/(w*h)));
             const W=Math.max(1,Math.round(w*r)),H=Math.max(1,Math.round(h*r));
             if(gpu.width!==W||gpu.height!==H){gpu.width=W;gpu.height=H}
             gl.viewport(0,0,W,H);
             gl.clear(gl.COLOR_BUFFER_BIT);
             gl.uniform2f(loc('viewport'),W,H);
-            for(const [key,value] of Object.entries({rightDir:right,downDir:down,eye,extent:size}))gl.uniform3fv(loc(key),value);
+            for(const [key,value] of Object.entries({rightDir:right,downDir:down,eye,extent:size,clipFrom}))gl.uniform3fv(loc(key),value);
             for(const [key,value] of Object.entries({scale:scale*r,gain,cutoff,steps:moving?(software?40:80):Math.min(software?192:512,Math.max(160,...shape))}))gl.uniform1f(loc(key),value);
             gl.drawArrays(gl.TRIANGLES,0,3);
         };
@@ -242,7 +294,7 @@ dialog.onclose=()=>{
 document.addEventListener('studio-draw',()=>{if(dialog.open&&!data?.qc&&data!==D)dialog.close()});
 new ResizeObserver(()=>schedule()).observe(scene.parentElement);
 function orbit(dx,dy){
-    yaw+=dx*.009;pitch=limit(pitch+dy*.009,-1.55,1.55);schedule(true);
+    camera.value='custom';yaw+=dx*.009;pitch=limit(pitch+dy*.009,-1.55,1.55);schedule(true);
 }
 function magnify(factor){
     sliders[4].value=zoom*factor;zoom=+sliders[4].value;schedule(true);
@@ -257,6 +309,7 @@ scene.onwheel=e=>{e.preventDefault();magnify(e.deltaY<0?1.12:1/1.12)};
 scene.onkeydown=e=>{
     const move={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];
     if(move)orbit(...move);
+    else if(['1','2','3','4'].includes(e.key))orient(Object.keys(views)[Number(e.key)-1]);
     else if(['+','=','-'].includes(e.key))magnify(e.key==='-'?.9:1.1);
     else return;
     e.preventDefault();

@@ -1,0 +1,46 @@
+#runComparison {
+    box-sizing:border-box; width:min(1500px,96vw); max-width:96vw; max-height:94dvh;
+    padding:16px; border:1px solid var(--line); border-radius:10px;
+    background:var(--panel); color:var(--text); font:var(--ws-size,13px)/1.45 var(--font,system-ui);
+    overflow:auto;
+}
+#runComparison::backdrop { background:#030917aa }
+#runComparison :is(.ab-title,.ab-foot,.ab-readouts,#abSlice) { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+#runComparison .ab-title { justify-content:space-between; margin-bottom:12px }
+#runComparison h2 { color:inherit; font-size:16px; border:0; margin:0; padding:0 }
+#runComparison :is(button,input,select) { width:auto; max-width:100%; min-width:0; font-size:inherit }
+#runComparison .ab-controls { display:grid; gap:10px; grid-template-columns:1fr auto 1fr auto; align-items:end }
+#runComparison label { min-width:0; display:grid; gap:4px; color:var(--muted); font-size:inherit }
+#runComparison .ab-controls select { width:100% }
+#runComparison .ab-readouts { padding:12px 0; color:var(--muted); justify-content:space-between }
+#runComparison #abSlice[hidden] {display:none}
+#runComparison #abLine:disabled { display:none }
+#runComparison #abPanels { display:grid; gap:12px; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr) }
+#runComparison figure { margin:0; display:grid; gap:6px; min-width:0 }
+#runComparison figcaption { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#runComparison .ab-image { position:relative; height:clamp(180px,50dvh,780px); overflow:hidden; border-radius:3px }
+#runComparison .ab-image::before,#runComparison .ab-image::after {
+    content:""; position:absolute; background:#163747ba; pointer-events:none;
+}
+#runComparison .ab-image::before { left:var(--ab-x); top:0; width:1px; height:100% }
+#runComparison .ab-image::after { top:var(--ab-y); left:0; height:1px; width:100% }
+#runComparison canvas { display:block; width:100%; height:100%; max-height:none; cursor:crosshair; border:0; border-radius:0 }
+#runComparison .ab-image:focus-within { outline:2px solid var(--accent); outline-offset:2px }
+#runComparison small,#runComparison #abNotice { font-size:12px; color:var(--muted); overflow-wrap:anywhere }
+#runComparison #abPoint { display:block; font-family:var(--mono,monospace); padding:10px 0; white-space:pre-wrap }
+#runComparison .ab-foot { padding-top:12px; border-top:1px solid var(--line) }
+#workspace #procStages[hidden] { display:none !important }
+#workspace #abStages { max-height:210px; overflow:auto; display:grid; gap:3px }
+#workspace #abStages>div { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:6px }
+#workspace #abStages input { width:16px!important; height:16px!important; margin:2px; accent-color:var(--accent) }
+#workspace #abStages button { text-align:left; justify-content:flex-start; overflow-wrap:anywhere; white-space:normal; height:auto!important }
+#workspace #abStages button[aria-pressed=true] { background:var(--ws-tint)!important; color:var(--accent)!important; border-color:var(--accent)!important }
+#workspace #abStages input:not(:checked)+button { text-decoration:line-through; color:var(--muted)!important }
+#workspace .ab-card { display:block; background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:8px; margin-block:8px }
+#workspace .ab-card output { display:block; white-space:normal; overflow-wrap:anywhere; font-size:12px; line-height:1.5; margin-bottom:5px; color:var(--text) }
+#workspace .ab-card :is(meter,svg) { width:100%; display:block; margin-block:4px }
+@media(max-width:760px){
+    #runComparison .ab-controls { grid-template-columns:minmax(0,1fr) auto }
+    #runComparison #abPanels { grid-auto-flow:row; grid-template-columns:minmax(0,1fr) }
+    #runComparison .ab-image { height:34dvh }
+}

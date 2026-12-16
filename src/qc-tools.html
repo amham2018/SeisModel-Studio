@@ -1,34 +1,20 @@
-<style>
-#quality .qcbar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:6px 0}
-#quality .qcbar :is(button,select){font-size:12px;min-height:28px;padding:3px 7px}
-#quality .qcbar label{display:flex;width:auto;white-space:nowrap;align-items:center;color:inherit;gap:4px;font:12px system-ui}
-#quality .qcbar input[type=checkbox]{width:auto}
-#quality .qcbar input[type=range]{width:78px}
-#quality .qcbar input[type=number]{width:65px}
-#quality :is(button[aria-pressed=true],button:hover){background:#166064;border-color:#80edda}
-#quality canvas:focus-visible{outline:2px solid #85e7d0;outline-offset:-3px}
-#quality #qMaps figure[hidden]{display:none}
-#quality #qMaps figure{min-width:0}
-#quality #qMaps canvas{width:100%;aspect-ratio:720/330}
-#quality #qMeasurements{color:#ffce79}
-#quality #qInspector{color:#9edbec}
-#quality #qStudy{width:min(95vw,1240px);margin:auto;padding:12px;color:#e8f4fc;background:#0d2032;border:1px solid #568198;border-radius:10px}
-#quality #qStudy::backdrop{background:#051320cb}
-#quality #qStudy canvas{cursor:crosshair}
-#quality #qStudy p{max-width:100%;font:13px/1.5 system-ui;color:#cee3f5}
-#quality .qcbar [hidden]{display:none}
-</style>
-<div class="qcbar">
+
+<div class="qcbar" role="group" aria-label="Map layout and tools">
 <select id="qGroup" aria-label="Comparison"><option>Overview</option><option>Illumination</option><option>Resolution</option><option>Image quality</option><option>Custom</option></select>
 <select id="qLayout" aria-label="Panel layout"><option>Auto</option><option>Single</option><option>Side by side</option><option>Vertical</option><option>Four</option><option>Six</option></select>
 <select id="qMain" aria-label="Primary map"></select>
 <label>Split <input type="range" id="qSplit" min="25" max="75" value="50"></label>
+<button id="qFit">Fit</button>
+<select id="qSnap" aria-label="Pick depth"><option value="free">Free depth</option><option value="snap">Snap to reflector</option></select>
 <button id="qMeasure" aria-pressed="false">Measure</button>
-<button id="qScreen">Fullscreen</button><button id="qStudyOpen">Analysis lab</button>
+<button id="qStudyOpen">Analysis lab</button>
+</div>
+<div class="qcbar" id="qCustom" hidden></div>
+<div class="qcbar" id="qSurveyBar" role="group" aria-label="Survey diagnostics">
 <select id="qChannel" aria-label="Survey metric"><option>Deficiency</option><option>Coverage</option><option>Transmission energy</option></select>
 <select id="qCubeSize" aria-label="Survey sample grid"><option value="9">9 × 9</option><option value="21">21 × 21</option><option value="41">41 × 41</option></select>
 <label>Min % <input id="qIso" type="number" min="0" max="100" value="0"></label>
 <button id="qCube">Survey cube</button>
 </div>
-<div class="qcbar" id="qCustom" hidden></div>
-<div id="qInspector"></div><div id="qMeasurements"></div>
+<div id="qKeyGuide">Click or use arrows to pick · Enter to measure in Measure mode · + / − to zoom · F to fit · M to measure · P for PSF</div>
+<div id="qInspector" role="status"></div><div id="qMeasurements" role="status"></div>

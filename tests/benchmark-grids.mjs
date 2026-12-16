@@ -101,6 +101,8 @@ try {
     assert.equal(metadata.importGrid,undefined);
 
     await page.locator('#earthAnalogueTab').click();
+    assert.equal(await page.evaluate(() => researchGrid?.benchmarkId),'seg-eage-overthrust-vp');
+    await page.locator('#studioUseAnalogue').click();
     await idle();
     assert.equal(await page.evaluate(() => D.c.importGrid),undefined);
     await page.locator('#file').setInputFiles({name:'benchmark.json',mimeType:'application/json',buffer:project});

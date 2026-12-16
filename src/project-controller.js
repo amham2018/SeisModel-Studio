@@ -1,26 +1,36 @@
-$('file').onchange = async () => {
+// File import, local recovery and undo use the same validation and rollback path.
+async function studioApplyProject(source, options = {}) {
+    const revision = liveRevision;
+    const projects = window.studioProjects;
     let previous = null;
     try {
         const active = () => busy || labJobActive || traceExportBusy || largeProcessing;
         if (active()) throw Error('Finish active operations before loading a project');
-        const file = $('file').files[0];
-        if (!file) return;
-        if (file.size > 45*1048576) throw Error('Project file exceeds 45 MiB');
-        studioCheckAllocation(file.size*6,'Project import');
-        const {c,nextBodies,nextFaults} = normalizeProject(JSON.parse(await file.text()));
+        if (source instanceof File) {
+            if (source.size > 45*1048576) throw Error('Project file exceeds 45 MiB');
+            studioCheckAllocation(source.size*6,'Project import');
+            options.filename=source.name;
+            source=await source.text();
+        }
+        const {c,nextBodies,nextFaults} = normalizeProject(JSON.parse(source));
+        const picks=window.studioInterpretation.validate(c.interpretation);
+        if (c.externalGrid && c.benchmarkGrid!==undefined) throw Error('Project contains conflicting grid sources');
         const nextRegional = regionalReadProject(c.regionalProject);
-        const nextGrid = c.benchmarkGrid === undefined ? null : await readBenchmarkGrid(c.benchmarkGrid);
+        const nextGrid = c.externalGrid ? await projects.relink(c.externalGrid) :
+            c.benchmarkGrid === undefined ? null : await readBenchmarkGrid(c.benchmarkGrid);
         if (nextGrid && (nextRegional.enabled || c.dim !== (nextGrid.ny === 1 ? '2D' : '3D') ||
-            c.dx !== nextGrid.dx || c.nx !== nextGrid.nx || c.ny !== nextGrid.ny ||
+            (nextGrid.dx!==undefined && c.dx !== nextGrid.dx) || c.nx !== nextGrid.nx || c.ny !== nextGrid.ny ||
             Math.floor(c.lx/c.dx+1e-9)+1 !== nextGrid.nx ||
-            (nextGrid.ny > 1 && (c.dy !== nextGrid.dy || Math.floor(c.ly/c.dy+1e-9)+1 !== nextGrid.ny)))) {
-            throw Error('Project geometry does not match its benchmark grid');
+            (nextGrid.ny > 1 && ((nextGrid.dy!==undefined && c.dy !== nextGrid.dy) || Math.floor(c.ly/c.dy+1e-9)+1 !== nextGrid.ny)))) {
+            throw Error('Project geometry does not match its grid');
         }
         validate(c);
         effectsConfig(c);
         waveValidate(c);
         if (nextRegional.enabled) nextRegional.bathymetry = await regionalLoadBathymetry(nextRegional.survey.regionId);
         if (active()) throw Error('Finish active operations before loading a project');
+        if (revision!==liveRevision) throw Error('The model changed while loading. Retry the project.');
+        if (!options.history) projects.flush();
         previous = {values:ids.map(k=>[k,$(k).value]),override:$('overridePreset').checked,rows:[...$('layers').rows],
             bodies:researchBodies,faults:labFaults,grid:researchGrid,data:D,regional:regionalState};
         researchBodies = nextBodies;
@@ -43,7 +53,10 @@ $('file').onchange = async () => {
         document.dispatchEvent(new Event('change'));
         $('status').textContent = regionalWorkspaceActive ? ($('liveUpdate').checked?'Regional project loaded. Automatic generation queued.':'Regional project loaded. Create synthetics to apply.')
             : $('liveUpdate').checked ? 'Project loaded. Automatic generation queued.' : 'Project loaded. Generate to apply.';
-        document.dispatchEvent(new CustomEvent('seismodel-project-load',{detail:{ok:true}}));
+        window.studioInterpretation.restore(picks, !!options.history);
+        projects.loaded(c,options);
+        document.dispatchEvent(new CustomEvent('seismodel-project-load',{detail:{ok:true,history:!!options.history}}));
+        return true;
     } catch (error) {
         if (previous) {
             researchBodies = previous.bodies;
@@ -65,7 +78,12 @@ $('file').onchange = async () => {
         }
         $('status').textContent = 'Project load error: '+error.message;
         document.dispatchEvent(new CustomEvent('seismodel-project-load',{detail:{ok:false,error:error.message}}));
-    } finally {
-        $('file').value = '';
+        return false;
     }
+}
+$('file').onchange = async () => {
+    const file=$('file').files[0];
+    if (!file) return;
+    try { await studioApplyProject(file); }
+    finally { $('file').value=''; }
 };

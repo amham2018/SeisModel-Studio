@@ -1,0 +1,4 @@
+.project-row,.ws-modal-head,#wsOptions,.st-file-group{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+.ws-modal-head{justify-content:space-between}
+:is(#wsSettings,#wsLog,#wsInfo,dialog:has(#projectTitle)){width:min(94vw,660px);max-height:85vh;overflow:auto;padding:20px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px}
+:is(.project-row,.ws-modal-head,#wsOptions) button{width:auto}

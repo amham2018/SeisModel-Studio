@@ -34,6 +34,27 @@
         return {element,mount,marker};
     });
     const tabs=[...$('regionalSteps').querySelectorAll('button')];
+    // The advanced picker is shared by both workspaces. Only QC has a
+    // destination in Regional. Keep borrowed Wavelet and Export pages visible.
+    const picker = $('workspaceTab');
+    function scopeTools(regional) {
+        for(const option of picker.options) {
+            if(option.value && option.value!=='qc') option.hidden=option.disabled=regional;
+        }
+        const step = document.querySelector('#workspaceNavigation [aria-selected=true]')?.dataset.step;
+        picker.value = !regional && Number(step)>=5 ? step : '';
+        if(regional) $('step2').hidden=$('step4').hidden=false;
+    }
+    picker.addEventListener('change',event=>{
+        if(!regionalWorkspaceActive)return;
+        event.stopImmediatePropagation();
+        const qc=picker.value==='qc';
+        scopeTools(true);
+        if(qc) $('openQuality').click();
+    },true);
+    $('workspaceNavigation').addEventListener('click',event=>{
+        if(regionalWorkspaceActive && event.target.closest('.step-button'))event.stopImmediatePropagation();
+    },true);
     const active=()=>busy||largeProcessing||labJobActive||traceExportBusy;
     let currentStep=0, inspiredControls=null, regionalControls=null;
     let surveyRevision=0, committedGeometry=null;
@@ -139,6 +160,7 @@
             regionalState={...regionalState,enabled:false};
         }
         regionalWorkspaceActive=regional;
+        scopeTools(regional);
         report('liveUpdateState',$('liveUpdate').checked?'On':'Off');
         document.body.dataset.modelingWorkflow=regional?'regional':'inspired';
         $('regionalWorkspace').hidden=!regional;
@@ -167,7 +189,46 @@
         if(!regionalWorkspaceActive)document.querySelector('[data-step="1"]').click();
     };
     $('workflowLoad').onclick=()=>$('file').click();
-    tabs.forEach((tab,i)=>{tab.onclick=()=>showPanel(i,true);});
+    tabs.forEach((tab,i)=>{
+        tab.onclick=()=>showPanel(i,true);
+        tab.onkeydown=event=>{
+            const index={Home:0,End:tabs.length-1,ArrowLeft:(i+tabs.length-1)%tabs.length,ArrowRight:(i+1)%tabs.length}[event.key];
+            if(index===undefined)return;
+            event.preventDefault();
+            tabs[index].focus();
+            showPanel(index);
+        };
+    });
+
+    // Reuse the actual map so large-view edits use the same geographic transform.
+    const mapButton=document.createElement('button'), largeMap=document.createElement('dialog');
+    mapButton.type='button';
+    mapButton.id='regionalExpand';
+    mapButton.textContent='Expand survey map';
+    map.after(mapButton);
+    largeMap.id='regionalMapDialog';
+    largeMap.setAttribute('aria-labelledby','regionalMapTitle');
+    largeMap.innerHTML='<div><strong id="regionalMapTitle"></strong><button type="button">Done</button></div><p></p><div class="map-frame"></div><output></output>';
+    document.body.append(largeMap);
+    mapButton.onclick=()=>{
+        $('regionalMapTitle').textContent=$('regionalSurveySummary').textContent;
+        largeMap.querySelector('p').textContent=val('dim')==='2D'
+            ?'Drag from the first trace to the last to set the survey line. Changes apply immediately.'
+            :'Drag a rectangle to set the survey area. Changes apply immediately.';
+        largeMap.querySelector('output').textContent=$('regionalSurveyStatus').textContent;
+        largeMap.querySelector('.map-frame').append(map);
+        largeMap.showModal();
+        drawMap();
+    };
+    new MutationObserver(()=>{
+        if(largeMap.open)largeMap.querySelector('output').textContent=$('regionalSurveyStatus').textContent;
+    }).observe($('regionalSurveyStatus'),{childList:true});
+    largeMap.querySelector('button').onclick=()=>largeMap.close();
+    largeMap.onclose=()=>{
+        mapButton.before(map);
+        drawMap();
+        mapButton.focus();
+    };
     $('regionalSeabedMode').onchange=()=>{
         $('regionalSeabedDepthField').hidden=val('regionalSeabedMode')!=='constant';
     };

@@ -14,26 +14,32 @@ const maps=Array.from({length:7},()=>{
 const bound=(v,m=1)=>Math.max(0,Math.min(m,v)), fmt=v=>Number.isFinite(v)?v.toFixed(1):'—';
 @@SEIS_INCLUDE:src/qc-science.js@@
 let run=0, state, zoom=1,left=0,top=0,u=.5,v=.5,drag;
+@@SEIS_INCLUDE:src/qc-state.js@@
 $('qClose').onclick=()=>box.close();
-box.onclose=()=>{run++;stopQC?.();state=null;drag=null};
+box.onclose=()=>{
+    if(box.open)return;
+    run++;stopQC?.();state=null;drag=null;runningQC(false);
+};
 $('openQuality').onclick=async()=>{
     if(!box.open)box.showModal();
-    stopQC?.();state=null;anchorQC=null;$('qMeasurements').textContent='';$('qInspector').textContent='';arrangeQC();$('psExplain').disabled=true;
-    $('qMaps').hidden=true;$('qMaps').style.display='none';
-    $('qRead').textContent='';$('qPSF').hidden=true;bed.replaceChildren();
-    $('qSave').disabled=true;
-    $('qCube').disabled=$('qStudyOpen').disabled=true;
-    $('qStop').disabled=false;
+    stopQC?.();state=null;drag=null;resetMeasureQC(false);arrangeQC();
+    $('qMaps').hidden=true;
+    $('qRead').textContent=$('qLine').textContent=$('qInspector').textContent='';
+    $('qPSF').hidden=true;bed.replaceChildren();diagnostic.replaceChildren();
+    if(overlay.checked)updateOverlay();
+    runningQC(true);
     const id=++run;
     try{
         if(!D||liveDirty||busy)throw Error('Finish generating the seismic section, then reopen QC.');
         const {arr,c:original}=D,c={...original,modelMethod:'ray'};
         const y=bound(Math.round(num('iy')),c.ny-1),o=bound(Math.round(num('io')),c.nout-1);
         const f=effectFreq(c),time=c.domain!=='Depth',cols=[];
+        const line=geom(c,0,y,o).il, key=traceKey();
+        $('qLine').textContent='Inline '+line+' · '+c.domain+' · '+fmt(f)+' Hz';
         if(!Number.isInteger(c.rayCount)||c.rayCount<1||c.rayCount>31||!(c.rayAngle>=0&&c.rayAngle<=75))throw Error('Check ray angle and sample count under Wavelet & sampling.');
         const mode=val('qAccuracy'),edge=val('qEdge'),limit=num('qLimit');
         if(edge==='physical')c.rayPad=0;
-        const focused=mode==='target',mid=Math.round((c.nx-1)*num('qCenter')/100);
+        const focused=mode==='target',mid=Math.round((c.nx-1)*(focused?num('qCenter')/100:.5));
         const first=focused?Math.max(0,mid-60):0,end=focused?Math.min(c.nx-1,mid+60):c.nx-1;
         const layers=Math.min(limit,eventList(c,mid,y).length);
         const adaptive=Math.min(181,Math.max(5,Math.floor(900000/(Math.max(1,layers**2)*(c.rayCount||1)))));
@@ -46,6 +52,7 @@ $('openQuality').onclick=async()=>{
             status.textContent='Tracing '+j+' / '+total+' · about '+Math.ceil(sec)+' s left';
         });
         if(id!==run||!box.open)return;
+        if(D?.c!==original||busy||liveDirty)throw Error('Model changed. Finish generating and recalculate QC.');
         let depth=c.maxDepth||1,count=0,dropped=0;
         for(const {x,beds,dropped:skip} of rows){
             dropped+=skip;
@@ -60,14 +67,16 @@ $('openQuality').onclick=async()=>{
             cols.push({x,trace,beds,material:c.importGrid?{x,y}:earthColumn(c,x,y)});
         }
         if(!count)throw Error('No reflectors found on this inline.');
-        state={cols,c,y,f,n,h,first,end,depth,time,dropped,edge,limit,expected:c.rayAngle?c.rayCount:1};
+        state={cols,c,y,f,n,h,first,end,depth,time,dropped,edge,limit,mode,line,key,o,source:original,expected:c.rayAngle?c.rayCount:1};
         prepareLoss();bed.add(new Option('All reflectors','-1'));
         for(let j=0;j<count;j++)bed.add(new Option('Reflector '+(j+1),j));
         $('qMaps').hidden=false;$('qMaps').style.display='';$('qPSF').hidden=false;
-        $('qSave').disabled=false;
-        $('qCube').disabled=$('qStudyOpen').disabled=false;
         u=v=.5;zoom=1;left=top=0;build();
-     }catch(e){if(id===run)status.textContent=e.message}finally{if(id===run)$('qStop').disabled=true}
+    }catch(e){
+        if(id===run){state=null;status.textContent=e.message}
+    }finally{
+        if(id===run)runningQC(false);
+    }
 };
 @@SEIS_INCLUDE:src/deficiency.js@@
 $('qRun').onclick=$('openQuality').onclick;
@@ -138,7 +147,7 @@ function build(){
         }
     });
     ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength',lossName()+' · %'].forEach((s,i)=>maps[i].caption.textContent=s);
-    status.textContent='Inline '+y+' · '+n+' / '+c.nx+' bins ('+fmt(100*n/c.nx)+'%) · '+h+' rows · '+state.edge+' · '+state.dropped+' interfaces omitted · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
+    status.textContent='Inline '+state.line+' · '+({full:'Full',preview:'Preview',target:'Target',balanced:'Adaptive'})[state.mode]+' · '+n+' / '+c.nx+' bins ('+fmt(100*n/c.nx)+'%) · '+h+' rows · '+state.edge+' · '+state.dropped+' interfaces omitted · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
     const valid=events.map(loss).filter(t=>t!=null);
     status.textContent+=' · '+lossName()+' mean '+fmt(100*valid.reduce((a,b)=>a+b,0)/valid.length)+'% ('+valid.length+' targets)';
     if(overlay.checked)updateOverlay();
@@ -147,14 +156,14 @@ function build(){
 function draw(){
     if(!state)return;
     const {cols,c,n,depth}=state;
-    const col=cols[Math.round(u*(n-1))],z=v*depth;
-    const b=selected(col).reduce((a,t)=>!a||Math.abs(t.z-z)<Math.abs(a.z-z)?t:a,null);
+    const {col,b,z,xRatio}=pickPositionQC();
     for(const {cv,layer} of maps){
         const g=cv.getContext('2d');
         g.fillStyle='#081420';g.fillRect(0,0,720,330);
         g.drawImage(layer,left*n,top*state.h,n/zoom,state.h/zoom,0,0,720,330);
-        const x=(u-left)*zoom*720,y=((b?.z??z)/depth-top)*zoom*330;
+        const x=(xRatio-left)*zoom*720,y=(z/depth-top)*zoom*330;
         g.fillStyle='#ffcd4b';g.fillRect(x,0,2,330);g.fillRect(0,y,720,2);
+        paintMeasurementQC(g);
         g.fillStyle='#081420d9';g.fillRect(0,301,720,29);
         g.fillStyle='#fff';g.font='19px system-ui';
         const w=(state.end-state.first)*c.dx;
@@ -176,26 +185,43 @@ function draw(){
         p.putImageData(img,0,0);
     }
     p.fillStyle='#fff';p.font='19px system-ui';p.fillText(lateral?'PSF · '+fmt(3.75*wave)+' m wide':'PSF unavailable',8,23);
-    read.textContent='Bin '+col.x+' · X '+fmt(col.x*c.dx)+' m · reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · RC '+b.rc.toFixed(4)+' · energy '+fmt(100*b.energy)+'% · '+b.flag+' (correlation '+fmt(b.confidence)+') · deficiency '+fmt(100*b.deficit)+'% · missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' · transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
+    read.textContent='XL '+geom(c,col.x,state.y,state.o).xl+' · X '+fmt(col.x*c.dx)+' m · nearest reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · RC '+b.rc.toFixed(4)+' · energy '+fmt(100*b.energy)+'% · '+b.flag+' (correlation '+fmt(b.confidence)+') · deficiency '+fmt(100*b.deficit)+'% · missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' · transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
 }
 for(const {cv} of maps){
     function point(e){
         const r=cv.getBoundingClientRect();
         return [bound((e.clientX-r.left)/r.width),bound((e.clientY-r.top)/r.height)];
     }
-    cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);drag=[...point(e),left,top];cv.onpointermove(e)};
+    cv.onpointerdown=e=>{
+        if(e.button!==0||!qcReady())return;
+        cv.setPointerCapture(e.pointerId);
+        drag={start:point(e),x:e.clientX,y:e.clientY,left,top,moved:false};
+    };
     cv.onlostpointercapture=()=>drag=null;
     cv.onpointermove=e=>{
+        if(!drag||!qcReady())return;
+        if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4)drag.moved=true;
+        if(!drag.moved)return;
         const [x,y]=point(e);
-        if(drag){left=bound(drag[2]+(drag[0]-x)/zoom,1-1/zoom);top=bound(drag[3]+(drag[1]-y)/zoom,1-1/zoom)}
-        u=bound(left+x/zoom);v=bound(top+y/zoom);draw();
+        left=bound(drag.left+(drag.start[0]-x)/zoom,1-1/zoom);
+        top=bound(drag.top+(drag.start[1]-y)/zoom,1-1/zoom);draw();
     };
-    cv.onwheel=e=>{
-        e.preventDefault();
+    cv.onpointerup=e=>{
+        if(!drag||!qcReady())return;
+        const moved=drag.moved;
+        drag=null;
+        if(moved)return;
         const [x,y]=point(e);
         u=bound(left+x/zoom);v=bound(top+y/zoom);
-        zoom=Math.min(12,Math.max(1,zoom*(e.deltaY<0?1.25:.8)));
-        left=bound(u-x/zoom,1-1/zoom);top=bound(v-y/zoom,1-1/zoom);draw();
+        if($('qMeasure').ariaPressed==='true')measureQC();
+        draw();
+    };
+    cv.onwheel=e=>{
+        if(!qcReady())return;
+        e.preventDefault();
+        const [x,y]=point(e);
+        zoomAtQC(e.deltaY<0?1.25:.8,x,y);
+        draw();
     };
 }
 @@SEIS_INCLUDE:src/qc-tools.js@@
@@ -205,12 +231,24 @@ for(const {cv} of maps){
 @@SEIS_INCLUDE:src/analysis-nav.js@@
 @@SEIS_INCLUDE:src/quality-relief.js@@
 @@SEIS_INCLUDE:src/quality-section.js@@
-bed.onchange=metric.onchange=build;
+bed.onchange=()=>{resetMeasureQC();build()};
+metric.onchange=build;
 $('qFit').onclick=()=>{zoom=1;left=top=0;draw()};
 $('qSave').onclick=()=>{
-    if(!state)return;
-    const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m,requested_pairs,deficiency_pct,missing_angles_deg,transmission_loss_pct,pick_status,correlation,physical_pairs,energy_pct,edge_dependence_pct'];
-    for(const col of state.cols)for(const b of selected(col))rows.push([state.y,col.x,col.x*state.c.dx,col.beds.indexOf(b)+1,b.z,b.t*1000,b.vp,state.f,b.pairs.length,b.angle,b.offset,b.gain,...b.scales,b.shift,state.expected,100*b.deficit,b.missing.join('|'),b.pairs.length?100*(1-b.gain):null,b.flag,b.confidence,state.edge==='extended'?null:b.physical,b.energy*100,state.edge==='compare'?100*(b.pairs.length-b.physical)/state.expected:null].join(','));
-    download('inline-'+state.y+'-quality.csv',[rows.join('\n')],'text/csv');
+    if(!qcReady())return;
+    const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m,requested_pairs,deficiency_pct,missing_angles_deg,transmission_loss_pct,pick_status,correlation,physical_pairs,energy_pct,edge_dependence_pct,inline_index,crossline,midpoint_x_m,midpoint_y_m,offset_index,sampling_mode,sampled_bins,total_bins,depth_rows,boundary,padding_m,targets_per_bin,omitted_interfaces,azimuth_deg'];
+    for(const col of state.cols){
+        const g=geom(state.c,col.x,state.y,state.o);
+        for(const b of selected(col))rows.push([
+            g.il,col.x,col.x*state.c.dx,col.beds.indexOf(b)+1,b.z,b.t*1000,b.vp,state.f,
+            b.pairs.length,b.angle,b.offset,b.gain,...b.scales,b.shift,state.expected,100*b.deficit,
+            b.missing.join('|'),b.pairs.length?100*(1-b.gain):null,b.flag,b.confidence,
+            state.edge==='extended'?null:b.physical,b.energy*100,
+            state.edge==='compare'?100*(b.pairs.length-b.physical)/state.expected:null,
+            state.y,g.xl,g.mx,g.my,state.o,state.mode,state.n,state.c.nx,state.h,
+            state.edge,state.c.rayPad,state.limit,state.dropped,state.c.rayAzimuth||0
+        ].join(','));
+    }
+    download('inline-'+state.line+'-quality.csv',[rows.join('\n')],'text/csv');
 };
 })();

@@ -33,7 +33,7 @@ function openRelief(i){
         }
     }catch{}
     $('qName').textContent='3D · '+maps[i].caption.textContent;
-    $('qKey').textContent='Inline '+state.y+' · Drag to orbit · Scroll to zoom · Height = '+[
+    $('qKey').textContent='Inline '+state.line+' · Drag to orbit · Scroll to zoom · Height = '+[
         'Vp scaled from 1,400 to 5,500 m/s','signed amplitude clipped at ±4 RMS','fraction of accepted pairs',
         metric.value+' relative to displayed maximum','log crossings relative to maximum','signed shift clipped at ±¼ wavelength',lossName()+' / 100'
     ][i]+'. Hide below uses absolute normalized height.';
@@ -43,7 +43,16 @@ palette.onchange=()=>{settings.palette=palette.selectedIndex;refresh()};
 style.onchange=()=>{settings.style=style.selectedIndex;refresh()};
 $('qDefaults').onclick=()=>{settings=defaults();refresh()};
 $('qBack').onclick=()=>orbit.close();
-$('qImage').onclick=()=>{renderRelief();scene.toBlob(blob=>{if(blob)download('qc-'+active+'-inline-'+state.y+'.png',[blob],'image/png')})};
+$('qImage').onclick=()=>{renderRelief();scene.toBlob(blob=>{if(blob)download('qc-'+active+'-inline-'+state.line+'.png',[blob],'image/png')})};
+scene.onkeydown=e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const key={ArrowLeft:['yaw',-5],ArrowRight:['yaw',5],ArrowUp:['pitch',5],ArrowDown:['pitch',-5],'+':['zoom',10],'=':['zoom',10],'-':['zoom',-10]}[e.key];
+    if(!key)return;
+    e.preventDefault();
+    const [name,delta]=key,[,,lo,hi]=fields.find(([field])=>field===name);
+    settings[name]=Math.min(hi,Math.max(lo,settings[name]+delta));
+    refresh();
+};
 scene.onpointerdown=e=>{scene.setPointerCapture(e.pointerId);origin=[e.clientX,e.clientY,settings.yaw,settings.pitch]};
 scene.onlostpointercapture=()=>origin=null;
 scene.onpointermove=e=>{

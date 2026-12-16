@@ -35,3 +35,37 @@
 #regionalQcDetails th, #regionalQcDetails td { padding: 4px; border-bottom: 1px solid var(--line); }
 #regionalQcDetails th:first-child { text-align: left; overflow-wrap: anywhere; }
 #regionalQcDetails td { text-align: right; white-space: nowrap; }
+
+/* A five-step navigator with a full row for the final action. */
+html[data-theme] #workspace #regionalSteps {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 4px;
+  margin: 8px 0 12px;
+}
+html[data-theme] #workspace #parameterScroll #regionalSteps button {
+  min-height: var(--ws-control);
+  line-height: 1.25;
+  font-size: var(--ws-size);
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+#regionalSteps button:last-child { grid-column: 1/-1 }
+html[data-theme] #workspace #regionalSteps button[aria-current="true"] {
+  color: var(--accent) !important;
+  border-color: var(--accent) !important;
+  background: var(--ws-tint) !important;
+  box-shadow: none !important;
+}
+#regionalWorkspace #regionalMap { display:block; width:100%; margin-block:8px; border-radius:4px }
+#regionalWorkspace #regionalExpand, #regionalSyntheticStage > button { margin-bottom:6px; width:100% }
+#regionalWorkspace #regionalQcDetails table { min-width:300px }
+#regionalMapDialog {
+  color:var(--text); background:var(--panel); border:1px solid var(--line);
+  width:min(94vw,1080px); max-height:94dvh; padding:16px; border-radius:10px;
+}
+#regionalMapDialog::backdrop { background:#0008 }
+#regionalMapDialog > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:12px }
+#regionalMapDialog button { width:auto; padding-inline:14px }
+#regionalMapDialog .map-frame { display:grid; place-items:center; background:var(--bg); border:1px solid var(--line); border-radius:6px; overflow:hidden }
+#regionalMapDialog #regionalMap { width:min(100%,78dvh) !important; height:auto !important; aspect-ratio:6/5; margin:0 }
+#regionalMapDialog output { display:block; margin-top:10px; color:var(--muted); white-space:normal }

@@ -1,0 +1,354 @@
+// Project files keep the model recipe and interpretation. Generated arrays stay in the lab.
+(()=>{
+'use strict';
+const ui=document.createElement('dialog');
+ui.id='studioProjects';
+ui.setAttribute('aria-labelledby','projectTitle');
+ui.innerHTML=`
+    <div class="project-row project-head"><h2 id="projectTitle">Projects</h2>
+    <button type="button" id="projectClose">Close</button></div>
+    <label for="projectName">Project name</label>
+    <div class="project-row">
+        <input id="projectName" maxlength="80" type="text" required>
+        <button type="button" id="projectRename">Rename</button>
+        <button type="button" id="projectSaveAs" class="primary">Save as…</button>
+    </div>
+    <div class="project-row">
+        <button type="button" id="projectLoad">Open JSON…</button>
+        <button type="button" id="projectDownload">Save project JSON</button>
+        <label><input id="projectAutosave" type="checkbox" checked> Autosave on this device</label>
+    </div>
+    <p>Includes settings, regional horizons, benchmark references and interpretation sets.
+    Keep imported velocity files for relinking. Export generated data and Lab results separately.</p>
+    <div id="projectMessage" role="status"></div>
+    <div class="project-head"><h3>Local snapshots</h3></div>
+    <div class="project-row">
+        <input type="text" id="projectSnapshotName" aria-label="Snapshot name" maxlength="80" placeholder="Snapshot name">
+        <button type="button" id="projectSnapshot">Capture settings</button>
+    </div>
+    <h3>Recent projects and recovery</h3>
+    <p>Local copies are limited to this browser. Clearing site data removes them. Compare any copy with the current settings.</p>
+    <div id="projectList"></div>
+    <div id="projectComparison" tabindex="-1" hidden></div>`;
+document.body.append(ui);
+
+const id=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+const cleanName=s=>typeof s==='string'?s.trim().slice(0,80):'';
+const note=s=>$('projectMessage').textContent=s;
+const filename=name=>(name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,'-').trim()||'seismodel_project')+'.json';
+const auto=$('projectAutosave');
+try{auto.checked=localStorage.getItem('seismodel.autosave')!=='off';}catch{}
+let projectName='Untitled model',projectId=id(),history=[],future=[],current='',saved='',timer=null,writing=false;
+let state='New project',recovery=false;
+function paint(){
+    const name=$('wsName');
+    name.textContent=projectName+(saved!==current||timer?' •':'')+(recovery?' · Recover':'');
+    name.title=projectName+' · '+state+' · Open projects';
+    name.setAttribute('aria-label',name.title);
+    $('wsUndo').disabled=!history.length&&!timer||writing;
+    $('wsRedo').disabled=!future.length||!!timer||writing;
+}
+function feedback(message,important=false){
+    state=message;
+    note(message);
+    if(important||!ui.open&&message.startsWith('Downloaded'))$('status').textContent=message;
+    paint();
+}
+function capture(name=projectName){
+    if(regionalSurveyPending)throw Error('Wait for regional survey data before saving.');
+    const c=config(true,false);
+    validate(c);
+    effectsConfig(c);
+    waveValidate(c);
+    let externalGrid;
+    if(researchGrid&&!researchGrid.benchmarkId){
+        const {name,size,nx,ny,nz,dz,rho,sha256}=researchGrid;
+        externalGrid={name,size,nx,ny,nz,dz,rho,sha256};
+    }
+    return JSON.stringify({...c,importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
+        externalGrid,regionalProject:regionalProjectRecord(),projectName:name,
+        interpretation:window.studioInterpretation.record()});
+}
+// Keep history bounded. No generated trace volume is retained by the project journal.
+function remember(stack,record){
+    if(!record)return;
+    stack.push(record);
+    let size=0;
+    for(let i=stack.length-1;i>=0;i--){
+        size+=stack[i].length;
+        if(size>12*1048576||stack.length-i>50){stack.splice(0,i+1);break;}
+    }
+}
+function changed(immediate=false){
+    clearTimeout(timer);
+    if(immediate)return commit();
+    timer=setTimeout(commit,400);
+    state='Edited';
+    paint();
+}
+function commit(){
+    clearTimeout(timer);
+    timer=null;
+    try{
+        const text=capture();
+        if(text!==current){
+            remember(history,current);
+            future=[];
+            current=text;
+            state='Edited';
+            if(auto.checked)persist('draft',text);
+        }
+    }catch(error){state='Autosave paused · '+error.message;}
+    paint();
+}
+function flush(){if(timer)commit();}
+function loaded(c,opts){
+    clearTimeout(timer);timer=null;
+    projectName=cleanName(c.projectName)||cleanName(opts.filename?.replace(/\.json$/i,''))||'Untitled model';
+    if(!opts.history){
+        projectId=opts.openId||id();
+        history=[];future=[];
+    }
+    try{current=capture();}catch{current=JSON.stringify(c);}
+    if(!opts.history){
+        saved=opts.draft?'':current;
+        if(!opts.openId)persist('recent',current);
+    }else if(auto.checked)persist('draft',current);
+    state=opts.history?'Restored settings':opts.draft?'Recovered local draft':'Opened project';
+    paint();
+}
+async function travel(back){
+    if(writing)return;
+    flush();
+    const from=back?history:future,to=back?future:history;
+    const text=from.at(-1);
+    if(!text)return;
+    const previous=current;
+    writing=true;
+    paint();
+    try{
+        // Picking and renaming do not invalidate the generated traces.
+        const a=JSON.parse(previous),b=JSON.parse(text);
+        const model=c=>JSON.stringify({...c,interpretation:undefined,projectName:undefined});
+        if(model(a)===model(b)){
+            if(JSON.stringify(a.interpretation)!==JSON.stringify(b.interpretation))
+                window.studioInterpretation.restore(window.studioInterpretation.validate(b.interpretation),true);
+            projectName=b.projectName;
+            current=text;
+            if(auto.checked)persist('draft',current);
+        }else if(!await studioApplyProject(text,{history:true}))return;
+        from.pop();
+        remember(to,previous);
+    }finally{writing=false;paint();}
+}
+function save(asCopy=false){
+    try{
+        flush();
+        const name=asCopy?cleanName($('projectName').value):projectName;
+        if(!name)throw Error('Enter a project name.');
+        studioCheckAllocation(studioTrackedBytes([regionalState])*8,'Project export');
+        const text=capture(name);
+        if(new Blob([text]).size>45*1048576)throw Error('The project exceeds the 45 MiB import limit. Reduce regional grid size.');
+        download(filename(name),[text],'application/json');
+        if(asCopy){
+            projectId=id();
+            projectName=name;
+            history=[];future=[];
+        }
+        saved=current=text;
+        persist('recent',text);
+        feedback('Downloaded '+filename(name)+(researchGrid&&!researchGrid.benchmarkId?' · Keep the original velocity file to reopen.':''));
+        if(asCopy)ui.close();
+    }catch(error){feedback('Project save error: '+error.message,true);}
+}
+// The metadata store lets the browser list recent files without reading all model grids.
+let connection;
+function openDatabase(){
+    if(!connection)connection=new Promise((resolve,reject)=>{
+        const request=indexedDB.open('seismodel-studio-projects',1);
+        request.onupgradeneeded=()=>{
+            request.result.createObjectStore('entries');
+            request.result.createObjectStore('models');
+        };
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
+    });
+    return connection;
+}
+async function database(action,key,meta,text){
+    const db=await openDatabase();
+    return new Promise((resolve,reject)=>{
+        const read=action==='list'||action==='get';
+        const tx=db.transaction(['entries','models'],read?'readonly':'readwrite');
+        const entries=tx.objectStore('entries'), models=tx.objectStore('models');
+        let request;
+        if(action==='list')request=entries.getAll();
+        else if(action==='get')request=models.get(key);
+        else if(action==='delete'){entries.delete(key);models.delete(key);}
+        else {entries.put(meta,key);models.put(text,key);}
+        tx.oncomplete=()=>resolve(request?.result);
+        tx.onabort=()=>reject(tx.error);
+    });
+}
+function storageError(){
+    feedback('Local storage unavailable or full. Download project JSON to keep your changes.',true);
+}
+async function persist(kind,text,label=''){
+    const key=kind==='snapshot'?id():projectId;
+    const entry={key,kind,name:projectName,label,date:Date.now()};
+    try{
+        await database('put',key,entry,text);
+        if(kind==='draft'&&current===text&&key===projectId)feedback('Autosaved on this device');
+        if(kind==='snapshot')feedback('Snapshot saved on this device');
+        if(ui.open)list();
+    }catch{storageError();}
+}
+function node(tag,value){
+    const el=document.createElement(tag);
+    el.textContent=value;
+    return el;
+}
+function action(label,fn){
+    const b=node('button',label);
+    b.type='button';
+    b.onclick=async()=>{
+        try{await fn();}catch(error){feedback(error.message||'Unable to open local copy.',true);}
+    };
+    return b;
+}
+function compare(record,title){
+    const a=JSON.parse(record),b=JSON.parse(capture());
+    const panel=$('projectComparison');
+    const table=node('table',''),head=table.createTHead().insertRow();
+    head.append(node('th','Parameter'),node('th','Selected'),node('th','Current'));
+    const body=table.createTBody();
+    const display=v=>{
+        if(v===undefined)return '—';
+        if(typeof v!=='object')return String(v);
+        const text=JSON.stringify(v);
+        return text.length>140?text.slice(0,140)+'…':text;
+    };
+    for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
+        if(JSON.stringify(a[key])===JSON.stringify(b[key]))continue;
+        const row=body.insertRow();
+        row.insertCell().textContent=$(key)?.labels?.[0]?.textContent.trim()||key;
+        row.insertCell().textContent=display(a[key]);
+        row.insertCell().textContent=display(b[key]);
+    }
+    panel.replaceChildren(node('h3',title+' · '+body.rows.length+' differences'));
+    if(body.rows.length)panel.append(table);
+    panel.hidden=false;
+    panel.focus();
+}
+async function list(){
+    const host=$('projectList');
+    try{
+        const entries=await database('list');
+        host.replaceChildren();
+        if(!entries.length)host.append(node('p','No local copies yet.'));
+        for(const item of entries.sort((a,b)=>b.date-a.date)){
+            const line=node('div','');
+            line.className='project-row project-entry';
+            const info=node('div',''),title=item.label?item.name+' / '+item.label:item.name;
+            const kind={snapshot:'Snapshot',draft:'Autosave',recent:'Project'}[item.kind];
+            info.append(node('strong',title),node('small',kind+' · '+new Date(item.date).toLocaleString()));
+            const get=async()=>{
+                const text=await database('get',item.key);
+                if(!text)throw Error('This local copy is no longer available.');
+                return text;
+            };
+            line.append(info,action('Compare',async()=>compare(await get(),title)),
+                action(item.kind==='draft'?'Recover':'Open',async()=>{
+                    flush();
+                    const ok=await studioApplyProject(await get(),{openId:item.kind==='snapshot'?null:item.key,draft:item.kind!=='recent'});
+                    if(ok)ui.close();else note($('status').textContent);
+                }),
+                action('Remove',async()=>{
+                    if(!confirm('Remove “'+title+'” from this browser?'))return;
+                    await database('delete',item.key);
+                    $('projectComparison').hidden=true;
+                    await list();
+                }));
+            host.append(line);
+        }
+    }catch{host.replaceChildren(node('p','This browser cannot access local project storage.'));}
+}
+async function relink(meta){
+    if(typeof meta.name!=='string'||![meta.nx,meta.ny,meta.nz,meta.size].every(v=>Number.isSafeInteger(v)&&v>0)||
+       ![meta.dz,meta.rho].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid velocity file reference');
+    const matches=g=>g&&['nx','ny','nz','size','dz','rho'].every(k=>meta[k]===g[k])&&
+        (meta.sha256?meta.sha256===g.sha256:g.name===meta.name);
+    if(matches(researchGrid))return researchGrid;
+    const dialog=document.createElement('dialog');
+    dialog.id='projectRelink';
+    dialog.setAttribute('aria-label','Relink velocity file');
+    const input=document.createElement('input');
+    input.type='file';input.accept='.npy,.bin';input.setAttribute('aria-label','Original velocity grid');
+    const info=node('p','Select '+meta.name+' · '+[meta.nx,meta.ny,meta.nz].join(' × ')+' samples.'+
+        (meta.sha256?' The file fingerprint must match.':' Match by filename and dimensions. Verify the file source.'));
+    dialog.append(node('h2','Relink velocity file'),info,input,action('Cancel',()=>dialog.close()));
+    document.body.append(dialog);
+    return new Promise((resolve,reject)=>{
+        let linked;
+        dialog.onclose=()=>{
+            dialog.remove();
+            if(linked)resolve(linked);else reject(Error('Velocity file relinking cancelled. Project unchanged.'));
+        };
+        input.onchange=async()=>{
+            const file=input.files[0];
+            if(!file)return;
+            input.disabled=true;
+            try{
+                if(file.size!==meta.size)throw Error('File size differs. Choose the original velocity file.');
+                const grid=await window.studioReadGrid(file,meta);
+                if(!matches(grid))throw Error('Grid does not match. Select the original file.');
+                linked=grid;
+                if(dialog.open)dialog.close();
+            }catch(error){info.textContent=error.message;input.value='';input.disabled=false;}
+        };
+        dialog.showModal();
+    });
+}
+function open(copy=false){
+    flush();recovery=false;paint();
+    $('projectName').value=projectName+(copy?' copy':'');
+    $('projectTitle').textContent=copy?'Save a copy':'Projects';
+    $('projectComparison').hidden=true;
+    note(state);
+    if(!ui.open)ui.showModal();
+    if(copy)$('projectName').select();
+    list();
+}
+$('projectClose').onclick=()=>ui.close();
+$('projectLoad').onclick=()=>{ui.close();$('file').click();};
+$('projectDownload').onclick=()=>save();
+$('projectRename').onclick=()=>{
+    const name=cleanName($('projectName').value);
+    if(!name)return note('Enter a project name.');
+    flush();projectName=name;changed(true);
+    note('Project renamed');
+};
+$('projectSaveAs').onclick=()=>save(true);
+$('projectSnapshot').onclick=()=>{
+    try{
+        const label=cleanName($('projectSnapshotName').value)||'Snapshot '+new Date().toLocaleTimeString();
+        persist('snapshot',capture(),label);
+        $('projectSnapshotName').value='';
+    }catch(error){note(error.message);}
+};
+auto.onchange=()=>{
+    try{localStorage.setItem('seismodel.autosave',auto.checked?'on':'off');}catch{}
+    if(auto.checked){flush();if(current)persist('draft',current);}
+    else note('Autosave paused. Existing local copies remain available.');
+};
+const commands={open:()=>open(),save:()=>save(),saveAs:()=>open(true),undo:()=>travel(true),redo:()=>travel(false)};
+window.studioProjects={...commands,changed,loaded,flush,relink};
+for(const [id,action] of Object.entries({wsName:'open',wsSave:'save',wsUndo:'undo',wsRedo:'redo'}))$(id).onclick=commands[action];
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
+window.addEventListener('pagehide',flush);
+try{saved=current=capture();}catch{}
+paint();
+database('list').then(items=>{
+    if(items.some(item=>item.kind==='draft')&&saved===current&&!timer){recovery=true;paint();}
+}).catch(()=>{state='Local storage unavailable';paint();});
+})();

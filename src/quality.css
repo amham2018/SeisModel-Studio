@@ -1,0 +1,100 @@
+/* The workstation theme surrounds a stable, dark scientific plotting surface. */
+#quality,#quality dialog {
+  --qc-soft:color-mix(in srgb,var(--accent) 8%,var(--panel));
+  --qc-ink:color-mix(in srgb,var(--accent) 65%,var(--text));
+  --qc-edge:color-mix(in srgb,var(--text) 21%,var(--panel));
+  width:min(96vw,1460px);max-width:98vw;max-height:94dvh;margin:auto;padding:0 16px 14px;
+  background:var(--panel);color:var(--text);border:1px solid var(--qc-edge);border-radius:10px;
+  box-shadow:0 20px 70px #02102240;overscroll-behavior:contain;scroll-padding-top:68px;
+  font:13px/1.45 var(--typeface, system-ui, sans-serif);font-variant-numeric:tabular-nums;
+}
+#quality dialog{width:min(94vw,1250px)}
+#quality::backdrop,#quality dialog::backdrop{background:#05111f91}
+#quality [hidden]{display:none!important}
+#quality :is(header,footer,.qcbar) {
+  background:transparent;position:static;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;
+  padding:5px 0;margin:0;border:0;box-shadow:none;color:inherit
+}
+#quality header {
+  background:var(--panel);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:6px
+}
+#quality .qcHead{position:sticky;top:0;z-index:3}
+#quality header strong {font-size:17px;font-weight:650;margin-right:auto;letter-spacing:-.02em;color:var(--text)}
+#quality #qTitle{margin-right:0}
+#quality #qLine{margin-right:auto;color:var(--muted);font-size:13px}
+#quality :is(button,select,input) {
+  min-width:0;width:auto;max-width:100%;padding:4px 9px;min-height:30px;
+  font:inherit;line-height:1.25;letter-spacing:0;background:var(--panel);color:var(--text);
+  border:1px solid var(--qc-edge);border-radius:5px;box-shadow:none;margin:0
+}
+#quality :is(select,input[type=number]){background:var(--bg)}
+#quality input[type=range]{width:84px}
+#quality input[type=number]{width:78px}
+#quality :is(input[type=range],input[type=checkbox]){min-height:0;padding:0;accent-color:var(--accent)}
+#quality input[type=color]{width:34px;padding:2px}
+#quality button{font-weight:550;cursor:pointer}
+#quality button:enabled:hover{border-color:var(--accent);background:var(--qc-soft)}
+#quality button:enabled:is(.qcPrimary,[aria-pressed=true]){background:var(--qc-soft);border-color:var(--qc-ink);color:var(--qc-ink)}
+#quality button:enabled.qcPrimary:hover{background:color-mix(in srgb,var(--accent) 15%,var(--panel))}
+#quality :is(button,input,select):disabled{opacity:.65;cursor:not-allowed}
+#quality label{display:flex;align-items:center;gap:6px;width:auto;max-width:100%;font:inherit;color:inherit;margin:0}
+#quality #qSurveyBar {padding-left:9px;border-left:3px solid var(--qc-edge)}
+#quality #qSurveyBar.surveyFocus{border-color:var(--accent);outline:none;background:var(--qc-soft)}
+#quality .analysisHint,#quality #qKeyGuide,#quality #qBands,#quality #qLine,#quality #studyNote,#quality #flatHint{color:var(--muted);line-height:1.5}
+html[data-theme] #quality .analysisNav{gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px;margin:8px 0}
+html[data-theme] #quality .analysisNav button{
+  font:550 13px/1.3 var(--typeface,system-ui,sans-serif)!important;
+  background:transparent;border:1px solid transparent;white-space:normal;padding:5px 8px!important
+}
+html[data-theme] #quality .analysisNav button:enabled:is(:hover,[aria-pressed=true]){border-color:var(--qc-edge);background:var(--panel);color:var(--qc-ink)}
+html[data-theme] #quality .analysisNav button[aria-pressed=true]{box-shadow:inset 0 -2px var(--accent)}
+#quality #qStatus,#quality #studyInfo,#quality #qPending{
+  padding:7px 10px;margin:5px 0;border-radius:5px;background:var(--qc-soft);overflow-wrap:anywhere
+}
+#quality #qPending,#quality #studyInfo[data-pending]{
+  border-left:3px solid #c78017;background:color-mix(in srgb,#c78017 12%,var(--panel));font-weight:600
+}
+#quality #qBands{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:2px 0;font-size:12px}
+#quality #qBands span::before{display:inline-block;content:"";margin-right:4px;width:12px;height:9px;background:var(--band);border-radius:2px;box-shadow:0 0 0 1px #8092a455}
+#quality :is(#qInspector,#qMeasurements,#qKey,#flatRead,#psRead){padding:4px 0;line-height:1.45}
+#quality :is(#qInspector,#qMeasurements,#qRead,#qKeyGuide):empty{display:none}
+#quality #qMeasurements{font-weight:600;color:var(--qc-ink)}
+#quality details{padding:9px 0;border-top:1px solid var(--line);margin-top:8px;font:inherit;line-height:1.65}
+#quality details summary{font-weight:600;cursor:pointer}
+#quality #qMaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:10px;margin:6px 0}
+#quality figure{min-width:0;margin:0;background:#081420;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
+#quality figcaption{display:flex;align-items:center;gap:5px;padding:6px 8px;font-weight:600;color:#dceafa;background:#172c40}
+#quality figcaption span{margin-right:auto}
+#quality figcaption button{background:#1e384f;color:#e5f2ff;border:1px solid #52718d;min-height:26px;padding:3px 8px}
+#quality figcaption button:enabled:hover{color:#fff;background:#285679;border-color:#90c7ef}
+#quality canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
+#quality canvas:focus-visible{outline:2px solid #85e7d0!important;outline-offset:-3px!important}
+#quality #qMaps canvas{aspect-ratio:720/330}
+#quality #qRead{flex:1;min-width:min(240px,100%)}
+#quality #qPSF{width:166px;cursor:default;border-radius:5px}
+#quality #qScene,#quality #flatPlot{height:clamp(240px,56dvh,700px);background:#081420}
+#quality #qScene{cursor:grab}
+#quality #qOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:8px}
+#quality #qOptions label{display:block}
+#quality #qOptions input{width:100%}
+#quality #qOptions output{float:right;color:var(--qc-ink)}
+#quality .studyStage{overflow:auto;border-radius:6px;background:#081725}
+#quality #studyGraph{min-width:840px;cursor:default;touch-action:auto}
+#quality #psPlot{cursor:default}
+#quality :is(#qStudy,#qFlat,#psLab) p{font:inherit;line-height:1.55;margin:7px 0}
+@media(max-width:760px){
+  #quality,#quality dialog{padding:0 9px 9px;max-height:96dvh}
+  #quality .qcHead{position:static}
+  #quality :is(.qcbar,header){gap:6px}
+  #quality label{flex-wrap:wrap}
+  #quality #qLine{order:3;width:100%}
+  #quality #qBands{gap:4px 8px}
+}
+@media(pointer:coarse){
+  #quality :is(button,select,input[type=number],figcaption button){min-height:38px}
+}
+#quality #qMaps.pending{opacity:.6}
+#quality button:enabled.qcPrimary{color:white;background:var(--ws-primary,#235ac2);border-color:transparent}
+#quality button:enabled.qcPrimary:hover{background:color-mix(in srgb,var(--ws-primary,#235ac2) 87%,#000)}
+#quality #qStop:enabled{color:var(--ws-danger,#c63e3e)}
+#quality #qStop:enabled:hover{background:var(--ws-danger-tint,#ec797925)}

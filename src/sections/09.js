@@ -132,27 +132,57 @@ async function process(d,op,params=null,base=0,span=1){studioCheckAllocation(d.a
  for(let j=0;j<ns;j++){let z=a[j];if(op==='agc'||op==='median'){let a0=Math.max(0,j-win),a1=Math.min(ns-1,j+win);if(op==='median'){const b=Array.from(a.subarray(a0,a1+1)).sort((a,b)=>a-b);z=labPercentile(b,.5);}else{let ss=0;for(let k=a0;k<=a1;k++)ss+=a[k]**2;z/=Math.max(1e-12,Math.sqrt(ss/(a1-a0+1)));}}else if(op==='dip'){let sum=z,count=1;for(const xx of [x-1,x+1])if(xx>=0&&xx<c.nx){const b=trace(d,xx,y),l=labSlope(a,b,ns,j,win,4);if(j+l>=0&&j+l<ns){sum+=b[j+l];count++;}}z=sum/count;}out[off+j]=z;}}
  return out;
 }
-e('labProcess').onclick=safe(async()=>{const d=current(),op=v('labOp');processed={...d,arr:await process(d,op),attribute:'processed_'+op};history.push(op);e('labHistory').textContent=history.join(' → ');await labJobTick(.99,'Rendering comparison');compare(d.source,processed,'Processed');},'Seismic processing');
+e('labProcess').onclick=safe(async()=>{const d=current(),op=v('labOp'),arr=await process(d,op);if(ready()!==d.source)throw Error('Model changed during processing');processed={...d,arr,attribute:'processed_'+op};history.push(op);e('labHistory').textContent=history.join(' → ');await labJobTick(.99,'Rendering comparison');compare(d.source,processed,'Processed');},'Seismic processing');
 
 const procPresets=[["Broadband cleanup",["interp","median","bandpass"]],["Powerline noise suppression",["notch","bandpass"]],["Random noise attenuation",["median","dip","bandpass"]],["Coherent noise attenuation",["fk","bandpass"]],["Missing trace restoration",["interp","dip"]],["Structural continuity enhancement",["interp","fk","dip"]],["Fault-sensitive cleanup",["median","bandpass"]],["Predictive multiple attenuation (proxy)",["deconv","bandpass"]],["Resolution enhancement",["deconv","whiten","bandpass"]],["Spectral balancing",["whiten","bandpass","rms"]],["Display amplitude conditioning",["bandpass","agc"]],["Trace amplitude balancing",["bandpass","rms"]],["Phase rotation and cleanup",["bandpass","phase"]],["Phase and spectral conditioning",["phase","whiten","bandpass"]],["Robust interpretation preparation",["interp","median","bandpass","rms"]],["Continuity-focused interpretation",["interp","fk","dip","agc"]],["High-resolution interpretation",["deconv","whiten","bandpass","agc"]],["Comprehensive post-stack conditioning",["interp","median","notch","deconv","fk","bandpass","dip","rms"]],["Amplitude-conscious conditioning",["interp","bandpass"]],["Noise suppression and phase adjustment",["median","fk","bandpass","phase"]],["Spectral cleanup and display gain",["notch","whiten","bandpass","agc"]],["Trace restoration and balancing",["interp","median","rms"]],["Dip-guided display enhancement",["dip","bandpass","agc"]],["Deconvolution and phase adjustment",["deconv","bandpass","phase"]]],procFields=['labLo','labHi','labWindow','labLag','labPhase','labSlope','labStrength','labRadius','labShift'];let procStages=[],procDomain=null,procSampling=null;
 const procName=op=>Array.from(e('labOp').options).find(o=>o.value===op)?.textContent||op;
 const procParams=()=>Object.fromEntries(procFields.map(id=>[id,n(id)]));
 function procContext(){const c=D?.c,domain=c?.domain||v('domain'),dt=c?(domain==='Depth'?c.dz:c.dt/1000):n(domain==='Depth'?'dz':'dt')/(domain==='Depth'?1:1000);if(!Number.isFinite(dt)||dt<=0)throw Error('Invalid sampling');return {domain,dt};}
 function procDefault(op,ctx){const ny=.5/ctx.dt,depth=ctx.domain==='Depth';let lo=Math.min(depth?.008:5,ny*.1),hi=Math.min(depth?.04:60,ny*.8);if(op==='notch'){lo=depth?ny*.4:Math.min(48,ny*.4);hi=depth?ny*.5:Math.min(52,ny*.8);}return {labLo:lo,labHi:hi,labWindow:op==='agc'?41:op==='median'?5:21,labLag:4,labPhase:90,labSlope:3,...extraProcessingDefaults(op)};}
-function procRefresh(index=0){const sel=e('procStages');sel.replaceChildren(...procStages.map((s,i)=>new Option((i+1)+'. '+procName(s.op),String(i))));sel.selectedIndex=procStages.length?Math.max(0,Math.min(index,procStages.length-1)):-1;e('procSummary').textContent=procStages.length?procStages.length+' stages · '+procStages.map(s=>procName(s.op)).join(' → '):'No stages. Load a preset or add the current operator.';}
+function procRefresh(index=0){
+ const sel=e('procStages'),count=procStages.length,enabled=procStages.filter(s=>!s.bypass).length;
+ sel.replaceChildren(...procStages.map((s,i)=>new Option((i+1)+'. '+procName(s.op)+(s.bypass?' · bypassed':''),String(i))));
+ sel.selectedIndex=count?Math.max(0,Math.min(index,count-1)):-1;
+ e('procSummary').textContent=count?enabled+' of '+count+' stages enabled':'Load a preset or add the current operator.';
+ e('procExecute').disabled=!enabled;
+ sel.dispatchEvent(new Event('sequenceupdated'));
+}
+// The comparison dialog reads existing Project lab buffers and never clones an entire survey.
+window.studioLabSources={
+ runs(){
+  const current=D&&!busy&&!liveDirty;
+  const runs=snapshots.map((s,i)=>({id:'saved-'+i,label:(i+1)+' · '+s.name,data:s.data}));
+  if(current)runs.push({id:'original',label:'Generated seismic',data:D});
+  if(current&&processed?.source===D&&history.length)runs.push({id:'processed',label:'Processed seismic',data:processed});
+  return runs;
+ },
+ get stages(){return procStages.map(s=>({name:procName(s.op),bypass:!!s.bypass}));},
+ toggle(i){
+  if(!labJobActive&&!running&&procStages[i])procStages[i].bypass=!procStages[i].bypass;
+  procRefresh(procSelected());
+ },
+ capture(name){
+  if(labJobActive||running)throw Error('Finish the current laboratory job first.');
+  const data=ready();
+  snapshots.push({name,date:new Date().toISOString(),data});
+  undone=[];
+  refresh();
+  return 'saved-'+(snapshots.length-1);
+ }
+};
 function procSelected(){return e('procStages').selectedIndex;}
 function procCheckContext(){const ctx=procContext();if(procStages.length&&(procDomain!==ctx.domain||procSampling!==ctx.dt))throw Error('Sampling changed. Clear or reload the workflow for the current model.');procDomain=ctx.domain;procSampling=ctx.dt;return ctx;}
 function procEdit(fn){return safe(()=>{fn();});}
 e('procLoad').onclick=procEdit(()=>{const ctx=procContext();procDomain=ctx.domain;procSampling=ctx.dt;procStages=procPresets[n('procPreset')][1].map(op=>({op,params:procDefault(op,ctx)}));procRefresh();});
 e('procAdd').onclick=procEdit(()=>{procCheckContext();if(procStages.length>=50)throw Error('Maximum 50 stages');procStages.push({op:v('labOp'),params:procParams()});procRefresh(procStages.length-1);});
 e('procStages').onchange=()=>{const s=procStages[procSelected()];if(!s||labJobActive)return;e('labOp').value=s.op;e('labOp').dispatchEvent(new Event('change'));for(const id of procFields)e(id).value=s.params[id];};
-e('procReplace').onclick=procEdit(()=>{const i=procSelected();if(i<0)return;procCheckContext();procStages[i]={op:v('labOp'),params:procParams()};procRefresh(i);});
+e('procReplace').onclick=procEdit(()=>{const i=procSelected();if(i<0)return;procCheckContext();procStages[i]={...procStages[i],op:v('labOp'),params:procParams()};procRefresh(i);});
 e('procRemove').onclick=procEdit(()=>{const i=procSelected();if(i<0)return;procStages.splice(i,1);procRefresh(i);});
 function procMove(delta){const i=procSelected(),j=i+delta;if(i<0||j<0||j>=procStages.length)return;[procStages[i],procStages[j]]=[procStages[j],procStages[i]];procRefresh(j);}
 e('procUp').onclick=procEdit(()=>procMove(-1));e('procDown').onclick=procEdit(()=>procMove(1));
 e('procClear').onclick=procEdit(()=>{procStages=[];procRefresh();});
-e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:1,domain:procDomain,sampling:procSampling,stages:procStages},null,2)],'application/json');});
-e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Workflow is empty');for(const s of stages){const p=s.params;if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
+e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,domain:procDomain,sampling:procSampling,stages:procStages},null,2)],'application/json');});
+e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.filter(s=>!s.bypass).map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Enable a stage before running.');for(const s of stages){const p=s.params;if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
 const fresh=e('procOriginal').checked;let d=fresh?{...original,source:original}:current(),nextHistory=fresh?[]:history.slice();for(let i=0;i<stages.length;i++){const s=stages[i];await labJobTick(i/stages.length*.95,'Stage '+(i+1)+' / '+stages.length+' · '+procName(s.op));const arr=await process(d,s.op,s.params,i/stages.length*.95,.95/stages.length);d={...d,arr,attribute:'processed_'+s.op};nextHistory.push(s.op);}if(ready()!==original)throw Error('Model changed during processing');processed=d;history=nextHistory;e('labHistory').textContent=history.map(procName).join(' → ');await labJobTick(.99,'Rendering workflow comparison');compare(original,processed,'Workflow output');},'Processing workflow');
 procRefresh();
 e('labReset').onclick=safe(()=>{processed=null;history=[];e('labHistory').textContent='Original restored';compare(ready(),ready());});
@@ -190,11 +220,190 @@ e('lab4Run').onclick=safe(async()=>{const d=ready(),c=structuredClone(d.c);if(c.
 e('lab4Export').onclick=safe(async()=>{if(!pair)throw Error('Generate 4D pair first');await zipArrays('time_lapse',[['baseline',pair.baseline],['monitor',pair.monitor],['difference',pair.diff]],{baseline:pair.baseline.c,monitor:pair.monitor.c,metrics:labMetrics(pair.baseline.arr,pair.monitor.arr)});});
 e('labEnsStop').onclick=()=>{cancel=true;};e('labEnsRun').onclick=safe(async()=>{const d=ready(),N=Math.floor(n('labEnsN'));if(d.c.importGrid||d.c.regional)throw Error('Ensemble requires procedural model');if(N<3||N>50||N*d.arr.length>30000000)throw Error('Ensemble workspace exceeds 30 million samples; reduce dimensions or realizations');studioCheckAllocation((N+5)*d.arr.byteLength,'Uncertainty ensemble',[d]);const R=rng(d.c.seed^0x72f1),u=k=>1+(2*R()-1)*n(k)/100,arrays=[];running=true;cancel=false;try{for(let i=0;i<N;i++){const c=structuredClone(d.c);c.seed=(c.seed+i+1)>>>0;for(let j=0;j<c.layers.length;j++){const a=c.layers[j];a[0]*=u('labEnsZ');if(j)a[0]=Math.max(a[0],c.layers[j-1][0]+1);a[1]*=u('labEnsVp');a[2]*=u('labEnsRho');}c.overridePreset=true;c.fault*=u('labEnsFault');for(const f of c.customFaults||[])f.throw*=u('labEnsFault');const ff=u('labEnsFreq');for(const k of ['freq','f1','f2','f3','f4','sweepLow','sweepHigh'])c[k]*=ff;c.noise=Math.max(0,Math.min(100,c.noise*u('labEnsNoise')));arrays.push((await synthLab(c,.8*i/N,.8/N,'Realization '+(i+1)+' / '+N)).arr);report('Ensemble '+(i+1)+' / '+N);}const result=['p10','p50','p90','std'].map(k=>data(d.c,new Float32Array(d.arr.length),k)),a=new Float64Array(N);for(let j=0;j<d.arr.length;j++){if(j%8192===0){if(cancel)throw Error('Calculation cancelled');await labJobTick(.8+.19*j/d.arr.length,'Computing samplewise quantiles');}let mean=0,ss=0;for(let i=0;i<N;i++){a[i]=arrays[i][j];mean+=a[i]/N;}for(const x of a)ss+=(x-mean)**2;a.sort();for(let i=0;i<3;i++)result[i].arr[j]=labPercentile(a,[.1,.5,.9][i]);result[3].arr[j]=Math.sqrt(ss/N);}ensemble=result;imagePanels(result,['P10','P50','P90','Std dev']);report('Samplewise ensemble quantiles · '+N+' realizations. Fixed output window; deeper changes may be truncated.');}finally{running=false;}},'Uncertainty ensemble');
 e('labEnsExport').onclick=safe(async()=>{if(!ensemble)throw Error('Generate ensemble first');await zipArrays('ensemble',ensemble.map(d=>[d.attribute,d]),{config:ensemble[0].c,definition:'samplewise amplitude quantiles and population standard deviation'});});
-function showPicks(){const d=ready();imagePanels([d],['Interpretation · inline '+(d.c.il+n('iy')*d.c.step)]);for(const p of picks.filter(p=>p.y===n('iy'))){ctx.fillStyle=p.type==='fault'?'#ffb000':'#00b76b';ctx.beginPath();ctx.arc(labGeometry.L+p.x/Math.max(1,d.c.nx-1)*(labGeometry.R-labGeometry.L),labGeometry.T+p.j/Math.max(1,d.c.ns-1)*(labGeometry.B-labGeometry.T),3.5,0,2*Math.PI);ctx.fill();}report(picks.length+' picks · '+(pickMode||'view')+' mode');}
-e('labPickStart').onclick=safe(()=>{pickMode='horizon';showPicks();});e('labFaultPick').onclick=safe(()=>{pickMode='fault';showPicks();});e('labPickClear').onclick=safe(()=>{picks=[];showPicks();});canvas.addEventListener('click',ev=>{if(!pickMode||!D||busy||liveDirty)return;if(!labGeometry)return;const pt=studioPlotPointer(canvas,ev),g=labGeometry,x=Math.round((pt.x-g.L)/(g.R-g.L)*(D.c.nx-1)),j=Math.round((pt.y-g.T)/(g.B-g.T)*(D.c.ns-1));if(x>=0&&x<D.c.nx&&j>=0&&j<D.c.ns){picks.push({x,y:n('iy'),j,type:pickMode});showPicks();}});
-e('labTrack').onclick=safe(()=>{const d=ready(),p=picks.filter(p=>p.type==='horizon').at(-1);if(!p)throw Error('Pick horizon seed first');const c=d.c,w=Math.floor(n('labTrackWin')),sign=Math.sign(trace(d,p.x,p.y)[p.j])||1;for(const dir of [-1,1]){let j=p.j;for(let x=p.x+dir;x>=0&&x<c.nx;x+=dir){const a=trace(d,x,p.y);let best=j,score=-Infinity;for(let k=Math.max(0,j-w);k<=Math.min(c.ns-1,j+w);k++)if(sign*a[k]>score){score=sign*a[k];best=k;}j=best;picks.push({x,y:p.y,j,type:'horizon'});}}showPicks();});
+// Each interpretation set owns its original geometry, including its vertical unit.
+// It remains exportable if the current model is resampled or moved.
+const pickFields=['nx','ny','ns','dx','dy','il','xl','step','x0','y0','az'];
+const pickFrame=c=>({...Object.fromEntries(pickFields.map(k=>[k,c[k]])),
+    domain:c.domain,[c.domain==='Depth'?'dz':'dt']:verticalStep(c)});
+const emptySet=name=>({name,frame:null,points:[]});
+let pickSets=[emptySet('Interpretation 1')], activeSet=0;
+const pickSet=()=>pickSets[activeSet];
+const frameMatches=c=>!pickSet().frame||JSON.stringify(pickSet().frame)===JSON.stringify(pickFrame(c));
+const pickPanel=document.createElement('div');
+pickPanel.className='wide project-picks';
+pickPanel.innerHTML=`
+    <label for="studioPickSet">Interpretation set</label>
+    <select id="studioPickSet"></select>
+    <label for="studioPickName">Set name</label>
+    <input id="studioPickName" maxlength="64" placeholder="Horizon or fault name">
+    <div class="project-row">
+        <button type="button" id="studioPickNew">New set</button>
+        <button type="button" id="studioPickRename">Rename</button>
+        <button type="button" id="studioPickStop">Stop picking</button>
+    </div>
+    <div id="studioPickInfo" role="status"></div>`;
+e('labPickStart').before(pickPanel);
+e('labPickClear').textContent='Clear this set';
+function syncPickPanel(rebuild=false){
+    const set=pickSet();
+    picks=set.points;
+    if(rebuild){
+        e('studioPickSet').replaceChildren(...pickSets.map((s,i)=>new Option(s.name,i)));
+        e('studioPickSet').value=activeSet;
+        e('studioPickName').value=set.name;
+    }
+    const mismatch=set.frame && D && !frameMatches(D.c);
+    e('studioPickStop').disabled=!pickMode;
+    e('labPickCSV').disabled=e('labPickClear').disabled=!picks.length;
+    e('studioPickInfo').textContent=picks.length+' picks'+(set.frame?' · '+set.frame.domain+
+        ' · '+verticalStep(set.frame)+(set.frame.domain==='Depth'?' m':' ms'):'')+
+        (mismatch?' · Geometry changed. Export keeps the original coordinates. Start a new set to pick here.':
+        pickMode?' · Picking '+pickMode:'');
+}
+function storePicks(){
+    syncPickPanel();
+    window.studioProjects?.changed(true);
+}
+function requireFrame(c){
+    if(!frameMatches(c))throw Error('Different survey geometry or sampling. Start a new interpretation set.');
+}
+window.studioInterpretation={
+    record:()=>({sets:pickSets,active:activeSet}),
+    validate(data){
+        if(data===undefined)return {sets:[emptySet('Interpretation 1')],active:0};
+        if(!Array.isArray(data?.sets)||!Number.isInteger(data.active)||!data.sets[data.active])throw Error('Invalid interpretation sets');
+        const sets=data.sets.map(s=>{
+            if(typeof s?.name!=='string'||!s.name.trim()||s.name.length>64||!Array.isArray(s.points))throw Error('Invalid interpretation set');
+            if(!s.points.length)return emptySet(s.name);
+            const f=s.frame;
+            if(!f||!['Depth','Time'].includes(f.domain)||!pickFields.every(k=>Number.isFinite(f[k]))||
+               !['nx','ny','ns','step'].every(k=>Number.isSafeInteger(f[k])&&f[k]>0)||
+               !(f.dx>0&&f.dy>0&&verticalStep(f)>0&&Number.isFinite(verticalStep(f))))throw Error('Invalid interpretation geometry');
+            for(const p of s.points){
+                if(!['horizon','fault'].includes(p?.type)||
+                   ![p.x,p.y,p.j].every((a,i)=>Number.isInteger(a)&&a>=0&&a<[f.nx,f.ny,f.ns][i]))throw Error('Invalid interpretation point');
+            }
+            return {name:s.name,frame:pickFrame(f),points:s.points};
+        });
+        return {sets,active:data.active};
+    },
+    restore(data,fromHistory=false){
+        pickSets=data.sets;
+        activeSet=data.active;
+        pickMode=null;
+        if(!fromHistory){
+            processed=pair=ensemble=advanced=rock=null;
+            mapRows=[];wellRows=[];snapshots=[];undone=[];history=[];
+            refresh();
+        }
+        labView=labGeometry=null;
+        e('labResults').hidden=true;
+        syncPickPanel(true);
+    }
+};
+function stopPicking(){
+    pickMode=null;
+    syncPickPanel();
+}
+e('studioPickSet').onchange=()=>{
+    activeSet=n('studioPickSet');
+    stopPicking();
+    syncPickPanel(true);
+    if(D&&!busy&&!liveDirty&&frameMatches(D.c))showPicks();
+    else if(labGeometry)e('labResults').hidden=true;
+};
+function nameSet(create){
+    let name=v('studioPickName').trim();
+    if(create&&(!name||name===pickSet().name))name='Interpretation '+(pickSets.length+1);
+    if(!name||pickSets.some((s,i)=>s.name===name&&(create||i!==activeSet))){
+        e('studioPickInfo').textContent='Enter a unique set name.';
+        return;
+    }
+    if(create){
+        activeSet=pickSets.push(emptySet(name))-1;
+        stopPicking();
+    }else pickSet().name=name;
+    syncPickPanel(true);
+    storePicks();
+    if(D&&!busy&&!liveDirty&&frameMatches(D.c))showPicks();
+}
+e('studioPickNew').onclick=()=>nameSet(true);
+e('studioPickRename').onclick=()=>nameSet(false);
+e('studioPickStop').onclick=()=>{stopPicking();if(D&&!busy&&!liveDirty)showPicks();};
+document.addEventListener('seismodel-generated',()=>{
+    if(pickMode&&(!D||!frameMatches(D.c)||liveDirty)){
+        stopPicking();
+        labView=labGeometry=null;
+        e('labResults').hidden=true;
+    }
+    syncPickPanel();
+});
+syncPickPanel(true);
+function showPicks(){
+    const d=ready();
+    requireFrame(d.c);
+    imagePanels([d],['Interpretation · '+pickSet().name+' · inline '+(d.c.il+n('iy')*d.c.step)]);
+    for(const p of picks.filter(p=>p.y===n('iy'))){
+        ctx.fillStyle=p.type==='fault'?'#ffb000':'#00b76b';
+        ctx.beginPath();
+        ctx.arc(labGeometry.L+p.x/Math.max(1,d.c.nx-1)*(labGeometry.R-labGeometry.L),labGeometry.T+p.j/Math.max(1,d.c.ns-1)*(labGeometry.B-labGeometry.T),3.5,0,2*Math.PI);
+        ctx.fill();
+    }
+    report(picks.length+' picks · '+(pickMode||'view')+' mode');
+    syncPickPanel();
+}
+function beginPicking(mode){
+    requireFrame(ready().c);
+    pickMode=mode;
+    showPicks();
+}
+e('labPickStart').onclick=safe(()=>beginPicking('horizon'));
+e('labFaultPick').onclick=safe(()=>beginPicking('fault'));
+e('labPickClear').onclick=safe(()=>{
+    picks.length=0;
+    pickSet().frame=null;
+    storePicks();
+    if(D&&!busy&&!liveDirty)showPicks();
+});
+canvas.addEventListener('click',ev=>{
+    if(!pickMode||!D||busy||liveDirty||!labGeometry||!frameMatches(D.c))return;
+    const pt=studioPlotPointer(canvas,ev),g=labGeometry;
+    const x=Math.round((pt.x-g.L)/(g.R-g.L)*(D.c.nx-1)),j=Math.round((pt.y-g.T)/(g.B-g.T)*(D.c.ns-1));
+    if(x>=0&&x<D.c.nx&&j>=0&&j<D.c.ns){
+        pickSet().frame??=pickFrame(D.c);
+        picks.push({x,y:n('iy'),j,type:pickMode});
+        storePicks();
+        showPicks();
+    }
+});
+e('labTrack').onclick=safe(()=>{
+    const d=ready(),c=d.c;
+    requireFrame(c);
+    const p=picks.filter(p=>p.type==='horizon'&&p.y===n('iy')).at(-1);
+    if(!p)throw Error('Pick a horizon seed on this inline first');
+    const w=Math.floor(n('labTrackWin')),sign=Math.sign(trace(d,p.x,p.y)[p.j])||1;
+    for(const dir of [-1,1]){
+        let j=p.j;
+        for(let x=p.x+dir;x>=0&&x<c.nx;x+=dir){
+            const a=trace(d,x,p.y);
+            let best=j,score=-Infinity;
+            for(let k=Math.max(0,j-w);k<=Math.min(c.ns-1,j+w);k++)if(sign*a[k]>score){score=sign*a[k];best=k;}
+            j=best;
+            picks.push({x,y:p.y,j,type:'horizon'});
+        }
+    }
+    storePicks();
+    showPicks();
+});
 function csv(name,header,rows){download(name+'.csv',[header+'\n',rows.map(a=>a.join(',')).join('\n')],'text/csv');}
-e('labPickCSV').onclick=safe(()=>{const c=ready().c;csv('picks','type,IL,XL,X_m,Y_m,vertical_'+(c.domain==='Depth'?'m':'ms'),picks.map(p=>{let g=geom(c,p.x,p.y,0);return [p.type,g.il,g.xl,g.mx,g.my,p.j*verticalStep(c)];}));});
+e('labPickCSV').onclick=safe(()=>{
+    const c=pickSet().frame;
+    if(!c)throw Error('Pick a horizon or fault first');
+    csv('picks-'+pickSet().name.replace(/[^a-z0-9_-]+/gi,'-'),'type,IL,XL,X_m,Y_m,vertical_'+(c.domain==='Depth'?'m':'ms'),picks.map(p=>{
+        const g=geom(c,p.x,p.y,0);
+        return [p.type,g.il,g.xl,g.mx,g.my,p.j*verticalStep(c)];
+    }));
+});
 async function drawMap(thickness){labLegacy();pickMode=null;const d=ready(),c=d.c,k=Math.floor(n('labHorizon'))-1;if(c.importGrid)throw Error('No procedural horizon in imported model');if(k<0||k>=c.layers.length-(thickness?1:0))throw Error('Horizon index unavailable');mapRows=[];let min=Infinity,max=-Infinity;for(let y=0;y<c.ny;y++)for(let x=0;x<c.nx;x++){const i=y*c.nx+x;if(i%64===0)await labJobTick(.95*i/(c.nx*c.ny),'Mapping survey bins');const col=earthColumn(c,x,y),z=thickness?col.bounds[k+1]-col.bounds[k]:col.bounds[k],g=geom(c,x,y,0);mapRows.push([g.il,g.xl,g.mx,g.my,z]);min=Math.min(min,z);max=Math.max(max,z);}const rows=mapRows;
  labView=()=>{
   const {w,h}=studioPlotCanvas(canvas),{image,left,top}=studioRaster(ctx,0,25,w,h-30);
@@ -372,6 +581,6 @@ e('labAttrBatchRun').onclick=saTask(async()=>{const d=saInput(),o=saOptions(),ki
 function refresh(){e('labSnapshots').replaceChildren(...snapshots.map((s,i)=>new Option(s.name,i)));if(snapshots.length)e('labSnapshots').value=snapshots.length-1;}
 function selected(){const a=snapshots[Number(v('labSnapshots'))];if(!a)throw Error('Capture a snapshot first');return a;}
 e('labSave').onclick=safe(()=>{const d=ready();snapshots.push({name:v('labName')||'Scenario '+(snapshots.length+1),date:new Date().toISOString(),data:d});undone=[];refresh();report('Captured '+snapshots.at(-1).name+' · snapshot retains generated array in memory');});
-e('labUndo').onclick=safe(()=>{if(snapshots.length)undone.push(snapshots.pop());refresh();});e('labRedo').onclick=safe(()=>{if(undone.length)snapshots.push(undone.pop());refresh();});e('labSnapDelete').onclick=safe(()=>{selected();snapshots.splice(Number(v('labSnapshots')),1);refresh();});e('labSnapCompare').onclick=safe(()=>compare(selected().data,ready(),'Current'));e('labSnapExport').onclick=safe(()=>saveArray(selected().data,'snapshot'));e('labRestore').onclick=safe(()=>{const c=structuredClone(selected().data.c);researchBodies=c.customBodies||[];labFaults=c.customFaults||[];researchGrid=c.importGrid||null;for(const k of ids)if(k in c)e(k).value=c[k];e('overridePreset').checked=!!earthPresets[c.structure]&&!!c.overridePreset;if(!earthPresets[c.structure]||overriding()){e('layers').innerHTML='';c.layers.forEach(row);}presetInfo();updateDomain();dimensionUI();updateWave();requestLive();report('Configuration restored; regenerate. Reopen body/fault editors to refresh selections.');});e('labManifest').onclick=safe(()=>download('project_manifest.json',[JSON.stringify({snapshots:snapshots.map(s=>({name:s.name,date:s.date,config:{...s.data.c,importGrid:undefined}})),processing:history},null,2)],'application/json'));studioWatchPlots(['labCanvas'],()=>{if(labView&&!canvas.hidden&&canvas.clientWidth){if(pickMode)showPicks();else labView();}});new MutationObserver(()=>{if(labView&&!canvas.hidden&&canvas.clientWidth){if(pickMode)showPicks();else labView();}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+e('labUndo').onclick=safe(()=>{if(snapshots.length)undone.push(snapshots.pop());refresh();});e('labRedo').onclick=safe(()=>{if(undone.length)snapshots.push(undone.pop());refresh();});e('labSnapDelete').onclick=safe(()=>{selected();snapshots.splice(Number(v('labSnapshots')),1);refresh();});e('labSnapCompare').onclick=safe(()=>compare(selected().data,ready(),'Current'));e('labSnapExport').onclick=safe(()=>saveArray(selected().data,'snapshot'));e('labRestore').onclick=safe(()=>{const c=structuredClone(selected().data.c);researchBodies=c.customBodies||[];labFaults=c.customFaults||[];researchGrid=c.importGrid||null;for(const k of ids)if(k in c)e(k).value=c[k];e('overridePreset').checked=!!earthPresets[c.structure]&&!!c.overridePreset;if(!earthPresets[c.structure]||overriding()){e('layers').innerHTML='';c.layers.forEach(row);}presetInfo();updateDomain();dimensionUI();updateWave();requestLive();report('Configuration restored; regenerate. Reopen body/fault editors to refresh selections.');});e('labManifest').onclick=safe(()=>download('project_manifest.json',[JSON.stringify({snapshots:snapshots.map(s=>({name:s.name,date:s.date,config:{...s.data.c,importGrid:undefined}})),processing:history},null,2)],'application/json'));studioWatchPlots(['labCanvas'],()=>{if(labView&&!canvas.hidden&&canvas.clientWidth){if(pickMode){if(D&&!busy&&!liveDirty&&frameMatches(D.c))showPicks();}else labView();}});new MutationObserver(()=>{if(labView&&!canvas.hidden&&canvas.clientWidth){if(pickMode){if(D&&!busy&&!liveDirty&&frameMatches(D.c))showPicks();}else labView();}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 e('labReportExport').onclick=safe(()=>download('qc_report.txt',[lastReport+'\nProcessing: '+history.join(' → ')],'text/plain'));
 })();

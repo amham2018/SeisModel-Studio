@@ -1,50 +1,32 @@
-<style>
-#quality{width:min(96vw,1460px);max-height:94dvh;margin:auto;padding:14px;background:#0e1c2b;color:#dfedf5;border:1px solid #51677e;border-radius:10px;font:13px/1.45 system-ui}
-#quality::backdrop{background:#020915ad}
-#quality header,#quality footer{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:none;padding:4px 0;position:static}
-#quality strong{font-size:17px;margin-right:auto;color:#79e3d4}
-#quality :is(button,select){width:auto;min-height:30px;background:#21394e;color:#e6f6ff;border:1px solid #496782;border-radius:5px;padding:4px 9px}
-#qMaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px;margin:9px 0}
-#quality figure{margin:0;background:#162c40;border-radius:6px;overflow:hidden}
-#quality figcaption{padding:6px 9px;font-weight:600}
-#quality canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
-#qRead{flex:1;min-width:220px;color:#cce2f4;font-variant-numeric:tabular-nums}
-#quality #qPSF{width:150px;cursor:default}
-#quality details{color:#b5cedd;margin:6px 0}
-#qStatus{color:#91e0cf}
-#quality figcaption{display:flex;align-items:center;justify-content:space-between;gap:4px}
-#quality figcaption button{color:#91ebdf;min-height:25px;padding:2px 10px}
-#qOrbit,#qFlat,#psLab{width:min(94vw,1250px);margin:auto;background:#0e1c2b;color:#dfedf5;border:1px solid #45647c;border-radius:10px;padding:14px}
-#qOrbit::backdrop,#qFlat::backdrop,#psLab::backdrop{background:#030b16cc}
-#quality #qScene{height:clamp(220px,58dvh,700px);cursor:grab;background:#081420}
-#qOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:8px}
-#qOptions label{color:#cee0ed;font:13px system-ui}
-#qOptions input{width:100%;accent-color:#64d6cc}
-#qOptions output{float:right;color:#91ebdf}
-#qKey{padding:6px 0;color:#bbd1e2}
-</style>
 <dialog id="quality" aria-labelledby="qTitle">
-<header><strong id="qTitle">Advanced QC</strong>
+<header class="qcHead">
+<strong id="qTitle">Advanced QC</strong><span id="qLine"></span>
+<button id="qScreen">Fullscreen</button><button id="qSave" disabled>Export CSV</button><button id="qClose" autofocus>Close</button>
+</header>
+<div class="qcbar qcConfig" role="group" aria-label="Trace settings">
+<label>Sampling <select id="qAccuracy"><option value="full">Full inline</option><option value="balanced">Adaptive · ≤181</option><option value="preview">Preview · ≤61</option><option value="target">Target ±60 bins</option></select></label>
+<label id="qCenterField" hidden>Target <input type="range" id="qCenter" value="50"><output for="qCenter" id="qCenterValue">50%</output></label>
+<label>Boundary <select id="qEdge"><option value="compare">Compare padding</option><option value="physical">Physical survey</option><option value="extended">Extended survey</option></select></label>
+<label>Targets / bin <select id="qLimit" title="Maximum targets per bin"><option>64</option><option>128</option><option>256</option><option>512</option></select></label>
+<button id="qRun" class="qcPrimary">Recalculate</button><button id="qStop" disabled>Stop</button>
+</div>
+<div id="qPending" hidden role="status"></div>
+<div id="qStatus" role="status"></div>
+<div class="qcbar" role="group" aria-label="Diagnostics">
 <select id="qBed" aria-label="Reflector"></select>
 <select id="qMetric" aria-label="Resolution measure"><option>Vertical tuning</option><option>Wavelength</option><option>Fresnel radius</option><option>Lateral resolution</option></select>
-<button id="qFit">Fit</button><button id="qSave">CSV</button><button id="qClose">Close</button></header>
-<div class="qcbar"><select id="qAccuracy" aria-label="QC sampling"><option value="full">Full inline</option><option value="balanced">Adaptive · ≤181</option><option value="preview">Preview · 61</option><option value="target">Target ±60 bins</option></select>
-<label>Target % <input type="range" id="qCenter" value="50" style="width:80px"></label>
-<select id="qEdge" aria-label="Survey boundary"><option value="compare">Compare padding</option><option value="physical">Physical survey</option><option value="extended">Extended survey</option></select>
-<select id="qLimit" title="Maximum targets per bin" aria-label="Max targets per bin"><option>64</option><option>128</option><option>256</option><option>512</option></select>
-<span>targets/bin</span><button id="qRun">Recalculate</button><button id="qStop">Stop</button></div>
-<div id="qStatus" role="status"></div>
-<div class="qcbar"><select id="qLoss" aria-label="Deficiency diagnostic"></select>
-<label style="display:flex;align-items:center;gap:6px;color:inherit"><input type="checkbox" id="qOverlay">Overlay deficiency on main 2D inline</label>
-<label style="display:flex;align-items:center;gap:6px;color:inherit">Opacity<input style="width:90px" type="range" id="qAlpha" min="10" max="100" value="75"></label></div>
-<div id="qBands">Loss (%) · <span style="color:#28ca7a">● 0–10</span> · <span style="color:#a1de56">● 10–25</span> · <span style="color:#ffdb3b">● 25–50</span> · <span style="color:#ff8828">● 50–75</span> · <span style="color:#ff5360">● 75–&lt;100</span> · <span style="background:black;padding:2px 5px">100</span> · White outlines on Earth mark geometric shadows.</div>
+<select id="qLoss" aria-label="Deficiency diagnostic"></select>
+<label><input type="checkbox" id="qOverlay">Overlay deficiency on main inline</label>
+<label>Opacity <input type="range" id="qAlpha" min="10" max="100" value="75"></label>
+</div>
+<div id="qBands">Loss (%) <span style="--band:#169957">0–10</span><span style="--band:#a1de56">10–25</span><span style="--band:#ffdb3b">25–50</span><span style="--band:#ff8828">50–75</span><span style="--band:#ef3546">75–&lt;100</span><span style="--band:black">100</span> White outlines on Earth mark geometric shadows.</div>
 @@SEIS_INCLUDE:src/qc-tools.html@@
 @@SEIS_INCLUDE:src/study.html@@
 <div id="qMaps"></div>
 <footer><button id="psExplain" disabled>Explore PSF</button><canvas id="qPSF" width="300" height="160" aria-label="Estimated point-spread function"></canvas><div id="qRead"></div></footer>
 <details><summary>Methods &amp; limitations</summary>
 Deficiency is the percentage of requested PP angles without a valid ray pair. Choose a single angle to see accepted (green) or missing (black) pairs. Transmission loss is 100 × (1 − mean two-leg amplitude factor) for accepted paths only. Blank indicates no estimate. Select a reflector to restrict statistics and overlay. The overlay always shows total geometric deficiency at sampled bins on the analyzed inline. Reopen QC after regenerating or changing inline.<br>
-Full inline uses every bin. Adaptive uses a work estimate from the central column. Preview caps the bin count at 61. Target selects up to 121 contiguous bins. Recalculate after changing these settings. Energy deficit compares mean squared transmission, Q and spreading to ideal unit paths, counting rejected pairs as zero. Padding dependence measures the extra fraction of accepted pairs from extending the boundary. Dense columns prioritize structural boundaries then strongest contrasts. Omitted interfaces also simplify procedural ray paths. Depth sampling follows the trace count up to 8,192 rows and 2.5 million cells. All maps use depth increasing downward. Time traces are converted using integrated vertical slowness. Hover or tap to inspect the nearest reflector. Scroll to zoom and drag to pan.
+Full inline uses every bin. Adaptive uses a work estimate from the central column. Preview caps the bin count at 61. Target selects up to 121 contiguous bins. Recalculate after changing these settings. Energy deficit compares mean squared transmission, Q and spreading to ideal unit paths, counting rejected pairs as zero. Padding dependence measures the extra fraction of accepted pairs from extending the boundary. Dense columns prioritize structural boundaries then strongest contrasts. Omitted interfaces also simplify procedural ray paths. Depth sampling follows the trace count up to 8,192 rows and 2.5 million cells. All maps use depth increasing downward. Time traces are converted using integrated vertical slowness. Click or tap to set a persistent pick. Use Free depth for measurements between reflectors or Snap to reflector to use the nearest selected reflector. Horizontal positions always use the closest sampled bin. Scroll to zoom and drag to pan.
 <br>Coverage uses a separate specular PP ray test at the configured angles, azimuth, padding and offset limit, including for convolution and grid synthetics. Green indicates accepted pairs, red indicates none. Path density counts projected source and receiver crossings. This geometric test omits diffraction, multipathing and focusing. Padded paths can extend beyond the display.
 <br>At nominal frequency f, wavelength λ = Vp/f, tuning ≈ λ/4, first Fresnel radius ≈ √(zλ/2), lateral scale ≈ λ/(4 sin θmax). The point response uses a Gaussian lateral envelope and a Ricker vertical profile in metres. It is an analytical proxy. Single-angle normal incidence has no lateral estimate.
 <br>Peak shift uses a polarity-consistent local extremum within a quarter period, quadratic refinement and nominal wavelet correlation ≥0.55. Shared peaks are unresolved. Scores are diagnostic, especially for mixed phase. Blue is shallow, orange is deep, white is near zero. Missing picks are blank. Interference, phase and noise can bias the pick. This is a positioning diagnostic, not a migration error measurement. Reflectors are numbered locally from the top, so numbers may change at pinch-outs.
@@ -55,7 +37,8 @@ Full inline uses every bin. Adaptive uses a work estimate from the central colum
 <select id="qStyle" aria-label="Rendering"><option>Surface</option><option>Mesh</option><option>Points</option></select>
 <select id="qPalette" aria-label="Color scale"><option>Original</option><option>Ocean</option><option>Thermal</option><option>Grayscale</option><option>Blue–red</option></select>
 <button id="qDefaults">Reset view</button><button id="qImage">PNG</button><button id="qBack">Back to QC</button></header>
-<canvas id="qScene" aria-label="Inline relief. Drag to orbit, scroll to zoom."></canvas>
+<canvas id="qScene" tabindex="0" aria-label="Inline relief. Drag or use arrow keys to orbit. Scroll or press + or − to zoom."></canvas>
 <div id="qKey"></div><div id="qOptions"></div>
 </dialog></dialog>
+<style>@@SEIS_INCLUDE:src/quality.css@@</style>
 <script>@@SEIS_INCLUDE:src/quality.js@@</script>

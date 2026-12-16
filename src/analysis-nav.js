@@ -15,6 +15,8 @@ function selectTab(i){
  for(const bar of bars){
     Array.from(bar.children).forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
     bar.nextElementSibling.hidden=true;
+    bar.lastElementChild.removeAttribute('aria-pressed');
+    bar.lastElementChild.setAttribute('aria-expanded','false');
  }
 }
 function openMode(value){
@@ -30,7 +32,7 @@ function showMaps(groupName){
 }
 function navigate(i){
  const [,value]=tabs[i];
- if(!state)return;
+ if(!state||!qcReady())return;
  if(value)return openMode(value);
  showMaps('Illumination');
  selectTab(i);
@@ -53,7 +55,7 @@ function mount(parent,before){
  help.onclick=()=>{
     const i=Array.from(bar.children).findIndex(b=>b.getAttribute('aria-pressed')==='true');
     hint.textContent=tabs[i]?.[2]||'Generate a seismic section, then choose an analysis. Use QC to pick a reflector first. Survey cubes and azimuth coverage require a 3D survey.';
-    hint.hidden=!hint.hidden;
+    hint.hidden=!hint.hidden;help.setAttribute('aria-expanded',String(!hint.hidden));
  };
  bar.append(help);bars.push(bar);parent.insertBefore(bar,before);bar.after(hint);
 }
@@ -66,7 +68,7 @@ function shortcut(id,label,action){
 const az=shortcut('qCube','Azimuth coverage',()=>openMode('Azimuth coverage'));
 const requirement=document.createElement('span');
 requirement.textContent='For cubes and azimuth, choose 3D in Survey geometry and regenerate.';
-requirement.style.color='#ffce79';az.after(requirement);
+az.after(requirement);
 const resolution=shortcut('studyMode','Resolution maps',()=>showMaps('Resolution'));
 const related=shortcut('studyMode','',()=>openMode(related.textContent));
 function sync(){
@@ -82,10 +84,16 @@ $('qStudyOpen').addEventListener('click',sync);
 lab.addEventListener("close",()=>{if(!lab.open&&!document.querySelector(".surveyFocus"))selectTab(-1)});
 box.addEventListener('close',()=>selectTab(-1));
 function refresh(){
- const ready=!!state&&!$('qStudyOpen').disabled;
+ const ready=qcReady()&&!$('qStudyOpen').disabled;
+ $('qSurveyBar').hidden=!ready||state.c.ny===1;
+ mode.options[7].disabled=!ready||state.c.ny===1;
+ if(mode.options[7].disabled&&mode.selectedIndex===7)mode.selectedIndex=0;
+ bars[0].children[6].title=bars[1].children[6].title=ready&&state.c.ny===1?requirement.textContent:tabs[6][2];
  az.disabled=!ready||state.c.ny===1;
  requirement.hidden=!ready||state.c.ny!==1;
- bars[0].querySelectorAll('button').forEach(b=>b.disabled=!ready);
+ for(const bar of bars){
+    tabs.forEach((_,i)=>bar.children[i].disabled=!ready||(i===6&&state.c.ny===1));
+ }
 }
 new MutationObserver(refresh).observe($('qStudyOpen'),{attributes:true,attributeFilter:['disabled']});
 refresh();

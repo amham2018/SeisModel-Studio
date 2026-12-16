@@ -40,7 +40,15 @@ function setGridPanel(grid){
  e('earthGridPanel').hidden=!grid;
  e('earthAnaloguePanel').hidden=grid;
 }
+const sourceNotice=document.createElement('div');
+sourceNotice.className='wide project-source';
+sourceNotice.innerHTML='<span></span><button type="button" id="studioUseAnalogue">Switch to analogue model</button>';
+e('earthAnaloguePanel').prepend(sourceNotice);
+e('studioUseAnalogue').onclick=clearGrid;
 function showGridStatus(){
+ sourceNotice.hidden=!researchGrid;
+ sourceNotice.firstElementChild.textContent=researchGrid?
+   (researchGrid.name||'Imported grid')+' remains active. Switch source to use the analogue model.':'';
  e('rdClearImport').disabled=!researchGrid;
  if(!researchGrid){gridStatus('');return;}
  const {name,nx,ny,nz,dz}=researchGrid;
@@ -67,7 +75,7 @@ function activateGrid(grid){
  showGridStatus();
  requestLive();
 }
-e('earthAnalogueTab').onclick=()=>{clearGrid();setGridPanel(false);};
+e('earthAnalogueTab').onclick=()=>{gridRequest++;showGridStatus();setGridPanel(false);};
 e('earthGridTab').onclick=()=>setGridPanel(true);
 e('rdClearImport').onclick=clearGrid;
 document.addEventListener('seismodel-project-load',event=>{
@@ -91,7 +99,39 @@ e('earthBenchmarkLoad').onclick=async()=>{
   activateGrid(grid);
  }catch(error){if(request===gridRequest)gridStatus(error.message);}
 };
-e('rdImport').onchange=guard(async()=>{const file=e('rdImport').files[0];if(!file)return;const request=++gridRequest;try{if(regionalState.enabled)throw Error('Switch off the geographic regional model to import a grid.');const b=await file.arrayBuffer();if(request!==gridRequest||e('earthGridPanel').hidden)return;if(regionalState.enabled)throw Error('Switch off the geographic regional model to import a grid.');const v=new DataView(b),u=new Uint8Array(b);let nx,ny,nz,off=0,le=true;if(file.name.toLowerCase().endsWith('.npy')){if(u[0]!==147||String.fromCharCode(...u.slice(1,6))!=='NUMPY')throw Error('Not a NumPy file');const ver=u[6],len=ver===1?v.getUint16(8,true):v.getUint32(8,true),head=ver===1?10:12,h=new TextDecoder().decode(u.slice(head,head+len));if(!/['"]descr['"]\s*:\s*['"][<>]f4['"]/.test(h)||!/['"]fortran_order['"]\s*:\s*False/.test(h))throw Error('Only C-order float32 NPY supported');le=!/['"]>f4['"]/.test(h);const shape=h.match(/['"]shape['"]\s*:\s*\(([^)]*)\)/)?.[1].split(',').map(x=>x.trim()).filter(Boolean).map(Number);if(shape?.length===2)[ny,nx,nz]=[1,...shape];else if(shape?.length===3)[ny,nx,nz]=shape;else throw Error('Expected 2D or 3D array');off=head+len;}else{geometryUI();nx=n('nx');ny=n('ny');nz=b.byteLength/(4*nx*ny);}if(nx<2||nz<2||![nx,ny,nz].every(x=>Number.isInteger(x)&&x>0)||off+4*nx*ny*nz!==b.byteLength)throw Error('Invalid grid size');const dz=n('rdDz'),rho=n('rdDensity');if(!(dz>=.5&&dz<=65&&rho>0))throw Error('Invalid depth interval or density');const values=new Float32Array(nx*ny*nz);for(let i=0;i<values.length;i++){const x=v.getFloat32(off+4*i,le);if(!(x>0&&Number.isFinite(x)))throw Error('Velocity must be positive and finite');values[i]=x;}activateGrid({nx,ny,nz,dz,rho,values});}catch(error){if(request===gridRequest)gridStatus(error.message);}});
+// Validate a linked grid against its saved layout before changing the open project.
+window.studioReadGrid=async(file,settings)=>{
+ studioCheckAllocation(file.size*3,'Velocity grid import');
+ const b=await file.arrayBuffer();
+ const v=new DataView(b),u=new Uint8Array(b);
+ let nx,ny,nz,off=0,le=true;
+ if(file.name.toLowerCase().endsWith('.npy')){if(u[0]!==147||String.fromCharCode(...u.slice(1,6))!=='NUMPY')throw Error('Not a NumPy file');
+  const ver=u[6],len=ver===1?v.getUint16(8,true):v.getUint32(8,true),head=ver===1?10:12,h=new TextDecoder().decode(u.slice(head,head+len));
+  if(!/['"]descr['"]\s*:\s*['"][<>]f4['"]/.test(h)||!/['"]fortran_order['"]\s*:\s*False/.test(h))throw Error('Only C-order float32 NPY supported');
+  le=!/['"]>f4['"]/.test(h);
+  const shape=h.match(/['"]shape['"]\s*:\s*\(([^)]*)\)/)?.[1].split(',').map(x=>x.trim()).filter(Boolean).map(Number);
+  if(shape?.length===2)[ny,nx,nz]=[1,...shape];else if(shape?.length===3)[ny,nx,nz]=shape;else throw Error('Expected 2D or 3D array');off=head+len;}else{nx=settings.nx;ny=settings.ny;nz=b.byteLength/(4*nx*ny);}
+ if(nx<2||nz<2||![nx,ny,nz].every(x=>Number.isInteger(x)&&x>0)||off+4*nx*ny*nz!==b.byteLength)throw Error('Invalid grid size');
+ const {dz,rho}=settings;if(!(dz>=.5&&dz<=65&&rho>0))throw Error('Invalid depth interval or density');
+ const values=new Float32Array(nx*ny*nz);
+ for(let i=0;i<values.length;i++){const x=v.getFloat32(off+4*i,le);if(!(x>0&&Number.isFinite(x)))throw Error('Velocity must be positive and finite');values[i]=x;}
+ const digest=globalThis.crypto?.subtle?await crypto.subtle.digest('SHA-256',b):null;
+ const sha256=digest?Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join(''):null;
+ return {nx,ny,nz,dz,rho,values,name:file.name,size:file.size,sha256};
+};
+e('rdImport').onchange=guard(async()=>{
+ const file=e('rdImport').files[0];
+ if(!file)return;
+ const request=++gridRequest;
+ try{
+  if(regionalState.enabled)throw Error('Switch off the geographic regional model to import a grid.');
+  geometryUI();
+  const grid=await window.studioReadGrid(file,{nx:n('nx'),ny:n('ny'),dz:n('rdDz'),rho:n('rdDensity')});
+  if(request!==gridRequest||e('earthGridPanel').hidden)return;
+  if(regionalState.enabled)throw Error('Switch off the geographic regional model to import a grid.');
+  activateGrid(grid);
+ }catch(error){if(request===gridRequest)gridStatus(error.message);}
+});
 function ready(){if(!D||busy||liveDirty)throw Error('Generate current model first');return D;}
 function cleanConfig(c){const a={...c};for(const k of Object.keys(effectDefaults))if(!/^(diff|gas|karst|imp|geo)/.test(k))a[k]=effectDefaults[k];a.vpvs=c.vpvs??effectDefaults.vpvs;a.elasticAngle=c.elasticAngle??effectDefaults.elasticAngle;for(const k of ['geoFaultShadow','geoSaltShadow','geoPhaseVar','geoAlias','geoLineMistie','geoMigNoise','geoEdgeDiff'])a[k]=0;for(const k of ['noise','latSmooth','latPatch','latStripe','latTrend','surfAmpComp','latOracle','diffStrength','gasStrength','karstStrength','impStrength'])a[k]=0;for(const k of ['diffStrength','gasStrength','karstStrength','impStrength'])if(c.geoMode!=='seismic')a[k]=c[k];a.geoMode=c.geoMode==='seismic'?'seismic':'body';for(const k of ['rdQVar','rdWaveVar','rdPhase','rdFoot','rdMissingIL','rdMissingXL','rdLowNoise','rdShift','rdIllum','rdPolarity'])a[k]=0;return a;}
 function clean(d){studioCheckAllocation(d.arr.byteLength,'Clean reference',[d]);const c=cleanConfig(d.c);return traceBlock(c,0,d.n);}
@@ -123,5 +163,5 @@ e('rdStream').onclick=guard(async()=>{const d=ready();if(!window.showSaveFilePic
 e('rdBench').onclick=guard(()=>{const d=ready(),count=Math.min(d.n,32),t=performance.now();traceBlock(d.c,0,count);status(count+' traces: '+(performance.now()-t).toFixed(1)+' ms on one thread (sample benchmark).');});
 e('rdTest').onclick=guard(()=>{const d=ready(),c=d.c,a=traceBlock(c,0,1),b=traceBlock(c,0,1),p=numpyParts({c:{...c,nx:1,ny:1,dim:'2D'},arr:a}),tests=[['Deterministic trace',a.every((v,i)=>v===b[i])],['Finite trace',a.every(Number.isFinite)],['Normal incidence RC',Math.abs((6000-4000)/(6000+4000)-.2)<1e-12],['NPY magic',p[0][0]===147&&p[0][1]===78],['NPY alignment',(p[0].length+p[1].length)%64===0],['Positive material',earthMaterial(c,earthColumn(c,0,0),c.water+1).every(v=>v>0)],['SEG-Y format code',new DataView(traceFile({c:{...c,nx:1,ny:1,nout:1},n:1,arr:a},false,'seismic',true)).getInt16(3224)===5]];status(tests.map(([k,v])=>(v?'PASS ':'FAIL ')+k).join(' · '));e('rdOutput').hidden=false;e('rdReport').textContent=tests.map(([k,v])=>(v?'PASS ':'FAIL ')+k).join('\n');});
 e('rdGPU').textContent=navigator.gpu?'WebGPU detected; modeling still uses CPU workers.':'WebGPU unavailable; CPU workers remain enabled.';
-refreshBodies();e('file').addEventListener('change',()=>setTimeout(refreshBodies,500));
+refreshBodies();document.addEventListener('seismodel-project-load',event=>{if(event.detail.ok)refreshBodies();});
 })();
