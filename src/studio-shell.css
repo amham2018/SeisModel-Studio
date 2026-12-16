@@ -29,7 +29,7 @@ kbd{margin-left:auto;border:1px solid var(--line2);padding:1px 4px;border-radius
 #wsExplorer,#workspace>aside{display:flex!important;position:relative!important;flex-direction:column!important;top:auto!important;padding:0!important;gap:0!important;max-height:none!important;height:100%!important;flex:none;width:var(--ws-rail)!important;background:var(--bar)!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden!important}
 #workspace>aside{order:2;width:var(--ws-width)!important;background:var(--panel)!important}
 #wsRail,#parameterScroll{flex:1;min-height:0!important;max-height:none!important;overflow:auto!important;padding:9px!important}
-#wsRail details:not(#wsRegion),#workspaceNavigation,#wsRail nav{padding:0!important;margin:0!important;border:none!important;background:none!important;display:block!important;position:static!important;max-height:none!important;width:100%!important;overflow:visible!important}
+#wsRail details,#workspaceNavigation,#wsRail nav{padding:0!important;margin:0!important;border:none!important;background:none!important;display:block!important;position:static!important;max-height:none!important;width:100%!important;overflow:visible!important}
 #wsRail summary,#wsBuild{display:flex;align-items:center;gap:5px;font:600 10px var(--font)!important;letter-spacing:1px;text-transform:uppercase;color:var(--muted)!important;padding:15px 3px 7px!important;cursor:pointer}
 #wsRail details:not([open]) summary svg{transform:rotate(-90deg)}
 #wsRail details button{width:100%!important;justify-content:start!important;min-height:33px!important;text-transform:none!important;letter-spacing:0!important;margin:1px 0!important}
@@ -80,7 +80,7 @@ kbd{margin-left:auto;border:1px solid var(--line2);padding:1px 4px;border-radius
 :is([data-layout=seismic],[data-layout=earth],[data-focus]) #wsSplitGrip,[data-layout=earth] #workspace article>.seismic-section,[data-layout=seismic] #workspace article>.model-section,[data-focus] :is(#wsExplorer,#workspace>aside,#wsDeck,#wsStatus,#modelingWorkflow),[data-maximized=seismic] #workspace article>.model-section{display:none!important}
 :is([data-layout=stack],[data-layout=seismic],[data-focus]) #workspace article>.seismic-section,[data-layout=earth] #workspace article>.model-section{grid-column:1/-1!important}
 [data-focus] #wsStage #workspace>article{grid-template-rows:0 minmax(0,1fr)!important}
-[data-focus] #wsExit,[data-modeling-workflow=regional] #wsRegion{display:flex!important;flex-direction:column}
+[data-focus] #wsExit{display:flex!important;flex-direction:column}
 @media(max-width:1120px){#wsBaseline,#wsLayouts,kbd{display:none!important}}
 @media(max-width:950px){
  #wsExplorer,#workspace>aside{position:fixed!important;top:93px!important;bottom:32px!important;height:auto!important;z-index:10;box-shadow:var(--ws-shadow)!important}
@@ -166,3 +166,7 @@ dialog::backdrop{background:#040b16aa}
 }
 }
 @layer shell {@media(min-width:1200px),(max-width:950px){#wsMode svg{display:none!important}}}
+@layer shell {
+body #wsRail #wsRegion>summary{color:var(--text)!important;background:transparent!important}
+body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!important;background:var(--ws-tint)!important;box-shadow:inset 3px 0 var(--accent)!important;font-weight:650!important}
+}

@@ -307,7 +307,15 @@ new MutationObserver(workflow).observe(document.body,{attributes:true,attributeF
 const regionalSteps=by('regionalSteps');
 if(regionalSteps){
  const groupEl=group('Regional model','wsRegion');models.before(groupEl);
- for(const el of regionalSteps.querySelectorAll('button'))button(groupEl,null,el.textContent,'layers',()=>{parameters(true);el.click()},true);
+ const links=Array.from(regionalSteps.querySelectorAll('button'),(el,i)=>{
+  const link=button(groupEl,null,el.textContent,['cube','wave','layers','gear','qc'][i],()=>{parameters(true);el.click()},true);
+  return {el,link};
+ });
+ function syncRegion(){
+  for(const {el,link} of links)link.setAttribute('aria-current',String(el.getAttribute('aria-current')==='true'));
+ }
+ new MutationObserver(syncRegion).observe(regionalSteps,{subtree:true,attributes:true,attributeFilter:['aria-current']});
+ syncRegion();
 }
 const mobileClose=e=>{if(narrow.matches&&article.contains(e.target)){showRail(false);parameters(false)}};
 article.addEventListener('pointerdown',mobileClose);
