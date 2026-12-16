@@ -49,13 +49,20 @@ stage.append(main);
 const rail=node('div','wsRail',explorer);
 const mode=node('div','wsMode',rail);
 mode.append(by('chooseInspired'),by('chooseRegional'));
-by('chooseInspired').textContent='Inspired';by('chooseRegional').textContent='Regional';
+by('chooseInspired').innerHTML=svg('layers')+'Inspired';by('chooseRegional').innerHTML=svg('cube')+'Regional';
 by('chooseInspired').title='Inspired models';by('chooseRegional').title='Regional modeling';
 function group(label,id){
  const block=node('details',id,rail);block.open=preferences[id]!==false;
  node('summary',null,block,svg('down')+label);
  block.ontoggle=()=>{preferences[id]=block.open;persist()};return block;
 }
+const modelName=button(rail,'wsModelName','Projects and recovery','folder',()=>window.studioProjects.open(),true);
+function describeModel(){
+ const c=typeof D==='undefined'?null:D?.c;
+ modelName.querySelector('span').textContent=c?c.dim+' · '+c.nx+' × '+c.ny+' bins · '+c.ns+' samples':'Projects and recovery';
+}
+document.addEventListener('seismodel-generated',describeModel);
+describeModel();
 const models=group('Modeling','wsModelGroup');models.append(nav);
 const steps=[...nav.querySelectorAll('.step-button')];
 for(const b of steps){b.title=b.textContent.trim();b.setAttribute('aria-label',b.title);b.setAttribute('role','tab')}
@@ -131,7 +138,7 @@ const runbox=node('div','wsExecution',bar);bar.append(right);
 const live=by('liveUpdate').closest('label'), run=by('run'), cancel=by('studioCancelModel');
 runbox.append(live,run,cancel);
 run.title='Regenerate model · Ctrl+Enter';cancel.title='Cancel generation';
-run.innerHTML=svg('wave')+'Generate';cancel.textContent='Stop';
+icons.play='M6 4v16l13-8z';run.innerHTML=svg('play')+'Generate';cancel.textContent='Stop';
 live.childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.trim())n.textContent=' Live'});
 const execution=node('details','wsCompute',inspector);
 node('summary',null,execution,svg('gear')+'Compute settings');
@@ -139,6 +146,26 @@ const dock=one('.run-dock');execution.append(dock);
 const label=one('.desktop-controls-label');
 label.replaceChildren();label.insertAdjacentHTML('afterbegin',svg('gear')+'Properties');
 button(label,'wsCollapse','Hide inspector','right',()=>parameters(false));
+const inspectorTools=node('div','wsInspectorTools');
+label.after(inspectorTools);
+const searchField=node('input','wsFieldSearch',inspectorTools);
+searchField.type='search';searchField.placeholder='Find a property…';searchField.setAttribute('aria-label','Find a property in this panel');
+const controls=by('parameterScroll');
+let lastField;
+function nextProperty(){
+ const term=searchField.value.trim().toLowerCase();
+ const hits=[...controls.querySelectorAll('label[for]')].filter(el=>el.checkVisibility()&&el.innerText.toLowerCase().includes(term)&&el.control);
+ if(!hits.length){searchField.setCustomValidity('No visible matching property');searchField.reportValidity();return}
+ lastField=hits[(hits.indexOf(lastField)+1)%hits.length];
+ lastField.control.scrollIntoView({block:'center'});lastField.control.focus();
+}
+searchField.oninput=()=>{searchField.setCustomValidity('');lastField=null};
+searchField.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();nextProperty()}};
+button(inspectorTools,null,'Next matching property','down',nextProperty);
+controls.addEventListener('change',e=>{
+ const n=e.target;if(n.matches('input[type=number],input[type=text]'))n.classList.toggle('ws-changed',n.value!==n.defaultValue);
+});
+window.addEventListener('resize',sizes);
 const deck=node('div','wsDeck');tabs.before(deck);deck.append(tabs);
 const actions=node('div','wsDeckActions',deck);
 button(actions,'wsBaseline','Capture baseline','plus',()=>window.studioComparison.snapshot(),true);
@@ -230,7 +257,7 @@ function grip(parent,id,title,prop,measure){
   preferences[prop]=Math.max(lo,Math.min(hi,value));sizes();
   g.setAttribute('aria-valuenow',preferences[prop]);
  }
- g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);g.onpointermove=m=>move(Math.round(measure(m)))};
+ g.setAttribute('aria-orientation','vertical');g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);g.onpointermove=m=>move(Math.round(measure(m)))};
  g.onlostpointercapture=()=>{g.onpointermove=null;persist();resize()};
  g.onkeydown=e=>{
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;

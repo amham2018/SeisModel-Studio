@@ -2,7 +2,7 @@
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 
-### QC guide · 6.1.52
+### QC guide · 6.1.53
 
 Open Advanced tools → Advanced QC to choose an analysis. Use ? for guidance. Survey cubes and azimuth coverage require a 3D survey.
 
@@ -28,7 +28,7 @@ Select **3D** above the seismic plot to orbit the generated survey. Use **Sectio
 
 Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
 
-**v6.1.52** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.53** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 

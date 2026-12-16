@@ -46,7 +46,7 @@ kbd{margin-left:auto;border:1px solid var(--line2);padding:1px 4px;border-radius
 #workspace article>:is(.model-section,.seismic-section){grid-area:2/1!important;display:flex!important;flex-direction:column;min-height:0!important;min-width:0!important;padding:9px!important;border:1px solid var(--line)!important;border-radius:7px!important;overflow:auto!important;background:var(--panel)!important;gap:0!important}
 #workspace article>.model-section{grid-column:3!important}
 #workspace article>.studio-special-result{grid-area:2/1/3/-1!important;overflow:auto;min-width:0}
-#workspace article>.studio-result-inactive,#workspace article>[hidden],#workspace .studio-result-inactive~#wsSplitGrip{display:none!important}
+#workspace article>.studio-result-inactive,#workspace article>[hidden],#workspace .seismic-section.studio-result-inactive~#wsSplitGrip{display:none!important}
 #workspace :is(.seismic-section,.model-section)>h2{font-size:13px!important;min-height:29px!important}
 #workspace .studio-plot-frame{flex:1;min-height:210px!important}
 #workspace :is(#view,#model){height:100%!important;min-height:0!important;max-height:none!important;width:100%!important}
@@ -71,17 +71,17 @@ kbd{margin-left:auto;border:1px solid var(--line2);padding:1px 4px;border-radius
 #wsCoordinates{font:11px var(--mono)}
 .ws-grip{width:6px;cursor:col-resize;touch-action:none;z-index:3}
 .ws-grip:hover,.ws-grip:focus{background:var(--accent)}
-#wsSplitGrip{grid-area:2/2}
+#wsSplitGrip{grid-area:2/2!important}
 #wsExplorerGrip,#wsInspectorGrip{position:absolute;inset:0 0 0 auto}
 #wsInspectorGrip{left:0}
-[data-layout=stack] #wsStage #workspace>article{grid-template-rows:38px minmax(330px,var(--ws-a)) 6px minmax(330px,var(--ws-b))!important}
+[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:38px minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important}
 [data-layout=stack] #workspace article>.model-section{grid-area:4/1/5/-1!important}
-[data-layout=stack] #wsSplitGrip{grid-area:3/1/4/-1;width:auto;height:6px;cursor:row-resize}
+[data-layout=stack] #wsSplitGrip{grid-area:3/1/4/-1!important;width:auto!important;height:6px!important;cursor:row-resize}
 :is([data-layout=seismic],[data-layout=earth],[data-focus]) #wsSplitGrip,[data-layout=earth] #workspace article>.seismic-section,[data-layout=seismic] #workspace article>.model-section,[data-focus] :is(#wsExplorer,#workspace>aside,#wsDeck,#wsStatus,#modelingWorkflow),[data-maximized=seismic] #workspace article>.model-section{display:none!important}
 :is([data-layout=stack],[data-layout=seismic],[data-focus]) #workspace article>.seismic-section,[data-layout=earth] #workspace article>.model-section{grid-column:1/-1!important}
 [data-focus] #wsStage #workspace>article{grid-template-rows:0 minmax(0,1fr)!important}
 [data-focus] #wsExit,[data-modeling-workflow=regional] #wsRegion{display:flex!important;flex-direction:column}
-@media(max-width:1120px){#wsBaseline,#wsLayouts,kbd,#wsProject{display:none!important}}
+@media(max-width:1120px){#wsBaseline,#wsLayouts,kbd{display:none!important}}
 @media(max-width:950px){
  #wsExplorer,#workspace>aside{position:fixed!important;top:93px!important;bottom:32px!important;height:auto!important;z-index:10;box-shadow:var(--ws-shadow)!important}
  #workspace>aside{right:0;width:min(90vw,320px)!important}
@@ -89,9 +89,11 @@ kbd{margin-left:auto;border:1px solid var(--line2);padding:1px 4px;border-radius
  #wsInspectorGrip,#wsExplorerGrip{display:none!important}
 }
 @media(max-width:760px){
- #wsStage #workspace>article{grid-template-rows:38px 490px 490px!important}
+ #wsStage #workspace>article{grid-template-rows:38px minmax(0,1fr)!important}
  #workspace article>.seismic-section{grid-column:1/-1!important}
- #workspace article>.model-section{grid-area:3/1/4/-1!important}
+ #workspace article>.model-section{grid-area:2/1/3/-1!important}
+ [data-layout=split]:not([data-focus]) #wsStage #workspace>article,[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:38px 460px 460px!important}
+ :is([data-layout=split],[data-layout=stack]):not([data-focus]) #workspace article>.model-section{grid-row:3!important}
  #wsSplitGrip,#wsPreset,#wsActivity,#wsJob,#wsCoordinates,#wsUndo,#wsRedo,.brand span,#wsExecution .live-toggle{display:none!important}
  .topbar-inner,#modelingWorkflow{gap:2px!important;padding-inline:4px!important}
  .topbar #bFind,.brand,#workflowLoad{font-size:0!important;width:32px!important;overflow:hidden}
@@ -111,3 +113,56 @@ body [hidden],body #wsStage [hidden],body #modelingWorkflow [hidden],body #works
 #wsStatus #progress{max-width:65px}
 #wsStage #wsRail button[aria-selected=true]{background:var(--ws-tint)!important;color:var(--accent)!important}
 }
+@layer shell {
+#wsSplitGrip{background:var(--line);border-radius:3px}
+#wsSplitGrip:hover,#wsSplitGrip:focus-visible{background:var(--accent)}
+#wsFiles,#wsLayouts,#wsExecution{padding-inline:7px;border-inline-start:1px solid var(--line2)}
+#modelingWorkflow #studioCancelModel:disabled{opacity:.52!important}
+#modelingWorkflow #studioCancelModel:enabled{border-color:var(--ws-danger)!important;background:var(--ws-danger-tint)!important}
+#workspace .studio-native-axes text{font-size:11px!important;font-family:var(--font)!important;font-variant-numeric:tabular-nums}
+#workspace .studio-native-title{font-size:12px!important}
+#wsRail #wsModelName{white-space:normal!important;text-align:left;color:var(--muted)!important;justify-content:start!important;width:100%!important}
+#wsStage #wsCollapse{display:flex!important;align-items:center;width:30px!important}
+#parameterScroll .ws-changed{border-left:3px solid var(--accent)!important}
+#wsFieldSearch{width:100%;min-width:0}
+#wsStage #wsInspectorTools{display:flex;gap:4px;padding:6px 10px;background:var(--bar)}
+#wsInspectorTools button{width:auto!important}
+dialog:is(#wsLog,#wsInfo,#wsSettings,:has(#projectTitle)) :is(button,input,select){min-height:var(--ws-control);border-radius:5px}
+dialog::backdrop{background:#040b16aa}
+[data-layout=stack]:not([data-focus]) #wsStage #workspace article .studio-plot-frame{min-height:105px!important;flex-basis:105px!important}
+[data-layout=stack] #workspace article>.studio-special-result{grid-row:2/-1!important}
+@media(max-width:1120px){
+ #wsProject{max-width:120px}
+ .topbar #wsName{max-width:92px!important}
+}
+@media(max-width:950px){
+ #wsProject,.topbar #workflowLoad{font-size:0!important}
+ #wsProject{display:none!important}
+ #wsFiles{padding:0}
+}
+@media(max-width:760px){
+ #wsExecution{padding:0;gap:3px!important}
+ #modelingWorkflow select{width:100px!important}
+ #wsStage #workspace article>.studio-special-result{grid-row:2/-1!important}
+ #wsStage #workspace>article:has(.seismic-section.studio-result-inactive){grid-template-rows:38px minmax(0,1fr)!important}
+ #wsStage #workspace article .studio-native-axes text{font-size:10px!important}
+}
+}
+@layer shell {
+@media(min-width:761px){
+[data-layout=stack]:not([data-focus]) #workspace article :is(.seismic-section,.model-section)>h2{margin:0 0 2px!important;min-height:22px!important;padding:0!important}
+[data-layout=stack]:not([data-focus]) #workspace article :is(#advancedDisplay,#propertyDisplay)>summary{height:25px!important;min-height:25px!important;padding:2px 8px!important}
+[data-layout=stack]:not([data-focus]) #wsStage #workspace article .studio-plot-frame{flex:1 0 72px!important;min-height:72px!important}
+}
+@media(min-width:951px) and (max-width:1199px){
+ #wsStage #wsExplorer{width:54px!important}
+ #wsStage #wsRail{padding:6px!important}
+ #wsStage #wsRail button,#wsStage #wsRail summary{font-size:0!important;gap:0!important;justify-content:center!important}
+ #wsRail button span{font-size:0!important}
+ #wsRail #wsMode{flex-direction:column}
+ #wsRail #wsMode button{font-size:0!important}
+ #wsStage #wsRail #wsMode button::first-letter{font-size:12px}
+ #wsExplorerGrip,#wsBuild{display:none!important}
+}
+}
+@layer shell {@media(min-width:1200px),(max-width:950px){#wsMode svg{display:none!important}}}

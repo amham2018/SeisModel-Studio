@@ -124,13 +124,14 @@ try{
    assert(await page.evaluate(()=>{const r=document.querySelector('#run').getBoundingClientRect();return r.right<=innerWidth&&r.bottom<=innerHeight}));
    assert(await page.locator('#view').isVisible());
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Page overflow: '+width+' '+theme);
+   const inspectorWasOpen=await page.locator("#workspace>aside").isVisible();
    await page.locator('#bFocus').click();
    assert.equal(await page.locator('html').getAttribute('data-focus'),'1');
    assert(!(await page.locator('#workspace>aside').isVisible()));
    assert(await page.locator('#view').isVisible());
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Focus overflow: '+width+' '+theme);
    await page.locator('#wsExit').click();
-   assert(await page.locator('#workspace>aside').isVisible());
+   assert.equal(await page.locator("#workspace>aside").isVisible(),inspectorWasOpen);
   }
  }
  await page.setViewportSize({width:1440,height:900});
