@@ -29,10 +29,11 @@
     // Generation and other tools write directly to the shared status element.
     function update(){
         const match=status.textContent.trim().match(/^(?:Error|.+? error):\s*([\s\S]+)/i);
-        if(!match){dismiss();return}
+        if(!match||document.getElementById('wsErrorPopups')?.value==='off'){dismiss();return}
         popup.hidden=false;
         message.textContent=match[1];
     }
+    document.addEventListener('studio-error-preference',update);
     new MutationObserver(update).observe(status,{childList:true,subtree:true,characterData:true});
     update();
 })();

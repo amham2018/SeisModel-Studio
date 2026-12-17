@@ -8,7 +8,21 @@ for(const id of switches){
    slider.dispatchEvent(new Event('input',{bubbles:true}));
  };
 }
+function ghostTiming(){
+ const geometry=Number($('ghostGeometry').value);
+ $('ghostDepths').hidden=!geometry;
+ for(const key of ['ghostDelay','receiverDelay'])$(key).closest('.effect-slider').hidden=!!geometry;
+ if(!geometry)return;
+ const c={ghostGeometry:geometry,ghostWaterVelocity:num('ghostWaterVelocity'),gunDepth:num('gunDepth'),receiverDepth:num('receiverDepth')};
+ let text;
+ try{
+  ghostDelays(c);
+  text='Source delay '+c.ghostDelay.toFixed(3)+' ms · Receiver delay '+c.receiverDelay.toFixed(3)+' ms';
+ }catch(e){text=e.message}
+ if($('ghostTiming').value!==text)$('ghostTiming').value=text;
+}
 function counts(){
+ ghostTiming();
  for(const id of switches){
    const active=+$(id).value>0, button=$(id+'Switch');
    button.setAttribute('aria-pressed',String(active));

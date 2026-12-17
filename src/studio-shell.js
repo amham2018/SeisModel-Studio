@@ -108,6 +108,15 @@ openDialog(settings,'Workspace settings');
 const options=node('div','wsOptions',settings);
 options.append(one('.b-theme-control'));
 node('label',null,options,'Interface density<select id="wsDensity"><option value="compact">Compact</option><option value="standard">Standard</option><option value="comfortable">Comfortable</option></select>');
+node('label',null,options,'Error popups<select id="wsErrorPopups"><option value="on">On</option><option value="off">Off</option></select>');
+const errors=by('wsErrorPopups');
+errors.value=preferences.errorPopups===false?'off':'on';
+errors.onchange=()=>{
+ preferences.errorPopups=errors.value==='on';
+ persist();
+ document.dispatchEvent(new Event('studio-error-preference'));
+};
+document.dispatchEvent(new Event('studio-error-preference'));
 const density=by('wsDensity');
 function setDensity(value){root.dataset.density=density.value=preferences.density=value;persist();resize()}
 setDensity(['compact','standard','comfortable'].includes(preferences.density)?preferences.density:'standard');

@@ -71,7 +71,7 @@ const studioHelpEntries = [
   ["Effects & correction", "Geometric divergence", "A′ = A(1+T/0.3)⁻ᵈ", "Exponent d controls time-dependent decay.", ""],
   ["Effects & correction", "Gain and frequency decay", "A′ = A(1−g u), b = max(0.15,1−fdecay u)", "u is arrival time divided by final arrival time, clipped to 0–1. Evaluate the pulse at bτ.", ""],
   ["Effects & correction", "Spatial Q and wavelet variation", "Qlocal = Q(1+q sin ψ), blocal = b(1+w sin ψ)", "ψ = 0.13i + 0.19j + 0.01seed. The same pattern drives phase and illumination.", ""],
-  ["Effects & correction", "Source and receiver ghosts", "s′ = s − gs s(t−τs) − gr s(t−τr) + gs gr s(t−τs−τr)", "Delayed polarity reversals combine when both ghosts are on.", ""],
+  ["Effects & correction", "Source and receiver ghosts", "s′ = s − gs s(t−τs) − gr s(t−τr) + gs gr s(t−τs−τr)", "Use manual delays or calculate each vertical two-way delay as 2000 × depth (m) / water velocity (m/s). Gun depth controls the source ghost. Both enabled add the combined echo.", ""],
   ["Effects & correction", "Diffraction and fault edges", "T = √[T₀² + (2r/V)²]", "Simulate hyperbolic arrivals with distance taper. Fault-edge strength falls as exp[−r²/(2·300²)].", ""],
   ["Effects & correction", "Gas pocket and shadow", "w = exp[−2(r/width)²], h = thickness √w", "Add a negative top and 0.8-strength positive base. Subjacent amplitudes scale by 1−shadow·w with optional delay.", ""],
   ["Effects & correction", "Impedance anomaly", "Atop = polarity × strength × w × Aref, Abase = −Atop", "Place the base 2h/V seconds later.", ""],
