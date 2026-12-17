@@ -30,7 +30,7 @@ function counts(){
  }
  const overridden=!!researchGrid;
  const faults=overridden?0:labFaults.filter(f=>Number(f.throw)!==0).length;
- const bodies=overridden?0:researchBodies.length;
+ const bodies=overridden?0:researchBodies.filter(b=>!b.hidden).length;
  const on=e=>strengthIds.has(e.id)&&Number(e.value)!==0&&!(overridden&&e.id==='geoHetero');
  function badge(label,text){
    let tag=label.querySelector('.effect-count');

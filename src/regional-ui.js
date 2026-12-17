@@ -37,7 +37,16 @@
     // The advanced picker is shared by both workspaces. Only QC has a
     // destination in Regional. Keep borrowed Wavelet and Export pages visible.
     const picker = $('workspaceTab');
+    const geologySlots=['geologicalBodies','bodyEffects'].map(id=>{
+        const panel=$(id),slot=document.createComment(id);
+        panel.before(slot);
+        return {panel,slot};
+    });
     function scopeTools(regional) {
+        for(const {panel,slot} of geologySlots){
+            if(regional)$('regionalGeology').append(panel);
+            else slot.after(panel);
+        }
         for(const option of picker.options) {
             if(option.value && option.value!=='qc') option.hidden=option.disabled=regional;
         }

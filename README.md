@@ -321,3 +321,5 @@ Open ☰ in the header for projects, views and analysis. In **Dataset library**,
 **Linked sections** shares one cursor across inline, crossline, horizontal slice and trace. Click a panel or use arrow keys. The viewer scales against the full absolute peak. In linked sections and run comparisons, each compressed image pixel shows its strongest signed sample. Pointing at a comparison or clicking a section selects that same sample. Use arrow keys to inspect neighboring samples. The trace draws every sample in the selected vertical window. A 2D line displays the section and trace only. Comparison and linked sections require one trace per bin.
 
 Project JSON includes bookmarks and processing stages. Bookmarks are disabled on incompatible survey geometry. Stored volumes are separate from JSON. Run the workstation checks with Node and Playwright using `node tests/workspace.mjs`. The browser regression also runs them.
+
+[Custom geological modeling and trace comparison](GEOLOGY.md)

@@ -178,7 +178,9 @@ async function regionalScan(c, isCurrent, onProgress) {
         const column=regionalColumn(c,i%c.nx,Math.floor(i/c.nx));
         qc.minWater=Math.min(qc.minWater,column.water);
         qc.maxWater=Math.max(qc.maxWater,column.water);
-        qc.maxPrimaryTwt=Math.max(qc.maxPrimaryTwt,column.bottomTwt);
+        const bottomTime=c.geoMode==='custom'&&column.bounds.length
+            ?eventList(c,column.x,column.y).at(-1)[0]:column.bottomTwt;
+        qc.maxPrimaryTwt=Math.max(qc.maxPrimaryTwt,bottomTime);
         maxDepth=Math.max(maxDepth,column.bottom);
         let previous=column.water;
         for(let k=0;k<intervals.length;k++){
@@ -451,9 +453,9 @@ function regionalConfiguration(c) {
     c.structure = regionalGet(regionId).name+' regional';
     c.overridePreset = false;
     c.water = 0;
-    c.geoMode = 'seismic';
+    if(c.geoMode!=='custom'){c.geoMode = 'seismic';c.customBodies=[];}
     c.geoHetero = 0;
-    c.customBodies = [];
+
     c.customFaults = [];
 }
 

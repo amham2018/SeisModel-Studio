@@ -1,0 +1,22 @@
+<style>
+#geoQC{width:min(880px,94vw);max-height:90dvh;overflow:auto;background:#112630;color:#e8f3f5;border:1px solid #54707d;border-radius:10px;padding:18px;margin:auto;font:14px/1.5 system-ui}
+#geoQC::backdrop{background:#06111bcc}
+#geoQC header,#geoQC .geoRow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#geoQC header{justify-content:space-between;font-size:17px}
+#geoQC label,#geoQC output{color:inherit}
+#geoQC button,#geoQC input{width:auto;max-width:100%;background:#1e404b;border:1px solid #54707d;color:white;border-radius:5px;padding:6px}
+#geoQC button:hover{background:#276057}
+#geoQC canvas{display:block;width:100%;height:320px;background:#0b1c24;touch-action:pan-y}
+#geoQC output{display:block;min-height:3em;font-variant-numeric:tabular-nums}
+</style>
+<dialog id="geoQC" aria-labelledby="geoTitle">
+<header><strong id="geoTitle">Geological response · trace comparison</strong><button id="geoClose">Close</button></header>
+<p id="geoDescription"></p>
+<div class="geoRow"><label>Inline bin <input type="number" min="0" id="geoBinX"></label><label>Crossline bin <input type="number" min="0" id="geoBinY"></label><button id="geoRefresh">Compare</button></div>
+<p id="geoSummary" role="status"></p>
+<canvas id="geoPlot" aria-label="Shared scale trace overlays and residual with synchronized cursor"></canvas>
+<output id="geoRead"></output>
+<div class="geoRow"><button id="geoCSV">Trace CSV</button><button id="geoColumn">Properties &amp; mask CSV</button><button id="geoSpectrum">Show spectra</button></div>
+<p>Zero-based bins. The background removes independent and built-in bodies. Physical retains property changes. Selected includes the chosen geological effects. All three use the same seed and other trace settings before lateral processing. Residual = selected − physical.</p>
+</dialog>
+<script>@@SEIS_INCLUDE:src/geo-qc.js@@</script>

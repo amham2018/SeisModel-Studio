@@ -393,6 +393,11 @@ try{
   return {water:col.water,thickness:col.bounds[0]-col.water,time:eventList(c,0,0)[0][0],
    vp:earthMaterial(c,col,col.bounds[0]+1)[0],manifest:regionalManifest(c)};
  });
+ assert(await page.evaluate(()=>{
+   const c={...D.c,geoMode:'custom',customBodies:[{x:0,y:0,z:150,rx:500,ry:500,rz:20,shape:'box',vp:1300,rho:1.4}]};
+   const col=earthColumn(c,0,0);
+   return $('regionalGeology').contains($('geoMode'))&&col.bodies.length===1&&earthMaterial(c,col,150)[0]===1300&&eventList(c,0,0).length===col.bounds.length+2;
+ }));
  assert(regional.water>20 && regional.water<35);
  assert(Math.abs(regional.thickness-304.8)<.001);
  assert(Math.abs(regional.time-2*regional.water/1500-2*304.8/2000)<1e-6);
@@ -490,3 +495,5 @@ await import('./workspace.mjs');
 
 await import('./advanced-effects.mjs');
 await import('./effects-workflow.mjs');
+
+await import('./geology.mjs');
