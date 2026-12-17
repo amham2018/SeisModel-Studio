@@ -24,6 +24,14 @@ Choose **QC** next to **3D** after generation. QC samples the selected inline us
 
 Under **Effects**, source and receiver ghosts have separate switches, strengths and delays. Zero strength displays Off. In **Ghosts → Ghost timing**, choose **Water velocity and depths** to derive the source and receiver delays from gun and receiver depth below the water surface. Each delay in milliseconds is 2000 × depth in metres divided by water velocity in m/s, assuming vertical propagation. The default 1500 m/s, 18 m and 9 m reproduce 24 ms and 12 ms. This velocity applies only to ghost timing. Older projects open with manual delays.
 
+### Survey display and trace inspection
+
+Inline sections show crossline numbers along the horizontal axis. Crossline sections show inline numbers. Horizontal slices place crosslines across and inlines down. **Advanced display → Style** offers survey lines, local distances in metres or zero-based bin indices, plus a reference grid. The amplitude bar follows the palette and polarity. Its saturation threshold is the absolute volume peak divided by gain.
+
+**Trace QC** opens the last inspected seismic trace or the center of the current view. Enter survey line numbers and select **Inspect**. Read signed amplitudes, minimum, maximum, mean and RMS, or use **Go to peak** for the largest absolute sample. **Show in section** returns to the selected sample. CSV exports the full generated trace with survey coordinates and a zero-based sample index. Time is two-way travel time in milliseconds. These values exclude display gain, polarity changes and event isolation.
+
+Use **M** for two-point measurement. Depth views report apparent dip magnitude and slices report grid azimuth clockwise from positive Y. Search stored runs by name, geometry or sampling in **Dataset library**. Filtering affects the list only and backups still include the full project group.
+
 Choose **Wiggle** beside the seismic section title to show traces with positive fill on white. Click again to return to the previous rendering. In **Advanced display → Style**, choose the trace style, lobe fill, colors, spacing, excursion or amplitude background. Trace interval 1 draws every trace at every zoom level. Choose **Spread traces** to zoom horizontally, or set an interval greater than 1 to deliberately skip traces. Horizontal slices use amplitude colors.
 
 **Workspace settings → Error popups** switches shared status error notifications on or off on this device. Errors remain in the status bar when popups are off.
@@ -34,7 +42,7 @@ Select **3D** above the seismic plot to orbit the generated survey. Use **Sectio
 
 Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
 
-**v6.1.61** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+**v6.1.62** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
@@ -302,7 +310,7 @@ In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp
 
 Advance the patch in `src/version.txt` for each app release (for example, 6.0.1 to 6.0.2). Run `node scripts/build.mjs`, then `node scripts/build.mjs --check-release origin/main` before submitting the PR. The version in the application header, page title and build metadata comes from this file. GitHub Actions runs the same version check against the base revision.
 
-### Workstation menu · 6.1.61
+### Workstation menu · 6.1.62
 
 Open ☰ in the header for projects, views and analysis. In **Dataset library**, store an up-to-date generated run with its settings and inspect, rename, compare or delete it. Runs are grouped by persistent project ID (older runs use the project name) and stored in this browser's IndexedDB, up to 256 MiB per run and subject to device quota. Choose **Back up project** to bundle all stored runs in a group, including their settings, processing recipes, bookmarks and samples. The active project’s latest settings are saved separately from each run’s original settings. Store any new sample data first. For inactive projects the library uses the latest available local project or stored run. Packages support up to 512 MiB of data and 48 MiB of metadata per run, subject to memory limits. **Import backup** verifies SHA-256 checksums and creates a separate project group. Use **Restore project** on the imported group to open the backed-up project, or **Restore settings** to revisit an individual run. Older SeisPack-1 backups remain readable and contain only run settings. **Unload comparison** releases the cached comparison without deleting the stored run. Raw sample order is crossline index, inline-direction bin, offset, vertical sample (fastest). Keep original imported grids for relinking.
 

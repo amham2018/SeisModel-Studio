@@ -22,3 +22,14 @@ dialog.studioLibrary{background:var(--panel);color:var(--text);width:min(94vw,74
 #libraryPrompt form{display:flex;gap:8px}
 #libraryPrompt input{min-width:0}
 @media(min-width:651px){.libGrid.lineOnly{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}.libGrid.lineOnly canvas{height:58dvh}}
+#traceInspector input[type=number]{display:block;width:120px}
+#traceInspector #qcIndex{width:100%}
+#qcWave{width:100%;height:clamp(115px,26vh,250px);display:block;background:#101926;cursor:crosshair;border-radius:5px}
+#qcBounds{color:var(--muted);font:12px/1.6 var(--mono);margin:5px 0 12px}
+#qcMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin-bottom:12px}
+#qcMetrics div{padding:8px;border:1px solid var(--line);border-radius:5px;color:var(--muted)}
+#qcMetrics strong{display:block;font:600 14px/1.6 var(--mono);color:var(--text)}
+#datasetLibrary .runMetadata{white-space:pre-line;overflow-wrap:anywhere;line-height:1.65;font-variant-numeric:tabular-nums}
+#datasetLibrary #datasetSearch{flex:1 1 200px;min-width:0}
+#datasetLibrary #datasetDomain{width:auto}
+#libraryCount{font:12px var(--mono);color:var(--muted)}

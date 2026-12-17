@@ -1,6 +1,7 @@
 <section class="seismic-section">
 <h2>Seismic section <small id="fixedSectionPosition" hidden></small>
-<button type="button" id="toggleWiggle" aria-pressed="false" title="Toggle wiggle traces">Wiggle</button></h2>
+<button type="button" id="toggleWiggle" aria-pressed="false" title="Toggle wiggle traces">Wiggle</button>
+<button type="button" id="traceQC" aria-haspopup="dialog" title="Inspect generated trace and sampling">Trace QC</button></h2>
 <div class="display-position" id="displayPosition">
 <div><label for="display">Section</label>
 <select id="display">
@@ -56,6 +57,9 @@
 </details>
 </div>
 <div class="display-fields">
+<div><label for="surveyAxes">Horizontal coordinates</label>
+<select id="surveyAxes"><option value="survey">Survey lines</option><option value="distance">Distance (m)</option><option value="bins">Bin indices</option></select></div>
+<div><label class="surveyGridLabel"><input type="checkbox" id="surveyGrid"> Reference grid</label></div>
 <div id="wiggleStyleField" hidden><label for="renderStyle">Trace style</label>
 <select id="renderStyle">
 <option hidden selected value="interpolated">Variable density (interpolated)</option>
@@ -291,5 +295,6 @@
 <p id="reliefOrbitHint" class="display-hint">Drag to rotate. <span id="orbitWheelHint">Scroll over a reflector to zoom. </span>Double-click to reset. Keyboard controls use the arrow keys and + or −.</p>
 </div>
 <div class="studio-plot-frame" id="seismicFlatFrame"><canvas height="610" id="view" style="touch-action:none;cursor:grab" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div>
-<p class="note" id="cursor">Move over seismic to inspect amplitudes.</p>
+<div id="sectionFooter"><p class="note" id="cursor">Hover to inspect · M to measure</p>
+<span id="sectionScale" hidden><canvas id="sectionBar" width="256" height="12" aria-label="Amplitude colors, negative to positive"></canvas><span id="scaleValue"></span></span></div>
 </section>

@@ -69,3 +69,20 @@ html[data-theme] body #workspace #advancedDisplay .display-tabs button[role=tab]
 #workspace .seismic-section>h2:has(#toggleWiggle){display:flex;align-items:center;flex-wrap:wrap;gap:5px}
 #workspace #toggleWiggle{width:auto;min-height:26px;padding:3px 9px;margin-inline-start:auto;font-size:12px;font-weight:600;line-height:1.2;letter-spacing:0;text-transform:none}
 #workspace #toggleWiggle[aria-pressed=true]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+#workspace #traceQC{width:auto;min-height:26px;padding:3px 8px;font:600 12px/1.2 var(--font);text-transform:none;letter-spacing:0}
+#workspace #sectionFooter{display:flex;align-items:center;gap:6px;flex:none;min-width:0;font:11px/1.4 var(--mono);color:var(--text)}
+#workspace #sectionFooter #cursor{margin:0!important;flex:1;min-width:0;height:auto;line-height:18px;overflow:hidden;text-overflow:ellipsis}
+#sectionScale{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#workspace #sectionBar{width:58px!important;height:9px!important;min-height:0!important;border:1px solid var(--line);border-radius:2px}
+#workspace #advancedDisplay .surveyGridLabel{display:flex;align-items:center;gap:6px;min-height:32px}
+#workspace #surveyGrid{width:16px;height:16px;min-height:0}
+@container (max-width:410px){
+ #workspace .seismic-section #fixedSectionPosition{display:none!important}
+ #workspace #sectionFooter{flex-wrap:wrap;gap:0 6px}
+ #workspace #sectionFooter #cursor{flex-basis:100%}
+ #workspace #sectionScale{margin-left:auto}
+}
+@container (max-width:285px){
+ #workspace .seismic-section>h2::before,#workspace .seismic-section>h2 svg{display:none!important}
+ #workspace #traceQC,#workspace #toggleWiggle{padding-inline:5px}
+}

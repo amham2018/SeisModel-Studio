@@ -18,7 +18,7 @@
         <p>Inline views link by distance. Depth sections also link vertically. Time sections use modeled two-way time for the cursor.</p>
         <hr>
         <strong>Bookmarks for this run</strong>
-        <p>Save the current section, cursor and zoom until the next generation.</p>
+        <p>Save the section, cursor and zoom with the project.</p>
         <div class="ws-probe-row"><input id="wsProbeName" aria-label="Bookmark name" maxlength="40" placeholder="Optional name"><button type="button" id="wsProbeSave">Add · B</button></div>
         <div id="wsBookmarks"></div>
         <p>Use arrow keys to inspect samples. Hold Shift for ten steps. Press Enter for a measurement point or Escape to finish.</p>`;
@@ -85,14 +85,14 @@
         const y=map?j:cross?i:maxIndex(num('iy'),c.ny);
         const depth=isEarth||c.domain==='Depth';
         const vertical=isEarth?j*c.maxDepth/(limits(cv)[1]-1):map?num('slice'):j*verticalStep(c);
-        const {il,xl}=geom(c,x,y,0);
+        const {il,xl,mx,my}=geom(c,x,y,0);
         const label='IL '+il+' · XL '+xl+' · '+(depth?'Z ':'TWT ')+fmt(vertical)+(depth?' m':' ms');
         let readout;
         if(isEarth){
             const [vp,rho]=earthMaterial(c,c.importGrid?{x,y}:earthColumn(c,x,y),vertical);
             readout=val('earthProperty')==='density'?fmt(rho)+' g/cm³':val('earthProperty')==='impedance'?fmt(vp*rho/1000)+' MRayl':'Vp '+fmt(vp)+' m/s';
         }else readout='Amp '+viewInfo.at(i,j).toExponential(3);
-        return {cv,i,j,x,y,map,depth,vertical,label,readout};
+        return {cv,i,j,x,y,map,depth,vertical,label,readout,mx,my};
     }
     function xy(p,cv){
         let u,v;
@@ -124,9 +124,12 @@
     }
     function delta(a,b){
         const h=Math.hypot((b.x-a.x)*D.c.dx,(b.y-a.y)*D.c.dy),v=b.vertical-a.vertical;
-        if(a.map)return 'Plan distance '+fmt(h)+' m';
+        if(a.map){
+            const bearing=(Math.atan2(b.mx-a.mx,b.my-a.my)*180/Math.PI+360)%360;
+            return 'Plan distance '+fmt(h)+' m'+(h?' · Grid azimuth '+fmt(bearing)+'°':'');
+        }
         if(!a.depth)return 'Horizontal '+fmt(h)+' m · ΔTWT '+fmt(v)+' ms';
-        return 'Horizontal '+fmt(h)+' m · ΔZ '+fmt(v)+' m · Distance '+fmt(Math.hypot(h,v))+' m';
+        return 'Horizontal '+fmt(h)+' m · ΔZ '+fmt(v)+' m · Distance '+fmt(Math.hypot(h,v))+' m · Apparent dip '+fmt(Math.atan2(Math.abs(v),h)*180/Math.PI)+'°';
     }
     function paint(p,tipText,marker=false){
         const {cv}=p,{svg,tip}=overlays.get(cv),{W,H,w,h}=frame(cv);
@@ -149,6 +152,10 @@
         point=p;active=p.cv;
         const current=end||p;
         let message=current.label+' · '+current.readout;
+        if(current.cv===seismic){
+            $('cursor').textContent=message;
+            $('cursor').title=message+' · X '+fmt(current.mx)+' m · Y '+fmt(current.my)+' m';
+        }
         if(measuring){
             if(start&&start.cv===p.cv)message=delta(start,current)+(end?'':' · Set endpoint');
             else message+=' · Set start';
@@ -248,7 +255,10 @@
     }
     $('wsProbeSave').onclick=bookmark;
     $('wsProbeName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();bookmark()}};
-    function resetMarkers(){start=end=point=null;clear();status('')}
+    function resetMarkers(){
+        start=end=point=null;clear();status('');
+        $('cursor').textContent='Hover to inspect · M to measure';$('cursor').title='';
+    }
     document.addEventListener('seismodel-generated',()=>{showBookmarks();resetMarkers()});
     for(const id of ['iy','ix','slice','display','io','earthProperty','renderStyle'])$(id).addEventListener('input',resetMarkers);
     document.addEventListener('studio-draw',()=>{
@@ -311,6 +321,24 @@
         for(const name of ['wheel','dblclick'])cv.addEventListener(name,()=>{clear();synchronize(cv)});
     }
     window.studioViews={fit,measure,link,open,bookmark,
+        tracePoint(){
+            const p=point?.cv===seismic?point:sample(seismic,...position(seismic,.5,.5));
+            return {x:p.x,y:p.y,z:p.map?maxIndex(num('slice')/verticalStep(D.c),D.c.ns):p.j};
+        },
+        locate({x,y,z}){
+            if(!ready())return;
+            if(measuring)measure();
+            if(!$('reliefOrbit').hidden)chooseSeismicStyle('interpolated');
+            const map=val('display')==='Time slice',cross=val('display')==='Crossline section';
+            const control=$(map?'slice':cross?'ix':'iy');
+            control.value=map?z*verticalStep(D.c):cross?x:y;
+            control.dispatchEvent(new Event('input',{bubbles:true}));
+            const i=cross?y:x,j=map?y:z;
+            zoom.x=(i+.5)/viewInfo.cols-.5/zoom.zx;
+            zoom.y=(j+.5)/viewInfo.rows-.5/zoom.zy;
+            boundZoom();zoomSync();draw();synchronize(seismic);
+            seismic.focus({preventScroll:true});show(sample(seismic,i,j),true);
+        },
         record:()=>marks.map(({point,...m})=>({...m,point:point?{i:point.i,j:point.j,earth:point.cv===earth}:null})),
         restore(list){
             marks=[];

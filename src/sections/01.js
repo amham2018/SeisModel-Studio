@@ -318,7 +318,7 @@ function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',s
  const compact=cv.id==='model';const text=(x,y,value,anchor='middle',extra={})=>node('text',{x,y,'text-anchor':anchor,fill:ink,'font-size':compact?9:10,'font-weight':500,...extra},value);
  if(title||selectedLabel){if(title){const el=text(L,T-6,title,'start',{'font-size':compact?10:11,'font-weight':500,'class':'studio-native-title'});const room=Math.max(1,w-L-12);if(el.getComputedTextLength()>room){let short=title;while(short.length>1&&el.getComputedTextLength()>room){short=short.slice(0,-1);el.textContent=short+'…';}const tip=document.createElementNS(ns,'title');tip.textContent=title;el.append(tip);}}if(selectedLabel){text(Math.max(L+65,Math.min(R-65,selectedX)),T-6,selectedLabel,'middle',{'font-size':10,'font-weight':500,fill:'var(--textStrong)','class':'studio-native-selection'});}}
  for(const tick of yTicks){const y=T+tick.f*(B-T);node('path',{d:'M '+(L-3)+' '+y+' H '+L,stroke:'var(--plot-rule)','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(L-4,y,tick.label,'end',{'dominant-baseline':'middle'});}
- for(const tick of xTicks){const x=L+tick.f*(R-L);node('path',{d:'M '+x+' '+B+' V '+(B+5),stroke:'var(--plot-rule)','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(x,B+12,tick.label,tick.f===0?'start':tick.f===1?'end':'middle');}
+ for(const tick of xTicks){const x=L+tick.f*(R-L);node('path',{d:'M '+x+' '+B+' V '+(B+5),stroke:'var(--plot-rule)','stroke-width':1,'vector-effect':'non-scaling-stroke'});text(x,B+12,tick.label,tick.f<.05?'start':tick.f>.95?'end':'middle');}
  if(ylabel){
   const labelX=13,labelY=(T+B)/2;
   text(labelX,labelY,ylabel,'middle',{transform:'rotate(-90 '+labelX+' '+labelY+')','dominant-baseline':'central','font-size':10,'font-weight':500,'class':'studio-native-y-label'});
@@ -506,12 +506,16 @@ if(orbit){
     if(forceSection!==true)return;
 }
 const {ctx,w,h}=studioPlotCanvas(cv),W=w-STUDIO_PLOT_LEFT-20,H=h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM;
-const title=(map&&c.domain==='Depth'?'Depth slice':mode)+' · '+c.dim+(isolated?' · Isolated '+isolated.kind:'')
+const labels=sectionAxes(c,mode,x0,y0,nx,ny,cols,rows,W,H);
+const locationLabel=map?(c.domain==='Depth'?'Z ':'TWT ')+Number((s*verticalStep(c)).toFixed(4))+(c.domain==='Depth'?' m':' ms'):
+ mode==='Crossline section'?'XL '+(c.xl+x*c.step):'IL '+(c.il+y*c.step);
+const title=locationLabel+' · '+(map?'Slice':c.dim+' · '+verticalStep(c)+(c.domain==='Depth'?' m':' ms'))+(isolated?' · Isolated '+isolated.kind:'')
     +(reliefMode?' · '+(relief.status||'Pseudo-relief'):'');
-axes(ctx,w,h,title,mode==='Crossline section'?'Crossline bin':'Inline bin',map?'Crossline bin':c.domain==='Depth'?'Depth (m)':'Time (ms)',cols-1,Math.round((rows-1)*step));
+axes(ctx,w,h,title,labels.xlabel,labels.ylabel);
 let gain=num('gain'),pol=Number(val('polarity')),amp=(i,j)=>at(i,j)*gain*pol/norm;
 const traces=!map&&!reliefMode&&style!=='interpolated';
 const paper=traces&&val('wiggleBackground')==='paper';
+sectionScale(Math.abs(peak)||0,gain,pol,paper,reliefMode);
 if(paper){
  ctx.save();ctx.fillStyle='#fff';ctx.fillRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.restore();
 }else{
@@ -595,12 +599,32 @@ if(mode==='Inline section'&&!reliefMode)window.paintDeficiency?.(c,ctx,W,H,x0,y0
 if(mode==='Inline section')paintRayOverlay(c,ctx,W,H,x0,y0,nx,ny,y);
 $('renderStyle').title=map?'Map slices use variable density. Pseudo-relief and wiggles apply to vertical sections.'
     :reliefMode?'Directional relief from the Hilbert transform of the amplitude envelope, with a muted amplitude tint.':'';
-ctx.strokeStyle='#a4b1bb';ctx.lineWidth=1;ctx.strokeRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.fillStyle=getComputedStyle(ctx.canvas).color;ctx.font='12px Arial, sans-serif';for(let k=0;k<=5;k++){let u=k/5;ctx.textAlign='center';ctx.fillText(String(xi(u)),STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H+15);ctx.beginPath();ctx.moveTo(STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H);ctx.lineTo(STUDIO_PLOT_LEFT+u*W,STUDIO_PLOT_TOP+H+4);ctx.moveTo(STUDIO_PLOT_LEFT-5,STUDIO_PLOT_TOP+u*H);ctx.lineTo(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP+u*H);ctx.stroke();ctx.textAlign='right';ctx.fillText(String(Math.round(yi(u)*step)),STUDIO_PLOT_LEFT-9,STUDIO_PLOT_TOP+3+u*H);}ctx.textAlign='start';studioNativeAxes(cv,w,h,{L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,R:STUDIO_PLOT_LEFT+W,B:STUDIO_PLOT_TOP+H,title,xlabel:mode==='Crossline section'?'Crossline bin':'Inline bin',ylabel:mode==='Time slice'?'Crossline bin':c.domain==='Depth'?'Depth (m)':'Time (ms)',xTicks:studioTickList(5,xi),yTicks:studioTickList(5,u=>Math.round(yi(u)*step))});viewInfo={at,cols,rows,mode,W,H,xi,yi};}
+ctx.save();
+ctx.strokeStyle='#a4b1bb';ctx.lineWidth=1;ctx.strokeRect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);
+ctx.fillStyle=getComputedStyle(ctx.canvas).color;ctx.font='11px Arial, sans-serif';
+const grid=$('surveyGrid').checked;
+for(const horizontal of [true,false]){
+ const ticks=horizontal?labels.xTicks:labels.yTicks;
+ for(const {f,label} of ticks){
+  const px=STUDIO_PLOT_LEFT+f*W,py=STUDIO_PLOT_TOP+f*H;
+  if(grid&&f>.01&&f<.99){
+   ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(58,78,104,.42)';ctx.beginPath();
+   ctx.moveTo(horizontal?px:STUDIO_PLOT_LEFT,horizontal?STUDIO_PLOT_TOP:py);
+   ctx.lineTo(horizontal?px:STUDIO_PLOT_LEFT+W,horizontal?STUDIO_PLOT_TOP+H:py);ctx.stroke();ctx.restore();
+  }
+  ctx.textAlign=horizontal?(f<.05?'left':f>.95?'right':'center'):'right';
+  ctx.fillText(label,horizontal?px:STUDIO_PLOT_LEFT-6,horizontal?STUDIO_PLOT_TOP+H+14:py+3);
+ }
+}
+ctx.restore();
+studioNativeAxes(cv,w,h,{L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,R:STUDIO_PLOT_LEFT+W,B:STUDIO_PLOT_TOP+H,title,...labels});
+viewInfo={at,cols,rows,mode,W,H,xi,yi};
+}
 studioWatchPlots(['view','model'],()=>{draw();model();});
 for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
 for(let id of ['display','gain','palette','io'])$(id).addEventListener('input',()=>{draw();model()});
 function cursorUV(e){const p=studioPlotPointer($('view'),e);return [p.x-STUDIO_PLOT_LEFT,p.y-STUDIO_PLOT_TOP];}
-$('view').onmousemove=e=>{if(!D||!viewInfo)return;let [x,y]=cursorUV(e),v=viewInfo;if(x<0||y<0||x>=v.W||y>=v.H)return;let i=v.xi(x/v.W),j=v.yi(y/v.H);$('cursor').textContent=`Index ${i} · ${v.mode==='Time slice'?'Crossline index '+j:(D.c.domain==='Depth'?'Depth ':'Time ')+(j*verticalStep(D.c)).toFixed(2)+(D.c.domain==='Depth'?' m':' ms')} · Amplitude ${v.at(i,j).toExponential(4)}`;};
+
 $('zoomIn').onclick=()=>changeZoom(zoom.zx*1.25,zoom.zy*1.25);$('zoomOut').onclick=()=>changeZoom(zoom.zx/1.25,zoom.zy/1.25);$('zoomReset').onclick=()=>{resetZoom();draw()};$('zoomX').oninput=()=>changeZoom(num('zoomX'),zoom.zy);$('zoomY').oninput=()=>changeZoom(zoom.zx,num('zoomY'));$('view').ondblclick=$('zoomReset').onclick;
 $('view').addEventListener('wheel',e=>{if(!D||!viewInfo)return;let [x,y]=cursorUV(e),{W,H}=viewInfo;if(x<0||y<0||x>W||y>H)return;e.preventDefault();let f=e.deltaY<0?1.2:1/1.2;changeZoom(zoom.zx*(e.altKey?1:f),zoom.zy*(e.shiftKey?1:f),x/W,y/H);},{passive:false});
 $('view').onpointerdown=e=>{if(!D||!viewInfo||e.button!==0)return;let [x,y]=cursorUV(e);if(x<0||y<0||x>viewInfo.W||y>viewInfo.H)return;drag={x,y,a:zoom.x,b:zoom.y};e.target.setPointerCapture(e.pointerId);e.target.style.cursor='grabbing';};$('view').onpointermove=e=>{if(!drag||!D)return;let [x,y]=cursorUV(e);zoom.x=drag.a-(x-drag.x)/viewInfo.W/zoom.zx;zoom.y=drag.b-(y-drag.y)/viewInfo.H/zoom.zy;boundZoom();draw();};function stopDrag(){drag=null;$('view').style.cursor='grab';}$('view').onpointerup=stopDrag;$('view').onpointercancel=stopDrag;$('view').onlostpointercapture=stopDrag;

@@ -18,7 +18,27 @@ const name=add(row,'input');name.placeholder='Dataset name';name.maxLength=80;na
 const capture=action(row,'Store current run',store);
 add(library,'p','Local to this browser. Backups include project settings and stored runs. Restore project opens the project state. Restore settings opens a run’s original settings. Imported grids require the original file.');
 const info=add(library,'output');info.role='status';
+const filters=add(library,'div');filters.className='libRow';
+const query=add(filters,'input');query.type='search';query.id='datasetSearch';
+query.placeholder='Find project, dataset or survey';query.setAttribute('aria-label',query.placeholder);
+const domain=add(filters,'select');domain.id='datasetDomain';domain.setAttribute('aria-label','Vertical domain');
+domain.add(new Option('All domains',''));domain.add(new Option('Depth','Depth'));domain.add(new Option('Time','Time'));
+const totals=add(filters,'span');totals.id='libraryCount';totals.role='status';
 const list=add(library,'div');
+function filterRuns(){
+ const terms=query.value.trim().toLowerCase().split(/\s+/);
+ let count=0,bytes=0;
+ for(const group of list.querySelectorAll('details')){
+  let visible=false;
+  for(const section of group.querySelectorAll('section')){
+   section.hidden=(domain.value&&domain.value!==section.dataset.domain)||!terms.every(t=>section.dataset.keywords.includes(t));
+   if(!section.hidden){visible=true;count++;bytes+=Number(section.dataset.bytes)}
+  }
+  group.hidden=!visible;
+ }
+ totals.textContent=count+' '+(count===1?'run':'runs')+' · '+(bytes/1048576).toFixed(2)+' MiB samples';
+}
+query.oninput=domain.onchange=filterRuns;
 let db;
 function database(){
  return db??=new Promise((resolve,reject)=>{
@@ -127,7 +147,17 @@ async function refresh(){
    }
    const item=add(groups.get(project),'section'),c=r.c;
    add(item,'strong',r.name);
-   add(item,'p',[r.version,r.created.slice(0,19)+' UTC',c.modelMethod,c.domain,[c.nx,c.ny,c.ns].join(' × '),(r.bytes/1048576).toFixed(2)+' MiB','Seed '+c.seed].join(' · '));
+   const unit=c.domain==='Depth'?' m':' ms',interval=verticalStep(c);
+   const extent=(base,count)=>base+'–'+(base+(count-1)*c.step);
+   const fields=[
+    [c.dim,c.modelMethod,c.domain,metadata.structure].filter(Boolean).join(' · '),
+    'IL '+extent(c.il,c.ny)+' · XL '+extent(c.xl,c.nx)+' · Bin '+c.dx+(c.ny>1?' × '+c.dy:'')+' m',
+    c.ns+' samples · '+interval+unit+' interval · 0–'+Number(((c.ns-1)*interval).toFixed(5))+unit,
+    [r.version,r.created.slice(0,19)+' UTC',(r.bytes/1048576).toFixed(2)+' MiB','Seed '+c.seed].join(' · ')
+   ];
+   add(item,'p',fields.join('\n')).className='runMetadata';
+   item.dataset.domain=c.domain;item.dataset.bytes=r.bytes;
+   item.dataset.keywords=[item.parentElement.querySelector('summary').textContent,r.name,...fields].join(' ').toLowerCase();
    const buttons=add(item,'div');buttons.className='libRow';
    const cmd=(label,fn)=>action(buttons,label,async()=>{try{await fn()}catch(e){error(e)}});
    async function data(){
@@ -149,6 +179,7 @@ async function refresh(){
    cmd('Float32 samples',async()=>download('samples.f32',[(await data()).arr]));
    cmd('Delete',async()=>{if(await ask('Delete local dataset '+r.name+'?')){await write(r,null);studioLabSources.release(r.key);await refresh()}});
   }
+  filterRuns();
  }catch(e){error(e)}
 }
 function ask(message,value){
@@ -248,7 +279,7 @@ picker.onchange=async()=>{
  if(file)try{await importPack(file)}catch(e){error(e)}
 };
 
-function openLibrary(){library.showModal();info.textContent='';refresh()}
+function openLibrary(){query.value=domain.value='';library.showModal();info.textContent='';refresh()}
 const tools=add(viewer,'div');tools.className='libRow';
 const zoom=add(tools,'select');zoom.setAttribute('aria-label','Vertical zoom');
 for(const k of [1,2,4,8,16,32])zoom.add(new Option('Vertical '+k+'×',k));
