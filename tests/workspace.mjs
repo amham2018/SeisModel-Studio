@@ -13,6 +13,36 @@ try {
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  await p.evaluate(()=>document.fonts.ready);
  p.setDefaultTimeout(6000);
+ const wiggle=p.locator('#toggleWiggle');
+ await p.evaluate(()=>{window.wiggleSamples=D.arr});
+ await wiggle.click();
+ assert.equal(await p.inputValue('#renderStyle'),'wiggle');
+ assert.equal(await wiggle.getAttribute('aria-pressed'),'true');
+ const raster=()=>p.evaluate(()=>{
+  const cv=$('view'),w=cv.width,h=cv.height;
+  const data=cv.getContext('2d').getImageData(w*.4,h*.4,w*.4,h*.4).data;
+  let white=0,ink=0;
+  for(let i=0;i<data.length;i+=4){
+   if(data[i]===255&&data[i+1]===255&&data[i+2]===255)white++;
+   if(data[i]<150&&data[i+1]<150&&data[i+2]<150)ink++;
+  }
+  return [white,ink];
+ });
+ const [paper,ink]=await raster();
+ assert(paper>100&&ink>100);
+ await p.click('#advancedDisplay summary');
+ await p.selectOption('#renderStyle','wigglePositive');
+ await p.selectOption('#wiggleBackground','density');
+ assert(await p.isVisible('#displayPaletteField'));
+ await p.click('#advancedDisplay summary');
+ await wiggle.click();
+ assert.equal(await p.inputValue('#renderStyle'),'interpolated');
+ await wiggle.click();
+ assert.equal(await p.inputValue('#renderStyle'),'wigglePositive');
+ assert((await raster())[0]<paper);
+ await wiggle.click();
+ assert(await p.evaluate(()=>D.arr===window.wiggleSamples&&!liveDirty));
+ await p.evaluate(()=>delete window.wiggleSamples);
  // Error notification preferences persist without suppressing status messages.
  await p.click('#wsPreferences');
  await p.selectOption('#wsErrorPopups','off');
@@ -240,6 +270,14 @@ try {
  await p.fill('#ly','250');
  await p.keyboard.press('Tab');
  await p.waitForFunction(()=>D?.c.ny>1&&!liveDirty&&!busy);
+ await p.selectOption('#display','Crossline section');
+ await wiggle.click();
+ assert.equal(await p.inputValue('#renderStyle'),'wiggle');
+ await p.selectOption('#display','Time slice');
+ assert(await wiggle.isDisabled());
+ await p.selectOption('#display','Inline section');
+ assert.equal(await wiggle.getAttribute('aria-pressed'),'true');
+ await wiggle.click();
  await p.click('#wsCommands');
  await p.locator('#commandMenu').getByText('Linked sections').click();
  const location=await readout.textContent();

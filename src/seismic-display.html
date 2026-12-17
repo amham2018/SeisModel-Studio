@@ -1,5 +1,6 @@
 <section class="seismic-section">
-<h2>Seismic section <small id="fixedSectionPosition" hidden></small></h2>
+<h2>Seismic section <small id="fixedSectionPosition" hidden></small>
+<button type="button" id="toggleWiggle" aria-pressed="false" title="Toggle wiggle traces">Wiggle</button></h2>
 <div class="display-position" id="displayPosition">
 <div><label for="display">Section</label>
 <select id="display">
@@ -207,6 +208,8 @@
 </div>
 </div>
 <div class="display-fields" id="wiggleFields" hidden>
+<div><label for="wiggleBackground">Trace background</label>
+<select id="wiggleBackground"><option value="paper">White</option><option value="density">Amplitude colors</option></select></div>
 <div><label for="traceSkip">Trace spacing (skip)</label>
 <input id="traceSkip" max="1000" min="1" type="number" value="1"/></div>
 <div><label for="wiggleWidth">Wiggle excursion</label>

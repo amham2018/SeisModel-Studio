@@ -1,7 +1,13 @@
 // The rendering select retains the exact wiggle and variable-area variants.
 const displayModes=[...document.querySelectorAll('input[name="seismicMode"]')];
 const displayTabs=[...$('advancedDisplay').querySelectorAll('[role=tab]')];
-let lastWiggleStyle='wiggle', previousDisplayLayout='';
+let lastWiggleStyle='wiggle', previousDisplayLayout='', previousSectionStyle='interpolated';
+$('toggleWiggle').onclick=()=>{
+    const enabled=$('toggleWiggle').getAttribute('aria-pressed')==='true';
+    reliefOrbitMessage('');
+    chooseSeismicStyle(enabled?previousSectionStyle:lastWiggleStyle);
+};
+$('wiggleBackground').addEventListener('input',draw);
 
 function showDisplayTab(tab){
     for(const item of displayTabs){
@@ -39,7 +45,7 @@ $('velocityFlatView').addEventListener('click',()=>chooseSeismicStyle('pseudoRel
 
 function syncSeismicDisplay(style,map,reliefMode,orbit){
     const selector=val('display'), fixedLine=D?.c.dim==='2D'?D.c.il:null;
-    const layout=[selector,style,orbit,fixedLine].join('|');
+    const layout=[selector,style,orbit,fixedLine,val('wiggleBackground')].join('|');
     const output=$('displayGainValue'), gain=val('gain')+'×';
     if(output.value!==gain)output.value=gain;
     if(layout===previousDisplayLayout)return;
@@ -50,6 +56,10 @@ function syncSeismicDisplay(style,map,reliefMode,orbit){
     $('displayPosition').hidden=!fixed.hidden;
     const wiggle=!map&&!reliefMode&&style!=='interpolated';
     if(wiggle)lastWiggleStyle=style;
+    else if(!map)previousSectionStyle=style;
+    $('toggleWiggle').disabled=map;
+    $('toggleWiggle').setAttribute('aria-pressed',String(wiggle));
+    $('toggleWiggle').title=map?'Wiggles require an inline or crossline section':wiggle?'Return to previous rendering':'Show wiggle traces';
     const mode=map?'interpolated':wiggle?'wiggle':style;
     for(const radio of displayModes){
         radio.checked=radio.value===mode;
@@ -63,7 +73,7 @@ function syncSeismicDisplay(style,map,reliefMode,orbit){
     $('reliefSetup').hidden=!reliefMode;
     $('flatReliefStrength').hidden=orbit;
     $('orbitHeightControl').hidden=!orbit;
-    $('displayPaletteField').hidden=reliefMode;
+    $('displayPaletteField').hidden=reliefMode||(wiggle&&val('wiggleBackground')==='paper');
     if(wiggle){
         $('positiveColor').parentElement.hidden=!['positive','both','wigglePositive','wiggleBoth'].includes(style);
         $('negativeColor').parentElement.hidden=!['negative','both','wiggleNegative','wiggleBoth'].includes(style);
