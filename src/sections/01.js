@@ -559,10 +559,36 @@ if(paper){
 if(traces){
 ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();ctx.globalAlpha=paper?1:.72;
 let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style),neg=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style),line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
-let skip=Math.max(1,Math.round(num('traceSkip'))||1,Math.ceil(nx/Math.max(1,W/10))),dx=W/nx*Math.max(1,skip)*num('wiggleWidth'),first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
+// Trace selection is explicit. Resizing changes the pen width, never the stride.
+const skip=Math.max(1,Math.min(1000,Math.round(num('traceSkip'))||1));
+const spacing=W*skip/nx,dx=spacing*num('wiggleWidth');
+const first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
+const pen=Math.min(paper?1:.8,spacing*((pos||neg) ? .22 : .32));
+ctx.lineJoin='round';
+const summary=skip===1?'Wiggle · all traces':'Wiggle · 1 in '+skip;
+if($('displayModeSummary').textContent!==summary)$('displayModeSummary').textContent=summary;
 for(let i=first;i<Math.min(cols,x0+nx+skip);i+=skip){let base=STUDIO_PLOT_LEFT+(i+.5-x0)*W/nx,py=j=>STUDIO_PLOT_TOP+(j+.5-y0)*H/ny,ax=j=>Math.max(-1,Math.min(1,amp(i,j)))*dx;
-for(let sign of [1,-1]){if(sign===1?!pos:!neg)continue;ctx.fillStyle=val(sign===1?'positiveColor':'negativeColor');ctx.beginPath();for(let j=jstart;j<jend;j++){let a=ax(j),b=ax(j+1),yA=py(j),yB=py(j+1);if(a*sign<=0&&b*sign<=0)continue;if(a*sign<0){yA+=(yB-yA)*(-a)/(b-a);a=0;}if(b*sign<0){yB=yA+(yB-yA)*a/(a-b);b=0;}ctx.moveTo(base,yA);ctx.lineTo(base+a,yA);ctx.lineTo(base+b,yB);ctx.lineTo(base,yB);ctx.closePath();}ctx.fill();}
-if(line){ctx.strokeStyle=val('traceColor');ctx.lineWidth=paper?1:.8;ctx.beginPath();for(let j=jstart;j<=jend;j++){let xx=base+ax(j),yy=py(j);j===jstart?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}}
+// One closed contour per lobe avoids seams between adjacent sample strips.
+for(const sign of [1,-1]){
+ if(sign===1?!pos:!neg)continue;
+ ctx.fillStyle=val(sign===1?'positiveColor':'negativeColor');
+ ctx.beginPath();
+ let a=ax(jstart);
+ if(a*sign>0){ctx.moveTo(base,py(jstart));ctx.lineTo(base+a,py(jstart))}
+ for(let j=jstart+1;j<=jend;j++){
+  const b=ax(j);
+  if((a*sign>0)!==(b*sign>0)){
+   const crossing=py(j-1+a/(a-b));
+   if(b*sign>0)ctx.moveTo(base,crossing);
+   else{ctx.lineTo(base,crossing);ctx.closePath()}
+  }
+  if(b*sign>0)ctx.lineTo(base+b,py(j));
+  a=b;
+ }
+ if(a*sign>0){ctx.lineTo(base,py(jend));ctx.closePath()}
+ ctx.fill();
+}
+if(line){ctx.strokeStyle=val('traceColor');ctx.lineWidth=pen;ctx.beginPath();for(let j=jstart;j<=jend;j++){let xx=base+ax(j),yy=py(j);j===jstart?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}}
 ctx.restore();}
 paintVelocityOverlay(c,ctx,W,H,mode,x,y,s,xi,yi);
 if(mode==='Inline section'&&!reliefMode)window.paintDeficiency?.(c,ctx,W,H,x0,y0,nx,ny,y);

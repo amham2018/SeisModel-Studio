@@ -1,11 +1,18 @@
 // The rendering select retains the exact wiggle and variable-area variants.
 const displayModes=[...document.querySelectorAll('input[name="seismicMode"]')];
 const displayTabs=[...$('advancedDisplay').querySelectorAll('[role=tab]')];
-let lastWiggleStyle='wiggle', previousDisplayLayout='', previousSectionStyle='interpolated';
+let lastWiggleStyle='wigglePositive', previousDisplayLayout='', previousSectionStyle='interpolated';
 $('toggleWiggle').onclick=()=>{
     const enabled=$('toggleWiggle').getAttribute('aria-pressed')==='true';
     reliefOrbitMessage('');
     chooseSeismicStyle(enabled?previousSectionStyle:lastWiggleStyle);
+};
+$('spreadTraces').onclick=()=>{
+    if(!D||!viewInfo)return;
+    const interval=Math.max(1,Math.round(num('traceSkip'))||1);
+    const target=10*viewInfo.cols/(viewInfo.W*interval);
+    $('zoomX').value=Math.max(zoom.zx,target);
+    $('zoomX').dispatchEvent(new Event('input',{bubbles:true}));
 };
 $('wiggleBackground').addEventListener('input',draw);
 

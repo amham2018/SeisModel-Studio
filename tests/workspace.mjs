@@ -16,7 +16,7 @@ try {
  const wiggle=p.locator('#toggleWiggle');
  await p.evaluate(()=>{window.wiggleSamples=D.arr});
  await wiggle.click();
- assert.equal(await p.inputValue('#renderStyle'),'wiggle');
+ assert.equal(await p.inputValue('#renderStyle'),'wigglePositive');
  assert.equal(await wiggle.getAttribute('aria-pressed'),'true');
  const raster=()=>p.evaluate(()=>{
   const cv=$('view'),w=cv.width,h=cv.height;
@@ -43,6 +43,30 @@ try {
  await wiggle.click();
  assert(await p.evaluate(()=>D.arr===window.wiggleSamples&&!liveDirty));
  await p.evaluate(()=>delete window.wiggleSamples);
+ // Count actual trace strokes at full extent, including the final bin.
+ await p.fill('#dx','10');
+ await p.keyboard.press('Tab');
+ await p.waitForFunction(()=>D?.c.nx===961&&!busy&&!liveDirty);
+ await wiggle.click();
+ const strokes=interval=>p.evaluate(step=>{
+  const ctx=$('view').getContext('2d'),stroke=ctx.stroke;
+  let count=0;
+  ctx.stroke=function(){
+   if(this.strokeStyle===$('traceColor').value)count++;
+   return stroke.call(this);
+  };
+  try{$('traceSkip').value=step;draw();return count}
+  finally{ctx.stroke=stroke}
+ },interval);
+ assert.equal(await strokes(1),961);
+ assert.equal(await strokes(4),241);
+ assert.equal(await strokes(1),961);
+ await p.click('#advancedDisplay summary');
+ await p.selectOption('#renderStyle','wiggle');
+ await p.click('#spreadTraces');
+ assert(await p.evaluate(()=>zoom.zx>1&&num('traceSkip')===1));
+ await p.reload();
+ await p.waitForFunction(()=>D&&!liveDirty&&!busy);
  // Error notification preferences persist without suppressing status messages.
  await p.click('#wsPreferences');
  await p.selectOption('#wsErrorPopups','off');
@@ -272,7 +296,7 @@ try {
  await p.waitForFunction(()=>D?.c.ny>1&&!liveDirty&&!busy);
  await p.selectOption('#display','Crossline section');
  await wiggle.click();
- assert.equal(await p.inputValue('#renderStyle'),'wiggle');
+ assert.equal(await p.inputValue('#renderStyle'),'wigglePositive');
  await p.selectOption('#display','Time slice');
  assert(await wiggle.isDisabled());
  await p.selectOption('#display','Inline section');

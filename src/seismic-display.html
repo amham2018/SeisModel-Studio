@@ -210,8 +210,9 @@
 <div class="display-fields" id="wiggleFields" hidden>
 <div><label for="wiggleBackground">Trace background</label>
 <select id="wiggleBackground"><option value="paper">White</option><option value="density">Amplitude colors</option></select></div>
-<div><label for="traceSkip">Trace spacing (skip)</label>
+<div><label for="traceSkip">Trace interval (1 = all)</label>
 <input id="traceSkip" max="1000" min="1" type="number" value="1"/></div>
+<div><button id="spreadTraces" type="button" title="Zoom horizontally around the center without skipping traces">Spread traces</button></div>
 <div><label for="wiggleWidth">Wiggle excursion</label>
 <input id="wiggleWidth" max="2" min="0.1" step="0.1" type="range" value="0.8"/></div>
 <div><label for="positiveColor">Positive lobe</label>
