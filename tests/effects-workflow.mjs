@@ -1,0 +1,71 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const browser=await chromium.launch();
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:768},reducedMotion:'reduce'});
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ const html=await readFile(new URL('../index.html',import.meta.url));
+ await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
+ await page.goto('http://localhost/');
+ await page.waitForFunction(()=>D&&!busy&&!liveDirty);
+ page.setDefaultTimeout(10000);
+ await page.click('[data-step="3"]');
+ await page.click('#openFxLab');
+ const ops=await page.locator('#fxChoice option').evaluateAll(nodes=>nodes.map(n=>n.value));
+ assert.equal(ops.length,12);
+ for(const op of ops){
+  await page.selectOption('#fxChoice',op);
+  assert.equal(await page.textContent('#fxStatus'),'',op);
+  assert.match(await page.textContent('#fxNumbers'),/NRMS/);
+  assert(!await page.isDisabled('#fxRun'));
+ }
+ await page.selectOption('#fxChoice','fxHum');
+ await page.fill('#preview_tone','400');
+ await page.locator("#fxStatus").filter({hasText:"Highest harmonic"}).waitFor();
+ assert(await page.isDisabled('#fxRun'));
+ await page.selectOption('#fxChoice','fxReverb');
+ await page.fill('#preview_period','72');
+ await page.click('#fxPair');
+ const recipe=await page.evaluate(()=>studioLabSources.recipe());
+ assert.deepEqual(recipe.steps.map(s=>s.op),['fxReverb','fxDereverb']);
+ assert(recipe.steps.every(s=>s.params.period===72));
+ const project=await page.evaluate(()=>studioProjects.capture());
+ assert(await page.evaluate(t=>studioApplyProject(t),project));
+ await page.waitForFunction(()=>D&&!busy&&!liveDirty);
+ assert.deepEqual(await page.evaluate(()=>studioLabSources.recipe()),recipe);
+ await page.click('#procExecute');
+ await page.waitForFunction(()=>!labJobActive&&studioLabSources.runs().some(s=>s.id==='processed'));
+ assert(await page.evaluate(()=>labMetrics(D.arr,studioLabSources.runs().find(s=>s.id==='processed').data.arr).nrms<.001));
+ await page.selectOption('#labOp','fxNoise');
+ await page.click('#fxInspect');
+ await page.fill('#preview_snr','7');
+ await page.waitForFunction(()=>!$('fxRun').disabled);
+ const ready=page.waitForEvent('download');
+ await page.click('#fxDownload');
+ const lines=(await readFile(await (await ready).path(),'utf8')).trim().split('\n').slice(1).map(row=>row.split(',').map(Number));
+ await page.click('#fxRun');
+ await page.waitForFunction(()=>!labJobActive&&$('labHistory').textContent.includes('colored noise'));
+ const output=await page.evaluate(([il,xl])=>{
+  const c=D.c,i=((il-c.il)*c.nx+xl-c.xl)/c.step*c.ns;
+  const result=studioLabSources.runs().find(s=>s.id==='processed').data;
+  return Array.from(result.arr.slice(i,i+c.ns));
+ },lines[0].slice(0,2));
+ assert.deepEqual(output,lines.map(row=>row[5]));
+ await page.evaluate(()=>{
+  window.previousResult=studioLabSources.runs().find(s=>s.id==='processed').data;
+  $('labProcess').click();
+ });
+ await page.waitForFunction(()=>!$('fxCancel').hidden);
+ await page.click('#fxCancel');
+ await page.waitForFunction(()=>!labJobActive);
+ assert.equal(await page.getAttribute('#labJobStatus','data-state'),'cancelled');
+ assert(await page.evaluate(()=>window.previousResult===studioLabSources.runs().find(s=>s.id==='processed').data));
+ await page.setViewportSize({width:390,height:844});
+ await page.click("#wsRight");
+ await page.click('#fxInspect');
+ assert(await page.evaluate(()=>$('fxLab').scrollWidth<=$('fxLab').clientWidth+1));
+ assert.deepEqual(errors,[]);
+ console.log('Twelve previews, invalid sampling, paired workflow recovery, CSV to volume matching and mobile layout passed');
+}finally{await browser.close()}

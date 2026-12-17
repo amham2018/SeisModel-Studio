@@ -125,7 +125,29 @@ else if(spatial){if(op==='spatialmedian')z=labPercentile(neighbors.map(([b])=>b[
 else switch(op){case'demean':z=v-mean;break;case'detrend':z=v-mean-trend*(j-center);break;case'peaknorm':z=peak?v/peak:0;break;case'l1norm':z=abs?v*ns/abs:0;break;case'polarityflip':z=-v;break;case'hardclip':z=Math.max(-s*rms,Math.min(s*rms,v));break;case'softclip':z=rms?s*rms*Math.tanh(v/(s*rms)):0;break;case'powergain':z=v*t**s;break;case'expgain':z=v*s**t;break;case'taper':{const edge=s/100*(ns-1);z=v*(edge? .5-.5*Math.cos(Math.PI*Math.min(1,Math.min(j,ns-1-j)/edge)):1);break;}case'topmute':z=j<p.labLag?0:v;break;case'bottommute':z=j>=ns-p.labLag?0:v;break;case'shift':z=a[j-p.labShift]??0;break;case'diffusion':{const l=j?a[j-1]-v:0,h=j<ns-1?a[j+1]-v:0,k=Math.max(s*rms,1e-30);z=v+.2*(l*Math.exp(-((l/k)**2))+h*Math.exp(-((h/k)**2)));break;}case'firstdiff':z=j?v-a[j-1]:0;break;case'seconddiff':z=j&&j<ns-1?a[j+1]-2*v+a[j-1]:0;break;case'integrate':z=j?out[j-1]+.5*dt*(v+a[j-1]):0;break;default:throw Error('Unsupported operator '+op);}
 if(!Number.isFinite(z)||Math.abs(z)>3.4e38)throw Error('Numerical overflow in '+op);out[j]=z;}return out;}
 
-async function process(d,op,params=null,base=0,span=1){studioCheckAllocation(d.arr.byteLength+d.c.ns*128,'Processing',[d]);const val=id=>params?params[id]:n(id),tick=(f,msg)=>labJobTick(base+span*f,msg);const c=d.c,ns=c.ns,dt=c.domain==='Depth'?c.dz:c.dt/1000,lo=val('labLo'),hi=val('labHi'),win=Math.max(1,Math.floor(val('labWindow')/2)),lag=Math.floor(val('labLag')),phase=val('labPhase'),slope=val('labSlope'),out=new Float32Array(d.arr.length);if(['bandpass','notch'].includes(op)&&!(lo>=0&&hi>lo&&hi<=.5/dt))throw Error('Frequency band must lie within Nyquist '+(.5/dt).toFixed(3));
+async function process(d,op,params=null,base=0,span=1){if(advancedFx.has(op)){
+ const c=d.c,n=c.nx*c.ny;
+ studioCheckAllocation(d.arr.byteLength+c.ns*192+262144,'Advanced trace processing',[d]);
+ const run=advancedFx.plan(op,params||fxEditor.read(),c);
+ const result=new Float32Array(d.arr.length);
+ const stop=e('fxCancel');
+ let stopped=false;
+ stop.hidden=false;
+ stop.onclick=()=>{stopped=true};
+ try{
+ for(let i=0;i<n;i++){
+  if(i%4===0){
+   await labJobTick(base+span*i/n,procName(op)+' · '+(i+1)+' / '+n);
+   if(stopped)throw Error('Processing cancelled. Previous result retained.');
+   if(D!==d.source||liveDirty)throw Error('Model changed during processing.');
+  }
+  const x=i%c.nx,y=Math.floor(i/c.nx);
+  result.set(run(trace(d,x,y),x,y),i*c.ns);
+ }
+ return result;
+ }finally{stop.hidden=true;stop.onclick=null}
+}
+studioCheckAllocation(d.arr.byteLength+d.c.ns*128,'Processing',[d]);const val=id=>params?params[id]:n(id),tick=(f,msg)=>labJobTick(base+span*f,msg);const c=d.c,ns=c.ns,dt=c.domain==='Depth'?c.dz:c.dt/1000,lo=val('labLo'),hi=val('labHi'),win=Math.max(1,Math.floor(val('labWindow')/2)),lag=Math.floor(val('labLag')),phase=val('labPhase'),slope=val('labSlope'),out=new Float32Array(d.arr.length);if(['bandpass','notch'].includes(op)&&!(lo>=0&&hi>lo&&hi<=.5/dt))throw Error('Frequency band must lie within Nyquist '+(.5/dt).toFixed(3));
  const p=Object.fromEntries(['labLo','labHi','labWindow','labLag','labPhase','labSlope','labStrength','labRadius','labShift'].map(id=>[id,val(id)]));extraProcessingValidate(op,p,dt,ns);if(op==='spiking')return process(d,'deconv',{...p,labLag:1},base,span);if(extraProcessingSpecs[op]){for(let y=0;y<c.ny;y++)for(let x=0;x<c.nx;x++){const ti=y*c.nx+x;if(ti%4===0)await tick(ti/(c.nx*c.ny),'Processing trace '+(ti+1)+' / '+(c.nx*c.ny));const result=extraProcessingTrace(trace(d,x,y),op,p,dt,d,x,y,trace);if(!result.every(Number.isFinite))throw Error('Nonfinite output in '+op);out.set(result,ti*ns);}return out;}
  if(op==='fk'){const X=labFFTSize(c.nx*2),Z=labFFTSize(ns*2);if(X*Z>4000000)throw Error('F-K workspace too large; use smaller survey');for(let y=0;y<c.ny;y++){await tick(y/c.ny,'F-K inline '+(y+1)+' / '+c.ny);let re=new Float64Array(X*Z),im=new Float64Array(X*Z);for(let x=0;x<c.nx;x++)re.set(trace(d,x,y),x*Z);for(let x=0;x<X;x++)labFFT(re.subarray(x*Z,(x+1)*Z),im.subarray(x*Z,(x+1)*Z));for(let j=0;j<Z;j++){if(j%32===0)await tick((y+j/Z*.8)/c.ny,'F-K spectral transform');let r=new Float64Array(X),q=new Float64Array(X);for(let x=0;x<X;x++){r[x]=re[x*Z+j];q[x]=im[x*Z+j];}labFFT(r,q);const f=Math.min(j,Z-j)/Z;for(let x=0;x<X;x++){const k=Math.min(x,X-x)/X;if(k>slope*f+1/X)r[x]=q[x]=0;}labFFT(r,q,true);for(let x=0;x<X;x++){re[x*Z+j]=r[x];im[x*Z+j]=q[x];}}for(let x=0;x<c.nx;x++){labFFT(re.subarray(x*Z,(x+1)*Z),im.subarray(x*Z,(x+1)*Z),true);out.set(re.subarray(x*Z,x*Z+ns),(y*c.nx+x)*ns);}}return out;}
  for(let y=0;y<c.ny;y++)for(let x=0;x<c.nx;x++){const ti=y*c.nx+x;if(ti%4===0)await tick(ti/(c.nx*c.ny),'Processing trace '+(ti+1)+' / '+(c.nx*c.ny));const a=trace(d,x,y),off=ti*ns;if(['bandpass','notch','phase','whiten'].includes(op)){out.set(labSpectral(a,dt,op,lo,hi,phase),off);continue;}if(op==='rms'){let ss=0;for(const z of a)ss+=z*z;const rms=Math.sqrt(ss/ns);for(let j=0;j<ns;j++)out[off+j]=rms?a[j]/rms:0;continue;}if(op==='interp'){if(a.some(z=>z!==0)){out.set(a,off);continue;}let l=x-1,r=x+1;while(l>=0&&!trace(d,l,y).some(z=>z!==0))l--;while(r<c.nx&&!trace(d,r,y).some(z=>z!==0))r++;if(l>=0&&r<c.nx){const f=(x-l)/(r-l),b=trace(d,l,y),q=trace(d,r,y);for(let j=0;j<ns;j++)out[off+j]=b[j]*(1-f)+q[j]*f;}else if(l>=0||r<c.nx)out.set(trace(d,l>=0?l:r,y),off);continue;}
@@ -133,11 +155,11 @@ async function process(d,op,params=null,base=0,span=1){studioCheckAllocation(d.a
  for(let j=0;j<ns;j++){let z=a[j];if(op==='agc'||op==='median'){let a0=Math.max(0,j-win),a1=Math.min(ns-1,j+win);if(op==='median'){const b=Array.from(a.subarray(a0,a1+1)).sort((a,b)=>a-b);z=labPercentile(b,.5);}else{let ss=0;for(let k=a0;k<=a1;k++)ss+=a[k]**2;z/=Math.max(1e-12,Math.sqrt(ss/(a1-a0+1)));}}else if(op==='dip'){let sum=z,count=1;for(const xx of [x-1,x+1])if(xx>=0&&xx<c.nx){const b=trace(d,xx,y),l=labSlope(a,b,ns,j,win,4);if(j+l>=0&&j+l<ns){sum+=b[j+l];count++;}}z=sum/count;}out[off+j]=z;}}
  return out;
 }
-e('labProcess').onclick=safe(async()=>{const d=current(),op=v('labOp'),arr=await process(d,op);if(ready()!==d.source)throw Error('Model changed during processing');processed={...d,arr,attribute:'processed_'+op};history.push(op);e('labHistory').textContent=history.join(' → ');await labJobTick(.99,'Rendering comparison');compare(d.source,processed,'Processed');},'Seismic processing');
+e('labProcess').onclick=safe(async()=>{const d=current(),op=v('labOp'),arr=await process(d,op);if(ready()!==d.source)throw Error('Model changed during processing');processed={...d,arr,attribute:'processed_'+op};history.push(op);e('labHistory').textContent=history.map(procName).join(' → ');await labJobTick(.99,'Rendering comparison');compare(d.source,processed,'Processed');},'Seismic processing');
 
 const procPresets=[["Broadband cleanup",["interp","median","bandpass"]],["Powerline noise suppression",["notch","bandpass"]],["Random noise attenuation",["median","dip","bandpass"]],["Coherent noise attenuation",["fk","bandpass"]],["Missing trace restoration",["interp","dip"]],["Structural continuity enhancement",["interp","fk","dip"]],["Fault-sensitive cleanup",["median","bandpass"]],["Predictive multiple attenuation (proxy)",["deconv","bandpass"]],["Resolution enhancement",["deconv","whiten","bandpass"]],["Spectral balancing",["whiten","bandpass","rms"]],["Display amplitude conditioning",["bandpass","agc"]],["Trace amplitude balancing",["bandpass","rms"]],["Phase rotation and cleanup",["bandpass","phase"]],["Phase and spectral conditioning",["phase","whiten","bandpass"]],["Robust interpretation preparation",["interp","median","bandpass","rms"]],["Continuity-focused interpretation",["interp","fk","dip","agc"]],["High-resolution interpretation",["deconv","whiten","bandpass","agc"]],["Comprehensive post-stack conditioning",["interp","median","notch","deconv","fk","bandpass","dip","rms"]],["Amplitude-conscious conditioning",["interp","bandpass"]],["Noise suppression and phase adjustment",["median","fk","bandpass","phase"]],["Spectral cleanup and display gain",["notch","whiten","bandpass","agc"]],["Trace restoration and balancing",["interp","median","rms"]],["Dip-guided display enhancement",["dip","bandpass","agc"]],["Deconvolution and phase adjustment",["deconv","bandpass","phase"]]],procFields=['labLo','labHi','labWindow','labLag','labPhase','labSlope','labStrength','labRadius','labShift'];let procStages=[],procDomain=null,procSampling=null;
 const procName=op=>Array.from(e('labOp').options).find(o=>o.value===op)?.textContent||op;
-const procParams=()=>Object.fromEntries(procFields.map(id=>[id,n(id)]));
+const procParams=()=>advancedFx.has(v('labOp'))?fxEditor.read():Object.fromEntries(procFields.map(id=>[id,n(id)]));
 function procContext(){const c=D?.c,domain=c?.domain||v('domain'),dt=c?(domain==='Depth'?c.dz:c.dt/1000):n(domain==='Depth'?'dz':'dt')/(domain==='Depth'?1:1000);if(!Number.isFinite(dt)||dt<=0)throw Error('Invalid sampling');return {domain,dt};}
 function procDefault(op,ctx){const ny=.5/ctx.dt,depth=ctx.domain==='Depth';let lo=Math.min(depth?.008:5,ny*.1),hi=Math.min(depth?.04:60,ny*.8);if(op==='notch'){lo=depth?ny*.4:Math.min(48,ny*.4);hi=depth?ny*.5:Math.min(52,ny*.8);}return {labLo:lo,labHi:hi,labWindow:op==='agc'?41:op==='median'?5:21,labLag:4,labPhase:90,labSlope:3,...extraProcessingDefaults(op)};}
 function procRefresh(index=0){
@@ -150,6 +172,17 @@ function procRefresh(index=0){
 }
 // The comparison dialog reads existing Project lab buffers and never clones an entire survey.
 window.studioLabSources={
+ addEffect(op,params,second){
+  const d=ready();
+  if(labJobActive||running)throw Error('Wait for processing to finish.');
+  advancedFx.check(op,params,d.c);
+  if(second)advancedFx.check(second.op,second.params,d.c);
+  procCheckContext();
+  if(procStages.length+(second?2:1)>50)throw Error('Maximum 50 stages');
+  procStages.push({op,params:{...params}});
+  if(second)procStages.push(second);
+  procRefresh(procStages.length-1);window.studioProjects.changed();
+ },
  recipe(){return {domain:procDomain,dt:procSampling,steps:structuredClone(procStages)}},
  restoreRecipe(recipe){
   const ops=new Set(Array.from(e('labOp').options,o=>o.value));
@@ -192,14 +225,14 @@ function procCheckContext(){const ctx=procContext();if(procStages.length&&(procD
 function procEdit(fn){return safe(()=>{fn();window.studioProjects?.changed();});}
 e('procLoad').onclick=procEdit(()=>{const ctx=procContext();procDomain=ctx.domain;procSampling=ctx.dt;procStages=procPresets[n('procPreset')][1].map(op=>({op,params:procDefault(op,ctx)}));procRefresh();});
 e('procAdd').onclick=procEdit(()=>{procCheckContext();if(procStages.length>=50)throw Error('Maximum 50 stages');procStages.push({op:v('labOp'),params:procParams()});procRefresh(procStages.length-1);});
-e('procStages').onchange=()=>{const s=procStages[procSelected()];if(!s||labJobActive)return;e('labOp').value=s.op;e('labOp').dispatchEvent(new Event('change'));for(const id of procFields)e(id).value=s.params[id];};
+e('procStages').onchange=()=>{const s=procStages[procSelected()];if(!s||labJobActive)return;e('labOp').value=s.op;e('labOp').dispatchEvent(new Event('change'));if(advancedFx.has(s.op))fxEditor.write(s.params);else for(const id of procFields)e(id).value=s.params[id];};
 e('procReplace').onclick=procEdit(()=>{const i=procSelected();if(i<0)return;procCheckContext();procStages[i]={...procStages[i],op:v('labOp'),params:procParams()};procRefresh(i);});
 e('procRemove').onclick=procEdit(()=>{const i=procSelected();if(i<0)return;procStages.splice(i,1);procRefresh(i);});
 function procMove(delta){const i=procSelected(),j=i+delta;if(i<0||j<0||j>=procStages.length)return;[procStages[i],procStages[j]]=[procStages[j],procStages[i]];procRefresh(j);}
 e('procUp').onclick=procEdit(()=>procMove(-1));e('procDown').onclick=procEdit(()=>procMove(1));
 e('procClear').onclick=procEdit(()=>{procStages=[];procRefresh();});
 e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,domain:procDomain,sampling:procSampling,stages:procStages},null,2)],'application/json');});
-e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.filter(s=>!s.bypass).map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Enable a stage before running.');for(const s of stages){const p=s.params;if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
+e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.filter(s=>!s.bypass).map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Enable a stage before running.');for(const s of stages){const p=s.params;if(advancedFx.has(s.op))advancedFx.check(s.op,p,original.c);if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
 const fresh=e('procOriginal').checked;let d=fresh?{...original,source:original}:current(),nextHistory=fresh?[]:history.slice();for(let i=0;i<stages.length;i++){const s=stages[i];await labJobTick(i/stages.length*.95,'Stage '+(i+1)+' / '+stages.length+' · '+procName(s.op));const arr=await process(d,s.op,s.params,i/stages.length*.95,.95/stages.length);d={...d,arr,attribute:'processed_'+s.op};nextHistory.push(s.op);}if(ready()!==original)throw Error('Model changed during processing');processed=d;history=nextHistory;e('labHistory').textContent=history.map(procName).join(' → ');await labJobTick(.99,'Rendering workflow comparison');compare(original,processed,'Workflow output');},'Processing workflow');
 procRefresh();
 e('labReset').onclick=safe(()=>{processed=null;history=[];e('labHistory').textContent='Original restored';compare(ready(),ready());});

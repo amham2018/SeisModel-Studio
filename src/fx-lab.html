@@ -1,0 +1,54 @@
+<style>
+#fxLab{width:min(1100px,96vw);padding:18px}
+#fxLab .fxLayout{display:grid;grid-template-columns:minmax(270px,32%) minmax(0,1fr);gap:18px}
+#fxLab .fxLayout>div{min-width:0}
+#fxLab :is(input,select,button){font:inherit;min-height:32px;max-width:100%}
+#fxLab select,#fxLab input{display:block;width:100%;margin-top:4px}
+#fxFields label,#workspace #fxStage label{display:flex!important;flex-direction:column;justify-content:flex-end}
+#fxLab label,#workspace #fxStage label{display:block;font-size:12px;color:var(--text);margin:0}
+#fxFields,#workspace #fxStage,.fxBins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#fxFields p,#workspace #fxStage p{grid-column:1/-1}
+#fxLab p{font-size:12px;line-height:1.5;margin:7px 0}
+#fxLab canvas{display:block;width:100%;height:clamp(135px,21vh,230px);border-radius:5px;background:#101926}
+#fxLab .fxLegend{display:flex;flex-wrap:wrap;gap:12px;font:12px var(--mono);margin-bottom:6px}
+.fxLegend span:before{display:inline-block;content:"";width:16px;height:3px;vertical-align:middle;margin-right:5px;background:var(--series)}
+#fxLab #fxStatus{color:var(--ws-danger);white-space:normal}
+#fxLab .fxActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#fxLab .fxActions button{width:auto;flex:1 0 auto}
+#fxLab #fxStatus:empty{display:none}
+#fxLab #fxNumbers{font-variant-numeric:tabular-nums;line-height:1.7}
+#workspace #effectsPanel #openFxLab{width:100%;height:auto;white-space:normal;min-height:34px}
+@media(max-width:760px){#fxLab .fxLayout{grid-template-columns:minmax(0,1fr)}#fxLab{padding:12px}}
+</style>
+<dialog class="studioLibrary" id="fxLab" aria-labelledby="fxTitle">
+<div class="libRow"><h2 id="fxTitle">Advanced effects &amp; corrections</h2><button type="button" id="fxClose">Close</button></div>
+<div class="fxLayout">
+<div>
+<label>Operator<select id="fxChoice"></select></label>
+<p id="fxNote"></p>
+<div id="fxFields"></div>
+<div class="libRow"><button id="fxDefaults">Defaults</button><button id="fxModel">Use model ghosts</button></div>
+<output id="fxLimits"></output>
+</div>
+<div>
+<div class="fxBins">
+<label>Inline<input type="number" id="fxIL" required></label>
+<label>Crossline<input type="number" id="fxXL" required></label>
+</div>
+<p id="fxSource"></p>
+<output id="fxStatus" role="alert"></output>
+<div id="fxPlots">
+<div class="fxLegend"><span style="--series:#81c6ff">Input</span><span style="--series:#ffc165">Output</span><span style="--series:#ec89c7">Output − input</span></div>
+<canvas id="fxWave" aria-label="Input, output and change on a shared amplitude scale"></canvas>
+<output id="fxNumbers"></output>
+<canvas id="fxSpectrum" aria-label="Hann-windowed spectra in decibels relative to the input peak"></canvas>
+<p>Hann window · dB relative to peak input spectrum. Metrics cover the full trace. Preview uses the latest processed volume when available.</p>
+</div>
+</div>
+</div>
+<div class="fxActions">
+<button id="fxDownload">Trace CSV</button><button id="fxPair">Add effect + correction</button><button id="fxAppend">Add to workflow</button><button id="fxRun" data-ui-role="primary">Apply to volume</button>
+</div>
+<p>Apply creates a processed result without changing the original. Add to workflow saves settings in the project recipe. A pair appends both stages with matched parameters and default correction limits. Review before running. Workflow input depends on preceding stages.</p>
+</dialog>
+<script>@@SEIS_INCLUDE:src/fx-lab.js@@</script>
