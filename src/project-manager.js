@@ -199,7 +199,7 @@ function storageError(){
 }
 async function persist(kind,text,label=''){
     const key=kind==='snapshot'?id():projectId;
-    const entry={key,kind,name:projectName,label,date:Date.now()};
+    const entry={key,kind,libraryId,name:projectName,label,date:Date.now()};
     try{
         await database('put',key,entry,text);
         if(kind==='draft'&&current===text&&key===projectId)feedback('Autosaved on this device');
@@ -346,7 +346,18 @@ auto.onchange=()=>{
     else note('Autosave paused. Existing local copies remain available.');
 };
 const commands={open:()=>open(),save:()=>save(),saveAs:()=>open(true),undo:()=>travel(true),redo:()=>travel(false)};
-window.studioProjects={...commands,capture,changed,loaded,flush,relink};
+async function latestProjects(){
+    const entries=await database('list');
+    const latest=new Map();
+    for(const entry of entries){
+        if(!entry.libraryId||entry.kind==='snapshot')continue;
+        if(!latest.has(entry.libraryId)||entry.date>latest.get(entry.libraryId).date)
+            latest.set(entry.libraryId,entry);
+    }
+    return latest;
+}
+window.studioProjects={...commands,capture,changed,loaded,flush,relink,latestProjects,
+    identity:()=>({libraryId,projectName}),readSettings:key=>database('get',key)};
 for(const [id,action] of Object.entries({wsName:'open',wsSave:'save',wsUndo:'undo',wsRedo:'redo'}))$(id).onclick=commands[action];
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
 window.addEventListener('pagehide',flush);

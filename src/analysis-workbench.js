@@ -102,7 +102,7 @@ function refresh() {
     const norm=Math.sqrt(xx)+Math.sqrt(yy);
     const corr=xx&&yy?(xy/Math.sqrt(xx*yy)).toFixed(4):'undefined';
     stats.textContent='Inline NRMS '+(norm?200*Math.sqrt(dd)/norm:0).toFixed(2)+'% · correlation '+corr+' · shared scale ±'+peak.toPrecision(4);
-    active={c,x,y,peak:peak||1,iy};
+    active={c,x,y,peak:peak||1,iy,values:[k=>x[k],k=>y[k],k=>y[k]-x[k]]};
     cursorX=Math.min(cursorX,c.nx-1);cursorY=Math.min(cursorY,c.ns-1);
     for(const [i,title] of ['A · '+a.label,'B · '+b.label,'Difference · B − A'].entries()){
         if(layout.value==='pair'&&i===2||layout.value==='diff'&&i!==2)continue;
@@ -115,9 +115,7 @@ function refresh() {
         cv.setAttribute('aria-label',title+'. Arrow keys inspect samples.');
         cv.setAttribute('aria-describedby','abPoint');
         cv.onpointermove=event=>{
-            const r=cv.getBoundingClientRect();
-            cursorX=Math.min(c.nx-1,Math.max(0,Math.round((event.clientX-r.left)/r.width*(c.nx-1))));
-            cursorY=Math.min(c.ns-1,Math.max(0,Math.round((event.clientY-r.top)/r.height*(c.ns-1))));
+            [cursorX,cursorY]=sectionPick(cv,event,c.nx,c.ns,active.values[i]);
             inspect();
         };
         cv.onkeydown=event=>{
@@ -137,8 +135,10 @@ function inspect(){
     if(!active)return;
     const {x,y,c,iy}=active,i=cursorX*c.ns+cursorY;
     const pos=geom(c,cursorX,iy,0),z=Number((cursorY*verticalStep(c)).toFixed(3));
-    panels.style.setProperty('--ab-x',(100*cursorX/Math.max(1,c.nx-1))+'%');
-    panels.style.setProperty('--ab-y',(100*cursorY/Math.max(1,c.ns-1))+'%');
+    const cv=panels.querySelector('canvas');
+    if(!cv)return;
+    panels.style.setProperty('--ab-x',100*sectionCenter(cursorX,c.nx,cv.width)+'%');
+    panels.style.setProperty('--ab-y',100*sectionCenter(cursorY,c.ns,cv.height)+'%');
     point.textContent='IL '+pos.il+' · XL '+pos.xl+' · '+z+(c.domain==='Depth'?' m':' ms')+'   A '+x[i].toPrecision(4)+'   B '+y[i].toPrecision(4)+'   Δ '+(y[i]-x[i]).toPrecision(4);
 }
 function schedulePaint(){
@@ -152,11 +152,11 @@ function schedulePaint(){
             const w=cv.width=Math.max(1,Math.round(cv.clientWidth*scale));
             const h=cv.height=Math.max(1,Math.round(cv.clientHeight*scale));
             const ctx=cv.getContext('2d'),im=ctx.createImageData(w,h);
+            const value=active.values[series];
             for(let i=0;i<w;i++){
-                const trace=Math.round((c.nx-1)*i/Math.max(1,w-1))*c.ns;
                 for(let j=0;j<h;j++){
-                    const k=trace+Math.round((c.ns-1)*j/Math.max(1,h-1));
-                    const v=(series===0?x[k]:series===1?y[k]:y[k]-x[k])/peak;
+                    const k=sectionPeakIndex(i,j,w,h,c.nx,c.ns,value);
+                    const v=value(k)/peak;
                     const a=Math.abs(v),p=4*(i+j*w);
                     im.data[p]=255-(v<0?248:34)*a;
                     im.data[p+1]=255-226*a;
@@ -166,6 +166,7 @@ function schedulePaint(){
             }
             ctx.putImageData(im,0,0);
         }
+        inspect();
     });
 }
 new ResizeObserver(schedulePaint).observe(panels);

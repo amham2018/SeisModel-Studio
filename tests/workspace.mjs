@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 
 const browser=await chromium.launch();
 try {
- const p=await browser.newPage({reducedMotion:'reduce'});
+ const p=await browser.newPage({reducedMotion:'reduce',viewport:{width:1366,height:768}});
  const errors=[];
  p.on('pageerror',error=>errors.push(error.message));
  const html=await readFile(new URL('../index.html',import.meta.url));
@@ -22,7 +22,35 @@ try {
  await p.locator('#commandMenu').getByText('Linked sections').click();
  assert.deepEqual(await p.locator('#linkedViewer canvas').first().evaluate(cv=>
   [...cv.getContext('2d').getImageData(0,cv.height-1,1,1).data]),[255,0,0,255]);
+ const inline=p.locator('#linkedViewer canvas').first();
+ await inline.click({position:{x:1,y:await inline.evaluate(cv=>cv.clientHeight-1)}});
+ assert.match(await p.locator('#linkedViewer output').innerText(),/3300.00 m · Amplitude 1.0000/);
  await p.keyboard.press('Escape');
+ await p.evaluate(()=>{
+  D.arr.fill(0);
+  studioLabSources.retain('Blank',{c:D.c,arr:D.arr.slice()},'blank');
+  D.arr[1]=1;D.arr[2*D.c.ns+1]=-1;
+  studioComparison.open();
+ });
+ await p.waitForFunction(()=>{
+  const cv=document.querySelector('#abPanels [data-series="2"] canvas');
+  return cv&&cv.width===cv.clientWidth&&cv.height===cv.clientHeight;
+ });
+ for(const series of [1,2]){
+  const cv=p.locator('#abPanels [data-series="'+series+'"] canvas');
+  for(const sign of [1,-1]){
+   const pixel=await cv.evaluate((el,sign)=>{
+    const pixels=el.getContext('2d').getImageData(0,0,el.width,el.height).data;
+    for(let k=0;k<pixels.length;k+=4)if(sign*(pixels[k]-pixels[k+2])>100)
+     return {x:k/4%el.width+.5,y:Math.floor(k/4/el.width)+.5};
+   },sign);
+   assert(pixel,'Missing signed impulse in series '+series);
+   await cv.hover({position:pixel});
+   assert((await p.locator('#abPoint').textContent()).includes('5 m   A 0.000   B '+sign+'.000'));
+  }
+ }
+ await p.click('#abClose');
+ await p.evaluate(()=>studioLabSources.release('blank'));
  await p.evaluate(()=>{D.arr=window.originalSamples;delete window.originalSamples});
  await p.keyboard.press('b');
  await p.click('#run');
@@ -65,22 +93,55 @@ try {
  await lib.getByText('Unload comparison').click();
  await lib.getByText('Unload comparison').waitFor({state:'detached'});
  assert.equal(await p.evaluate(()=>studioLabSources.runs().filter(r=>r.id.startsWith('saved-')).length),0);
+ await p.keyboard.press('Escape');
+ await p.click('#wsName');
+ await p.fill('#projectName','Renamed survey');
+ await p.click('#projectRename');
+ await p.click('#projectClose');
+ await p.click('#wsCommands');
+ await p.locator('#commandMenu').getByText('Dataset library').click();
+ await lib.locator('summary').filter({hasText:'Renamed survey'}).waitFor();
  const ready=p.waitForEvent('download');
  await lib.getByText('Back up project').click();
  const buffer=await readFile(await (await ready).path());
- const upload=async()=>{
+ const upload=async(data=buffer)=>{
   const chooser=p.waitForEvent('filechooser');
   await lib.getByText('Import backup').click();
-  await (await chooser).setFiles({name:'test.seispack',mimeType:'application/octet-stream',buffer});
+  await (await chooser).setFiles({name:'test.seispack',mimeType:'application/octet-stream',buffer:data});
  };
  await upload();
  await lib.locator('section').nth(1).waitFor();
  assert.equal(await lib.locator('details').count(),2);
+ assert.equal(await lib.locator('summary').filter({hasText:'Renamed survey'}).count(),2);
+ const first=4+buffer.readUInt32BE(0);
+ const header=JSON.parse(buffer.subarray(4,first));
+ assert.equal(header.format,'SeisPack-2');
+ const runStart=first+header.project[0];
+ assert.equal(JSON.parse(buffer.subarray(first,runStart)).projectName,'Renamed survey');
+ const original=JSON.parse(buffer.subarray(runStart,runStart+header.manifest[0][0]));
+ assert.equal(JSON.parse(original.settings).projectName,JSON.parse(project).projectName);
+ buffer[first]^=1;
+ await upload();
+ await lib.getByText(/damaged project backup/).waitFor();
+ buffer[first]^=1;
+ await lib.locator('output').evaluate(el=>el.textContent='');
  buffer[buffer.length-1]^=1;
  await upload();
  await lib.getByText(/damaged project backup/).waitFor();
  assert.equal(await lib.locator('section').count(),2);
- await p.keyboard.press('Escape');
+ // Older packages contain only run chunks and no separate project state.
+ const legacy=Buffer.from(JSON.stringify({format:'SeisPack-1',manifest:header.manifest}));
+ const prefix=Buffer.alloc(4);prefix.writeUInt32BE(legacy.length);
+ buffer[buffer.length-1]^=1;
+ await upload(Buffer.concat([prefix,legacy,buffer.subarray(runStart)]));
+ await lib.locator('section').nth(2).waitFor();
+ await lib.locator('details').filter({hasText:'Renamed survey'}).getByText('Restore project',{exact:true}).click();
+ await p.locator('#libraryPrompt form button').click();
+ await lib.waitFor({state:'hidden'});
+ const restored=await p.evaluate(()=>JSON.parse(studioProjects.capture()));
+ assert.equal(restored.projectName,'Renamed survey');
+ assert.notEqual(restored.libraryId,JSON.parse(project).libraryId);
+ assert.deepEqual(restored.processing,JSON.parse(project).processing);
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  for(const [width,height] of [[1366,768],[1280,720],[1920,1080],[2560,1440],[1440,900],[1024,768],[768,1024],[390,844],[360,800]]){
   await p.setViewportSize({width,height});

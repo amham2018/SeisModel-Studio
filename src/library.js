@@ -16,31 +16,46 @@ const library=modal('datasetLibrary','Dataset library'),menu=modal('commandMenu'
 const row=add(library,'div');row.className='libRow';
 const name=add(row,'input');name.placeholder='Dataset name';name.maxLength=80;name.setAttribute('aria-label','Dataset name');
 const capture=action(row,'Store current run',store);
-add(library,'p','Local to this browser. Back up a project to include all stored runs and their settings. Restore replaces current settings. Imported grids require the original file.');
+add(library,'p','Local to this browser. Backups include project settings and stored runs. Restore project opens the project state. Restore settings opens a run’s original settings. Imported grids require the original file.');
 const info=add(library,'output');info.role='status';
 const list=add(library,'div');
 let db;
 function database(){
  return db??=new Promise((resolve,reject)=>{
-  const request=indexedDB.open('seismodel.datasets',1);
-  request.onupgradeneeded=()=>{for(const s of ['records','samples'])request.result.createObjectStore(s)};
+  const request=indexedDB.open('seismodel.datasets',2);
+  request.onupgradeneeded=()=>{for(const s of ['records','samples','projects'])if(!request.result.objectStoreNames.contains(s))request.result.createObjectStore(s)};
   request.onerror=()=>reject(request.error);
-  request.onsuccess=()=>resolve(request.result);
+  request.onblocked=()=>info.textContent='Close older SeisModel tabs to finish the library upgrade.';
+  request.onsuccess=()=>{
+   request.result.onversionchange=()=>{request.result.close();db=null};
+   resolve(request.result);
+  };
  });
 }
 async function write(record,arr){
  const conn=await database();
  return new Promise((resolve,reject)=>{
-  const tx=conn.transaction(['records','samples'],'readwrite');
+  const tx=conn.transaction(['records','samples','projects'],'readwrite');
   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
-  if(arr===null){for(const s of ['records','samples'])tx.objectStore(s).delete(record.key)}
+  if(arr===null){
+   for(const s of ['records','samples'])tx.objectStore(s).delete(record.key);
+   const {libraryId}=JSON.parse(record.settings);
+   if(libraryId){
+    const remaining=tx.objectStore('records').openCursor();
+    remaining.onsuccess=()=>{
+     const cursor=remaining.result;
+     if(!cursor)tx.objectStore('projects').delete(libraryId);
+     else if(JSON.parse(cursor.value.settings).libraryId!==libraryId)cursor.continue();
+    };
+   }
+  }
   else{if(arr)tx.objectStore('samples').put(arr,record.key);tx.objectStore('records').put(record,record.key)}
  });
 }
-async function read(key){
+async function read(key,store='samples'){
  const conn=await database();
  return new Promise((resolve,reject)=>{
-  const req=key?conn.transaction('samples').objectStore('samples').get(key):conn.transaction('records').objectStore('records').getAll();
+  const req=key?conn.transaction(store).objectStore(store).get(key):conn.transaction('records').objectStore('records').getAll();
   req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);
  });
 }
@@ -67,15 +82,49 @@ async function store(){
 }
 async function refresh(){
  try{
-  const records=await read();list.replaceChildren();
+  const records=await read();
+  const current=studioProjects.identity();
+  const latest=await studioProjects.latestProjects().catch(()=>new Map());
+  list.replaceChildren();
   if(!records.length)add(list,'p','No stored runs yet.');
   const groups=new Map();
   for(const r of records.sort((a,b)=>b.created.localeCompare(a.created))){
    const metadata=JSON.parse(r.settings),project=metadata.libraryId||'legacy:'+metadata.projectName;
-   if(!groups.has(project)){const group=add(list,'details');group.open=true;add(group,'summary',metadata.projectName+' · '+(metadata.libraryId?.slice(0,8)||'Legacy'));
-    action(group,'Back up project',()=>backup(records.filter(item=>{
-     const m=JSON.parse(item.settings);return (m.libraryId||'legacy:'+m.projectName)===project;
-    })).catch(error));groups.set(project,group)}
+   if(!groups.has(project)){
+    const group=add(list,'details');group.open=true;
+    const active=project===current.libraryId;
+    const recent=latest.get(project);
+    const imported=await read(project,'projects');
+    const useRecent=recent&&recent.date>=Math.max(imported?.date||0,Date.parse(r.created));
+    const useImported=imported&&imported.date>=Date.parse(r.created);
+    const title=active?current.projectName:useRecent?recent.name:useImported?imported.name:metadata.projectName;
+    add(group,'summary',title+' · '+(metadata.libraryId?.slice(0,8)||'Legacy'));
+    async function settings(){
+     if(active){
+      const text=studioProjects.capture();
+      if(JSON.parse(text).libraryId!==project)throw Error('Project changed. Reopen the library.');
+      return text;
+     }
+     if(!useRecent)return useImported?imported.settings:r.settings;
+     const text=await studioProjects.readSettings(recent.key);
+     if(!text||JSON.parse(text).libraryId!==project)throw Error('Project changed. Reopen the library.');
+     return text;
+    }
+    action(group,'Back up project',async()=>{
+     try{
+      const text=await settings();
+      await backup(records.filter(item=>{
+       const m=JSON.parse(item.settings);return (m.libraryId||'legacy:'+m.projectName)===project;
+      }),text);
+     }catch(e){error(e)}
+    });
+    if(!active)action(group,'Restore project',async()=>{
+     try{
+      if(await ask('Restore '+title+'? Save unsaved work first.')&&await studioApplyProject(await settings()))library.close();
+     }catch(e){error(e)}
+    });
+    groups.set(project,group);
+   }
    const item=add(groups.get(project),'section'),c=r.c;
    add(item,'strong',r.name);
    add(item,'p',[r.version,r.created.slice(0,19)+' UTC',c.modelMethod,c.domain,[c.nx,c.ny,c.ns].join(' × '),(r.bytes/1048576).toFixed(2)+' MiB','Seed '+c.seed].join(' · '));
@@ -121,8 +170,12 @@ async function digest(blob){
  const hash=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());
  return Array.from(new Uint8Array(hash),v=>v.toString(16).padStart(2,'0')).join('');
 }
-async function backup(records){
- const chunks=[],manifest=[];let size=0;
+async function backup(records,settings){
+ const project=new Blob([settings]);
+ if(project.size>48*1048576)throw Error('Project settings exceed 48 MiB.');
+ studioCheckAllocation(project.size*3,'Project settings',[D]);
+ const descriptor=[project.size,await digest(project)];
+ const chunks=[project],manifest=[];let size=project.size;
  for(const r of records){
   const meta=new Blob([JSON.stringify({...r,key:undefined})]);
   size+=meta.size+r.bytes;
@@ -133,7 +186,7 @@ async function backup(records){
   const chunk=new Blob([meta,arr]);
   manifest.push([meta.size,arr.byteLength,await digest(chunk)]);chunks.push(chunk);
  }
- const header=new Blob([JSON.stringify({format:'SeisPack-1',manifest})]);
+ const header=new Blob([JSON.stringify({format:'SeisPack-2',project:descriptor,manifest})]);
  if(header.size>1048576)throw Error('Too many runs for one package.');
  const prefix=new DataView(new ArrayBuffer(4));prefix.setUint32(0,header.size);
  download('project-'+records[0].key+'.seispack',[prefix.buffer,header,...chunks],'application/octet-stream');
@@ -145,10 +198,22 @@ async function importPack(file){
  const length=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0);
  if(length>1048576)invalid();
  let start=4+length;
- const {format,manifest}=JSON.parse(await file.slice(4,start).text());
- if(format!=='SeisPack-1'||!Array.isArray(manifest)||!manifest.length||file.size-start>limit)invalid();
+ const {format,manifest,project}=JSON.parse(await file.slice(4,start).text());
+ if(!['SeisPack-1','SeisPack-2'].includes(format)||!Array.isArray(manifest)||!manifest.length||file.size-start>limit)invalid();
  studioCheckAllocation(file.size*3,'Import backup',[D]);
  const entries=[],libraryId=crypto.getRandomValues(new Uint32Array(4)).join('-');
+ let imported;
+ if(format==='SeisPack-2'){
+  if(!Array.isArray(project))invalid();
+  const [bytes,hash]=project;
+  if(!Number.isSafeInteger(bytes)||bytes<1||bytes>48*1048576||start+bytes>file.size)invalid();
+  const chunk=file.slice(start,start+bytes);start+=bytes;
+  if(await digest(chunk)!==hash)invalid();
+  const model=JSON.parse(await chunk.text());
+  normalizeProject(structuredClone(model));
+  if(typeof model.projectName!=='string')invalid();
+  imported={name:model.projectName,date:Date.now(),settings:JSON.stringify({...model,libraryId})};
+ }
  for(const [m,n,hash] of manifest){
   if(!Number.isSafeInteger(m)||m<1||m>48*1048576||!Number.isSafeInteger(n)||n<4||n>256*1048576||n%4||start+m+n>file.size)invalid();
   const chunk=file.slice(start,start+m+n);start+=m+n;
@@ -167,11 +232,14 @@ async function importPack(file){
  if(start!==file.size)invalid();
  const conn=await database();
  await new Promise((resolve,reject)=>{
-  const tx=conn.transaction(['records','samples'],'readwrite');
+  const tx=conn.transaction(['records','samples','projects'],'readwrite');
   tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);
-  try{for(const [r,arr] of entries){
-   tx.objectStore('records').add(r,r.key);tx.objectStore('samples').add(arr,r.key);
-  }}catch(e){tx.abort();reject(e)}
+  try{
+   if(imported)tx.objectStore('projects').add(imported,libraryId);
+   for(const [r,arr] of entries){
+    tx.objectStore('records').add(r,r.key);tx.objectStore('samples').add(arr,r.key);
+   }
+  }catch(e){tx.abort();reject(e)}
  });
  await refresh();info.textContent='Imported '+entries.length+' runs as a separate project.';
 }
@@ -194,12 +262,11 @@ const panels=['Inline','Crossline','Horizontal slice','Trace'].map((title,i)=>{
  const box=add(grid,'div');add(box,'strong',title);
  const cv=add(box,'canvas');cv.tabIndex=0;cv.setAttribute('aria-label',title+' · click or use arrow keys');
  cv.onclick=e=>{
-  const {nx,ny}=source.c;
-  const pos=(v,n)=>Math.max(0,Math.min(n-1,Math.floor(v*n)));
-  const u=e.offsetX/cv.clientWidth,v=e.offsetY/cv.clientHeight;
-  if(i===0||i===2)x=pos(u,nx);
-  if(i===1)y=pos(u,ny);
-  if(i===2)y=pos(v,ny);else z=start+pos(v,count);
+  const {cols,rows,value}=section(i);
+  const [u,v]=sectionPick(cv,e,cols,rows,value);
+  if(i===0||i===2)x=u;
+  if(i===1)y=u;
+  if(i===2)y=v;else z=start+v;
   drawViews();
  };
  cv.onkeydown=e=>{
@@ -224,6 +291,16 @@ function openViews(data,title){
 }
 viewer.onclose=()=>{if(!viewer.open)source=null};
 new ResizeObserver(()=>{if(viewer.open&&source)drawViews()}).observe(grid);
+function section(i){
+ const {arr,c:{nx,ny,ns}}=source;
+ const cols=i===1?ny:i===3?1:nx,rows=i===2?ny:count;
+ const value=k=>{
+  const u=Math.floor(k/rows),v=k%rows;
+  const a=i===1||i===3?x:u,b=i===1?u:i===2?v:y;
+  return arr[(b*nx+a)*ns+(i===2?z:start+v)];
+ };
+ return {cols,rows,value};
+}
 function drawViews(){
  const {arr,c}=source,{nx,ny,ns}=c;
  const clamp=(j,n)=>Math.max(0,Math.min(n-1,j));
@@ -239,7 +316,8 @@ function drawViews(){
   const w=Math.max(1,Math.round(cv.clientWidth*dpr)),h=Math.max(1,Math.round(cv.clientHeight*dpr));
   if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h;
   const g=cv.getContext('2d');
-  const xx=i===1?y:x,yy=i===2?y:z-start,n=i===1?ny:nx,m=i===2?ny:count;
+  const xx=i===1?y:x,yy=i===2?y:z-start;
+  const {cols:n,rows:m,value}=section(i);
   const range=coord(start)+'–'+coord(start+count-1)+unit;
   const xs='XL '+c.xl+'–'+(c.xl+(nx-1)*c.step),ys='IL '+c.il+'–'+(c.il+(ny-1)*c.step);
   cv.previousElementSibling.textContent=[
@@ -255,23 +333,16 @@ function drawViews(){
   }else{
    const img=g.createImageData(w,h),p=img.data;
    for(let j=0;j<h;j++){
-    const b=Math.floor(j*m/h),endB=Math.max(b+1,Math.floor((j+1)*m/h));
     for(let k=0;k<w;k++){
-     const a=Math.floor(k*n/w),endA=Math.max(a+1,Math.floor((k+1)*n/w));
-     // Preserve the strongest signed event in the entire pixel footprint.
-     let strongest=0;
-     for(let t=b;t<endB;t++)for(let u=a;u<endA;u++){
-      const value=sample(i===1?x:u,i===1?u:i===2?t:y,i===2?z:start+t);
-      if(Math.abs(value)>Math.abs(strongest))strongest=value;
-     }
+     const strongest=value(sectionPeakIndex(k,j,w,h,n,m,value));
      const v=strongest/peak,q=255-Math.min(255,Math.abs(v)*255),o=(j*w+k)*4;
      p[o]=v>0?255:q;p[o+1]=q;p[o+2]=v<0?255:q;p[o+3]=255;
     }
    }
    g.putImageData(img,0,0);
   }
-  g.fillStyle='rgba(0,133,104,.68)';if(i!==3)g.fillRect(Math.floor((xx+.5)*w/n),0,2*dpr,h);
-  g.fillRect(0,Math.floor((yy+.5)*h/m),w,2*dpr);
+  g.fillStyle='rgba(0,133,104,.68)';if(i!==3)g.fillRect(Math.floor(sectionCenter(xx,n,w)*w),0,2*dpr,h);
+  g.fillRect(0,Math.floor(sectionCenter(yy,m,h)*h),w,2*dpr);
  });
 }
 const actions=[
