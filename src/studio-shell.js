@@ -123,7 +123,7 @@ setDensity(['compact','standard','comfortable'].includes(preferences.density)?pr
 density.onchange=()=>setDensity(density.value);
 for(const [key,label,property,values] of [
  ['textSize','Text size','--ws-size',[11,12,13,14]],
- ['fieldHeight','Control height','--ws-control',[24,26,28,32,36]]
+ ['fieldHeight','Control height','--ws-control',[21,24,26,28,32,36]]
 ]){
  const field=node('label',null,options,label);
  const select=node('select','ws'+key,field);

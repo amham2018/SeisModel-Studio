@@ -4,8 +4,8 @@
   --font:"Inter Variable",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
   --typeface:var(--font);
-  --ws-size:13px;
-  --ws-control:28px;
+  --ws-size:12px;
+  --ws-control:24px;
   --ws-radius:5px;
   --ws-hover:color-mix(in srgb,var(--text) 7%,var(--seg));
   --ws-tint:color-mix(in srgb,var(--accent) 12%,var(--panel));
@@ -32,7 +32,7 @@
   color:var(--text);
   background:var(--bg);
 }
-:root[data-density="compact"] { --ws-size:12px; --ws-control:24px; }
+:root[data-density="compact"] { --ws-size:11px; --ws-control:21px; }
 :root[data-density="comfortable"] { --ws-size:14px; --ws-control:34px; }
 @media (pointer:coarse) {
   :root[data-theme][data-density], :root[data-theme] { --ws-control:40px!important; }

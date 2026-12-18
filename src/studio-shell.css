@@ -192,3 +192,50 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
  #tuneDialog .tuneGrid{gap:8px 14px!important}
  #tuneDialog .tuneMain{padding-inline:14px!important}
 }
+
+/* Fine-pointer workstations keep the plot tools and inspector on one scale. */
+@layer shell {
+ @media (pointer:fine) {
+  #wsRail details button{min-height:calc(var(--ws-control) + 5px)!important}
+  #wsRail summary{padding:11px 4px 5px!important}
+  #wsRail .ws-icon,#workspace article .ws-icon{width:14px!important;height:14px!important}
+  #wsStage #wsInspectorTools button{height:var(--ws-control)!important;min-height:var(--ws-control)!important;padding:0 5px!important;display:inline-flex;align-items:center}
+  #workspace #parameterScroll{padding:9px 10px!important}
+  #parameterScroll .grid{gap:5px 8px!important}
+  #parameterScroll label{margin-bottom:2px!important;font-weight:450!important}
+  #parameterScroll .group-heading{font-size:11px!important;padding-top:7px!important;letter-spacing:.025em}
+  #parameterScroll h2{font-size:13px!important;margin-bottom:6px!important}
+  #workspace #parameterScroll :is(input[type=number],input[type=text],select:not([multiple],[size])){
+   padding-block:1px!important;border-radius:3px!important;
+  }
+  #workspace #parameterScroll input[type=number]:enabled:not(:focus,:hover,:invalid){
+   background-color:color-mix(in srgb,var(--panel) 65%,var(--ws-input))!important;
+  }
+  #workspace :is(.seismic-section,.model-section)>h2,.desktop-controls-label{
+   font-size:calc(var(--ws-size) + 1px)!important;min-height:var(--ws-control)!important;gap:5px!important;
+  }
+  #workspace article :is(#advancedDisplay,#propertyDisplay)>summary{
+   font-size:var(--ws-size)!important;min-height:calc(var(--ws-control) + 5px)!important;
+   height:auto!important;padding:4px 8px!important;line-height:1.35!important;
+  }
+  #workspace article :is(#advancedDisplay,#propertyDisplay){border-radius:5px!important}
+  #workspace article :is(.property-tabs,.plot-actions){gap:3px!important;min-height:var(--ws-control)!important}
+  #workspace article :is(.property-tabs,.plot-actions,h2) button{
+   padding:2px 7px!important;font:550 var(--ws-size)/1.25 var(--font)!important;
+   border-radius:4px!important;box-shadow:none!important;
+  }
+  #workspace article :is(.property-tabs,.plot-actions,h2) button:enabled:not([aria-pressed=true]){
+   background:var(--panel)!important;border:1px solid var(--line2)!important;color:var(--text)!important;
+  }
+  #workspace article :is(.property-tabs,.plot-actions,h2) button:enabled:not([aria-pressed=true]):hover{
+   background:var(--ws-tint)!important;border-color:var(--ws-edge)!important;color:var(--accent)!important;
+  }
+  #workspace article .plot-actions button{
+   align-items:center;justify-content:center;
+   width:var(--ws-control)!important;height:var(--ws-control)!important;min-height:var(--ws-control)!important;padding:0!important;
+  }
+  #workspace article .plot-actions :is(#openVolume,#openQuality){width:auto!important;min-width:26px!important;padding-inline:4px!important}
+  #workspace article .plot-actions button svg{width:14px!important;height:14px!important;margin:0!important}
+  #workspace article .plot-actions :is(span,output,strong){font-size:var(--ws-size)!important}
+ }
+}
