@@ -249,7 +249,7 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
  }
  #workspace #parameterScroll #step0 > .grid > div {
    display:grid!important;
-   grid-template-columns:minmax(0,1fr) clamp(82px,38%,136px)!important;
+   grid-template-columns:minmax(0,1fr) var(--survey-value-width,96px)!important;
    gap:6px!important;align-items:center!important;
    margin:0!important;padding:0!important;min-width:0!important;
  }
@@ -271,5 +271,26 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
  }
  #workspace #parameterScroll #step0 h2 {
    font-size:calc(var(--ws-size) + 1px)!important;margin-bottom:2px!important;
+ }
+}
+
+@layer shell {
+ @media (pointer:fine) {
+  html:not([data-density=comfortable]) #workspace #parameterScroll #step0 {
+   --survey-font:max(10px,calc(var(--ws-size) - 2px));
+   --survey-value-width:calc(6 * var(--survey-font) + 16px);
+   --survey-height:max(17px,calc(var(--ws-control) - 7px),calc(var(--survey-font) + 7px));
+  }
+  html:not([data-density=comfortable]) #workspace #parameterScroll #step0 :is(input,select){
+   height:var(--survey-height)!important;min-height:var(--survey-height)!important;
+   font-size:var(--survey-font)!important;line-height:1.15!important;
+   padding:0 3px!important;border-radius:2px!important;
+  }
+  html:not([data-density=comfortable]) #workspace #parameterScroll #step0 label{
+   font-size:var(--survey-font)!important;
+  }
+  html:not([data-density=comfortable]) #workspace #parameterScroll #step0 > .grid{
+   gap:2px!important;
+  }
  }
 }
