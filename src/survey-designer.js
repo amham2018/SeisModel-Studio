@@ -11,17 +11,17 @@ const fields={}, grid=['dim','lx','ly','dx','dy','az','dz','dt','ns'];
 const defaults={velocity:1500,upper:60,dip:30,safety:1.25,budget:256};
 const key='seismodel.design.v1';
 const presets={
- '2D · reconnaissance':{dim:'2D',lx:12000,dx:25,dz:5,dt:2,ns:2001,upper:40,dip:15},
- '2D · detailed line':{dim:'2D',lx:6000,dx:5,dz:2,dt:1,ns:4001,upper:100,dip:30},
- '3D · pilot block':{dim:'3D',lx:1600,ly:800,dx:20,dy:20,dz:5,dt:2,ns:2001,upper:45,dip:15},
- '3D · target block':{dim:'3D',lx:800,ly:400,dx:5,dy:5,dz:2,dt:1,ns:3001,upper:90,dip:35}
+ '2D reconnaissance':{dim:'2D',lx:12000,dx:25,dz:5,dt:2,ns:2001,upper:40,dip:15},
+ '2D detailed line':{dim:'2D',lx:6000,dx:5,dz:2,dt:1,ns:4001,upper:100,dip:30},
+ '3D pilot block':{dim:'3D',lx:1600,ly:800,dx:20,dy:20,dz:5,dt:2,ns:2001,upper:45,dip:15},
+ '3D target block':{dim:'3D',lx:800,ly:400,dx:5,dy:5,dz:2,dt:1,ns:3001,upper:90,dip:35}
 };
 let saved=new Map(),base,depth,proposal;
 try{saved=new Map(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
 function refresh(){
  profiles.length=1;
  for(const name of Object.keys(presets))profiles.add(new Option(name,'preset/'+name));
- for(const name of saved.keys())profiles.add(new Option('Saved · '+name,'user/'+name));
+ for(const name of saved.keys())profiles.add(new Option('Saved / '+name,'user/'+name));
  profiles.value='';
  $('planDelete').disabled=true;
 }
@@ -82,7 +82,7 @@ function review(){
  if(bad){status.textContent='Check '+bad[1].parentElement.firstChild.textContent+' ('+bad[1].min+'–'+bad[1].max+').';return}
  const {bin,vertical}=limits(c),m=report(c);
  const coarse=c.dx>bin||(c.dim==='3D'&&c.dy>bin)||(depth?c.dz:c.dt)>vertical;
- $('planLimits').textContent='Target bins ≤ '+format(bin)+' m · '+(depth?'Depth':'Time')+' interval ≤ '+format(vertical)+(depth?' m':' ms')+'. '+(coarse?'Spacing exceeds the target. Aliasing is possible.':'Spacing meets the selected targets.');
+ $('planLimits').textContent='Target bins ≤ '+format(bin)+' m / '+(depth?'Depth':'Time')+' interval ≤ '+format(vertical)+(depth?' m':' ms')+'. '+(coarse?'Spacing exceeds the target. Aliasing is possible.':'Spacing meets the selected targets.');
  try{
   if(m.size>c.budget)throw Error('Volume exceeds the selected budget. Increase spacing or reduce extent.');
   const changes=Object.fromEntries(grid.filter(active).map(k=>[k,c[k]]));

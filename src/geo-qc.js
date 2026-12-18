@@ -41,7 +41,7 @@
    const i=Math.round(cursor*(n-1));
    g.strokeStyle=g.fillStyle='#fff';g.beginPath();g.moveTo(X(i),45);g.lineTo(X(i),290);g.stroke();
    g.fillText('0',8,309);g.textAlign='right';g.fillText(fmt(max)+' '+unit,w-8,309);
-   $('geoRead').textContent=fmt(i*max/Math.max(1,n-1))+' '+unit+' · '+series.map((a,j)=>names[j]+' '+fmt(a[i])).join(' · ');
+   $('geoRead').textContent=fmt(i*max/Math.max(1,n-1))+' '+unit+' / '+series.map((a,j)=>names[j]+' '+fmt(a[i])).join(' / ');
  }
  function compare(){
    data=null;
@@ -62,7 +62,7 @@
      const col=earthColumn(c,x,y),base=earthColumn(bg,x,y);
      const dt=1000*(eventList(c,x,y).at(-1)[0]-eventList(bg,x,y).at(-1)[0]);
      const rms=Math.sqrt(traces[3].reduce((s,v)=>s+v*v,0)/c.ns);
-     $('geoSummary').textContent=col.bodies.length+' body intervals · Bottom ΔTWT '+fmt(dt)+' ms · Residual RMS '+fmt(rms)+(col.bodies.some(b=>b.base-b.top<(c.domain==='Depth'?c.dz:c.dt*earthMaterial(c,col,(b.top+b.base)/2)[0]/2000))?' · Thin body below one sample':'');
+     $('geoSummary').textContent=col.bodies.length+' body intervals / Bottom ΔTWT '+fmt(dt)+' ms / Residual RMS '+fmt(rms)+(col.bodies.some(b=>b.base-b.top<(c.domain==='Depth'?c.dz:c.dt*earthMaterial(c,col,(b.top+b.base)/2)[0]/2000))?' / Thin body below one sample':'');
      data={c,x,y,bg,col,base,traces,spectra:traces.map(spectrum)};
      $('geoColumn').disabled=$('geoCSV').disabled=$('geoSpectrum').disabled=false;
      paint();
@@ -75,7 +75,7 @@
      input.max=max;input.value=Math.round(max*(c?.['geo'+axis]??50)/100);
      input.oninput=()=>{data=null;plot.width=plot.width;$('geoRead').textContent='';$('geoSummary').textContent='Press Compare to update.';$('geoCSV').disabled=$('geoColumn').disabled=$('geoSpectrum').disabled=true};
    }
-   $('geoDescription').textContent=c?('Generated mode · '+c.geoMode+' · '+c.domain+' · Seed '+c.seed):'';
+   $('geoDescription').textContent=c?('Generated mode / '+c.geoMode+' / '+c.domain+' / Seed '+c.seed):'';
    dlg.showModal();compare();
  };
  $('geoRefresh').onclick=compare;

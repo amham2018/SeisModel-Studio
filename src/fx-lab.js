@@ -58,13 +58,13 @@
     notes.push(name+' first nonzero minimum '+fmt(f)+' Hz'+(f>.5/t?' (above Nyquist)':''));
    }
   }
-  if(op==='fxDrift'||op==='fxAlign')notes.push('This bin · '+fmt((op==='fxAlign'?-1:1)*p.drift*Math.sin(2*Math.PI*x/p.wavelength+p.angle*Math.PI/180))+' samples');
+  if(op==='fxDrift'||op==='fxAlign')notes.push('This bin / '+fmt((op==='fxAlign'?-1:1)*p.drift*Math.sin(2*Math.PI*x/p.wavelength+p.angle*Math.PI/180))+' samples');
   if(op==='fxNoise')notes.push('Target SNR '+p.snr+' dB before wet mixing');
   if(op==='fxReverb'||op==='fxDereverb')notes.push('Echo interval '+fmt(p.period/(1000*t))+' samples');
   if(p.cap!==undefined)notes.push('Maximum gain '+fmt(10**(p.cap/20))+'×');
-  if(p.frame)notes.push('FFT '+labFFTSize(p.frame)+' samples · 50% overlap');
+  if(p.frame)notes.push('FFT '+labFFTSize(p.frame)+' samples / 50% overlap');
   if(op==='fxSubtract')notes.push('Noise gate 0–'+fmt((p.gate-1)*verticalStep(c))+(c.domain==='Depth'?' m':' ms'));
-  $('fxLimits').textContent=notes.join(' · ');
+  $('fxLimits').textContent=notes.join(' / ');
  }
  function refresh(){
   invalidate();$('fxLimits').textContent='';
@@ -85,8 +85,8 @@
     maxDb=Math.max(maxDb,Math.ceil(bins[i]/10)*10);
    }
    const m=labMetrics(a,b),ra=fx.rms(a),rb=fx.rms(b);
-   $('fxNumbers').textContent='RMS '+fmt(ra)+' → '+fmt(rb)+' · Residual RMS '+fmt(fx.rms(res))+' · NRMS '+fmt(m.nrms)+'% · Correlation '+(ra&&rb?fmt(m.correlation):'—');
-   $('fxSource').textContent=src.label+' · '+c.ns+' samples · '+verticalStep(c)+(c.domain==='Depth'?' m':' ms')+' interval'+(ref?'':' · No input spectral energy, reference 1');
+   $('fxNumbers').textContent='RMS '+fmt(ra)+' → '+fmt(rb)+' / Residual RMS '+fmt(fx.rms(res))+' / NRMS '+fmt(m.nrms)+'% / Correlation '+(ra&&rb?fmt(m.correlation):'—');
+   $('fxSource').textContent=src.label+' / '+c.ns+' samples / '+verticalStep(c)+(c.domain==='Depth'?' m':' ms')+' interval'+(ref?'':' / No input spectral energy, reference 1');
    limits(op,p,c,x);
    preview={series,spectra,peak,c,maxDb,op,p,x,y};
    $('fxPlots').hidden=false;paint();

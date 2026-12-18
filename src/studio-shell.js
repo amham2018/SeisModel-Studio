@@ -59,7 +59,7 @@ function group(label,id){
 const modelName=button(rail,'wsModelName','Projects and recovery','folder',()=>window.studioProjects.open(),true);
 function describeModel(){
  const c=typeof D==='undefined'?null:D?.c;
- modelName.querySelector('span').textContent=c?c.dim+' · '+c.nx+' × '+c.ny+' bins · '+c.ns+' samples':'Projects and recovery';
+ modelName.querySelector('span').textContent=c?c.dim+' / '+c.nx+' × '+c.ny+' bins / '+c.ns+' samples':'Projects and recovery';
 }
 document.addEventListener('seismodel-generated',describeModel);
 describeModel();
@@ -86,7 +86,7 @@ button(data,'wsEarth','Earth model','layers',()=>layout('earth'),true);
 button(data,'wsVolume','3D survey','cube',()=>by('openVolume').click(),true);
 button(data,'wsCompare','Compare runs','compare',()=>window.studioComparison.open(),true);
 const build=node('div','wsBuild',explorer);
-build.append(by('studioBuildVersion'));build.append(' · Local compute');
+build.append(by('studioBuildVersion'));build.append(' / Local compute');
 const brand=one('.topbar .brand'), oldMeta=brand.nextElementSibling;
 oldMeta.hidden=true;
 brand.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#2767df"/><path d="M4 16h4l3-8 4 17 4-19 3 10h6" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"/></svg>SeisModel <span>Studio</span>';
@@ -96,12 +96,12 @@ project.insertAdjacentHTML('beforeend',svg('down'));
 const themeTools=one('.b-theme-tools'), search=one('.b-search');
 header.insertBefore(search,themeTools);
 const file=node('div','wsFiles');header.insertBefore(file,themeTools);
-button(file,'wsUndo','Undo · Ctrl+Z','undo');
-button(file,'wsRedo','Redo · Ctrl+Y','redo');
+button(file,'wsUndo','Undo / Ctrl+Z','undo');
+button(file,'wsRedo','Redo / Ctrl+Y','redo');
 file.append(by('workflowLoad'));
-by('workflowLoad').title='Open project · Ctrl+O';
+by('workflowLoad').title='Open project / Ctrl+O';
 by('workflowLoad').setAttribute('aria-label','Open project');
-button(file,'wsSave','Save project · Ctrl+S','save');
+button(file,'wsSave','Save project / Ctrl+S','save');
 by('bFind').insertAdjacentHTML('beforeend','<kbd>Ctrl K</kbd>');
 const settings=node('dialog','wsSettings',document.body);
 openDialog(settings,'Workspace settings');
@@ -127,21 +127,36 @@ for(const [key,label,property,values] of [
 ]){
  const field=node('label',null,options,label);
  const select=node('select','ws'+key,field);
- select.add(new Option('Use density',''));
+ select.add(new Option('Automatic',''));
  for(const px of values)select.add(new Option(px+' px',String(px)));
  select.value=values.includes(preferences[key])?String(preferences[key]):'';
  const apply=()=>root.style.setProperty(property,select.value?select.value+'px':'');
  apply();
  select.onchange=()=>{preferences[key]=Number(select.value);apply();persist();resize()};
 }
-const reset=button(options,'wsReset','Reset workspace layout','undo',()=>{
+const shortcuts=node('details','wsShortcuts',settings);
+shortcuts.open=true;
+node('summary',null,shortcuts,'Keyboard shortcuts');
+const list=node('dl',null,shortcuts);
+for(const [action,keys] of [
+ ['Find a tool','Ctrl+K'],['Help','F1'],['Open project','Ctrl+O'],['Save','Ctrl+S'],
+ ['Save as','Ctrl+Shift+S'],['Generate','Ctrl+Enter'],['Fit view','F'],['Link views','L'],
+ ['Measure','M'],['Bookmark','B'],['Exit focus','Esc']
+]){
+ const pair=node('div',null,list);
+ node('dt',null,pair,action);
+ node('kbd',null,node('dd',null,pair),keys);
+}
+const settingsFooter=node('footer',null,settings);
+const reset=button(settingsFooter,'wsReset','Reset workspace layout','undo',()=>{
  preferences.width=292;preferences.ratio=56;preferences.rail=182;
  parameters(true);showRail(true);layout('split');sizes();settings.close();
 },true);
-node('p',null,settings,'<strong>Keyboard shortcuts</strong><br>Ctrl+K &nbsp; Find a tool &nbsp; · &nbsp; F1 &nbsp; Help<br>Ctrl+O &nbsp; Open &nbsp; · &nbsp; Ctrl+S &nbsp; Save &nbsp; · &nbsp; Ctrl+Shift+S &nbsp; Save as<br>Ctrl+Enter &nbsp; Generate &nbsp; · &nbsp; F &nbsp; Fit &nbsp; · &nbsp; L &nbsp; Link<br>M &nbsp; Measure &nbsp; · &nbsp; B &nbsp; Bookmark &nbsp; · &nbsp; Esc &nbsp; Exit focus');
+button(settingsFooter,'wsDone','Done',null,()=>settings.close(),true);
+settings.querySelector('h2').insertAdjacentHTML('afterbegin',svg('gear'));
 button(themeTools,'wsPreferences','Workspace settings','gear',()=>settings.showModal());
 themeTools.append(by('studioHelpTab'));
-by('studioHelpTab').innerHTML=svg('help');by('studioHelpTab').title='Help · F1';by('studioHelpTab').setAttribute('aria-label','Help');
+by('studioHelpTab').innerHTML=svg('help');by('studioHelpTab').title='Help / F1';by('studioHelpTab').setAttribute('aria-label','Help');
 const navToggle=by('workspaceMenuToggle');
 navToggle.hidden=true;
 const left=button(null,'wsLeft','Project explorer','left',()=>showRail(!railVisible()));
@@ -159,7 +174,7 @@ preset.setAttribute('aria-label','Workspace preset');layouts.before(preset);
 const runbox=node('div','wsExecution',bar);bar.append(right);
 const live=by('liveUpdate').closest('label'), run=by('run'), cancel=by('studioCancelModel');
 runbox.append(live,run,cancel);
-run.title='Regenerate model · Ctrl+Enter';cancel.title='Cancel generation';
+run.title='Regenerate model / Ctrl+Enter';cancel.title='Cancel generation';
 icons.play='M6 4v16l13-8z';run.innerHTML=svg('play')+'Generate';cancel.textContent='Stop';
 live.childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.trim())n.textContent=' Live'});
 const execution=node('details','wsCompute',inspector);
@@ -214,7 +229,9 @@ const history=node('ol','wsHistory',log);
 function report(){
  const msg=by('status').textContent.trim()||by('liveInfo').textContent.trim();
  if(!msg||history.firstChild?.dataset.message===msg)return;
- const item=document.createElement('li');item.dataset.message=msg;item.textContent=new Date().toLocaleTimeString()+'   '+msg;
+ const item=document.createElement('li');item.dataset.message=msg;const stamp=node('time',null,item);
+ stamp.textContent=new Date().toLocaleTimeString();
+ node('span',null,item).textContent=msg.replaceAll(' · ', ', ');
  history.prepend(item);if(history.childElementCount>80)history.lastChild.remove();
 }
 new MutationObserver(report).observe(job,{subtree:true,childList:true,characterData:true});

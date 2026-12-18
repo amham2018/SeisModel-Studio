@@ -59,7 +59,7 @@ function syncSeismicDisplay(style,map,reliefMode,orbit){
     previousDisplayLayout=layout;
     const fixed=$('fixedSectionPosition');
     fixed.hidden=fixedLine===null;
-    if(!fixed.hidden)fixed.textContent='2D · Inline '+fixedLine;
+    if(!fixed.hidden)fixed.textContent='2D / Inline '+fixedLine;
     $('displayPosition').hidden=!fixed.hidden;
     const wiggle=!map&&!reliefMode&&style!=='interpolated';
     if(wiggle)lastWiggleStyle=style;
@@ -132,7 +132,7 @@ function sectionScale(peak,gain,pol,paper,relief){
  bar.hidden=paper;
  const limit=peak/gain,sign=pol<0?'−':'+';
  $('scaleValue').textContent='±'+Number(limit.toPrecision(4))+(pol<0?' REV':'');
- readout.title='Display saturation at ±'+limit.toPrecision(6)+' · '+(pol<0?'Reverse':'Normal')+' polarity. Trace QC reports original samples.';
+ readout.title='Display saturation at ±'+limit.toPrecision(6)+' / '+(pol<0?'Reverse':'Normal')+' polarity. Trace QC reports original samples.';
  if(paper)return;
  const key=val('palette')+sign;
  if(bar.dataset.key===key)return;

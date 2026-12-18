@@ -35,7 +35,7 @@ $('openQuality').onclick=async()=>{
         const y=bound(Math.round(num('iy')),c.ny-1),o=bound(Math.round(num('io')),c.nout-1);
         const f=effectFreq(c),time=c.domain!=='Depth',cols=[];
         const line=geom(c,0,y,o).il, key=traceKey();
-        $('qLine').textContent='Inline '+line+' · '+c.domain+' · '+fmt(f)+' Hz';
+        $('qLine').textContent='Inline '+line+' / '+c.domain+' / '+fmt(f)+' Hz';
         if(!Number.isInteger(c.rayCount)||c.rayCount<1||c.rayCount>31||!(c.rayAngle>=0&&c.rayAngle<=75))throw Error('Check ray angle and sample count under Wavelet & sampling.');
         const mode=val('qAccuracy'),edge=val('qEdge'),limit=num('qLimit');
         if(edge==='physical')c.rayPad=0;
@@ -49,7 +49,7 @@ $('openQuality').onclick=async()=>{
         if(n>16384||n*h>2500000)throw Error('Use Target mode to inspect a smaller interval.');
         status.textContent='Tracing '+n+' bins in background…';
         const rows=await traceQC({c,xs,ys:[y],limit,compare:edge==='compare'},(j,total,sec)=>{
-            status.textContent='Tracing '+j+' / '+total+' · about '+Math.ceil(sec)+' s left';
+            status.textContent='Tracing '+j+' / '+total+' / about '+Math.ceil(sec)+' s left';
         });
         if(id!==run||!box.open)return;
         if(D?.c!==original||busy||liveDirty)throw Error('Model changed. Finish generating and recalculate QC.');
@@ -146,10 +146,10 @@ function build(){
             if(b.shift!=null)line(5,'hsl('+(b.shift<0?208:24)+' 90% '+(98-51*bound(Math.abs(b.shift)/b.scales[0]))+'%)');
         }
     });
-    ['Earth · Vp 1,400–5,500 m/s','Synthetic · blue − / red +','Illumination · 0–'+expected+' pairs',metric.value+' · 0–'+fmt(max)+' m','Ray density · 0–'+high+' crossings (log)','Peak shift · ±¼ wavelength',lossName()+' · %'].forEach((s,i)=>maps[i].caption.textContent=s);
-    status.textContent='Inline '+state.line+' · '+({full:'Full',preview:'Preview',target:'Target',balanced:'Adaptive'})[state.mode]+' · '+n+' / '+c.nx+' bins ('+fmt(100*n/c.nx)+'%) · '+h+' rows · '+state.edge+' · '+state.dropped+' interfaces omitted · '+fmt(f)+' Hz · '+(c.rayAzimuth||0)+'° azimuth · '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets · '+picks.length+' picks · mean absolute shift '+fmt(mae)+' m';
+    ['Earth / Vp 1,400–5,500 m/s','Synthetic / blue − / red +','Illumination / 0–'+expected+' pairs',metric.value+' / 0–'+fmt(max)+' m','Ray density / 0–'+high+' crossings (log)','Peak shift / ±¼ wavelength',lossName()+' / %'].forEach((s,i)=>maps[i].caption.textContent=s);
+    status.textContent='Inline '+state.line+' / '+({full:'Full',preview:'Preview',target:'Target',balanced:'Adaptive'})[state.mode]+' / '+n+' / '+c.nx+' bins ('+fmt(100*n/c.nx)+'%) / '+h+' rows / '+state.edge+' / '+state.dropped+' interfaces omitted / '+fmt(f)+' Hz / '+(c.rayAzimuth||0)+'° azimuth / '+events.filter(b=>!b.pairs.length).length+' shadowed / '+events.length+' targets / '+picks.length+' picks / mean absolute shift '+fmt(mae)+' m';
     const valid=events.map(loss).filter(t=>t!=null);
-    status.textContent+=' · '+lossName()+' mean '+fmt(100*valid.reduce((a,b)=>a+b,0)/valid.length)+'% ('+valid.length+' targets)';
+    status.textContent+=' / '+lossName()+' mean '+fmt(100*valid.reduce((a,b)=>a+b,0)/valid.length)+'% ('+valid.length+' targets)';
     if(overlay.checked)updateOverlay();
     draw();
 }
@@ -184,8 +184,8 @@ function draw(){
         }
         p.putImageData(img,0,0);
     }
-    p.fillStyle='#fff';p.font='19px system-ui';p.fillText(lateral?'PSF · '+fmt(3.75*wave)+' m wide':'PSF unavailable',8,23);
-    read.textContent='XL '+geom(c,col.x,state.y,state.o).xl+' · X '+fmt(col.x*c.dx)+' m · nearest reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m · '+fmt(b.t*1000)+' ms · Vp '+fmt(b.vp)+' m/s · '+b.pairs.length+' pairs · RC '+b.rc.toFixed(4)+' · energy '+fmt(100*b.energy)+'% · '+b.flag+' (correlation '+fmt(b.confidence)+') · deficiency '+fmt(100*b.deficit)+'% · missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' · transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' · max angle '+fmt(b.angle)+'° · mean offset '+fmt(b.offset)+' m · transmission '+b.gain.toFixed(3)+' · wavelength '+fmt(wave)+' m · tuning '+fmt(tuning)+' m · Fresnel radius '+fmt(fresnel)+' m · lateral '+fmt(lateral)+' m · peak shift '+fmt(b.shift)+' m';
+    p.fillStyle='#fff';p.font='19px system-ui';p.fillText(lateral?'PSF / '+fmt(3.75*wave)+' m wide':'PSF unavailable',8,23);
+    read.textContent='XL '+geom(c,col.x,state.y,state.o).xl+' / X '+fmt(col.x*c.dx)+' m / nearest reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m / '+fmt(b.t*1000)+' ms / Vp '+fmt(b.vp)+' m/s / '+b.pairs.length+' pairs / RC '+b.rc.toFixed(4)+' / energy '+fmt(100*b.energy)+'% / '+b.flag+' (correlation '+fmt(b.confidence)+') / deficiency '+fmt(100*b.deficit)+'% / missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' / transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' / max angle '+fmt(b.angle)+'° / mean offset '+fmt(b.offset)+' m / transmission '+b.gain.toFixed(3)+' / wavelength '+fmt(wave)+' m / tuning '+fmt(tuning)+' m / Fresnel radius '+fmt(fresnel)+' m / lateral '+fmt(lateral)+' m / peak shift '+fmt(b.shift)+' m';
 }
 for(const {cv} of maps){
     function point(e){

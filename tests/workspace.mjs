@@ -37,7 +37,7 @@ try {
  assert.equal(rows.length,expected.a.length+1);
  assert.deepEqual(rows.slice(1).map(line=>Number(line.split(',').at(-1))),expected.a);
  await p.click('#qcJump');
- assert.match(await p.textContent('#cursor'),/IL 1000 · XL 2010/);
+ assert.match(await p.textContent('#cursor'),/IL 1000 \/ XL 2010/);
  await p.reload();
  await p.waitForFunction(()=>D&&!busy&&!liveDirty);
  const wiggle=p.locator('#toggleWiggle');
@@ -96,6 +96,8 @@ try {
  await p.waitForFunction(()=>D&&!liveDirty&&!busy);
  // Error notification preferences persist without suppressing status messages.
  await p.click('#wsPreferences');
+ assert.equal(await p.locator('#wsShortcuts kbd').count(),11);
+ assert(!(await p.innerText('#wsSettings')).includes('·'));
  await p.selectOption('#wsErrorPopups','off');
  await p.keyboard.press('Escape');
  await p.reload();
@@ -109,6 +111,8 @@ try {
  await p.waitForFunction(()=>$('status').textContent.startsWith('Error: Enter a ghost water velocity'));
  assert(!await p.isVisible('#studioErrorPopup'));
  await p.click('#wsPreferences');
+ assert.equal(await p.locator('#wsShortcuts kbd').count(),11);
+ assert(!(await p.innerText('#wsSettings')).includes('·'));
  await p.selectOption('#wsErrorPopups','on');
  await p.keyboard.press('Escape');
  await p.locator('#studioErrorPopup').waitFor();
@@ -149,7 +153,7 @@ try {
   [...cv.getContext('2d').getImageData(0,cv.height-1,1,1).data]),[255,0,0,255]);
  const inline=p.locator('#linkedViewer canvas').first();
  await inline.click({position:{x:1,y:await inline.evaluate(cv=>cv.clientHeight-1)}});
- assert.match(await p.locator('#linkedViewer output').innerText(),/3300.00 m · Amplitude 1.0000/);
+ assert.match(await p.locator('#linkedViewer output').innerText(),/3300.00 m \/ Amplitude 1.0000/);
  await p.keyboard.press('Escape');
  await p.evaluate(()=>{
   D.arr.fill(0);

@@ -30,12 +30,12 @@ $('rayPreview').addEventListener('click',()=>{
             ctx.stroke();
         }
         ctx.fillStyle='white';ctx.font='22px sans-serif';
-        ctx.fillText('X projection   ·   Source / receiver   ·   Depth (m)',24,29);
+        ctx.fillText('X projection   /   Source / receiver   /   Depth (m)',24,29);
         ctx.fillText(Math.round(base)+' m',24,433);
         ctx.beginPath();ctx.arc(px(x*c.dx),pz(z),6,0,Math.PI*2);ctx.fill();
         canvas.hidden=false;
-        stats.textContent='Bin '+x+', '+y+' · '+z.toFixed(0)+' m · '+ray.fold+'/'+(c.rayAngle?c.rayCount:1)+' paths. '+
-            (ray.fold?ray.pairs.map(p=>p.angle.toFixed(1)+'° · '+p.offset.toFixed(0)+' m offset · '+(1000*p.time).toFixed(1)+' ms').join(' / '):'No pair reaches the selected aperture.');
+        stats.textContent='Bin '+x+', '+y+' / '+z.toFixed(0)+' m / '+ray.fold+'/'+(c.rayAngle?c.rayCount:1)+' paths. '+
+            (ray.fold?ray.pairs.map(p=>p.angle.toFixed(1)+'° / '+p.offset.toFixed(0)+' m offset / '+(1000*p.time).toFixed(1)+' ms').join(' / '):'No pair reaches the selected aperture.');
     }catch(error){stats.textContent=error.message;}
 });
 
@@ -89,8 +89,8 @@ function paintRayOverlay(c,ctx,W,H,x0,y0,nx,ny,y){
         }
         ctx.beginPath();ctx.arc(...point(result.point),5,0,Math.PI*2);
         ctx.fillStyle='#ffda43';ctx.fill();ctx.strokeStyle='#102338';ctx.stroke();
-        const label=({ray:'PP',eikonal:'Fast sweeping',fmm:'Fast marching',dijkstra:'Dijkstra'})[c.modelMethod]+' · '+result.pairs.length+' pairs · '+Math.round(result.z)+' m'+
-            (result.sourceBin!=null&&$('rayFronts').checked?' · '+num('frontStep')+' ms fronts':'');
+        const label=({ray:'PP',eikonal:'Fast sweeping',fmm:'Fast marching',dijkstra:'Dijkstra'})[c.modelMethod]+' / '+result.pairs.length+' pairs / '+Math.round(result.z)+' m'+
+            (result.sourceBin!=null&&$('rayFronts').checked?' / '+num('frontStep')+' ms fronts':'');
         ctx.font='bold 12px sans-serif';ctx.fillStyle='#102338ee';
         ctx.fillRect(L+6,T+H-28,ctx.measureText(label).width+16,22);
         ctx.fillStyle='white';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(label,L+14,T+H-17);

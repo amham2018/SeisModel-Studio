@@ -172,10 +172,6 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
 }
 
 @layer shell {
- #wsSettings{width:min(480px,94vw)!important;max-height:90dvh!important;overflow:auto}
- #wsSettings #wsOptions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:12px;align-items:end;padding-block:12px;border-block:1px solid var(--line)}
- #wsOptions label{display:grid;gap:4px;min-width:0}
- #wsOptions select{width:100%;min-width:0}
  :is(dialog,[role=dialog]){font-size:var(--ws-size)!important;border-radius:8px!important;box-shadow:var(--ws-shadow)!important}
  :is(dialog,[role=dialog]) :is(h2,h3,.tuneBar strong){font-size:calc(var(--ws-size) + 2px)!important;letter-spacing:-.015em}
  :is(dialog,[role=dialog]) :is(label,p,th,td,legend,summary){font-size:var(--ws-size)!important;line-height:1.4!important}
@@ -293,4 +289,71 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
    gap:2px!important;
   }
  }
+}
+
+@layer shell {
+ :is(dialog,[role=dialog]){
+   border:1px solid var(--line2)!important;
+   color:var(--text)!important;background:var(--panel)!important;
+   font-family:var(--font)!important;
+ }
+ dialog::backdrop{background:rgb(7 17 29 / .44)!important}
+ dialog > :is(header,.helpHeader,.vbar,.ws-modal-head,.libRow:first-child),
+ #tuneDialog .tuneBar:first-child{
+   background:var(--bar)!important;border-bottom:1px solid var(--line)!important;
+   color:var(--textStrong)!important;
+ }
+ dialog > :is(header,.helpHeader,.vbar,.ws-modal-head,.libRow:first-child) :is(h2,strong),
+ #tuneDialog #tuneTitle{
+   font-size:calc(var(--ws-size) + 2px)!important;font-weight:620!important;
+   line-height:1.35!important;letter-spacing:-.015em!important;margin-block:0!important;
+ }
+ dialog > .ws-modal-head{
+   margin:0 0 12px!important;padding:8px 12px!important;border-radius:5px;
+ }
+ dialog .ws-modal-head button[aria-label=Close]{
+   display:inline-grid!important;place-items:center;width:var(--ws-control)!important;
+   padding:0!important;background:transparent!important;border-color:transparent!important;
+ }
+ dialog .ws-modal-head button[aria-label=Close]:hover{background:var(--ws-hover)!important}
+ dialog :is(button,select,input):focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px}
+ #wsSettings{width:min(430px,94vw)!important;max-height:90dvh!important;padding:0!important;overflow:auto!important}
+ #wsSettings .ws-modal-head{position:sticky;top:0;z-index:2;margin:0!important;border-radius:0}
+ #wsSettings h2,#wsSettings footer button{display:flex!important;align-items:center;gap:7px}
+ #wsSettings h2 svg{color:var(--accent)}
+ #wsSettings #wsOptions{
+   display:grid!important;gap:7px!important;margin:0!important;padding:13px 16px!important;
+ }
+ #wsSettings #wsOptions > :is(label,.b-theme-control){
+   display:grid!important;grid-template-columns:minmax(96px,2fr) minmax(0,3fr)!important;
+   align-items:center!important;gap:10px!important;width:100%!important;
+   margin:0!important;padding:0!important;min-width:0!important;
+ }
+ #wsSettings #wsOptions label{font-weight:500!important;color:var(--text)!important;margin:0!important}
+ #wsSettings #wsOptions select{width:100%!important;min-width:0!important;max-width:none!important;margin:0!important}
+ #wsSettings #wsShortcuts{margin:0!important;padding:0 16px!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;background:var(--panel)!important}
+ #wsSettings #wsShortcuts summary{padding:10px 0!important;font-weight:600!important;cursor:pointer}
+ #wsShortcuts dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 22px;margin:0 0 14px}
+ #wsShortcuts dl div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ #wsShortcuts dd{margin:0}
+ #wsShortcuts kbd{display:inline-block;background:var(--seg);color:var(--text);font:500 max(10px,calc(var(--ws-size) - 1px))/1.5 var(--mono);padding:0 5px;border:1px solid var(--line2);border-radius:4px;white-space:nowrap}
+ #wsSettings footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bar)}
+ #wsSettings footer button{width:auto!important;justify-content:center}
+ #wsSettings #wsDone{min-width:68px;background:var(--ws-primary)!important;color:white!important;border-color:transparent!important}
+ #wsSettings #wsDone:hover{background:var(--ws-primary-hover)!important}
+ @media(max-width:440px){#wsShortcuts dl{grid-template-columns:1fr}}
+}
+@layer shell {
+ #wsInfo .metric-heading{display:none!important}
+ #wsInfo :is(.stat,.desktop-metric){
+   display:flex!important;flex-direction:column;align-items:flex-start!important;gap:3px;
+   border:1px solid var(--line)!important;box-shadow:none!important;
+   border-radius:4px!important;background:var(--ws-input)!important;padding:8px!important;
+ }
+ #wsInfo :is(.stat,.desktop-metric) strong{font-size:calc(var(--ws-size) + 2px)!important;color:var(--textStrong)!important}
+ #wsHistory{margin:0;padding:0;list-style:none}
+ #wsHistory li{display:grid;grid-template-columns:9em 1fr;gap:8px;padding:7px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+ #wsHistory time{font:inherit;font-variant-numeric:tabular-nums;color:var(--muted)}
+ #wsHistory li:first-child time{color:var(--accent)}
+ @media(max-width:480px){#wsHistory li{grid-template-columns:1fr;gap:2px}}
 }

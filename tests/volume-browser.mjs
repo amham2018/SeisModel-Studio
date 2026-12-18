@@ -30,7 +30,7 @@ try {
     await page.waitForFunction(()=>/MiB|Using cached/.test($('volumeNote').textContent));
     const info=await page.innerText('#volumeNote');
     console.log(info);
-    assert.match(info,/GPU preview ·/);
+    assert.match(info,/GPU preview \//);
     assert.ok(parseFloat(info.match(/([\d.]+) MiB/)[1])<=48);
     await page.screenshot();
     await page.click('#volumeClose');

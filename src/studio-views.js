@@ -12,14 +12,14 @@
     panel.id='wsProbePanel';panel.setAttribute('role','group');panel.setAttribute('aria-label','Inspection tools');
     panel.innerHTML=`
         <div class="ws-probe-row"><strong>Inspect section</strong><button id="wsProbeClose" type="button" aria-label="Close inspection tools">×</button></div>
-        <div class="ws-probe-row"><button type="button" id="wsMeasure" aria-pressed="false">Measure · M</button>
+        <div class="ws-probe-row"><button type="button" id="wsMeasure" aria-pressed="false">Measure / M</button>
         <button type="button" id="wsFitBoth">Fit both</button></div>
         <label><input type="checkbox" id="wsSyncZoom">Sync pan and zoom</label>
         <p>Inline views link by distance. Depth sections also link vertically. Time sections use modeled two-way time for the cursor.</p>
         <hr>
         <strong>Bookmarks for this run</strong>
         <p>Save the section, cursor and zoom with the project.</p>
-        <div class="ws-probe-row"><input id="wsProbeName" aria-label="Bookmark name" maxlength="40" placeholder="Optional name"><button type="button" id="wsProbeSave">Add · B</button></div>
+        <div class="ws-probe-row"><input id="wsProbeName" aria-label="Bookmark name" maxlength="40" placeholder="Optional name"><button type="button" id="wsProbeSave">Add / B</button></div>
         <div id="wsBookmarks"></div>
         <p>Use arrow keys to inspect samples. Hold Shift for ten steps. Press Enter for a measurement point or Escape to finish.</p>`;
     document.body.append(panel);
@@ -86,7 +86,7 @@
         const depth=isEarth||c.domain==='Depth';
         const vertical=isEarth?j*c.maxDepth/(limits(cv)[1]-1):map?num('slice'):j*verticalStep(c);
         const {il,xl,mx,my}=geom(c,x,y,0);
-        const label='IL '+il+' · XL '+xl+' · '+(depth?'Z ':'TWT ')+fmt(vertical)+(depth?' m':' ms');
+        const label='IL '+il+' / XL '+xl+' / '+(depth?'Z ':'TWT ')+fmt(vertical)+(depth?' m':' ms');
         let readout;
         if(isEarth){
             const [vp,rho]=earthMaterial(c,c.importGrid?{x,y}:earthColumn(c,x,y),vertical);
@@ -126,10 +126,10 @@
         const h=Math.hypot((b.x-a.x)*D.c.dx,(b.y-a.y)*D.c.dy),v=b.vertical-a.vertical;
         if(a.map){
             const bearing=(Math.atan2(b.mx-a.mx,b.my-a.my)*180/Math.PI+360)%360;
-            return 'Plan distance '+fmt(h)+' m'+(h?' · Grid azimuth '+fmt(bearing)+'°':'');
+            return 'Plan distance '+fmt(h)+' m'+(h?' / Grid azimuth '+fmt(bearing)+'°':'');
         }
-        if(!a.depth)return 'Horizontal '+fmt(h)+' m · ΔTWT '+fmt(v)+' ms';
-        return 'Horizontal '+fmt(h)+' m · ΔZ '+fmt(v)+' m · Distance '+fmt(Math.hypot(h,v))+' m · Apparent dip '+fmt(Math.atan2(Math.abs(v),h)*180/Math.PI)+'°';
+        if(!a.depth)return 'Horizontal '+fmt(h)+' m / ΔTWT '+fmt(v)+' ms';
+        return 'Horizontal '+fmt(h)+' m / ΔZ '+fmt(v)+' m / Distance '+fmt(Math.hypot(h,v))+' m / Apparent dip '+fmt(Math.atan2(Math.abs(v),h)*180/Math.PI)+'°';
     }
     function paint(p,tipText,marker=false){
         const {cv}=p,{svg,tip}=overlays.get(cv),{W,H,w,h}=frame(cv);
@@ -151,18 +151,18 @@
         if(!p)return;
         point=p;active=p.cv;
         const current=end||p;
-        let message=current.label+' · '+current.readout;
+        let message=current.label+' / '+current.readout;
         if(current.cv===seismic){
             $('cursor').textContent=message;
-            $('cursor').title=message+' · X '+fmt(current.mx)+' m · Y '+fmt(current.my)+' m';
+            $('cursor').title=message+' / X '+fmt(current.mx)+' m / Y '+fmt(current.my)+' m';
         }
         if(measuring){
-            if(start&&start.cv===p.cv)message=delta(start,current)+(end?'':' · Set endpoint');
-            else message+=' · Set start';
+            if(start&&start.cv===p.cv)message=delta(start,current)+(end?'':' / Set endpoint');
+            else message+=' / Set start';
         }
         status(message);
         if(keyboard||linked()||measuring)paint(current,message);
-        const q=partner(current);if(q)paint(q,q.label+' · '+q.readout,true);
+        const q=partner(current);if(q)paint(q,q.label+' / '+q.readout,true);
         if(keyboard)overlays.get(current.cv).announcer.textContent=message;
     }
     function select(p){
@@ -176,7 +176,7 @@
         start=end=null;
         for(const cv of plots)cv.classList.toggle('ws-probing',measuring);
         for(const btn of [$('wsMeasure'),inspect])btn.setAttribute('aria-pressed',String(measuring));
-        $('wsMeasure').textContent=measuring?'End measurement':'Measure · M';
+        $('wsMeasure').textContent=measuring?'End measurement':'Measure / M';
         if(measuring){
             if(!available(active))active=available(earth)?earth:seismic;
             if(available(active))show(point?.cv===active?point:sample(active,...position(active,.5,.5)),true);
@@ -223,7 +223,7 @@
             const row=document.createElement('div'),go=document.createElement('button'),remove=document.createElement('button');
             row.className='ws-probe-row';go.type=remove.type='button';
             go.disabled=!D||geometry(D.c)!==mark.geometry;
-            go.textContent=mark.name+(go.disabled?' · different geometry':'');go.title=mark.point?.label||mark.mode;
+            go.textContent=mark.name+(go.disabled?' / different geometry':'');go.title=mark.point?.label||mark.mode;
             go.onclick=()=>{
                 if(!ready())return;
                 close();start=end=point=null;
@@ -251,13 +251,13 @@
         const inputs=Object.fromEntries(['display','iy','ix','slice','io'].map(id=>[id,val(id)]));
         marks.push({geometry:geometry(D.c),name,point,mode:val('display'),inputs,zoom:{...zoom},earthZoom:{...vpZoom}});
         $('wsProbeName').value='';
-        showBookmarks();window.studioProjects.changed();status('Saved · '+name);
+        showBookmarks();window.studioProjects.changed();status('Saved / '+name);
     }
     $('wsProbeSave').onclick=bookmark;
     $('wsProbeName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();bookmark()}};
     function resetMarkers(){
         start=end=point=null;clear();status('');
-        $('cursor').textContent='Hover to inspect · M to measure';$('cursor').title='';
+        $('cursor').textContent='Hover to inspect / M to measure';$('cursor').title='';
     }
     document.addEventListener('seismodel-generated',()=>{showBookmarks();resetMarkers()});
     for(const id of ['iy','ix','slice','display','io','earthProperty','renderStyle'])$(id).addEventListener('input',resetMarkers);

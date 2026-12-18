@@ -141,13 +141,13 @@ function renderWavePreview(){
         ctx.strokeStyle=muted;ctx.lineWidth=1;
         ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-bottom);ctx.stroke();
         ctx.fillStyle=ink;ctx.beginPath();ctx.arc(x,y,3.2,0,2*Math.PI);ctx.fill();
-        readout.textContent=wavePlotNumber(value)+(frequency?' Hz':' ms')+' · amplitude '+amplitude.toFixed(3);
+        readout.textContent=wavePlotNumber(value)+(frequency?' Hz':' ms')+' / amplitude '+amplitude.toFixed(3);
     }
     ctx.restore();
 
-    note.textContent=frequency?c.wave+' · peak '+wavePlotNumber(spectrum.peakHz)+' Hz'
-        +(nyquist?' · model Nyquist '+wavePlotNumber(nyquist)+' Hz':'')
-        :c.wave+' · ±'+wavePlotNumber(half*1000)+' ms';
+    note.textContent=frequency?c.wave+' / peak '+wavePlotNumber(spectrum.peakHz)+' Hz'
+        +(nyquist?' / model Nyquist '+wavePlotNumber(nyquist)+' Hz':'')
+        :c.wave+' / ±'+wavePlotNumber(half*1000)+' ms';
 }
 
 for(const button of wavePreviewButtons)button.addEventListener('click',()=>{

@@ -171,12 +171,12 @@ function preview(){
             const bytes=id==='pairsegy'?traceBytes(n)+traceBytes(depthSamples)
                 :id==='su'?traceBytes(n)-3600:id==='exportParquet'?traces*n*40
                 :['rsf','raw','vpexport','exportNpy'].includes(id)?traces*n*4:traceBytes(n);
-            line.textContent=traces.toLocaleString()+' traces × '+n.toLocaleString()+' samples · '+(m?c.dz+' m':c.dt+' ms')
-                +(id==='pairsegy'?' + depth velocity':'')+' · ≈ '+size(bytes);
+            line.textContent=traces.toLocaleString()+' traces × '+n.toLocaleString()+' samples / '+(m?c.dz+' m':c.dt+' ms')
+                +(id==='pairsegy'?' + depth velocity':'')+' / ≈ '+size(bytes);
         }else if(['png','modelpng'].includes(id)){
             const canvas=by(id==='png'?'view':'model');
-            line.textContent=canvas.width+' × '+canvas.height+' px · current view';
-        }else line.textContent=traces.toLocaleString()+' bins · '+c.nx+' × '+c.ny;
+            line.textContent=canvas.width+' × '+canvas.height+' px / current view';
+        }else line.textContent=traces.toLocaleString()+' bins / '+c.nx+' × '+c.ny;
     }catch(error){line.textContent=error.message;}
 }
 for(const id of ['studioExportType','arrayDataset','exportDomain','exportInterval','exportMaximum']){
@@ -317,7 +317,7 @@ function render(){
         results.append(item);
     }
     results.scrollTop=0;
-    by('bSearchStatus').textContent=found.length?(found.length>50?'First 50 of ':'')+found.length+' results · ↑ ↓ to navigate · Enter to open':'No matching tools or workflows';
+    by('bSearchStatus').textContent=found.length?(found.length>50?'First 50 of ':'')+found.length+' results / ↑ ↓ to navigate / Enter to open':'No matching tools or workflows';
 }
 function open(){
     if(document.querySelector('dialog[open]'))return;

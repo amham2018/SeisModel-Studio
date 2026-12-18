@@ -108,14 +108,14 @@ function paint(){
     const t=maps[id].values[row*n+i];
     const value=[1400+4100*t,t*range,b?.pairs.length,b?.scales[metric.selectedIndex],state.density[row*n+i],b?.shift,loss(b)==null?null:100*loss(b)][id];
     const horizon=[2,3,5,6].includes(id);
-    $('flatRead').textContent='IL '+state.line+' · XL '+geom(c,col.x,state.y,state.o).xl+' · X '+fmt(col.x*c.dx)+' m · depth '+fmt(z)+' m · '+
-        (horizon?'nearest reflector '+fmt(b?.z)+' m · ':'')+(Number.isFinite(value)?Number(value.toPrecision(5))+' '+(id===5?'m':units):'No value')+
-        (id===5?' · colors in wavelengths':'')+(!horizon&&Math.abs(t)===1?' · display limit':'');
+    $('flatRead').textContent='IL '+state.line+' / XL '+geom(c,col.x,state.y,state.o).xl+' / X '+fmt(col.x*c.dx)+' m / depth '+fmt(z)+' m / '+
+        (horizon?'nearest reflector '+fmt(b?.z)+' m / ':'')+(Number.isFinite(value)?Number(value.toPrecision(5))+' '+(id===5?'m':units):'No value')+
+        (id===5?' / colors in wavelengths':'')+(!horizon&&Math.abs(t)===1?' / display limit':'');
     $('flatPS').disabled=!b;
 }
 function show(i){
     id=i;opt=prefs[i];
-    $('flatName').textContent='2D · '+maps[i].caption.textContent.split(' · ')[0];
+    $('flatName').textContent='2D '+maps[i].caption.textContent.split(' / ')[0];
     $('flatHint').textContent=hints[i]+([2,3,5,6].includes(i)?' Blank space has no mapped value.':'');
     gain.disabled=opt.color===4;gain.value=opt.gain;colors.selectedIndex=opt.color;$('flatGrid').checked=opt.grid;
     $('wigLabel').style.display=id===1?'flex':'none';$('flatWig').checked=opt.wig;
@@ -174,7 +174,7 @@ function compare(){
     [b.scales[1],wave].forEach((lambda,k)=>{
         const w=k?width:b.scales[3],x=25+k*520;
         g.fillStyle='#e0ebf7';g.font='18px system-ui';
-        g.fillText((k?'Trial':'Model')+' · '+fmt(k?f:state.f)+' Hz · '+fmt(k?angle:b.angle)+'°',x,26);
+        g.fillText((k?'Trial':'Model')+' / '+fmt(k?f:state.f)+' Hz / '+fmt(k?angle:b.angle)+'°',x,26);
         if(!w){g.fillText('No lateral estimate at zero angle',x,150);return}
         const im=g.createImageData(470,220);
         for(let i=0;i<470*220;i++){
@@ -186,9 +186,9 @@ function compare(){
         g.putImageData(im,x,40);
         const half=Math.min(235,235*w/span);
         g.strokeStyle='#fff';g.setLineDash([5,4]);g.beginPath();g.moveTo(x+235-half,150);g.lineTo(x+235+half,150);g.stroke();
-        g.fillText('Tuning '+fmt(lambda/4)+' m · width '+fmt(w)+' m'+(w>span?' (cropped)':''),x,294);
+        g.fillText('Tuning '+fmt(lambda/4)+' m / width '+fmt(w)+' m'+(w>span?' (cropped)':''),x,294);
     });
-    $('psRead').textContent='IL '+state.line+' · XL '+geom(state.c,state.bin,state.y,state.o).xl+' · depth '+fmt(b.z)+' m · Vp '+fmt(b.vp)+' m/s · each frame spans '+fmt(span)+' m across × '+fmt(b.scales[1])+' m deep. Center = point target.';
+    $('psRead').textContent='IL '+state.line+' / XL '+geom(state.c,state.bin,state.y,state.o).xl+' / depth '+fmt(b.z)+' m / Vp '+fmt(b.vp)+' m/s / each frame spans '+fmt(span)+' m across × '+fmt(b.scales[1])+' m deep. Center = point target.';
 }
 function resetPS(){
     $('psFreq').max=Math.max(250,state.f*2);$('psFreq').value=state.f;$('psAngle').value=state.target.angle;compare();

@@ -17,7 +17,7 @@ function ghostTiming(){
  let text;
  try{
   ghostDelays(c);
-  text='Source delay '+c.ghostDelay.toFixed(3)+' ms · Receiver delay '+c.receiverDelay.toFixed(3)+' ms';
+  text='Source delay '+c.ghostDelay.toFixed(3)+' ms / Receiver delay '+c.receiverDelay.toFixed(3)+' ms';
  }catch(e){text=e.message}
  if($('ghostTiming').value!==text)$('ghostTiming').value=text;
 }
@@ -26,7 +26,7 @@ function counts(){
  for(const id of switches){
    const active=+$(id).value>0, button=$(id+'Switch');
    button.setAttribute('aria-pressed',String(active));
-   button.textContent=(id==='ghost'?'Source':'Receiver')+' ghost · '+(active?'On':'Off');
+   button.textContent=(id==='ghost'?'Source':'Receiver')+' ghost / '+(active?'On':'Off');
  }
  const overridden=!!researchGrid;
  const faults=overridden?0:labFaults.filter(f=>Number(f.throw)!==0).length;

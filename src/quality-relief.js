@@ -32,8 +32,8 @@ function openRelief(i){
             if(Number.isInteger(saved?.[k])&&saved[k]>=lo&&saved[k]<=hi)settings[k]=saved[k];
         }
     }catch{}
-    $('qName').textContent='3D · '+maps[i].caption.textContent;
-    $('qKey').textContent='Inline '+state.line+' · Drag to orbit · Scroll to zoom · Height = '+[
+    $('qName').textContent='3D '+maps[i].caption.textContent;
+    $('qKey').textContent='Inline '+state.line+' / Drag to orbit / Scroll to zoom / Height = '+[
         'Vp scaled from 1,400 to 5,500 m/s','signed amplitude clipped at ±4 RMS','fraction of accepted pairs',
         metric.value+' relative to displayed maximum','log crossings relative to maximum','signed shift clipped at ±¼ wavelength',lossName()+' / 100'
     ][i]+'. Hide below uses absolute normalized height.';

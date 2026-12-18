@@ -14,7 +14,7 @@ $('qCube').onclick=async()=>{
     const threshold=num('qIso')/100;
     status.textContent='Tracing '+nx*ny+' survey columns…';
     try{
-        const all=await traceQC({c,xs,ys,limit,cube:true},(i,n,t)=>status.textContent='Survey · '+i+' / '+n+' · '+Math.ceil(t)+' s left');
+        const all=await traceQC({c,xs,ys,limit,cube:true},(i,n,t)=>status.textContent='Survey / '+i+' / '+n+' / '+Math.ceil(t)+' s left');
         if(!box.open||!state||id!==cubeRun)return;
         let maxDepth=depth,omitted=0;
         for(const col of all){
@@ -28,7 +28,7 @@ $('qCube').onclick=async()=>{
             const k=i*rows+Math.round((rows-1)*b.z/maxDepth);
             arr[k]=Math.max(arr[k],a);
         }));
-        const info=channel+' · ≥'+fmt(threshold*100)+'% · max per depth cell · '+fmt(maxDepth)+' m · '+omitted+' omitted targets · white = zero or unsampled · ';
+        const info=channel+' / ≥'+fmt(threshold*100)+'% / max per depth cell / '+fmt(maxDepth)+' m / '+omitted+' omitted targets / white = zero or unsampled / ';
         window.openQCCube({arr,peak:1,qc:info,c:{nx,ny,ns:rows,nout:1,domain:'Depth',dx:c.dx*(c.nx-1)/(nx-1),dy:c.dy*(c.ny-1)/(ny-1),dz:maxDepth/(rows-1)}});
         status.textContent=info+'Change the metric or threshold and rerun Survey cube.';
     }catch(e){

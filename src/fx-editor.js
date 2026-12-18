@@ -36,7 +36,7 @@ function effectEditor(host,prefix){
   if(saved.has(context))write(saved.get(context));
   if(c.domain==='Depth'&&fx.ops[op].time){
    const note=document.createElement('p');note.className='note';
-   note.textContent='Depth approximation · Constant reference velocity converts depth to two-way time. Use time data for physical delay matching.';
+   note.textContent='Depth approximation / Constant reference velocity converts depth to two-way time. Use time data for physical delay matching.';
    host.append(note);
   }
  }

@@ -21,7 +21,7 @@ dialog.innerHTML=`
         <label>Reference A<select id="abReference"></select></label>
         <button id="abSwap" type="button" title="Swap reference and monitor">Swap</button>
         <label>Monitor B<select id="abMonitor"></select></label>
-        <label>Layout<select id="abLayout"><option value="all">A · B · Difference</option>
+        <label>Layout<select id="abLayout"><option value="all">A / B / Difference</option>
             <option value="pair">Side by side</option><option value="diff">Difference only</option></select></label>
     </div>
     <div class="ab-readouts"><label id="abSlice">Inline <input id="abLine" type="range" min="0" max="0" value="0">
@@ -101,16 +101,16 @@ function refresh() {
     }
     const norm=Math.sqrt(xx)+Math.sqrt(yy);
     const corr=xx&&yy?(xy/Math.sqrt(xx*yy)).toFixed(4):'undefined';
-    stats.textContent='Inline NRMS '+(norm?200*Math.sqrt(dd)/norm:0).toFixed(2)+'% · correlation '+corr+' · shared scale ±'+peak.toPrecision(4);
+    stats.textContent='Inline NRMS '+(norm?200*Math.sqrt(dd)/norm:0).toFixed(2)+'% / correlation '+corr+' / shared scale ±'+peak.toPrecision(4);
     active={c,x,y,peak:peak||1,iy,values:[k=>x[k],k=>y[k],k=>y[k]-x[k]]};
     cursorX=Math.min(cursorX,c.nx-1);cursorY=Math.min(cursorY,c.ns-1);
-    for(const [i,title] of ['A · '+a.label,'B · '+b.label,'Difference · B − A'].entries()){
+    for(const [i,title] of ['A / '+a.label,'B / '+b.label,'Difference / B − A'].entries()){
         if(layout.value==='pair'&&i===2||layout.value==='diff'&&i!==2)continue;
         const fig=document.createElement('figure');
         fig.innerHTML='<figcaption></figcaption><div class="ab-image"><canvas tabindex="0"></canvas></div><small></small>';
         fig.dataset.series=i;
         fig.querySelector('figcaption').textContent=title;
-        fig.querySelector('small').textContent='XL '+c.xl+' – '+(c.xl+(c.nx-1)*c.step)+' · 0 – '+Number(((c.ns-1)*verticalStep(c)).toFixed(3))+(c.domain==='Depth'?' m':' ms');
+        fig.querySelector('small').textContent='XL '+c.xl+' – '+(c.xl+(c.nx-1)*c.step)+' / 0 – '+Number(((c.ns-1)*verticalStep(c)).toFixed(3))+(c.domain==='Depth'?' m':' ms');
         const cv=fig.querySelector('canvas');
         cv.setAttribute('aria-label',title+'. Arrow keys inspect samples.');
         cv.setAttribute('aria-describedby','abPoint');
@@ -139,7 +139,7 @@ function inspect(){
     if(!cv)return;
     panels.style.setProperty('--ab-x',100*sectionCenter(cursorX,c.nx,cv.width)+'%');
     panels.style.setProperty('--ab-y',100*sectionCenter(cursorY,c.ns,cv.height)+'%');
-    point.textContent='IL '+pos.il+' · XL '+pos.xl+' · '+z+(c.domain==='Depth'?' m':' ms')+'   A '+x[i].toPrecision(4)+'   B '+y[i].toPrecision(4)+'   Δ '+(y[i]-x[i]).toPrecision(4);
+    point.textContent='IL '+pos.il+' / XL '+pos.xl+' / '+z+(c.domain==='Depth'?' m':' ms')+'   A '+x[i].toPrecision(4)+'   B '+y[i].toPrecision(4)+'   Δ '+(y[i]-x[i]).toPrecision(4);
 }
 function schedulePaint(){
     cancelAnimationFrame(animation);
@@ -224,7 +224,7 @@ stageList.setAttribute('aria-label','Processing sequence');
 select.hidden=true;
 select.before(stageList);
 const stageLabel=document.querySelector('label[for="procStages"]');
-stageLabel.textContent='Select to edit · uncheck to bypass';
+stageLabel.textContent='Select to edit / uncheck to bypass';
 stageLabel.removeAttribute('for');
 function sequence(){
     const stages=lab.stages;
@@ -294,7 +294,7 @@ function drawRock(){
             </g>
             ${reference?path(reference,'var(--muted)'):''}${path(points,'var(--accent)')}
             <circle cx="${41+sat*186}" cy="${y(ip)}" r="3.3" fill="var(--accent)" stroke="var(--panel)"/>`;
-        output.textContent=ip.toFixed(3)+' MRayl at '+Number((sat*100).toFixed(2))+'% replacement'+(reference?' · gray reference':'');
+        output.textContent=ip.toFixed(3)+' MRayl at '+Number((sat*100).toFixed(2))+'% replacement'+(reference?' / gray reference':'');
         pin.disabled=false;
         pin.textContent=reference?'Clear reference':'Pin reference curve';
         pin.onclick=()=>{reference=reference?null:points;drawRock();};
@@ -328,7 +328,7 @@ function showStation(){
         return;
     }
     const p=geom(c,x,y,0);
-    station.textContent='IL '+p.il+' · XL '+p.xl+' · X '+p.mx.toFixed(1)+' m · Y '+p.my.toFixed(1)+' m';
+    station.textContent='IL '+p.il+' / XL '+p.xl+' / X '+p.mx.toFixed(1)+' m / Y '+p.my.toFixed(1)+' m';
 }
 by('step13').addEventListener('input',showStation);
 new MutationObserver(showStation).observe(by('status'),{childList:true,subtree:true});
@@ -344,7 +344,7 @@ function memory(){
     const used=studioRetainedBytes(),limit=Number(by('studioMemoryBudget').value)*1073741824;
     const fmt=b=>(b/1048576).toLocaleString(undefined,{maximumFractionDigits:1});
     budget.querySelector('meter').value=Math.min(1,used/limit);
-    budget.querySelector('output').textContent=fmt(used)+' MiB tracked · '+fmt(Math.abs(limit-used))+' MiB '+(used>limit?'over budget':'available in budget');
+    budget.querySelector('output').textContent=fmt(used)+' MiB tracked / '+fmt(Math.abs(limit-used))+' MiB '+(used>limit?'over budget':'available in budget');
 }
 new MutationObserver(memory).observe(by('step16'),{attributes:true,attributeFilter:['hidden']});
 by('studioMemoryBudget').addEventListener('change',memory);

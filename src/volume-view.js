@@ -205,17 +205,17 @@ function setup(){
     program=prog;gl.useProgram(program);
 }
 function description(){
-    return (data.qc||'')+dims.join(' × ')+' samples'+(data.c.nout>1?' · offset index '+offset:'')+' · Display axes scaled for viewing. ';
+    return (data.qc||'')+dims.join(' × ')+' samples'+(data.c.nout>1?' / offset index '+offset:'')+' / Display axes scaled for viewing. ';
 }
 function fallback(reason){
     release();mode.value='Sections';gpu.hidden=true;
-    note.textContent=description()+reason+' · Using cached sections.';schedule();
+    note.textContent=description()+reason+' / Using cached sections.';schedule();
 }
 async function changeMode(){
     if(!data)return;
     if(mode.value==='Sections'){
         gpu.hidden=true;
-        note.textContent=description()+(dims[1]===1?'2D line only. Generate a 3D survey to explore a volume.':'Cached sections · up to 1536 pixels per axis.');
+        note.textContent=description()+(dims[1]===1?'2D line only. Generate a 3D survey to explore a volume.':'Cached sections / up to 1536 pixels per axis.');
         if(!renderGPU)revision++;
         schedule();return;
     }
@@ -236,7 +236,7 @@ async function changeMode(){
             const base=index(data.c,coords[0][x],coords[1][y],offset)*dims[2];
             for(const z of coords[2])bytes[k++]=128+Math.round(limit(data.arr[base+z]/(data.peak||1),-1,1)*127);
             if(performance.now()>deadline){
-                note.textContent='Preparing GPU preview · '+Math.round(100*k/bytes.length)+'%';
+                note.textContent='Preparing GPU preview / '+Math.round(100*k/bytes.length)+'%';
                 await new Promise(done=>requestAnimationFrame(done));
                 if(id!==revision)return;
                 deadline=performance.now()+6;
@@ -263,7 +263,7 @@ async function changeMode(){
             for(const [key,value] of Object.entries({scale:scale*r,gain,cutoff,steps:moving?(software?40:80):Math.min(software?192:512,Math.max(160,...shape))}))gl.uniform1f(loc(key),value);
             gl.drawArrays(gl.TRIANGLES,0,3);
         };
-        renderGPU.info='GPU preview · '+shape.join(' × ')+' · '+(bytes.length/1048576).toFixed(1)+' MiB · 8-bit amplitudes. Inspect sections for finer detail.';
+        renderGPU.info='GPU preview / '+shape.join(' × ')+' / '+(bytes.length/1048576).toFixed(1)+' MiB / 8-bit amplitudes. Inspect sections for finer detail.';
         note.textContent=description()+renderGPU.info;schedule();
     }catch(error){console.warn(error);fallback('GPU preview unavailable')}
 }
@@ -277,7 +277,7 @@ $('openVolume').onclick=()=>openVolumeData(D);
 function openVolumeData(dataset){
     if(!D?.arr){$('status').textContent='Error: Generate a seismic survey before opening the 3D viewer.';return}
     data=dataset;cache.clear();
-    dialog.querySelector('.vlegend').innerHTML=data.qc?'0 <i></i> 100% · positive half of scale':'− <i></i> +　 Drag to orbit · Scroll to zoom';
+    dialog.querySelector('.vlegend').innerHTML=data.qc?'0 <i></i> 100% / positive half of scale':'− <i></i> +　 Drag to orbit / Scroll to zoom';
     const c=data.c;
     dims=[c.nx,c.ny,c.ns];offset=limit(Math.round(num('io')||0),0,c.nout-1);
     const x=c.dx*(c.nx-1),y=c.dy*(c.ny-1),span=Math.max(x,y,1);

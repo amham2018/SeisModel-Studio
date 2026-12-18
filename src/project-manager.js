@@ -43,8 +43,8 @@ let projectName='Untitled model',projectId=id(),history=[],future=[],current='',
 let state='New project',recovery=false;
 function paint(){
     const name=$('wsName');
-    name.textContent=projectName+(saved!==current||timer?' •':'')+(recovery?' · Recover':'');
-    name.title=projectName+' · '+state+' · Open projects';
+    name.textContent=projectName+(saved!==current||timer?' •':'')+(recovery?' / Recover':'');
+    name.title=projectName+' / '+state+' / Open projects';
     name.setAttribute('aria-label',name.title);
     $('wsUndo').disabled=!history.length&&!timer||writing;
     $('wsRedo').disabled=!future.length||!!timer||writing;
@@ -99,7 +99,7 @@ function commit(){
             state='Edited';
             if(auto.checked)persist('draft',text);
         }
-    }catch(error){state='Autosave paused · '+error.message;}
+    }catch(error){state='Autosave paused / '+error.message;}
     paint();
 }
 function flush(){if(timer)commit();}
@@ -161,7 +161,7 @@ function save(asCopy=false){
         }
         saved=current=text;
         persist('recent',text);
-        feedback('Downloaded '+filename(name)+(researchGrid&&!researchGrid.benchmarkId?' · Keep the original velocity file to reopen.':''));
+        feedback('Downloaded '+filename(name)+(researchGrid&&!researchGrid.benchmarkId?' / Keep the original velocity file to reopen.':''));
         if(asCopy)ui.close();
     }catch(error){feedback('Project save error: '+error.message,true);}
 }
@@ -239,7 +239,7 @@ function compare(record,title){
         row.insertCell().textContent=display(a[key]);
         row.insertCell().textContent=display(b[key]);
     }
-    panel.replaceChildren(node('h3',title+' · '+body.rows.length+' differences'));
+    panel.replaceChildren(node('h3',title+' / '+body.rows.length+' differences'));
     if(body.rows.length)panel.append(table);
     panel.hidden=false;
     panel.focus();
@@ -255,7 +255,7 @@ async function list(){
             line.className='project-row project-entry';
             const info=node('div',''),title=item.label?item.name+' / '+item.label:item.name;
             const kind={snapshot:'Snapshot',draft:'Autosave',recent:'Project'}[item.kind];
-            info.append(node('strong',title),node('small',kind+' · '+new Date(item.date).toLocaleString()));
+            info.append(node('strong',title),node('small',kind+' / '+new Date(item.date).toLocaleString()));
             const get=async()=>{
                 const text=await database('get',item.key);
                 if(!text)throw Error('This local copy is no longer available.');
@@ -288,7 +288,7 @@ async function relink(meta){
     dialog.setAttribute('aria-label','Relink velocity file');
     const input=document.createElement('input');
     input.type='file';input.accept='.npy,.bin';input.setAttribute('aria-label','Original velocity grid');
-    const info=node('p','Select '+meta.name+' · '+[meta.nx,meta.ny,meta.nz].join(' × ')+' samples.'+
+    const info=node('p','Select '+meta.name+' / '+[meta.nx,meta.ny,meta.nz].join(' × ')+' samples.'+
         (meta.sha256?' The file fingerprint must match.':' Match by filename and dimensions. Verify the file source.'));
     dialog.append(node('h2','Relink velocity file'),info,input,action('Cancel',()=>dialog.close()));
     document.body.append(dialog);

@@ -27,18 +27,18 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed · v@@SEIS_VERSION@@',
+            passed+'/'+rows.length+' passed / v@@SEIS_VERSION@@',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
-                '\n'+status+' · '+name+'\nMeasured '+value.toPrecision(7)+' · expected '+target.toPrecision(7)+
-                '\nAbsolute error '+error.toExponential(2)+' · limit '+tol)
+                '\n'+status+' / '+name+'\nMeasured '+value.toPrecision(7)+' / expected '+target.toPrecision(7)+
+                '\nAbsolute error '+error.toExponential(2)+' / limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
             ...rows.map(row=>['@@SEIS_VERSION@@',stamp,...row].join(','))].join('\r\n');
         save.onclick=()=>download('SeisModel-validation-@@SEIS_VERSION@@.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
-    }catch(e){output.textContent='Validation interrupted · '+e.message}
+    }catch(e){output.textContent='Validation interrupted / '+e.message}
 };
 $('eventExport').onclick=requireData(async d=>{const kind=val('eventComponent'),c={...d.c,component:kind},n=d.n;if(n*c.ns*4>128*1048576)throw Error('Isolated component export limited to 128 MiB; reduce survey.');const arr=new Float32Array(n*c.ns);for(let i=0;i<n;i+=16){arr.set(traceBlock(c,i,Math.min(n,i+16)),i*c.ns);await new Promise(r=>setTimeout(r,0));}await exportTraceChunks({c,n,arr,attribute:'isolated '+kind},false,'seismic','isolated-'+kind.replace(/ /g,'-')+'.sgy');});
 })();

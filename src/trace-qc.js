@@ -4,7 +4,7 @@
  dialog.id='traceInspector';dialog.className='studioLibrary';dialog.setAttribute('aria-labelledby','traceHeading');
  dialog.innerHTML=`
  <div class="libRow"><h2 id="traceHeading">Trace QC</h2><button type="button" id="qcDone">Close</button></div>
- <p>Generated seismic · Original samples before display gain, polarity and event isolation.</p>
+ <p>Generated seismic / Original samples before display gain, polarity and event isolation.</p>
  <form id="qcLocate" class="libRow">
  <label>Inline<input id="qcIL" type="number" required></label>
  <label>Crossline<input id="qcXL" type="number" required></label>
@@ -40,7 +40,7 @@
   const n=data.c.ns;
   z=Number(slider.value);
   const peak=Math.abs(sample(peakIndex));
-  $('qcSample').textContent='Sample '+z+' · '+location(z)+' · Amplitude '+sample(z).toPrecision(7);
+  $('qcSample').textContent='Sample '+z+' / '+location(z)+' / Amplitude '+sample(z).toPrecision(7);
   slider.setAttribute('aria-valuetext',$('qcSample').textContent);
   const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,3);
   cv.width=Math.round(w*r);cv.height=Math.round(h*r);
@@ -66,14 +66,14 @@
    if(Math.abs(a)>Math.abs(sample(peakIndex)))peakIndex=i;
    min=Math.min(min,a);max=Math.max(max,a);ss+=a*a;sum+=a;
   }
-  message.textContent='IL '+il+' · XL '+xl+' · X '+mx.toFixed(2)+' m · Y '+my.toFixed(2)+' m · '+n+' samples · Δ'+(c.domain==='Depth'?'Z ':'TWT ')+verticalStep(c)+(c.domain==='Depth'?' m':' ms');
+  message.textContent='IL '+il+' / XL '+xl+' / X '+mx.toFixed(2)+' m / Y '+my.toFixed(2)+' m / '+n+' samples / Δ'+(c.domain==='Depth'?'Z ':'TWT ')+verticalStep(c)+(c.domain==='Depth'?' m':' ms');
   const metrics=$('qcMetrics');metrics.replaceChildren();
   for(const [key,v] of [['Minimum',min],['Maximum',max],['Mean',sum/n],['RMS',Math.sqrt(ss/n)]]){
    const cell=document.createElement('div'),value=document.createElement('strong');
    value.textContent=v.toPrecision(5);cell.append(key,value);metrics.append(cell);
   }
   $('qcData').hidden=false;
-  $('qcBounds').textContent='0 – '+location(n-1)+' · Amplitude scale ±'+Math.abs(sample(peakIndex)).toPrecision(5);
+  $('qcBounds').textContent='0 – '+location(n-1)+' / Amplitude scale ±'+Math.abs(sample(peakIndex)).toPrecision(5);
   slider.max=n-1;slider.value=z;paint();
  }
  $('qcLocate').onsubmit=e=>{e.preventDefault();inspect()};

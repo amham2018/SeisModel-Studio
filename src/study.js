@@ -22,7 +22,7 @@ function bandwidth(b,hz,k){
         const edge=a.findIndex((v,i)=>i>=200&&v<.5);
         const zero=a.findIndex((v,i)=>i>=200&&v<=0);
         const outside=a.map((v,i)=>zero>=0&&Math.abs(i-200)>=zero-200?v:0);
-        return 'FWHM '+(edge<0?'outside window':fmt(2*x[edge])+' m')+' · sidelobe energy '+(zero<0?'no zero in window':fmt(100*(rms(outside)/rms(a))**2)+'%');
+        return 'FWHM '+(edge<0?'outside window':fmt(2*x[edge])+' m')+' / sidelobe energy '+(zero<0?'no zero in window':fmt(100*(rms(outside)/rms(a))**2)+'%');
     }
     const mtf=vec(n).map((_,j)=>{
         let re=0,im=0;
@@ -32,7 +32,7 @@ function bandwidth(b,hz,k){
     const norm=peak(mtf);
     profiles(['Lateral','Vertical','Lateral MTF'],[lateral,vertical,mtf.map(v=>v/norm)],x,'m');
     table(['distance_m','lateral','vertical','cycles_per_m','mtf'],[x,lateral,vertical,x.map((_,j)=>j/(2*n*dx)),mtf.map(v=>v/norm)]);
-    note.textContent='Lateral '+metrics(lateral)+' · vertical '+metrics(vertical)+'. First two tracks use distance from the target. MTF uses spatial frequency 0 to '+(1/(2*dx)).toPrecision(3)+' cycles/m, downward. Sidelobes are measured beyond the first zero. Symmetry and zero displacement are imposed by these local kernels.';
+    note.textContent='Lateral '+metrics(lateral)+' / vertical '+metrics(vertical)+'. First two tracks use distance from the target. MTF uses spatial frequency 0 to '+(1/(2*dx)).toPrecision(3)+' cycles/m, downward. Sidelobes are measured beyond the first zero. Symmetry and zero displacement are imposed by these local kernels.';
 }
 function detect(b,hz,th){
     const times=vec(301).map((_,i)=>(i-100)*.01/hz),dt=2*th/b.vp;
@@ -40,7 +40,7 @@ function detect(b,hz,th){
     const top=times.map(t=>b.rc*w(t)),base=times.map(t=>-b.rc*w(t-dt));
     const sumTrace=top.map((a,i)=>a+base[i]),scaled=sumTrace.map(a=>a*Math.sqrt(b.energy));
     profiles(['Top','Base','Interference','Illumination scaled'],[top,base,sumTrace,scaled],times.map(t=>t*1000),'ms');
-    note.textContent='Trial bed '+th+' m · tuning '+fmt(b.vp/(4*hz))+' m · '+(th<b.vp/(4*hz)?'likely interference':'above nominal tuning')+' · two-way separation '+fmt(dt*1000)+' ms · relative peak '+fmt(100*peak(scaled)/peak(top))+'%. Equal and opposite interfaces, independently scaled tracks, energy at model frequency. A deep base may fall outside this three-period window. This is a sensitivity test, not a detection probability.';
+    note.textContent='Trial bed '+th+' m / tuning '+fmt(b.vp/(4*hz))+' m / '+(th<b.vp/(4*hz)?'likely interference':'above nominal tuning')+' / two-way separation '+fmt(dt*1000)+' ms / relative peak '+fmt(100*peak(scaled)/peak(top))+'%. Equal and opposite interfaces, independently scaled tracks, energy at model frequency. A deep base may fall outside this three-period window. This is a sensitivity test, not a detection probability.';
 }
 function azimuth(b,col){
     const {c,y,expected}=state;
@@ -53,7 +53,7 @@ function azimuth(b,col){
         energy[i]=100*sum((ray?.pairs||[]).map(p=>p.gain**2))/expected;
     });
     profiles(['Coverage %','Transmission energy %'],[coverage,energy],az,'deg');
-    note.textContent='12 reciprocal PP directions sampled every 15°. Full interfaces at the selected bin. Directional coverage mean '+fmt(sum(coverage)/12)+'% · spread '+fmt(Math.max(...coverage)-Math.min(...coverage))+' percentage points.';
+    note.textContent='12 reciprocal PP directions sampled every 15°. Full interfaces at the selected bin. Directional coverage mean '+fmt(sum(coverage)/12)+'% / spread '+fmt(Math.max(...coverage)-Math.min(...coverage))+' percentage points.';
 }
 function table(names,series){
     csv=[names.join(',')];
@@ -136,7 +136,7 @@ function invert(log,b,hz){
     const low=smooth(logR),estimate=logR.map((v,i)=>(method===1?base[i]:ip[0])*Math.exp(Math.max(-5,Math.min(5,v-(method===1?low[i]:0)))));
     const pred=filter(r),res=obs.map((v,i)=>v-pred[i]);
     profiles(['True Ip','Prior','Inverted Ip','Observed','Predicted','Residual'],[ip,method===1?base:ip.map(()=>ip[0]),estimate,obs,pred,res],z,'m');
-    note.textContent='Ip RMSE '+fmt(rms(ip.map((v,i)=>v-estimate[i])))+' kRayl · residual RMS '+rms(res).toPrecision(4)+'. Recursive mode treats amplitudes as reflectivity. Iterative modes use 24 damped gradient steps with a stationary Ricker wavelet at target velocity. Model constrained restores the smoothed true log trend. Absolute scale uses known surface impedance. Use clean, amplitude-preserved data.';
+    note.textContent='Ip RMSE '+fmt(rms(ip.map((v,i)=>v-estimate[i])))+' kRayl / residual RMS '+rms(res).toPrecision(4)+'. Recursive mode treats amplitudes as reflectivity. Iterative modes use 24 damped gradient steps with a stationary Ricker wavelet at target velocity. Model constrained restores the smoothed true log trend. Absolute scale uses known surface impedance. Use clean, amplitude-preserved data.';
 }
 function isolate(col,token){
     const {c,y}=state,key=val('studyEffect'),ids=groups[key].split(' ');
@@ -174,7 +174,7 @@ function isolate(col,token){
             const freq=vec(spectra[0].length).map((_,i)=>i/((spectra[0].length-1)*2*verticalStep(c))*(c.domain==='Depth'?1:1000));
             profiles(labels,spectra,freq,c.domain==='Depth'?'cyc/m':'Hz');
         }else profiles(labels,series,axis,c.domain==='Depth'?'m':'ms');
-        note.textContent=key+' · '+(ids.some(k=>+c[k])?'enabled':'off in model')+' · removed RMS '+rms(diff).toPrecision(4)+' · correlation '+corr(all,minus).toFixed(3)+'. Same seed and geometry, before survey-wide compensation. Difference = combined minus run without group. Random draws and nonlinear interactions can change.';
+        note.textContent=key+' / '+(ids.some(k=>+c[k])?'enabled':'off in model')+' / removed RMS '+rms(diff).toPrecision(4)+' / correlation '+corr(all,minus).toFixed(3)+'. Same seed and geometry, before survey-wide compensation. Difference = combined minus run without group. Random draws and nonlinear interactions can change.';
         job.terminate();$('studyCSV').disabled=false;
     };
     job.postMessage({configs:[clean,single,c,without],x:col.x,y});
@@ -225,7 +225,7 @@ function spatial(b,hz){
     });
     g.fillStyle='#ffca5b';g.fillText('Target response',12,433);g.beginPath();g.strokeStyle='#ffca5b';
     for(let i=-200;i<=200;i++)g.lineTo(690+i*2,427-24*point(b,hz,i*b.vp/hz/60,0,k));g.stroke();
-    note.textContent='X '+fmt(cols[0].x*c.dx)+'–'+fmt(cols.at(-1).x*c.dx)+' m · depth 0–'+fmt(depth)+' m · independent 4 RMS clipping. '+skipped+' targets lack angular aperture. Response uses local amplitude and nominal model energy. Finite kernel ±12 bins / ±16 rows. Angle spectrum uses symmetric plane waves. Point migration sums homogeneous zero-offset diffraction times over inferred stations. Neither represents a measured survey PSF.';
+    note.textContent='X '+fmt(cols[0].x*c.dx)+'–'+fmt(cols.at(-1).x*c.dx)+' m / depth 0–'+fmt(depth)+' m / independent 4 RMS clipping. '+skipped+' targets lack angular aperture. Response uses local amplitude and nominal model energy. Finite kernel ±12 bins / ±16 rows. Angle spectrum uses symmetric plane waves. Point migration sums homogeneous zero-offset diffraction times over inferred stations. Neither represents a measured survey PSF.';
 }
 function runStudy(){
     if(!state)return;
@@ -238,7 +238,7 @@ function runStudy(){
     $('studyHz').parentElement.style.display=[1,3,4,5,6].includes(m)?'flex':'none';
     $('studyInv').hidden=m!==1;$('studyEffect').hidden=m!==2;$('studyKernel').hidden=m!==3&&m!==4;
     if(!b||hz<1||hz>250||th<1||th>1000){$('studyInfo').textContent='Select a bin with a target, 1–250 Hz and thickness 1–1000 m.';return}
-    $('studyInfo').textContent='Bin '+col.x+' · Z '+fmt(b.z)+' m · Vp '+fmt(b.vp)+' m/s · '+b.flag+' · reference '+fmt(state.f)+' Hz';
+    $('studyInfo').textContent='Bin '+col.x+' / Z '+fmt(b.z)+' m / Vp '+fmt(b.vp)+' m/s / '+b.flag+' / reference '+fmt(state.f)+' Hz';
     if(m===2){note.textContent='Synthesizing controlled comparison…';isolate(col,token);return}
     if(m===3)spatial(b,hz);
     else if(m===4)bandwidth(b,hz,$('studyKernel').selectedIndex);
@@ -250,14 +250,14 @@ function runStudy(){
         const energy=freq.map(f=>sum(b.pairs.map(p=>(p.gain*Math.exp(-Math.PI*f*p.time/(state.c.qFactor||Infinity))*(1+p.time/.3)**(-state.c.divergence))**2))/state.expected);
         profiles(['Tuning m','Width m','Energy %','Thickness / tuning'],[tune,width,energy.map(x=>100*x),tune.map(t=>th/t)],freq,'Hz');
         const q=b.vp/(4*hz);
-        note.textContent='At '+hz+' Hz, '+fmt(th)+' m is '+fmt(th/q)+' × tuning ('+fmt(q)+' m). '+(th<q?'Likely top/base interference.':'Above the tuning estimate.')+' Coverage '+fmt(100*(1-b.deficit))+'% · |RC| '+Math.abs(b.rc).toFixed(3)+' · '+(b.angle?'lateral width '+fmt(q/Math.sin(b.angle*Math.PI/180))+' m':'width unavailable, zero plotted')+'. Frequency increases downward. Nominal path energy includes transmission, Q and spreading. These indicators cannot guarantee detection.';
+        note.textContent='At '+hz+' Hz, '+fmt(th)+' m is '+fmt(th/q)+' × tuning ('+fmt(q)+' m). '+(th<q?'Likely top/base interference.':'Above the tuning estimate.')+' Coverage '+fmt(100*(1-b.deficit))+'% / |RC| '+Math.abs(b.rc).toFixed(3)+' / '+(b.angle?'lateral width '+fmt(q/Math.sin(b.angle*Math.PI/180))+' m':'width unavailable, zero plotted')+'. Frequency increases downward. Nominal path energy includes transmission, Q and spreading. These indicators cannot guarantee detection.';
     }else{
         const log=well(col);
         if(m===1)invert(log,b,hz);
         else{
             const {vp,rho,ip,z,rc,t,syn,obs}=log;
             profiles(['Vp m/s','ρ g/cm³','Ip kRayl','TWT ms','RC','Well','Trace'],[vp,rho,ip,t,rc,syn,obs],z,'m');
-            note.textContent='Zero-lag normalized correlation '+corr(obs,syn).toFixed(3)+' · modeled well uses sampled normal-incidence reflectivity and the configured source wavelet. The trace includes enabled modeling effects. Vertical time is integrated from sampled Vp.';
+            note.textContent='Zero-lag normalized correlation '+corr(obs,syn).toFixed(3)+' / modeled well uses sampled normal-incidence reflectivity and the configured source wavelet. The trace includes enabled modeling effects. Vertical time is integrated from sampled Vp.';
         }
     }
     $('studyCSV').disabled=!csv;

@@ -36,7 +36,7 @@ function filterRuns(){
   }
   group.hidden=!visible;
  }
- totals.textContent=count+' '+(count===1?'run':'runs')+' · '+(bytes/1048576).toFixed(2)+' MiB samples';
+ totals.textContent=count+' '+(count===1?'run':'runs')+' / '+(bytes/1048576).toFixed(2)+' MiB samples';
 }
 query.oninput=domain.onchange=filterRuns;
 let db;
@@ -93,7 +93,7 @@ async function store(){
   const settings=studioProjects.capture();
   const created=new Date().toISOString();
   const record={key:crypto.randomUUID?.()||crypto.getRandomValues(new Uint32Array(4)).join('-'),created,version:id('studioBuildVersion').textContent,
-   name:name.value.trim()||JSON.parse(settings).projectName+' · '+created.slice(11,19),settings,
+   name:name.value.trim()||JSON.parse(settings).projectName+' / '+created.slice(11,19),settings,
    c:Object.fromEntries(['nx','ny','ns','nout','domain','dt','dz','dx','dy','dim','x0','y0','il','xl','step','az','modelMethod','freq','seed'].map(k=>[k,c[k]])),
    bytes:arr.byteLength};
   if(c.regional)record.c.regional={zone:c.regional.zone,south:c.regional.south};
@@ -118,7 +118,7 @@ async function refresh(){
     const useRecent=recent&&recent.date>=Math.max(imported?.date||0,Date.parse(r.created));
     const useImported=imported&&imported.date>=Date.parse(r.created);
     const title=active?current.projectName:useRecent?recent.name:useImported?imported.name:metadata.projectName;
-    add(group,'summary',title+' · '+(metadata.libraryId?.slice(0,8)||'Legacy'));
+    add(group,'summary',title+' / '+(metadata.libraryId?.slice(0,8)||'Legacy'));
     async function settings(){
      if(active){
       const text=studioProjects.capture();
@@ -150,10 +150,10 @@ async function refresh(){
    const unit=c.domain==='Depth'?' m':' ms',interval=verticalStep(c);
    const extent=(base,count)=>base+'–'+(base+(count-1)*c.step);
    const fields=[
-    [c.dim,c.modelMethod,c.domain,metadata.structure].filter(Boolean).join(' · '),
-    'IL '+extent(c.il,c.ny)+' · XL '+extent(c.xl,c.nx)+' · Bin '+c.dx+(c.ny>1?' × '+c.dy:'')+' m',
-    c.ns+' samples · '+interval+unit+' interval · 0–'+Number(((c.ns-1)*interval).toFixed(5))+unit,
-    [r.version,r.created.slice(0,19)+' UTC',(r.bytes/1048576).toFixed(2)+' MiB','Seed '+c.seed].join(' · ')
+    [c.dim,c.modelMethod,c.domain,metadata.structure].filter(Boolean).join(' / '),
+    'IL '+extent(c.il,c.ny)+' / XL '+extent(c.xl,c.nx)+' / Bin '+c.dx+(c.ny>1?' × '+c.dy:'')+' m',
+    c.ns+' samples / '+interval+unit+' interval / 0–'+Number(((c.ns-1)*interval).toFixed(5))+unit,
+    [r.version,r.created.slice(0,19)+' UTC',(r.bytes/1048576).toFixed(2)+' MiB','Seed '+c.seed].join(' / ')
    ];
    add(item,'p',fields.join('\n')).className='runMetadata';
    item.dataset.domain=c.domain;item.dataset.bytes=r.bytes;
@@ -291,7 +291,7 @@ const grid=add(viewer,'div');grid.className='libGrid';
 let source,label,x,y,z,peak,start,count;
 const panels=['Inline','Crossline','Horizontal slice','Trace'].map((title,i)=>{
  const box=add(grid,'div');add(box,'strong',title);
- const cv=add(box,'canvas');cv.tabIndex=0;cv.setAttribute('aria-label',title+' · click or use arrow keys');
+ const cv=add(box,'canvas');cv.tabIndex=0;cv.setAttribute('aria-label',title+' / click or use arrow keys');
  cv.onclick=e=>{
   const {cols,rows,value}=section(i);
   const [u,v]=sectionPick(cv,e,cols,rows,value);
@@ -314,7 +314,7 @@ function openViews(data,title){
  source=data;label=title;const {nx,ny,ns}=data.c;
  x=nx>>1;y=ny>>1;z=ns>>1;peak=0;
  for(let j=0;j<data.arr.length;j++)peak=Math.max(peak,Math.abs(data.arr[j]));
- scale.textContent='Blue −'+peak.toPrecision(4)+'  ·  White 0  ·  Red +'+peak.toPrecision(4);
+ scale.textContent='Blue −'+peak.toPrecision(4)+'  /  White 0  /  Red +'+peak.toPrecision(4);
  peak=peak||1;zoom.value='1';
  grid.classList.toggle('lineOnly',ny===1);
  for(const i of [1,2])panels[i].parentElement.hidden=ny===1;
@@ -340,7 +340,7 @@ function drawViews(){
  const sample=(a,b,t)=>arr[(b*nx+a)*ns+t];
  const unit=c.domain==='Depth'?' m':' ms',coord=t=>(t*verticalStep(c)).toFixed(2);
  const il=c.il+y*c.step,xl=c.xl+x*c.step;
- readout.textContent=label+' · IL '+il+' · XL '+xl+' · '+coord(z)+unit+' · Amplitude '+sample(x,y,z).toPrecision(5)+' · '+(ny===1?'2D line · ':'')+'Click or use arrows';
+ readout.textContent=label+' / IL '+il+' / XL '+xl+' / '+coord(z)+unit+' / Amplitude '+sample(x,y,z).toPrecision(5)+' / '+(ny===1?'2D line / ':'')+'Click or use arrows';
  panels.forEach((cv,i)=>{
   if(cv.parentElement.hidden)return;
   const dpr=Math.min(devicePixelRatio||1,3);
@@ -352,8 +352,8 @@ function drawViews(){
   const range=coord(start)+'–'+coord(start+count-1)+unit;
   const xs='XL '+c.xl+'–'+(c.xl+(nx-1)*c.step),ys='IL '+c.il+'–'+(c.il+(ny-1)*c.step);
   cv.previousElementSibling.textContent=[
-   'Inline '+il+' · '+xs+' · '+range,'Crossline '+xl+' · '+ys+' · '+range,
-   'Slice '+coord(z)+unit+' · '+xs+' · '+ys,'Trace · '+range+' · ±'+peak.toPrecision(4)
+   'Inline '+il+' / '+xs+' / '+range,'Crossline '+xl+' / '+ys+' / '+range,
+   'Slice '+coord(z)+unit+' / '+xs+' / '+ys,'Trace / '+range+' / ±'+peak.toPrecision(4)
   ][i];
   if(i===3){
    g.fillStyle='#101926';g.fillRect(0,0,w,h);

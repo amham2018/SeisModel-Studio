@@ -97,9 +97,9 @@
     function summarize() {
         try{
             const c=config(true),count=c.regional.horizons.length;
-            report('regionalSyntheticSummary',regionalGet(c.regional.regionId).name+' · '+c.dim+' · '
-                +c.nx.toLocaleString()+' × '+c.ny.toLocaleString()+' bins · '+count+' '+(count===1?'horizon':'horizons')
-                +' · '+c.regional.source.title);
+            report('regionalSyntheticSummary',regionalGet(c.regional.regionId).name+' / '+c.dim+' / '
+                +c.nx.toLocaleString()+' × '+c.ny.toLocaleString()+' bins / '+count+' '+(count===1?'horizon':'horizons')
+                +' / '+c.regional.source.title);
         }catch(error){report('regionalSyntheticSummary',error.message);}
     }
 
@@ -435,8 +435,8 @@
 
     function showQc(c, windowLabel) {
         const {bins,minWater,maxWater,maxPrimaryTwt,intervals}=c.regional.qc;
-        report('regionalSyntheticQc',bins.toLocaleString()+' bins checked · Water depth '
-            +minWater.toFixed(1)+'–'+maxWater.toFixed(1)+' m · Latest primary '
+        report('regionalSyntheticQc',bins.toLocaleString()+' bins checked / Water depth '
+            +minWater.toFixed(1)+'–'+maxWater.toFixed(1)+' m / Latest primary '
             +maxPrimaryTwt.toFixed(3)+' s TWT'+windowLabel);
         $('regionalQcIntervals').replaceChildren(...intervals.map(interval=>{
             const row=document.createElement('tr');
@@ -586,15 +586,15 @@
             const isCurrent=()=>regionalWorkspaceActive&&revision===liveRevision&&!active();
             report('regionalSyntheticQc','Checking every survey bin…');
             const bottom=await regionalScan(c,isCurrent,fraction=>{
-                report('regionalSyntheticQc','Checking survey bins · '+Math.floor(fraction*100)+'%');
+                report('regionalSyntheticQc','Checking survey bins / '+Math.floor(fraction*100)+'%');
             });
             if(bottom===null||!isCurrent())return;
             const ns=c.domain==='Time'?regionalTimeSamples(c):Math.round(bottom/c.dz)+1;
             validate({...c,ns});
             const label=c.domain==='Time'
-                ?' · Time window '+((ns-1)*c.dt/1000).toFixed(3)+' s'
+                ?' / Time window '+((ns-1)*c.dt/1000).toFixed(3)+' s'
                     +(ns>c.ns?' after automatic extension':'')
-                :' · Depth window 0–'+bottom+' m';
+                :' / Depth window 0–'+bottom+' m';
             showQc(c,label);
         } catch(error) {
             report('regionalSyntheticQc',error.message);
@@ -622,7 +622,7 @@
             const qc=D?.c.regional?.qc;
             if (studioPerf.modelTask?.state==='Complete' && qc) {
                 showQc(D.c,D.c.domain==='Time'
-                    ?' · Time window '+((D.c.ns-1)*D.c.dt/1000).toFixed(3)+' s':'');
+                    ?' / Time window '+((D.c.ns-1)*D.c.dt/1000).toFixed(3)+' s':'');
             } else {
                 report('regionalSyntheticQc',studioPerf.modelTask?.state==='Superseded'?'':$('status').textContent);
             }
@@ -695,17 +695,17 @@
         const {enabled,survey,horizons,top} = regionalState;
         $('regionalProvenance').disabled = !enabled;
         const id=catalogueRegion(), region=regionalGet(id);
-        report('regionalMode',region.name+' horizons · '+(enabled?'assigned Vp, Vs and density':'apply a geographic survey to use this catalogue.'));
+        report('regionalMode',region.name+' horizons / '+(enabled?'assigned Vp, Vs and density':'apply a geographic survey to use this catalogue.'));
         const dutch=enabled&&id===regionalDefaultId;
         $('regionalDgmControls').hidden=!dutch;
         $('regionalAddDgm').disabled=!dutch||addingPublished;
         publishedControls(id,enabled,horizons);
         if(survey){
             const source=regionalSource(survey.regionId);
-            report('regionalSeabedRegion',regionalGet(survey.regionId).name+' · '+source.title+' · '+source.datum+' datum');
+            report('regionalSeabedRegion',regionalGet(survey.regionId).name+' / '+source.title+' / '+source.datum+' datum');
         }
-        const active=enabled?'Active · '+regionalGet(survey.regionId).name+' · WGS 84 / UTM '+survey.zone+(survey.south?'S':'N')
-            +' · '+regionalCrs(survey.zone,survey.south)+' · '+regionalSource(survey.regionId).datum+' datum. Seismic output is synthetic.'
+        const active=enabled?'Active / '+regionalGet(survey.regionId).name+' / WGS 84 / UTM '+survey.zone+(survey.south?'S':'N')
+            +' / '+regionalCrs(survey.zone,survey.south)+' / '+regionalSource(survey.regionId).datum+' datum. Seismic output is synthetic.'
             :'Synthetic model active.';
         report('regionalSurveyStatus',active+(enabled&&survey.regionId!==regionSelect.value?' Apply the new survey to switch regions.':''));
         const list=$('regionalHorizonList'), intervals=$('regionalIntervals');
@@ -717,8 +717,8 @@
             const entry = document.createElement('details'), summary = document.createElement('summary'), meta = document.createElement('p');
             summary.textContent = h.name + (h.source.kind==='analogue'?' (survey mean)':'') + (h.included ? '' : ' (excluded)');
             meta.className = 'note';
-            meta.textContent = [h.source.kind+' · '+h.crs+' · '+h.reference+' · '+h.unit,h.source.provider,h.source.reference,
-                h.source.license,h.source.processing].join(' · ');
+            meta.textContent = [h.source.kind+' / '+h.crs+' / '+h.reference+' / '+h.unit,h.source.provider,h.source.reference,
+                h.source.license,h.source.processing].join(' / ');
             const controls = document.createElement('div');
             controls.className = 'regional-actions';
             for (const [label,op,disabled] of [[h.included?'Exclude':'Include','toggle',false],['Move up',indexes[position-1],position===0],

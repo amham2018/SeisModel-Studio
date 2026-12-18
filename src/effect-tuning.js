@@ -29,7 +29,7 @@
    for(const [button,title,keys,inline] of buttons){
      const changed=keys.some(k=>effectDefaults[k]!==undefined?num(k)!==effectDefaults[k]:val(k)!==($(k).defaultValue??val(k)));
      button.dataset.edited=String(changed);
-     button.textContent=(inline?'Advanced':title+' · Advanced')+(changed?' •':'');
+     button.textContent=(inline?'Advanced':title+' / Advanced')+(changed?' •':'');
    }
  }
  function controls(host,keys){
@@ -45,7 +45,7 @@
      label.append(fieldName(k),control);
      const hint=document.createElement('small');
      if(control.type==='number'){
-       hint.textContent=[control.min!==''&&control.max!==''?control.min+' – '+control.max:'',control.step&&control.step!=='any'?'Step '+control.step:''].filter(Boolean).join(' · ');
+       hint.textContent=[control.min!==''&&control.max!==''?control.min+' – '+control.max:'',control.step&&control.step!=='any'?'Step '+control.step:''].filter(Boolean).join(' / ');
        label.append(hint);
      }
      host.append(label);
@@ -61,7 +61,7 @@
      for(const k of ['ghostWaterVelocity','gunDepth','receiverDepth','fxGhostAngle'])$('tune_'+k).disabled=!geometry;
      note=['gunDepth','receiverDepth'].map((k,i)=>{
        const ms=geometry?2000*v(k)*Math.cos(v('fxGhostAngle')*Math.PI/180)/v('ghostWaterVelocity'):v(i?'receiverDelay':'ghostDelay');
-       return (i?'Receiver':'Source')+' '+(ms>0&&isFinite(ms)?ms.toFixed(2)+' ms · first notch '+(1000/ms).toFixed(1)+' Hz':'—');
+       return (i?'Receiver':'Source')+' '+(ms>0&&isFinite(ms)?ms.toFixed(2)+' ms / first notch '+(1000/ms).toFixed(1)+' Hz':'—');
      }).join('  /  ');
    }else if(current==='Scattering coda'){
      note='Maximum delay '+((v('geoTailCount')+v('geoTailJitter')/100)*v('geoTailInterval')).toFixed(2)+' wavelet periods';

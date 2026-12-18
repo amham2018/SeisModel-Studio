@@ -232,7 +232,7 @@ try{
  await page.locator('#pre46GatherCount').fill('3');
  await page.locator('#pre46ApplySampling').click();
  await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
- assert.match(await page.locator('#pre46ResultSummary').textContent(),/31 traces per gather · 3 gathers · 93 total traces/);
+ assert.match(await page.locator('#pre46ResultSummary').textContent(),/31 traces per gather \/ 3 gathers \/ 93 total traces/);
  assert.equal(await page.locator('#pre46GatherSelect option').count(),3);
  await page.locator('#pre46GatherSelect').selectOption('2');
  assert.match(await page.locator('#pre46ResultSummary').textContent(),/viewing 3 \/ 3/);
@@ -240,7 +240,7 @@ try{
  await page.locator('#pre46GatherCount').fill('1');
  await page.locator('#pre46ApplySampling').click();
  await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
- assert.match(await page.locator('#pre46ResultSummary').textContent(),/21 traces per gather · 1 gathers/);
+ assert.match(await page.locator('#pre46ResultSummary').textContent(),/21 traces per gather \/ 1 gathers/);
  await page.locator('#pre46Display').selectOption('gray');assert.notEqual(await signature(),initialPlot);
  await page.locator('#pre46Display').selectOption('wiggle');assert(await page.locator('#pre46Results').isVisible());
  await page.locator('#pre46Display').selectOption('wiggleNeg');
@@ -422,7 +422,7 @@ try{
  await page.locator('#regionalRegion').selectOption('taranaki');
  await page.waitForFunction(()=>!regionalSurveyPending&&regionalState.survey?.regionId==='taranaki');
  assert.match(await page.locator('#regionalSurveySummary').textContent(),/Taranaki Basin/);
- assert.match(await page.locator('#regionalSurveyStatus').textContent(),/Active · Taranaki Basin/);
+ assert.match(await page.locator('#regionalSurveyStatus').textContent(),/Active \/ Taranaki Basin/);
  await createRegional();
  await page.waitForFunction(()=>!liveDirty&&D?.c.regional?.regionId==='taranaki');
  const newRegion=await page.evaluate(()=>{

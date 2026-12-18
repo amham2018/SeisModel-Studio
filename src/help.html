@@ -77,7 +77,7 @@
     }
     dialog.querySelector('#helpCount').textContent=count+' of '+entries.length+' entries';
     list.replaceChildren();
-    add(list,'p',count?'a = sample · N = count · Δ = step · μ = mean · σ = standard deviation · Vp, Vs = P and S speeds · ρ = density · Z = impedance. Time is in seconds and depth in metres unless indicated. Symbols are local to each method.':'No matches. Try a shorter search or reset the filters.').className='notation';
+    add(list,'p',count?'a = sample / N = count / Δ = step / μ = mean / σ = standard deviation / Vp, Vs = P and S speeds / ρ = density / Z = impedance. Time is in seconds and depth in metres unless indicated. Symbols are local to each method.':'No matches. Try a shorter search or reset the filters.').className='notation';
     list.append(fragment);
     list.scrollTop=0;
  }
