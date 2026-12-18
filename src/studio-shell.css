@@ -239,3 +239,37 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
   #workspace article .plot-actions :is(span,output,strong){font-size:var(--ws-size)!important}
  }
 }
+
+/* Survey geometry uses a property list so wrapping never offsets paired values. */
+@layer shell {
+ #workspace #parameterScroll #step0 > .grid {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr)!important;
+   gap:3px!important;
+ }
+ #workspace #parameterScroll #step0 > .grid > div {
+   display:grid!important;
+   grid-template-columns:minmax(0,1fr) clamp(82px,38%,136px)!important;
+   gap:6px!important;align-items:center!important;
+   margin:0!important;padding:0!important;min-width:0!important;
+ }
+ #workspace #parameterScroll #step0 label {
+   margin:0!important;line-height:1.22!important;
+   white-space:normal!important;min-width:0!important;
+ }
+ #workspace #parameterScroll #step0 :is(select,input) {
+   width:100%!important;min-width:0!important;margin:0!important;
+   padding-inline:4px!important;font-variant-numeric:tabular-nums;
+ }
+ #workspace #parameterScroll #step0 input:read-only {
+   background:var(--seg)!important;border-color:transparent!important;
+ }
+ #workspace #parameterScroll #step0 .group-heading {
+   margin:5px 0 2px!important;padding:6px 0 0!important;
+   font:600 max(10px,calc(var(--ws-size) - 1px))/1.3 var(--font)!important;
+   color:var(--muted)!important;letter-spacing:.055em!important;
+ }
+ #workspace #parameterScroll #step0 h2 {
+   font-size:calc(var(--ws-size) + 1px)!important;margin-bottom:2px!important;
+ }
+}
