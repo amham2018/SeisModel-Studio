@@ -1,0 +1,40 @@
+<style>
+#surveyDesigner{width:min(710px,95vw);max-height:92dvh;overflow:auto;padding:0;background:var(--panel);color:var(--text);border:1px solid var(--line2)}
+#surveyDesigner :is(header,footer,.planBar){display:flex;gap:7px;align-items:center;flex-wrap:wrap;padding:10px 14px}
+#surveyDesigner :is(header,footer){background:var(--bar);position:sticky;z-index:1}
+#surveyDesigner header{top:0;border-bottom:1px solid var(--line)}
+#surveyDesigner footer{bottom:0;border-top:1px solid var(--line);justify-content:flex-end}
+#surveyDesigner strong{margin-right:auto;font-size:14px}
+#surveyDesigner button{width:auto}
+#surveyDesigner .planBar :is(input,select){flex:1 1 130px;min-width:0;width:0}
+#surveyDesigner .planGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(265px,100%),1fr));gap:15px;padding:0 14px 12px}
+#surveyDesigner label{display:grid;grid-template-columns:1fr 95px;align-items:center;gap:4px;margin:4px 0}
+#surveyDesigner label :is(input,select){width:100%}
+#surveyDesigner h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin:8px 0;color:var(--accent)}
+#surveyDesigner table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#surveyDesigner :is(td,th){padding:5px 2px;border-bottom:1px solid var(--line);text-align:right}
+#surveyDesigner :is(td,th):first-child{text-align:left}
+#surveyDesigner p{line-height:1.5;color:var(--muted);margin:8px 0}
+#surveyDesigner #planStatus{flex:1 1 220px;overflow-wrap:anywhere}
+#surveyDesigner #planApply{background:var(--ws-primary);color:white}
+#planOpen{width:100%;margin:4px 0}
+</style>
+<dialog id="surveyDesigner" aria-labelledby="planHeading">
+<header><strong id="planHeading">Survey designer</strong><button id="planReset">Reload current</button></header>
+<div class="planBar"><select id="planProfiles" aria-label="Load configuration"><option value="">Load configuration…</option></select>
+<input id="planName" maxlength="40" placeholder="New profile name" aria-label="New profile name">
+<button id="planSave">Save locally</button><button id="planDelete" disabled>Delete</button></div>
+<div class="planGrid">
+<div><h3>Acquisition grid</h3><div id="planFields"></div>
+<h3>Sampling targets</h3><div id="planTargets"></div>
+<button id="planSuggest">Use recommended spacing</button>
+</div>
+<div><h3>Design review</h3>
+<table><thead><tr><th>Metric</th><th>Current</th><th>Proposed</th></tr></thead><tbody id="planReport"></tbody></table>
+<h3>Sampling guidance</h3><p id="planLimits"></p>
+<p>Assumes zero-offset reflections in constant velocity. Maximum dip applies along both axes. The safety factor reduces the Nyquist spacing. Set the upper frequency to the highest useful signal frequency.</p>
+<p>Volume estimates use the current depth extent or specified time samples for one float32 stack. Apply checks the new depth extent. Processing needs additional memory. Profiles stay in this browser. Profiles store the active sampling domain’s fields. Only grid and sampling values transfer to the project.</p>
+</div></div>
+<footer><span id="planStatus" role="status"></span><button id="planCancel">Cancel</button><button id="planApply">Apply design</button></footer>
+</dialog>
+<script>@@SEIS_INCLUDE:src/survey-designer.js@@</script>

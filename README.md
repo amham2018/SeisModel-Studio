@@ -323,3 +323,9 @@ Open ☰ in the header for projects, views and analysis. In **Dataset library**,
 Project JSON includes bookmarks and processing stages. Bookmarks are disabled on incompatible survey geometry. Stored volumes are separate from JSON. Run the workstation checks with Node and Playwright using `node tests/workspace.mjs`. The browser regression also runs them.
 
 [Custom geological modeling and trace comparison](GEOLOGY.md)
+
+### Survey designer · 6.1.69
+
+Open Survey geometry → Survey designer on a layered Earth model. Choose a 2D line or 3D block, or edit the current acquisition grid. Set the minimum velocity, highest useful frequency, maximum dip, safety factor and volume budget. Use recommended spacing updates the proposed bins and the active vertical interval. Time designs keep the sample count, so check the resulting record duration. Apply design uses the current Live or manual generation setting. Cancel leaves the main grid untouched.
+
+For zero-offset reflections, the lateral spacing target is v / (4 f sin(dip) S), the depth target is v / (4 f S), and the time target in milliseconds is 500 / (f S), where S is the safety factor. These bounds are screening estimates for constant velocity. The budget covers one float32 stack, excluding processing overhead. The depth estimate uses the current extent until Apply checks the proposed model. Local profiles save the active survey and target fields in this browser. Select the matching time or depth domain before loading a profile. Existing coordinates, geology and wavelet settings are preserved.
