@@ -244,10 +244,13 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
 @layer shell {
  #workspace #parameterScroll #step0 > .grid {
    display:grid!important;
-   grid-template-columns:minmax(0,1fr)!important;
-   gap:3px!important;
+   --survey-row:calc(10.5 * var(--survey-font,var(--ws-size)) + 8px + var(--survey-value-width,96px));
+   grid-template-columns:repeat(auto-fill,min(100%,var(--survey-row)))!important;
+   justify-content:start!important;column-gap:20px!important;
+   row-gap:3px!important;
  }
  #workspace #parameterScroll #step0 > .grid > div {
+   grid-column:auto!important;
    display:grid!important;
    grid-template-columns:minmax(0,1fr) var(--survey-value-width,96px)!important;
    gap:6px!important;align-items:center!important;
@@ -290,7 +293,7 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
    font-size:var(--survey-font)!important;
   }
   html:not([data-density=comfortable]) #workspace #parameterScroll #step0 > .grid{
-   gap:2px!important;
+   row-gap:2px!important;
   }
  }
 }
