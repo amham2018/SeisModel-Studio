@@ -1,0 +1,40 @@
+<style>
+#tuneDialog{padding:0;width:min(690px,95vw);max-height:92dvh;border:1px solid var(--border,#708690);border-radius:12px;color:var(--text);background:var(--panel,#172831);overflow:auto;box-shadow:0 18px 80px #0006}
+#tuneDialog::backdrop{background:#06101b99}
+#tuneDialog form{display:flex;flex-direction:column;max-height:90dvh}
+#tuneDialog .tuneBar{display:flex;align-items:center;gap:8px;padding:14px 18px;flex-wrap:wrap}
+#tuneDialog .tuneBar strong{font-size:16px;flex:1}
+#tuneDialog .tuneMain{overflow:auto;min-height:0;padding:0 18px 10px;border-block:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+#tuneDialog p{font-size:13px;line-height:1.55;margin:12px 0;color:inherit}
+#tuneDialog .tuneGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px 18px}
+#tuneDialog label{display:flex;flex-direction:column;justify-content:end;font-size:13px;gap:4px;margin:0;color:inherit}
+#tuneDialog :is(select,input){width:100%;min-width:0;min-height:34px;font:14px var(--mono,monospace)}
+#tuneDialog button{width:auto;min-height:32px}
+#tuneDialog small{font-size:11px;opacity:.85}
+#tuneDialog h4{margin:12px 0;font-size:13px;color:inherit}
+#tuneDialog #tuneError{font-weight:600;margin:0 18px}
+#tuneDialog #tuneReset{margin-right:auto}
+.tuneTools{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.tuneTools button,#geoOptions .tuneOpen{font-size:12px;min-height:28px;width:auto;max-width:100%;white-space:normal;padding:4px 8px}
+#geoOptions .grid{align-items:end}
+#geoOptions .grid>div>label{display:flex!important;align-items:flex-end;min-height:2.6em}
+#geoOptions .grid>div{align-self:end;min-width:0}
+#geoOptions .tuneOpen{margin-top:5px;width:100%}
+.tuneOpen[data-edited="true"]{border-color:var(--accent);font-weight:bold}
+@media(max-width:500px){#tuneDialog .tuneBar{padding:10px;gap:4px}#tuneDialog button{font-size:12px;padding:5px 8px}}
+</style>
+<dialog id="tuneDialog" aria-labelledby="tuneTitle">
+<form id="tuneForm">
+<div class="tuneBar"><strong id="tuneTitle"></strong><button id="tuneClose" type="button">Close</button></div>
+<div class="tuneMain">
+<p id="tuneNote"></p>
+<div class="tuneGrid" id="tuneBasic"></div>
+<h4>Advanced parameters</h4>
+<div class="tuneGrid" id="tuneExtra"></div>
+<p id="tuneInfo" role="status"></p>
+</div>
+<p id="tuneError" role="alert"></p>
+<div class="tuneBar"><button id="tuneReset" type="button">Reset advanced</button><button id="tuneCancel" type="button">Cancel</button><button class="primary" type="submit" id="tuneApply">Apply</button></div>
+</form>
+</dialog>
+<script>@@SEIS_INCLUDE:src/effect-tuning.js@@</script>

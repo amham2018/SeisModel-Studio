@@ -29,3 +29,24 @@ Vs zero inherits the host Vp/Vs relationship. Explicit Vs affects elastic coeffi
 These are vertical-path approximations. For each traversed body interval the attenuation exponent uses π times the reference frequency times two-way interval time divided by Qp. The wavelet bandwidth also narrows empirically. Loss adds to global Q. Two-way transmission multiplies deeper amplitudes by 1 − R² at each crossed body boundary using normal-incidence impedance reflectivity. Coda adds six seeded, decaying wavelets. Gas shadow uses the built-in gas controls. No extra gas delay is added in Custom mode.
 
 Trace comparisons recompute the generated configuration before lateral processing. The residual includes any interaction with other selected trace effects. Spectra show the transform of each trace including the time-domain residual. The comparison is a single-bin diagnostic. It does not solve elastic wave propagation or estimate intrinsic Q from observations.
+
+## Advanced effect windows (6.1.65)
+
+Open **Advanced** directly beneath a Custom effect. Other effects have named Advanced buttons inside the corresponding panel. A dot marks a changed advanced value. The switch or strength controls whether the effect contributes. Editing a parameter does not automatically turn its effect on.
+
+**Apply** commits the whole window. Live updates then queue generation. With live updates off, regenerate manually. **Reset advanced** restores the lower group in the draft. **Cancel**, **Close** and Escape discard the draft. Save the project to reproduce the settings and seed.
+
+| Window | Experiment |
+| --- | --- |
+| Transmission | Start at weight 100%, exponent 2, threshold 0 and floor 0. Test a lower weight or skip weak boundaries using the absolute reflection threshold. The floor bounds cumulative transmission only. |
+| Body Qp | Vary absorption and bandwidth weights separately. A reference of 0 uses the wavelet frequency. Minimum bandwidth limits body narrowing before other wavelet factors. |
+| Diffraction | Set moveout velocity to 0 for RMS, or specify at least 300 m/s. Separate event gain and aperture taper from physical body contrast. |
+| Karst | Compare roughness, radial phase change, base separation, base reflection and secondary scatter. |
+| Gas shadow | Vary lateral radius, taper, onset and recovery in metres below the modeled shadow onset. For persistent loss leave recovery at zero. |
+| Coda | Set the number, spacing, timing jitter, decay, bandwidth and seed offset. The maximum delay estimate is in wavelet periods. Late arrivals may fall outside the record. |
+
+The other windows cover impedance events, heterogeneity, attenuation, ghosts, multiples, conversion and imaging, migration smiles, swings, random and coherent noise, trace defects, lateral amplitude, spatial variation and imaging artifacts. Related effects share a window. Some windows consolidate existing parameters.
+
+For marine ghosts the incidence angle applies to depth geometry only. The reported first notch is the reciprocal of delay, an ideal reference for a negative ghost of equal bandwidth. Changing bandwidth changes cancellation. The processing laboratory imports model delays and amplitudes, and its inverse filter assumes matching bandwidths.
+
+These controls use the browser synthesis engine. They are empirical or vertical-path adjustments. Verify sampling and recording length before interpreting high bandwidths or long delays. Returning advanced settings to their defaults retains legacy behavior.

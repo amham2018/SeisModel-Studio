@@ -13,7 +13,7 @@ function ghostTiming(){
  $('ghostDepths').hidden=!geometry;
  for(const key of ['ghostDelay','receiverDelay'])$(key).closest('.effect-slider').hidden=!!geometry;
  if(!geometry)return;
- const c={ghostGeometry:geometry,ghostWaterVelocity:num('ghostWaterVelocity'),gunDepth:num('gunDepth'),receiverDepth:num('receiverDepth')};
+ const c={fxGhostAngle:num("fxGhostAngle"),ghostGeometry:geometry,ghostWaterVelocity:num('ghostWaterVelocity'),gunDepth:num('gunDepth'),receiverDepth:num('receiverDepth')};
  let text;
  try{
   ghostDelays(c);

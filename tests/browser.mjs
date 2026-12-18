@@ -497,3 +497,4 @@ await import('./advanced-effects.mjs');
 await import('./effects-workflow.mjs');
 
 await import('./geology.mjs');
+await import('./effect-tuning.mjs');
