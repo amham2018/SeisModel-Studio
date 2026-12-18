@@ -8,7 +8,7 @@ body{display:flex!important;flex-direction:column;height:100dvh!important;overfl
 .brand{font-size:16px!important;letter-spacing:-.45px;color:var(--textStrong)!important}
 .brand svg{width:30px;margin-right:5px}
 .brand span{color:var(--accent)!important}
-:where(.topbar,#modelingWorkflow,#wsExplorer,#wsDeck,#wsStatus,.desktop-controls-label) button:not(:where(#bSearchResults button)){display:inline-flex!important;align-items:center!important;justify-content:center;gap:6px;background:transparent!important;color:var(--text)!important;border:1px solid transparent!important;box-shadow:none!important;padding:5px 7px!important;width:auto!important;min-width:0!important;min-height:29px!important;font:500 12px var(--font)!important;border-radius:5px!important;white-space:nowrap;transform:none!important;clip-path:none!important}
+:where(.topbar,#modelingWorkflow,#wsExplorer,#wsDeck,#wsStatus,.desktop-controls-label) button:not(:where(#bSearchResults button)){display:inline-flex!important;align-items:center!important;justify-content:center;gap:6px;background:transparent!important;color:var(--text)!important;border:1px solid transparent!important;box-shadow:none!important;padding:3px 6px!important;width:auto!important;min-width:0!important;min-height:var(--ws-control)!important;font:500 clamp(11px,calc(var(--ws-size) - 1px),13px) var(--font)!important;border-radius:5px!important;white-space:nowrap;transform:none!important;clip-path:none!important}
 :is(.topbar,#modelingWorkflow,#wsExplorer,#wsDeck,#wsStatus) button:enabled:hover{background:var(--ws-hover)!important}
 :where(#modelingWorkflow,#wsExplorer,#wsDeck) button:is([aria-selected=true],[aria-pressed=true],[aria-current=true]){background:var(--ws-tint)!important;color:var(--accent)!important}
 #wsProject{border-left:1px solid var(--line);padding-left:8px}
@@ -57,7 +57,7 @@ kbd{margin-left:auto;border:1px solid var(--line2);padding:1px 4px;border-radius
 #workspace #parameterScroll{padding:12px!important}
 .desktop-controls-label,#wsCompute{border-bottom:1px solid var(--line);padding:8px 12px!important;font-size:13px!important}
 #wsCollapse{margin-left:auto}
-#parameterScroll label{font:450 12px/16px var(--font)!important;margin-bottom:4px!important}
+#parameterScroll label{font:500 var(--ws-size)/1.35 var(--font)!important;margin-bottom:4px!important}
 #parameterScroll .grid{gap:8px!important;align-items:end!important}
 #parameterScroll h2{font-size:15px!important;margin:0 0 10px!important}
 #parameterScroll .group-heading{font:600 12px var(--font)!important;padding-top:10px!important}
@@ -169,4 +169,26 @@ dialog::backdrop{background:#040b16aa}
 @layer shell {
 body #wsRail #wsRegion>summary{color:var(--text)!important;background:transparent!important}
 body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!important;background:var(--ws-tint)!important;box-shadow:inset 3px 0 var(--accent)!important;font-weight:650!important}
+}
+
+@layer shell {
+ #wsSettings{width:min(480px,94vw)!important;max-height:90dvh!important;overflow:auto}
+ #wsSettings #wsOptions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:12px;align-items:end;padding-block:12px;border-block:1px solid var(--line)}
+ #wsOptions label{display:grid;gap:4px;min-width:0}
+ #wsOptions select{width:100%;min-width:0}
+ :is(dialog,[role=dialog]){font-size:var(--ws-size)!important;border-radius:8px!important;box-shadow:var(--ws-shadow)!important}
+ :is(dialog,[role=dialog]) :is(h2,h3,.tuneBar strong){font-size:calc(var(--ws-size) + 2px)!important;letter-spacing:-.015em}
+ :is(dialog,[role=dialog]) :is(label,p,th,td,legend,summary){font-size:var(--ws-size)!important;line-height:1.4!important}
+ :is(dialog,[role=dialog],#workspace) :is(input[type=number],input[type=text],input[type=search],select:not([multiple],[size])){
+   box-sizing:border-box!important;min-width:0;min-height:var(--ws-control)!important;height:var(--ws-control)!important;
+   padding-block:2px!important;padding-inline:6px!important;font-size:var(--ws-size)!important;line-height:1.25!important;border-radius:4px!important;
+ }
+ :is(dialog,[role=dialog],#workspace) input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+ :is(dialog,[role=dialog],#workspace article) button:not(.studio-help-trigger,.palette-option,.studio-preset-row,[aria-label]:has(svg:only-child)){
+   min-height:var(--ws-control)!important;height:auto!important;padding:3px 7px!important;
+   font-size:var(--ws-size)!important;line-height:1.25!important;border-radius:4px!important;
+ }
+ #tuneDialog .tuneBar{padding:9px 14px!important}
+ #tuneDialog .tuneGrid{gap:8px 14px!important}
+ #tuneDialog .tuneMain{padding-inline:14px!important}
 }

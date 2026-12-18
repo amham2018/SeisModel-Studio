@@ -35,7 +35,7 @@
 :root[data-density="compact"] { --ws-size:12px; --ws-control:24px; }
 :root[data-density="comfortable"] { --ws-size:14px; --ws-control:34px; }
 @media (pointer:coarse) {
-  :root[data-theme][data-density], :root[data-theme] { --ws-control:40px; }
+  :root[data-theme][data-density], :root[data-theme] { --ws-control:40px!important; }
 }
 
 /* Light and dark are also the bases for the original named color themes. */

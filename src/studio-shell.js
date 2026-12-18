@@ -119,8 +119,21 @@ errors.onchange=()=>{
 document.dispatchEvent(new Event('studio-error-preference'));
 const density=by('wsDensity');
 function setDensity(value){root.dataset.density=density.value=preferences.density=value;persist();resize()}
-setDensity(['compact','standard','comfortable'].includes(preferences.density)?preferences.density:'standard');
+setDensity(['compact','standard','comfortable'].includes(preferences.density)?preferences.density:'compact');
 density.onchange=()=>setDensity(density.value);
+for(const [key,label,property,values] of [
+ ['textSize','Text size','--ws-size',[11,12,13,14]],
+ ['fieldHeight','Control height','--ws-control',[24,26,28,32,36]]
+]){
+ const field=node('label',null,options,label);
+ const select=node('select','ws'+key,field);
+ select.add(new Option('Use density',''));
+ for(const px of values)select.add(new Option(px+' px',String(px)));
+ select.value=values.includes(preferences[key])?String(preferences[key]):'';
+ const apply=()=>root.style.setProperty(property,select.value?select.value+'px':'');
+ apply();
+ select.onchange=()=>{preferences[key]=Number(select.value);apply();persist();resize()};
+}
 const reset=button(options,'wsReset','Reset workspace layout','undo',()=>{
  preferences.width=292;preferences.ratio=56;preferences.rail=182;
  parameters(true);showRail(true);layout('split');sizes();settings.close();

@@ -634,13 +634,13 @@ if(paper){
  ctx.putImageData(image,left,top);
 }
 if(traces){
-ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();ctx.globalAlpha=paper?1:.72;
+ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();ctx.globalAlpha=(paper?1:.72)*Math.min(100,Math.max(5,num("wiggleOpacity")||100))/100;
 let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style),neg=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style),line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
 // Trace selection is explicit. Resizing changes the pen width, never the stride.
 const skip=Math.max(1,Math.min(1000,Math.round(num('traceSkip'))||1));
 const spacing=W*skip/nx,dx=spacing*num('wiggleWidth');
 const first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
-const pen=Math.min(paper?1:.8,spacing*((pos||neg) ? .22 : .32));
+const pen=Math.min(3,Math.max(.25,num("wigglePen")||1))*Math.min(paper?1:.8,spacing*((pos||neg) ? .22 : .32));
 ctx.lineJoin='round';
 const summary=skip===1?'Wiggle · all traces':'Wiggle · 1 in '+skip;
 if($('displayModeSummary').textContent!==summary)$('displayModeSummary').textContent=summary;
@@ -694,7 +694,7 @@ studioNativeAxes(cv,w,h,{L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,R:STUDIO_PLOT_LEFT
 viewInfo={at,cols,rows,mode,W,H,xi,yi};
 }
 studioWatchPlots(['view','model'],()=>{draw();model();});
-for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
+for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','traceSkip','wigglePen','wiggleOpacity','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
 for(let id of ['display','gain','palette','io'])$(id).addEventListener('input',()=>{draw();model()});
 function cursorUV(e){const p=studioPlotPointer($('view'),e);return [p.x-STUDIO_PLOT_LEFT,p.y-STUDIO_PLOT_TOP];}
 

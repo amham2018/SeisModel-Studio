@@ -504,6 +504,10 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 <div><label for="traceSkip">Trace interval (1 = all)</label>
 <input id="traceSkip" max="1000" min="1" type="number" value="1"/></div>
 <div><button id="spreadTraces" type="button" title="Zoom horizontally around the center without skipping traces">Spread traces</button></div>
+<div><label for="wigglePen">Line weight (×)</label>
+<input id="wigglePen" type="number" min="0.25" max="3" step="0.25" value="1"/></div>
+<div><label for="wiggleOpacity">Trace opacity (%)</label>
+<input id="wiggleOpacity" type="number" min="5" max="100" step="1" value="100"/></div>
 <div><label for="wiggleWidth">Wiggle excursion</label>
 <input id="wiggleWidth" max="2" min="0.1" step="0.1" type="range" value="0.8"/></div>
 <div><label for="positiveColor">Positive lobe</label>
@@ -3453,13 +3457,13 @@ if(paper){
  ctx.putImageData(image,left,top);
 }
 if(traces){
-ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();ctx.globalAlpha=paper?1:.72;
+ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();ctx.globalAlpha=(paper?1:.72)*Math.min(100,Math.max(5,num("wiggleOpacity")||100))/100;
 let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style),neg=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style),line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
 // Trace selection is explicit. Resizing changes the pen width, never the stride.
 const skip=Math.max(1,Math.min(1000,Math.round(num('traceSkip'))||1));
 const spacing=W*skip/nx,dx=spacing*num('wiggleWidth');
 const first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
-const pen=Math.min(paper?1:.8,spacing*((pos||neg) ? .22 : .32));
+const pen=Math.min(3,Math.max(.25,num("wigglePen")||1))*Math.min(paper?1:.8,spacing*((pos||neg) ? .22 : .32));
 ctx.lineJoin='round';
 const summary=skip===1?'Wiggle · all traces':'Wiggle · 1 in '+skip;
 if($('displayModeSummary').textContent!==summary)$('displayModeSummary').textContent=summary;
@@ -3513,7 +3517,7 @@ studioNativeAxes(cv,w,h,{L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,R:STUDIO_PLOT_LEFT
 viewInfo={at,cols,rows,mode,W,H,xi,yi};
 }
 studioWatchPlots(['view','model'],()=>{draw();model();});
-for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','traceSkip','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
+for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','traceSkip','wigglePen','wiggleOpacity','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
 for(let id of ['display','gain','palette','io'])$(id).addEventListener('input',()=>{draw();model()});
 function cursorUV(e){const p=studioPlotPointer($('view'),e);return [p.x-STUDIO_PLOT_LEFT,p.y-STUDIO_PLOT_TOP];}
 
@@ -10648,7 +10652,7 @@ $('qSave').onclick=()=>{
 :root[data-density="compact"] { --ws-size:12px; --ws-control:24px; }
 :root[data-density="comfortable"] { --ws-size:14px; --ws-control:34px; }
 @media (pointer:coarse) {
-  :root[data-theme][data-density], :root[data-theme] { --ws-control:40px; }
+  :root[data-theme][data-density], :root[data-theme] { --ws-control:40px!important; }
 }
 
 /* Light and dark are also the bases for the original named color themes. */
@@ -11157,7 +11161,7 @@ body{display:flex!important;flex-direction:column;height:100dvh!important;overfl
 .brand{font-size:16px!important;letter-spacing:-.45px;color:var(--textStrong)!important}
 .brand svg{width:30px;margin-right:5px}
 .brand span{color:var(--accent)!important}
-:where(.topbar,#modelingWorkflow,#wsExplorer,#wsDeck,#wsStatus,.desktop-controls-label) button:not(:where(#bSearchResults button)){display:inline-flex!important;align-items:center!important;justify-content:center;gap:6px;background:transparent!important;color:var(--text)!important;border:1px solid transparent!important;box-shadow:none!important;padding:5px 7px!important;width:auto!important;min-width:0!important;min-height:29px!important;font:500 12px var(--font)!important;border-radius:5px!important;white-space:nowrap;transform:none!important;clip-path:none!important}
+:where(.topbar,#modelingWorkflow,#wsExplorer,#wsDeck,#wsStatus,.desktop-controls-label) button:not(:where(#bSearchResults button)){display:inline-flex!important;align-items:center!important;justify-content:center;gap:6px;background:transparent!important;color:var(--text)!important;border:1px solid transparent!important;box-shadow:none!important;padding:3px 6px!important;width:auto!important;min-width:0!important;min-height:var(--ws-control)!important;font:500 clamp(11px,calc(var(--ws-size) - 1px),13px) var(--font)!important;border-radius:5px!important;white-space:nowrap;transform:none!important;clip-path:none!important}
 :is(.topbar,#modelingWorkflow,#wsExplorer,#wsDeck,#wsStatus) button:enabled:hover{background:var(--ws-hover)!important}
 :where(#modelingWorkflow,#wsExplorer,#wsDeck) button:is([aria-selected=true],[aria-pressed=true],[aria-current=true]){background:var(--ws-tint)!important;color:var(--accent)!important}
 #wsProject{border-left:1px solid var(--line);padding-left:8px}
@@ -11206,7 +11210,7 @@ kbd{margin-left:auto;border:1px solid var(--line2);padding:1px 4px;border-radius
 #workspace #parameterScroll{padding:12px!important}
 .desktop-controls-label,#wsCompute{border-bottom:1px solid var(--line);padding:8px 12px!important;font-size:13px!important}
 #wsCollapse{margin-left:auto}
-#parameterScroll label{font:450 12px/16px var(--font)!important;margin-bottom:4px!important}
+#parameterScroll label{font:500 var(--ws-size)/1.35 var(--font)!important;margin-bottom:4px!important}
 #parameterScroll .grid{gap:8px!important;align-items:end!important}
 #parameterScroll h2{font-size:15px!important;margin:0 0 10px!important}
 #parameterScroll .group-heading{font:600 12px var(--font)!important;padding-top:10px!important}
@@ -11318,6 +11322,28 @@ dialog::backdrop{background:#040b16aa}
 @layer shell {
 body #wsRail #wsRegion>summary{color:var(--text)!important;background:transparent!important}
 body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!important;background:var(--ws-tint)!important;box-shadow:inset 3px 0 var(--accent)!important;font-weight:650!important}
+}
+
+@layer shell {
+ #wsSettings{width:min(480px,94vw)!important;max-height:90dvh!important;overflow:auto}
+ #wsSettings #wsOptions{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:12px;align-items:end;padding-block:12px;border-block:1px solid var(--line)}
+ #wsOptions label{display:grid;gap:4px;min-width:0}
+ #wsOptions select{width:100%;min-width:0}
+ :is(dialog,[role=dialog]){font-size:var(--ws-size)!important;border-radius:8px!important;box-shadow:var(--ws-shadow)!important}
+ :is(dialog,[role=dialog]) :is(h2,h3,.tuneBar strong){font-size:calc(var(--ws-size) + 2px)!important;letter-spacing:-.015em}
+ :is(dialog,[role=dialog]) :is(label,p,th,td,legend,summary){font-size:var(--ws-size)!important;line-height:1.4!important}
+ :is(dialog,[role=dialog],#workspace) :is(input[type=number],input[type=text],input[type=search],select:not([multiple],[size])){
+   box-sizing:border-box!important;min-width:0;min-height:var(--ws-control)!important;height:var(--ws-control)!important;
+   padding-block:2px!important;padding-inline:6px!important;font-size:var(--ws-size)!important;line-height:1.25!important;border-radius:4px!important;
+ }
+ :is(dialog,[role=dialog],#workspace) input[type=number]{text-align:right;font-variant-numeric:tabular-nums}
+ :is(dialog,[role=dialog],#workspace article) button:not(.studio-help-trigger,.palette-option,.studio-preset-row,[aria-label]:has(svg:only-child)){
+   min-height:var(--ws-control)!important;height:auto!important;padding:3px 7px!important;
+   font-size:var(--ws-size)!important;line-height:1.25!important;border-radius:4px!important;
+ }
+ #tuneDialog .tuneBar{padding:9px 14px!important}
+ #tuneDialog .tuneGrid{gap:8px 14px!important}
+ #tuneDialog .tuneMain{padding-inline:14px!important}
 }
 </style>
 <script>// Keep the same inputs, canvases and event handlers across all layouts.
@@ -11441,8 +11467,21 @@ errors.onchange=()=>{
 document.dispatchEvent(new Event('studio-error-preference'));
 const density=by('wsDensity');
 function setDensity(value){root.dataset.density=density.value=preferences.density=value;persist();resize()}
-setDensity(['compact','standard','comfortable'].includes(preferences.density)?preferences.density:'standard');
+setDensity(['compact','standard','comfortable'].includes(preferences.density)?preferences.density:'compact');
 density.onchange=()=>setDensity(density.value);
+for(const [key,label,property,values] of [
+ ['textSize','Text size','--ws-size',[11,12,13,14]],
+ ['fieldHeight','Control height','--ws-control',[24,26,28,32,36]]
+]){
+ const field=node('label',null,options,label);
+ const select=node('select','ws'+key,field);
+ select.add(new Option('Use density',''));
+ for(const px of values)select.add(new Option(px+' px',String(px)));
+ select.value=values.includes(preferences[key])?String(preferences[key]):'';
+ const apply=()=>root.style.setProperty(property,select.value?select.value+'px':'');
+ apply();
+ select.onchange=()=>{preferences[key]=Number(select.value);apply();persist();resize()};
+}
 const reset=button(options,'wsReset','Reset workspace layout','undo',()=>{
  preferences.width=292;preferences.ratio=56;preferences.rail=182;
  parameters(true);showRail(true);layout('split');sizes();settings.close();
