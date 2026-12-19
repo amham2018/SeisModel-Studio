@@ -24,27 +24,83 @@ const fieldData=(()=>{
   const h=await layout(file,index),pos=h.start+h.stride*index;
   return decode(new DataView(await file.slice(pos,pos+h.stride).arrayBuffer()),h,depth);
  }
- async function section(file,index,width,depth){
+ // Keep only the two standard Rev 1 line numbers, never the whole sample cube.
+ async function survey(file,progress=()=>{}){
+  const h=await layout(file,0);
+  requireValue(h.count<=1000000,'Indexing supports up to one million traces. Use file order for larger surveys.');
+  const il=new Int32Array(h.count),xl=new Int32Array(h.count);
+  const block=Math.max(1,Math.floor(4194304/h.stride));
+  for(let i=0;i<h.count;i+=block){
+   progress(i,h.count);
+   const n=Math.min(block,h.count-i),pos=h.start+i*h.stride;
+   const v=new DataView(await file.slice(pos,pos+n*h.stride).arrayBuffer());
+   for(let j=0;j<n;j++){
+    const k=j*h.stride;
+    requireValue(v.getUint16(k+114)===h.ns&&v.getUint16(k+116)===Math.round(h.step*1000),'Sampling mismatch at trace '+(i+j));
+    il[i+j]=v.getInt32(k+188);
+    xl[i+j]=v.getInt32(k+192);
+   }
+  }
+  progress(h.count,h.count);
+  function unique(a){
+   const sorted=a.slice().sort();
+   let end=1;
+   for(let i=1;i<a.length;i++)if(sorted[i]!==sorted[end-1])sorted[end++]=sorted[i];
+   return sorted.subarray(0,end);
+  }
+  const lines=[unique(il),unique(xl)];
+  requireValue(lines.some(a=>a.length>1),'No varying inline or crossline headers. Use file order.');
+  return {file,h,axes:[il,xl],lines};
+ }
+ async function lineSection(index,axis,line,start,width,depth){
+  const {file,h,axes}=index;
+  const along=axes[axis],across=axes[1-axis],ids=new Uint32Array(h.count);
+  let count=0;
+  for(let i=0;i<h.count;i++)if(along[i]===line)ids[count++]=i;
+  requireValue(count,'Line not found. Select an available line number.');
+  requireValue(Number.isInteger(start)&&start>=0&&start<count,'First position must be between 0 and '+(count-1)+'.');
+  const order=ids.subarray(0,count).sort((a,b)=>across[a]-across[b]||a-b);
+  const result=await section(file,start,width,depth,order);
+  const names=['Inline','Crossline'];
+  // Move the varying coordinate to the first column for section and QC plots.
+  const col=4-axis;
+  result.labels.splice(col,1);
+  result.labels.unshift(names[1-axis]+' number');
+  for(const r of result.rows){
+   r.splice(col,1);
+   r.unshift(across[r[0]]);
+  }
+  result.image.traceColumn=1;
+  result.note=names[axis]+' '+line+' / '+result.rows.length+' of '+count+' records sorted by '+names[1-axis].toLowerCase()+'. Equal display spacing. '+
+   (order.some((v,i)=>i>0&&across[v]===across[order[i-1]])?'Repeated bins retained. ':'')+result.note;
+  return result;
+ }
+ async function section(file,index,width,depth,order){
   const h=await layout(file,index);
   requireValue(Number.isInteger(width)&&width>=1&&width<=256,'Choose 1 to 256 traces.');
-  const n=Math.min(width,h.count-index,Math.floor(1048576/h.ns));
+  const n=Math.min(width,(order?.length??h.count)-index,Math.floor(1048576/h.ns));
   const pos=h.start+h.stride*index;
-  const buffer=await file.slice(pos,pos+n*h.stride).arrayBuffer();
+  const buffer=order?null:await file.slice(pos,pos+n*h.stride).arrayBuffer();
+  const selected=order?await Promise.all(order.subarray(index,index+n).reduce((reads,id)=>{
+   const offset=h.start+id*h.stride;
+   reads.push(file.slice(offset,offset+h.stride).arrayBuffer());
+   return reads;
+  },[])):null;
   const traces=[],rows=[];
   let dead=0,power=0;
   for(let i=0;i<n;i++){
-   const g=decode(new DataView(buffer,i*h.stride,h.stride),h,depth);
+   const g=decode(order?new DataView(selected[i]):new DataView(buffer,i*h.stride,h.stride),h,depth);
    let sum=0,peak=0;
    for(const x of g.arr){sum+=x*x;peak=Math.max(peak,Math.abs(x))}
    if(peak===0)dead++;
    power+=sum;
    traces.push(g.arr);
-   rows.push([index+i,Math.sqrt(sum/h.ns),peak,g.il,g.xl,g.delay,Number(peak===0)]);
+   rows.push([order?order[index+i]:index+i,Math.sqrt(sum/h.ns),peak,g.il,g.xl,g.delay,Number(peak===0)]);
   }
   const mixed=rows.some(r=>r[5]!==rows[0][5]);
   return {labels:['Trace','RMS','Peak |A|','Inline','Crossline','Delay (ms)','Dead'],rows,
    image:{traces,step:h.step,depth,rms:Math.sqrt(power/(n*h.ns))},
-   note:n+' of '+h.count+' traces in file order / '+dead+' dead / '+h.ns+' samples per trace. '+
+   note:(order?'':n+' of '+h.count+' traces in file order / ')+dead+' dead / '+h.ns+' samples per trace. '+
     (mixed?'Variable delays. Traces aligned by sample index. ':'')+'Click a trace to inspect it. Display clips at ±3 section RMS.'};
  }
  function las(text){
@@ -100,5 +156,5 @@ const fieldData=(()=>{
   });
   return {labels:['TWT (ms)','Synthetic','Depth (m)','Vp (m/s)','Density (g/cc)','AI (MRayl)'],rows,note:'Vertical well. Integrated sonic time below first sample, normal incidence, zero-phase Ricker. Logs use preceding samples. Calibrate against checkshots before interpretation.'};
  }
- return {segy,section,las,tie};
+ return {segy,section,survey,lineSection,las,tie};
 })();

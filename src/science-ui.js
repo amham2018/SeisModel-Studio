@@ -22,7 +22,68 @@
  let ticket=0,record,selectedFile;
  let tab=0,source,output,current,inputs=[],coords=[];
  const add=(parent,tag,text)=>{const el=document.createElement(tag);parent.append(el);if(text!=null)el.textContent=text;return el};
+ let survey=null,axis=-1,indexing=false;
+ const line=$('sLine'),orientation=[...$('sOrient').children];
+ function syncSurvey(){
+  $('sSurvey').hidden=tab!==9;
+  $('sIndex').hidden=!!survey;
+  $('sIndex').textContent=indexing?'Cancel indexing':'Index survey';
+  $('sOrient').hidden=!survey;
+  $('sLineBar').hidden=axis<0;
+  line.disabled=axis<0;
+  line.required=axis>=0;
+  if(tab!==9)return;
+  $('sContext').textContent=axis<0?'Zero-based file order. Set count to 1 for a waveform. Positions are relative to the first sample.':'Enter a line and calculate, or use the arrows. First position starts at zero on the sorted line.';
+  inputs[0].parentElement.firstChild.textContent=axis<0?'First trace':'First position';
+  orientation.forEach((b,i)=>b.setAttribute('aria-pressed',i===axis+1));
+  const extent=a=>a.length+' ('+a[0]+' to '+a.at(-1)+')';
+  $('sExtent').textContent=survey?'IL '+extent(survey.lines[0])+' / XL '+extent(survey.lines[1]):'Scan local headers to navigate lines.';
+  if(axis>=0){
+   const a=survey.lines[axis];
+   $('sLineBar').firstElementChild.disabled=+line.value<=a[0];
+   $('sLineBar').lastElementChild.disabled=+line.value>=a.at(-1);
+  }
+ }
+ function orient(i){
+  axis=i;
+  if(previousSection)inputs[1].value=previousSection.width;
+  previousSection=null;
+  if(i>=0)line.value=survey.lines[i][0];
+  inputs[0].value=0;
+  syncSurvey();run();
+ }
+ orientation.forEach((button,i)=>button.onclick=()=>orient(i-1));
+ function moveLine(dir){
+  const lines=survey.lines[axis];
+  const next=dir>0?lines.find(v=>v>+line.value):lines.findLast(v=>v<+line.value);
+  if(next!==undefined){line.value=next;inputs[0].value=0;syncSurvey();run()}
+ }
+ $('sLineBar').firstElementChild.onclick=()=>moveLine(-1);
+ $('sLineBar').lastElementChild.onclick=()=>moveLine(1);
+ line.oninput=()=>{inputs[0].value=0;syncSurvey()};
+ $('sIndex').onclick=async()=>{
+  if(indexing){clear();$('sState').textContent='Indexing cancelled';return}
+  const file=selectedFile.files[0];
+  if(!file){$('sNote').textContent='Choose a SEG-Y file first.';return}
+  clear();const id=ticket;
+  indexing=true;syncSurvey();
+  try{
+   studioCheckAllocation(40*1024*1024,'Survey index');
+   const result=await fieldData.survey(file,(n,total)=>{
+    if(id!==ticket)throw Error('Cancelled');
+    $('sState').textContent='Indexing '+Math.floor(100*n/total)+'%';
+   });
+   if(id!==ticket)return;
+   survey=result;
+   orient(result.lines[0].length<=result.lines[1].length?0:1);
+  }catch(e){
+   if(id!==ticket)return;
+   indexing=false;syncSurvey();
+   $('sState').textContent='Index unavailable';$('sNote').textContent=e.message;
+  }
+ };
  function clear(){
+  if(indexing){indexing=false;syncSurvey()}
   $('sInvert').hidden=$('sBackSection').hidden=true;
   ticket++;$('sReport').disabled=true;output=current=null;metric.replaceChildren();ctx.clearRect(0,0,960,390);
   $('sTable').replaceChildren();$('sExport').disabled=true;$('sStack').hidden=true;
@@ -42,7 +103,7 @@
    selectedFile=add(src,'input');selectedFile.type='file';
    selectedFile.accept=tab===10?'.las,.txt':'.sgy,.segy';
    selectedFile.setAttribute('aria-label','Choose local file');
-   selectedFile.onchange=()=>{previousSection=null;run()};
+   selectedFile.onchange=()=>{previousSection=null;survey=null;axis=-1;syncSurvey();run()};
   }
   const project=[6,7].includes(tab)||tab===5&&idx===1||tab===3&&idx===0||tab===4&&idx===1;
   if(project&&D){
@@ -93,7 +154,7 @@
  }
  function select(i){
   previousSection=null;
-  tab=i;
+  tab=i;survey=null;axis=-1;
   [...$('sNav').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   $('sSource').replaceChildren();$('sFields').replaceChildren();
   const [,sources,fields]=specs[i];
@@ -103,7 +164,7 @@
    sources.forEach(name=>source.add(new Option(name,name)));
    source.onchange=()=>{previousSection=null;if(tab!==9)setup();run()};
   }
-  setup();run();
+  setup();syncSurvey();run();
  }
  async function calculate(p){
   const idx=source?.selectedIndex;
@@ -113,6 +174,7 @@
   if(tab===8)return quantitative.vti(p);
   if(selectedFile&&!selectedFile.files.length)throw Error('Choose a local file to begin.');
   if(tab===9||tab===5&&idx===2){
+   if(tab===9&&axis>=0)return fieldData.lineSection(survey,axis,+line.value,p[0],p[1],idx===1);
    if(tab===9&&p[1]>1)return fieldData.section(selectedFile.files[0],p[0],p[1],idx===1);
    const inversion=tab===5;
    const g=await fieldData.segy(selectedFile.files[0],inversion?+coords[0].value:p[0],!inversion&&idx===1);
@@ -173,7 +235,7 @@
    const calculated=await calculate(inputs.map(e=>+e.value));
    if(ticket!==id)return;
    output=calculated;
-   record={version:$('studioBuildVersion').textContent,lab:specs[tab][0],source:source?.value,file:selectedFile?.files[0]?.name,revision:liveRevision,at:new Date().toISOString(),parameters:Object.fromEntries([...inputs,...coords].map(e=>[e.parentElement.firstChild.textContent,+e.value])),gather:tab===0&&source.selectedIndex?window.scienceGather()?.origin:undefined};
+   record={section:axis>=0?{axis:['Inline','Crossline'][axis],line:+line.value}:undefined,version:$('studioBuildVersion').textContent,lab:specs[tab][0],source:source?.value,file:selectedFile?.files[0]?.name,revision:liveRevision,at:new Date().toISOString(),parameters:Object.fromEntries([...inputs,...coords].map(e=>[e.parentElement.firstChild.textContent,+e.value])),gather:tab===0&&source.selectedIndex?window.scienceGather()?.origin:undefined};
    $('sReport').disabled=false;
    $('sStack').hidden=!output.extra;show(output);
   }catch(e){if(ticket!==id)return;$('sNote').textContent=e.message;$('sState').textContent='Check inputs'}
@@ -231,33 +293,35 @@
    const j=Math.round(i*(n-1)/(ticks||1));
    ctx.fillText(current.rows[j][0],110+815*(j+.5)/n,346);
   }
-  ctx.fillText('Trace index',515,378);
+  ctx.fillText(current.labels[0],515,378);
   ctx.fillText(gray?'Positive black / Negative white':'Positive red / Negative blue',515,22);
  }
  plot.onclick=e=>{
   if(!current?.image||+metric.value>=0)return;
   const x=(e.offsetX*960/plot.clientWidth-110)/815,y=e.offsetY*390/plot.clientHeight;
   if(x<0||x>=1||y<32||y>=320)return;
-  previousSection={start:+inputs[0].value,width:+inputs[1].value,domain:source.selectedIndex};
-  inputs[0].value=current.rows[Math.floor(x*current.rows.length)][0];
+  previousSection={survey,axis,line:line.value,start:+inputs[0].value,width:+inputs[1].value,domain:source.selectedIndex};
+  inputs[0].value=current.rows[Math.floor(x*current.rows.length)][current.image.traceColumn||0];
+  axis=-1;syncSurvey();
   inputs[1].value=1;
   run();
  };
- function transferFile(i,domain,params){
+ function transferFile(i,domain,params,restore){
   const files=selectedFile.files,previous=previousSection;
   select(i);
   source.selectedIndex=domain;
   setup();
   selectedFile.files=files;
   previousSection=previous;
+  if(restore){survey=restore.survey;axis=restore.axis;line.value=restore.line;syncSurvey()}
   params.forEach((v,j)=>(i===5?coords:inputs)[j].value=v);
   run();
  }
  $('sInvert').onclick=()=>transferFile(5,2,[+inputs[0].value]);
  $('sBackSection').onclick=()=>{
-  const {start,width,domain}=previousSection;
+  const restore=previousSection,{start,width,domain}=restore;
   previousSection=null;
-  transferFile(9,domain,[start,width]);
+  transferFile(9,domain,[start,width],restore);
  };
  function paint(){
   if(!current)return;
@@ -301,6 +365,6 @@
  };
  dialog.addEventListener('toggle',()=>{if(dialog.open&&!$('sFields').children.length)select(0)});
  $('wsScience').addEventListener('click',()=>select(tab));
- dialog.onclose=clear;
+ dialog.onclose=()=>{clear();survey=previousSection=null;axis=-1};
  document.addEventListener('seismodel-generated',()=>{if(dialog.open)clear()});
 })();

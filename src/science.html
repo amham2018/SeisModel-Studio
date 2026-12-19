@@ -3,12 +3,16 @@
 #scienceLab header,#scienceLab footer,#sNav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px 14px}
 #scienceLab header strong,#scienceLab footer span{margin-right:auto}
 #scienceLab button{width:auto}
-#sNav button[aria-pressed=true],#sRun{background:var(--ws-primary)!important;color:white!important}
+#sOrient button[aria-pressed=true],#sNav button[aria-pressed=true],#sRun{background:var(--ws-primary)!important;color:white!important}
 #sBody{display:grid;grid-template-columns:minmax(190px,27%) minmax(0,1fr);gap:15px;padding:5px 14px}
 #sBody label{display:grid;grid-template-columns:1fr 78px;align-items:center;margin:5px 0;gap:4px}
 #sBody :is(select,input){width:100%;min-width:0}
 #sBody p{line-height:1.5;color:var(--muted)}
 #sPlot{width:100%;height:auto;background:var(--ws-input);border:1px solid var(--line);border-radius:4px}
+#sSurvey{border-block:1px solid var(--line);padding:7px 0;margin:8px 0}
+#sSurvey div:not([hidden]){display:flex;gap:4px;margin:5px 0}
+#sSurvey div button{flex:1}
+#sSurvey small{display:block;color:var(--muted);margin-top:5px}
 #sTable{max-height:148px;overflow:auto}
 #sTable table{width:100%;font-family:var(--mono);border-collapse:collapse}
 #sTable :is(td,th){padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -19,7 +23,11 @@
 <dialog id="scienceLab" aria-label="Scientific labs">
 <header><strong>Scientific labs</strong><button id="sClose">Close</button></header>
 <nav id="sNav"></nav>
-<div id="sBody"><form id="sForm"><div id="sSource"></div><p id="sContext"></p><div id="sFields"></div><button id="sRun">Calculate</button></form>
+<div id="sBody"><form id="sForm"><div id="sSource"></div><p id="sContext"></p><div id="sSurvey" hidden>
+<button id="sIndex" type="button">Index survey</button>
+<div id="sOrient"><button type="button">File order</button><button type="button">Inline</button><button type="button">Crossline</button></div>
+<div id="sLineBar"><button type="button" aria-label="Previous line">‹</button><input id="sLine" type="number" step="1" aria-label="Line number"/><button type="button" aria-label="Next line">›</button></div>
+<small id="sExtent"></small></div><div id="sFields"></div><button id="sRun">Calculate</button></form>
 <section><select id="sMetric" aria-label="Plot series"></select><canvas id="sPlot" width="960" height="390" aria-label="Selected metric against first table column"></canvas>
 <p id="sNote" role="status"></p><div id="sTable"></div></section></div>
 <footer><span id="sState"></span><button id="sBackSection" hidden>Back to section</button><button id="sInvert" hidden>Invert trace</button><button id="sStack" hidden>View stack</button><button id="sReport" disabled>Run record</button><button id="sExport" disabled>Export CSV</button></footer>

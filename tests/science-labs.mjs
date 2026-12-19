@@ -95,6 +95,34 @@ try {
    await capture('trace-inversion');
    await p.click('#sBackSection');await ready();
    assert.equal(await p.locator('#sTable tr').count(),97);
+   const cube=Buffer.alloc(3600+stride*32*48);
+   b.copy(cube,0,0,3600);
+   for(let j=0;j<32*48;j++){
+    const il=j%32,xl=47-Math.floor(j/32),h=3600+j*stride;
+    const start=3600+stride*(xl+il);
+    b.copy(cube,h,start,start+stride);
+    cube.writeInt32BE(1000+2*il,h+188);cube.writeInt32BE(2000+xl,h+192);
+   }
+   await p.setInputFiles('#sSource input[type=file]',{name:'survey.sgy',mimeType:'application/octet-stream',buffer:cube});
+   await ready();
+   await p.click('#sIndex');await ready();
+   assert.match(await p.textContent('#sNote'),/Inline 1000 .*48 of 48/);
+   await p.click('[aria-label="Next line"]');await ready();
+   assert.equal(await p.inputValue('#sLine'),'1002');
+   await capture('inline');
+   await p.getByRole('button',{name:'Crossline',exact:true}).click();await ready();
+   assert.match(await p.textContent('#sNote'),/Crossline 2000 .*32 of 32/);
+   await capture('crossline');
+   const rect=await p.locator('#sPlot').boundingBox();
+   await p.mouse.click(rect.x+rect.width*.5,rect.y+rect.height*.5);await ready();
+   assert.match(await p.textContent('#sNote'),/IL 1028 .*XL 2000/);
+   await p.click('#sInvert');await ready();
+   assert.equal(await p.inputValue('#sSource input[type=number]'),'1518');
+   await p.click('#sBackSection');await ready();
+   assert.match(await p.textContent('#sNote'),/Crossline 2000/);
+   await p.setViewportSize({width:390,height:844});
+   assert(await p.locator('#scienceLab').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+   await p.setViewportSize({width:2048,height:954});
    continue;
   }
   assert(await p.isEnabled('#sExport'),await p.textContent('#sNote'));

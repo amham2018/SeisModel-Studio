@@ -1,4 +1,4 @@
-# SeisModel Studio 6.2.3 | Scientific labs
+# SeisModel Studio 6.2.4 | Scientific labs
 
 Open **Analysis → Scientific labs**. Select a tab and source, edit the parameters, then choose **Calculate**. The metric selector above the plot changes the displayed column. **Export CSV** includes rows beyond the preview. **Run record** saves the active result, inputs and available source metadata in JSON. Keep the original project and source files separately. The record may include a local file name.
 
@@ -57,8 +57,20 @@ Enter vertical velocities and Thomsen parameters. Compare qP, qSV and SH phase v
 ## SEG-Y
 Choose the vertical domain before opening a file. **First trace** is a zero-based file index. **Trace count** requests up to 256 consecutive records. Each window stops at the end of the file or 1,048,576 samples. The reader supports fixed-length big-endian revision 1 files with IBM or IEEE float samples and known extended header count. Confirm the depth convention before using depth data.
 
+### Survey navigation
+
+Choose **Index survey** to scan the local file in blocks. Standard trace header bytes 189–192 supply inline numbers and 193–196 supply crossline numbers. Indexing reads through the file and stores the line numbers in memory for up to one million traces. Cancel during the scan to return to file order. The index is temporary. Files with constant line headers can still be viewed in file order.
+
+Select **Inline** or **Crossline**. The arrows step between available line numbers. To go directly to a line, enter the number and choose **Calculate**. **First position** is a zero-based offset along the sorted line. Increase it to inspect the next window. The table preserves each record’s original trace index.
+
+![Inline section sorted by crossline](inline.png)
+
+![Crossline section sorted by inline](crossline.png)
+
+Repeated bins retain every trace in original file order within the bin. Display spacing is uniform, so gaps in numbering do not represent scaled map distances. Check the table for discontinuities. Select a trace for inspection and choose **Back to section** to restore the line and window.
+
 ### Section and amplitude QC
-Traces stay in file order. Crossline and inline values come from the headers. The viewer aligns the first samples, without applying delay corrections. Variable delays can create apparent structure. Check acquisition geometry before interpretation. Display pixels retain the strongest signed amplitude in each vertical bin, clipped at three times section RMS. Trace statistics use the original samples.
+The initial view follows file order. Crossline and inline values come from the headers. The viewer aligns the first samples, without applying delay corrections. Variable delays can create apparent structure. Check acquisition geometry before interpretation. Display pixels retain the strongest signed amplitude in each vertical bin, clipped at three times section RMS. Trace statistics use the original samples.
 
 ![Synthetic fault section](section.png)
 

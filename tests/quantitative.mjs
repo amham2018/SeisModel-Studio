@@ -35,6 +35,20 @@ for(const format of [1,5]){
  assert.equal(window.image.rms,Math.sqrt(2.5));
  assert.equal(window.image.depth,true);
  await assert.rejects(field.section(two,0,257,false));
+ await assert.rejects(field.survey(two),/No varying/);
+ const record=(il,xl)=>{
+  const trace=b.slice(3600),header=new DataView(trace);
+  header.setInt32(188,il);header.setInt32(192,xl);
+  return trace;
+ };
+ const survey=await field.survey(new Blob([b.slice(0,3600),record(-3,8),record(-3,2),record(-3,2),record(5,10)]));
+ assert.deepEqual([...survey.lines[0]],[-3,5]);
+ const sorted=await field.lineSection(survey,0,-3,0,3,false);
+ assert.deepEqual(sorted.rows.map(r=>r.slice(0,2)),[[2,1],[2,2],[8,0]]);
+ assert.match(sorted.note,/Repeated bins/);
+ await assert.rejects(field.lineSection(survey,1,4,0,3,false),/Line not found/);
+ await assert.rejects(field.lineSection(survey,0,5,1,3,false),/First position/);
+ await assert.rejects(field.survey(two,()=>{throw Error('Cancelled')}),/Cancelled/);
  v.setUint16(3714,3);
  await assert.rejects(field.section(new Blob([f,b.slice(3600)]),0,2,false),/sampling/);
 }

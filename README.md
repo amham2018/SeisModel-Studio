@@ -330,7 +330,9 @@ Open Survey geometry → Survey designer on a layered Earth model. Choose a 2D l
 
 For zero-offset reflections, the lateral spacing target is v / (4 f sin(dip) S), the depth target is v / (4 f S), and the time target in milliseconds is 500 / (f S), where S is the safety factor. These bounds are screening estimates for constant velocity. The budget covers one float32 stack, excluding processing overhead. The depth estimate uses the current extent until Apply checks the proposed model. Local profiles save the active survey and target fields in this browser. Select the matching time or depth domain before loading a profile. Existing coordinates, geology and wavelet settings are preserved.
 
-### Scientific labs 6.2.3
+### Scientific labs 6.2.4
+
+[Survey navigation](docs/labs/README.md#survey-navigation) indexes SEG-Y line headers locally and supports inline and crossline browsing with direct trace selection.
 
 The SEG-Y lab now displays local sections with color and grayscale palettes, trace quality statistics and direct time-trace inversion. [See the section workflow](docs/labs/README.md#seg-y).
 
