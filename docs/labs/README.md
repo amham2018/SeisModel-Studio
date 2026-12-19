@@ -1,4 +1,4 @@
-# SeisModel Studio 6.2.1 | Scientific labs
+# SeisModel Studio 6.2.2 | Scientific labs
 
 Open **Analysis → Scientific labs**. Select a tab and source, edit the parameters, then choose **Calculate**. The metric selector above the plot changes the displayed column. **Export CSV** includes rows beyond the preview. **Run record** saves the active result, inputs and available source metadata in JSON. Keep the original project and source files separately. The record may include a local file name.
 
@@ -73,3 +73,9 @@ Inspect fold and offsets for an ideal rolling 2D end-on spread. Adjust the CMP b
 Sweep fluid B saturation using harmonic fluid mixing and Gassmann substitution. Check the zero substitution endpoint against the input. Use connected pore space, pressure equilibrium and a constant dry frame. Patchy saturation can violate these assumptions.
 
 ![Fluid substitution](fluids.png)
+
+## Benchmark sampling
+
+Open **Earth model → Grid-Based Models** and load Marmousi2. The 6.2.2 loader refines the seismic output interval for Ricker wavelets when the slowest grid velocity requires it. At 20 Hz, Marmousi2 keeps its 10 m velocity grid and uses an 8.5 m output interval. The 1.5 times peak-frequency check is a bandwidth screening rule. Finer output sampling cannot recover detail absent from the source grid.
+
+![Marmousi2 seismic and velocity sections](marmousi2.png)

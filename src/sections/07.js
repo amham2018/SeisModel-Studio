@@ -39,7 +39,7 @@ function showBenchmark(){
  const {nx,ny,nz,dx,dy,dz,source,note}=benchmarkGrids.get(benchmarkSelect.value);
  const horizontal=ny===1?dx+' m':dx+' × '+dy+' m';
  e('earthBenchmarkDetails').textContent=(ny===1?'2D':'3D')+' / '+nx+' × '+(ny===1?'':ny+' × ')+nz+
-  ' samples / '+horizontal+' horizontal, '+dz+' m depth. Loading sets the survey geometry and 10 m output sampling. Density is constant.'+
+  ' samples / '+horizontal+' horizontal, '+dz+' m depth. Loading sets survey geometry and output sampling of 10 m or finer. Density is constant.'+
   (note?' '+note:'');
  e('earthBenchmarkSource').href=source;
 }
@@ -64,7 +64,7 @@ function showGridStatus(){
  e('rdClearImport').disabled=!researchGrid;
  if(!researchGrid){gridStatus('');return;}
  const {name,nx,ny,nz,dz}=researchGrid;
- gridStatus((name||'Imported grid')+' / '+nx+' × '+ny+' × '+nz+' samples / '+dz+' m depth interval');
+ gridStatus((name||'Imported grid')+' / '+nx+' × '+ny+' × '+nz+' samples / '+dz+' m source interval');
 }
 function clearGrid(){
  gridRequest++;
@@ -81,7 +81,15 @@ function activateGrid(grid){
  e('lx').value=(nx-1)*n('dx');
  e('ly').value=Math.max(1,ny-1)*n('dy');
  e('domain').value='Depth';
- e('dz').value=grid.benchmarkId?Math.min(dz,10):dz;
+ // Only refine the output sampling. Preserve the grid spacing and wavelet.
+ let interval=grid.benchmarkId?Math.min(dz,10):dz;
+ if(grid.benchmarkId&&e('wave').value==='Ricker'&&n('freq')>0){
+  let minVp=1500;
+  for(const vp of grid.values)if(vp>0&&vp<minVp)minVp=vp;
+  const safe=Math.floor(2*minVp/(6*n('freq')))/2;
+  interval=Math.max(.5,Math.min(interval,safe));
+ }
+ e('dz').value=interval;
  dimensionUI();
  updateDomain();
  showGridStatus();

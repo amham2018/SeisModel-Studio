@@ -59,6 +59,7 @@ try {
     assert.equal(hashes.size,60);
     console.log('All 60 GeoFWI grids loaded offline and generated seismic.');
 
+    const originalFrequency=await page.evaluate(()=>D.c.freq);
     for (const [id, expected] of [
         ['marmousi2-vp-10m', [1701,1,351,10,10,1028,4700]],
         ['seg-eage-salt-vp', [136,136,70,100,60,1500,4482]],
@@ -79,6 +80,10 @@ try {
             return {geometry:[nx,ny,nz,dx,dz,min,max], samples:values.length, seismic:D.arr.some(v => v!==0)};
         });
         assert.deepEqual(grid.geometry,expected);
+        const sampling=await page.evaluate(()=>[D.c.freq,D.c.dz,D.c.importGrid.benchmarkId]);
+        assert.equal(sampling[2],id);
+        assert.equal(sampling[0],originalFrequency);
+        assert(sampling[1]*6*sampling[0]<=expected[5],id);
         assert.equal(grid.samples,expected[0]*expected[1]*expected[2]);
         assert.ok(grid.seismic);
         if (id === 'marmousi2-vp-10m') {
