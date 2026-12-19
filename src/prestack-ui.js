@@ -1,4 +1,5 @@
 (()=>{'use strict';let result=null,batch=[],pendingBatch=null,batchInfo=null;studioPerf.prestackRoots=()=>[batch,pendingBatch];const e=$,n=id=>Number(e(id).value),status=t=>e('pre46Status').textContent=t;
+window.scienceGather=()=>result;
 let view={x:.5,t:.5,selected:0},peak=0,drag=null,plot=null;
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function bounds(g){const zx=n('pre46ZoomX'),zt=n('pre46ZoomT'),{count,ns}=g.options;const a=1/zx,b=1/zt;return {x0:clamp(view.x-a/2,0,1-a)*(count-1),x1:(clamp(view.x-a/2,0,1-a)+a)*(count-1),t0:clamp(view.t-b/2,0,1-b)*(ns-1),t1:(clamp(view.t-b/2,0,1-b)+b)*(ns-1)};}

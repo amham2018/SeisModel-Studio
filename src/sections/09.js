@@ -73,6 +73,7 @@ function labSlope(a,b,ns,j,w,maxLag){let best=-Infinity,shift=0;for(let l=-maxLa
 const e=$,n=id=>Number(e(id).value),v=id=>e(id).value,canvas=e('labCanvas'),ctx=canvas.getContext('2d');
 const libraryRuns=new Map();
 let processed=null,history=[],pair=null,ensemble=null,advanced=null,rock=null,picks=[],pickMode=null,mapRows=[],wellRows=[],snapshots=[],undone=[],running=false,cancel=false,lastReport='';studioPerf.labRoots=()=>[processed,pair,ensemble,advanced,snapshots,undone,libraryRuns,...rgbCache.values()];
+window.sciencePair=()=>pair;
 function report(t){lastReport=t;e('labResults').hidden=false;e('labResultText').textContent=t;if(t.startsWith('Error:')){canvas.hidden=true;e('studioLabAxes').style.display='none';labView=null;pickMode=null;}}
 function safe(fn,label){return async()=>{if(running||labJobActive){report('A laboratory calculation is running.');return;}if(label){labJobBegin(label);await labJobTick(0,'Preparing');}try{await fn();if(label)labJobEnd();}catch(err){if(label)labJobEnd(err);report('Error: '+err.message);}};}
 function ready(){if(!D||busy||liveDirty)throw Error('Generate current model first');return D;}
