@@ -11,17 +11,19 @@
  ['Structure',[],[['Half window',5,1,32]]],
  ['Horizon',[],[['Seed sample',100,1,65534],['Search lag',4,1,24],['Half gate',8,2,32]]],
  ['VTI',[],[['Vertical Vp (m/s)',3000,500,12000],['Vertical Vs (m/s)',1600,100,8000],['Epsilon',.15,-.49,1,.01],['Delta',.05,-.49,1,.01],['Gamma',.1,-.49,1,.01]]],
- ['SEG-Y',['Time in ms','Depth in m (×1000 header)'],[['Trace index',0,0,2147483647]]],
+ ['SEG-Y',['Time in ms','Depth in m (×1000 header)'],[['First trace',0,0,2147483647],['Trace count',128,1,256]]],
  ['Well synthetic',['Example log','Local LAS'],[['Top TWT (ms)',500,0,20000],['Interval (ms)',1,.25,10,.25],['Ricker (Hz)',25,1,150]]],
  ['Validation',[],[]],
  ['Acquisition',[],[['Shots',120,1,10000],['Shot spacing (m)',25,1,1000],['Receivers',96,1,5000],['Receiver spacing (m)',12.5,.5,500,.5],['Near offset (m)',100,0,5000],['CMP bin (m)',6.25,.25,1000,.25]]],
  ['Fluids',[],[['Vp (m/s)',3000,500,12000],['Vs (m/s)',1700,100,8000],['Density (g/cc)',2.3,.1,10,.01],['Porosity (%)',22,1,90],['Mineral K (GPa)',37,1,200],['Fluid A K (GPa)',2.5,.01,20,.01],['A density (g/cc)',1.03,.01,3,.01],['Fluid B K (GPa)',.1,.01,20,.01],['B density (g/cc)',.2,.01,3,.01]]]
  ];
  const dialog=$('scienceLab'),plot=$('sPlot'),ctx=plot.getContext('2d'),metric=$('sMetric');
+ let previousSection;
  let ticket=0,record,selectedFile;
  let tab=0,source,output,current,inputs=[],coords=[];
  const add=(parent,tag,text)=>{const el=document.createElement(tag);parent.append(el);if(text!=null)el.textContent=text;return el};
  function clear(){
+  $('sInvert').hidden=$('sBackSection').hidden=true;
   ticket++;$('sReport').disabled=true;output=current=null;metric.replaceChildren();ctx.clearRect(0,0,960,390);
   $('sTable').replaceChildren();$('sExport').disabled=true;$('sStack').hidden=true;
   $('sNote').textContent='';$('sState').textContent='Calculate to update';
@@ -35,11 +37,12 @@
   const src=$('sSource'),idx=source?.selectedIndex;
   src.querySelectorAll('label').forEach(e=>e.remove());coords=[];
   src.querySelector('input[type=file]')?.remove();selectedFile=null;
+  if(tab===5&&idx===2)coords.push(field(src,['Trace index',0,0,2147483647]));
   if(tab===9||tab===10&&idx||tab===5&&idx===2){
    selectedFile=add(src,'input');selectedFile.type='file';
    selectedFile.accept=tab===10?'.las,.txt':'.sgy,.segy';
    selectedFile.setAttribute('aria-label','Choose local file');
-   selectedFile.onchange=run;
+   selectedFile.onchange=()=>{previousSection=null;run()};
   }
   const project=[6,7].includes(tab)||tab===5&&idx===1||tab===3&&idx===0||tab===4&&idx===1;
   if(project&&D){
@@ -74,10 +77,10 @@
    'Two minerals, no pore fluid. Sweep the volume fraction of mineral A.',
    idx?'Two pulses separated by 512 ms with imposed Q of 80. Use a power-of-two FFT length.':'Generate seismic first.',
    idx?'Generate a baseline and monitor first.':'Monitor delayed by 2.8 ms and scaled to 80% amplitude.',
-   idx===2?'Select a time SEG-Y file. Inverts the first trace relative to its first sample.':idx?'Generate time-domain data first.':'Synthetic reflectors at 240 and 480 ms. Use History to inspect convergence.',
+   idx===2?'Select a time SEG-Y file. Choose a zero-based trace index.':idx?'Generate time-domain data first.':'Synthetic reflectors at 240 and 480 ms. Use History to inspect convergence.',
    'Generate a seismic section first.','Generate a seismic section first.',
    'Thomsen parameters for one homogeneous VTI medium.',
-   'Local trace reader. Select the vertical domain explicitly. Positions are relative to the first sample.',
+   'Zero-based file order, relative to the first sample. Up to 1,048,576 samples per window. Set count to 1 for a waveform.',
    idx?'Unwrapped LAS with DEPT, VP or DT, and RHOB. Up to 4 MiB.':'Example vertical log with three interfaces.',
    'CPU reference checks. One means pass and zero means fail.'
   ][tab];
@@ -89,6 +92,7 @@
   clear();
  }
  function select(i){
+  previousSection=null;
   tab=i;
   [...$('sNav').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
   $('sSource').replaceChildren();$('sFields').replaceChildren();
@@ -97,7 +101,7 @@
   if(sources.length){
    source=add($('sSource'),'select');source.setAttribute('aria-label','Data source');
    sources.forEach(name=>source.add(new Option(name,name)));
-   source.onchange=()=>{setup();run()};
+   source.onchange=()=>{previousSection=null;if(tab!==9)setup();run()};
   }
   setup();run();
  }
@@ -109,8 +113,10 @@
   if(tab===8)return quantitative.vti(p);
   if(selectedFile&&!selectedFile.files.length)throw Error('Choose a local file to begin.');
   if(tab===9||tab===5&&idx===2){
-   const g=await fieldData.segy(selectedFile.files[0],tab===9?p[0]:0,tab===9&&idx===1);
-   if(tab===5)return quantitative.invert(g.arr,g.step/1000,p);
+   if(tab===9&&p[1]>1)return fieldData.section(selectedFile.files[0],p[0],p[1],idx===1);
+   const inversion=tab===5;
+   const g=await fieldData.segy(selectedFile.files[0],inversion?+coords[0].value:p[0],!inversion&&idx===1);
+   if(inversion)return quantitative.invert(g.arr,g.step/1000,p);
    return {labels:[g.depth?'Depth (m)':'Time (ms)','Amplitude'],rows:Array.from(g.arr,(v,i)=>[i*g.step,v]),note:g.summary};
   }
   if(tab===10){
@@ -174,8 +180,14 @@
  }
  function show(data){
   current=data;
+  $('sInvert').hidden=tab!==9||!!data.image||source.selectedIndex!==0;
+  $('sBackSection').hidden=!previousSection||!!data.image;
   $('sStack').textContent=tab===5?(data===output?'History':'Inversion'):data===output?'View stack':'View scan';
   metric.replaceChildren();
+  if(data.image){
+   metric.add(new Option('Section / Red and blue',-1));
+   metric.add(new Option('Section / Grayscale',-2));
+  }
   data.labels.slice(1).forEach((name,i)=>{if(data.rows.some(r=>Number.isFinite(r[i+1])))metric.add(new Option(name,i+1))});
   $('sNote').textContent=data.note;
   const box=$('sTable');box.replaceChildren();
@@ -189,10 +201,70 @@
   $('sState').textContent=data.rows.length+' rows'+(data.rows.length>150?' / First 150 shown, CSV includes all':'');
   paint();
  }
+ function paintSection({traces,step,depth,rms},gray){
+  const n=traces.length,ns=traces[0].length;
+  const raster=ctx.createImageData(815,288);
+  // Retain the strongest signed excursion in each vertical display bin.
+  const columns=traces.map(trace=>Float64Array.from({length:288},(_,y)=>{
+   const lo=Math.floor(y*ns/288),hi=Math.floor((y+1)*ns/288);
+   let peak=trace[lo];
+   for(let j=lo+1;j<hi;j++)if(Math.abs(trace[j])>Math.abs(peak))peak=trace[j];
+   return peak;
+  }));
+  for(let y=0;y<288;y++){
+
+   for(let x=0;x<815;x++){
+    const amp=columns[Math.floor(x*n/815)][y];
+    const v=Math.max(-1,Math.min(1,amp/(3*rms||1))),a=Math.abs(v);
+    const k=4*(y*815+x),rgb=gray?[128-127*v,128-127*v,128-127*v]:
+     [248-a*(v<0?220:46),249-a*190,250-a*(v<0?76:204)];
+    raster.data[k]=rgb[0];raster.data[k+1]=rgb[1];raster.data[k+2]=rgb[2];raster.data[k+3]=255;
+   }
+  }
+  ctx.putImageData(raster,110,32);
+  ctx.fillStyle=getComputedStyle(dialog).color;ctx.font='18px system-ui';ctx.textAlign='right';
+  ctx.fillText(depth?'m':'ms',100,22);
+  for(let i=0;i<=4;i++)ctx.fillText(Number((step*(ns-1)*i/4).toPrecision(5)),100,38+i*72);
+  ctx.textAlign='center';
+  const ticks=Math.min(n-1,4);
+  for(let i=0;i<=ticks;i++){
+   const j=Math.round(i*(n-1)/(ticks||1));
+   ctx.fillText(current.rows[j][0],110+815*(j+.5)/n,346);
+  }
+  ctx.fillText('Trace index',515,378);
+  ctx.fillText(gray?'Positive black / Negative white':'Positive red / Negative blue',515,22);
+ }
+ plot.onclick=e=>{
+  if(!current?.image||+metric.value>=0)return;
+  const x=(e.offsetX*960/plot.clientWidth-110)/815,y=e.offsetY*390/plot.clientHeight;
+  if(x<0||x>=1||y<32||y>=320)return;
+  previousSection={start:+inputs[0].value,width:+inputs[1].value,domain:source.selectedIndex};
+  inputs[0].value=current.rows[Math.floor(x*current.rows.length)][0];
+  inputs[1].value=1;
+  run();
+ };
+ function transferFile(i,domain,params){
+  const files=selectedFile.files,previous=previousSection;
+  select(i);
+  source.selectedIndex=domain;
+  setup();
+  selectedFile.files=files;
+  previousSection=previous;
+  params.forEach((v,j)=>(i===5?coords:inputs)[j].value=v);
+  run();
+ }
+ $('sInvert').onclick=()=>transferFile(5,2,[+inputs[0].value]);
+ $('sBackSection').onclick=()=>{
+  const {start,width,domain}=previousSection;
+  previousSection=null;
+  transferFile(9,domain,[start,width]);
+ };
  function paint(){
   if(!current)return;
   const {labels,rows}=current,k=+metric.value,values=rows.map(r=>r[k]).filter(Number.isFinite);
   ctx.clearRect(0,0,960,390);
+  plot.style.cursor=k<0?'crosshair':'default';
+  if(k<0)return paintSection(current.image,k===-2);
   const css=getComputedStyle(dialog);
   ctx.lineWidth=1;ctx.textAlign='left';ctx.font='18px system-ui';ctx.fillStyle=css.color;
   if(!values.length){ctx.fillText('No reliable values in this series',105,185);return}
@@ -221,7 +293,7 @@
  $('sForm').oninput=clear;
  $('sStack').onclick=()=>show(current===output?output.extra:output);
  $('sClose').onclick=()=>dialog.close();
- $('sReport').onclick=()=>download('science-run.json',[JSON.stringify({...record,view:current.labels,summary:current.note,rows:current.rows},null,2)],'application/json');
+ $('sReport').onclick=()=>download('science-run.json',[JSON.stringify({...record,metric:metric.selectedOptions[0]?.textContent,view:current.labels,summary:current.note,rows:current.rows},null,2)],'application/json');
  $('sExport').onclick=()=>{
   const csv=[current.labels,...current.rows].map(r=>r.join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));

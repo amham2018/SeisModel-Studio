@@ -1,4 +1,4 @@
-# SeisModel Studio 6.2.2 | Scientific labs
+# SeisModel Studio 6.2.3 | Scientific labs
 
 Open **Analysis → Scientific labs**. Select a tab and source, edit the parameters, then choose **Calculate**. The metric selector above the plot changes the displayed column. **Export CSV** includes rows beyond the preview. **Run record** saves the active result, inputs and available source metadata in JSON. Keep the original project and source files separately. The record may include a local file name.
 
@@ -55,9 +55,23 @@ Enter vertical velocities and Thomsen parameters. Compare qP, qSV and SH phase v
 ![Phase speeds](vti.png)
 
 ## SEG-Y
-Choose the domain explicitly and select a zero-based trace. The local reader accesses one fixed-length record at a time. It accepts big-endian SEG-Y revision 1 with format 1 IBM or format 5 IEEE samples and a known extended header count. Confirm the sampling convention before using depth data. Coordinates retain header units. This is a trace inspector without survey reconstruction.
+Choose the vertical domain before opening a file. **First trace** is a zero-based file index. **Trace count** requests up to 256 consecutive records. Each window stops at the end of the file or 1,048,576 samples. The reader supports fixed-length big-endian revision 1 files with IBM or IEEE float samples and known extended header count. Confirm the depth convention before using depth data.
 
-![SEG-Y example export](segy.png)
+### Section and amplitude QC
+Traces stay in file order. Crossline and inline values come from the headers. The viewer aligns the first samples, without applying delay corrections. Variable delays can create apparent structure. Check acquisition geometry before interpretation. Display pixels retain the strongest signed amplitude in each vertical bin, clipped at three times section RMS. Trace statistics use the original samples.
+
+![Synthetic fault section](section.png)
+
+Switch the plot selector to grayscale or choose a trace statistic. The test section has 96 traces and one all-zero trace at index 66. Dead flags only identify all-zero traces. Export CSV includes the full window of statistics.
+
+![Grayscale section](gray.png)
+![RMS per trace](rms.png)
+
+### Trace to inversion
+Click a trace on the section or enter a first trace and set the count to 1. Export the waveform or use **Invert trace** for time data. Check amplitude calibration, phase and wavelet frequency before interpreting the inversion. **Back to section** returns to the original trace range after a graphical pick.
+
+![Selected waveform](trace.png)
+![Selected trace inversion](trace-inversion.png)
 
 ## Well synthetic
 Select an unwrapped LAS file up to 4 MiB and 50,000 rows. Supply increasing DEPT or DEPTH in M or FT, VP in M/S or DT or DTC in US/FT or US/M, plus RHOB or RHOZ in G/CC, G/CM3 or KG/M3. Condition gaps first. Set the top two-way time using independent control. The vertical-well calculation integrates sonic time and convolves normal-incidence reflectivity. Checkshot calibration and deviation correction remain external.

@@ -58,6 +58,43 @@ try {
   await p.locator('#sNav button').nth(i).click();
   if(i===9){
    assert(await p.isDisabled('#sExport'));
+   const ns=256,stride=240+4*ns,b=Buffer.alloc(3600+stride*96);
+   for(const [at,x] of [[3216,2000],[3220,ns],[3224,5],[3500,256],[3502,1]])b.writeUInt16BE(x,at);
+   for(let i=0;i<96;i++){
+    const h=3600+i*stride;
+    b.writeUInt16BE(ns,h+114);b.writeUInt16BE(2000,h+116);
+    b.writeInt32BE(1000,h+188);b.writeInt32BE(2000+i,h+192);
+    if(i===66)continue;
+    for(let j=0;j<ns;j++){
+     let a=0;
+     for(const [t,r] of [[45,.08],[90,-.12],[107,.06],[168,.1],[201,-.06]]){
+      const q=(Math.PI*.05*(j-t-12*Math.sin(i/18+t/90)-(i>35?10:0)))**2;
+      a+=r*(1-2*q)*Math.exp(-q);
+     }
+     b.writeFloatBE(a,h+240+4*j);
+    }
+   }
+   await p.setInputFiles('#sSource input[type=file]',{name:'fault-section.sgy',mimeType:'application/octet-stream',buffer:b});
+   const ready=()=>p.waitForFunction(()=>!document.getElementById('sExport').disabled,null,{timeout:6000});
+   const capture=async name=>{
+    if(process.env.LAB_SHOTS)await p.locator('#scienceLab').screenshot({path:process.env.LAB_SHOTS+'/'+name+'.png'});
+   };
+   await ready();
+   assert.match(await p.textContent('#sNote'),/96 of 96 traces.*1 dead/);
+   await capture('section');
+   await p.selectOption('#sMetric','-2');await capture('gray');
+   await p.selectOption('#sMetric','1');await capture('rms');
+   await p.selectOption('#sMetric','-1');
+   const box=await p.locator('#sPlot').boundingBox();
+   await p.mouse.click(box.x+box.width*.5,box.y+box.height*.5);
+   await ready();
+   assert.match(await p.textContent('#sNote'),/XL 2043/);
+   await capture('trace');
+   await p.click('#sInvert');await ready();
+   assert.equal(await p.inputValue('#sSource input[type=number]'),'43');
+   await capture('trace-inversion');
+   await p.click('#sBackSection');await ready();
+   assert.equal(await p.locator('#sTable tr').count(),97);
    continue;
   }
   assert(await p.isEnabled('#sExport'),await p.textContent('#sNote'));

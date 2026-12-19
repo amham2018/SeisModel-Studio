@@ -28,6 +28,15 @@ for(const format of [1,5]){
  const f=new Blob([b]);
  assert.deepEqual([...(await field.segy(f,0,false)).arr],[1,-2]);
  await assert.rejects(field.segy(f,1,false));
+ const two=new Blob([b,b.slice(3600)]);
+ const window=await field.section(two,1,256,true);
+ assert.equal(window.rows.length,1);
+ assert.equal(window.rows[0][0],1);
+ assert.equal(window.image.rms,Math.sqrt(2.5));
+ assert.equal(window.image.depth,true);
+ await assert.rejects(field.section(two,0,257,false));
+ v.setUint16(3714,3);
+ await assert.rejects(field.section(new Blob([f,b.slice(3600)]),0,2,false),/sampling/);
 }
 const fold=q.fold([120,25,96,12.5,100,6.25]);
 assert.equal(fold.rows.reduce((s,r)=>s+r[1],0),11520);

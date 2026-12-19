@@ -1,15 +1,16 @@
 // Read one fixed-length trace by byte offset, never buffer the entire survey.
 const fieldData=(()=>{
  function requireValue(ok,msg){if(!ok)throw Error(msg)}
- async function segy(file,index,depth){
+ async function layout(file,index){
   const header=new DataView(await file.slice(3200,3600).arrayBuffer());
   requireValue(header.byteLength===400,'Incomplete binary header.');
   const format=header.getUint16(24),ns=header.getUint16(20),step=header.getUint16(16)/1000,ext=header.getInt16(304);
   requireValue([1,5].includes(format)&&ns&&step&&ext>=0&&header.getUint16(300)===256&&header.getUint16(302)===1,'Requires fixed-length big-endian SEG-Y Rev 1, IBM or IEEE float, with known extended header count.');
   const start=3600+3200*ext,stride=240+4*ns,count=(file.size-start)/stride;
-  requireValue(Number.isInteger(count)&&index<count&&index>=0,'Check zero-based trace number and fixed record size. Trace count '+count);
-  const pos=start+stride*index;
-  const v=new DataView(await file.slice(pos,pos+stride).arrayBuffer());
+  requireValue(Number.isInteger(count)&&Number.isInteger(index)&&index<count&&index>=0,'Check zero-based trace number and fixed record size. Trace count '+count);
+  return {count,start,stride,format,ns,step};
+ }
+ function decode(v,{count,format,ns,step},depth){
   requireValue(v.getUint16(114)===ns&&v.getUint16(116)===Math.round(step*1000),'Trace sampling disagrees with binary header.');
   const scalar=v.getInt16(70)||1,scale=scalar>0?scalar:-1/scalar;
   const arr=Float64Array.from({length:ns},(_,i)=>{
@@ -17,7 +18,34 @@ const fieldData=(()=>{
    const x=format===5?v.getFloat32(k):(u>>>31?-1:1)*(u&0xffffff)/16777216*16**(((u>>>24)&127)-64);
    requireValue(Number.isFinite(x),'Non-finite trace value.');return x;
   });
-  return {arr,step,depth,summary:count+' traces / '+ns+' samples / '+step+(depth?' m':' ms')+' / IL '+v.getInt32(188)+' / XL '+v.getInt32(192)+' / CDP XY '+v.getInt32(180)*scale+', '+v.getInt32(184)*scale+' (header units) / delay '+v.getInt16(108)+' ms'};
+  return {arr,step,depth,il:v.getInt32(188),xl:v.getInt32(192),delay:v.getInt16(108),summary:count+' traces / '+ns+' samples / '+step+(depth?' m':' ms')+' / IL '+v.getInt32(188)+' / XL '+v.getInt32(192)+' / CDP XY '+v.getInt32(180)*scale+', '+v.getInt32(184)*scale+' (header units) / delay '+v.getInt16(108)+' ms'};
+ }
+ async function segy(file,index,depth){
+  const h=await layout(file,index),pos=h.start+h.stride*index;
+  return decode(new DataView(await file.slice(pos,pos+h.stride).arrayBuffer()),h,depth);
+ }
+ async function section(file,index,width,depth){
+  const h=await layout(file,index);
+  requireValue(Number.isInteger(width)&&width>=1&&width<=256,'Choose 1 to 256 traces.');
+  const n=Math.min(width,h.count-index,Math.floor(1048576/h.ns));
+  const pos=h.start+h.stride*index;
+  const buffer=await file.slice(pos,pos+n*h.stride).arrayBuffer();
+  const traces=[],rows=[];
+  let dead=0,power=0;
+  for(let i=0;i<n;i++){
+   const g=decode(new DataView(buffer,i*h.stride,h.stride),h,depth);
+   let sum=0,peak=0;
+   for(const x of g.arr){sum+=x*x;peak=Math.max(peak,Math.abs(x))}
+   if(peak===0)dead++;
+   power+=sum;
+   traces.push(g.arr);
+   rows.push([index+i,Math.sqrt(sum/h.ns),peak,g.il,g.xl,g.delay,Number(peak===0)]);
+  }
+  const mixed=rows.some(r=>r[5]!==rows[0][5]);
+  return {labels:['Trace','RMS','Peak |A|','Inline','Crossline','Delay (ms)','Dead'],rows,
+   image:{traces,step:h.step,depth,rms:Math.sqrt(power/(n*h.ns))},
+   note:n+' of '+h.count+' traces in file order / '+dead+' dead / '+h.ns+' samples per trace. '+
+    (mixed?'Variable delays. Traces aligned by sample index. ':'')+'Click a trace to inspect it. Display clips at ±3 section RMS.'};
  }
  function las(text){
   requireValue(!/WRAP\s*\.\s*YES/i.test(text),'Wrapped LAS records are unsupported.');
@@ -72,5 +100,5 @@ const fieldData=(()=>{
   });
   return {labels:['TWT (ms)','Synthetic','Depth (m)','Vp (m/s)','Density (g/cc)','AI (MRayl)'],rows,note:'Vertical well. Integrated sonic time below first sample, normal incidence, zero-phase Ricker. Logs use preceding samples. Calibrate against checkshots before interpretation.'};
  }
- return {segy,las,tie};
+ return {segy,section,las,tie};
 })();
