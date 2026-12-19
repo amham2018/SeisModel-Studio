@@ -34,14 +34,18 @@ const scienceLabTools=(()=>{
   });
   const best=rows.filter(r=>r[1]!=null).sort((a,b)=>b[1]-a[1])[0];
   check(best,'No usable energy or insufficient fold. Adjust the time or stretch mute.');
+  const span=best[1]-Math.min(...rows.filter(r=>r[1]!=null).map(r=>r[1]));
+  check(span>.001&&best[1]>.05,'Velocity unresolved. Insufficient semblance contrast or coherent signal.');
+  const peaks=rows.filter((r,i)=>r[1]!=null&&r!==best&&r[1]>=(rows[i-1]?.[1]??-1)&&r[1]>=(rows[i+1]?.[1]??-1));
+  const uncertain=best[0]===lo||best[0]===hi||peaks.some(r=>best[1]-r[1]<.02);
   const v=best[0],dix=(ms*v*v-prev*prior*prior)/(ms-prev);
   const out=result(['Velocity (m/s)','Semblance','Minimum fold'],rows,
-   'Peak '+fmt(v)+' m/s, semblance '+fmt(best[1])+'. '+(dix>0?'Dix interval '+fmt(Math.sqrt(dix))+' m/s.':'Invalid Dix interval.')+
+   'Peak '+fmt(v)+' m/s, semblance '+fmt(best[1])+'. '+(uncertain?'Dix withheld for ambiguous or boundary peak.':dix>0?'Dix interval '+fmt(Math.sqrt(dix))+' m/s.':'Invalid Dix interval.')+
    (v===lo||v===hi?' Peak at scan boundary.':'')+' Assumes horizontal isotropic layers. Unsupported rays '+g.unsupported+', clipped arrivals '+g.clipped+'.');
-  out.extra=result(['Time (ms)','NMO stack','Fold'],points(Math.min(ns,2048),i=>{
-   const j=Math.round(i*(ns-1)/(Math.min(ns,2048)-1)),s=stack(j*dt,v);
+  out.extra=result(['Time (ms)','NMO stack','Fold'],points(ns,i=>{
+   const j=i,s=stack(j*dt,v);
    return [j*dt*1000,s.n?s.sum/s.n:null,s.n];
-  }),'Constant velocity stack at '+fmt(v)+' m/s. At most 2048 displayed samples.');
+  }),'Constant velocity stack at '+fmt(v)+' m/s. Full sampling preserved.');
   return out;
  }
  function avo([vp,vs,rho,v2,s2,r2,max]){
@@ -89,15 +93,22 @@ const scienceLabTools=(()=>{
   check(depth||high>low,'Upper Q frequency must exceed the lower frequency.');
   const peak=Math.max(...p),last=Math.max(...q);
   check(peak>0,'No spectral energy in the first gate.');
-  const rows=points(p.length,i=>[i/(n*d),p[i],q[i]]);
+  const rows=points(p.length,i=>[i/(n*d),p[i],q[i],p[i]>peak*1e-5&&q[i]>last*1e-5 ? .5*Math.log(q[i]/p[i]):null]);
   const band=rows.filter(([f,u,v])=>f>=low&&f<=high&&u>peak*1e-5&&v>last*1e-5);
   let note='First peak '+fmt(p.indexOf(peak)/(n*d))+(depth?' cycles/m. Q requires time samples.':' Hz. ');
   if(!depth){
    const mean=band.reduce((s,r)=>s+r[0],0)/band.length;
    const slope=band.reduce((s,[f,u,v])=>s+(f-mean)*.5*Math.log(v/u),0)/band.reduce((s,[f])=>s+(f-mean)**2,0);
-   note+=band.length>=4&&slope<0&&late>=start+len?'Apparent Q '+fmt(-Math.PI*(late-start)*d/slope)+' from '+band.length+' bins. Assumes comparable reflectivity and source spectra.':'Q unavailable. Use separate gates, four supported bins and a negative spectral slope.';
+   const intercept=band.reduce((s,r)=>s+r[3],0)/band.length-slope*mean;
+   const se=Math.sqrt(band.reduce((s,r)=>s+(r[3]-intercept-slope*r[0])**2,0)/(band.length-2)/band.reduce((s,r)=>s+(r[0]-mean)**2,0));
+   const resolved=band.length>=4&&slope< -Math.max(1e-8,3*se)&&late>=start+len;
+   if(resolved){
+    for(const r of rows)r.push(r[0]>=low&&r[0]<=high?intercept+slope*r[0]:null);
+    note+='Slope '+fmt(slope)+' s, fit SE '+fmt(se)+' s. ';
+   }
+   note+=resolved?'Apparent Q '+fmt(-Math.PI*(late-start)*d/slope)+' from '+band.length+' bins. Assumes comparable reflectivity and source spectra.':'Q unavailable. Use separate gates, four supported bins and a negative slope exceeding three fit standard errors.';
   }
-  return result([depth?'Cycles/m':'Frequency (Hz)','Early PSD','Late PSD'],rows,note+' Hann segments, 50% overlap.');
+  return result([depth?'Cycles/m':'Frequency (Hz)','Early PSD','Late PSD','Log amplitude ratio',...(rows[0].length===5?['Ratio fit']:[])],rows,note+' Hann segments, 50% overlap.');
  }
  function shifts(a,b,d,unit,[half,lag,stride]){
   check(a.length===b.length&&a.length>2*(half+lag),'Reduce window or lag.');
@@ -111,18 +122,21 @@ const scienceLabTools=(()=>{
   for(let j=half+lag;j<a.length-half-lag;j+=step){
    let nrms=null;
    const scores=points(2*lag+1,k=>{
-    let aa=0,bb=0,ab=0,diff=0;
+    let aa=0,bb=0,ab=0,diff=0,sx=0,sy=0;
     for(let t=j-half;t<=j+half;t++){
-     const x=a[t],y=b[t+k-lag];aa+=x*x;bb+=y*y;ab+=x*y;diff+=(x-y)**2;
+     const x=a[t],y=b[t+k-lag];sx+=x;sy+=y;aa+=x*x;bb+=y*y;ab+=x*y;diff+=(x-y)**2;
     }
     if(k===lag&&aa+bb>0)nrms=200*Math.sqrt(diff)/(Math.sqrt(aa)+Math.sqrt(bb));
-    return aa>thresholdA&&bb>thresholdB?ab/Math.sqrt(aa*bb):-2;
+    const n=2*half+1;
+    aa-=sx*sx/n;bb-=sy*sy/n;ab-=sx*sy/n;
+    return aa>thresholdA&&bb>thresholdB?Math.max(-1,Math.min(1,ab/Math.sqrt(aa*bb))):-2;
    });
    const best=Math.max(...scores),i=scores.indexOf(best),curve=scores[i-1]-2*best+scores[i+1];
-   const shift=best>.5&&curve< -1e-9&&scores[i-1]>=-1&&scores[i+1]>=-1?(i-lag+.5*(scores[i-1]-scores[i+1])/curve)*d:null;
+   const ambiguous=scores.some((s,k)=>Math.abs(i-k)>1&&s>=best-.001&&s>=(scores[k-1]??-2)&&s>=(scores[k+1]??-2));
+   const shift=!ambiguous&&best>.5&&curve< -1e-9&&scores[i-1]>=-1&&scores[i+1]>=-1?(i-lag+.5*(scores[i-1]-scores[i+1])/curve)*d:null;
    rows.push([j*d,shift,nrms,best===-2?null:best]);
   }
-  return result(['Position ('+unit+')','Shift ('+unit+')','NRMS (%)','Peak correlation'],rows,'Positive shift means a later or deeper monitor. Blank shifts indicate low energy, weak, flat or boundary peaks. NRMS uses unaligned samples. Stride '+step+' samples.');
+  return result(['Position ('+unit+')','Shift ('+unit+')','NRMS (%)','Peak correlation'],rows,'Positive shift means a later or deeper monitor. Blank shifts indicate low energy, weak, competing, flat or boundary peaks. NRMS uses unaligned samples. Stride '+step+' samples.');
  }
  return {demo,velocity,avo,rock,welch,spectrum,shifts};
 })();

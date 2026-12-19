@@ -136,7 +136,10 @@ try{
  }
  await page.setViewportSize({width:1440,height:900});
  await page.reload();await idle();
- assert(await page.locator('#lx').evaluate(el=>el.getBoundingClientRect().height>=24),'Readable survey input');
+ for(const [density,minHeight] of [['comfortable',34],['standard',17],['compact',17]]){
+  await page.evaluate(value=>{const e=document.getElementById('wsDensity');e.value=value;e.dispatchEvent(new Event('change'))},density);
+  assert(await page.locator('#lx').evaluate((el,h)=>el.offsetHeight>=h&&el.clientHeight>=parseFloat(getComputedStyle(el).fontSize),minHeight),density+' survey input');
+ }
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
  // Search must accept typing and use the original workflow navigation.
  await page.locator('#bFind').click();

@@ -330,14 +330,16 @@ Open Survey geometry → Survey designer on a layered Earth model. Choose a 2D l
 
 For zero-offset reflections, the lateral spacing target is v / (4 f sin(dip) S), the depth target is v / (4 f S), and the time target in milliseconds is 500 / (f S), where S is the safety factor. These bounds are screening estimates for constant velocity. The budget covers one float32 stack, excluding processing overhead. The depth estimate uses the current extent until Apply checks the proposed model. Local profiles save the active survey and target fields in this browser. Select the matching time or depth domain before loading a profile. Existing coordinates, geology and wavelet settings are preserved.
 
-### Scientific labs 6.2.0
+### Scientific labs 6.2.1
+
+[Open the illustrated guide to all 14 labs](docs/labs/README.md). New tools include sparse inversion, structure, horizon tracking, VTI, SEG-Y inspection, well synthetics, reference checks, acquisition fold and fluid substitution.
 
 Open Analysis → Scientific labs. Calculations are temporary and do not change the project. Select a metric to plot it or export the current table as CSV. Table previews show up to 150 rows.
 
-* Velocity scans 101 constant RMS velocities at a single zero-offset time on the selected PP offset gather or a reference example. Semblance uses linear interpolation, stretch mute and a minimum of three traces and half the offsets. Previous time zero assumes a single interval. Dix estimates require increasing time and a positive increment in squared RMS velocity times time. The stack uses the selected peak velocity throughout and displays up to 2048 samples.
+* Velocity scans 101 constant RMS velocities at a single zero-offset time on the selected PP offset gather or a reference example. Semblance uses linear interpolation, stretch mute and a minimum of three traces and half the offsets. Previous time zero assumes a single interval. Dix estimates require increasing time and a positive increment in squared RMS velocity times time. The stack uses the selected peak velocity throughout and exports all samples. Regenerate the gather after a model change. Ambiguous or boundary peaks cannot support a Dix estimate.
 * AVO compares exact subcritical PP coefficients and two Shuey approximations for a user-defined solid interface. The gradient standard error describes the fit under independent errors. It does not model acquisition uncertainty.
 * Rock physics sweeps a two-mineral solid mixture, with Voigt–Reuss–Hill moduli and Hashin–Shtrikman bulk bounds for ordered moduli.
 * Spectral Q computes Welch PSD on two gates from the current generated trace or a synthetic reference. Use power-of-two FFT lengths. Apparent Q uses the slope of half the log late/early power ratio versus Hz. Only distinct non-overlapping time gates with at least four supported frequencies and a negative slope qualify. Depth spectra use cycles per metre.
-* 4D repeatability compares one baseline and monitor trace from an existing 4D pair or an example. Shifts use parabolic refinement of normalized correlation above 0.5. Window RMS must exceed 0.1% of each trace peak. The local NRMS is unaligned. Positive shifts indicate a deeper or later monitor. At most 512 positions are evaluated.
+* 4D repeatability compares one baseline and monitor trace from an existing 4D pair or an example. Shifts use parabolic refinement of zero-mean normalized correlation above 0.5. Window RMS must exceed 0.1% of each trace peak. The local NRMS is unaligned. Positive shifts indicate a deeper or later monitor. At most 512 positions are evaluated.
 
-Run the integration test with `node tests/science-labs.mjs` with Playwright installed.
+Run numerical checks with `node tests/quantitative.mjs`. Run the integration test with `node tests/science-labs.mjs` with Playwright installed.

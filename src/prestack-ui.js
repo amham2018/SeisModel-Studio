@@ -173,7 +173,7 @@ e('pre46Run').onclick = async () => {
         e('pre46Run').disabled=e('pre46ApplySampling').disabled=true;
         e('pre46Cancel').disabled=false;
         e('pre46Export').disabled=e('pre46Fit').disabled=true;
-        const started=performance.now();
+        const revision=liveRevision,started=performance.now();
         progress.hidden=false;
         progress.value=0;
         status('Preparing prestack computation…');
@@ -183,6 +183,7 @@ e('pre46Run').onclick = async () => {
             status('Computing prestack / '+done+' / '+total+' traces / '+((performance.now()-started)/1000).toFixed(1)+' s');
         },controller.signal);
         controller.signal.throwIfAborted();
+        for(const [i,g] of next.entries())g.origin={revision,reference,x:x+i,y,wave:c.wave,freq:c.freq,created:new Date().toISOString()};
         batch=next;
         batchInfo={reference,x,y,regional:!!c.regional};
         e('pre46GatherSelect').replaceChildren(...batch.map((_,i)=>new Option('Gather '+(i+1)+' — inline '+(x+i),i)));

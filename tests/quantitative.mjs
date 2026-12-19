@@ -1,0 +1,40 @@
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+const read=f=>readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8');
+const lab=read('sections/09');
+const {api,q,field,waveValidate}=new Function(lab.slice(0,lab.indexOf('/* Experimental bounded'))+
+ lab.slice(lab.indexOf('function labGassmann('),lab.indexOf('function lab4Options('))+
+ ['wavelets','elastic-engine','prestack-engine','science','quantitative','field-data'].map(read).join('\n')+
+ ';return {api:scienceLabTools,q:quantitative,field:fieldData,waveValidate}')();
+const tests=q.validation();
+for(const row of tests.rows)assert.equal(row[1],1,row[2]);
+const g=api.demo(),ns=4097,newarr=new Float32Array(ns*g.options.count);
+for(let i=0;i<g.options.count;i++)newarr.set(g.arr.subarray(i*750,(i+1)*750),i*ns);
+g.options.ns=ns;g.arr=newarr;
+const stack=api.velocity(g,[500,1500,3500,6,50,0,2000]).extra.rows;
+assert.equal(stack.length,4097);
+assert(stack.every(([t],i)=>Math.abs(t-2*i)<1e-8));
+const c={domain:'Depth',freq:90,wave:'Ricker',dz:5,water:300,layers:[[300,2100]]};
+assert.throws(()=>waveValidate(c),/Nyquist/);
+assert.throws(()=>waveValidate({...c,domain:'Time',dt:4,freq:120}),/Nyquist/);
+const log=field.las('~Well\nNULL. -999.25\n~Curve\nDEPT.M\nVP.M/S\nRHOB.G/CC\n~ASCII\n0 2000 2\n100 2000 2\n200 2000 3');
+assert.equal(field.tie(log,[0,1,25]).rows[200][1],.2);
+assert.throws(()=>field.las('~Curve\nDEPT.M\nVP.M/S\nRHOB.G/CC\n~ASCII\n0 -999.25 2'));
+for(const format of [1,5]){
+ const b=new ArrayBuffer(3848),v=new DataView(b);
+ for(const [p,x] of [[3216,2000],[3220,2],[3224,format],[3500,256],[3502,1],[3714,2],[3716,2000]])v.setUint16(p,x);
+ if(format===1){v.setUint32(3840,0x41100000);v.setUint32(3844,0xc1200000)}
+ else{v.setFloat32(3840,1);v.setFloat32(3844,-2)}
+ const f=new Blob([b]);
+ assert.deepEqual([...(await field.segy(f,0,false)).arr],[1,-2]);
+ await assert.rejects(field.segy(f,1,false));
+}
+const fold=q.fold([120,25,96,12.5,100,6.25]);
+assert.equal(fold.rows.reduce((s,r)=>s+r[1],0),11520);
+assert(Math.abs(q.fluid([3000,1700,2.3,22,37,2.5,1.03,.1,.2]).rows[0][3]-3000)<1e-6);
+const d={c:{nx:21,ns:128,domain:'Depth',dz:5,dx:25,xl:500,step:2},arr:Float32Array.from({length:21*128},(_,i)=>Math.exp(-((i%128-40-Math.floor(i/128))**2)/4))};
+const picks=q.pick(d,0,10,50,3,6);
+assert.equal(picks.rows.length,21);
+assert(picks.rows.every((r,i)=>r[1]===(40+i)*5));
+assert(Math.abs(q.tensor(d,0,10,4).rows.find(r=>r[0]===250)[1]-.2)<1e-6);
+console.log(tests.note,'Full stack, wavelet, LAS, SEG-Y, CMP, fluids, horizon and tensor checks passed');

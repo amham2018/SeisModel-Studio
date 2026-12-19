@@ -54,6 +54,17 @@ try {
  await p.locator('#sFields input').first().fill(String(ms));
  await p.click('#sRun');
  assert(await p.isEnabled('#sExport'),await p.textContent('#sNote'));
+ for(let i=5;i<14;i++){
+  await p.locator('#sNav button').nth(i).click();
+  if(i===9){
+   assert(await p.isDisabled('#sExport'));
+   continue;
+  }
+  assert(await p.isEnabled('#sExport'),await p.textContent('#sNote'));
+  assert(await p.locator('#sTable tr').count()>1);
+ }
+ const [report]=await Promise.all([p.waitForEvent('download'),p.click('#sReport')]);
+ assert(JSON.parse(await readFile(await report.path(),'utf8')));
  await p.setViewportSize({width:390,height:844});
  assert(await p.locator('#scienceLab').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
  assert.deepEqual(errors,[]);

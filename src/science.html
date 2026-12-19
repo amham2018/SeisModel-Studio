@@ -22,7 +22,9 @@
 <div id="sBody"><form id="sForm"><div id="sSource"></div><p id="sContext"></p><div id="sFields"></div><button id="sRun">Calculate</button></form>
 <section><select id="sMetric" aria-label="Plot series"></select><canvas id="sPlot" width="960" height="390" aria-label="Selected metric against first table column"></canvas>
 <p id="sNote" role="status"></p><div id="sTable"></div></section></div>
-<footer><span id="sState"></span><button id="sStack" hidden>View stack</button><button id="sExport" disabled>Export CSV</button></footer>
+<footer><span id="sState"></span><button id="sStack" hidden>View stack</button><button id="sReport" disabled>Run record</button><button id="sExport" disabled>Export CSV</button></footer>
 </dialog>
 <script>@@SEIS_INCLUDE:src/science.js@@</script>
+<script>@@SEIS_INCLUDE:src/quantitative.js@@</script>
+<script>@@SEIS_INCLUDE:src/field-data.js@@</script>
 <script>@@SEIS_INCLUDE:src/science-ui.js@@</script>
