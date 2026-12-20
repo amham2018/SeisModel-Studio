@@ -74,6 +74,13 @@ try {
      b.writeFloatBE(a,h+240+4*j);
     }
    }
+   await p.click('#cubeExample');
+   await p.waitForFunction(()=>document.querySelector('#sNote').textContent.includes('Inline 1000'));
+   await p.click('#cubeOpen');
+   await p.waitForSelector('#volumeView[open]',{timeout:6000});
+   assert.match(await p.textContent('#volumeNote'),/64 × 48 × 256/);
+   await p.click('#volumeClose');
+   await p.click('#cubeSettings summary');
    await p.setInputFiles('#sSource input[type=file]',{name:'fault-section.sgy',mimeType:'application/octet-stream',buffer:b});
    const ready=()=>p.waitForFunction(()=>!document.getElementById('sExport').disabled,null,{timeout:6000});
    const capture=async name=>{
@@ -113,6 +120,36 @@ try {
    await p.getByRole('button',{name:'Crossline',exact:true}).click();await ready();
    assert.match(await p.textContent('#sNote'),/Crossline 2000 .*32 of 32/);
    await capture('crossline');
+   await p.click('#cubeSettings summary');
+   await capture('volume-window');
+   await p.click('#cubeOpen');
+   await p.waitForFunction(()=>document.querySelector('#volumeView').open||document.querySelector('#cubeInfo').textContent.includes('Error'),null,{timeout:6000}).catch(async e=>{throw Error(await p.textContent('#cubeInfo')+errors+e)});
+   await p.waitForFunction(()=>document.querySelector('#volumeReadout').textContent.includes('File trace 752'),null,{timeout:5000});
+   const view=async name=>{
+    if(process.env.LAB_SHOTS){
+     await p.waitForTimeout(350);
+     await p.locator('#volumeView').screenshot({path:process.env.LAB_SHOTS+'/'+name+'.png'});
+    }
+   };
+   await p.locator('#volumeView input').nth(2).evaluate(s=>{s.value=100;s.dispatchEvent(new Event('input'))});
+   await view('oblique');
+   await p.selectOption('#volumeCamera','top');
+   await view('plan');
+   await p.selectOption('#volumeCamera','front');
+   await view('inline-view');
+   await p.selectOption('#volumeCamera','iso');
+   await p.selectOption('#volumeMode','Volume');
+   await p.waitForFunction(()=>/MiB|Using cached/.test(document.querySelector('#volumeNote').textContent));
+   if(await p.isVisible('#volumeClip')){
+    await p.selectOption('#volumeClip','0');
+    await view('clipped');
+   }
+   await p.selectOption('#volumeMode','Sections');
+   await p.click('#volumeTrace');
+   await ready();
+   assert.match(await p.textContent('#sNote'),/IL 1032 .*XL 2024/);
+   await p.click('#sBackSection');await ready();
+   await p.click('#cubeSettings summary');
    const rect=await p.locator('#sPlot').boundingBox();
    await p.mouse.click(rect.x+rect.width*.5,rect.y+rect.height*.5);await ready();
    assert.match(await p.textContent('#sNote'),/IL 1028 .*XL 2000/);

@@ -94,12 +94,17 @@ function draw(moving){
     sliders.forEach((s,i)=>{
         s.parentElement.hidden=i<3?volume:i===6?!volume:i===7&&(!volume||clip.value==='');
         const numbered=i<2&&!data.qc&&Number.isFinite(c.step);
-        const text=numbered?(i===0?'XL '+(c.xl+val[i]*c.step):'IL '+(c.il+val[i]*c.step)):
+        const text=data.field&&i<2?(i?'IL ':'XL ')+((i?c.il:c.xl)+val[i]*data.field.increments[1-i]):numbered?(i===0?'XL '+(c.xl+val[i]*c.step):'IL '+(c.il+val[i]*c.step)):
             i<2?val[i]+1:i===2?+(val[i]*verticalStep(c)).toFixed(3)+(c.domain==='Depth'?' m':' ms'):
             i>=6?Math.round(100*val[i])+'%':val[i]+'×';
         s.previousElementSibling.value=text;
         s.setAttribute('aria-valuetext',text);
     });
+    $('volumeReadout').hidden=$('volumeTrace').hidden=!data.field||volume;
+    if(data.field&&!volume){
+        const bin=val[1]*c.nx+val[0];
+        $('volumeReadout').textContent='File trace '+data.field.ids[bin]+' / Sample '+val[2]+' / Amplitude '+data.arr[bin*c.ns+val[2]].toPrecision(6);
+    }
     const ratio=Math.min(devicePixelRatio,2,2000/scene.clientWidth);
     const w=Math.round(scene.clientWidth*ratio),h=Math.round(scene.clientHeight*ratio);
     if(!w||!h)return;
@@ -139,6 +144,13 @@ function draw(moving){
             ctx.beginPath();ctx.moveTo(...project(p));ctx.lineTo(...project(q));ctx.stroke();
             if(!i){const [x,y]=project(q);ctx.fillText(['X','Y',c.domain==='Depth'?'Z':'T'][j],x+4*ratio,y)}
         }
+    }
+    if(data.field&&!volume){
+        const [x,y]=project(cut);
+        ctx.save();
+        ctx.beginPath();ctx.arc(x,y,5*ratio,0,2*Math.PI);
+        ctx.strokeStyle='#102540';ctx.lineWidth=4*ratio;ctx.stroke();
+        ctx.strokeStyle='#ffca56';ctx.lineWidth=2*ratio;ctx.stroke();ctx.restore();
     }
     if(volume&&clip.value!==''){
         const axis=Number(clip.value),p=clipFrom.slice();
@@ -205,7 +217,7 @@ function setup(){
     program=prog;gl.useProgram(program);
 }
 function description(){
-    return (data.qc||'')+dims.join(' × ')+' samples'+(data.c.nout>1?' / offset index '+offset:'')+' / Display axes scaled for viewing. ';
+    return (data.field?'SEG-Y / Uniform bin display / Relative to first sample / Header delay '+data.field.delay+' ms / ':data.qc||'')+dims.join(' × ')+' samples'+(data.c.nout>1?' / offset index '+offset:'')+' / Display axes scaled for viewing. ';
 }
 function fallback(reason){
     release();mode.value='Sections';gpu.hidden=true;
@@ -272,11 +284,25 @@ gpu.addEventListener('webglcontextlost',e=>{
     if(data)fallback('Graphics context lost');
 });
 mode.onchange=changeMode;
+window.openFieldCube=(dataset,onTrace)=>{
+    dataset.onTrace=onTrace;
+    openVolumeData(dataset);
+};
+$('volumeTrace').onclick=()=>{
+    if(!data?.field)return;
+    const id=data.field.ids[+sliders[1].value*data.c.nx+(+sliders[0].value)];
+    const inspect=data.onTrace;
+    dialog.close();inspect(id);
+};
 window.openQCCube=dataset=>openVolumeData(dataset);
 $('openVolume').onclick=()=>openVolumeData(D);
 function openVolumeData(dataset){
-    if(!D?.arr){$('status').textContent='Error: Generate a seismic survey before opening the 3D viewer.';return}
+    if(!dataset?.arr){$('status').textContent='Error: Generate a seismic survey before opening the 3D viewer.';return}
     data=dataset;cache.clear();
+    dialog.querySelector('strong').textContent=data.field?'SEG-Y volume':'3D seismic';
+    $('volumeReadout').hidden=$('volumeTrace').hidden=!data.field;
+    sliders[0].parentElement.firstChild.textContent=data.field?'Crossline':'X bin';
+    sliders[1].parentElement.firstChild.textContent=data.field?'Inline':'Y bin';
     dialog.querySelector('.vlegend').innerHTML=data.qc?'0 <i></i> 100% / positive half of scale':'− <i></i> +　 Drag to orbit / Scroll to zoom';
     const c=data.c;
     dims=[c.nx,c.ny,c.ns];offset=limit(Math.round(num('io')||0),0,c.nout-1);
@@ -291,7 +317,7 @@ dialog.onclose=()=>{
     release();cache.clear();data=null;pointer=null;clearTimeout(timer);
     scene.width=scene.height=1;
 };
-document.addEventListener('studio-draw',()=>{if(dialog.open&&!data?.qc&&data!==D)dialog.close()});
+document.addEventListener('studio-draw',()=>{if(dialog.open&&!data?.qc&&!data?.field&&data!==D)dialog.close()});
 new ResizeObserver(()=>schedule()).observe(scene.parentElement);
 function orbit(dx,dy){
     camera.value='custom';yaw+=dx*.009;pitch=limit(pitch+dy*.009,-1.55,1.55);schedule(true);

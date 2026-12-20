@@ -26,9 +26,11 @@
  const line=$('sLine'),orientation=[...$('sOrient').children];
  function syncSurvey(){
   $('sSurvey').hidden=tab!==9;
+  $('cubeExample').hidden=!!survey||indexing;
   $('sIndex').hidden=!!survey;
   $('sIndex').textContent=indexing?'Cancel indexing':'Index survey';
   $('sOrient').hidden=!survey;
+  $('cubeSettings').hidden=!survey||survey.lines.some(a=>a.length<2);
   $('sLineBar').hidden=axis<0;
   line.disabled=axis<0;
   line.required=axis>=0;
@@ -61,6 +63,15 @@
  $('sLineBar').firstElementChild.onclick=()=>moveLine(-1);
  $('sLineBar').lastElementChild.onclick=()=>moveLine(1);
  line.oninput=()=>{inputs[0].value=0;syncSurvey()};
+ $('cubeExample').onclick=()=>{
+  const transfer=new DataTransfer();
+  transfer.items.add(fieldData.example());
+  selectedFile.files=transfer.files;
+  source.selectedIndex=0;survey=previousSection=null;axis=-1;
+  inputs[1].value=128;
+  $('cubeSettings').open=true;
+  $('sIndex').click();
+ };
  $('sIndex').onclick=async()=>{
   if(indexing){clear();$('sState').textContent='Indexing cancelled';return}
   const file=selectedFile.files[0];
@@ -74,7 +85,7 @@
     $('sState').textContent='Indexing '+Math.floor(100*n/total)+'%';
    });
    if(id!==ticket)return;
-   survey=result;
+   survey=result;initCube();
    orient(result.lines[0].length<=result.lines[1].length?0:1);
   }catch(e){
    if(id!==ticket)return;
@@ -82,7 +93,56 @@
    $('sState').textContent='Index unavailable';$('sNote').textContent=e.message;
   }
  };
+ const cubeFields=['cubeIL','cubeXL','cubeNY','cubeNX'].map($);
+ let cubeJob=0;
+ function cubeSize(){
+  if(!survey)return;
+  const samples=survey.h.ns*Number($('cubeNX').value)*Number($('cubeNY').value);
+  $('cubeInfo').textContent=survey.h.ns+' samples per trace / '+(samples/262144).toFixed(1)+' MiB amplitude data';
+  $('cubeOpen').disabled=samples<4||samples>16777216;
+  if(samples>16777216)$('cubeInfo').textContent+=' / Reduce to 64 MiB';
+ }
+ function initCube(){
+  const [ils,xls]=survey.lines;
+  const capacity=Math.floor(16777216/survey.h.ns);
+  const ny=Math.min(ils.length,Math.max(2,Math.floor(Math.sqrt(capacity))));
+  const nx=Math.min(xls.length,Math.floor(capacity/ny));
+  [ils[0],xls[0],Math.min(ils.length,Math.floor(capacity/nx)),nx].forEach((v,i)=>cubeFields[i].value=v);
+  cubeSize();
+ }
+ function stopCube(){
+  cubeJob++;
+  $('cubeOpen').textContent='Open 3D volume';
+  cubeFields.forEach(f=>f.disabled=false);
+ }
+ $('cubeSettings').oninput=e=>{e.stopPropagation();cubeSize()};
+ $('cubeOpen').onclick=async()=>{
+  if(cubeFields[0].disabled){stopCube();cubeSize();return}
+  const [il,xl,ny,nx]=cubeFields.map(f=>Number(f.value));
+  if(cubeFields.some(f=>!f.value||!Number.isInteger(+f.value))){
+   $('cubeInfo').textContent='Enter whole line numbers and counts.';return;
+  }
+  const id=++cubeJob;
+  const depth=source.selectedIndex===1;
+  cubeFields.forEach(f=>f.disabled=true);
+  $('cubeOpen').textContent='Cancel loading';
+  try{
+   studioCheckAllocation(nx*ny*survey.h.ns*6+32*1024*1024,'SEG-Y volume',[survey]);
+   const cube=await fieldData.cube(survey,{il,xl,nx,ny,depth},(n,total)=>{
+    if(id!==cubeJob)throw Error('Cancelled');
+    $('cubeInfo').textContent='Loading '+Math.floor(n*100/total)+'%';
+   });
+   if(id!==cubeJob)return;
+   cubeSize();
+   window.openFieldCube(cube,trace=>{
+    previousSection={survey,axis,line:line.value,start:+inputs[0].value,width:+inputs[1].value,domain:source.selectedIndex};
+    axis=-1;inputs[0].value=trace;inputs[1].value=1;syncSurvey();run();
+   });
+  }catch(e){if(id===cubeJob)$('cubeInfo').textContent=e.message}
+  finally{if(id===cubeJob)stopCube()}
+ };
  function clear(){
+  if(cubeFields[0].disabled){stopCube();cubeSize()}
   if(indexing){indexing=false;syncSurvey()}
   $('sInvert').hidden=$('sBackSection').hidden=true;
   ticket++;$('sReport').disabled=true;output=current=null;metric.replaceChildren();ctx.clearRect(0,0,960,390);

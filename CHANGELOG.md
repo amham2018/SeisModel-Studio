@@ -1,5 +1,11 @@
 # Changelog
 
+## v7.0.0 — SEG-Y volume workstation
+
+- Open an indexed SEG-Y survey or a rectangular subset in the 3D viewer. Inspect orthogonal sections, orbit the cube and clip the WebGL preview.
+- Validate line spacing, bin coverage, trace uniqueness and recording delays. Preserve original file trace numbers for waveform inspection.
+- Keep field data local and separate from the generated model.
+
 ## v6.1.31 — Hybrid geoscience workstation
 
 - Refine panel framing, compact workflow navigation, result tabs, keyboard focus, slider accents and reduced-motion behavior. Presentation only; numerical engines and exports are unchanged.

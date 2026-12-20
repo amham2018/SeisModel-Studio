@@ -49,6 +49,22 @@ for(const format of [1,5]){
  await assert.rejects(field.lineSection(survey,1,4,0,3,false),/Line not found/);
  await assert.rejects(field.lineSection(survey,0,5,1,3,false),/First position/);
  await assert.rejects(field.survey(two,()=>{throw Error('Cancelled')}),/Cancelled/);
+ const box={il:-3,xl:2,ny:2,nx:2,depth:false};
+ const grid=async records=>field.survey(new Blob([b.slice(0,3600),...records]));
+ const regular=[record(5,8),record(5,2),record(-3,8),record(-3,2)];
+ const full=await grid(regular);
+ const cube=await field.cube(full,box);
+ assert.deepEqual([...cube.field.ids],[3,2,1,0]);
+ assert.deepEqual(cube.field.increments,[8,6]);
+ assert.deepEqual([...cube.arr],[1,-2,1,-2,1,-2,1,-2]);
+ assert.equal(cube.peak,2);
+ await assert.rejects(field.cube(full,box,()=>{throw Error('Cancelled')}),/Cancelled/);
+ await assert.rejects(field.cube(await grid([...regular,regular[0]]),box),/Duplicate/);
+ await assert.rejects(field.cube(await grid([...regular.slice(1),record(15,2)]),box),/missing bins/);
+ const delayed=record(5,8);
+ new DataView(delayed).setInt16(108,4);
+ await assert.rejects(field.cube(await grid([delayed,...regular.slice(1)]),box),/delays/);
+ await assert.rejects(field.cube(await grid([...regular,record(15,2),record(15,8)]),{...box,ny:3}),/Irregular/);
  v.setUint16(3714,3);
  await assert.rejects(field.section(new Blob([f,b.slice(3600)]),0,2,false),/sampling/);
 }

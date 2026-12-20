@@ -13,6 +13,10 @@
 #sSurvey div:not([hidden]){display:flex;gap:4px;margin:5px 0}
 #sSurvey div button{flex:1}
 #sSurvey small{display:block;color:var(--muted);margin-top:5px}
+#scienceLab #cubeSettings,#scienceLab #cubeSettings summary{background:var(--panel)!important;color:var(--text)!important}
+#cubeSettings{margin-top:8px;padding:6px;border:1px solid var(--line2);border-radius:4px}
+#cubeSettings summary{cursor:pointer;font-weight:600}
+#cubeOpen{margin-top:6px;width:100%!important;background:var(--ws-primary)!important;color:white!important}
 #sTable{max-height:148px;overflow:auto}
 #sTable table{width:100%;font-family:var(--mono);border-collapse:collapse}
 #sTable :is(td,th){padding:4px 7px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
@@ -24,10 +28,17 @@
 <header><strong>Scientific labs</strong><button id="sClose">Close</button></header>
 <nav id="sNav"></nav>
 <div id="sBody"><form id="sForm"><div id="sSource"></div><p id="sContext"></p><div id="sSurvey" hidden>
+<button id="cubeExample" type="button">Example survey</button>
 <button id="sIndex" type="button">Index survey</button>
 <div id="sOrient"><button type="button">File order</button><button type="button">Inline</button><button type="button">Crossline</button></div>
 <div id="sLineBar"><button type="button" aria-label="Previous line">‹</button><input id="sLine" type="number" step="1" aria-label="Line number"/><button type="button" aria-label="Next line">›</button></div>
-<small id="sExtent"></small></div><div id="sFields"></div><button id="sRun">Calculate</button></form>
+<small id="sExtent"></small>
+<details id="cubeSettings" hidden><summary>3D volume</summary>
+<label>First inline<input id="cubeIL" type="number" form="cubeOnly"></label>
+<label>First crossline<input id="cubeXL" type="number" form="cubeOnly"></label>
+<label>Inline count<input id="cubeNY" type="number" min="2" form="cubeOnly"></label>
+<label>Crossline count<input id="cubeNX" type="number" min="2" form="cubeOnly"></label>
+<small id="cubeInfo" role="status"></small><button type="button" id="cubeOpen">Open 3D volume</button></details></div><div id="sFields"></div><button id="sRun">Calculate</button></form>
 <section><select id="sMetric" aria-label="Plot series"></select><canvas id="sPlot" width="960" height="390" aria-label="Selected metric against first table column"></canvas>
 <p id="sNote" role="status"></p><div id="sTable"></div></section></div>
 <footer><span id="sState"></span><button id="sBackSection" hidden>Back to section</button><button id="sInvert" hidden>Invert trace</button><button id="sStack" hidden>View stack</button><button id="sReport" disabled>Run record</button><button id="sExport" disabled>Export CSV</button></footer>

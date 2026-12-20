@@ -1,4 +1,4 @@
-# SeisModel Studio 6.2.4 | Scientific labs
+# SeisModel Studio 7.0.0 | Scientific labs
 
 Open **Analysis → Scientific labs**. Select a tab and source, edit the parameters, then choose **Calculate**. The metric selector above the plot changes the displayed column. **Export CSV** includes rows beyond the preview. **Run record** saves the active result, inputs and available source metadata in JSON. Keep the original project and source files separately. The record may include a local file name.
 
@@ -55,6 +55,8 @@ Enter vertical velocities and Thomsen parameters. Compare qP, qSV and SH phase v
 ![Phase speeds](vti.png)
 
 ## SEG-Y
+
+[Open the 3D volume guide](../v7/README.md) for survey windows, orthogonal slices, clipping and trace inspection.
 Choose the vertical domain before opening a file. **First trace** is a zero-based file index. **Trace count** requests up to 256 consecutive records. Each window stops at the end of the file or 1,048,576 samples. The reader supports fixed-length big-endian revision 1 files with IBM or IEEE float samples and known extended header count. Confirm the depth convention before using depth data.
 
 ### Survey navigation

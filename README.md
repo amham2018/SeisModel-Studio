@@ -1,4 +1,6 @@
-# SeisModel Studio
+# SeisModel Studio 7.0.0
+
+[Explore SEG-Y volumes and screenshots](docs/v7/README.md). Open **Analysis → Scientific labs → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 
@@ -312,7 +314,7 @@ In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp
 
 ## Release version
 
-Advance the patch in `src/version.txt` for each app release (for example, 6.0.1 to 6.0.2). Run `node scripts/build.mjs`, then `node scripts/build.mjs --check-release origin/main` before submitting the PR. The version in the application header, page title and build metadata comes from this file. GitHub Actions runs the same version check against the base revision.
+Advance the patch in `src/version.txt` for routine releases. A major release advances the major number by one, resets minor and patch to zero and requires a matching release heading in CHANGELOG.md. Run `node scripts/build.mjs`, then `node scripts/build.mjs --check-release origin/main` before submitting the PR. The version in the application header, page title and build metadata comes from this file. GitHub Actions runs the same version check against the base revision.
 
 ### Workstation menu · 6.1.63
 
@@ -330,7 +332,7 @@ Open Survey geometry → Survey designer on a layered Earth model. Choose a 2D l
 
 For zero-offset reflections, the lateral spacing target is v / (4 f sin(dip) S), the depth target is v / (4 f S), and the time target in milliseconds is 500 / (f S), where S is the safety factor. These bounds are screening estimates for constant velocity. The budget covers one float32 stack, excluding processing overhead. The depth estimate uses the current extent until Apply checks the proposed model. Local profiles save the active survey and target fields in this browser. Select the matching time or depth domain before loading a profile. Existing coordinates, geology and wavelet settings are preserved.
 
-### Scientific labs 6.2.4
+### Scientific labs 7.0.0
 
 [Survey navigation](docs/labs/README.md#survey-navigation) indexes SEG-Y line headers locally and supports inline and crossline browsing with direct trace selection.
 

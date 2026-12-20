@@ -34,8 +34,12 @@ if(release>=0){
         const old=versionPattern.exec(deployed??'');
         if(!old)throw Error('The comparison bundle does not contain a valid release version.');
         const expected=old[1]+'.'+old[2]+'.'+(BigInt(old[3])+1n);
-        if(expected!==version)throw Error('Changed releases require v'+expected+' after v'+deployed+'; update src/version.txt and rebuild.');
-        console.log('Release version increments one patch: v'+deployed+' → v'+version);
+        const major=(BigInt(old[1])+1n)+'.0.0';
+        if(version===major){
+            const changes=readFileSync(resolve(root,'CHANGELOG.md'),'utf8');
+            if(!changes.split('\n').some(line=>line.startsWith('## v'+major+' ')))throw Error('Document the major release in CHANGELOG.md.');
+        }else if(version!==expected)throw Error('Expected patch v'+expected+' or documented major v'+major+' after v'+deployed);
+        console.log('Release verified v'+deployed+' → v'+version);
     }else{
         console.log('Bundle matches the comparison revision.');
     }

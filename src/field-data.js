@@ -103,6 +103,75 @@ const fieldData=(()=>{
    note:(order?'':n+' of '+h.count+' traces in file order / ')+dead+' dead / '+h.ns+' samples per trace. '+
     (mixed?'Variable delays. Traces aligned by sample index. ':'')+'Click a trace to inspect it. Display clips at ±3 section RMS.'};
  }
+ // A cube must have exactly one trace per bin. Never invent samples for gaps.
+ async function cube(survey,{il,xl,ny,nx,depth},progress=()=>{}){
+  const {lines,axes,h,file}=survey;
+  const y0=lines[0].indexOf(il),x0=lines[1].indexOf(xl);
+  requireValue(y0>=0&&x0>=0,'Choose existing starting inline and crossline numbers.');
+  requireValue([nx,ny].every(n=>Number.isInteger(n)&&n>=2)&&nx+x0<=lines[1].length&&ny+y0<=lines[0].length,'Select at least two lines per axis within the survey.');
+  const samples=nx*ny*h.ns;
+  requireValue(h.ns>=2&&samples<=16777216&&nx*ny<=h.count,'Choose a smaller rectangle with complete coverage and at most 16,777,216 samples.');
+  const increments=lines.map((a,i)=>{
+   const first=i?x0:y0,n=i?nx:ny,step=a[first+1]-a[first];
+   for(let j=2;j<n;j++)requireValue(a[first+j]-a[first+j-1]===step,'Irregular line numbering. Select a regular subset.');
+   return step;
+  });
+  const ids=new Int32Array(nx*ny).fill(-1),bins=new Int32Array(h.count).fill(-1);
+  let found=0;
+  for(let j=0;j<h.count;j++){
+   const x=(axes[1][j]-xl)/increments[1],y=(axes[0][j]-il)/increments[0];
+   if(x<0||y<0||x>=nx||y>=ny)continue;
+   const bin=y*nx+x;
+   requireValue(ids[bin]===-1,'Duplicate traces at IL '+axes[0][j]+' / XL '+axes[1][j]+'. Select a single-fold subset.');
+   ids[bin]=j;bins[j]=bin;found++;
+  }
+  requireValue(found===ids.length,(ids.length-found)+' missing bins. Choose a complete rectangle.');
+  const arr=new Float32Array(samples),block=Math.max(1,Math.floor(4194304/h.stride));
+  let peak=0,delay,done=0;
+  for(let j=0;j<h.count;){
+   if(bins[j]===-1){j++;continue}
+   progress(done,found);
+   const end=Math.min(h.count,j+block),pos=h.start+j*h.stride;
+   const buffer=await file.slice(pos,pos+(end-j)*h.stride).arrayBuffer();
+   for(let k=j;k<end;k++){
+    if(bins[k]<0)continue;
+    const g=decode(new DataView(buffer,(k-j)*h.stride,h.stride),h,depth);
+    delay??=g.delay;
+    requireValue(g.delay===delay,'Recording delays vary. Align traces before opening the cube.');
+    const off=bins[k]*h.ns;
+    arr.set(g.arr,off);
+    for(let s=0;s<h.ns;s++)peak=Math.max(peak,Math.abs(arr[off+s]));
+    done++;
+   }
+   j=end;
+  }
+  progress(done,found);
+  requireValue(Number.isFinite(peak)&&peak>0,'No usable float32 amplitudes in this window.');
+  return {arr,peak,field:{ids,increments,delay},c:{il,xl,nx,ny,ns:h.ns,dx:1,dy:1,dt:h.step,dz:h.step,domain:depth?'Depth':'Time',nout:1}};
+ }
+ // Small in-memory Rev 1 example exercises the same indexing and loading path.
+ function example(){
+  const nx=64,ny=48,ns=256,stride=240+4*ns;
+  const bytes=new Uint8Array(3600+nx*ny*stride),v=new DataView(bytes.buffer);
+  bytes.fill(32,0,3200);
+  bytes.set(new TextEncoder().encode('C01 SEISMODEL STUDIO SYNTHETIC FAULT EXAMPLE / TIME IN MS'));
+  for(const [offset,value] of [[3216,2000],[3220,ns],[3224,5],[3500,256],[3502,1]])v.setUint16(offset,value);
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+   const id=y*nx+x,base=3600+id*stride;
+   for(const [k,value] of [[0,id+1],[4,id+1],[188,1000+y],[192,2000+x]])v.setInt32(base+k,value);
+   v.setUint16(base+28,1);v.setUint16(base+114,ns);v.setUint16(base+116,2000);
+   const fold=13*Math.sin(x/13+y/22)+7*Math.cos(y/9);
+   const fault=x>26+.28*y?13:0;
+   for(const [t,amp] of [[38,.08],[65,-.06],[90,.11],[107,-.13],[133,.05],[159,-.09],[184,.12],[207,-.07]]){
+    const center=t+fold*t/180+fault;
+    for(let j=Math.max(0,Math.floor(center)-21);j<Math.min(ns,center+22);j++){
+     const q=(Math.PI*.06*(j-center))**2,k=base+240+j*4;
+     v.setFloat32(k,v.getFloat32(k)+amp*(1-2*q)*Math.exp(-q));
+    }
+   }
+  }
+  return new File([bytes],'Synthetic fault.sgy',{type:'application/octet-stream'});
+ }
  function las(text){
   requireValue(!/WRAP\s*\.\s*YES/i.test(text),'Wrapped LAS records are unsupported.');
   const missing=Number(text.match(/NULL\s*\.\s*([-+.\deE]+)/i)?.[1]??-999.25);
@@ -156,5 +225,5 @@ const fieldData=(()=>{
   });
   return {labels:['TWT (ms)','Synthetic','Depth (m)','Vp (m/s)','Density (g/cc)','AI (MRayl)'],rows,note:'Vertical well. Integrated sonic time below first sample, normal incidence, zero-phase Ricker. Logs use preceding samples. Calibrate against checkshots before interpretation.'};
  }
- return {segy,section,survey,lineSection,las,tie};
+ return {segy,section,survey,lineSection,cube,example,las,tie};
 })();
