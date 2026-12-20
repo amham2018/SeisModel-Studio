@@ -150,7 +150,7 @@ for(const [action,keys] of [
 }
 const settingsFooter=node('footer',null,settings);
 const reset=button(settingsFooter,'wsReset','Reset workspace layout','undo',()=>{
- preferences.width=292;preferences.ratio=56;preferences.rail=182;
+ preferences.side='right';preferences.plotOrder='seismic';placementSettings();preferences.width=292;preferences.ratio=56;preferences.rail=182;
  parameters(true);showRail(true);layout('split');sizes();settings.close();
 },true);
 button(settingsFooter,'wsDone','Done',null,()=>settings.close(),true);
@@ -287,27 +287,31 @@ function sizes(){
  const width=Math.min(Math.max(238,Number(preferences.width)||292),Math.min(480,innerWidth*.4));
  const side=Math.min(Math.max(160,Number(preferences.rail)||182),310);
  const ratio=Math.min(Math.max(30,Number(preferences.ratio)||56),70);
+ for(const [id,n] of [['wsInspectorGrip',width],['wsExplorerGrip',side],['wsSplitGrip',ratio]])by(id)?.setAttribute('aria-valuenow',Math.round(n));
  root.style.setProperty('--ws-width',width+'px');root.style.setProperty('--ws-rail',side+'px');
  root.style.setProperty('--ws-a',ratio+'fr');root.style.setProperty('--ws-b',(100-ratio)+'fr');
 }
 function grip(parent,id,title,prop,measure){
  const g=node('div',id,parent);g.className='ws-grip';g.tabIndex=0;g.role='separator';g.setAttribute('aria-label',title);
+ const [lo,hi]=prop==='width'?[238,480]:prop==='rail'?[160,310]:[30,70];
+ g.setAttribute('aria-valuemin',lo);g.setAttribute('aria-valuemax',hi);
  function move(value){
-  const [lo,hi]=prop==='width'?[238,480]:prop==='rail'?[160,310]:[30,70];
+
   preferences[prop]=Math.max(lo,Math.min(hi,value));sizes();
   g.setAttribute('aria-valuenow',preferences[prop]);
  }
  g.setAttribute('aria-orientation','vertical');g.onpointerdown=e=>{g.setPointerCapture(e.pointerId);g.onpointermove=m=>move(Math.round(measure(m)))};
  g.onlostpointercapture=()=>{g.onpointermove=null;persist();resize()};
  g.onkeydown=e=>{
+  if(['Home','End'].includes(e.key)){e.preventDefault();move(e.key==='Home'?lo:hi);persist();resize();return}
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-  e.preventDefault();const sign=(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)*(prop==='width'?-1:1);
+  e.preventDefault();const sign=(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)*(prop==='width'&&preferences.side!=='left'?-1:1);
   move((preferences[prop]||{width:292,rail:182,ratio:56}[prop])+sign*(prop==='ratio'?3:10));persist();resize();
  };
  g.ondblclick=()=>{delete preferences[prop];sizes();persist();resize()};
  return g;
 }
-grip(inspector,'wsInspectorGrip','Resize inspector','width',e=>innerWidth-e.clientX);
+grip(inspector,'wsInspectorGrip','Resize inspector','width',e=>preferences.side==='left'?e.clientX-main.getBoundingClientRect().left:main.getBoundingClientRect().right-e.clientX);
 grip(explorer,'wsExplorerGrip','Resize explorer','rail',e=>e.clientX);
 const splitter=grip(article,'wsSplitGrip','Resize plots','ratio',e=>{
  const r=article.getBoundingClientRect();return 100*(root.dataset.layout==='stack'?(e.clientY-r.y-deck.offsetHeight)/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
@@ -322,10 +326,12 @@ function layout(value,activate=true){
  if(narrow.matches&&activate){showRail(false);parameters(false)}
  article.scrollTop=0;persist();resize();
 }
+@@SEIS_INCLUDE:src/layout-profiles.js@@
 preset.onchange=()=>{
  const p=preset.value;preset.value=preferences.layout;
- if(p==='store'){preferences.custom={layout:preferences.layout,width:preferences.width,rail:preferences.rail,ratio:preferences.ratio,inspector:inspectorVisible(),explorer:railVisible()};persist();preset.value='custom'}
- else if(p==='custom'){Object.assign(preferences,preferences.custom);sizes();refreshPanels();layout(preferences.layout)}
+ if(p.startsWith('saved-'))applyNamed(Number(p.slice(6)));
+ else if(p==='store'){preferences.custom=layoutState();persist();preset.value='custom'}
+ else if(p==='custom'){restoreLayout(preferences.custom)}
  else if(p==='qc')by('openQuality').click();
  else if(p==='volume')by('openVolume').click();
  else if(p==='compare')window.studioComparison.open();

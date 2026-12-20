@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.0 — Workspace layouts
+
+- Save and restore named layouts with the panel position, sizes, view order, density, result tabs and navigation groups.
+
 ## v7.1.0 — Scientific integrity and survey quality
 
 - Validate geological objects on import, share wavelet validation with the native runner and reject ambiguous picks.

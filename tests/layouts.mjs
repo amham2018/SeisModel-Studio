@@ -1,0 +1,60 @@
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
+try{
+ const p=await browser.newPage({viewport:{width:1600,height:900},reducedMotion:'reduce'});
+ const errors=[];
+ p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
+ p.setDefaultTimeout(8000);
+ const html=await readFile(new URL('../index.html',import.meta.url));
+ await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
+ const shot=async(name,dialog=false)=>{
+  if(!process.env.SHOTS)return;
+  await p.waitForTimeout(400);
+  await p.mouse.move(0,0);
+  await (dialog?p.locator('#wsSettings'):p).screenshot({path:process.env.SHOTS+'/'+name+'.png'});
+ };
+ const ready=()=>p.waitForFunction(()=>!busy&&D&&!liveDirty,null,{timeout:30000});
+ await p.goto('http://localhost/');await ready();
+ await p.evaluate(()=>window.originalData=D);
+ await p.click('#wsPreferences');
+ const store=async name=>{await p.fill('#wsProfileName',name);await p.click('#wsProfileSave')};
+ await store('Modeling');
+ await p.selectOption('#wsSide','left');
+ await p.selectOption('#wsPlotOrder','earth');
+ await p.selectOption('#wstextSize','12');
+ await p.selectOption('#wsfieldHeight','24');
+ await store('Geology');
+ await shot('settings',true);
+ await store('geology');
+ assert.match(await p.innerText('#wsProfileMessage'),/different/);
+ await p.click('#wsDone');
+ const check=async reversed=>{
+  await p.waitForFunction(flag=>{
+   const x=id=>document.querySelector(id).getBoundingClientRect().left;
+   return (x('#workspace>aside')<x('#workspace>article'))===flag&&(x('#model')<x('#view'))===flag;
+  },reversed);
+ };
+ await check(true);await shot('geology');
+ await p.selectOption('#wsPreset','saved-0');await check(false);
+ assert(await p.evaluate(()=>D===window.originalData));
+ await p.reload();await ready();
+ await p.selectOption('#wsPreset','saved-1');await check(true);
+ assert.equal(await p.inputValue('#wstextSize'),'12');
+ const width=async()=>p.locator('#workspace>aside').evaluate(n=>n.offsetWidth);
+ const before=await width();
+ await p.press('#wsInspectorGrip','ArrowRight');
+ assert((await width())>before);
+ await p.selectOption('#wsPreset','stack');
+ await p.waitForFunction(()=>$('model').getBoundingClientRect().top<$('view').getBoundingClientRect().top);
+ await shot('stack');
+ await p.click('#wsPreferences');await p.click('#wsProfileRemove');await p.click('#wsUndoLayout');
+ assert.equal(await p.locator('#wsProfileList option').count(),2);
+ await p.click('#wsReset');await check(false);
+ await p.setViewportSize({width:390,height:844});await p.click('#wsPreferences');
+ assert(await p.locator('#wsSettings').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
+ await shot('mobile',true);
+ assert.deepEqual(errors,[]);
+ console.log('Named layouts, reordering, reset, undo, persistence and mobile passed');
+}finally{await browser.close()}
