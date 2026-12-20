@@ -19,7 +19,46 @@ const sliders=['X bin','Y bin','Depth / time','Gain','Zoom','Vertical scale','Cu
     input.oninput=()=>{zoom=+sliders[4].value;schedule(true)};
     return input;
 });
+const map=$('sliceMetric'),gate=$('sliceGate'),mapExport=$('sliceExport');
+const mapNames=['Amplitude','Gate RMS','3 × 3 semblance','XL slope (samples/bin)','IL slope (samples/bin)','Tensor energy fraction'];
+mapNames.forEach((s,i)=>map.add(new Option(s,i)));
+let mapped=null;
+function refreshMap(){
+ if(!data?.field||!map.selectedIndex)return;
+ const z=+sliders[2].value,radius=+gate.value;
+ if(mapped?.z!==z||mapped.radius!==radius){
+  try{mapped={...fieldMap(data,z,radius),z,radius}}
+  catch(e){map.selectedIndex=0;note.textContent=e.message;return}
+ }
+ const v=mapped.values[map.selectedIndex];
+ let max=0;
+ for(const x of v)if(Number.isFinite(x))max=Math.max(max,Math.abs(x));
+ mapped.scale=[2,5].includes(map.selectedIndex)?1:max||1;
+}
+map.onchange=()=>{
+ if(map.selectedIndex){mode.value='Sections';changeMode();orient('top')}
+ cache.clear();schedule();
+};
+gate.onchange=()=>{cache.clear();schedule()};
+mapExport.onclick=()=>{
+ if(!data?.field)return;
+ const {nx,ny,il,xl,ns,domain}=data.c,{increments,ids}=data.field;
+ const z=+sliders[2].value;
+ refreshMap();
+ if(nx*ny>250000){note.textContent='Export at most 250,000 bins per window.';return}
+ const parts=['Inline,Crossline,File trace,Sample,'+(domain==='Depth'?'Relative m':'Relative ms')+',First sample,Last sample,'+mapNames[map.selectedIndex]+'\n'];
+ for(let y=0;y<ny;y++){
+  let line='';
+  for(let x=0;x<nx;x++){
+   const i=y*nx+x,value=map.selectedIndex?mapped.values[map.selectedIndex][i]:data.arr[i*ns+z];
+   line+=[il+y*increments[0],xl+x*increments[1],ids[i],z,z*verticalStep(data.c),map.selectedIndex?mapped.first:z,map.selectedIndex?mapped.last:z,Number.isFinite(value)?value:''].join(',')+'\n';
+  }
+  parts.push(line);
+ }
+ download('slice-'+map.selectedIndex+'-'+z+'.csv',parts,'text/csv');
+};
 function reset(){
+    map.selectedIndex=0;gate.value='4';mapped=null;cache.clear();
     camera.value='iso';clip.value='';
     camera.options[2].disabled=camera.options[3].disabled=dims[1]===1;
     [yaw,pitch]=views.iso;zoom=1;
@@ -44,7 +83,7 @@ function sample(x,y,z){
 function section(axis,pos,gain,moving){
     const u=(axis+1)%3,v=(axis+2)%3;
     const cap=moving?384:1536;
-    const key=[pos,gain,cap].join('/');
+    const key=[pos,gain,cap,map.selectedIndex,gate.value].join('/');
     if(cache.get(axis)?.key===key||moving&&cache.get(axis)?.key===[pos,gain,1536].join("/"))return cache.get(axis).canvas;
     const canvas=cache.get(axis)?.canvas||document.createElement('canvas');
     const w=canvas.width=Math.min(cap,dims[u]),h=canvas.height=Math.min(cap,dims[v]);
@@ -54,6 +93,15 @@ function section(axis,pos,gain,moving){
         p[v]=Math.round(j*(dims[v]-1)/Math.max(1,h-1));
         for(let i=0;i<w;i++,k+=4){
             p[u]=Math.round(i*(dims[u]-1)/Math.max(1,w-1));
+            if(data.field&&axis===2&&map.selectedIndex&&mapped){
+                const v=mapped.values[map.selectedIndex][p[1]*dims[0]+p[0]];
+                const t=limit(v/mapped.scale,-1,1);
+                const signed=map.selectedIndex===3||map.selectedIndex===4;
+                const color=signed?[247-200*Math.max(-t,0),247-190*Math.abs(t),247-200*Math.max(t,0)]:
+                  [20+221*t*t,45+170*Math.sqrt(t),98+72*Math.sin(Math.PI*t)-60*t];
+                pixels.set(Number.isFinite(v)?[...color,255]:[40,50,60,255],k);
+                continue;
+            }
             const a=limit(sample(p[0],p[1],p[2])*gain,-1,1),t=Math.abs(a);
             pixels[k]=255-t*(a<0?219:35);pixels[k+1]=255-t*(a<0?161:214);
             pixels[k+2]=255-t*(a<0?26:192);pixels[k+3]=255;
@@ -88,6 +136,9 @@ function compass(right,down,eye,ratio,w){
 function draw(moving){
     const val=sliders.map(s=>+s.value),c=data.c;
     const volume=mode.value==='Volume';
+    map.hidden=mapExport.hidden=!data.field||volume;
+    if(!volume)refreshMap();
+    gate.hidden=map.hidden||!map.selectedIndex;
     clip.hidden=!volume;
     const clipFrom=[0,0,0];
     if(volume&&clip.value!=='')clipFrom[Number(clip.value)]=val[7];
@@ -103,7 +154,12 @@ function draw(moving){
     $('volumeReadout').hidden=$('volumeTrace').hidden=!data.field||volume;
     if(data.field&&!volume){
         const bin=val[1]*c.nx+val[0];
-        $('volumeReadout').textContent='File trace '+data.field.ids[bin]+' / Sample '+val[2]+' / Amplitude '+data.arr[bin*c.ns+val[2]].toPrecision(6);
+        const {origin,vectors}=data.field.grid;
+        const xy=origin?' / XY '+origin.map((a,i)=>(a+val[0]*vectors[i]+val[1]*vectors[i+2]).toFixed(2)).join(', ')+' m':'';
+        const value=map.selectedIndex?mapped.values[map.selectedIndex][bin]:null;
+        const extra=value===null?'':' / '+mapNames[map.selectedIndex]+' '+(Number.isFinite(value)?value.toPrecision(5):'unresolved')+' / Gate '+mapped.first+'–'+mapped.last;
+        dialog.querySelector('.vlegend').innerHTML=map.selectedIndex?(map.selectedIndex===3||map.selectedIndex===4?'Blue − / Red + / ±':'Dark blue to yellow / 0 to ')+mapped.scale.toPrecision(4)+' / Gray unresolved':'− <i></i> +　 Drag to orbit / Scroll to zoom';
+        $('volumeReadout').textContent='File trace '+data.field.ids[bin]+' / Sample '+val[2]+' / Amplitude '+data.arr[bin*c.ns+val[2]].toPrecision(6)+xy+extra;
     }
     const ratio=Math.min(devicePixelRatio,2,2000/scene.clientWidth);
     const w=Math.round(scene.clientWidth*ratio),h=Math.round(scene.clientHeight*ratio);
@@ -217,7 +273,7 @@ function setup(){
     program=prog;gl.useProgram(program);
 }
 function description(){
-    return (data.field?'SEG-Y / Uniform bin display / Relative to first sample / Header delay '+data.field.delay+' ms / ':data.qc||'')+dims.join(' × ')+' samples'+(data.c.nout>1?' / offset index '+offset:'')+' / Display axes scaled for viewing. ';
+    return (data.field?'SEG-Y / '+data.field.grid.summary+' / '+data.field.zeros+' zero traces / Relative to first sample / Header delay '+data.field.delay+' ms / ':data.qc||'')+dims.join(' × ')+' samples'+(data.c.nout>1?' / offset index '+offset:'')+' / Display axes scaled for viewing. ';
 }
 function fallback(reason){
     release();mode.value='Sections';gpu.hidden=true;
@@ -283,7 +339,7 @@ gpu.addEventListener('webglcontextlost',e=>{
     e.preventDefault();program=null;
     if(data)fallback('Graphics context lost');
 });
-mode.onchange=changeMode;
+mode.onchange=()=>{map.selectedIndex=0;cache.clear();if(data?.field)dialog.querySelector('.vlegend').innerHTML='− <i></i> +　 Drag to orbit / Scroll to zoom';changeMode()};
 window.openFieldCube=(dataset,onTrace)=>{
     dataset.onTrace=onTrace;
     openVolumeData(dataset);
@@ -307,14 +363,14 @@ function openVolumeData(dataset){
     const c=data.c;
     dims=[c.nx,c.ny,c.ns];offset=limit(Math.round(num('io')||0),0,c.nout-1);
     const x=c.dx*(c.nx-1),y=c.dy*(c.ny-1),span=Math.max(x,y,1);
-    sizes=[Math.max(.15,x/span),Math.max(.15,y/span),.68];
+    sizes=data.field?.grid.origin?[x/span,y/span,.68]:[Math.max(.15,x/span),Math.max(.15,y/span),.68];
     mode.options[1].disabled=c.ny===1;
     mode.value='Sections';dialog.showModal();reset();if(data.qc)sliders[3].value=1;changeMode();scene.focus();
 };
 $('volumeReset').onclick=reset;
 $('volumeClose').onclick=()=>dialog.close();
 dialog.onclose=()=>{
-    release();cache.clear();data=null;pointer=null;clearTimeout(timer);
+    release();cache.clear();mapped=null;data=null;pointer=null;clearTimeout(timer);
     scene.width=scene.height=1;
 };
 document.addEventListener('studio-draw',()=>{if(dialog.open&&!data?.qc&&!data?.field&&data!==D)dialog.close()});

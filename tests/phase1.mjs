@@ -20,7 +20,7 @@ assert(html.includes('earthColumn(c,x,y).bounds[k].toFixed(3)'));
 assert(html.includes('await lateralProcess(c,noisy'));
 assert(html.includes("split:'train',splitPolicy:"));
 const project = readFileSync(new URL('../src/project-controller.js',import.meta.url),'utf8');
-assert.match(project,/waveValidate\(c\);[\s\S]*?if \(active\(\)\) throw Error/);
+assert.match(project,/waveValidate\(\{\.\.\.c,importGrid:nextGrid,regional:nextRegional\.enabled,customBodies:nextBodies\}\);[\s\S]*?if \(active\(\)\) throw Error/);
 assert.match(project,/researchBodies = previous\.bodies/);
 assert.match(project,/regionalState = previous\.regional/);
 console.log('Phase 1 focused checks passed; browser integration not covered.');

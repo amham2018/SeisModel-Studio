@@ -1,5 +1,7 @@
 # SeisModel Studio 7.0.0 | SEG-Y volumes
 
+Historical guide. [Read the 7.1 changes to geometry, trace flags and attributes](../v71/README.md).
+
 [Open the workstation](https://amham2018.github.io/SeisModel-Studio/online.html?v=7.0.0)
 
 ## Try the example

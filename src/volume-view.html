@@ -31,6 +31,9 @@
    <option value="2">Clip from top</option>
   </select>
   <select id="volumeMode" aria-label="Rendering mode"><option>Sections</option><option>Volume</option></select>
+  <select id="sliceMetric" aria-label="Horizontal slice attribute" title="Horizontal slice attribute" hidden></select>
+  <select id="sliceGate" aria-label="Gate half width in samples" hidden><option value="2">±2 samples</option><option value="4" selected>±4 samples</option><option value="8">±8 samples</option><option value="16">±16 samples</option></select>
+  <button id="sliceExport" hidden type="button">Slice CSV</button>
   <button id="volumeTrace" hidden type="button">Inspect trace</button>
   <button id="volumeReset" type="button">Reset</button>
   <button id="volumeClose" type="button">Close ×</button>
@@ -45,5 +48,6 @@
  <div id="volumeNote" role="status"></div>
 </dialog>
 <script>
+@@SEIS_INCLUDE:src/attribute-map.js@@
 @@SEIS_INCLUDE:src/volume-view.js@@
 </script>

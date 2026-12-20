@@ -1,13 +1,23 @@
-# SeisModel Studio 7.0.0 | Scientific labs
+# SeisModel Studio 7.1.0 | Scientific labs
 
 Open **Analysis → Scientific labs**. Select a tab and source, edit the parameters, then choose **Calculate**. The metric selector above the plot changes the displayed column. **Export CSV** includes rows beyond the preview. **Run record** saves the active result, inputs and available source metadata in JSON. Keep the original project and source files separately. The record may include a local file name.
 
 These are temporary experiments. Changing tabs discards the active result. Examples use synthetic data. The screenshots below show the Sage theme. For a first check, start with Validation, then compare the Velocity and Inversion reference cases against the known events.
 
 ## Validation
-Eight CPU checks compare measured results with tolerances. They exercise normal incidence, velocity recovery, flat scans, spectral power, gain-only attenuation, periodic signals, isotropy and zero-input inversion. Passing these tests alone cannot establish accuracy on field data.
+Eleven CPU checks compare measured results with tolerances. They exercise normal incidence, velocity recovery, flat scans, spectral power, gain-only attenuation, periodic signals, isotropy, zero-input inversion, ambiguous horizons and amplitude scaling. Passing these tests alone cannot establish accuracy on field data.
 
 ![Validation table](validation.png)
+
+## Velocity panel
+Choose a time in the 61 by 61 semblance panel to refine the velocity scan. See [scoring and limits](../v71/README.md#velocity-panel).
+
+![Velocity panel](velocity-panel.png)
+
+## Conditioning
+Inspect the input, filtered and removed components before exporting. See [filter conventions](../v71/README.md#trace-conditioning).
+
+![Trace processing](conditioning.png)
 
 ## Velocity
 Select a PP offset gather or the example. Scan around the event time and inspect semblance and fold. A boundary peak calls for a wider velocity range. The constant-velocity NMO stack is a diagnostic. For multiple layers, interval velocity requires reliable picks at both times. Generate a fresh gather after model edits.
@@ -45,7 +55,7 @@ Inspect the local tensor slope and anisotropy along a trace. Small anisotropy ma
 ![Structure tensor](structure.png)
 
 ## Horizon
-Choose a seed on the desired event and set a gate and search lag in samples. Tracking follows adjacent traces in one section and stops below 0.70 correlation. Check continuity at faults and watch for cycle skips. Export the picks before closing.
+Choose a seed on the desired event and set a gate and search lag in samples. Tracking follows adjacent traces in one section and uses adjustable correlation and peak margin thresholds with a reciprocal check. Check continuity at faults and watch for cycle skips. Export the picks before closing.
 
 ![Horizon picks](horizon.png)
 
@@ -55,6 +65,8 @@ Enter vertical velocities and Thomsen parameters. Compare qP, qSV and SH phase v
 ![Phase speeds](vti.png)
 
 ## SEG-Y
+
+[Survey geometry and 3D attribute extraction](../v71/README.md#field-quality-and-geometry)
 
 [Open the 3D volume guide](../v7/README.md) for survey windows, orthogonal slices, clipping and trace inspection.
 Choose the vertical domain before opening a file. **First trace** is a zero-based file index. **Trace count** requests up to 256 consecutive records. Each window stops at the end of the file or 1,048,576 samples. The reader supports fixed-length big-endian revision 1 files with IBM or IEEE float samples and known extended header count. Confirm the depth convention before using depth data.
@@ -76,7 +88,7 @@ The initial view follows file order. Crossline and inline values come from the h
 
 ![Synthetic fault section](section.png)
 
-Switch the plot selector to grayscale or choose a trace statistic. The test section has 96 traces and one all-zero trace at index 66. Dead flags only identify all-zero traces. Export CSV includes the full window of statistics.
+Switch the plot selector to grayscale or choose a trace statistic. The test section has 96 traces and one all-zero trace at index 66. Dead flags include code 2 and all-zero traces. Inspect the separate trace code and zero columns. Export CSV includes the full window of statistics.
 
 ![Grayscale section](gray.png)
 ![RMS per trace](rms.png)
@@ -88,7 +100,7 @@ Click a trace on the section or enter a first trace and set the count to 1. Expo
 ![Selected trace inversion](trace-inversion.png)
 
 ## Well synthetic
-Select an unwrapped LAS file up to 4 MiB and 50,000 rows. Supply increasing DEPT or DEPTH in M or FT, VP in M/S or DT or DTC in US/FT or US/M, plus RHOB or RHOZ in G/CC, G/CM3 or KG/M3. Condition gaps first. Set the top two-way time using independent control. The vertical-well calculation integrates sonic time and convolves normal-incidence reflectivity. Checkshot calibration and deviation correction remain external.
+Select an unwrapped LAS file up to 4 MiB and 50,000 rows. Supply increasing DEPT or DEPTH in M or FT, VP in M/S or DT or DTC in US/FT or US/M, plus RHOB or RHOZ in G/CC, G/CM3 or KG/M3. Condition gaps first. Set the top two-way time using independent control. The vertical-well calculation integrates sonic time and convolves normal-incidence reflectivity. Optional depth and TWT pairs override sonic timing by piecewise linear interpolation. Correct deviation externally.
 
 ![Well synthetic](well.png)
 

@@ -15,8 +15,9 @@ try {
  await p.evaluate(()=>document.querySelector('#wsAnalysis').open=true);
  await p.click('#wsScience',{timeout:4000});
  for(let i=0;i<5;i++){
-  await p.locator('#sNav button').nth(i).click();
+  await p.locator('#sNav button[data-lab="'+i+'"]').click();
   const note=()=>p.textContent('#sNote');
+  if(process.env.LAB_SHOTS)await p.locator('#scienceLab').screenshot({path:process.env.LAB_SHOTS+'/lab'+i+'.png'});
   assert(await p.isEnabled('#sExport'),await note());
   if(i===0){
    assert.match(await note(),/Peak 2000 m/);
@@ -49,13 +50,27 @@ try {
  await p.waitForFunction(()=>window.scienceGather(),null,{timeout:15000});
  const ms=await p.evaluate(()=>Math.round(window.scienceGather().events.find(e=>e.trace===0&&e.pp&&e.time>.3).time*1000));
  await p.click('#wsScience');
- await p.locator('#sNav button').first().click();
+ await p.locator('#sNav button[data-lab="0"]').click();
  await p.selectOption('#sSource select',{index:1});
  await p.locator('#sFields input').first().fill(String(ms));
  await p.click('#sRun');
  assert(await p.isEnabled('#sExport'),await p.textContent('#sNote'));
- for(let i=5;i<14;i++){
-  await p.locator('#sNav button').nth(i).click();
+ for(let i=5;i<16;i++){
+  const screenshot=async name=>{if(process.env.LAB_SHOTS)await p.locator("#scienceLab").screenshot({path:process.env.LAB_SHOTS+"/"+name+".png"})};
+  await p.locator('#sNav button[data-lab="'+i+'"]').click();
+  if(i===10){
+   await p.fill('#checkshots','500,500\n800,780\n1100,1020');
+   await p.click('#sRun');
+   assert.match(await p.textContent('#sNote'),/3 checkshots/);
+  }
+  await screenshot("lab"+i);
+  if(i===14){
+   assert.match(await p.textContent('#sNote'),/500.0 ms \/ 2000 m/);
+   const panel=await p.locator('#sPlot').boundingBox();
+   await p.mouse.click(panel.x+panel.width*.5,panel.y+panel.height*176/390);
+   assert.equal(await p.locator('#sFields input').first().inputValue(),'500');
+   assert.match(await p.textContent('#sNote'),/Peak 2000 m/);
+  }
   if(i===9){
    assert(await p.isDisabled('#sExport'));
    const ns=256,stride=240+4*ns,b=Buffer.alloc(3600+stride*96);
@@ -89,6 +104,9 @@ try {
    await ready();
    assert.match(await p.textContent('#sNote'),/96 of 96 traces.*1 dead/);
    await capture('section');
+   const [runFile]=await Promise.all([p.waitForEvent('download'),p.click('#sReport')]);
+   const record=JSON.parse(await readFile(await runFile.path(),'utf8'));
+   assert.equal(record.inputFile.sha256.length,64);
    await p.selectOption('#sMetric','-2');await capture('gray');
    await p.selectOption('#sMetric','1');await capture('rms');
    await p.selectOption('#sMetric','-1');
@@ -135,6 +153,14 @@ try {
    await view('oblique');
    await p.selectOption('#volumeCamera','top');
    await view('plan');
+   for(const [index,name] of ['rms-map','semblance','xl-slope','il-slope','tensor'].entries()){
+    await p.selectOption('#sliceMetric',String(index+1));
+    await p.waitForFunction(()=>document.querySelector('#volumeReadout').textContent.includes(document.querySelector('#sliceMetric').selectedOptions[0].textContent));
+    await view(name);
+   }
+   const [slice]=await Promise.all([p.waitForEvent('download'),p.click('#sliceExport')]);
+   assert.equal((await readFile(await slice.path(),'utf8')).trim().split('\n').length,1537);
+   await p.selectOption('#sliceMetric','0');
    await p.selectOption('#volumeCamera','front');
    await view('inline-view');
    await p.selectOption('#volumeCamera','iso');
@@ -169,6 +195,16 @@ try {
  assert(JSON.parse(await readFile(await report.path(),'utf8')));
  await p.setViewportSize({width:390,height:844});
  assert(await p.locator('#scienceLab').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+ await p.click('#sClose');
+ const load=await p.evaluate(async()=>{
+  const before=studioProjects.capture(),c=JSON.parse(before);
+  const version=c.projectSchema;
+  c.customBodies=[{rx:-10}];c.customFaults=[{dip:120}];
+  const ok=await studioApplyProject(JSON.stringify(c));
+  return {ok,unchanged:studioProjects.capture()===before,version,message:$('status').textContent};
+ });
+ assert(!load.ok&&load.unchanged&&load.version===1);
+ assert.match(load.message,/Body 1, Fault 1/);
  assert.deepEqual(errors,[]);
  console.log('Scientific labs, CSV, 4D and prestack integration passed');
 }finally{await browser.close()}

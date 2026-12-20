@@ -26,7 +26,7 @@ async function studioApplyProject(source, options = {}) {
         }
         validate(c);
         effectsConfig(c);
-        waveValidate(c);
+        waveValidate({...c,importGrid:nextGrid,regional:nextRegional.enabled,customBodies:nextBodies});
         if (nextRegional.enabled) nextRegional.bathymetry = await regionalLoadBathymetry(nextRegional.survey.regionId);
         if (active()) throw Error('Finish active operations before loading a project');
         if (revision!==liveRevision) throw Error('The model changed while loading. Retry the project.');

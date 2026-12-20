@@ -8,7 +8,7 @@ const fieldData=(()=>{
   requireValue([1,5].includes(format)&&ns&&step&&ext>=0&&header.getUint16(300)===256&&header.getUint16(302)===1,'Requires fixed-length big-endian SEG-Y Rev 1, IBM or IEEE float, with known extended header count.');
   const start=3600+3200*ext,stride=240+4*ns,count=(file.size-start)/stride;
   requireValue(Number.isInteger(count)&&Number.isInteger(index)&&index<count&&index>=0,'Check zero-based trace number and fixed record size. Trace count '+count);
-  return {count,start,stride,format,ns,step};
+  return {count,start,stride,format,ns,step,measurement:header.getUint16(54)};
  }
  function decode(v,{count,format,ns,step},depth){
   requireValue(v.getUint16(114)===ns&&v.getUint16(116)===Math.round(step*1000),'Trace sampling disagrees with binary header.');
@@ -18,7 +18,11 @@ const fieldData=(()=>{
    const x=format===5?v.getFloat32(k):(u>>>31?-1:1)*(u&0xffffff)/16777216*16**(((u>>>24)&127)-64);
    requireValue(Number.isFinite(x),'Non-finite trace value.');return x;
   });
-  return {arr,step,depth,il:v.getInt32(188),xl:v.getInt32(192),delay:v.getInt16(108),summary:count+' traces / '+ns+' samples / '+step+(depth?' m':' ms')+' / IL '+v.getInt32(188)+' / XL '+v.getInt32(192)+' / CDP XY '+v.getInt32(180)*scale+', '+v.getInt32(184)*scale+' (header units) / delay '+v.getInt16(108)+' ms'};
+  const code=v.getInt16(28),offset=v.getInt32(36),units=v.getUint16(88);
+  const x=v.getInt32(180)*scale,y=v.getInt32(184)*scale;
+  const zero=arr.every(z=>z===0),constant=arr.every(z=>z===arr[0]);
+  const status=['Unspecified','Seismic','Dead','Dummy','Time break','Uphole','Sweep','Timing','Water break'][code]||'Other';
+  return {arr,step,depth,code,offset,x,y,units,zero,constant,status,il:v.getInt32(188),xl:v.getInt32(192),delay:v.getInt16(108),summary:count+' traces / '+ns+' samples / '+step+(depth?' m':' ms')+' / IL '+v.getInt32(188)+' / XL '+v.getInt32(192)+' / CDP XY '+v.getInt32(180)*scale+', '+v.getInt32(184)*scale+' (header units) / delay '+v.getInt16(108)+' ms / '+status+' / Offset '+offset+(zero?' / Zero amplitude':constant?' / Constant amplitude':'')};
  }
  async function segy(file,index,depth){
   const h=await layout(file,index),pos=h.start+h.stride*index;
@@ -87,21 +91,42 @@ const fieldData=(()=>{
    return reads;
   },[])):null;
   const traces=[],rows=[];
-  let dead=0,power=0;
+  let dead=0,power=0,flagged=0,flat=0,nonseismic=0;
   for(let i=0;i<n;i++){
    const g=decode(order?new DataView(selected[i]):new DataView(buffer,i*h.stride,h.stride),h,depth);
    let sum=0,peak=0;
    for(const x of g.arr){sum+=x*x;peak=Math.max(peak,Math.abs(x))}
-   if(peak===0)dead++;
+   if(g.zero||g.code===2)dead++;
+   if(g.code===2)flagged++;
+   if(g.constant&&!g.zero)flat++;
+   if(g.code>2)nonseismic++;
    power+=sum;
    traces.push(g.arr);
-   rows.push([order?order[index+i]:index+i,Math.sqrt(sum/h.ns),peak,g.il,g.xl,g.delay,Number(peak===0)]);
+   rows.push([order?order[index+i]:index+i,Math.sqrt(sum/h.ns),peak,g.il,g.xl,g.delay,Number(g.zero||g.code===2),g.code,Number(g.zero),Number(g.constant),g.offset,g.x,g.y,g.units]);
   }
   const mixed=rows.some(r=>r[5]!==rows[0][5]);
-  return {labels:['Trace','RMS','Peak |A|','Inline','Crossline','Delay (ms)','Dead'],rows,
+  return {labels:['Trace','RMS','Peak |A|','Inline','Crossline','Delay (ms)','Dead','Trace code','Zero','Constant','Offset (header)','CDP X','CDP Y','Unit code'],rows,
    image:{traces,step:h.step,depth,rms:Math.sqrt(power/(n*h.ns))},
-   note:(order?'':n+' of '+h.count+' traces in file order / ')+dead+' dead / '+h.ns+' samples per trace. '+
+   note:(order?'':n+' of '+h.count+' traces in file order / ')+dead+' dead / '+flagged+' header dead / '+flat+' nonzero constant / '+nonseismic+' other codes / '+h.ns+' samples per trace. '+
     (mixed?'Variable delays. Traces aligned by sample index. ':'')+'Click a trace to inspect it. Display clips at ±3 section RMS.'};
+ }
+ function geometry(xy,nx,ny,unit,measurement){
+  const fallback=reason=>({dx:1,dy:1,summary:'Bin spacing only / '+reason});
+  if(unit!==1||![1,2].includes(measurement))return fallback('Unverified coordinate units');
+  const factor=measurement===2?.3048:1;
+  const base=xy[0],north=xy[1];
+  const ax=(xy[2*nx-2]-base)/(nx-1),ay=(xy[2*nx-1]-north)/(nx-1);
+  const bx=(xy[2*nx*(ny-1)]-base)/(ny-1),by=(xy[2*nx*(ny-1)+1]-north)/(ny-1);
+  const dx=Math.hypot(ax,ay),dy=Math.hypot(bx,by);
+  if(!dx||!dy||Math.abs(ax*bx+ay*by)>.01*dx*dy)return fallback('Degenerate or skew grid');
+  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
+   const i=2*(y*nx+x);
+   const residual=Math.hypot(xy[i]-base-x*ax-y*bx,xy[i+1]-north-x*ay-y*by);
+   if(residual>.02*Math.min(dx,dy))return fallback('Irregular CDP coordinates');
+  }
+  const azimuth=(Math.atan2(ax,ay)*180/Math.PI+360)%360;
+  return {dx:dx*factor,dy:dy*factor,azimuth,origin:[base*factor,north*factor],vectors:[ax,ay,bx,by].map(x=>x*factor),
+   summary:'XL '+(dx*factor).toFixed(2)+' m / IL '+(dy*factor).toFixed(2)+' m / +XL grid azimuth '+azimuth.toFixed(1)+'°'};
  }
  // A cube must have exactly one trace per bin. Never invent samples for gaps.
  async function cube(survey,{il,xl,ny,nx,depth},progress=()=>{}){
@@ -127,7 +152,8 @@ const fieldData=(()=>{
   }
   requireValue(found===ids.length,(ids.length-found)+' missing bins. Choose a complete rectangle.');
   const arr=new Float32Array(samples),block=Math.max(1,Math.floor(4194304/h.stride));
-  let peak=0,delay,done=0;
+  const xy=new Float64Array(nx*ny*2);
+  let peak=0,delay,done=0,unit,offset,zeros=0;
   for(let j=0;j<h.count;){
    if(bins[j]===-1){j++;continue}
    progress(done,found);
@@ -136,6 +162,13 @@ const fieldData=(()=>{
    for(let k=j;k<end;k++){
     if(bins[k]<0)continue;
     const g=decode(new DataView(buffer,(k-j)*h.stride,h.stride),h,depth);
+    requireValue(g.code===0||g.code===1,'Trace '+k+' has code '+g.code+' ('+g.status+'). Review flagged channels before loading a cube.');
+    if(g.zero)zeros++;
+    unit??=g.units;
+    if(unit!==g.units)unit=-1;
+    offset??=g.offset;
+    requireValue(g.offset===offset,'Mixed offsets in this selection. Separate gathers or stack before volume display.');
+    xy[2*bins[k]]=g.x;xy[2*bins[k]+1]=g.y;
     delay??=g.delay;
     requireValue(g.delay===delay,'Recording delays vary. Align traces before opening the cube.');
     const off=bins[k]*h.ns;
@@ -147,7 +180,8 @@ const fieldData=(()=>{
   }
   progress(done,found);
   requireValue(Number.isFinite(peak)&&peak>0,'No usable float32 amplitudes in this window.');
-  return {arr,peak,field:{ids,increments,delay},c:{il,xl,nx,ny,ns:h.ns,dx:1,dy:1,dt:h.step,dz:h.step,domain:depth?'Depth':'Time',nout:1}};
+  const grid=geometry(xy,nx,ny,unit,h.measurement);
+  return {arr,peak,field:{ids,increments,delay,grid,zeros,offset},c:{il,xl,nx,ny,ns:h.ns,dx:grid.dx,dy:grid.dy,dt:h.step,dz:h.step,domain:depth?'Depth':'Time',nout:1}};
  }
  // Small in-memory Rev 1 example exercises the same indexing and loading path.
  function example(){
@@ -156,9 +190,11 @@ const fieldData=(()=>{
   bytes.fill(32,0,3200);
   bytes.set(new TextEncoder().encode('C01 SEISMODEL STUDIO SYNTHETIC FAULT EXAMPLE / TIME IN MS'));
   for(const [offset,value] of [[3216,2000],[3220,ns],[3224,5],[3500,256],[3502,1]])v.setUint16(offset,value);
+  v.setUint16(3254,1);
   for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
    const id=y*nx+x,base=3600+id*stride;
    for(const [k,value] of [[0,id+1],[4,id+1],[188,1000+y],[192,2000+x]])v.setInt32(base+k,value);
+   v.setUint16(base+88,1);v.setInt32(base+180,500000+x*25);v.setInt32(base+184,3000000+y*20);
    v.setUint16(base+28,1);v.setUint16(base+114,ns);v.setUint16(base+116,2000);
    const fold=13*Math.sin(x/13+y/22)+7*Math.cos(y/9);
    const fault=x>26+.28*y?13:0;
@@ -202,7 +238,19 @@ const fieldData=(()=>{
   requireValue(rows.length>=2,'Missing LAS curve or ASCII data sections.');
   return rows;
  }
- function tie(log,[start,dt,freq]){
+ function tie(log,[start,dt,freq],controls=''){
+  const stations=controls.trim()?controls.trim().split(/\n/).map(line=>line.trim().split(/[,\s]+/).map(Number)):[];
+  if(stations.length){
+   requireValue(stations.length>=2&&stations.every(([z,t,...extra],i)=>!extra.length&&Number.isFinite(z)&&Number.isFinite(t)&&t>=0&&(!i||z>stations[i-1][0]&&t>stations[i-1][1])),'Use two or more increasing depth, TWT pairs.');
+   requireValue(stations[0][0]<=log[0][0]&&stations.at(-1)[0]>=log.at(-1)[0],'Checkshots must span the log. No extrapolation.');
+  }
+  let segment=0;
+  const checkTime=z=>{
+   while(segment+2<stations.length&&stations[segment+1][0]<z)segment++;
+   const [a,t]=stations[segment],[b,u]=stations[segment+1];
+   return t+(z-a)*(u-t)/(b-a);
+  };
+  if(stations.length)start=checkTime(log[0][0]);
   requireValue(dt*freq<=400,'Decrease sample interval or frequency.');
   let time=0;
   const events=log.map(([z,v,r],i)=>{
@@ -212,6 +260,7 @@ const fieldData=(()=>{
     const [prev,p,q]=log[i-1],old=p*q/1000;
     time+=1000*(z-prev)*(1/p+1/v);rc=(ai-old)/(ai+old);
    }
+   if(stations.length)time=checkTime(z)-start;
    return [time,rc,z,v,r,ai];
   });
   const n=Math.ceil(time/dt)+1,h=Math.ceil(3000/(freq*dt));
@@ -223,7 +272,7 @@ const fieldData=(()=>{
    while(j+1<events.length&&events[j+1][0]<=i*dt)j++;
    return [start+i*dt,a,...events[j].slice(2)];
   });
-  return {labels:['TWT (ms)','Synthetic','Depth (m)','Vp (m/s)','Density (g/cc)','AI (MRayl)'],rows,note:'Vertical well. Integrated sonic time below first sample, normal incidence, zero-phase Ricker. Logs use preceding samples. Calibrate against checkshots before interpretation.'};
+  return {labels:['TWT (ms)','Synthetic','Depth (m)','Vp (m/s)','Density (g/cc)','AI (MRayl)'],rows,note:(stations.length?stations.length+' checkshots / Piecewise linear depth to TWT replaces sonic timing and top time.':'Integrated sonic time below first sample.')+' Vertical well, normal incidence, zero-phase Ricker. Logs use preceding samples.'};
  }
  return {segy,section,survey,lineSection,cube,example,las,tie};
 })();

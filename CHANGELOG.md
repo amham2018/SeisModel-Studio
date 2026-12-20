@@ -1,5 +1,12 @@
 # Changelog
 
+## v7.1.0 — Scientific integrity and survey quality
+
+- Validate geological objects on import, share wavelet validation with the native runner and reject ambiguous picks.
+- Add SEG-Y trace classification, survey geometry checks and inversion calibration controls.
+- Group 16 scientific labs by workflow. Add a semblance panel, trace conditioning, checkshot timing, five horizontal attribute maps and slice CSV.
+- Record project schema, object counts and source file fingerprint coverage.
+
 ## v7.0.0 — SEG-Y volume workstation
 
 - Open an indexed SEG-Y survey or a rectangular subset in the 3D viewer. Inspect orthogonal sections, orbit the cube and clip the WebGL preview.

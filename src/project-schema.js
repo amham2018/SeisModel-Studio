@@ -1,1 +1,18 @@
-function normalizeProject(c){if(!c||typeof c!=='object'||Array.isArray(c))throw Error('Invalid project object');if(!Array.isArray(c.layers)||!c.layers.length||c.layers.some(a=>!Array.isArray(a)||![3,4].includes(a.length)))throw Error('Invalid layer schema');if(!['2D','3D'].includes(c.dim)||!['Time','Depth',undefined].includes(c.domain))throw Error('Invalid project domain or dimension');const nextBodies=Array.isArray(c.customBodies)?c.customBodies.filter(b=>[b.x,b.y,b.z,b.rx,b.ry,b.rz,b.vp,b.rho].every(Number.isFinite)&&b.rx>0&&b.ry>0&&b.rz>0&&b.vp>0&&b.rho>0):[];const nextFaults=Array.isArray(c.customFaults)?c.customFaults.filter(b=>[b.x,b.y,b.strike,b.dip,b.throw,b.width].every(Number.isFinite)&&b.dip>=10&&b.dip<=90&&b.width>=0):[];c.modelMethod??='convolution';c.eikonalStep??=40;c.eikonalShots??=41;c.rayCount??=5;c.rayAngle??=25;c.rayPad??=1500;c.rayOffsetMax??=0;c.rayAzimuth??=0;c.stack='Post-stack';c.stage='Post-migration';c.nout=1;if(!c.domain)c.domain='Time';if(!c.geoMode)c.geoMode='seismic';for(const k of ['geoTransmission','geoTail','geoShadow','geoScatter','geoCavity'])c[k]??='off';c.geoPathQ??=0;c.geoCoda??=10;if(!c.dz)c.dz=5;c.lx??=(c.nx-1)*c.dx;c.ly??=Math.max(c.dy,(c.ny-1)*c.dy);c.x0??=500000;c.y0??=3000000;if(c.acq==='Land')c.water=0;return {c,nextBodies,nextFaults};}
+function normalizeProject(c){if(!c||typeof c!=='object'||Array.isArray(c))throw Error('Invalid project object');if(!Array.isArray(c.layers)||!c.layers.length||c.layers.some(a=>!Array.isArray(a)||![3,4].includes(a.length)))throw Error('Invalid layer schema');if(!['2D','3D'].includes(c.dim)||!['Time','Depth',undefined].includes(c.domain))throw Error('Invalid project domain or dimension');
+ if(c.projectSchema!==undefined&&c.projectSchema!==1)throw Error('Unsupported project schema '+c.projectSchema+'. Open with a compatible release.');
+ const issues=[];
+ function collection(key,label,fields,valid){
+  const values=c[key];
+  if(values===undefined)return [];
+  if(!Array.isArray(values))throw Error('Invalid '+key+' collection');
+  values.forEach((o,i)=>{
+   if(!o||!fields.every(k=>Number.isFinite(o[k]))||!valid(o))issues.push(label+' '+(i+1));
+  });
+  return values;
+ }
+ const nextBodies=collection('customBodies','Body',['x','y','z','rx','ry','rz','vp','rho'],b=>b.rx>0&&b.ry>0&&b.rz>0&&b.vp>0&&b.rho>0);
+ const nextFaults=collection('customFaults','Fault',['x','y','strike','dip','throw','width'],b=>b.dip>=10&&b.dip<=90&&b.width>=0);
+ if(issues.length)throw Error('Project unchanged. Invalid geometry or properties in '+issues.join(', '));
+ if(c.objectCounts&&(c.objectCounts.bodies!==nextBodies.length||c.objectCounts.faults!==nextFaults.length))throw Error('Project object count mismatch. Check the original file.');
+ c.projectSchema=1;
+ c.modelMethod??='convolution';c.eikonalStep??=40;c.eikonalShots??=41;c.rayCount??=5;c.rayAngle??=25;c.rayPad??=1500;c.rayOffsetMax??=0;c.rayAzimuth??=0;c.stack='Post-stack';c.stage='Post-migration';c.nout=1;if(!c.domain)c.domain='Time';if(!c.geoMode)c.geoMode='seismic';for(const k of ['geoTransmission','geoTail','geoShadow','geoScatter','geoCavity'])c[k]??='off';c.geoPathQ??=0;c.geoCoda??=10;if(!c.dz)c.dz=5;c.lx??=(c.nx-1)*c.dx;c.ly??=Math.max(c.dy,(c.ny-1)*c.dy);c.x0??=500000;c.y0??=3000000;if(c.acq==='Land')c.water=0;return {c,nextBodies,nextFaults};}

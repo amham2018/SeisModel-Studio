@@ -23,10 +23,39 @@
 #sTable th{position:sticky;top:0;background:var(--bar)}
 #scienceLab footer{border-top:1px solid var(--line)}
 @media(max-width:680px){#sBody{grid-template-columns:minmax(0,1fr)}}
+#scienceLab{width:min(1120px,96vw);font-size:12px}
+#scienceLab header{padding:9px 14px;border-bottom:1px solid var(--line)}
+#sHeading{font-size:12px;color:var(--muted);font-weight:500;padding-left:12px;border-left:1px solid var(--line2)}
+#sMain{display:grid;grid-template-columns:155px minmax(0,1fr)}
+#sNav{display:block;padding:5px 8px 12px;background:var(--bar);border-right:1px solid var(--line)}
+#sNav strong{display:block;text-transform:uppercase;font-size:10px;letter-spacing:.075em;color:var(--muted);padding:11px 6px 5px}
+#scienceLab #sNav button{display:block;width:100%;text-align:left;justify-content:flex-start;min-height:25px;padding:3px 7px;font-size:12px;border-color:transparent}
+#scienceLab #sNav button[aria-pressed=false]{background:transparent!important;color:inherit!important;border-color:transparent!important;box-shadow:none!important}
+#scienceLab #sNav button[aria-pressed=true],#scienceLab #sRun{background:var(--ws-primary)!important;color:white!important}
+#scienceLab #sNav button[aria-pressed=false]:hover{background:var(--panel)!important}
+#sBody{padding:14px;align-items:start}
+#sBody form{padding-right:10px;border-right:1px solid var(--line);min-width:0}
+#sBody section{min-width:0}
+#scienceLab #sBody :is(input,select,button){min-height:23px;font-size:11.5px}
+#scienceLab #sRun{margin:8px 0;width:100%}
+#sPlot{margin-top:8px}
+#sTable{max-height:172px}
+#sTable :is(th,td){font-size:11px}
+#sMobile{display:none}
+@media(max-width:940px){
+ #sMain{display:block}
+ #sNav{display:none}
+ #sMobile{display:block;width:calc(100% - 28px);margin:8px 14px 0}
+ #sHeading{display:none}
+}
+@media(max-width:680px){
+ #sBody form{padding:0;border:0}
+ #scienceLab #sBody :is(input,select,button){min-height:28px}
+}
 </style>
 <dialog id="scienceLab" aria-label="Scientific labs">
-<header><strong>Scientific labs</strong><button id="sClose">Close</button></header>
-<nav id="sNav"></nav>
+<header><strong>Scientific labs</strong><span id="sHeading"></span><button id="sClose">Close</button></header>
+<div id="sMain"><nav id="sNav" aria-label="Analysis tools"></nav><select id="sMobile" aria-label="Analysis tool"></select>
 <div id="sBody"><form id="sForm"><div id="sSource"></div><p id="sContext"></p><div id="sSurvey" hidden>
 <button id="cubeExample" type="button">Example survey</button>
 <button id="sIndex" type="button">Index survey</button>
@@ -40,7 +69,7 @@
 <label>Crossline count<input id="cubeNX" type="number" min="2" form="cubeOnly"></label>
 <small id="cubeInfo" role="status"></small><button type="button" id="cubeOpen">Open 3D volume</button></details></div><div id="sFields"></div><button id="sRun">Calculate</button></form>
 <section><select id="sMetric" aria-label="Plot series"></select><canvas id="sPlot" width="960" height="390" aria-label="Selected metric against first table column"></canvas>
-<p id="sNote" role="status"></p><div id="sTable"></div></section></div>
+<p id="sNote" role="status"></p><div id="sTable"></div></section></div></div>
 <footer><span id="sState"></span><button id="sBackSection" hidden>Back to section</button><button id="sInvert" hidden>Invert trace</button><button id="sStack" hidden>View stack</button><button id="sReport" disabled>Run record</button><button id="sExport" disabled>Export CSV</button></footer>
 </dialog>
 <script>@@SEIS_INCLUDE:src/science.js@@</script>

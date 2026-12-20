@@ -1,4 +1,6 @@
-# SeisModel Studio 7.0.0
+# SeisModel Studio 7.1.0
+
+[7.1 features, screenshots and scientific limits](docs/v71/README.md)
 
 [Explore SEG-Y volumes and screenshots](docs/v7/README.md). Open **Analysis → Scientific labs → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
@@ -48,7 +50,7 @@ Select **3D** above the seismic plot to orbit the generated survey. Use **Sectio
 
 Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
 
-**v6.1.63** is the current release. It builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
+The current release builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](REGIONAL.md) and the [changelog](CHANGELOG.md).
 
 <img src="logo.svg" alt="SeisModel Studio logo" width="128">
 
@@ -314,7 +316,7 @@ In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp
 
 ## Release version
 
-Advance the patch in `src/version.txt` for routine releases. A major release advances the major number by one, resets minor and patch to zero and requires a matching release heading in CHANGELOG.md. Run `node scripts/build.mjs`, then `node scripts/build.mjs --check-release origin/main` before submitting the PR. The version in the application header, page title and build metadata comes from this file. GitHub Actions runs the same version check against the base revision.
+Advance the patch in `src/version.txt` for routine releases. A documented feature release increments the minor number and resets the patch to zero. A major release advances the major number by one, resets minor and patch to zero and requires a matching release heading in CHANGELOG.md. Run `node scripts/build.mjs`, then `node scripts/build.mjs --check-release origin/main` before submitting the PR. The version in the application header, page title and build metadata comes from this file. GitHub Actions runs the same version check against the base revision.
 
 ### Workstation menu · 6.1.63
 
@@ -332,13 +334,13 @@ Open Survey geometry → Survey designer on a layered Earth model. Choose a 2D l
 
 For zero-offset reflections, the lateral spacing target is v / (4 f sin(dip) S), the depth target is v / (4 f S), and the time target in milliseconds is 500 / (f S), where S is the safety factor. These bounds are screening estimates for constant velocity. The budget covers one float32 stack, excluding processing overhead. The depth estimate uses the current extent until Apply checks the proposed model. Local profiles save the active survey and target fields in this browser. Select the matching time or depth domain before loading a profile. Existing coordinates, geology and wavelet settings are preserved.
 
-### Scientific labs 7.0.0
+### Scientific labs 7.1.0
 
 [Survey navigation](docs/labs/README.md#survey-navigation) indexes SEG-Y line headers locally and supports inline and crossline browsing with direct trace selection.
 
 The SEG-Y lab now displays local sections with color and grayscale palettes, trace quality statistics and direct time-trace inversion. [See the section workflow](docs/labs/README.md#seg-y).
 
-[Open the illustrated guide to all 14 labs](docs/labs/README.md). New tools include sparse inversion, structure, horizon tracking, VTI, SEG-Y inspection, well synthetics, reference checks, acquisition fold and fluid substitution.
+[Open the illustrated guide to all 16 labs](docs/labs/README.md). New tools include sparse inversion, structure, horizon tracking, VTI, SEG-Y inspection, well synthetics, reference checks, acquisition fold and fluid substitution.
 
 Open Analysis → Scientific labs. Calculations are temporary and do not change the project. Select a metric to plot it or export the current table as CSV. Table previews show up to 150 rows.
 

@@ -25,6 +25,16 @@ if(flags.includes('--check')||release>=0){
     writeFileSync(target,html);
 }
 
+// Keep the downloadable single-file CLI usable offline with the same bandwidth policy.
+const runner=resolve(root,'native-engine.mjs');
+const native=readFileSync(runner,'utf8');
+const marker=/^const sharedWavelets=.*;$/m;
+if(!marker.test(native))throw Error('Missing native wavelet bundle');
+const synced=native.replace(marker,()=> 'const sharedWavelets='+JSON.stringify(readFileSync(resolve(root,'src/wavelets.js'),'utf8'))+';');
+if(native!==synced){
+    if(flags.includes('--check')||release>=0)throw Error('Native wavelets are stale. Rebuild first.');
+    writeFileSync(runner,synced);
+}
 if(release>=0){
     const ref=flags[release+1];
     if(!ref||ref.startsWith('-'))throw Error('Provide the previous deployment commit or branch after --check-release.');
@@ -35,10 +45,11 @@ if(release>=0){
         if(!old)throw Error('The comparison bundle does not contain a valid release version.');
         const expected=old[1]+'.'+old[2]+'.'+(BigInt(old[3])+1n);
         const major=(BigInt(old[1])+1n)+'.0.0';
-        if(version===major){
+        const minor=old[1]+'.'+(BigInt(old[2])+1n)+'.0';
+        if(version===major||version===minor){
             const changes=readFileSync(resolve(root,'CHANGELOG.md'),'utf8');
-            if(!changes.split('\n').some(line=>line.startsWith('## v'+major+' ')))throw Error('Document the major release in CHANGELOG.md.');
-        }else if(version!==expected)throw Error('Expected patch v'+expected+' or documented major v'+major+' after v'+deployed);
+            if(!changes.split('\n').some(line=>line.startsWith('## v'+version+' ')))throw Error('Document the feature release in CHANGELOG.md.');
+        }else if(version!==expected)throw Error('Expected patch v'+expected+' or documented release v'+minor+' or v'+major+' after v'+deployed);
         console.log('Release verified v'+deployed+' → v'+version);
     }else{
         console.log('Bundle matches the comparison revision.');
