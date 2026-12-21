@@ -649,6 +649,28 @@ try{
  assert(await page.locator('#liveUpdate').isChecked());
  assert.deepEqual(errors,[]);
  console.log('Dedicated regional workflow and inspired model switching passed');
+ await page.reload();
+ await idle();
+ // A cosine with eight samples per cycle crosses the phase wrap repeatedly.
+ await mkdir('test-output',{recursive:true});
+ for(const [kind,domain] of [['phase','Time'],['frequency','Time'],['frequency','Depth']]){
+   await page.evaluate(async({kind,domain})=>{
+     const c={...D.c,dim:'2D',nx:2,ny:1,nout:1,ns:256,domain,dt:2,dz:2};
+     D={...D,c,n:2,arr:Float32Array.from({length:512},(_,j)=>Math.cos(j*Math.PI/4+.3))};
+     $('rdAttr').value=kind;
+     await $('rdCompute').onclick();
+   },{kind,domain});
+   const pending=page.waitForEvent('download');
+   await page.evaluate(()=>$('rdAttrParquet').click());
+   await (await pending).saveAs('test-output/'+kind+'-'+domain+'.parquet');
+   const segyPending=page.waitForEvent('download');
+   await page.evaluate(async()=>{
+     window.showSaveFilePicker=undefined;
+     await $('rdAttrSegy').onclick();
+   });
+   await (await segyPending).saveAs('test-output/'+kind+'-'+domain+'.sgy');
+ }
+ assert.deepEqual(errors,[]);
  console.log('Browser regression passed');
 }catch(err){await mkdir('test-output',{recursive:true});const diagnostics=await page.evaluate(()=>({status:document.getElementById('status')?.textContent,demStatus:document.getElementById('dem48Status')?.textContent,structuralStatus:document.getElementById('sg47Status')?.textContent,liveDirty:typeof liveDirty==='undefined'?null:liveDirty,busy:typeof busy==='undefined'?null:busy,projectLoad:window.__projectLoadResult})).catch(e=>({error:e.message}));await writeFile('test-output/browser-failure.json',JSON.stringify({error:err.stack,diagnostics,pageErrors:errors},null,2));console.error(diagnostics,errors);await page.screenshot({path:'test-output/browser-failure.png',fullPage:true}).catch(()=>{});throw err;}finally{await browser.close();await new Promise(r=>server.close(r));}
 // Exercise a fresh workspace independently of the export fixtures above.
