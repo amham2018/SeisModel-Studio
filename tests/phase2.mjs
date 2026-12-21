@@ -69,6 +69,19 @@ near('Dominant group with isolated central reflection',val('eigcoh',boundary(4))
 near('Dominant group after reordering and rescaling',val('eigcoh',boundary(0,2**-50)),2/3,1e-6);
 near('Eigenstructure is polarity insensitive',val('eigcoh',reversed),1,1e-6);
 near('Silent eigenstructure',val('eigcoh',quiet),0);
+const surface=lagAt=>Float32Array.from(arr,(_,i)=>i%ns===32+lagAt(Math.floor(i/ns)%3-1,Math.floor(i/ns/3)-1)?1:0);
+const flatEvent=surface(()=>0),angles=new Float32Array(arr.length);
+for(let y=0;y<3;y++)for(let x=0;x<3;x++){
+  api.saComputeTrace({...d,arr:flatEvent},x,y,'azimuth',o,angles);
+  near('Flat azimuth '+x+','+y,angles[(y*3+x)*ns+32],0);
+}
+const plane=surface((x,y)=>-x+y);
+near('Plane direction',val('azimuth',plane),135);
+near('Plane slope',val('dipmag',plane),Math.SQRT2*.0004);
+const saddle=surface((x,y)=>x*y);
+near('Mixed curvature maximum',val('maxcurv',saddle),4e-5,1e-11);
+near('Mixed curvature minimum',val('mincurv',saddle),-4e-5,1e-11);
+near('Saddle determinant',val('gausscurv',saddle),-1.6e-9,1e-15);
 return passed;
 }
 const passed=phase2Run(readFileSync(new URL('../index.html',import.meta.url),'utf8'));
