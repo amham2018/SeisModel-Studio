@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.8 — Inline QC summary
+
+- Export a JSON summary of selected reflector coverage, pick status and matched peak shifts alongside the detailed Advanced QC CSV.
+
 ## v7.2.7 — Processing workflow reproducibility
 
 - Preserve the processing source choice in projects and workflow exports. Label sampling units and the exporting version in workflow JSON.

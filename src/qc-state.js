@@ -17,7 +17,7 @@ function refreshQC(){
     $('qStop').disabled=!qcWorking;
     $('qRun').disabled=qcWorking;
     for(const id of traceFields)$(id).disabled=qcWorking;
-    for(const id of ['qBed','qMetric','qLoss','qSave','qStudyOpen','qMeasure','qSnap','qFit','qOverlay','qAlpha']){
+    for(const id of ['qBed','qMetric','qLoss','qSave','qSummaryJSON','qStudyOpen','qMeasure','qSnap','qFit','qOverlay','qAlpha']){
         $(id).disabled=!ready;
     }
     $('qCube').disabled=!ready||state.c.ny===1;

@@ -234,6 +234,41 @@ for(const {cv} of maps){
 bed.onchange=()=>{resetMeasureQC();build()};
 metric.onchange=build;
 $('qFit').onclick=()=>{zoom=1;left=top=0;draw()};
+$('qSummaryJSON').onclick=()=>{
+    if(!qcReady())return;
+    const {c,cols,line,y,o,expected,source}=state;
+    const picks={matched:0,ambiguous:0,unresolved:0,missing:0};
+    let targets=0,pairs=0,shiftCount=0,absoluteShift=0;
+    for(const col of cols){
+        for(const b of selected(col)){
+            targets++;
+            pairs+=b.pairs.length;
+            picks[b.flag]++;
+            if(b.flag==='matched'&&Number.isFinite(b.shift)){
+                shiftCount++;
+                absoluteShift+=Math.abs(b.shift);
+            }
+        }
+    }
+    const requested=targets*expected;
+    const report={
+        schema:'seismodel.inline-qc/1',applicationVersion:'@@SEIS_VERSION@@',
+        model:{method:source.modelMethod,structure:c.structure,seed:c.seed,domain:c.domain,
+            sampleInterval:state.time?c.dt:c.dz,sampleUnit:state.time?'ms':'m',
+            wavelet:c.wave,frequencyHz:state.f},
+        inline:line,inlineIndex:y,offsetIndex:o,reflector:+bed.value<0?'all':+bed.value+1,
+        sampling:{mode:state.mode,totalBins:c.nx,sampledBins:cols.length,
+            crosslines:cols.map(col=>geom(c,col.x,y,o).xl),
+            targetLimitPerBin:state.limit,omittedInterfacesAllReflectors:state.dropped},
+        rayTracing:{boundary:state.edge,paddingM:c.rayPad,maxAngleDeg:c.rayAngle,
+            azimuthDeg:c.rayAzimuth||0,requestedPairsPerTarget:expected},
+        selectedTargets:targets,requestedPairs:requested,tracedPairs:pairs,
+        coveragePercent:requested?100*pairs/requested:null,picks,
+        matchedShiftCount:shiftCount,meanAbsolutePeakShiftM:shiftCount?absoluteShift/shiftCount:null,
+        scope:'Synthetic inline diagnostic. Coverage counts traced pairs for selected targets in sampled bins. Peak shifts use matched picks only. Null indicates no eligible observations.'
+    };
+    download('inline-'+line+'-quality.json',[JSON.stringify(report,null,2)],'application/json');
+};
 $('qSave').onclick=()=>{
     if(!qcReady())return;
     const rows=['inline,bin,x_m,reflector,z_m,twt_ms,vp_m_s,frequency_hz,pairs,max_angle_deg,mean_offset_m,transmission,tuning_m,wavelength_m,fresnel_m,lateral_m,peak_shift_m,requested_pairs,deficiency_pct,missing_angles_deg,transmission_loss_pct,pick_status,correlation,physical_pairs,energy_pct,edge_dependence_pct,inline_index,crossline,midpoint_x_m,midpoint_y_m,offset_index,sampling_mode,sampled_bins,total_bins,depth_rows,boundary,padding_m,targets_per_bin,omitted_interfaces,azimuth_deg'];
