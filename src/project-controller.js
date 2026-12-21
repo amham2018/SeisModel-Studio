@@ -1,9 +1,13 @@
 // File import, local recovery and undo use the same validation and rollback path.
+let studioProjectLoading = false;
 async function studioApplyProject(source, options = {}) {
     const revision = liveRevision;
     const projects = window.studioProjects;
     let previous = null;
+    const ownsLoad = !studioProjectLoading;
+    if (ownsLoad) studioProjectLoading = true;
     try {
+        if (!ownsLoad) throw Error('A project load is already in progress. Wait for it to finish and retry.');
         const active = () => busy || labJobActive || traceExportBusy || largeProcessing;
         if (active()) throw Error('Finish active operations before loading a project');
         if (source instanceof File) {
@@ -81,6 +85,8 @@ async function studioApplyProject(source, options = {}) {
         $('status').textContent = 'Project load error: '+error.message;
         document.dispatchEvent(new CustomEvent('seismodel-project-load',{detail:{ok:false,error:error.message}}));
         return false;
+    } finally {
+        if (ownsLoad) studioProjectLoading = false;
     }
 }
 $('file').onchange = async () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.1 — Project loading
+
+- Prevent a second project load from replacing the current model while a file read, grid relink or regional data load is pending. Retry after the first operation finishes or is cancelled.
+
 ## v7.2.0 — Workspace layouts
 
 - Save and restore named layouts with the panel position, sizes, view order, density, result tabs and navigation groups.

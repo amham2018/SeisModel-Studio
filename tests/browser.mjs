@@ -198,6 +198,22 @@ try{
  await generate();
  // Save, malformed load, valid legacy-style reload.
  const saved=await page.evaluate(()=>JSON.stringify({...D.c,importGrid:undefined}));
+ // Hold a file read open and attempt a second, valid load before it finishes.
+ const overlap=await page.evaluate(async text=>{
+   const original=D;
+   const slow=new File([], 'interrupted.json');
+   let finish;
+   slow.text=()=>new Promise(resolve=>{finish=resolve;});
+   const first=studioApplyProject(slow);
+   const second=await studioApplyProject(text);
+   const status=document.getElementById('status').textContent;
+   finish('{');
+   return {second,status,first:await first,intact:D===original};
+ },saved);
+ assert.equal(overlap.second,false,JSON.stringify(overlap));
+ assert.match(overlap.status,/project load is already in progress/i);
+ assert.equal(overlap.first,false);
+ assert.equal(overlap.intact,true);
  const load=async (text,ok)=>{
    await page.evaluate(()=>{window.__projectLoadResult=null;document.addEventListener('seismodel-project-load',e=>{window.__projectLoadResult=e.detail},{once:true});});
    await page.locator('#file').setInputFiles({name:'project.json',mimeType:'application/json',buffer:Buffer.from(text)});
