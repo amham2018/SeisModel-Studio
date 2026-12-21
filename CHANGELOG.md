@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.3 — Generation cancellation
+
+- Ignore late trace worker results and errors after cancellation or a model change. Active jobs still report worker failures.
+
 ## v7.2.2 — Survey memory preview
 
 - Show retained data and estimated working memory including trace workers before generation. Depth estimates use nominal bounds until generation checks the survey.

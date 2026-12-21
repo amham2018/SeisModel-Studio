@@ -206,6 +206,33 @@ try{
  assert.equal(baseline.arr.length,9*256);assert(baseline.arr.every(Number.isFinite));
  await page.evaluate(()=>{document.getElementById('cpuThreads').value='all'});await generate();
  assert.deepEqual(await page.evaluate(()=>Array.from(D.arr)),baseline.arr);
+ // Deliver a worker failure immediately after cancellation, before the watchdog ticks.
+ const workerFailure=cancel=>page.evaluate(async cancel=>{
+   const original=D,NativeWorker=window.Worker,originalCount=cpuCount;
+   let started=0,terminated=0;
+   try{
+     cpuCount=()=>2;
+     window.Worker=class {
+       postMessage(){
+         if(++started===1)queueMicrotask(()=>{
+           if(cancel)document.getElementById('studioCancelModel').click();
+           this.onerror({message:'late worker error'});
+         });
+       }
+       terminate(){terminated++;}
+     };
+     await generate();
+     return {started,terminated,state:studioPerf.modelTask.state,retained:D===original,
+       workers:studioPerf.workers,bytes:studioPerf.workerBytes,building:studioPerf.building,
+       status:document.getElementById('status').textContent};
+   }finally{window.Worker=NativeWorker;cpuCount=originalCount;}
+ },cancel);
+ const cancelled=await workerFailure(true);
+ assert.deepEqual(cancelled,{started:2,terminated:2,state:'Cancelled',retained:true,
+   workers:0,bytes:0,building:null,status:'Generation cancelled; previous model retained.'});
+
+ const failed=await workerFailure(false);
+ assert.deepEqual(failed,{...cancelled,state:'Failed',status:'Error: late worker error'});
  // Actual cancellation handler and recovery. Start and cancel in the same event turn.
  await page.evaluate(()=>{document.getElementById('run').click();document.getElementById('studioCancelModel').click();});
  await page.waitForFunction(()=>!busy);
