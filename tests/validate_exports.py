@@ -4,6 +4,8 @@ import numpy as np
 import pyarrow.parquet as pq
 import segyio
 p=Path("test-output")
+version = Path("src/version.txt").read_text().strip()
+
 def verify(prefix, reference):
     expected=json.loads((p/reference).read_text())
     c=expected["c"]
@@ -16,6 +18,12 @@ def verify(prefix, reference):
     np.testing.assert_array_equal(t["crossline"].to_numpy(),np.tile(np.repeat(c["xl"]+np.arange(c["nx"])*c["step"],c["ns"]),c["ny"]))
     np.testing.assert_allclose(t["depth_m" if c["domain"]=="Depth" else "time_s"].to_numpy(),np.tile(np.arange(c["ns"])*(c["dz"] if c["domain"]=="Depth" else c["dt"]/1000),c["nx"]*c["ny"]))
     metadata={k.decode():v.decode() for k,v in t.schema.metadata.items()}
+    assert metadata["exporter_version"] == version
+    assert pq.read_metadata(p/(prefix+".parquet")).created_by == "SeisModel Studio " + version
+    assert metadata["model_method"] == c["modelMethod"]
+    assert int(metadata["random_seed"]) == c["seed"]
+    assert metadata["wavelet"] == c["wave"]
+    assert float(metadata["configured_frequency_hz"]) == c["freq"]
     assert metadata["dimension"]==c["dim"]
     assert json.loads(metadata["shape"])==list(a.shape)
     assert metadata["axis_order"]=="inline,crossline,sample"
@@ -30,6 +38,12 @@ def verify(prefix, reference):
     for key,grid in [("x_m",east),("y_m",north)]:
         np.testing.assert_allclose(t[key].to_numpy(),np.repeat(grid.ravel(),c["ns"]),rtol=0,atol=1e-7)
     with segyio.open(str(p/(prefix+".sgy")),ignore_geometry=True) as f:
+        # segyio 1.x assumes EBCDIC for text. This writer emits ASCII.
+        with (p/(prefix+".sgy")).open("rb") as stream:
+            header = stream.read(3200).decode("ascii")
+        assert f"EXPORTED BY SEISMODEL STUDIO {version}" in header
+        assert f"MODEL METHOD {c['modelMethod']} / SEED {c['seed']}" in header
+        assert f"WAVELET {c['wave']} / CONFIGURED FREQUENCY {c['freq']} HZ" in header
         assert f.tracecount==c["nx"]*c["ny"]
         assert f.bin[segyio.BinField.Format]==5
         assert f.bin[segyio.BinField.Interval]==round((c["dz"] if c["domain"]=="Depth" else c["dt"])*1000)
@@ -79,6 +93,8 @@ def verify_materials(dim):
         np.testing.assert_array_equal(array, expected.astype(np.float32))
         table = pq.read_table(stem.with_suffix(".parquet"))
         meta = table.schema.metadata
+        assert meta[b"exporter_version"] == version.encode()
+        assert b"wavelet" not in meta
         assert meta[b"dataset"] == kind.encode()
         assert meta[b"value_unit"] == unit.encode()
         assert meta[b"domain"] == b"Depth" and meta[b"vertical_unit"] == b"m"

@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.6 — Export provenance
+
+- Record the exporter version in SEG-Y and Parquet, with method, seed, wavelet and configured frequency for synthetic seismic exports.
+
 ## v7.2.5 — Survey QC color scale
 
 - Reset restores 1× gain for QC cubes. The section legend now follows gain and shows where colors saturate. Volume mode explains how opacity depends on the viewing path.

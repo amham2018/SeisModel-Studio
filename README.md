@@ -1,4 +1,4 @@
-# SeisModel Studio 7.2.5
+# SeisModel Studio 7.2.6
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -224,6 +224,8 @@ To reproduce the layered example in `tests/browser.mjs`, use 150 m of water at 1
 Sum twice each interval thickness divided by its velocity, including 0.20 s through water. For acoustic impedance Z = ρVp, the normal-incidence coefficient is (Z₂ − Z₁)/(Z₂ + Z₁). The first boundary reflects because density changes. The second has equal impedance on both sides despite a velocity change, so its primary reflection vanishes. These values describe events before wavelet convolution, attenuation or noise. The browser suite also checks time-weighted RMS velocity, the regional event calculation and a separate constant-density velocity grid.
 
 ## NumPy and Parquet exports
+
+SEG-Y textual headers and Parquet metadata identify the exporting SeisModel Studio release. Synthetic seismic exports also record the configured model method, random seed, wavelet and frequency in Hz. These settings describe the model configuration. They do not measure the output spectrum or capture the complete processing history. Keep the project JSON, source grids and processing recipe alongside the data for reproducibility.
 
 For zero-offset SEG-Y exports, source, receiver and ensemble (CDP) coordinates coincide. The writer rounds each coordinate to the nearest centimetre and stores a scalar of −100 in trace header bytes 71–72. Divide raw X and Y integers by 100 to recover metres. If your reader already applies the scalar, use its coordinates directly. The maximum rounding error is 5 mm per axis. Confirm the survey coordinate reference system separately before overlaying external maps.
 
