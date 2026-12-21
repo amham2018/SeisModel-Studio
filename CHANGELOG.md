@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.5 — Survey QC color scale
+
+- Reset restores 1× gain for QC cubes. The section legend now follows gain and shows where colors saturate. Volume mode explains how opacity depends on the viewing path.
+
 ## v7.2.4 — Command palette navigation
 
 - Press Ctrl+K or Command+K to search. Use Down to enter results, Home or End to jump to the first or last match, and Up from the first match to edit the query. The palette leaves composition keystrokes to the input method.
