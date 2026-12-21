@@ -24,12 +24,17 @@ function wavePreviewConfig(){
 }
 
 function wavePreviewSpectrum(c,high,half){
-    const key=JSON.stringify(c);
+    const key=JSON.stringify([c,high,half]);
     if(waveSpectrumCache?.key===key)return waveSpectrumCache;
     // Sample the source function above the displayed frequency range, independently of model sampling.
-    const samples=Math.min(32768,Math.max(1024,Math.ceil(2*half*high*12)));
+    // Keep Nyquist at or above 3× the upper frequency, even for long sweeps.
+    // Reduce zero padding first to bound FFT memory without folding the passband.
+    const maxSize=262144;
+    const cycles=2*half*high;
+    if(!Number.isFinite(cycles)||cycles<=0||6*cycles>maxSize-1)return null;
+    const samples=Math.min(maxSize,Math.max(1024,Math.ceil(cycles*12)+1));
     const dt=2*half/(samples-1);
-    const size=labFFTSize(samples*4);
+    const size=Math.min(maxSize,labFFTSize(samples*4));
     const real=new Float64Array(size), imaginary=new Float64Array(size);
     for(let index=0;index<samples;index++)real[index]=waveValue(c,index*dt-half);
     labFFT(real,imaginary);
@@ -72,6 +77,10 @@ function renderWavePreview(){
 
     const {c,high,half}=setup, frequency=wavePreviewMode==='frequency';
     const spectrum=frequency?wavePreviewSpectrum(c,high,half):null;
+    if(frequency&&!spectrum){
+        note.textContent='Spectrum exceeds the preview sampling limit. Reduce the frequency range or duration.';
+        return;
+    }
     const {left,right,top,bottom}=wavePreviewInsets, width=w-left-right, height=h-top-bottom;
     const lowX=frequency?0:-half*1000;
     const highX=frequency?Math.min(spectrum.maxHz,Math.ceil(2.5*high/10)*10):half*1000;

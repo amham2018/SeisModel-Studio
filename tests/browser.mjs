@@ -17,6 +17,23 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const spectralCheck=await page.evaluate(()=>{
+   const ricker={wave:'Ricker',freq:25};
+   const sweep={wave:'Klauder',sweepDuration:10,sweepLow:10,sweepHigh:1000};
+   const a=wavePreviewSpectrum(ricker,25,waveHalf(ricker));
+   const b=wavePreviewSpectrum(sweep,1000,waveHalf(sweep));
+   if(wavePreviewSpectrum({...sweep,sweepHigh:5000},5000,10)!==null)throw Error("Unbounded spectrum");
+   const at=(s,hz)=>s.amplitudes[Math.round(hz/s.df)];
+   return {peak:a.peakHz,df:a.df,dc:at(a,0),half:at(a,12.5),maxHz:b.maxHz,
+           ratio:at(b,900)/at(b,500),outside:at(b,1200)};
+ });
+ console.log(spectralCheck);
+ assert(spectralCheck.maxHz>=2500);
+ assert(Math.abs(spectralCheck.ratio-1)<.05);
+ assert(spectralCheck.outside<.01);
+ assert(Math.abs(spectralCheck.peak-25)<=spectralCheck.df/2);
+ assert(spectralCheck.dc<1e-8);
+ assert(Math.abs(spectralCheck.half-.25*Math.exp(.75))<.005);
  // Simulate retained worker memory without allocating a large volume.
  const preview=await page.evaluate(()=>{
    const original=studioPerf.workerBytes;
