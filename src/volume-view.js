@@ -66,7 +66,7 @@ function reset(){
         s.min=i<3?0:[.2,.3,.25,0,0][i-3];
         s.max=i<3?dims[i]-1:[10,4,3,.95,.99][i-3];
         s.step=i<3?1:i>=6?.01:.05;
-        s.value=i<3?Math.floor(dims[i]/2):[1.5,1,1,.18,.25][i-3];
+        s.value=i<3?Math.floor(dims[i]/2):[data.qc?1:1.5,1,1,.18,.25][i-3];
     });
     schedule();
 }
@@ -133,9 +133,27 @@ function compass(right,down,eye,ratio,w){
     }
     ctx.restore();
 }
+function qcLegend(gain,volume){
+    const legend=dialog.querySelector('.vlegend');
+    const key=gain+'/'+volume;
+    if(legend.dataset.qcScale===key && legend.firstChild)return;
+    legend.dataset.qcScale=key;
+    if(volume){
+        legend.textContent='QC volume / opacity depends on gain, cutoff and viewing path';
+        return;
+    }
+    // Sections use the positive branch of the seismic ramp, clipped after gain.
+    const t=Math.min(1,gain);
+    const rgb=new Uint8ClampedArray([255-35*t,255-214*t,255-192*t]);
+    const ramp=document.createElement('i');
+    ramp.style.background='linear-gradient(90deg,white,rgb('+rgb.join(',')+'))';
+    const end=gain>1?'≥ '+Number((100/gain).toFixed(2))+'% (clipped)':'100%';
+    legend.replaceChildren('0% ',ramp,' '+end);
+}
 function draw(moving){
     const val=sliders.map(s=>+s.value),c=data.c;
     const volume=mode.value==='Volume';
+    if(data.qc)qcLegend(val[3],volume);
     map.hidden=mapExport.hidden=!data.field||volume;
     if(!volume)refreshMap();
     gate.hidden=map.hidden||!map.selectedIndex;
@@ -359,13 +377,13 @@ function openVolumeData(dataset){
     $('volumeReadout').hidden=$('volumeTrace').hidden=!data.field;
     sliders[0].parentElement.firstChild.textContent=data.field?'Crossline':'X bin';
     sliders[1].parentElement.firstChild.textContent=data.field?'Inline':'Y bin';
-    dialog.querySelector('.vlegend').innerHTML=data.qc?'0 <i></i> 100% / positive half of scale':'− <i></i> +　 Drag to orbit / Scroll to zoom';
+    dialog.querySelector('.vlegend').innerHTML=data.qc?'':'− <i></i> +　 Drag to orbit / Scroll to zoom';
     const c=data.c;
     dims=[c.nx,c.ny,c.ns];offset=limit(Math.round(num('io')||0),0,c.nout-1);
     const x=c.dx*(c.nx-1),y=c.dy*(c.ny-1),span=Math.max(x,y,1);
     sizes=data.field?.grid.origin?[x/span,y/span,.68]:[Math.max(.15,x/span),Math.max(.15,y/span),.68];
     mode.options[1].disabled=c.ny===1;
-    mode.value='Sections';dialog.showModal();reset();if(data.qc)sliders[3].value=1;changeMode();scene.focus();
+    mode.value='Sections';dialog.showModal();reset();changeMode();scene.focus();
 };
 $('volumeReset').onclick=reset;
 $('volumeClose').onclick=()=>dialog.close();

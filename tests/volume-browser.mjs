@@ -9,6 +9,24 @@ try {
     await page.route('**/static.cloudflareinsights.com/**',r=>r.abort());
     await page.setContent(await readFile(new URL('../index.html',import.meta.url),'utf8'));
     await page.waitForFunction(()=>!busy&&!!D);
+    await page.evaluate(()=>window.openQCCube({
+        c:{nx:2,ny:2,ns:2,nout:1,domain:'Depth',dx:25,dy:25,dz:5},
+        arr:Float32Array.from([0,.25,.5,.75,1,.75,.5,.25]),peak:1,qc:'Coverage'
+    }));
+    const qcGain=page.locator('#volumeView input[aria-label="Gain"]');
+    assert.equal(await qcGain.inputValue(),'1');
+    await page.click('#volumeReset');
+    assert.equal(await qcGain.inputValue(),'1');
+    const qcLegend=page.locator('#volumeView .vlegend');
+    await page.waitForFunction(()=>document.querySelector('#volumeView .vlegend').textContent.includes('100%'));
+    assert.match(await qcLegend.locator('i').evaluate(el=>getComputedStyle(el).backgroundImage),/255, 255, 255.*220, 41, 63/);
+    await qcGain.fill('2');
+    await page.waitForFunction(()=>document.querySelector('#volumeView .vlegend').textContent.includes('50%'));
+    await qcGain.fill('0.5');
+    await page.waitForFunction(()=>document.querySelector('#volumeView .vlegend').textContent.includes('100%'));
+    assert.match(await qcLegend.locator('i').evaluate(el=>getComputedStyle(el).backgroundImage),/238, 148, 159/);
+    await page.click('#volumeClose');
+    await page.waitForFunction(()=>document.querySelector('#volumeScene').width===1);
     await page.click('#openVolume');
     assert.match(await page.innerText('#volumeNote'),/2D line/);
     await page.click('#volumeClose');
