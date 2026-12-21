@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.12 — Advanced complex trace attributes
+
+- Preserve frequency and phase attributes when amplitude units change. Suppress phase differences across numerical nulls and exclude those intervals from weighted frequency.
+
 ## v7.2.11 — Basic attribute units
 
 - Show units for basic attributes and include them in SEG-Y and Parquet exports. Distinguish phase in radians from time frequency in Hz and depth frequency in cycles/m.

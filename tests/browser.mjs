@@ -17,6 +17,19 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const weakSignalCases=await page.evaluate(()=>{
+   const c={nx:1,ny:1,ns:1024,dt:2,domain:'Time',dx:25,dy:25};
+   return [1,2**-50,0].map(scale=>{
+     const arr=Float32Array.from({length:c.ns},(_,j)=>scale*Math.cos(j*Math.PI/4+.3));
+     const out=new Float32Array(c.ns);
+     saComputeTrace({c,arr},0,0,'instfreq',{w:8,lag:3,lat:1},out);
+     return out[512];
+   });
+ });
+ console.log(weakSignalCases);
+ assert(Math.abs(weakSignalCases[0]-62.5)<.25);
+ assert.equal(weakSignalCases[0],weakSignalCases[1]);
+ assert.equal(weakSignalCases[2],0);
  const spectralCheck=await page.evaluate(()=>{
    const ricker={wave:'Ricker',freq:25};
    const sweep={wave:'Klauder',sweepDuration:10,sweepLow:10,sweepHigh:1000};
