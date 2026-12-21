@@ -319,7 +319,7 @@ try{
      await writeFile('test-output/'+dim+'-'+name,Buffer.from(bytes));
  }
  const line=await page.evaluate(async()=>{
-   const c={...D.c,dim:'2D',ny:1,nx:3,ns:5,domain:'Time',dt:2,az:31,dx:25,x0:-500000.123,y0:6123456.789,nout:1,il:10,xl:20,step:2};
+   const c={...D.c,dim:'2D',ny:1,nx:3,ns:5,domain:'Time',dt:2,seed:739,freq:27.5,az:31,dx:25,x0:-500000.123,y0:6123456.789,nout:1,il:10,xl:20,step:2};
    const arr=Float32Array.from({length:15},(_,i)=>(i-7)/4);
    const bytes=async parts=>Array.from(new Uint8Array(await new Blob(parts).arrayBuffer()));
    const sgy=await bytes([traceFile({c,arr,n:c.nx},false,'seismic',true)]);
