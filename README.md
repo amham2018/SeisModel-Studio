@@ -1,4 +1,4 @@
-# SeisModel Studio 7.2.10
+# SeisModel Studio 7.2.11
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -274,6 +274,8 @@ These effects are post-stack proxies, not simulations of acquisition or wave-equ
 Supported inputs: C-order float32 NPY with shape `(nx, nz)` or `(ny, nx, nz)`, and little-endian raw float32 with dimensions inferred from the current survey bins and file length. Specify depth interval in metres and a positive constant density. The importer sets depth-domain geometry and zero water depth; imported Vp overrides procedural earth material. Keep the source file separately because project JSON does not embed the grid. SEG-Y, Parquet, RSF and CSV/XYZ **import** are not implemented.
 
 ### Attributes and QC
+
+Basic attribute exports record units in Parquet metadata and SEG-Y text headers. Basic phase uses radians, while Advanced Attributes phase uses degrees. Instantaneous frequency is especially sensitive to weak amplitudes and trace edges. The first basic frequency sample is a zero placeholder.
 
 Compute envelope, instantaneous phase (radians), instantaneous frequency (Hz in time or cycles/m in depth), sweetness, local RMS, local variance, adjacent-trace similarity or current-minus-clean difference. Analytic attributes use a short windowed Hilbert approximation; local statistics use an 11-sample window truncated at edges. Similarity is normalized adjacent-trace correlation, not a full 3D coherence algorithm. Attribute NPY, SEG-Y and Parquet exporters are available; verify metadata and scaling in independent readers.
 

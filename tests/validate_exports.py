@@ -107,3 +107,17 @@ def verify_materials(dim):
 
 for dimension in ("2D", "3D"):
     verify_materials(dimension)
+for kind, domain, unit in [("phase","Time","rad"), ("frequency","Time","Hz"), ("frequency","Depth","cycles/m")]:
+    table = pq.read_table(p / f"{kind}-{domain}.parquet")
+    assert table.schema.metadata[b"value_unit"] == unit.encode(), table.schema.metadata[b"value_unit"]
+    # Exclude filter transients and the first backward difference after the left edge.
+    actual = table["attribute_value"].to_numpy().reshape(2,256)[:,32:-32]
+    if kind == "phase":
+        expected = np.arange(32,224)*np.pi/4 + .3
+        error = np.angle(np.exp(1j*(actual-expected)))
+        np.testing.assert_allclose(error,0,atol=.002)
+    else:
+        np.testing.assert_allclose(actual,62.5 if domain=="Time" else .0625,rtol=.005)
+    print(kind,domain,"analytical cosine and units passed")
+    with (p / f"{kind}-{domain}.sgy").open("rb") as stream:
+        assert f"ATTRIBUTE UNITS: {unit}" in stream.read(3200).decode("ascii")

@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.11 — Basic attribute units
+
+- Show units for basic attributes and include them in SEG-Y and Parquet exports. Distinguish phase in radians from time frequency in Hz and depth frequency in cycles/m.
+
 ## v7.2.10 — Wavelet spectrum preview
 
 - Preserve the frequency band of long, wideband sweeps. The preview reduces FFT padding before limiting sample density and warns when a spectrum exceeds the supported range. Model generation is unchanged.
