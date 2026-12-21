@@ -1,7 +1,25 @@
 
 function studioTaskMetrics(t,now){if(!t)return {elapsed:0,rate:0,fraction:0,remaining:null};const elapsed=Math.max(0,((t.end??now)-t.start)/1000),seconds=t.writeStart==null?0:Math.max(0,((t.end??now)-t.writeStart)/1000),rate=seconds>0?t.bytes/seconds:0,fraction=t.total?Math.min(1,t.bytes/t.total):0;return {elapsed,rate,fraction,remaining:t.state==='Writing'&&rate>0?Math.max(0,(t.total-t.bytes)/rate):null};}
-function studioEstimateSurvey(){try{const c=config(true),limit=Number($('studioMemoryBudget').value)*1073741824,q=studioVolumeBudget(c,limit,0,false),ns=c.domain==='Depth'?(c.importGrid?c.importGrid.nz:Math.ceil((Math.max(5,...c.layers.map(a=>a[0]))+Math.max(0,c.water)+150)/c.dz)+1):c.ns,approx=q.traces*ns*4/1073741824;$('studioVolumeEstimate').textContent=q.traces.toLocaleString()+' traces / '+(c.domain==='Depth'?'nominal ':'')+'seismic '+approx.toFixed(2)+' GiB'+(!q.allowed?' / exceeds budget even at minimum depth':'');}catch(err){$('studioVolumeEstimate').textContent='Enter valid survey parameters.';}}
-for(const id of ['dim','lx','ly','dx','dy','water','domain','dz','ns','structure','studioMemoryBudget'])$(id).addEventListener('change',studioEstimateSurvey);for(const id of ['lx','ly','dx','dy'])$(id).addEventListener('input',studioEstimateSurvey);studioEstimateSurvey();
+function studioEstimateSurvey(){
+ const output=$('studioVolumeEstimate');
+ try {
+  const c=config(true),limit=Number($('studioMemoryBudget').value)*1073741824;
+  const depth=c.domain==='Depth';
+  // Avoid a full depth scan while editing. Generation checks the actual bounds.
+  if(depth)c.ns=c.importGrid?c.importGrid.nz:
+   Math.ceil((Math.max(5,...c.layers.map(a=>a[0]))+Math.max(0,c.water)+150)/c.dz)+1;
+  const retained=studioRetainedBytes();
+  const q=studioVolumeBudget(c,limit,retained,true);
+  const size=bytes=>bytes<1048576?(bytes/1024).toFixed(1)+' KiB':
+   bytes<1073741824?(bytes/1048576).toFixed(1)+' MiB':(bytes/1073741824).toFixed(2)+' GiB';
+  output.textContent=q.traces.toLocaleString()+' traces · output '+size(q.bytes)+
+   ' · retained '+size(retained)+' · estimated working memory '+size(q.work)+
+   (q.allowed?'':' — exceeds selected budget by '+size(q.work-limit))+
+   (depth?' (nominal depth, checked again before allocation)':c.regional?' (requested time samples, checked again before allocation)':'');
+ }catch(err){output.textContent='Enter valid survey parameters.';}
+}
+document.addEventListener('seismodel-generated',studioEstimateSurvey);
+for(const id of ['dim','lx','ly','dx','dy','water','domain','dz','ns','structure','studioMemoryBudget','cpuThreads','surfAmpComp','latLimit'])$(id).addEventListener('change',studioEstimateSurvey);for(const id of ['lx','ly','dx','dy'])$(id).addEventListener('input',studioEstimateSurvey);studioEstimateSurvey();
 
 (()=>{const e=id=>document.getElementById(id),panel=e('studioResourceMonitor'),toggle=e('studioResourceToggle'),detail=e('studioResourceDetails'),pause=e('studioResourcePauseLive'),fmt=n=>!Number.isFinite(n)?'Unavailable':n>=1073741824?(n/1073741824).toFixed(2)+' GiB':(n/1048576).toFixed(1)+' MiB';const cores=Math.max(1,navigator.hardwareConcurrency||1);let timer=null,last=performance.now(),recent=[],lag=0;
 const write=(id,value)=>{const n=e(id);if(n.textContent!==value)n.textContent=value;};
