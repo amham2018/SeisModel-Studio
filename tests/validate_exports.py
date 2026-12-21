@@ -45,3 +45,35 @@ def verify(prefix, reference):
 verify("model","expected.json")
 verify("depth","depth-expected.json")
 verify("line","line.json")
+
+def verify_materials(dim):
+    if dim == "2D":
+        # At 10 m the first sediment sample replaces seawater.
+        vp = np.tile([1500, 1500, 2000, 2000], (3, 1))
+        rho = np.tile([1.03, 1.03, 2, 2], (3, 1))
+    else:
+        vp = 1800 + 25 * np.arange(24).reshape(2, 3, 4)
+        rho = np.full(vp.shape, 2.25)
+    for kind, column, unit, expected in [
+        ("velocity", "vp_m_s", "m/s", vp),
+        ("density", "density_g_cm3", "g/cm3", rho),
+        ("impedance", "impedance_mrayl", "MRayl", vp * rho / 1000),
+    ]:
+        stem = p / f"{dim}-{kind}"
+        array = np.load(stem.with_suffix(".npy"), allow_pickle=False)
+        assert array.dtype == np.dtype("<f4")
+        np.testing.assert_array_equal(array, expected.astype(np.float32))
+        table = pq.read_table(stem.with_suffix(".parquet"))
+        meta = table.schema.metadata
+        assert meta[b"dataset"] == kind.encode()
+        assert meta[b"value_unit"] == unit.encode()
+        assert meta[b"domain"] == b"Depth" and meta[b"vertical_unit"] == b"m"
+        assert meta[b"dimension"] == dim.encode()
+        assert json.loads(meta[b"shape"]) == list(vp.reshape(-1, 3, 4).shape)
+        assert float(meta[b"sample_interval"]) == 5
+        np.testing.assert_array_equal(table["depth_m"].to_numpy(), np.tile([0, 5, 10, 15], vp.size // 4))
+        np.testing.assert_array_equal(table[column].to_numpy(), array.ravel())
+    print(dim, "velocity, density and impedance passed")
+
+for dimension in ("2D", "3D"):
+    verify_materials(dimension)
