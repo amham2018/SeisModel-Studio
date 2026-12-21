@@ -6,7 +6,7 @@ function pickQC(trace,beds,c,f){
     for(const a of trace)variance+=(a-mean)**2;
     const floor=Math.max(1e-12,.15*Math.sqrt(variance/trace.length));
     for(const b of beds){
-        b.shift=null;b.confidence=0;b.flag='missing';
+        b.shift=null;b.confidence=null;b.flag='missing';
         if(!b.rc)continue;
         const dt=c.domain==='Depth'?2*c.dz/b.vp:c.dt/1000;
         const center=c.domain==='Depth'?b.z/c.dz:b.t*1000/c.dt;
@@ -109,4 +109,27 @@ function traceQC(data,progress){
         };
         worker.postMessage(data);
     });
+}
+
+// Welford's recurrence keeps the shift summary independent of survey size in memory.
+function qcShiftStatistics(){
+    let count=0,mean=0,m2=0,absolute=0;
+    return {
+        add({flag,shift}){
+            if(flag!=='matched'||!Number.isFinite(shift))return;
+            count++;
+            const delta=shift-mean;
+            mean+=delta/count;
+            m2+=delta*(shift-mean);
+            absolute+=Math.abs(shift);
+        },
+        report(){
+            return {
+                matchedShiftCount:count,
+                meanAbsolutePeakShiftM:count?absolute/count:null,
+                meanSignedPeakShiftM:count?mean:null,
+                peakShiftSampleStdDevM:count>1?Math.sqrt(Math.max(0,m2)/(count-1)):null
+            };
+        }
+    };
 }

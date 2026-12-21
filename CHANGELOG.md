@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.9 — QC pick statistics
+
+- Report signed mean and sample standard deviation of matched peak shifts. Leave missing correlations blank in CSV and show a dash in the inspector.
+
 ## v7.2.8 — Inline QC summary
 
 - Export a JSON summary of selected reflector coverage, pick status and matched peak shifts alongside the detailed Advanced QC CSV.

@@ -1,4 +1,4 @@
-# SeisModel Studio 7.2.8
+# SeisModel Studio 7.2.9
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -12,7 +12,7 @@
 
 Open Advanced tools → Advanced QC to choose an analysis. Use ? for guidance. Survey cubes and azimuth coverage require a 3D survey.
 
-In **Advanced QC**, choose a reflector or all reflectors and select **Summary JSON**. The report records model settings, sampled crosslines, ray settings, pair coverage and pick classifications for the current inline. Mean absolute peak shift uses matched picks only. A null value means there were no eligible observations. Keep the detailed CSV and project alongside the summary.
+In **Advanced QC**, choose a reflector or all reflectors and select **Summary JSON**. The report records model settings, sampled crosslines, ray settings, pair coverage and pick classifications for the current inline. Absolute and signed mean shifts use matched picks only. Positive shifts indicate later or deeper peaks. Sample standard deviation uses n−1 and requires at least two matches. This spread describes the selected observations, which can be spatially correlated. It does not quantify uncertainty in the mean. Missing picks leave correlation blank in CSV. Correlation measures waveform similarity and has no probability calibration. Keep the detailed CSV and project alongside the summary.
 
 1. Generate seismic. Use ↔ above the main inline to link its cursor with the Earth section. Open QC for the current inline. Select physical boundaries, extended boundaries or a comparison of both and press Recalculate. A background worker traces the selected bins and keeps the last calculation for reuse. Stop cancels a running trace or survey job.
 2. Full checks each bin. Preview uses up to 61, Adaptive up to 181 and Target up to 121 around a chosen location. Inspect the reported sample count. For dense columns the target limit retains geological boundaries first and then stronger reflectors. Reflector numbers are local. The displayed material grid uses the geological model even when rays are simplified. Large path sets require a smaller interval. Depth grids use up to 8,192 rows and 2.5 million cells.
