@@ -59,6 +59,16 @@ near('Reversed polarity discontinuity',val('discontinuity',reversed),1);
 const dipping=Float32Array.from(arr,(_,i)=>i%ns===32+2*(Math.floor(i/ns)%3-1)?2**-50:0);
 near("Low-amplitude inline dip",val("dip",dipping),2);
 near("No crossline dip",val("crossdip",dipping),0);
+// Eight aligned traces have energy 8, the isolated central event has energy 4.
+// A seed on the strongest individual trace misses the dominant group entirely.
+const boundary=(center,scale=1)=>Float32Array.from(arr,(_,i)=>{
+ const t=Math.floor(i/ns);
+ return t===center?(i%ns===30?2*scale:0):(i%ns===34?(t%2?-scale:scale):0);
+});
+near('Dominant group with isolated central reflection',val('eigcoh',boundary(4)),2/3,1e-6);
+near('Dominant group after reordering and rescaling',val('eigcoh',boundary(0,2**-50)),2/3,1e-6);
+near('Eigenstructure is polarity insensitive',val('eigcoh',reversed),1,1e-6);
+near('Silent eigenstructure',val('eigcoh',quiet),0);
 return passed;
 }
 const passed=phase2Run(readFileSync(new URL('../index.html',import.meta.url),'utf8'));

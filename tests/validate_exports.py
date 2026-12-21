@@ -121,3 +121,10 @@ for kind, domain, unit in [("phase","Time","rad"), ("frequency","Time","Hz"), ("
     print(kind,domain,"analytical cosine and units passed")
     with (p / f"{kind}-{domain}.sgy").open("rb") as stream:
         assert f"ATTRIBUTE UNITS: {unit}" in stream.read(3200).decode("ascii")
+
+# Independently check both Gram matrix orientations against NumPy SVD.
+for case in json.loads((p/"eigen-cases.json").read_text()):
+    singular = np.linalg.svd(np.asarray(case["traces"]), compute_uv=False)
+    expected = singular[0]**2 / np.sum(singular**2)
+    np.testing.assert_allclose(case["value"], expected, rtol=1e-8, atol=1e-10)
+print("Eigenstructure coherence matched independent SVD")
