@@ -31,6 +31,17 @@ const kinds=api.saGroups.flatMap(g=>g.items.map(a=>a.id));near('Catalog count',k
 for(const kind of kinds){const out=new Float32Array(arr.length);for(let y=0;y<3;y++)for(let x=0;x<3;x++)api.saComputeTrace(d,x,y,kind,o,out);near('Finite '+kind,+out.every(Number.isFinite),1);}
 const val=(kind,a=arr)=>{const out=new Float32Array(a.length);api.saComputeTrace({...d,arr:a},1,1,kind,o,out);return out[4*ns+32];};
 const flat=new Float32Array(arr.length).fill(2);near('Constant RMS',val('rms',flat),2);near('Constant mean',val('mean',flat),2);near('Constant variance',val('variance',flat),0);near('Identical semblance',val('coherence'),1,1e-6);near('Identical dip',val('dip'),0);near('Zero amplitude derivative',val('vertical',flat),0);
+// Changing amplitude units must preserve phase and frequency, including with noise.
+const quiet=new Float32Array(arr.length);
+const noisy=arr.map((v,i)=>v+.04*Math.sin(i*1.713));
+for(const kind of ['instfreq','weightedfreq','phase','cosphase','sinphase','instband','instq','polarity','tuning']){
+ near('Silent '+kind,val(kind,quiet),0);
+ for(const signal of [arr,noisy]){
+  near('Amplitude scaling '+kind,val(kind,signal.map(v=>v*2**-50)),val(kind,signal),1e-6);
+ }
+}
+const impulse=new Float32Array(arr.length);impulse[4*ns+29]=1;
+near("No phase difference across a null",val("instfreq",impulse),0);
 return passed;
 }
 const passed=phase2Run(readFileSync(new URL('../index.html',import.meta.url),'utf8'));
