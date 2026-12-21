@@ -187,6 +187,28 @@ try {
  assert.equal(await p.locator('#wsBookmarks .ws-probe-row').count(),1);
  await p.selectOption('#workspaceTab','6');
  await p.click('#procLoad');
+ const sourceChoice=await p.evaluate(()=>{
+   const input=document.getElementById('procOriginal');
+   if(input.checked)input.click();
+   const saved=JSON.parse(studioProjects.capture()).processing;
+   input.checked=true;
+   studioLabSources.restoreRecipe(saved);
+   const restored=input.checked;
+   studioLabSources.restoreRecipe({...saved,startFromOriginal:undefined});
+   const legacy=input.checked;
+   studioLabSources.restoreRecipe(saved);
+   return {saved,restored,legacy};
+ });
+ assert.equal(sourceChoice.restored,false);
+ assert.equal(sourceChoice.legacy,true);
+ const workflowDownload=p.waitForEvent('download');
+ await p.evaluate(()=>document.getElementById('procExport').click());
+ const recipeFile=JSON.parse(await readFile(await (await workflowDownload).path(),'utf8'));
+ assert.equal(recipeFile.startFromOriginal,false);
+ assert.equal(recipeFile.applicationVersion,await p.locator('meta[name="version"]').getAttribute('content'));
+ assert.equal(recipeFile.samplingUnit,recipeFile.domain==='Depth'?'m':'s');
+ assert.deepEqual(recipeFile.stages,sourceChoice.saved.steps);
+ assert(await p.locator('#procSourceNote').isVisible());
  const project=await p.evaluate(()=>studioProjects.capture());
  assert(JSON.parse(project).processing.steps.length);
  await p.click('#wsCommands');

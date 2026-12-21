@@ -167,6 +167,7 @@ function procRefresh(index=0){
  const sel=e('procStages'),count=procStages.length,enabled=procStages.filter(s=>!s.bypass).length;
  sel.replaceChildren(...procStages.map((s,i)=>new Option((i+1)+'. '+procName(s.op)+(s.bypass?' / bypassed':''),String(i))));
  sel.selectedIndex=count?Math.max(0,Math.min(index,count-1)):-1;
+ e('procSourceNote').hidden=e('procOriginal').checked;
  e('procSummary').textContent=count?enabled+' of '+count+' stages enabled':'Load a preset or add the current operator.';
  e('procExecute').disabled=!enabled;
  sel.dispatchEvent(new Event('sequenceupdated'));
@@ -184,8 +185,9 @@ window.studioLabSources={
   if(second)procStages.push(second);
   procRefresh(procStages.length-1);window.studioProjects.changed();
  },
- recipe(){return {domain:procDomain,dt:procSampling,steps:structuredClone(procStages)}},
+ recipe(){return {startFromOriginal:e('procOriginal').checked,domain:procDomain,dt:procSampling,steps:structuredClone(procStages)}},
  restoreRecipe(recipe){
+  e('procOriginal').checked=recipe?.startFromOriginal!==false;
   const ops=new Set(Array.from(e('labOp').options,o=>o.value));
   procStages=[];
   if(Array.isArray(recipe?.steps)&&recipe.steps.length<=50&&recipe.steps.every(s=>s&&ops.has(s.op)&&s.params&&typeof s.params==='object')){
@@ -232,7 +234,10 @@ e('procRemove').onclick=procEdit(()=>{const i=procSelected();if(i<0)return;procS
 function procMove(delta){const i=procSelected(),j=i+delta;if(i<0||j<0||j>=procStages.length)return;[procStages[i],procStages[j]]=[procStages[j],procStages[i]];procRefresh(j);}
 e('procUp').onclick=procEdit(()=>procMove(-1));e('procDown').onclick=procEdit(()=>procMove(1));
 e('procClear').onclick=procEdit(()=>{procStages=[];procRefresh();});
-e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,domain:procDomain,sampling:procSampling,stages:procStages},null,2)],'application/json');});
+e('procOriginal').onchange=procEdit(()=>{e('procSourceNote').hidden=e('procOriginal').checked;});
+e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'@@SEIS_VERSION@@',
+ domain:procDomain,sampling:procSampling,samplingUnit:procDomain==='Depth'?'m':'s',
+ startFromOriginal:e('procOriginal').checked,stages:procStages},null,2)],'application/json');});
 e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.filter(s=>!s.bypass).map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Enable a stage before running.');for(const s of stages){const p=s.params;if(advancedFx.has(s.op))advancedFx.check(s.op,p,original.c);if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
 const fresh=e('procOriginal').checked;let d=fresh?{...original,source:original}:current(),nextHistory=fresh?[]:history.slice();for(let i=0;i<stages.length;i++){const s=stages[i];await labJobTick(i/stages.length*.95,'Stage '+(i+1)+' / '+stages.length+' / '+procName(s.op));const arr=await process(d,s.op,s.params,i/stages.length*.95,.95/stages.length);d={...d,arr,attribute:'processed_'+s.op};nextHistory.push(s.op);}if(ready()!==original)throw Error('Model changed during processing');processed=d;history=nextHistory;e('labHistory').textContent=history.map(procName).join(' → ');await labJobTick(.99,'Rendering workflow comparison');compare(original,processed,'Workflow output');},'Processing workflow');
 procRefresh();

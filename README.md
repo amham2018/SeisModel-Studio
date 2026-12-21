@@ -1,4 +1,4 @@
-# SeisModel Studio 7.2.6
+# SeisModel Studio 7.2.7
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -342,7 +342,7 @@ Open ☰ in the header for projects, views and analysis. In **Dataset library**,
 
 **Linked sections** shares one cursor across inline, crossline, horizontal slice and trace. Click a panel or use arrow keys. The viewer scales against the full absolute peak. In linked sections and run comparisons, each compressed image pixel shows its strongest signed sample. Pointing at a comparison or clicking a section selects that same sample. Use arrow keys to inspect neighboring samples. The trace draws every sample in the selected vertical window. A 2D line displays the section and trace only. Comparison and linked sections require one trace per bin.
 
-Project JSON includes bookmarks and processing stages. Bookmarks are disabled on incompatible survey geometry. Stored volumes are separate from JSON. Run the workstation checks with Node and Playwright using `node tests/workspace.mjs`. The browser regression also runs them.
+Project JSON includes bookmarks, processing stages and the **Start from original model** setting. Older projects default to the original model. With the option cleared, processing uses the current processed result if available and otherwise falls back to the original. Recreate prior processing before replaying a chained workflow. Workflow JSON records the application version, sampling interval and units, source choice and ordered stages. Bookmarks are disabled on incompatible survey geometry. Stored volumes are separate from JSON. Run the workstation checks with Node and Playwright using `node tests/workspace.mjs`. The browser regression also runs them.
 
 [Custom geological modeling and trace comparison](GEOLOGY.md)
 

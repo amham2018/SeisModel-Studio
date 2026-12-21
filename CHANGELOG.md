@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.7 — Processing workflow reproducibility
+
+- Preserve the processing source choice in projects and workflow exports. Label sampling units and the exporting version in workflow JSON.
+
 ## v7.2.6 — Export provenance
 
 - Record the exporter version in SEG-Y and Parquet, with method, seed, wavelet and configured frequency for synthetic seismic exports.
