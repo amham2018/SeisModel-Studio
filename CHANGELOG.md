@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.15 — Dip azimuth at flat boundaries
+
+- Use the same 0° placeholder for undefined dip direction at all flat samples. A signed zero previously produced false 180° directions at the last inline bin. Add flat-grid, inclined-plane and saddle benchmarks.
+
 ## v7.2.14 — Eigenstructure coherence
 
 - Correct underestimated coherence where a strong isolated event is orthogonal to a more energetic group of reflections. Document sensitivity to polarity.

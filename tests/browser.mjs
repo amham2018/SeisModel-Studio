@@ -17,6 +17,16 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const flatAngles=await page.evaluate(()=>{
+   const c={nx:3,ny:1,ns:64,dt:2,domain:'Time',dx:25,dy:25};
+   const arr=Float32Array.from({length:192},(_,i)=>i%64===32?1:0);
+   const out=new Float32Array(arr.length);
+   return [0,1,2].map(x=>{
+     saComputeTrace({c,arr},x,0,'azimuth',{w:8,lat:1,lag:3},out);
+     return out[x*64+32];
+   });
+ });
+ assert.deepEqual(flatAngles,[0,0,0]);
  const eigenCases=await page.evaluate(()=>{
    const cases=[];
    let seed=117;
