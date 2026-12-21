@@ -17,6 +17,36 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ // Compare production events with hand-calculated vertical-incidence models.
+ const arrivals=await page.evaluate(()=>{
+   const layers=[[200,2000,2.5],[500,2500,2],[750,2000,1.5]];
+   const flat={...D.c,water:150,layers,structure:'Dipping layers',relief:0,
+     customFaults:[],customBodies:[],geoMode:'seismic',geoHetero:0,regional:null,importGrid:null};
+   const regional={top:[2000,0,2],horizons:layers.map(([,v,r])=>({below:[v,0,r]}))};
+   const importGrid={nx:1,ny:1,nz:5,dz:50,rho:2,values:new Float32Array([2000,2000,2500,2500,1500])};
+   return {
+     layered:eventList(flat,0,0),
+     regional:regionalEvents({regional},{water:150,bounds:[350,650,900]}),
+     grid:eventList({...flat,nx:1,ny:1,importGrid},0,0)
+   };
+ });
+ // Water contributes 0.2 s. Sediment intervals add 0.2, 0.3 and 0.2 s.
+ // Impedance sequence in MRayl: 4 -> 5 -> 5 -> 3.
+ const layered=[
+   [.4,1/9,350,2000,Math.sqrt(1250000/.4)],
+   [.7,0,650,2000,Math.sqrt(2450000/.7)],
+   [.9,-1/4,900,2500,Math.sqrt(3700000/.9)]
+ ];
+ // Equal adjacent grid cells add travel time without an extra reflector.
+ const grid=[[.1,1/9,100,2000,2000],[.18,-1/4,200,2500,Math.sqrt(900000/.18)]];
+ for(const [name,reference] of Object.entries({layered,regional:layered,grid})){
+   assert.equal(arrivals[name].length,reference.length,name);
+   reference.forEach((row,i)=>row.forEach((expected,j)=>{
+     const actual=arrivals[name][i][j];
+     assert(Number.isFinite(actual)&&Math.abs(actual-expected)<=1e-12*Math.max(1,Math.abs(expected)),
+       name+' event '+i+' field '+j+': expected '+expected+', got '+actual);
+   }));
+ }
  await page.click("#studioHelpTab");
  await page.fill("#helpSearch","eikonal");
  assert.match(await page.innerText("#helpList"),/Eikonal equation/);

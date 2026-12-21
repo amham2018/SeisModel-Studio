@@ -211,6 +211,18 @@ The same piecewise material columns determine depth-domain Vp (m/s), density (g/
 
 These are idealized convolutional bodies, not finite-difference, ray-tracing or full-wave simulations. Residual diffraction and scattering remain analytic proxies; gas shadow is an optional amplitude proxy, and extra gas time pull-down applies only to seismic-only mode. Sampling can miss bodies thinner than the export grid interval. Numerical and browser validation of these new features is pending.
 
+### Vertical reflection benchmark
+
+To reproduce the layered example in `tests/browser.mjs`, use 150 m of water at 1500 m/s above flat sediment layers. Start the sediment at 2000 m/s and 2 g/cm³. Each row gives the properties immediately **below** the interface.
+
+| Depth below seabed (m) | Vp (m/s) | Density (g/cm³) | Two-way time from surface (s) | Pressure reflection coefficient |
+|---:|---:|---:|---:|---:|
+| 200 | 2000 | 2.5 | 0.40 | +1/9 |
+| 500 | 2500 | 2.0 | 0.70 | 0 |
+| 750 | 2000 | 1.5 | 0.90 | −1/4 |
+
+Sum twice each interval thickness divided by its velocity, including 0.20 s through water. For acoustic impedance Z = ρVp, the normal-incidence coefficient is (Z₂ − Z₁)/(Z₂ + Z₁). The first boundary reflects because density changes. The second has equal impedance on both sides despite a velocity change, so its primary reflection vanishes. These values describe events before wavelet convolution, attenuation or noise. The browser suite also checks time-weighted RMS velocity, the regional event calculation and a separate constant-density velocity grid.
+
 ## NumPy and Parquet exports
 
 For zero-offset SEG-Y exports, source, receiver and ensemble (CDP) coordinates coincide. The writer rounds each coordinate to the nearest centimetre and stores a scalar of −100 in trace header bytes 71–72. Divide raw X and Y integers by 100 to recover metres. If your reader already applies the scalar, use its coordinates directly. The maximum rounding error is 5 mm per axis. Confirm the survey coordinate reference system separately before overlaying external maps.
