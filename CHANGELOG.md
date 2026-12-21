@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.10 — Wavelet spectrum preview
+
+- Preserve the frequency band of long, wideband sweeps. The preview reduces FFT padding before limiting sample density and warns when a spectrum exceeds the supported range. Model generation is unchanged.
+
 ## v7.2.9 — QC pick statistics
 
 - Report signed mean and sample standard deviation of matched peak shifts. Leave missing correlations blank in CSV and show a dash in the inspector.
