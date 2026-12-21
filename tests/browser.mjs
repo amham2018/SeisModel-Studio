@@ -17,6 +17,23 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const spatialChecks=await page.evaluate(()=>{
+   const c={nx:3,ny:1,ns:64,dt:2,domain:'Time',dx:25,dy:25};
+   const arr=Float32Array.from({length:192},(_,i)=>i%64===30+2*Math.floor(i/64)?2**-50:0);
+   function evaluate(kind){
+     const out=new Float32Array(arr.length);
+     saComputeTrace({c,arr},1,0,kind,{w:8,lat:1,lag:3},out);
+     return out[96];
+   }
+   const dip=evaluate('dip'),aligned=evaluate('continuity'),raw=evaluate('coherence');
+   arr.fill(0);
+   return {dip,aligned,raw,silent:evaluate('discontinuity')};
+ });
+ console.log(spatialChecks);
+ assert.equal(spatialChecks.dip,2);
+ assert.equal(spatialChecks.aligned,1);
+ assert(Math.abs(spatialChecks.raw-1/3)<1e-6);
+ assert.equal(spatialChecks.silent,0);
  const weakSignalCases=await page.evaluate(()=>{
    const c={nx:1,ny:1,ns:1024,dt:2,domain:'Time',dx:25,dy:25};
    return [1,2**-50,0].map(scale=>{

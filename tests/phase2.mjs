@@ -42,6 +42,23 @@ for(const kind of ['instfreq','weightedfreq','phase','cosphase','sinphase','inst
 }
 const impulse=new Float32Array(arr.length);impulse[4*ns+29]=1;
 near("No phase difference across a null",val("instfreq",impulse),0);
+// Missing comparisons must not look like orthogonal traces.
+near('Silent discontinuity',val('discontinuity',quiet),0);
+const weak=arr.map(v=>v*2**-50);
+for(const kind of ['corr','coherence','eigcoh','continuity'])near('Weak identical '+kind,val(kind,weak),1,1e-6);
+const partial=weak.slice();
+partial.fill(0,0,ns);
+near('Skip silent neighbor',val('corr',partial),1);
+near('Skip silent neighbor discontinuity',val('discontinuity',partial),0);
+const spike=(delay,amp=1)=>Float32Array.from(arr,(_,i)=>i%ns===32+(Math.floor(i/ns)===4?0:delay)?amp:0);
+near('Orthogonal discontinuity',val('discontinuity',spike(2)),.5);
+near('Aligned two-sample offset',val('continuity',spike(2,2**-50)),1,1e-6);
+near('Unaligned fault proxy',val('fault',spike(2,2**-50)),16/81,1e-6);
+const reversed=weak.map((x,i)=>Math.floor(i/ns)===4?-x:x);
+near('Reversed polarity discontinuity',val('discontinuity',reversed),1);
+const dipping=Float32Array.from(arr,(_,i)=>i%ns===32+2*(Math.floor(i/ns)%3-1)?2**-50:0);
+near("Low-amplitude inline dip",val("dip",dipping),2);
+near("No crossline dip",val("crossdip",dipping),0);
 return passed;
 }
 const passed=phase2Run(readFileSync(new URL('../index.html',import.meta.url),'utf8'));
