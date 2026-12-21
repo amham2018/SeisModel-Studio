@@ -209,12 +209,13 @@ try{
  // Deliver a worker failure immediately after cancellation, before the watchdog ticks.
  const workerFailure=cancel=>page.evaluate(async cancel=>{
    const original=D,NativeWorker=window.Worker,originalCount=cpuCount;
-   let started=0,terminated=0;
+   let started=0,terminated=0,dispatched=0;
    try{
      cpuCount=()=>2;
      window.Worker=class {
+       constructor(){started++;}
        postMessage(){
-         if(++started===1)queueMicrotask(()=>{
+         if(++dispatched===1)queueMicrotask(()=>{
            if(cancel)document.getElementById('studioCancelModel').click();
            this.onerror({message:'late worker error'});
          });
