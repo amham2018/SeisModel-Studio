@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.14 — Eigenstructure coherence
+
+- Correct underestimated coherence where a strong isolated event is orthogonal to a more energetic group of reflections. Document sensitivity to polarity.
+
 ## v7.2.13 — Spatial attribute reliability
 
 - Exclude silent windows from correlation and lag searches. Avoid false midrange discontinuity on silent data and preserve normalized spatial attributes when changing amplitude units.

@@ -17,6 +17,24 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const eigenCases=await page.evaluate(()=>{
+   const cases=[];
+   let seed=117;
+   function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;}
+   for(const [n,samples] of [[3,9],[9,17],[25,11],[49,51]]){
+     for(const scale of [1,2**-50,2**50]){
+       const traces=Array.from({length:n},(_,i)=>Float32Array.from({length:samples},
+        (_,k)=>scale*(noise()+Math.sin(k*.4+i*.7))));
+       const value=saSpatial(traces,(samples-1)/2,(samples-1)/2,'eigcoh',0);
+       cases.push({value,traces:traces.map(a=>Array.from(a))});
+     }
+   }
+   const group=Array.from({length:9},(_,i)=>Float32Array.of(i?0:2,0,i?1:0));
+   return {cases,boundary:saSpatial(group,1,1,'eigcoh',0)};
+ });
+ assert(Math.abs(eigenCases.boundary-2/3)<1e-8);
+ await mkdir("test-output",{recursive:true});
+ await writeFile("test-output/eigen-cases.json",JSON.stringify(eigenCases.cases));
  const spatialChecks=await page.evaluate(()=>{
    const c={nx:3,ny:1,ns:64,dt:2,domain:'Time',dx:25,dy:25};
    const arr=Float32Array.from({length:192},(_,i)=>i%64===30+2*Math.floor(i/64)?2**-50:0);

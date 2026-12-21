@@ -273,7 +273,7 @@ const studioHelpEntries = [
   ["Attributes / Continuity & discontinuity", "Adjacent-trace correlation", "mean[(a·b)/(‖a‖‖b‖)]", "Average normalized correlation with neighboring traces b.", "attribute:corr"],
   ["Attributes / Continuity & discontinuity", "Correlation discontinuity", "(1 − correlation)/2", "Scale anticorrelation toward one.", "attribute:discontinuity"],
   ["Attributes / Continuity & discontinuity", "Spatial variance", "meanᵢ varianceⱼ(aᵢⱼ)", "Average lateral spread over the window.", "attribute:spatialvar"],
-  ["Attributes / Continuity & discontinuity", "Eigenstructure coherence", "λmax(C)/trace(C)", "Power iteration estimates the leading eigenvalue of the trace Gram matrix C.", "attribute:eigcoh"],
+  ["Attributes / Continuity & discontinuity", "Eigenstructure coherence", "λmax(C)/trace(C)", "Tridiagonal reduction and bisection estimate the largest eigenvalue of the uncentered Gram matrix. Reversing trace polarity preserves this measure.", "attribute:eigcoh"],
   ["Attributes / Continuity & discontinuity", "Lateral edge strength", "√(aₓ² + aᵧ²)", "Magnitude of lateral change.", "attribute:edge"],
   ["Attributes / Texture", "Local amplitude histogram entropy", "−Σ p log₂ p", "Histogram entropy using eight local amplitude bins.", "attribute:entropy"],
   ["Attributes / Texture", "Histogram uniformity", "Σ p²", "Concentration of the eight-bin histogram.", "attribute:uniformity"],
