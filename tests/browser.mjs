@@ -186,6 +186,25 @@ try{
  assert.deepEqual(await page.evaluate(()=>Array.from(D.arr)),baseline.arr);
  // Export actual application writer bytes, independently read by Python.
  await mkdir('test-output',{recursive:true});
+ // Independent analytical references live in validate_exports.py.
+ for(const dim of ['2D','3D']){
+   const files=await page.evaluate(async dim=>{
+     const nx=3,ny=dim==='2D'?1:2,nz=4;
+     const importGrid=ny===1?null:{nx,ny,nz,dz:5,rho:2.25,
+       values:Float32Array.from({length:nx*ny*nz},(_,i)=>1800+25*i)};
+     const c={...D.c,dim,nx,ny,domain:'Time',maxDepth:15,dz:5,water:10,
+       importGrid,regional:null,structure:'Dipping layers',relief:0,customFaults:[],geoMode:'seismic',geoHetero:0,layers:[[100,3000,2.5]]};
+     const files={};
+     for(const kind of ['velocity','density','impedance']){
+       const data=velocityData(c,kind);
+       for(const [ext,parts] of [['npy',numpyParts(data)],['parquet',parquetParts(data,kind)]])
+         files[kind+'.'+ext]=Array.from(new Uint8Array(await new Blob(parts).arrayBuffer()));
+     }
+     return files;
+   },dim);
+   for(const [name,bytes] of Object.entries(files))
+     await writeFile('test-output/'+dim+'-'+name,Buffer.from(bytes));
+ }
  const line=await page.evaluate(async()=>{
    const c={...D.c,dim:'2D',ny:1,nx:3,ns:5,domain:'Time',dt:2,az:31,dx:25,x0:100,y0:200,il:10,xl:20,step:2};
    const arr=Float32Array.from({length:15},(_,i)=>(i-7)/4);
