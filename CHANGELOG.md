@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.2 — Survey memory preview
+
+- Show retained data and estimated working memory including trace workers before generation. Depth estimates use nominal bounds until generation checks the survey.
+
 ## v7.2.1 — Project loading
 
 - Prevent a second project load from replacing the current model while a file read, grid relink or regional data load is pending. Retry after the first operation finishes or is cancelled.

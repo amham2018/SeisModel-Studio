@@ -17,6 +17,21 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ // Simulate retained worker memory without allocating a large volume.
+ const preview=await page.evaluate(()=>{
+   const original=studioPerf.workerBytes;
+   const output=document.getElementById('studioVolumeEstimate');
+   try{
+     studioPerf.workerBytes=Number(document.getElementById('studioMemoryBudget').value)*1073741824;
+     document.getElementById('cpuThreads').dispatchEvent(new Event('change'));
+     return output.textContent;
+   }finally{
+     studioPerf.workerBytes=original;
+     studioEstimateSurvey();
+   }
+ });
+ assert.match(preview,/retained .*estimated working memory .*exceeds selected budget by [0-9]/);
+ assert.doesNotMatch(await page.textContent('#studioVolumeEstimate'),/exceeds selected budget|Enter valid/);
  // Compare production events with hand-calculated vertical-incidence models.
  const arrivals=await page.evaluate(()=>{
    const layers=[[200,2000,2.5],[500,2500,2],[750,2000,1.5]];
