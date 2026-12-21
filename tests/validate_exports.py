@@ -29,16 +29,30 @@ def verify(prefix, reference):
     north=c["y0"]+x*c["dx"]*np.cos(angle)-y*c["dy"]*np.sin(angle)
     for key,grid in [("x_m",east),("y_m",north)]:
         np.testing.assert_allclose(t[key].to_numpy(),np.repeat(grid.ravel(),c["ns"]),rtol=0,atol=1e-7)
-    if prefix=="line":
-        print("2D line: NumPy and PyArrow read-back passed")
-        return
     with segyio.open(str(p/(prefix+".sgy")),ignore_geometry=True) as f:
         assert f.tracecount==c["nx"]*c["ny"]
         assert f.bin[segyio.BinField.Format]==5
         assert f.bin[segyio.BinField.Interval]==round((c["dz"] if c["domain"]=="Depth" else c["dt"])*1000)
         np.testing.assert_array_equal(f.trace.raw[:],a.reshape(-1,c["ns"]))
-        assert f.header[0][segyio.TraceField.INLINE_3D]==c["il"]
-        assert f.header[0][segyio.TraceField.CROSSLINE_3D]==c["xl"]
+        assert f.bin[segyio.BinField.MeasurementSystem] == 1  # metres
+        field = segyio.TraceField
+        def headers(key):
+            return f.attributes(key)[:]
+
+        np.testing.assert_array_equal(headers(field.INLINE_3D), (c["il"] + y * c["step"]).ravel())
+        np.testing.assert_array_equal(headers(field.CROSSLINE_3D), (c["xl"] + x * c["step"]).ravel())
+        np.testing.assert_array_equal(headers(field.TRACE_SAMPLE_COUNT), c["ns"])
+        np.testing.assert_array_equal(headers(field.TRACE_SAMPLE_INTERVAL), f.bin[segyio.BinField.Interval])
+        np.testing.assert_array_equal(headers(field.CoordinateUnits), 1)
+        scalar = headers(field.SourceGroupScalar)
+        np.testing.assert_array_equal(scalar, -100)
+        # Zero-offset synthetics share source, receiver and ensemble locations.
+        # Integer centimetres introduce at most half a centimetre of rounding.
+        for x_key, y_key in [(field.SourceX, field.SourceY), (field.GroupX, field.GroupY),
+                             (field.CDP_X, field.CDP_Y)]:
+            for key, grid in [(x_key, east), (y_key, north)]:
+                np.testing.assert_allclose(headers(key) / -scalar, grid.ravel(),
+                                           rtol=0, atol=0.00500001)
     if c["domain"]=="Depth":
         assert pq.ParquetFile(p/(prefix+".parquet")).num_row_groups>1
     print(prefix+": independent NumPy, PyArrow and segyio read-back passed")
