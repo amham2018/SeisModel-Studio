@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.13 — Spatial attribute reliability
+
+- Exclude silent windows from correlation and lag searches. Avoid false midrange discontinuity on silent data and preserve normalized spatial attributes when changing amplitude units.
+
 ## v7.2.12 — Advanced complex trace attributes
 
 - Preserve frequency and phase attributes when amplitude units change. Suppress phase differences across numerical nulls and exclude those intervals from weighted frequency.
