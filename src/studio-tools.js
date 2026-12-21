@@ -201,6 +201,9 @@ finder.setAttribute('aria-keyshortcuts','Control+k Meta+k');
 input.placeholder='Search workflows, settings and exports';
 const dismiss=button('Esc',()=>close());
 dismiss.title='Close command palette';
+dismiss.setAttribute('aria-label','Close command palette (Esc)');
+input.setAttribute('aria-label','Find a tool or workflow');
+results.setAttribute('role','group');
 dismiss.id='stDismiss';
 panel.querySelector('label').append(dismiss);
 const tabs=[...by('workspaceNavigation').querySelectorAll('[data-step]')];
@@ -317,7 +320,7 @@ function render(){
         results.append(item);
     }
     results.scrollTop=0;
-    by('bSearchStatus').textContent=found.length?(found.length>50?'First 50 of ':'')+found.length+' results / ↑ ↓ to navigate / Enter to open':'No matching tools or workflows';
+    by('bSearchStatus').textContent=found.length?(found.length>50?'First 50 of ':'')+found.length+' results / ↑ ↓ to navigate / Home and End in results / Enter to open':'No matching tools or workflows';
 }
 function open(){
     if(document.querySelector('dialog[open]'))return;
@@ -334,14 +337,19 @@ dialog.addEventListener('pointerdown',event=>{if(event.target===dialog)close();}
 finder.addEventListener('click',open);
 input.addEventListener('input',render);
 dialog.addEventListener('keydown',event=>{
+    if(event.isComposing || event.keyCode===229)return;
     const items=[...results.children], i=items.indexOf(document.activeElement);
     if(event.key==='Escape'){event.preventDefault();close();}
+    else if(i>=0 && (event.key==='Home'||event.key==='End')){
+        event.preventDefault();
+        items[event.key==='Home'?0:items.length-1].focus();
+    }
     else if(event.key==='ArrowDown'){event.preventDefault();items[Math.min(i+1,items.length-1)]?.focus();}
     else if(event.key==='ArrowUp'){event.preventDefault();if(i<=0)input.focus();else items[i-1].focus();}
     else if(event.key==='Enter'&&document.activeElement===input&&matches.length){event.preventDefault();choose(matches[0]);}
 });
 document.addEventListener('keydown',event=>{
-    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
+    if(!event.isComposing && event.keyCode!==229 && (event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
         event.preventDefault();
         if(!event.repeat)open();
     }

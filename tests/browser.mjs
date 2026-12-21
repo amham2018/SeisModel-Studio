@@ -187,6 +187,30 @@ try{
  }
  assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
  // Search must accept typing and use the original workflow navigation.
+ // Composition keys belong to the input method. Home/End edit the query
+ // until focus moves into the result list.
+ await page.keyboard.press('Control+k');
+ const query=page.locator('#bSearchInput');
+ const choices=page.locator('#bSearchResults button');
+ assert(await page.getByRole('searchbox',{name:'Find a tool or workflow',exact:true}).isVisible());
+ assert(await page.getByRole('button',{name:'Close command palette (Esc)',exact:true}).isVisible());
+ await query.fill('rock physics');
+ await query.dispatchEvent('keydown',{key:'Enter',isComposing:true,bubbles:true,cancelable:true});
+ assert(await query.isVisible(),'Composition must not activate the first result');
+ await query.fill('');
+ assert(await choices.count()>1);
+ await query.press('End');
+ assert(await query.evaluate(el=>el===document.activeElement));
+ await query.press('ArrowDown');
+ assert(await choices.first().evaluate(el=>el===document.activeElement));
+ await page.keyboard.press('End');
+ assert(await choices.last().evaluate(el=>el===document.activeElement));
+ await page.keyboard.press('Home');
+ assert(await choices.first().evaluate(el=>el===document.activeElement));
+ await page.keyboard.press('ArrowUp');
+ assert(await query.evaluate(el=>el===document.activeElement));
+ await page.keyboard.press('Escape');
+ assert(!(await query.isVisible()));
  await page.locator('#bFind').click();
  await page.locator('#bSearchInput').fill('rock physics');
  assert(await page.locator('#bSearchResults button').count()>0);

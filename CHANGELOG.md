@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.4 — Command palette navigation
+
+- Press Ctrl+K or Command+K to search. Use Down to enter results, Home or End to jump to the first or last match, and Up from the first match to edit the query. The palette leaves composition keystrokes to the input method.
+
 ## v7.2.3 — Generation cancellation
 
 - Ignore late trace worker results and errors after cancellation or a model change. Active jobs still report worker failures.
