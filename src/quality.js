@@ -185,7 +185,7 @@ function draw(){
         p.putImageData(img,0,0);
     }
     p.fillStyle='#fff';p.font='19px system-ui';p.fillText(lateral?'PSF / '+fmt(3.75*wave)+' m wide':'PSF unavailable',8,23);
-    read.textContent='XL '+geom(c,col.x,state.y,state.o).xl+' / X '+fmt(col.x*c.dx)+' m / nearest reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m / '+fmt(b.t*1000)+' ms / Vp '+fmt(b.vp)+' m/s / '+b.pairs.length+' pairs / RC '+b.rc.toFixed(4)+' / energy '+fmt(100*b.energy)+'% / '+b.flag+' (correlation '+fmt(b.confidence)+') / deficiency '+fmt(100*b.deficit)+'% / missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' / transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' / max angle '+fmt(b.angle)+'° / mean offset '+fmt(b.offset)+' m / transmission '+b.gain.toFixed(3)+' / wavelength '+fmt(wave)+' m / tuning '+fmt(tuning)+' m / Fresnel radius '+fmt(fresnel)+' m / lateral '+fmt(lateral)+' m / peak shift '+fmt(b.shift)+' m';
+    read.textContent='XL '+geom(c,col.x,state.y,state.o).xl+' / X '+fmt(col.x*c.dx)+' m / nearest reflector '+(col.beds.indexOf(b)+1)+' at '+fmt(b.z)+' m / '+fmt(b.t*1000)+' ms / Vp '+fmt(b.vp)+' m/s / '+b.pairs.length+' pairs / RC '+b.rc.toFixed(4)+' / energy '+fmt(100*b.energy)+'% / '+b.flag+' (correlation '+(Number.isFinite(b.confidence)?b.confidence.toFixed(3):'—')+') / deficiency '+fmt(100*b.deficit)+'% / missing angles '+(b.missing.map(fmt).join('°, ')+(b.missing.length?'°':'none'))+' / transmission loss '+(b.pairs.length?fmt(100*(1-b.gain))+'%':'—')+' / max angle '+fmt(b.angle)+'° / mean offset '+fmt(b.offset)+' m / transmission '+b.gain.toFixed(3)+' / wavelength '+fmt(wave)+' m / tuning '+fmt(tuning)+' m / Fresnel radius '+fmt(fresnel)+' m / lateral '+fmt(lateral)+' m / peak shift '+fmt(b.shift)+' m';
 }
 for(const {cv} of maps){
     function point(e){
@@ -238,16 +238,14 @@ $('qSummaryJSON').onclick=()=>{
     if(!qcReady())return;
     const {c,cols,line,y,o,expected,source}=state;
     const picks={matched:0,ambiguous:0,unresolved:0,missing:0};
-    let targets=0,pairs=0,shiftCount=0,absoluteShift=0;
+    const shifts=qcShiftStatistics();
+    let targets=0,pairs=0;
     for(const col of cols){
         for(const b of selected(col)){
             targets++;
             pairs+=b.pairs.length;
             picks[b.flag]++;
-            if(b.flag==='matched'&&Number.isFinite(b.shift)){
-                shiftCount++;
-                absoluteShift+=Math.abs(b.shift);
-            }
+            shifts.add(b);
         }
     }
     const requested=targets*expected;
@@ -264,8 +262,9 @@ $('qSummaryJSON').onclick=()=>{
             azimuthDeg:c.rayAzimuth||0,requestedPairsPerTarget:expected},
         selectedTargets:targets,requestedPairs:requested,tracedPairs:pairs,
         coveragePercent:requested?100*pairs/requested:null,picks,
-        matchedShiftCount:shiftCount,meanAbsolutePeakShiftM:shiftCount?absoluteShift/shiftCount:null,
-        scope:'Synthetic inline diagnostic. Coverage counts traced pairs for selected targets in sampled bins. Peak shifts use matched picks only. Null indicates no eligible observations.'
+        ...shifts.report(),
+        interpretation:'Positive shifts indicate deeper or later peaks. Sample standard deviation uses n−1 and requires two matched shifts. Spatially correlated picks describe observed spread only. Correlation scores are uncalibrated waveform similarities.',
+        scope:'Synthetic inline diagnostic. Coverage counts traced pairs for selected targets in sampled bins. Peak shifts use matched picks only. Null indicates insufficient eligible observations.'
     };
     download('inline-'+line+'-quality.json',[JSON.stringify(report,null,2)],'application/json');
 };
