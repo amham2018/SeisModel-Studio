@@ -186,6 +186,14 @@ try{
  assert.deepEqual(await page.evaluate(()=>Array.from(D.arr)),baseline.arr);
  // Export actual application writer bytes, independently read by Python.
  await mkdir('test-output',{recursive:true});
+ const line=await page.evaluate(async()=>{
+   const c={...D.c,dim:'2D',ny:1,nx:3,ns:5,domain:'Time',dt:2,az:31,dx:25,x0:100,y0:200,il:10,xl:20,step:2};
+   const arr=Float32Array.from({length:15},(_,i)=>(i-7)/4);
+   const bytes=async parts=>Array.from(new Uint8Array(await new Blob(parts).arrayBuffer()));
+   return {c,arr:Array.from(arr),npy:await bytes(numpyParts({c,arr})),parquet:await bytes(parquetParts({c,arr},'seismic'))};
+ });
+ for(const ext of ['npy','parquet'])await writeFile('test-output/line.'+ext,Buffer.from(line[ext]));
+ await writeFile('test-output/line.json',JSON.stringify({c:line.c,arr:line.arr}));
  const fixtures=await page.evaluate(()=>{const bytes=parts=>new Blob(parts).arrayBuffer().then(b=>Array.from(new Uint8Array(b)));return Promise.all([bytes(numpyParts(D)),bytes(parquetParts(D,'seismic')),bytes([traceFile(D,false,'seismic',true)])]);});
  for(const [i,name] of ['model.npy','model.parquet','model.sgy'].entries())await writeFile('test-output/'+name,Buffer.from(fixtures[i]));
  await writeFile('test-output/expected.json',JSON.stringify(await page.evaluate(()=>({c:D.c,arr:Array.from(D.arr)}))));
