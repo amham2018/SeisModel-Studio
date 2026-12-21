@@ -1,4 +1,4 @@
-# SeisModel Studio 7.2.7
+# SeisModel Studio 7.2.8
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -8,9 +8,11 @@
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 
-### QC guide · 6.1.56
+### QC guide
 
 Open Advanced tools → Advanced QC to choose an analysis. Use ? for guidance. Survey cubes and azimuth coverage require a 3D survey.
+
+In **Advanced QC**, choose a reflector or all reflectors and select **Summary JSON**. The report records model settings, sampled crosslines, ray settings, pair coverage and pick classifications for the current inline. Mean absolute peak shift uses matched picks only. A null value means there were no eligible observations. Keep the detailed CSV and project alongside the summary.
 
 1. Generate seismic. Use ↔ above the main inline to link its cursor with the Earth section. Open QC for the current inline. Select physical boundaries, extended boundaries or a comparison of both and press Recalculate. A background worker traces the selected bins and keeps the last calculation for reuse. Stop cancels a running trace or survey job.
 2. Full checks each bin. Preview uses up to 61, Adaptive up to 181 and Target up to 121 around a chosen location. Inspect the reported sample count. For dense columns the target limit retains geological boundaries first and then stronger reflectors. Reflector numbers are local. The displayed material grid uses the geological model even when rays are simplified. Large path sets require a smaller interval. Depth grids use up to 8,192 rows and 2.5 million cells.
