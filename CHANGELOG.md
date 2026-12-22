@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.24 — Interpretation set history
+
+- Record active set changes in project history and autosave. Undo after a switch now returns to the previous set while keeping both sets available.
+
 ## v7.2.23 — Interpretation gaps
 
 - Stop manual amplitude tracking before missing polarity or tied peaks and report the crossline. Reject zero-amplitude seeds. Previously saved picks remain unchanged and should be reviewed near gaps.
