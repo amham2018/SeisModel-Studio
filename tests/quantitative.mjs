@@ -82,6 +82,24 @@ for(const format of [1,5]){
  });
  const geoCube=await field.cube(await field.survey(new Blob([geo,...cells])),box);
  assert.deepEqual([geoCube.c.dx,geoCube.c.dy,geoCube.field.grid.azimuth],[50,12,0]);
+ // SEG-Y Rev 1 trace bytes 71–72. A consistent invalid scalar still fits an affine grid.
+ for(const scalar of [3,-25,0,10,-100]){
+  const scaled=cells.map(cell=>{
+   const copy=cell.slice();
+   new DataView(copy).setInt16(70,scalar);
+   return copy;
+  });
+  const cube=await field.cube(await field.survey(new Blob([geo,...scaled])),box);
+  if(scalar===3||scalar===-25){
+   assert.match(cube.field.grid.summary,/Nonstandard coordinate scalar/);
+   assert.deepEqual([cube.c.dx,cube.c.dy,cube.field.grid.origin],[1,1,undefined]);
+   assert.deepEqual(cube.arr,geoCube.arr);
+  }else{
+   const factor=scalar<0?-1/scalar:scalar||1;
+   assert(Math.abs(cube.c.dx-500*factor)<1e-7);
+   assert(Math.abs(cube.c.dy-120*factor)<1e-7);
+  }
+ }
  v.setUint16(3714,3);
  await assert.rejects(field.section(new Blob([f,b.slice(3600)]),0,2,false),/sampling/);
 }

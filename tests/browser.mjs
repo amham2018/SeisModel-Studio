@@ -17,6 +17,15 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const scalarQC=await page.evaluate(async()=>{
+   const bytes=await fieldData.example().arrayBuffer();
+   new DataView(bytes).setInt16(3600+70,3);
+   const file=new Blob([bytes]);
+   const cube=await fieldData.cube(await fieldData.survey(file),{il:1000,xl:2000,ny:2,nx:2,depth:false});
+   return [cube.field.grid.summary,(await fieldData.section(file,0,2,false)).note];
+ });
+ assert.match(scalarQC[0],/Nonstandard coordinate scalar/);
+ assert.match(scalarQC[1],/CDP XY unverified/);
  const flatAngles=await page.evaluate(()=>{
    const c={nx:3,ny:1,ns:64,dt:2,domain:'Time',dx:25,dy:25};
    const arr=Float32Array.from({length:192},(_,i)=>i%64===32?1:0);

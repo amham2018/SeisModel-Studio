@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.16 — SEG-Y coordinate quality control
+
+- Flag nonstandard Rev 1 coordinate scalars in trace and section inspection. Affected cube selections retain amplitudes with bin-only spacing. Zero still means unity.
+
 ## v7.2.15 — Dip azimuth at flat boundaries
 
 - Use the same 0° placeholder for undefined dip direction at all flat samples. A signed zero previously produced false 180° directions at the last inline bin. Add flat-grid, inclined-plane and saddle benchmarks.
