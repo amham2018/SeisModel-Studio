@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.23 — Interpretation gaps
+
+- Stop manual amplitude tracking before missing polarity or tied peaks and report the crossline. Reject zero-amplitude seeds. Previously saved picks remain unchanged and should be reviewed near gaps.
+
 ## v7.2.22 — Horizon tracking diagnostics
 
 - Report the first rejected crossline in each direction and why tracking stopped. Distinguish low energy, weak correlation, ties, competing peaks, search limits and reverse-check failures. These are algorithmic checks and do not identify geological faults.

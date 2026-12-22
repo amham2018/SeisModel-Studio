@@ -17,6 +17,23 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ {
+   const isolated=await browser.newPage();
+   await isolated.goto(page.url());
+   await isolated.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ const savedTrack=await isolated.evaluate(()=>{
+   const api=window.studioInterpretation,c=D.c,y=Number(document.getElementById('iy').value);
+   D.arr.fill(0);
+   for(const x of [0,1,3])D.arr[(y*c.nx+x)*c.ns+20]=1;
+   api.restore(api.validate({active:0,sets:[{name:'Gap',frame:c,points:[{type:'horizon',x:0,y,j:20}]}]}),true);
+   document.getElementById('labTrack').click();
+   const saved=JSON.parse(JSON.stringify(api.record()));
+   return api.validate(saved).sets[0].points.map(p=>[p.x,p.j]);
+ });
+ assert.deepEqual(savedTrack,[[0,20],[1,20]]);
+   await isolated.close();
+ }
+
  const lagQC=await page.evaluate(()=>{
    const c={nx:3,ns:64,domain:'Time',dt:2,xl:100,step:2};
    const arr=Float32Array.from({length:192},(_,i)=>{

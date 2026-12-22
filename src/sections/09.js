@@ -544,19 +544,30 @@ e('labTrack').onclick=safe(()=>{
     requireFrame(c);
     const p=picks.filter(p=>p.type==='horizon'&&p.y===n('iy')).at(-1);
     if(!p)throw Error('Pick a horizon seed on this inline first');
-    const w=Math.floor(n('labTrackWin')),sign=Math.sign(trace(d,p.x,p.y)[p.j])||1;
+    const w=Math.floor(n('labTrackWin')),sign=Math.sign(trace(d,p.x,p.y)[p.j]);
+    if(!sign)throw Error('Choose a nonzero horizon seed to establish polarity.');
+    const stops=[];
     for(const dir of [-1,1]){
         let j=p.j;
         for(let x=p.x+dir;x>=0&&x<c.nx;x+=dir){
             const a=trace(d,x,p.y);
-            let best=j,score=-Infinity;
-            for(let k=Math.max(0,j-w);k<=Math.min(c.ns-1,j+w);k++)if(sign*a[k]>score){score=sign*a[k];best=k;}
+            let best=j,score=0,tied=false;
+            for(let k=Math.max(0,j-w);k<=Math.min(c.ns-1,j+w);k++){
+                const value=sign*a[k];
+                if(value>score){score=value;best=k;tied=false;}
+                else if(value===score)tied=true;
+            }
+            if(!score||tied){
+                stops.push('XL '+(c.xl+x*c.step)+(score?' (tied peaks)':' (no matching polarity)'));
+                break;
+            }
             j=best;
             picks.push({x,y:p.y,j,type:'horizon'});
         }
     }
     storePicks();
     showPicks();
+    if(stops.length)report(picks.length+' picks / Stopped before '+stops.join(', '));
 });
 function csv(name,header,rows){download(name+'.csv',[header+'\n',rows.map(a=>a.join(',')).join('\n')],'text/csv');}
 e('labPickCSV').onclick=safe(()=>{
