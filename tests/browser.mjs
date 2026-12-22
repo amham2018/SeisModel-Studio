@@ -17,6 +17,21 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ { const comparePage=await browser.newPage(); await comparePage.goto(page.url()); await comparePage.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ await comparePage.evaluate(async()=>{
+   const api=studioInterpretation;
+   const points=Array.from({length:10},(_,x)=>({x,y:0,j:20,type:'horizon'}));
+   api.restore(api.validate({active:0,sets:[{name:'Sand',frame:D.c,points}]}),true);
+   studioProjects.changed(true);
+   await studioProjects.latestProjects();
+   points[9].j=25;
+   document.getElementById('wsName').click();
+ });
+ await comparePage.locator('#projectList button').filter({hasText:'Compare'}).first().click();
+ await comparePage.locator("#projectComparison tbody tr").first().waitFor();
+ const difference=await comparePage.locator('#projectComparison tbody tr').filter({hasText:'interpretation'}).first().locator('td').allTextContents();
+ assert.deepEqual(difference,['interpretation.sets[0].points[9].j','20','25']);
+ await comparePage.close(); }
  { const context=await browser.newContext(); const source=await context.newPage(); await source.goto(page.url()); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  const edit=async(p,name)=>{
    await p.evaluate(name=>{

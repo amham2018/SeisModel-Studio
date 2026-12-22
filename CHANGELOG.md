@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.29 — Project comparison detail
+
+- Show the first differing field or array length in each changed setting, including nested horizon picks. Center long value previews on the first differing character.
+
 ## v7.2.28 — Local recovery copy protection
 
 - Show the copy identifier and timestamp before removal. Keep newer edits if another tab updated the selected record and refresh the list for review.
