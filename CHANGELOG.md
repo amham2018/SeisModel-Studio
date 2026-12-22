@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.25 — Autosave reconnection
+
+- Reopen local project storage on the next operation after a failed connection or unexpected closure. A failed write still requires another save or edit.
+
 ## v7.2.24 — Interpretation set history
 
 - Record active set changes in project history and autosave. Undo after a switch now returns to the previous set while keeping both sets available.
