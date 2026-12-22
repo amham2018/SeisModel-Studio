@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.19 — Indexed SEG-Y section reads
+
+- Read adjacent selected records together and restore line order for display. Sparse selections skip unrequested records. Isolated traces still require individual reads.
+
 ## v7.2.18 — Compact SEG-Y survey indexes
 
 - Retain only the distinct line numbers in each sorted line list. Preserve the original per-trace headers and reuse the sorted array when all values are unique. Initial indexing still scans the file and uses temporary sorting space.
