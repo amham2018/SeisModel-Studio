@@ -55,6 +55,22 @@ for(const format of [1,5]){
  const full=await grid(regular);
  const cube=await field.cube(full,box);
  assert.deepEqual([...cube.field.ids],[3,2,1,0]);
+ // Measure cube reads separately from the initial survey index scan.
+ const filler=Array(20000).fill(record(13,14));
+ const sparse=await grid([...regular.slice(0,2),...filler,...regular.slice(2),...filler]);
+ const reads=[];
+ const measured={...sparse,file:{slice(start,end){
+  reads.push(end-start);
+  return sparse.file.slice(start,end);
+ }}};
+ const subset=await field.cube(measured,box);
+ assert.deepEqual(subset.arr,cube.arr);
+ assert.deepEqual([...subset.field.ids],[20003,20002,1,0]);
+ assert.deepEqual(reads,[2*sparse.h.stride,2*sparse.h.stride]);
+ const interleaved=await grid([regular[0],record(13,14),...regular.slice(1)]);
+ const packed=await field.cube(interleaved,box);
+ assert.deepEqual([...packed.field.ids],[4,3,2,0]);
+ assert.deepEqual(packed.arr,cube.arr);
  assert.deepEqual(cube.field.increments,[8,6]);
  assert.deepEqual([...cube.arr],[1,-2,1,-2,1,-2,1,-2]);
  assert.equal(cube.peak,2);

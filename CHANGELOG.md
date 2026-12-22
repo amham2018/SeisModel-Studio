@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.17 — Smaller reads for indexed SEG-Y cubes
+
+- Size the temporary bin lookup by selected traces. After indexing, cube reads end at selected traces and request at most twice the selected record bytes, in chunks up to 4 MiB. Initial survey indexing still scans the file.
+
 ## v7.2.16 — SEG-Y coordinate quality control
 
 - Flag nonstandard Rev 1 coordinate scalars in trace and section inspection. Affected cube selections retain amplitudes with bin-only spacing. Zero still means unity.

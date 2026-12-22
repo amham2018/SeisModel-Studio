@@ -145,27 +145,35 @@ const fieldData=(()=>{
    for(let j=2;j<n;j++)requireValue(a[first+j]-a[first+j-1]===step,'Irregular line numbering. Select a regular subset.');
    return step;
   });
-  const ids=new Int32Array(nx*ny).fill(-1),bins=new Int32Array(h.count).fill(-1);
+  const ids=new Int32Array(nx*ny).fill(-1),bins=new Int32Array(ids.length);
   let found=0;
   for(let j=0;j<h.count;j++){
    const x=(axes[1][j]-xl)/increments[1],y=(axes[0][j]-il)/increments[0];
    if(x<0||y<0||x>=nx||y>=ny)continue;
    const bin=y*nx+x;
    requireValue(ids[bin]===-1,'Duplicate traces at IL '+axes[0][j]+' / XL '+axes[1][j]+'. Select a single-fold subset.');
-   ids[bin]=j;bins[j]=bin;found++;
+   ids[bin]=j;bins[found++]=bin;
   }
   requireValue(found===ids.length,(ids.length-found)+' missing bins. Choose a complete rectangle.');
   const arr=new Float32Array(samples),block=Math.max(1,Math.floor(4194304/h.stride));
   const xy=new Float64Array(nx*ny*2);
   let validScalars=true,peak=0,delay,done=0,unit,offset,zeros=0;
-  for(let j=0;j<h.count;){
-   if(bins[j]===-1){j++;continue}
+  // bins follows file order. Coalesce nearby traces up to 4 MiB,
+  // limiting each span to twice the selected bytes and trimming its tail.
+  for(let j=0;j<found;){
    progress(done,found);
-   const end=Math.min(h.count,j+block),pos=h.start+j*h.stride;
-   const buffer=await file.slice(pos,pos+(end-j)*h.stride).arrayBuffer();
-   for(let k=j;k<end;k++){
-    if(bins[k]<0)continue;
-    const g=decode(new DataView(buffer,(k-j)*h.stride,h.stride),h,depth);
+   const first=ids[bins[j]],pos=h.start+first*h.stride;
+   let end=j+1;
+   while(end<found){
+    const span=ids[bins[end]]-first+1;
+    if(span>block||span>2*(end-j+1))break;
+    end++;
+   }
+   const stop=h.start+(ids[bins[end-1]]+1)*h.stride;
+   const buffer=await file.slice(pos,stop).arrayBuffer();
+   for(let i=j;i<end;i++){
+    const bin=bins[i],k=ids[bin];
+    const g=decode(new DataView(buffer,(k-first)*h.stride,h.stride),h,depth);
     requireValue(g.code===0||g.code===1,'Trace '+k+' has code '+g.code+' ('+g.status+'). Review flagged channels before loading a cube.');
     if(g.zero)zeros++;
     if(!g.validScalar)validScalars=false;
@@ -173,10 +181,10 @@ const fieldData=(()=>{
     if(unit!==g.units)unit=-1;
     offset??=g.offset;
     requireValue(g.offset===offset,'Mixed offsets in this selection. Separate gathers or stack before volume display.');
-    xy[2*bins[k]]=g.x;xy[2*bins[k]+1]=g.y;
+    xy[2*bin]=g.x;xy[2*bin+1]=g.y;
     delay??=g.delay;
     requireValue(g.delay===delay,'Recording delays vary. Align traces before opening the cube.');
-    const off=bins[k]*h.ns;
+    const off=bin*h.ns;
     arr.set(g.arr,off);
     for(let s=0;s<h.ns;s++)peak=Math.max(peak,Math.abs(arr[off+s]));
     done++;

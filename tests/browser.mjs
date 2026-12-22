@@ -17,6 +17,17 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const cubeReads=await page.evaluate(async()=>{
+   const survey=await fieldData.survey(fieldData.example());
+   const sizes=[];
+   const file={slice(start,end){
+     sizes.push(end-start);
+     return survey.file.slice(start,end);
+   }};
+   const subset=await fieldData.cube({...survey,file},{il:1000,xl:2000,ny:2,nx:2,depth:false});
+   return [sizes,[...subset.field.ids],subset.c.dx,subset.c.dy];
+ });
+ assert.deepEqual(cubeReads,[[2528,2528],[0,1,64,65],25,20]);
  const scalarQC=await page.evaluate(async()=>{
    const bytes=await fieldData.example().arrayBuffer();
    new DataView(bytes).setInt16(3600+70,3);
