@@ -157,6 +157,21 @@ assert.equal(biased[0][3],8193);
 assert.throws(()=>track(pulseLine(8192,()=>0)),/No reliable/);
 assert.throws(()=>track(pulseLine(8192,(x,k)=>k%2===0?1:0)),/No reliable/);
 assert.throws(()=>track(pulseLine(0,(x,k)=>pickPulse(x,k)*(x===10?1:.00001))),/No reliable/);
+// A smooth event one sample beyond the lag limit can still pass reciprocal QC.
+const faultLine=(shift,noise=0)=>({...d,c:{...d.c,nx:3},arr:Float32Array.from({length:384},(_,i)=>{
+ const x=Math.floor(i/128),k=i%128-50-(x===2?shift:0);
+ return Math.exp(-k*k/12)+noise*Math.sin(i*13);
+})});
+for(const sign of [-1,1]){
+ for(const noise of [0,.003]){
+  const stopped=q.pick(faultLine(4*sign,noise),0,1,50,3,8);
+  assert.deepEqual(stopped.rows.map(r=>r[0]),[500,502]);
+  const edge=q.pick(faultLine(3*sign,noise),0,1,50,3,8);
+  assert.equal(edge.rows[2][1],(50+3*sign)*5);
+ }
+ const wider=q.pick(faultLine(4*sign),0,1,50,4,8);
+ assert.equal(wider.rows[2][1],(50+4*sign)*5);
+}
 assert(Math.abs(q.tensor(d,0,10,4).rows.find(r=>r[0]===250)[1]-.2)<1e-6);
 console.log(tests.note,'Full stack, wavelet, LAS, SEG-Y, CMP, fluids, horizon and tensor checks passed');
 const mapSlice=new Function(read('attribute-map')+';return fieldMap')();

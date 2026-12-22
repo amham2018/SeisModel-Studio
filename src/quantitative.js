@@ -83,7 +83,7 @@ const quantitative=(()=>{
   function match(a,j,b){
    const scores=[];
    const lo=Math.max(gate,j-lag),hi=Math.min(ns-gate-1,j+lag);
-   for(let m=lo;m<=hi;m++){
+   function score(m){
     // Shift before accumulating moments to avoid subtracting large DC terms.
     const refA=at(a,j),refB=at(b,m);
     let aa=0,bb=0,ab=0,sa=0,sb=0;
@@ -92,10 +92,15 @@ const quantitative=(()=>{
      sa+=u;sb+=v;aa+=u*u;bb+=v*v;ab+=u*v;
     }
     aa-=sa*sa/n;bb-=sb*sb/n;ab-=sa*sb/n;
-    scores.push(aa>floor&&bb>floor?Math.min(1,ab/Math.sqrt(aa*bb)):-2);
+    return aa>floor&&bb>floor?Math.min(1,ab/Math.sqrt(aa*bb)):-2;
    }
+   for(let m=lo;m<=hi;m++)scores.push(score(m));
    const best=Math.max(...scores),i=scores.indexOf(best);
    if(best<minimum||scores.filter(s=>s>=best-1e-9).length!==1)return null;
+   // Probe one sample outside the search only to veto a clipped peak.
+   // Never pick beyond the lag limit or read outside a complete gate.
+   if(i===0&&lo>gate&&score(lo-1)>=best-1e-9)return null;
+   if(i===scores.length-1&&hi<ns-gate-1&&score(hi+1)>=best-1e-9)return null;
    const other=Math.max(-1,...scores.filter((s,k)=>Math.abs(k-i)>1&&s>=(scores[k-1]??-2)&&s>=(scores[k+1]??-2)));
    if(best-other<margin)return null;
    const left=scores[i-1],right=scores[i+1],curve=left-2*best+right;
@@ -115,8 +120,8 @@ const quantitative=(()=>{
     add(i,j+forward.delta,forward.best,forward.gap);
    }
   }
-  check(rows.length>1,'No reliable neighbours. Check signal energy, competing peaks and gate settings.');
-  return result(['Crossline',domain==='Depth'?'Depth (m)':'TWT (ms)','Correlation','Nearest amplitude','Peak margin'],rows.sort((a,b)=>a[0]-b[0]),rows.length+' picks / Zero-mean correlation, reciprocal check and fractional peak refinement. Review fault crossings. Seed correlation is 1 by definition. Correlation measures similarity. It does not estimate pick probability. Nearest amplitudes include the original baseline.');
+  check(rows.length>1,'No reliable neighbours. Check signal energy, competing peaks, search lag and gate settings.');
+  return result(['Crossline',domain==='Depth'?'Depth (m)':'TWT (ms)','Correlation','Nearest amplitude','Peak margin'],rows.sort((a,b)=>a[0]-b[0]),rows.length+' picks / Zero-mean correlation, reciprocal check and fractional peak refinement. Tracking stops if correlation stays level or rises one sample past a winning lag boundary. Review fault crossings. Seed correlation is 1 by definition. Correlation measures similarity. It does not estimate pick probability. Nearest amplitudes include the original baseline.');
  }
  function fold([shots,spacing,channels,interval,near,bin]){
   const pairs=shots*channels;
