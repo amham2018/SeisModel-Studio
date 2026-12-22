@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.27 — Independent local recovery sessions
+
+- Keep the source copy intact when reopening a local project. Edits from separate tabs now use independent local records under the same library identity. Compare and remove obsolete drafts to manage browser storage.
+
 ## v7.2.26 — Transient autosave failures
 
 - Retry a transient draft write failure once while the draft is current and autosave remains enabled. Persistent failures still require a JSON backup.

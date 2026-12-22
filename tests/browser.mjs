@@ -17,6 +17,36 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ { const context=await browser.newContext(); const url=page.url(); const source=await context.newPage(); await source.goto(url); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ const edit=async(p,name)=>{
+   await p.evaluate(name=>{
+     document.getElementById('studioPickName').value=name;
+     document.getElementById('studioPickRename').click();
+   },name);
+   await p.waitForFunction(()=>document.getElementById('wsName').title.includes('Autosaved'));
+ };
+ await edit(source,'Original');
+ const recover=async()=>{
+   const p=await context.newPage();
+   await p.goto(url);
+   await p.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+   await p.evaluate(()=>document.getElementById('wsName').click());
+   await p.locator('#projectList button').filter({hasText:'Recover'}).first().click();
+   await p.waitForFunction(()=>document.getElementById('studioPickName').value==='Original'&&!busy&&!liveDirty);
+   return p;
+ };
+ const first=await recover(),second=await recover();
+ await edit(first,'Sand A');
+ await edit(second,'Sand B');
+ const names=await source.evaluate(async()=>{
+   const db=await new Promise(resolve=>{const req=indexedDB.open('seismodel-studio-projects');req.onsuccess=()=>resolve(req.result)});
+   const items=await new Promise(resolve=>{const req=db.transaction('models').objectStore('models').getAll();req.onsuccess=()=>resolve(req.result)});
+   db.close();
+   return items.map(t=>JSON.parse(t).interpretation.sets[0].name).sort();
+ });
+ assert.deepEqual(names,['Original','Sand A','Sand B']);
+ await context.close();
+ }
  { const recoveryContext=await browser.newContext();
  const recoveryPage=await recoveryContext.newPage();
  await recoveryPage.addInitScript(()=>{
