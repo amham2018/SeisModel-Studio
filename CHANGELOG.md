@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.30 — Local storage estimates
+
+- Projects shows estimated origin-wide browser usage and remaining quota when available. At 90% usage it recommends a JSON backup. Estimates cannot guarantee a write will succeed.
+
 ## v7.2.29 — Project comparison detail
 
 - Show the first differing field or array length in each changed setting, including nested horizon picks. Center long value previews on the first differing character.
