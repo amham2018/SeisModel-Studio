@@ -52,7 +52,8 @@ const fieldData=(()=>{
    const sorted=a.slice().sort();
    let end=1;
    for(let i=1;i<a.length;i++)if(sorted[i]!==sorted[end-1])sorted[end++]=sorted[i];
-   return sorted.subarray(0,end);
+   // A subarray would retain a full trace-sized buffer for each line list.
+   return end===sorted.length?sorted:sorted.slice(0,end);
   }
   const lines=[unique(il),unique(xl)];
   requireValue(lines.some(a=>a.length>1),'No varying inline or crossline headers. Use file order.');

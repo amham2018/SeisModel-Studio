@@ -19,6 +19,7 @@ try{
  await idle();
  const cubeReads=await page.evaluate(async()=>{
    const survey=await fieldData.survey(fieldData.example());
+   if(survey.lines.some(a=>a.buffer.byteLength!==a.byteLength))throw Error("Oversized SEG-Y line index");
    const sizes=[];
    const file={slice(start,end){
      sizes.push(end-start);
