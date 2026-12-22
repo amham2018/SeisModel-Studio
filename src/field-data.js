@@ -13,6 +13,8 @@ const fieldData=(()=>{
  function decode(v,{count,format,ns,step},depth){
   requireValue(v.getUint16(114)===ns&&v.getUint16(116)===Math.round(step*1000),'Trace sampling disagrees with binary header.');
   const scalar=v.getInt16(70)||1,scale=scalar>0?scalar:-1/scalar;
+  // SEG-Y Rev 1, trace bytes 71–72. Zero implies unity.
+  const validScalar=[1,10,100,1000,10000].includes(Math.abs(scalar));
   const arr=Float64Array.from({length:ns},(_,i)=>{
    const k=240+4*i,u=v.getUint32(k);
    const x=format===5?v.getFloat32(k):(u>>>31?-1:1)*(u&0xffffff)/16777216*16**(((u>>>24)&127)-64);
@@ -22,7 +24,7 @@ const fieldData=(()=>{
   const x=v.getInt32(180)*scale,y=v.getInt32(184)*scale;
   const zero=arr.every(z=>z===0),constant=arr.every(z=>z===arr[0]);
   const status=['Unspecified','Seismic','Dead','Dummy','Time break','Uphole','Sweep','Timing','Water break'][code]||'Other';
-  return {arr,step,depth,code,offset,x,y,units,zero,constant,status,il:v.getInt32(188),xl:v.getInt32(192),delay:v.getInt16(108),summary:count+' traces / '+ns+' samples / '+step+(depth?' m':' ms')+' / IL '+v.getInt32(188)+' / XL '+v.getInt32(192)+' / CDP XY '+v.getInt32(180)*scale+', '+v.getInt32(184)*scale+' (header units) / delay '+v.getInt16(108)+' ms / '+status+' / Offset '+offset+(zero?' / Zero amplitude':constant?' / Constant amplitude':'')};
+  return {validScalar,arr,step,depth,code,offset,x,y,units,zero,constant,status,il:v.getInt32(188),xl:v.getInt32(192),delay:v.getInt16(108),summary:(validScalar?'':'Nonstandard coordinate scalar '+scalar+' (unverified XY) / ')+count+' traces / '+ns+' samples / '+step+(depth?' m':' ms')+' / IL '+v.getInt32(188)+' / XL '+v.getInt32(192)+' / CDP XY '+v.getInt32(180)*scale+', '+v.getInt32(184)*scale+' (header units) / delay '+v.getInt16(108)+' ms / '+status+' / Offset '+offset+(zero?' / Zero amplitude':constant?' / Constant amplitude':'')};
  }
  async function segy(file,index,depth){
   const h=await layout(file,index),pos=h.start+h.stride*index;
@@ -91,11 +93,12 @@ const fieldData=(()=>{
    return reads;
   },[])):null;
   const traces=[],rows=[];
-  let dead=0,power=0,flagged=0,flat=0,nonseismic=0;
+  let invalidScalars=0,dead=0,power=0,flagged=0,flat=0,nonseismic=0;
   for(let i=0;i<n;i++){
    const g=decode(order?new DataView(selected[i]):new DataView(buffer,i*h.stride,h.stride),h,depth);
    let sum=0,peak=0;
    for(const x of g.arr){sum+=x*x;peak=Math.max(peak,Math.abs(x))}
+   if(!g.validScalar)invalidScalars++;
    if(g.zero||g.code===2)dead++;
    if(g.code===2)flagged++;
    if(g.constant&&!g.zero)flat++;
@@ -107,11 +110,12 @@ const fieldData=(()=>{
   const mixed=rows.some(r=>r[5]!==rows[0][5]);
   return {labels:['Trace','RMS','Peak |A|','Inline','Crossline','Delay (ms)','Dead','Trace code','Zero','Constant','Offset (header)','CDP X','CDP Y','Unit code'],rows,
    image:{traces,step:h.step,depth,rms:Math.sqrt(power/(n*h.ns))},
-   note:(order?'':n+' of '+h.count+' traces in file order / ')+dead+' dead / '+flagged+' header dead / '+flat+' nonzero constant / '+nonseismic+' other codes / '+h.ns+' samples per trace. '+
+   note:(invalidScalars?invalidScalars+' traces with nonstandard coordinate scalars. CDP XY unverified. ':'')+(order?'':n+' of '+h.count+' traces in file order / ')+dead+' dead / '+flagged+' header dead / '+flat+' nonzero constant / '+nonseismic+' other codes / '+h.ns+' samples per trace. '+
     (mixed?'Variable delays. Traces aligned by sample index. ':'')+'Click a trace to inspect it. Display clips at ±3 section RMS.'};
  }
- function geometry(xy,nx,ny,unit,measurement){
+ function geometry(xy,nx,ny,unit,measurement,validScalars){
   const fallback=reason=>({dx:1,dy:1,summary:'Bin spacing only / '+reason});
+  if(!validScalars)return fallback('Nonstandard coordinate scalar');
   if(unit!==1||![1,2].includes(measurement))return fallback('Unverified coordinate units');
   const factor=measurement===2?.3048:1;
   const base=xy[0],north=xy[1];
@@ -153,7 +157,7 @@ const fieldData=(()=>{
   requireValue(found===ids.length,(ids.length-found)+' missing bins. Choose a complete rectangle.');
   const arr=new Float32Array(samples),block=Math.max(1,Math.floor(4194304/h.stride));
   const xy=new Float64Array(nx*ny*2);
-  let peak=0,delay,done=0,unit,offset,zeros=0;
+  let validScalars=true,peak=0,delay,done=0,unit,offset,zeros=0;
   for(let j=0;j<h.count;){
    if(bins[j]===-1){j++;continue}
    progress(done,found);
@@ -164,6 +168,7 @@ const fieldData=(()=>{
     const g=decode(new DataView(buffer,(k-j)*h.stride,h.stride),h,depth);
     requireValue(g.code===0||g.code===1,'Trace '+k+' has code '+g.code+' ('+g.status+'). Review flagged channels before loading a cube.');
     if(g.zero)zeros++;
+    if(!g.validScalar)validScalars=false;
     unit??=g.units;
     if(unit!==g.units)unit=-1;
     offset??=g.offset;
@@ -180,7 +185,7 @@ const fieldData=(()=>{
   }
   progress(done,found);
   requireValue(Number.isFinite(peak)&&peak>0,'No usable float32 amplitudes in this window.');
-  const grid=geometry(xy,nx,ny,unit,h.measurement);
+  const grid=geometry(xy,nx,ny,unit,h.measurement,validScalars);
   return {arr,peak,field:{ids,increments,delay,grid,zeros,offset},c:{il,xl,nx,ny,ns:h.ns,dx:grid.dx,dy:grid.dy,dt:h.step,dz:h.step,domain:depth?'Depth':'Time',nout:1}};
  }
  // Small in-memory Rev 1 example exercises the same indexing and loading path.
