@@ -31,6 +31,23 @@ try{
  await comparePage.locator("#projectComparison tbody tr").first().waitFor();
  const difference=await comparePage.locator('#projectComparison tbody tr').filter({hasText:'interpretation'}).first().locator('td').allTextContents();
  assert.deepEqual(difference,['interpretation.sets[0].points[9].j','20','25']);
+ const storageChecks=await comparePage.evaluate(async()=>{
+   const el=id=>document.getElementById(id);
+   const check=async estimate=>{
+     el('projectClose').click();
+     Object.defineProperty(navigator,'storage',{configurable:true,value:{estimate}});
+     el('wsName').click();
+     await new Promise(resolve=>setTimeout(resolve,0));
+     return el('projectStorage').textContent;
+   };
+   const unit=1048576;
+   return [await check(async()=>({usage:95*unit,quota:100*unit})),
+     await check(async()=>{throw Error('Unavailable')}),
+     await check(async()=>({usage:0,quota:100*unit}))];
+ });
+ assert.match(storageChecks[0],/Low storage.*95 MiB used, 5 MiB remaining/);
+ assert.match(storageChecks[1],/estimate unavailable/);
+ assert.match(storageChecks[2],/^Estimated.*0 MiB used, 100 MiB remaining/);
  await comparePage.close(); }
  { const context=await browser.newContext(); const source=await context.newPage(); await source.goto(page.url()); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  const edit=async(p,name)=>{

@@ -28,6 +28,7 @@ ui.innerHTML=`
     </div>
     <h3>Recent projects and recovery</h3>
     <p>Local copies are limited to this browser. Clearing site data removes them. Each reopened session saves edits separately. Compare copies before removing older drafts.</p>
+    <p id="projectStorage" role="status"></p>
     <div id="projectList"></div>
     <div id="projectComparison" tabindex="-1" hidden></div>`;
 document.body.append(ui);
@@ -298,7 +299,30 @@ function compare(record,title){
     panel.hidden=false;
     panel.focus();
 }
+let estimateRevision=0;
+async function refreshStorage(){
+    const revision=++estimateRevision;
+    const status=$('projectStorage');
+    const unavailable='Site storage estimate unavailable. Save project JSON for a separate backup.';
+    status.textContent='Checking site storage…';
+    try{
+        const {usage,quota}=await navigator.storage.estimate();
+        if(revision!==estimateRevision)return;
+        if(!Number.isFinite(usage)||usage<0||!Number.isFinite(quota)||quota<=0){
+            status.textContent=unavailable;
+            return;
+        }
+        const mib=bytes=>bytes>0&&bytes<1048576?'<1':Math.floor(bytes/1048576).toLocaleString();
+        const remaining=Math.max(0,quota-usage);
+        const warning=usage>=quota*.9?'Low storage. Save project JSON for a separate backup. ':'';
+        status.textContent=warning+'Estimated site storage including other data on this origin — '+
+            mib(usage)+' MiB used, '+mib(remaining)+' MiB remaining under the browser quota.';
+    }catch{
+        if(revision===estimateRevision)status.textContent=unavailable;
+    }
+}
 async function list(){
+    refreshStorage();
     const host=$('projectList');
     try{
         const entries=await database('list');
