@@ -17,6 +17,34 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ { const context=await browser.newContext(); const source=await context.newPage(); await source.goto(page.url()); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ const edit=async(p,name)=>{
+   await p.evaluate(name=>{
+     document.getElementById('studioPickName').value=name;
+     document.getElementById('studioPickRename').click();
+   },name);
+   await p.waitForFunction(()=>document.getElementById('wsName').title.includes('Autosaved'));
+ };
+ await edit(source,'Initial draft');
+ const viewer=await context.newPage();
+ await viewer.goto(page.url());
+ await viewer.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ await viewer.evaluate(()=>document.getElementById('wsName').click());
+ const remove=viewer.getByRole('button',{name:'Remove',exact:true});
+ await remove.waitFor();
+ await edit(source,'Revised draft');
+ viewer.once('dialog',dialog=>dialog.accept());
+ await remove.evaluate(button=>button.onclick());
+ const latest=await viewer.evaluate(async()=>{
+   const [entry]=(await studioProjects.latestProjects()).values();
+   return entry&&JSON.parse(await studioProjects.readSettings(entry.key)).interpretation.sets[0].name;
+ });
+ assert.equal(latest,'Revised draft');
+ viewer.once('dialog',dialog=>dialog.accept());
+ await remove.evaluate(button=>button.onclick());
+ assert.equal(await viewer.evaluate(async()=>(await studioProjects.latestProjects()).size),0);
+ await context.close();
+ }
  { const context=await browser.newContext(); const url=page.url(); const source=await context.newPage(); await source.goto(url); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  const edit=async(p,name)=>{
    await p.evaluate(name=>{

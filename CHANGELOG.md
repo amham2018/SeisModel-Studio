@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.28 — Local recovery copy protection
+
+- Show the copy identifier and timestamp before removal. Keep newer edits if another tab updated the selected record and refresh the list for review.
+
 ## v7.2.27 — Independent local recovery sessions
 
 - Keep the source copy intact when reopening a local project. Edits from separate tabs now use independent local records under the same library identity. Compare and remove obsolete drafts to manage browser storage.
