@@ -27,7 +27,7 @@ ui.innerHTML=`
         <button type="button" id="projectSnapshot">Capture settings</button>
     </div>
     <h3>Recent projects and recovery</h3>
-    <p>Local copies are limited to this browser. Clearing site data removes them. Compare any copy with the current settings.</p>
+    <p>Local copies are limited to this browser. Clearing site data removes them. Each reopened session saves edits separately. Compare copies before removing older drafts.</p>
     <div id="projectList"></div>
     <div id="projectComparison" tabindex="-1" hidden></div>`;
 document.body.append(ui);
@@ -108,7 +108,8 @@ function loaded(c,opts){
     clearTimeout(timer);timer=null;
     projectName=cleanName(c.projectName)||cleanName(opts.filename?.replace(/\.json$/i,''))||'Untitled model';
     if(!opts.history){
-        projectId=opts.openId||id();
+        // Keep the source copy intact when several tabs resume the same project.
+        projectId=id();
         libraryId=typeof c.libraryId==='string'&&/^[a-z0-9-]{8,80}$/i.test(c.libraryId)?c.libraryId:id();
         history=[];future=[];
     }
