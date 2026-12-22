@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.18 — Compact SEG-Y survey indexes
+
+- Retain only the distinct line numbers in each sorted line list. Preserve the original per-trace headers and reuse the sorted array when all values are unique. Initial indexing still scans the file and uses temporary sorting space.
+
 ## v7.2.17 — Smaller reads for indexed SEG-Y cubes
 
 - Size the temporary bin lookup by selected traces. After indexing, cube reads end at selected traces and request at most twice the selected record bytes, in chunks up to 4 MiB. Initial survey indexing still scans the file.

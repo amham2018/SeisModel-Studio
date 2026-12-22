@@ -58,6 +58,11 @@ for(const format of [1,5]){
  // Measure cube reads separately from the initial survey index scan.
  const filler=Array(20000).fill(record(13,14));
  const sparse=await grid([...regular.slice(0,2),...filler,...regular.slice(2),...filler]);
+ assert.deepEqual(sparse.lines.map(a=>[...a]),[[-3,5,13],[2,8,14]]);
+ assert.deepEqual(sparse.lines.map(a=>a.buffer.byteLength),[12,12]);
+ const uniqueAxis=await grid([record(1,8),record(1,2),record(1,-4)]);
+ assert.deepEqual(uniqueAxis.lines.map(a=>[...a]),[[1],[-4,2,8]]);
+ assert.deepEqual([...uniqueAxis.axes[1]],[8,2,-4]);
  const reads=[];
  const measured={...sparse,file:{slice(start,end){
   reads.push(end-start);
