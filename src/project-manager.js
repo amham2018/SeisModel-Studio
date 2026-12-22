@@ -196,12 +196,22 @@ async function database(action,key,meta,text){
         const read=action==='list'||action==='get';
         const tx=db.transaction(['entries','models'],read?'readonly':'readwrite');
         const entries=tx.objectStore('entries'), models=tx.objectStore('models');
-        let request;
+        let request,removed=false;
         if(action==='list')request=entries.getAll();
         else if(action==='get')request=models.get(key);
-        else if(action==='delete'){entries.delete(key);models.delete(key);}
+        else if(action==='delete'){
+            // Check and remove under the same write lock, including legacy entries.
+            request=entries.get(key);
+            request.onsuccess=()=>{
+                const stored=request.result;
+                if(!stored||stored.versionId!==meta.versionId||stored.date!==meta.date)return;
+                entries.delete(key);
+                models.delete(key);
+                removed=true;
+            };
+        }
         else {entries.put(meta,key);models.put(text,key);}
-        tx.oncomplete=()=>resolve(request?.result);
+        tx.oncomplete=()=>resolve(action==='delete'?removed:request?.result);
         tx.onabort=()=>reject(tx.error||new DOMException('Transaction aborted','AbortError'));
     });
 }
@@ -212,7 +222,7 @@ let projectWrite=0;
 async function persist(kind,text,label=''){
     const key=kind==='snapshot'?id():projectId;
     const revision=kind==='snapshot'?null:++projectWrite;
-    const entry={key,kind,libraryId,name:projectName,label,date:Date.now()};
+    const entry={key,versionId:id(),kind,libraryId,name:projectName,label,date:Date.now()};
     try{
         try{
             await database('put',key,entry,text);
@@ -275,7 +285,8 @@ async function list(){
             line.className='project-row project-entry';
             const info=node('div',''),title=item.label?item.name+' / '+item.label:item.name;
             const kind={snapshot:'Snapshot',draft:'Autosave',recent:'Project'}[item.kind];
-            info.append(node('strong',title),node('small',kind+' / '+new Date(item.date).toLocaleString()));
+            const details=kind+' / '+new Date(item.date).toLocaleString()+' / '+item.key.slice(-8);
+            info.append(node('strong',title),node('small',details));
             const get=async()=>{
                 const text=await database('get',item.key);
                 if(!text)throw Error('This local copy is no longer available.');
@@ -288,10 +299,11 @@ async function list(){
                     if(ok)ui.close();else note($('status').textContent);
                 }),
                 action('Remove',async()=>{
-                    if(!confirm('Remove “'+title+'” from this browser?'))return;
-                    await database('delete',item.key);
+                    if(!confirm('Remove “'+title+'” from this browser?\n'+details))return;
+                    const removed=await database('delete',item.key,item);
                     $('projectComparison').hidden=true;
                     await list();
+                    if(!removed)note('This copy changed or was removed. Review the refreshed list before removing a copy.');
                 }));
             host.append(line);
         }
