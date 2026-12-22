@@ -21,6 +21,20 @@ try{
    const isolated=await browser.newPage();
    await isolated.goto(page.url());
    await isolated.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ const selections=await isolated.evaluate(async()=>{
+   const el=id=>document.getElementById(id);
+   const state=()=>[studioInterpretation.record().active,el('studioPickSet').value,el('studioPickName').value,el('studioPickSet').options.length];
+   el('studioPickName').value='Top sand';
+   el('studioPickNew').click();
+   el('studioPickSet').value='0';
+   el('studioPickSet').dispatchEvent(new Event('change',{bubbles:true}));
+   const selected=state();
+   await el('wsUndo').onclick();
+   const undone=state();
+   await el('wsRedo').onclick();
+   return [selected,undone,state()];
+ });
+ assert.deepEqual(selections,[[0,'0','Interpretation 1',2],[1,'1','Top sand',2],[0,'0','Interpretation 1',2]]);
  const savedTrack=await isolated.evaluate(()=>{
    const api=window.studioInterpretation,c=D.c,y=Number(document.getElementById('iy').value);
    D.arr.fill(0);

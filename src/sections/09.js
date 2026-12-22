@@ -472,6 +472,7 @@ e('studioPickSet').onchange=()=>{
     activeSet=n('studioPickSet');
     stopPicking();
     syncPickPanel(true);
+    window.studioProjects?.changed(true);
     if(D&&!busy&&!liveDirty&&frameMatches(D.c))showPicks();
     else if(labGeometry)e('labResults').hidden=true;
 };
