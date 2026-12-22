@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.22 — Horizon tracking diagnostics
+
+- Report the first rejected crossline in each direction and why tracking stopped. Distinguish low energy, weak correlation, ties, competing peaks, search limits and reverse-check failures. These are algorithmic checks and do not identify geological faults.
+
 ## v7.2.21 — Horizon tracking at the search limit
 
 - Stop at a boundary match when correlation ties or improves one sample beyond the permitted lag, where a complete gate is available. The extra sample can only reject a pick. Test both shift directions, noisy events and genuine boundary peaks.

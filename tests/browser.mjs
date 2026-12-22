@@ -23,6 +23,8 @@ try{
      const k=i%64-32-(i>=128?4:0);
      return Math.exp(-k*k/12);
    });
+   const stop=quantitative.pick({c,arr},0,1,32,3,8).note;
+   if(!stop.includes("Stopped before XL 104 (search limit)"))throw Error(stop);
    return [3,4].map(lag=>quantitative.pick({c,arr},0,1,32,lag,8).rows.map(r=>r[1]));
  });
  assert.deepEqual(lagQC,[[64,64],[64,64,72]]);
