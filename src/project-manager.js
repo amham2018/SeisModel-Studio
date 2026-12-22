@@ -201,18 +201,27 @@ async function database(action,key,meta,text){
         else if(action==='delete'){entries.delete(key);models.delete(key);}
         else {entries.put(meta,key);models.put(text,key);}
         tx.oncomplete=()=>resolve(request?.result);
-        tx.onabort=()=>reject(tx.error);
+        tx.onabort=()=>reject(tx.error||new DOMException('Transaction aborted','AbortError'));
     });
 }
 function storageError(){
     feedback('Local storage unavailable or full. Download project JSON to keep your changes.',true);
 }
+let projectWrite=0;
 async function persist(kind,text,label=''){
     const key=kind==='snapshot'?id():projectId;
+    const revision=kind==='snapshot'?null:++projectWrite;
     const entry={key,kind,libraryId,name:projectName,label,date:Date.now()};
     try{
-        await database('put',key,entry,text);
-        if(kind==='draft'&&current===text&&key===projectId)feedback('Autosaved on this device');
+        try{
+            await database('put',key,entry,text);
+        }catch(error){
+            // Retry once only while this draft is still the latest project write.
+            if(kind!=='draft'||!['AbortError','UnknownError','InvalidStateError'].includes(error?.name))throw error;
+            if(revision!==projectWrite||key!==projectId||current!==text||!auto.checked)return;
+            await database('put',key,entry,text);
+        }
+        if(kind==='draft'&&revision===projectWrite&&current===text&&key===projectId)feedback('Autosaved on this device');
         if(kind==='snapshot')feedback('Snapshot saved on this device');
         if(ui.open)list();
     }catch{storageError();}

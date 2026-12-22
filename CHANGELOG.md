@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.26 — Transient autosave failures
+
+- Retry a transient draft write failure once while the draft is current and autosave remains enabled. Persistent failures still require a JSON backup.
+
 ## v7.2.25 — Autosave reconnection
 
 - Reopen local project storage on the next operation after a failed connection or unexpected closure. A failed write still requires another save or edit.
