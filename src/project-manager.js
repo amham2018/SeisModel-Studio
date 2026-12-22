@@ -256,20 +256,44 @@ function compare(record,title){
     const table=node('table',''),head=table.createTHead().insertRow();
     head.append(node('th','Parameter'),node('th','Selected'),node('th','Current'));
     const body=table.createTBody();
-    const display=v=>{
-        if(v===undefined)return '—';
-        if(typeof v!=='object')return String(v);
-        const text=JSON.stringify(v);
-        return text.length>140?text.slice(0,140)+'…':text;
-    };
-    for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
-        if(JSON.stringify(a[key])===JSON.stringify(b[key]))continue;
-        const row=body.insertRow();
-        row.insertCell().textContent=$(key)?.labels?.[0]?.textContent.trim()||key;
-        row.insertCell().textContent=display(a[key]);
-        row.insertCell().textContent=display(b[key]);
+    // Locate one concrete difference per setting without expanding large grids.
+    function firstChange(left,right,path){
+        if(left===right)return null;
+        if(Array.isArray(left)&&Array.isArray(right)){
+            if(left.length!==right.length)return [path+'.length',left.length,right.length];
+            for(let i=0;i<left.length;i++){
+                const change=firstChange(left[i],right[i],path+'['+i+']');
+                if(change)return change;
+            }
+            return null;
+        }
+        const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+        if(object(left)&&object(right)){
+            for(const key of new Set([...Object.keys(left),...Object.keys(right)])){
+                const change=firstChange(Object.hasOwn(left,key)?left[key]:undefined,Object.hasOwn(right,key)?right[key]:undefined,path+'.'+key);
+                if(change)return change;
+            }
+            return null;
+        }
+        return [path,left,right];
     }
-    panel.replaceChildren(node('h3',title+' / '+body.rows.length+' differences'));
+    for(const key of new Set([...Object.keys(a),...Object.keys(b)])){
+        const label=$(key)?.labels?.[0]?.textContent.trim()||key;
+        const change=firstChange(a[key],b[key],label);
+        if(!change)continue;
+        const [path,left,right]=change;
+        const row=body.insertRow();
+        row.insertCell().textContent=path;
+        const text=[left,right].map(v=>v===undefined?'—':JSON.stringify(v));
+        let offset=0;
+        while(offset<text[0].length&&text[0][offset]===text[1][offset])offset++;
+        const start=Math.max(0,offset-50);
+        for(const value of text){
+            row.insertCell().textContent=(start?'…':'')+value.slice(start,start+140)+(value.length>start+140?'…':'');
+        }
+    }
+    panel.replaceChildren(node('h3',title+' / Changed settings ('+body.rows.length+')'));
+    if(body.rows.length)panel.append(node('p','First difference per setting. Array indexes start at zero. A dash means the field is absent.'));
     if(body.rows.length)panel.append(table);
     panel.hidden=false;
     panel.focus();
