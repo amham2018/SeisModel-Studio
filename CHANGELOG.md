@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.21 — Horizon tracking at the search limit
+
+- Stop at a boundary match when correlation ties or improves one sample beyond the permitted lag, where a complete gate is available. The extra sample can only reject a pick. Test both shift directions, noisy events and genuine boundary peaks.
+
 ## v7.2.20 — Horizon picking with trace baselines
 
 - Use the mean-centered seed peak for energy screening and shift samples before computing correlation. Preserve original amplitudes in the pick table. Test constant offsets, repeated events, flat traces and weak neighbors.

@@ -17,6 +17,15 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const lagQC=await page.evaluate(()=>{
+   const c={nx:3,ns:64,domain:'Time',dt:2,xl:100,step:2};
+   const arr=Float32Array.from({length:192},(_,i)=>{
+     const k=i%64-32-(i>=128?4:0);
+     return Math.exp(-k*k/12);
+   });
+   return [3,4].map(lag=>quantitative.pick({c,arr},0,1,32,lag,8).rows.map(r=>r[1]));
+ });
+ assert.deepEqual(lagQC,[[64,64],[64,64,72]]);
  const horizonDC=await page.evaluate(()=>{
    const c={nx:3,ns:64,domain:'Time',dt:2,xl:100,step:2};
    const arr=Float32Array.from({length:192},(_,i)=>{
