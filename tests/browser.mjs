@@ -17,6 +17,15 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const horizonDC=await page.evaluate(()=>{
+   const c={nx:3,ns:64,domain:'Time',dt:2,xl:100,step:2};
+   const arr=Float32Array.from({length:192},(_,i)=>{
+     const x=Math.floor(i/64);
+     return (x+1)*8192+Number(i%64===31+x);
+   });
+   return quantitative.pick({c,arr},0,1,32,3,6).rows.map(r=>r.slice(0,4));
+ });
+ assert.deepEqual(horizonDC,[[100,62,1,8193],[102,64,1,16385],[104,66,1,24577]]);
  const inlineReads=await page.evaluate(async()=>{
    const survey=await fieldData.survey(fieldData.example());
    const sizes=[];

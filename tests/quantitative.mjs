@@ -143,6 +143,20 @@ const d={c:{nx:21,ns:128,domain:'Depth',dz:5,dx:25,xl:500,step:2},arr:Float32Arr
 const picks=q.pick(d,0,10,50,3,6);
 assert.equal(picks.rows.length,21);
 assert(picks.rows.every((r,i)=>r[1]===(40+i)*5));
+// Per-trace DC offsets must cancel in both correlation and signal screening.
+const pulseLine=(offset,signal)=>({...d,arr:Float32Array.from(d.arr,(_,i)=>{
+ const x=Math.floor(i/128);
+ return offset*(x+1)+signal(x,i%128-40-x);
+})});
+const pickPulse=(x,k)=>k===0?1:0;
+const track=line=>q.pick(line,0,10,50,3,6).rows;
+const plain=track(pulseLine(0,pickPulse)),biased=track(pulseLine(8192,pickPulse));
+assert.equal(biased.length,21);
+assert.deepEqual(biased.map(([x,z,r,,gap])=>[x,z,r,gap]),plain.map(([x,z,r,,gap])=>[x,z,r,gap]));
+assert.equal(biased[0][3],8193);
+assert.throws(()=>track(pulseLine(8192,()=>0)),/No reliable/);
+assert.throws(()=>track(pulseLine(8192,(x,k)=>k%2===0?1:0)),/No reliable/);
+assert.throws(()=>track(pulseLine(0,(x,k)=>pickPulse(x,k)*(x===10?1:.00001))),/No reliable/);
 assert(Math.abs(q.tensor(d,0,10,4).rows.find(r=>r[0]===250)[1]-.2)<1e-6);
 console.log(tests.note,'Full stack, wavelet, LAS, SEG-Y, CMP, fluids, horizon and tensor checks passed');
 const mapSlice=new Function(read('attribute-map')+';return fieldMap')();
