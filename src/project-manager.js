@@ -175,8 +175,17 @@ function openDatabase(){
             request.result.createObjectStore('entries');
             request.result.createObjectStore('models');
         };
-        request.onsuccess=()=>resolve(request.result);
+        request.onsuccess=()=>{
+            const db=request.result;
+            db.onclose=()=>{connection=null;};
+            db.onversionchange=()=>{db.close();connection=null;};
+            resolve(db);
+        };
         request.onerror=()=>reject(request.error);
+    }).catch(error=>{
+        // A transient open failure must not poison subsequent draft writes.
+        connection=null;
+        throw error;
     });
     return connection;
 }

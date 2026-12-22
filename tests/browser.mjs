@@ -17,6 +17,32 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ { const recoveryContext=await browser.newContext();
+ const recoveryPage=await recoveryContext.newPage();
+ await recoveryPage.addInitScript(()=>{
+   const open=IDBFactory.prototype.open;
+   IDBFactory.prototype.open=function(name,...args){
+     if(name==='seismodel-studio-projects'){
+       IDBFactory.prototype.open=open;
+       throw new DOMException('Simulated transient outage','UnknownError');
+     }
+     return open.call(this,name,...args);
+   };
+ });
+ await recoveryPage.goto(page.url());
+ await recoveryPage.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ await recoveryPage.evaluate(async()=>{
+   document.getElementById('studioPickName').value='Recovered sand';
+   document.getElementById('studioPickNew').click();
+ });
+ await recoveryPage.waitForFunction(()=>document.getElementById('wsName').title.includes('Autosaved'));
+ const reopened=await recoveryPage.context().newPage(); await recoveryPage.close(); await reopened.goto(page.url());
+ await reopened.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ await reopened.evaluate(()=>document.getElementById('wsName').click());
+ await reopened.locator('#projectList button').filter({hasText:'Recover'}).first().click();
+ await reopened.waitForFunction(()=>studioInterpretation.record().active===1);
+ assert.equal(await reopened.locator('#studioPickName').inputValue(),'Recovered sand');
+ await reopened.context().close(); }
  {
    const isolated=await browser.newPage();
    await isolated.goto(page.url());
