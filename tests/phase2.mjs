@@ -82,6 +82,18 @@ const saddle=surface((x,y)=>x*y);
 near('Mixed curvature maximum',val('maxcurv',saddle),4e-5,1e-11);
 near('Mixed curvature minimum',val('mincurv',saddle),-4e-5,1e-11);
 near('Saddle determinant',val('gausscurv',saddle),-1.6e-9,1e-15);
+// Depth samples are 2 m apart on 10 m by 20 m bins.
+// z = -0.2 X + 0.1 Y and z = 0.01 X Y respectively (relative to center).
+const depthCenter=(kind,samples)=>{
+  const out=new Float32Array(samples.length);
+  api.saComputeTrace({c:{...c,domain:'Depth',dz:2,dy:20},arr:samples},1,1,kind,o,out);
+  return out[4*ns+32];
+};
+near('Depth plane slope',depthCenter('dipmag',plane),Math.sqrt(.05),1e-7);
+near('Depth plane azimuth',depthCenter('azimuth',plane),153.434948823,1e-5);
+near('Depth saddle maximum',depthCenter('maxcurv',saddle),.01);
+near('Depth saddle minimum',depthCenter('mincurv',saddle),-.01);
+near('Depth saddle Gaussian curvature',depthCenter('gausscurv',saddle),-.0001);
 return passed;
 }
 const passed=phase2Run(readFileSync(new URL('../index.html',import.meta.url),'utf8'));
