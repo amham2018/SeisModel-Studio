@@ -32,10 +32,20 @@ try{
  await recoveryPage.goto(page.url());
  await recoveryPage.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  await recoveryPage.evaluate(async()=>{
+   const put=IDBObjectStore.prototype.put;
+   window.draftAttempts=0;
+   IDBObjectStore.prototype.put=function(...args){
+     const result=put.apply(this,args);
+     if(this.name==='models'&&this.transaction.db.name==='seismodel-studio-projects'){
+       if(++window.draftAttempts===1)this.transaction.abort();
+     }
+     return result;
+   };
    document.getElementById('studioPickName').value='Recovered sand';
    document.getElementById('studioPickNew').click();
  });
  await recoveryPage.waitForFunction(()=>document.getElementById('wsName').title.includes('Autosaved'));
+ assert.equal(await recoveryPage.evaluate(()=>window.draftAttempts),2);
  const reopened=await recoveryPage.context().newPage(); await recoveryPage.close(); await reopened.goto(page.url());
  await reopened.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  await reopened.evaluate(()=>document.getElementById('wsName').click());
