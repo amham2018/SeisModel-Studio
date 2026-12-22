@@ -17,6 +17,19 @@ const generate=async()=>{await page.evaluate(()=>{document.getElementById('run')
 try{
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
+ const inlineReads=await page.evaluate(async()=>{
+   const survey=await fieldData.survey(fieldData.example());
+   const sizes=[];
+   const file={size:survey.file.size,slice(start,end){
+     if(start>=3600)sizes.push(end-start);
+     return survey.file.slice(start,end);
+   }};
+   const line=await fieldData.lineSection({...survey,file},0,1000,0,64,false);
+   const direct=await fieldData.section(survey.file,0,64,false);
+   return [sizes,line.rows.length,line.image.rms===direct.image.rms,
+     line.rows.every((r,i)=>r[0]===2000+i&&r[1]===i&&r[2]===direct.rows[i][1])];
+ });
+ assert.deepEqual(inlineReads,[[80896],64,true,true]);
  const cubeReads=await page.evaluate(async()=>{
    const survey=await fieldData.survey(fieldData.example());
    if(survey.lines.some(a=>a.buffer.byteLength!==a.byteLength))throw Error("Oversized SEG-Y line index");

@@ -46,6 +46,18 @@ for(const format of [1,5]){
  const sorted=await field.lineSection(survey,0,-3,0,3,false);
  assert.deepEqual(sorted.rows.map(r=>r.slice(0,2)),[[2,1],[2,2],[8,0]]);
  assert.match(sorted.note,/Repeated bins/);
+ const ranges=[];
+ const observed={...survey,file:{size:survey.file.size,slice(a,b){
+  if(a>=3600)ranges.push([a,b]);
+  return survey.file.slice(a,b);
+ }}};
+ const reordered=await field.lineSection(observed,0,-3,0,3,false);
+ assert.deepEqual(reordered,sorted);
+ assert.deepEqual(ranges,[[3600,3600+3*survey.h.stride]]);
+ ranges.length=0;
+ const partial=await field.lineSection(observed,0,-3,1,2,false);
+ assert.deepEqual(partial.rows,sorted.rows.slice(1));
+ assert.deepEqual(ranges,[[3600,3848],[4096,4344]]);
  await assert.rejects(field.lineSection(survey,1,4,0,3,false),/Line not found/);
  await assert.rejects(field.lineSection(survey,0,5,1,3,false),/First position/);
  await assert.rejects(field.survey(two,()=>{throw Error('Cancelled')}),/Cancelled/);

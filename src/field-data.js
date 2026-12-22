@@ -88,15 +88,28 @@ const fieldData=(()=>{
   const n=Math.min(width,(order?.length??h.count)-index,Math.floor(1048576/h.ns));
   const pos=h.start+h.stride*index;
   const buffer=order?null:await file.slice(pos,pos+n*h.stride).arrayBuffer();
-  const selected=order?await Promise.all(order.subarray(index,index+n).reduce((reads,id)=>{
-   const offset=h.start+id*h.stride;
-   reads.push(file.slice(offset,offset+h.stride).arrayBuffer());
-   return reads;
-  },[])):null;
+  const selected=[];
+  if(order){
+   // Group adjacent file records, then restore display order without copying samples.
+   const slots=Array.from({length:n},(_,i)=>i);
+   const id=i=>order[index+slots[i]];
+   slots.sort((a,b)=>order[index+a]-order[index+b]);
+   const reads=[];
+   for(let first=0;first<n;){
+    const begin=first,offset=h.start+id(begin)*h.stride;
+    first++;
+    while(first<n&&id(first)===id(first-1)+1)first++;
+    const end=first;
+    reads.push(file.slice(offset,offset+(end-begin)*h.stride).arrayBuffer().then(data=>{
+     for(let i=begin;i<end;i++)selected[slots[i]]=new DataView(data,(i-begin)*h.stride,h.stride);
+    }));
+   }
+   await Promise.all(reads);
+  }
   const traces=[],rows=[];
   let invalidScalars=0,dead=0,power=0,flagged=0,flat=0,nonseismic=0;
   for(let i=0;i<n;i++){
-   const g=decode(order?new DataView(selected[i]):new DataView(buffer,i*h.stride,h.stride),h,depth);
+   const g=decode(order?selected[i]:new DataView(buffer,i*h.stride,h.stride),h,depth);
    let sum=0,peak=0;
    for(const x of g.arr){sum+=x*x;peak=Math.max(peak,Math.abs(x))}
    if(!g.validScalar)invalidScalars++;
