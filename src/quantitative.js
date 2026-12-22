@@ -74,19 +74,23 @@ const quantitative=(()=>{
   const {nx,ns,domain,dz,dt}=d.c;
   check(start>=gate&&start<ns-gate,'Seed must be inside the trace with room for the gate.');
   const at=(x,j)=>d.arr[(y*nx+x)*ns+j],rows=[];
-  let peak=0;
-  for(let k=start-gate;k<=start+gate;k++)peak=Math.max(peak,Math.abs(at(seed,k)));
-  const floor=(gate*2+1)*(peak*.001)**2;
+  // Screen on the same zero-mean signal used for correlation.
+  const n=2*gate+1,origin=at(seed,start);
+  let sum=0,peak=0;
+  for(let k=start-gate;k<=start+gate;k++)sum+=at(seed,k)-origin;
+  for(let k=start-gate;k<=start+gate;k++)peak=Math.max(peak,Math.abs(at(seed,k)-origin-sum/n));
+  const floor=n*(peak*.001)**2;
   function match(a,j,b){
    const scores=[];
    const lo=Math.max(gate,j-lag),hi=Math.min(ns-gate-1,j+lag);
    for(let m=lo;m<=hi;m++){
+    // Shift before accumulating moments to avoid subtracting large DC terms.
+    const refA=at(a,j),refB=at(b,m);
     let aa=0,bb=0,ab=0,sa=0,sb=0;
     for(let k=-gate;k<=gate;k++){
-     const u=at(a,j+k),v=at(b,m+k);
+     const u=at(a,j+k)-refA,v=at(b,m+k)-refB;
      sa+=u;sb+=v;aa+=u*u;bb+=v*v;ab+=u*v;
     }
-    const n=2*gate+1;
     aa-=sa*sa/n;bb-=sb*sb/n;ab-=sa*sb/n;
     scores.push(aa>floor&&bb>floor?Math.min(1,ab/Math.sqrt(aa*bb)):-2);
    }
@@ -112,7 +116,7 @@ const quantitative=(()=>{
    }
   }
   check(rows.length>1,'No reliable neighbours. Check signal energy, competing peaks and gate settings.');
-  return result(['Crossline',domain==='Depth'?'Depth (m)':'TWT (ms)','Correlation','Nearest amplitude','Peak margin'],rows.sort((a,b)=>a[0]-b[0]),rows.length+' picks / Zero-mean correlation, reciprocal check and fractional peak refinement. Review fault crossings. Seed correlation is 1 by definition.');
+  return result(['Crossline',domain==='Depth'?'Depth (m)':'TWT (ms)','Correlation','Nearest amplitude','Peak margin'],rows.sort((a,b)=>a[0]-b[0]),rows.length+' picks / Zero-mean correlation, reciprocal check and fractional peak refinement. Review fault crossings. Seed correlation is 1 by definition. Correlation measures similarity. It does not estimate pick probability. Nearest amplitudes include the original baseline.');
  }
  function fold([shots,spacing,channels,interval,near,bin]){
   const pairs=shots*channels;

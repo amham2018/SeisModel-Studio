@@ -1,5 +1,9 @@
 # Changelog
 
+## v7.2.20 — Horizon picking with trace baselines
+
+- Use the mean-centered seed peak for energy screening and shift samples before computing correlation. Preserve original amplitudes in the pick table. Test constant offsets, repeated events, flat traces and weak neighbors.
+
 ## v7.2.19 — Indexed SEG-Y section reads
 
 - Read adjacent selected records together and restore line order for display. Sparse selections skip unrequested records. Isolated traces still require individual reads.
