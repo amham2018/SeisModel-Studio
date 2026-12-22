@@ -154,9 +154,11 @@ const plain=track(pulseLine(0,pickPulse)),biased=track(pulseLine(8192,pickPulse)
 assert.equal(biased.length,21);
 assert.deepEqual(biased.map(([x,z,r,,gap])=>[x,z,r,gap]),plain.map(([x,z,r,,gap])=>[x,z,r,gap]));
 assert.equal(biased[0][3],8193);
-assert.throws(()=>track(pulseLine(8192,()=>0)),/No reliable/);
-assert.throws(()=>track(pulseLine(8192,(x,k)=>k%2===0?1:0)),/No reliable/);
+assert.throws(()=>track(pulseLine(8192,()=>0)),/insufficient energy/);
+assert.throws(()=>track(pulseLine(8192,(x,k)=>k%2===0?1:0)),/tied peaks/);
 assert.throws(()=>track(pulseLine(0,(x,k)=>pickPulse(x,k)*(x===10?1:.00001))),/No reliable/);
+const rivals=pulseLine(0,(x,k)=>x===10?pickPulse(x,k):Number(Math.abs(k)===4)+.1*Number(k===5));
+assert.throws(()=>q.pick(rivals,0,10,50,6,2),/XL 518 .competing peaks.*XL 522 .competing peaks/);
 // A smooth event one sample beyond the lag limit can still pass reciprocal QC.
 const faultLine=(shift,noise=0)=>({...d,c:{...d.c,nx:3},arr:Float32Array.from({length:384},(_,i)=>{
  const x=Math.floor(i/128),k=i%128-50-(x===2?shift:0);
@@ -165,6 +167,7 @@ const faultLine=(shift,noise=0)=>({...d,c:{...d.c,nx:3},arr:Float32Array.from({l
 for(const sign of [-1,1]){
  for(const noise of [0,.003]){
   const stopped=q.pick(faultLine(4*sign,noise),0,1,50,3,8);
+  assert.match(stopped.note,/XL 504.*search limit/);
   assert.deepEqual(stopped.rows.map(r=>r[0]),[500,502]);
   const edge=q.pick(faultLine(3*sign,noise),0,1,50,3,8);
   assert.equal(edge.rows[2][1],(50+3*sign)*5);

@@ -96,32 +96,43 @@ const quantitative=(()=>{
    }
    for(let m=lo;m<=hi;m++)scores.push(score(m));
    const best=Math.max(...scores),i=scores.indexOf(best);
-   if(best<minimum||scores.filter(s=>s>=best-1e-9).length!==1)return null;
+   if(best===-2)return {reason:'insufficient energy'};
+   if(best<minimum)return {reason:'low correlation'};
+   if(scores.filter(s=>s>=best-1e-9).length!==1)return {reason:'tied peaks'};
    // Probe one sample outside the search only to veto a clipped peak.
    // Never pick beyond the lag limit or read outside a complete gate.
-   if(i===0&&lo>gate&&score(lo-1)>=best-1e-9)return null;
-   if(i===scores.length-1&&hi<ns-gate-1&&score(hi+1)>=best-1e-9)return null;
+   if(i===0&&lo>gate&&score(lo-1)>=best-1e-9)return {reason:'search limit'};
+   if(i===scores.length-1&&hi<ns-gate-1&&score(hi+1)>=best-1e-9)return {reason:'search limit'};
    const other=Math.max(-1,...scores.filter((s,k)=>Math.abs(k-i)>1&&s>=(scores[k-1]??-2)&&s>=(scores[k+1]??-2)));
-   if(best-other<margin)return null;
+   if(best-other<margin)return {reason:'competing peaks'};
    const left=scores[i-1],right=scores[i+1],curve=left-2*best+right;
    const delta=best<1-1e-9&&left>=-1&&right>=-1&&curve< -1e-8?.5*(left-right)/curve:0;
    return {j:lo+i,best,delta,gap:other<0?null:best-other};
   }
   const add=(i,j,r,gap)=>rows.push([d.c.xl+i*d.c.step,j*(domain==='Depth'?dz:dt),r,at(i,Math.round(j)),gap]);
+  const stops=[];
   add(seed,start,1,null);
   for(const sign of [-1,1]){
    let j=start;
    for(let i=seed+sign;i>=0&&i<nx;i+=sign){
     const forward=match(i-sign,j,i);
-    if(!forward)break;
+    const xl=d.c.xl+i*d.c.step;
+    if(forward.reason){
+     stops.push('XL '+xl+' ('+forward.reason+')');
+     break;
+    }
     const back=match(i,forward.j,i-sign);
-    if(!back||back.j!==j)break;
+    if(back.reason||back.j!==j){
+     stops.push('XL '+xl+' (reverse check, '+(back.reason||'different sample')+')');
+     break;
+    }
     j=forward.j;
     add(i,j+forward.delta,forward.best,forward.gap);
    }
   }
-  check(rows.length>1,'No reliable neighbours. Check signal energy, competing peaks, search lag and gate settings.');
-  return result(['Crossline',domain==='Depth'?'Depth (m)':'TWT (ms)','Correlation','Nearest amplitude','Peak margin'],rows.sort((a,b)=>a[0]-b[0]),rows.length+' picks / Zero-mean correlation, reciprocal check and fractional peak refinement. Tracking stops if correlation stays level or rises one sample past a winning lag boundary. Review fault crossings. Seed correlation is 1 by definition. Correlation measures similarity. It does not estimate pick probability. Nearest amplitudes include the original baseline.');
+  const report=stops.length?'Stopped before '+stops.join(', ')+'. ':'';
+  check(rows.length>1,'No reliable neighbours. '+report+'Review gate and lag settings.');
+  return result(['Crossline',domain==='Depth'?'Depth (m)':'TWT (ms)','Correlation','Nearest amplitude','Peak margin'],rows.sort((a,b)=>a[0]-b[0]),rows.length+' picks / '+report+'Zero-mean correlation, reciprocal check and fractional peak refinement. Tracking stops if correlation stays level or rises one sample past a winning lag boundary. Review fault crossings. Seed correlation is 1 by definition. Correlation measures similarity. It does not estimate pick probability. Nearest amplitudes include the original baseline.');
  }
  function fold([shots,spacing,channels,interval,near,bin]){
   const pairs=shots*channels;
