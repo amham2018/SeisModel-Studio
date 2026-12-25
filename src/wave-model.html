@@ -30,6 +30,9 @@
 <fieldset id="waveFields">
 <label class="wide">Experiment<select id="waveMode"><option value="shot">Shot gathers</option><option value="zero">Zero-offset section (unmigrated)</option></select></label>
 <label class="wide" id="wavePhysicsBox">Waves<select id="wavePhysics"><option value="acoustic">Acoustic (P only)</option><option value="elastic">Elastic (P, S and surface waves)</option></select></label>
+<label class="wide" id="waveQBox" hidden>Attenuation<select id="waveQ"><option value="off">Off</option><option value="uniform">Same Qp and Qs everywhere</option><option value="velocity">From P velocity</option></select></label>
+<label id="waveQpBox" hidden>Qp<input type="number" id="waveQp" value="80" min="10" max="5000" step="any" required></label>
+<label id="waveQsBox" hidden>Qs<input type="number" id="waveQs" value="40" min="10" max="5000" step="any" required></label>
 <label class="wide" id="waveLineBox">Inline<input type="number" id="waveLine" required></label>
 <label>Peak frequency (Hz)<input type="number" id="waveFreq" value="15" min="2" max="80" step="any" required></label>
 <label>Record (s)<input type="number" id="waveRecord" value="3" min="0.1" max="12" step="any" required></label>

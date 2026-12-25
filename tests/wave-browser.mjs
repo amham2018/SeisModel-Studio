@@ -49,8 +49,15 @@ try{
  await page.click('#waveRun');await done();
  for(const [value,code] of [['0',11],['1',12],['2',14]]){await page.selectOption('#waveComponent',value);v=await save();assert.equal(v.byteLength,3600+61*stride);assert.equal(v.getInt16(3600+28),code);const e=peak(3600+20*stride);assert(value==='0'?e<1e-6:e>0,'component '+value+' '+e);}
  assert.match(await page.textContent('#waveGatherTitle'),/Horizontal velocity/);
- await page.evaluate(()=>{const c=D.c;c.anisoMode='TTI';});await page.selectOption('#wavePhysics','acoustic');await page.selectOption('#wavePhysics','elastic');
- assert.match(await page.textContent('#waveStatus'),/Choose Acoustic for TTI/);await page.evaluate(()=>{D.c.anisoMode='None';});
+ // Attenuation and TTI change the traces and are named in the export.
+ // Each run shows the vertical component first.
+ const traces=async()=>{await page.selectOption('#waveComponent','1');v=await save();const t=[];for(let i=20;i<61;i++)for(let j=0;j<ns;j++)t.push(v.getFloat32(3600+i*stride+240+4*j));return t;},change=(a,b)=>Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0)/b.reduce((s,x)=>s+x*x,0)),plain=await traces();
+ await page.selectOption('#waveQ','uniform');assert(await page.isVisible('#waveQp'));await page.fill('#waveQs','5');assert.match(await page.textContent('#waveStatus'),/Check qs/);
+ await page.fill('#waveQp','30');await page.fill('#waveQs','15');assert.match(await page.textContent('#wavePlanText'),/Elastic \/ Attenuation/);await page.click('#waveRun');await done();
+ const lossy=await traces();assert(change(lossy,plain)>.01&&change(lossy,plain)<1,'attenuation '+change(lossy,plain));assert.match(String.fromCharCode(...new Uint8Array(v.buffer,0,800)),/VISCOELASTIC[^]*QP 30 QS 15/);
+ await page.evaluate(()=>{Object.assign(D.c,{anisoMode:'TTI',anisoSource:'Uniform',anisoEps:.2,anisoDelta:.1,anisoTiltMode:'Constant',anisoTilt:30});});await page.selectOption('#waveQ','velocity');assert(!await page.isVisible('#waveQp'));
+ assert.match(await page.textContent('#wavePlanText'),/Attenuation \/ TTI/);await page.click('#waveRun');await done();const tilted=await traces();assert(change(tilted,lossy)>.01&&change(tilted,lossy)<2,'tilt '+change(tilted,lossy));assert.match(String.fromCharCode(...new Uint8Array(v.buffer,0,800)),/TTI VISCOELASTIC/);
+ await page.evaluate(()=>{D.c.anisoMode='None';});
  await page.setViewportSize({width:390,height:844});
  assert(await page.evaluate(()=>$('waveLab').scrollWidth<=$('waveLab').clientWidth+1),'mobile overflow');
  assert.deepEqual(errors,[]);

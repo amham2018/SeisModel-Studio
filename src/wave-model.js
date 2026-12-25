@@ -5,7 +5,7 @@
 const waveLimits={points:4.5,band:2.5,cells:6e6,work:6e10,pml:20,anisoPoints:6,anisoPml:40,elasticPoints:5,elasticDamping:.03};
 
 // Choose spacing from the slowest velocity and time step from the fastest.
-function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,shots=1,aniso=false,elastic=false,seabed=0}){
+function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,shots=1,aniso=false,elastic=false,seabed=0,tilt=false,lossy=false}){
  if(![width,depth,dx,vmin,vmax,freq,record,sample].every(v=>Number.isFinite(v)&&v>0)||!(side>=0))throw Error('Check wave equation settings.');
  if(freq*waveLimits.band>=500/sample)throw Error('Output interval is too coarse for '+freq+' Hz. Use '+Math.floor(500/(freq*waveLimits.band)*.95*4)/4+' ms or less.');
  const target=vmin/(freq*waveLimits.band*(aniso?waveLimits.anisoPoints:elastic?waveLimits.elasticPoints:waveLimits.points));
@@ -15,12 +15,12 @@ function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,
  // A flat seabed belongs half-way between nodes, so elastic runs reduce the vertical spacing to fit.
  const hz=elastic&&seabed?seabed/(Math.ceil(seabed/h-.5-1e-6)+.5):h;
  const stable=.9/(vmax*Math.hypot(1/h,1/hz)*(aniso?.8653:1.2863)),every=Math.ceil(sample/1000/stable),dt=sample/1000/every;
- const pad=Math.ceil(side/h),n=aniso?waveLimits.anisoPml:waveLimits.pml,nx=Math.floor(width/h+1e-9)+1+2*pad,nz=Math.ceil(depth/hz)+1;
+ const pad=Math.ceil(side/h),n=aniso||elastic&&tilt?waveLimits.anisoPml:waveLimits.pml,nx=Math.floor(width/h+1e-9)+1+2*pad,nz=Math.ceil(depth/hz)+1;
  const delay=1.5/freq,lead=Math.ceil(delay/dt),ns=Math.floor(record*1000/sample+1e-9)+1,nt=lead+(ns-1)*every;
  const cells=(nx+2*n)*(nz+(free?1:2)*n);
  if(cells>waveLimits.cells)throw Error('Grid of '+(cells/1e6).toFixed(1)+' million cells exceeds '+waveLimits.cells/1e6+' million. Reduce frequency, depth or side padding.');
  if(cells*nt*shots>waveLimits.work)throw Error('This run is too large ('+(cells*nt*shots/1e9).toFixed(0)+' billion cell updates, limit '+waveLimits.work/1e9+'). Reduce frequency, record length or shots.');
- return {h,hz,dt,every,nx,nz,pad,ns,nt,lead,freq,sample,free,cells,aniso,elastic,points:vmin/(freq*waveLimits.band*h)};
+ return {h,hz,dt,every,nx,nz,pad,ns,nt,lead,freq,sample,free,cells,aniso,elastic,tilt:elastic&&tilt,lossy:elastic&&lossy,points:vmin/(freq*waveLimits.band*h)};
 }
 
 // Leapfrog stepping propagates true frequency W at w = 2/dt·asin(W dt/2).
@@ -51,7 +51,7 @@ function waveCompiled(floats){
   const bytes=Uint8Array.from(atob(waveKernel),c=>c.charCodeAt(0));
   const kernels=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env:{memory}}).exports;
   let next=start;
-  return {velocity:kernels.velocity,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,absorb:kernels.absorb,elasticVelocity:kernels.elasticVelocity,elasticStress:kernels.elasticStress,elasticAbsorb:kernels.elasticAbsorb,array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
+  return {velocity:kernels.velocity,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,absorb:kernels.absorb,elasticVelocity:kernels.elasticVelocity,elasticStress:kernels.elasticStress,elasticAbsorb:kernels.elasticAbsorb,...Object.fromEntries(['Strain','Hooke','Times','Between','Memory'].map(k=>['elastic'+k,kernels['elastic'+k]])),array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
  }catch{return null;}
 }
 
@@ -250,4 +250,4 @@ function waveSegy(traces,ns,sample,lines){
  });
  return b;
 }
-function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+waveSolveElastic+'\nself.onmessage=({data:m})=>{try{const f=v=>self.postMessage({progress:v}),r=m.plan.elastic?waveSolveElastic(m.plan,m.model,m.options,f):(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f);self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}
+function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+elasticTilt+elasticRelaxation+waveSolveElastic+'\nself.onmessage=({data:m})=>{try{const f=v=>self.postMessage({progress:v}),r=m.plan.elastic?waveSolveElastic(m.plan,m.model,m.options,f):(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f);self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}

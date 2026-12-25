@@ -4,7 +4,7 @@ The app's solvers are compared with two independent open-source codes and with e
 
 | Code | Method | Used for |
 |---|---|---|
-| [SPECFEM2D](https://github.com/SPECFEM/specfem2d) 8.1.0 | Spectral elements | Elastic layers, water over rock, free surface, VTI |
+| [SPECFEM2D](https://github.com/SPECFEM/specfem2d) 8.1.0 | Spectral elements | Elastic layers, water over rock, free surface, VTI, TTI, attenuation |
 | [Devito](https://www.devitoproject.org/) 4.8.23 | Finite differences on a finer grid | Marmousi2, acoustic and elastic |
 
 ![App traces drawn over reference traces](validation/overlay.svg)
@@ -25,6 +25,12 @@ Misfit is the RMS difference over the whole record divided by the RMS of the ref
 | | Below seabed, horizontal | 3.2–6.5% | 2.0–4.0% |
 | VTI, three layers, vertical force on the surface | Surface, both components | 2.3–6.9% | 0.9–2.3% |
 | | 400 m deep, both components | 0.2–2.6% | 0.2–1.4% |
+| TTI, three layers dipping 30°, −45° and 0°, vertical force on the surface | Surface, both components | 1.4–3.6% | 0.6–2.7% |
+| | 400 m deep, both components | 0.7–4.0% | 0.8–4.1% |
+| Attenuation, Qp/Qs of 30/15, 60/40 and 150/100, vertical force on the surface | Surface, both components | 3.8–11.0% | 4.1–11.2% |
+| | 300 m deep, both components | 2.2–6.2% | 2.3–6.4% |
+
+**Why attenuation misfits are larger.** They do not fall on a finer grid. Both codes approximate constant Q with three relaxation mechanisms, but choose them differently. With the values SPECFEM2D uses, this solver gives 1.0–8.1% on the default grid. At the largest offset the remaining difference is mostly a time shift of about 1 ms. Leaving attenuation out of this case gives misfits of 63–1255%.
 
 ## Marmousi2 against Devito
 
@@ -47,6 +53,8 @@ The larger acoustic misfits are at offsets of 2 km and more. They fall with grid
 | Same, absorbing surface | 0.04% |
 | Vertical force in water, exact solution | 0.59% |
 | Reciprocity between a surface force and a buried force in VTI layers | 0.20% |
+| P wave in a solid with Qp of 25, propagated from 300 m to 1100 m, exact solution | 0.03% |
+| Reciprocity between a surface force and a buried force in tilted layers with attenuation | 0.38% |
 | Reflections from the side layers, surface waves included | 0.37% |
 
 Exact checks of the acoustic, VTI and TTI solvers are in [wave-equation modelling](WAVE-MODELLING.md) and [VTI and TTI models](ANISOTROPY.md).
@@ -55,8 +63,9 @@ Exact checks of the acoustic, VTI and TTI solvers are in [wave-equation modellin
 
 - **Irregular seabed.** The elastic grid fits a flat seabed exactly. With a seabed on the grid nodes instead, the marine case above gave misfits of 3–20% on a 5 m grid. Expect similar errors for a sloping or rough seabed.
 - **Absorbing surface at long offset.** With the source 50 m below an absorbing top, the acoustic direct wave is off by up to 6.5% at 3 km. The free surface does not have this problem.
+- **Strong contrasts at the model edges.** Random blocks with extreme contrasts can make the absorbing layers unstable. The run then repeats with stronger layers. In a layered test, the strongest setting raised edge reflections from under 1% to 5–32% of the trace, most at long offset. Side padding moves the edges away.
 - **Not compared with another code:** pseudo-acoustic VTI and TTI, zero-offset sections, ray and eikonal methods, and prestack gathers. They have exact or internal checks only.
-- **Not modelled:** attenuation, TTI in elastic waves and 3D propagation.
+- **Not modelled:** 3D propagation.
 
 ## Repeat the comparison
 
@@ -69,4 +78,4 @@ To regenerate the references, build SPECFEM2D and install Devito, then run:
     python validation/specfem.py SPECFEM2D_FOLDER WORK_FOLDER land
     python validation/devito_marmousi2.py elastic
 
-Replace `land` with `marine` or `vti`, and `elastic` with `acoustic`. Case definitions are in `validation/cases.json` and `validation/marmousi2.json`. `tests/wave-validation.mjs` repeats the default-grid comparisons on every release, with elastic Marmousi2 on the 5 m grid.
+Replace `land` with `marine`, `vti`, `tti` or `attenuation`, and `elastic` with `acoustic`. Case definitions are in `validation/cases.json` and `validation/marmousi2.json`. `tests/wave-validation.mjs` repeats the default-grid comparisons on every release, with elastic Marmousi2 on the 5 m grid.

@@ -1,14 +1,13 @@
 # SeisModel Studio — development roadmap
 
-## After v9.0
+## After v9.2
 
 | Priority | Next development |
 |---|---|
-| 1 | Attenuation (Qp and Qs) and TTI in elastic waves |
-| 2 | Irregular shot and receiver geometry, ocean-bottom layouts and SPS import |
-| 3 | Every model, body and anisotropy option in every method and the command line |
-| 4 | Projects that store imported grids, and a run report with versions, parameters and seeds |
-| 5 | 3D wave equation with GPU or desktop computation |
+| 1 | Irregular shot and receiver geometry, ocean-bottom layouts and SPS import |
+| 2 | Every model, body and anisotropy option in every method and the command line |
+| 3 | Projects that store imported grids, and a run report with versions, parameters and seeds |
+| 4 | 3D wave equation with GPU or desktop computation |
 
 The sections below are the history of earlier versions.
 

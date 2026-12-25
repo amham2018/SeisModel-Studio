@@ -4,15 +4,15 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
-export const wave=new Function(read('../src/wave-kernel.js')+read('../src/wave-model.js')+read('../src/wave-elastic.js')+';return {wavePlan,waveLimits,waveSolve,waveSolveAniso,waveSolveElastic,elasticStiffness,elasticAverage,elasticModel}')();
+export const wave=new Function(read('../src/wave-kernel.js')+read('../src/wave-model.js')+read('../src/wave-elastic.js')+';return {wavePlan,waveLimits,waveSolve,waveSolveAniso,waveSolveElastic,elasticStiffness,elasticAverage,elasticModel,elasticMaterial,elasticTilt,elasticRelaxation}')();
 export const cases=JSON.parse(read('cases.json'));
 // Relative RMS difference over the whole record, and the correlation at zero lag.
 export function misfit(a,b){let e=0,q=0,s=0,c=0;for(let j=0;j<a.length;j++){e+=(a[j]-b[j])**2;q+=b[j]**2;s+=a[j]**2;c+=a[j]*b[j];}return {rms:Math.sqrt(e/q),correlation:c/Math.sqrt(q*s)};}
 // Run one case in a window that needs its absorbing layers.
 export function elasticCase(name,{scale=1,half=1400,depth=1500}={}){
  const c=cases[name],{layers,source,fold}=c,cut=(i,x)=>layers[i][0]-(fold?.interface===i?fold.height*Math.cos(2*Math.PI*x/fold.length):0);
- const slow=Math.min(...layers.map(l=>l[2]||l[1])),p=wave.wavePlan({width:2*half,depth,dx:20,vmin:slow/scale,vmax:Math.max(...layers.map(l=>l[1]*Math.sqrt(1+2*Math.max(0,l[4],l[5])))),freq:c.freq,record:c.record,sample:4,free:true,elastic:true,seabed:layers[0][2]?0:layers[0][0]});
- const rows=layers.map(l=>[wave.elasticStiffness(...l.slice(1)),l[3]]),cuts=Array.from({length:p.nx},(_,i)=>layers.slice(0,-1).map((_,k)=>cut(k,source.x-half+i*p.h)));
+ const relaxation=wave.elasticRelaxation(c.freq),slow=Math.min(...layers.map(l=>l[2]||l[1])),p=wave.wavePlan({width:2*half,depth,dx:20,vmin:slow/scale,vmax:Math.max(...layers.map(l=>l[1]*Math.sqrt((1+2*Math.max(0,l[4],l[5]))*relaxation.factor(l[7])[0]))),freq:c.freq,record:c.record,sample:4,free:true,elastic:true,tilt:layers.some(l=>l[6]),lossy:layers.some(l=>l[7]),seabed:layers[0][2]?0:layers[0][0]});
+ const rows=layers.map(([,vp,vs,rho,eps,delta,dip=0,qp=0,qs=0])=>wave.elasticMaterial(vp,vs,rho,{eps,delta,dip:dip*Math.PI/180,qp,qs,relaxation})),cuts=Array.from({length:p.nx},(_,i)=>layers.slice(0,-1).map((_,k)=>cut(k,source.x-half+i*p.h)));
  const model=wave.elasticModel(p,(i,z)=>{let l=0;while(l<cuts[i].length&&z>=cuts[i][l])l++;return rows[l];},8);
  const node=x=>Math.round(x/p.h),out={},started=performance.now();
  for(const r of c.receivers){

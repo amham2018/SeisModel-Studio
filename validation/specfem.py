@@ -39,13 +39,21 @@ def main():
     (work / "DATA/interfaces.dat").write_text("\n".join(text + [str(n) for n in counts]) + "\n")
     models, regions, row = [], [], 1
     for k, i in enumerate(reversed(range(len(layers)))):
-        _, vp, vs, rho, eps, delta = layers[i]
+        _, vp, vs, rho, eps, delta, dip, qp, qs = (layers[i] + [0, 0, 0])[:9]
         if eps or delta:
             c33, c55 = rho * vp**2, rho * vs**2
             c11, c13 = c33 * (1 + 2 * eps), math.sqrt(2 * delta * c33 * (c33 - c55) + (c33 - c55) ** 2) - c55
-            models.append(f"{k+1} 2 {rho}.d0 {c11} {c13} 0 {c33} 0 {c55} {c13} {c13} 0 0 9999 9999")
+            # Rotate the symmetry axis. Beds deepen with x for a positive dip, and z points up here.
+            a = -math.radians(dip)
+            c, s = math.cos(a), math.sin(a)
+            r = np.array([[c * c, s * s, c * s], [s * s, c * c, -c * s], [-2 * c * s, 2 * c * s, c * c - s * s]])
+            t = r.T @ np.array([[c11, c13, 0], [c13, c33, 0], [0, 0, c55]]) @ r
+            models.append(f"{k+1} 2 {rho}.d0 {t[0,0]} {t[0,1]} {t[0,2]} {t[1,1]} {t[1,2]} {t[2,2]} {c13} {c13} 0 0 9999 9999")
         else:
-            models.append(f"{k+1} 1 {rho}.d0 {vp}.d0 {vs}.d0 0 0 9999 9999 0 0 0 0 0 0")
+            # In two dimensions the bulk modulus is the P modulus less the shear modulus.
+            p, m = vp**2, vs**2
+            bulk = (p - m) / (p / qp - m / qs) if qp else 9999
+            models.append(f"{k+1} 1 {rho}.d0 {vp}.d0 {vs}.d0 0 0 {bulk} {qs or 9999} 0 0 0 0 0 0")
         regions.append(f"1 {WIDTH // SIZE} {row} {row + counts[k] - 1} {k+1}")
         row += counts[k]
     par = re.sub(r"(?m)^\d+ [12] .*\n", "", par)
@@ -55,6 +63,7 @@ def main():
     fields = [f for r in case["receivers"] for f in r["fields"]]
     for key, value in dict(NSTEP=round((case["record"] + 0.2) / DT), DT=f"{DT}d0", interfacesfile="interfaces.dat", xmax=f"{WIDTH}.d0", nx=WIDTH // SIZE,
                            PML_BOUNDARY_CONDITIONS=".false.", STACEY_ABSORBING_CONDITIONS=".true.", seismotype="2,4" if "p" in fields else 2, use_existing_STATIONS=".true.",
+                           ATTENUATION_VISCOELASTIC=".true." if any(l[7:] for l in layers) else ".false.", READ_VELOCITIES_AT_f0=".true." if any(l[7:] for l in layers) else ".false.",
                            save_binary_seismograms_single=".false.", output_color_image=".false.", output_postscript_snapshot=".false.", NTSTEP_BETWEEN_OUTPUT_INFO=1000,
                            NTSTEP_BETWEEN_OUTPUT_IMAGES=100000).items():
         put(key, value)

@@ -153,3 +153,64 @@ void elasticAbsorb(int S,int i0,int i1,int j0,int j1,int D,int half,R F0,F T0,F 
   if(V0!=T0)for(int j=j0;j<j1;j++)v[j]=c[D==1?j:i]*(v[j]+l[j]*y[j]);
  }
 }
+// Strains for tilted or lossy media, kept so that several stress terms can use them.
+__attribute__((export_name("elasticStrain")))
+void elasticStrain(int S,int i0,int i1,int j0,int j1,R U,R W,F X0,F Z0,F G0){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  R u=U+o;R w=W+o;F x=X0+o;F z=Z0+o;F g=G0+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const float a=BW(u,S),b=BW(w,1),c=FW(u,1)+FW(w,S);
+   x[j]=a;z[j]=b;g[j]=c;
+  }
+ }
+}
+__attribute__((export_name("elasticHooke")))
+void elasticHooke(int S,int i0,int i1,int j0,int j1,F A,F B,F T,R X0,R Z0,R G0,R c11,R c13,R c33,R c55,int add){
+ const float s=add?1:0;
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  F a=A+o;F b=B+o;F t=T+o;R x=X0+o;R z=Z0+o;R g=G0+o;R e=c11+o;R f=c13+o;R h=c33+o;R m=c55+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const float p=s*a[j]+e[j]*x[j]+f[j]*z[j],q=s*b[j]+f[j]*x[j]+h[j]*z[j],r=s*t[j]+m[j]*g[j];
+   a[j]=CLEAN(p);b[j]=CLEAN(q);t[j]=CLEAN(r);
+  }
+ }
+}
+// O = a b, or O += a b.
+__attribute__((export_name("elasticTimes")))
+void elasticTimes(int S,int i0,int i1,int j0,int j1,F O,R A,R B,int add){
+ const float s=add?1:0;
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  F t=O+o;R a=A+o;R b=B+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++)t[j]=s*t[j]+a[j]*b[j];
+ }
+}
+// Eighth-order interpolation by half a cell along D. shift is 0 toward nodes and D toward half nodes.
+__attribute__((export_name("elasticBetween")))
+void elasticBetween(int S,int i0,int i1,int j0,int j1,R F0,F O,int D,int shift){
+ const float a=1225.f/2048,b=-245.f/2048,c=49.f/2048,d=-5.f/2048;
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  R f=F0+o+shift;F t=O+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++)t[j]=a*(f[j]+f[j-D])+b*(f[j+D]+f[j-2*D])+c*(f[j+2*D]+f[j-3*D])+d*(f[j+3*D]+f[j-4*D]);
+ }
+}
+// Three relaxation mechanisms for one stress component. R0 is the loss per step.
+__attribute__((export_name("elasticMemory")))
+void elasticMemory(int S,int i0,int i1,int j0,int j1,F T,R R0,F M1,F M2,F M3,float a1,float a2,float a3,float b1,float b2,float b3){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  F t=T+o;R r=R0+o;F x=M1+o;F y=M2+o;F z=M3+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const float p=a1*x[j]+b1*r[j],q=a2*y[j]+b2*r[j],s=a3*z[j]+b3*r[j];
+   t[j]-=.5f*(x[j]+p+y[j]+q+z[j]+s);x[j]=CLEAN(p);y[j]=CLEAN(q);z[j]=CLEAN(s);
+  }
+ }
+}

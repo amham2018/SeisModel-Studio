@@ -37,7 +37,7 @@ jobs:
       - run: node tests/quantitative.mjs && node tests/propagation.mjs && node tests/wave-model.mjs && node tests/wave-aniso.mjs
       - run: |
           node tests/wave-validation.mjs marmousi2-elastic & job=$!
-          node tests/wave-elastic.mjs && node tests/wave-validation.mjs land marine vti marmousi2-acoustic && wait $job
+          node tests/wave-elastic.mjs && node tests/wave-validation.mjs land marine vti tti attenuation marmousi2-acoustic && wait $job
       - run: node tests/phase1.mjs && node tests/phase2.mjs && node tests/memory.mjs && node tests/prestack.mjs && node tests/structural.mjs && node tests/dem.mjs && node tests/compute.mjs && node tests/dem-gpu.mjs && node tests/dem-checkpoint.mjs && node tests/acoustic-reference.mjs && node tests/seismic-imaging-reference.mjs && node tests/rtm-reference.mjs && node tests/volume-reference.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium

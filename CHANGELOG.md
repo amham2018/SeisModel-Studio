@@ -1,5 +1,13 @@
 # Changelog
 
+## v9.2.0 — Attenuation and TTI in elastic waves
+
+- Add attenuation to elastic shot gathers, with separate Qp and Qs. Use the same values everywhere or derive them from P velocity. Water has no loss, and a body with its own Qp uses it.
+- Add TTI to elastic shot gathers, with beds or a constant tilt, up to the free surface and the seabed.
+- Compare both with SPECFEM2D in the validation report.
+- Fix elastic runs that could become unstable late in the record where strong contrasts reach the model edges. The run now repeats with stronger edge layers and says so.
+- Elastic results without attenuation or TTI are otherwise unchanged.
+
 ## v9.1.0 — More analogue models
 
 - Add 18 analogue models: Zagros, Southern North Sea Zechstein, Niger Delta, Nile Delta, NW Shelf Australia, Barents Sea, accretionary prism, Pre-Caspian platform, Vaca Muerta clinoforms, Michigan pinnacle reefs, Upper Rhine Graben, Cuu Long basement high, oceanic crust and Moho, buried impact crater, Sleipner CO2 plume, oil sands point bars, offshore wind site, and permafrost with taliks.

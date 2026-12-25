@@ -7,5 +7,11 @@
   "receivers": [{"name": "streamer", "z": 40, "fields": ["p"]}, {"name": "10 m below seabed", "z": 220, "fields": ["vz", "vx"]}]},
  "vti": {"title": "VTI: vertical force on a free surface", "freq": 10, "record": 1.4, "source": {"type": "force", "x": 4000, "z": 0},
   "layers": [[300, 2400, 1100, 2200, 0.2, 0.1], [700, 3000, 1600, 2300, 0.15, 0], [3000, 3800, 2200, 2450, 0.05, 0.05]],
-  "receivers": [{"name": "surface", "z": 0, "fields": ["vz", "vx"]}, {"name": "400 m deep", "z": 400, "fields": ["vz", "vx"]}]}
+  "receivers": [{"name": "surface", "z": 0, "fields": ["vz", "vx"]}, {"name": "400 m deep", "z": 400, "fields": ["vz", "vx"]}]},
+ "tti": {"title": "TTI: vertical force on a free surface", "freq": 10, "record": 1.4, "source": {"type": "force", "x": 4000, "z": 0},
+  "layers": [[300, 2400, 1100, 2200, 0.2, 0.1, 30], [700, 3000, 1600, 2300, 0.15, 0, -45], [3000, 3800, 2200, 2450, 0.05, 0.05, 0]],
+  "receivers": [{"name": "surface", "z": 0, "fields": ["vz", "vx"]}, {"name": "400 m deep", "z": 400, "fields": ["vz", "vx"]}]},
+ "attenuation": {"title": "Attenuation: vertical force on a free surface", "freq": 10, "record": 1.4, "source": {"type": "force", "x": 4000, "z": 0},
+  "layers": [[200, 1800, 800, 2000, 0, 0, 0, 30, 15], [600, 2600, 1300, 2200, 0, 0, 0, 60, 40], [3000, 3600, 2000, 2400, 0, 0, 0, 150, 100]],
+  "receivers": [{"name": "surface", "z": 0, "fields": ["vz", "vx"]}, {"name": "300 m deep", "z": 300, "fields": ["vz", "vx"]}]}
 }
