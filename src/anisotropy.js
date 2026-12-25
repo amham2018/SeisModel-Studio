@@ -97,7 +97,7 @@ function tiltedEvents(c,x,y,events){
 function anisoReflection(a,b,angle){const s=Math.sin(angle*Math.PI/180)**2;return s/2*(b[1]-a[1]+(b[0]-a[0])*s/(1-s));}
 function anisoValidate(c){
  if(!anisotropic(c))return;
- if(c.modelMethod!=='convolution')throw Error('Ray and eikonal methods are isotropic. Choose Convolution, or turn anisotropy off.');
+ if(c.modelMethod!=='convolution')throw Error('This modelling method is isotropic. Choose Conventional 1D convolution, or turn anisotropy off.');
  const fine=(e,d)=>Number.isFinite(e)&&Number.isFinite(d)&&e>-.3&&e<=1&&d>-.3&&d<=1;
  if(c.anisoSource==='From grid'){if(!c.importGrid?.epsValues)throw Error('Import epsilon and delta grids, or choose another anisotropy source.');}
  else if(c.anisoSource==='By layer'){

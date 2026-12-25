@@ -1,5 +1,14 @@
 # Changelog
 
+## v9.6.0 — Five new forward modelling methods
+
+- Adaptive 2D/3D PSF: a fast migrated section with resolution that follows velocity, dip, frequency and Q. Point responses can be analytical, modelled or loaded from a file.
+- Unmigrated zero-offset sections from eikonal Kirchhoff, a one-way wave equation or a full acoustic exploding reflector, with optional WebGPU.
+- Exploding reflector + migration: PSPI, phase shift, Kirchhoff or reverse time, in time or depth.
+- Controls follow the chosen method. The panel estimates memory and time before a run and reports grids after it. Sections are labelled migrated or unmigrated.
+- Convolution remains the default and is unchanged.
+- Methods, limits and measured accuracy are in FORWARD-MODELLING.md.
+
 ## v9.5.0 — Color palettes in every result tab
 
 - Choose a color palette directly on the toolbar of every result tab, with a preview strip.

@@ -1,0 +1,183 @@
+# Forward modelling methods
+
+**Wavelet & sampling → Forward modelling method.** The input is the earth model of the current survey. No shot geometry or gathers are needed.
+
+| Method | Output | Physics | Relative cost | Use it for |
+|---|---|---|---|---|
+| Conventional 1D convolution | Migrated, time or depth | Vertical traces, no lateral resolution limit | 1 | Quick checks, thin beds, flat geology. The default, unchanged |
+| Adaptive 2D/3D PSF | Migrated, time or depth | Local point response that follows velocity, dip limit, frequency and Q | Low | **Recommended** fast migrated section |
+| Exploding reflector + migration | Time or depth migrated | Zero-offset modelling, then PSPI, phase-shift, Kirchhoff or reverse-time migration | Medium to high | Migration effects, aperture, salt flanks, reference images |
+| Eikonal / zero-offset Kirchhoff | Unmigrated, time | First-arrival rays and single scattering | Medium | Diffractions and bow ties, ray-based studies |
+| One-way wave equation | Unmigrated, time | Phase-shift extrapolation with lateral velocity | Low to medium | Unmigrated sections in complex overburden |
+| Acoustic exploding reflector | Unmigrated, time | Full acoustic finite differences at half velocity | Highest | **Recommended** wave-equation reference |
+
+A migrated section and an unmigrated section are different data. The section title, the project and the exported metadata name the type. Unmigrated methods switch the vertical domain to Time, because such a section has no depth axis.
+
+The earlier ray, eikonal and Dijkstra methods remain. They compute angle stacks at migrated positions.
+
+## Conventions
+
+- Two-way time *t*, velocity *v*, depth *z*, frequency *f* in Hz, reflectivity *R*, wavelet *w* with spectrum *W*, dip *θ*.
+- A flat interface at depth *z* gives *R·w(t − 2z/v)* in every method. This fixes amplitude, polarity and phase.
+- *R* = (*Z₂ − Z₁*)/(*Z₂ + Z₁*). With **Constant** density, *Z* is velocity. Choose **Earth model** to include density.
+- As in convolution, the seabed reflection is left out.
+- Gridded models are interpolated along beds between survey bins. An interface lies on a grid sample, so its position is known to half a grid step.
+
+## Adaptive PSF
+
+The image is a sum of point responses, *I(x) = Σ R(x′) h(x − x′; x′)*. For local velocity *v* the response is built in wavenumbers:
+
+*H(k) = W(v|k|/2) · A(θ) / cos θ*,  tan θ = k_h / k_z
+
+- *W(v|k|/2)* ties the vertical and lateral wavelength to velocity and frequency.
+- *A(θ)* is a cosine taper that ends at the chosen aperture. It limits the steepest dip and sets lateral resolution, about *v / (4 f sin θ_max)*.
+- 1/cos θ keeps the amplitude of a dipping bed equal to *R*.
+- Q multiplies *W* by the constant-Q operator for the arrival time, so frequency falls with depth. **Frequency decay** narrows the band in the same way.
+- **Survey aperture** shortens *A* where normal rays leave the survey. **Illumination tilt** turns the aperture.
+- **Gaussian** replaces *A* with a lateral Gaussian that ignores dip.
+
+Velocity, time and position take a small set of reference values. Each reflector is shared between the nearest references with linear weights that sum to one, so the response changes smoothly. Each reference needs one filter. Large surveys are split into overlapping patches. Splitting changes the result by about 0.2%.
+
+**These responses are analytical approximations.** They describe an ideal migration with the correct velocity. They contain no migration artefacts, no overburden focusing and no shadow zones. The wavelet is stretched by the velocity above the interface on both sides of it, as in convolution.
+
+**Modelled** responses are different: isolated scatterers are modelled with the one-way engine, migrated with PSPI, and the images are used as local kernels. They include the overburden and the aperture. They work in 2D kernels and in depth, and they are least reliable next to strong velocity contrasts. **Export modelled PSFs** writes a `seismodel-psf` JSON file and **PSF file** reads one, so measured kernels can be supplied.
+
+## Eikonal / zero-offset Kirchhoff
+
+First-arrival times solve |∇τ|² = 1/v² by factored fast sweeping, second order after a first-order start. The section is
+
+*d(x_r, t) = ∂_t^{1/2} Σ R · B · w(t − 2τ(x, x_r))*
+
+where *B* holds the 2D amplitude, an optional obliquity factor and an optional point-source spreading factor. Arrivals fall between samples by band-limited interpolation.
+
+- First arrivals only. Triplications, later arrivals and energy in shadow zones are missing.
+- Single scattering. No multiples or converted waves.
+- Traveltime tables are kept while velocity is unchanged. A hash of the whole velocity grid controls this, so any velocity edit rebuilds them. A change of density, wavelet or gain does not.
+
+## Acoustic exploding reflector
+
+Reflectors fire at time zero with strength *R*, and waves travel at *v/2* to the surface. Pressure and particle velocity are solved on a staggered grid with order 2, 4 or 8 in space, order 2 in time, corrected for time dispersion, and split absorbing layers on all four sides.
+
+- Grid step: 12, 6.5 or 4.5 points per shortest wavelength for order 2, 4 and 8. Time step: 90% of the stability limit. Both are automatic and reported after a run.
+- Only the current field is stored. Memory does not grow with recording time.
+- Half velocity is exact for primary normal-incidence paths. Multiples appear at wrong times, and paths that go down and up along different routes are missing.
+- WebGPU is used when a physical GPU is available. Automatic skips emulated ones. The CPU takes over if it is missing, too small or fails, and the panel says so.
+
+## One-way wave equation
+
+For each frequency the field moves up one layer at a time with *exp(−2πi k_z Δz)*, *k_z² = (2f/v)² − k_x²*. Several reference velocities per layer are blended (PSPI) and the remainder is corrected in space (split-step). Evanescent waves decay. The lateral grid shrinks at low frequency. Layers without lateral change stay in wavenumbers.
+
+- Diffractions, focusing and later arrivals are included.
+- Dips beyond the aperture, turning waves, backscatter and multiples are not. Accuracy falls at steep angles where velocity changes sharply sideways, for example along salt flanks.
+- 3D surveys run inline by inline. **Full 3D** propagates in both directions.
+
+## Exploding reflector + migration
+
+The zero-offset section is modelled on a padded surface and migrated with the same velocity.
+
+| Migration | Velocity | Output |
+|---|---|---|
+| PSPI | Lateral changes | Depth. The time section is the depth image stretched to vertical time |
+| Phase shift | Average velocity per depth | Depth or stretched time. Wrong positions where velocity varies laterally |
+| Kirchhoff | Time: rms velocity. Depth: eikonal times | Time or depth |
+| Reverse time | Full acoustic | Depth or stretched time |
+
+Modelling and migration use the same velocity, so errors common to both can cancel. The section shows an ideal velocity model.
+
+## Limits common to the new methods
+
+- Isotropic acoustic P waves. VTI and TTI models need convolution.
+- Finite differences, Kirchhoff and one-way (by default) treat each inline as a 2D line.
+- Ghosts, multiples, converted waves and the event-based geological effects are not added. Noise, statics, gain and phase effects are.
+- Q and spreading are applied to unmigrated sections as functions of time.
+- Event isolation, direct-to-disk export and other trace-by-trace tools need convolution. They say so.
+
+## Operators and gradients
+
+In code, `engineOperator(config, inline)` returns one interface for the Kirchhoff and one-way engines:
+
+`forward(reflectivity)`, `adjoint(data)`, `gradient(reflectivity, observed)`, `updateBackground(config)`, `clearCache()`
+
+`gradient` is the derivative of ½‖F r − d‖² **with respect to reflectivity at a fixed background velocity**. It is not a velocity gradient. Changing velocity also changes traveltimes, and those terms are not computed. No velocity gradient is provided.
+
+The adjoints are exact transposes of the discrete forward operators. The finite-difference engine and reverse-time migration are not offered here, because their pair is only an approximate adjoint.
+
+## Measured accuracy
+
+`node tests/forward.mjs` checks these against exact answers (2,000 m/s, 20 Hz Ricker, flat and 25° beds, *R* = 0.09, waveform misfit):
+
+| Method | Flat bed | 25° bed |
+|---|---|---|
+| Adaptive PSF | 0.2% | 0.3% |
+| Kirchhoff | 0.5% | 1.9% |
+| One-way | 2.1% | 2.6% |
+| Acoustic exploding reflector | 6.3% | 5.3% |
+| One-way + PSPI, phase shift or Kirchhoff, depth | 1.8% | 1.8% |
+| Exploding reflector + reverse time, depth | 1.1% | 9.0% |
+
+Diffraction arrival times are within 2.2 ms of the exact hyperbola. The adjoint identity holds to 2 parts in 10⁶, and the reflectivity gradient matches finite differences to 6 parts in 10⁶. Second-order finite differences differ from eighth order by 16%, fourth order by 1.3%.
+
+### Nine models
+
+`node validation/forward-benchmark.mjs`: 101 bins of 20 m, 1600 m deep, 15 Hz Ricker, Balanced accuracy, constant density. Each cell gives misfit / correlation / amplitude ratio. No method was shifted or scaled to fit. The best time or depth shift was zero samples in every case.
+
+Migrated sections, against exploding reflector + reverse-time migration:
+
+| Model | 1D convolution | Adaptive PSF | One-way + PSPI | One-way + Kirchhoff |
+|---|---|---|---|---|
+| Horizontal layers | 19% / 0.98 / 0.96 | 19% / 0.98 / 0.95 | 5% / 1.00 / 1.00 | 6% / 1.00 / 1.00 |
+| Dipping layers, 20° | 26% / 0.97 / 0.97 | 14% / 0.99 / 0.98 | 6% / 1.00 / 0.99 | 8% / 1.00 / 1.00 |
+| Fault | 25% / 0.97 / 0.97 | 21% / 0.98 / 0.96 | 12% / 0.99 / 0.99 | 20% / 0.98 / 0.99 |
+| Wedge / thin bed | 21% / 0.98 / 1.00 | 20% / 0.98 / 1.00 | 4% / 1.00 / 1.00 | 5% / 1.00 / 1.00 |
+| Point diffractors | 111% / 0.74 / 1.62 | 42% / 0.94 / 1.18 | 28% / 0.96 / 0.92 | 29% / 0.96 / 0.93 |
+| Channel | 24% / 0.97 / 0.96 | 20% / 0.98 / 0.97 | 6% / 1.00 / 1.00 | 9% / 1.00 / 1.01 |
+| Strong lateral velocity | 35% / 0.94 / 0.91 | 32% / 0.95 / 0.92 | 7% / 1.00 / 0.96 | 13% / 0.99 / 0.98 |
+| Salt | 68% / 0.75 / 0.94 | 60% / 0.81 / 0.92 | 59% / 0.83 / 1.01 | 42% / 0.92 / 1.06 |
+| Complex, finely layered | 50% / 0.88 / 1.01 | 32% / 0.95 / 0.97 | 38% / 0.93 / 0.92 | 39% / 0.92 / 0.97 |
+
+Unmigrated sections, against the acoustic exploding reflector:
+
+| Model | One-way | Kirchhoff |
+|---|---|---|
+| Horizontal layers | 6% / 1.00 / 1.00 | 6% / 1.00 / 1.00 |
+| Dipping layers, 20° | 8% / 1.00 / 1.00 | 8% / 1.00 / 1.00 |
+| Fault | 10% / 0.99 / 0.99 | 19% / 0.98 / 0.99 |
+| Wedge / thin bed | 6% / 1.00 / 1.00 | 5% / 1.00 / 1.00 |
+| Point diffractors | 19% / 0.98 / 0.95 | 22% / 0.98 / 0.93 |
+| Channel | 8% / 1.00 / 1.00 | 9% / 1.00 / 1.00 |
+| Strong lateral velocity | 15% / 0.99 / 0.97 | 8% / 1.00 / 1.00 |
+| Salt | 16% / 0.99 / 0.99 | 26% / 0.97 / 1.09 |
+| Complex, finely layered | 42% / 0.91 / 0.91 | 39% / 0.92 / 0.90 |
+
+Reading the table:
+
+- The reference is itself a model with limits. Reverse-time images have an aperture and no illumination compensation, so differences include both sides.
+- Flat layers differ by about 19% for convolution and PSF, because both stretch the wavelet with the velocity above each interface. Peaks are in the right place.
+- PSF improves on convolution most for diffractors, dips and complex structure, and little for flat or thin beds.
+- Below and beside salt, all fast migrated methods differ from the reference by 40–70%. Use reverse time there.
+- In finely layered models the acoustic engine also carries internal multiples and scattering losses. The single-scattering methods do not.
+
+### Cost
+
+Complex model, one process alone, Intel(R) Xeon(R) Processor @ 2.30GHz, one thread, Node v22.24.0. Memory is growth above an idle process.
+
+| Method | Seconds | MiB |
+|---|---|---|
+| 1D convolution | 0.25 | 10 |
+| Adaptive PSF | 0.28 | 66 |
+| Exploding reflector + RTM | 12.46 | 130 |
+| One-way + PSPI | 1.36 | 49 |
+| One-way + Kirchhoff | 5.99 | 69 |
+| Acoustic exploding reflector | 5.85 | 91 |
+| One-way | 0.81 | 34 |
+| Kirchhoff | 2.54 | 75 |
+
+Other measurements on the same computer: a 3D PSF survey of 121 × 31 bins × 600 samples took 4.4 s on one thread. The default 2D model (241 bins, 9.6 km, 20 Hz) took 13.5 s for one-way and 11.2 s for one-way + PSPI on three threads.
+
+The WebGPU solver agreed with the CPU to 5 × 10⁻⁷ on a software GPU. It has not been run on a physical GPU, so no GPU speed or GPU memory figure is given.
+
+### Examples
+
+![Example sections](validation/forward-examples.png)
+
+Fault, point diffractors and salt. Left to right: velocity, adaptive PSF, exploding reflector + reverse-time migration (depth), then Kirchhoff, one-way and acoustic exploding reflector (unmigrated, time). The velocity functions are in `validation/forward-benchmark.mjs`. Redraw with `node validation/forward-figure.mjs`.

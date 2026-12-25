@@ -1,4 +1,4 @@
-# SeisModel Studio 9.5.0
+# SeisModel Studio 9.6.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -13,6 +13,10 @@
 Drag the header of **Properties**, **Earth model** or **Seismic section** to reorder the three panels. The dotted handle also takes the arrow keys. **Workspace settings** offers the same choices, saves them as named layouts and resets them.
 
 Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-click to fit, and press M to measure. **Advanced display** holds style, palette, polarity, wiggle settings, grid and velocity overlay. The link button follows the main section. Event isolation, ray paths, survey QC and bookmarks stay with the main section, because they need the full model.
+
+### Forward modelling methods
+
+**Wavelet & sampling → Forward modelling method** offers convolution, an adaptive point-spread method, zero-offset Kirchhoff, an acoustic exploding reflector, a one-way wave equation, and exploding reflector with migration. Sections are labelled migrated or unmigrated. See [methods, limits and measured accuracy](FORWARD-MODELLING.md).
 
 ### Wave-equation modelling
 

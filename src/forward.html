@@ -1,0 +1,30 @@
+<div id="enginePanel" hidden>
+<p class="note" id="engineNote"></p>
+<div class="grid">
+<div data-for="ermmig"><label for="engineBase">Modelling engine</label><select id="engineBase"><option value="oneway">One-way</option><option value="erm">Acoustic</option><option value="kirchhoff">Kirchhoff</option></select></div>
+<div data-for="ermmig"><label for="engineMigration">Migration method</label><select id="engineMigration"><option value="oneway">PSPI (depth)</option><option value="phaseshift">Phase shift v(z)</option><option value="kirchhoff">Kirchhoff</option><option value="rtm">Reverse time</option></select></div>
+<div><label for="engineAccuracy">Accuracy and speed</label><select id="engineAccuracy"><option>Fast</option><option selected>Balanced</option><option>Accurate</option></select></div>
+<div><label for="engineAngle">Aperture, largest dip (°)</label><input id="engineAngle" type="number" min="10" max="80" value="60"/></div>
+<div data-for="psf"><label for="psfKernel">Point response</label><select id="psfKernel"><option value="Band-limited">Dip-dependent</option><option value="Gaussian">Gaussian</option><option value="Modelled">Modelled (depth)</option><option value="Loaded">File (depth)</option></select></div>
+<div><label for="engineDensity">Density</label><select id="engineDensity"><option value="Constant">Constant</option><option value="Model">Earth model</option></select></div>
+<div><label for="engineQ">Q (0 = none)</label><input id="engineQ" data-mirror="qFactor" type="number" min="0" max="5000" value="0"/></div>
+</div>
+<div data-for="kernel-Modelled kernel-Loaded" class="grid"><button type="button" id="psfExport" disabled>Export modelled PSFs</button><div><label for="psfFile">PSF file</label><input id="psfFile" type="file" accept=".json,application/json"/></div><p class="note" id="psfFileInfo"></p></div>
+<details><summary>Advanced modelling settings</summary><div class="grid">
+<div><label for="engineHigh">Highest frequency (Hz, 0 = automatic)</label><input id="engineHigh" type="number" min="0" max="500" value="0"/></div>
+<div data-for="psf"><label for="psfEdge">Survey aperture</label><select id="psfEdge"><option>Off</option><option>Survey edges</option></select></div>
+<div data-for="psf"><label for="psfTilt">Illumination tilt (°)</label><input id="psfTilt" type="number" min="-45" max="45" value="0"/></div>
+<div data-for="psf"><label for="psfBlur">Extra lateral blur (m)</label><input id="psfBlur" type="number" min="0" max="2000" value="0"/></div>
+<div data-for="psf"><label for="psfSize">Kernel half-width (wavelengths)</label><input id="psfSize" type="number" min="3" max="20" value="6"/></div>
+<div data-for="base-kirchhoff base-erm base-oneway"><label for="engineSmooth">Velocity smoothing (m)</label><input id="engineSmooth" type="number" min="0" max="1000" value="0"/></div>
+<div data-for="base-kirchhoff base-erm base-oneway"><label for="enginePad">Edge padding (m)</label><input id="enginePad" type="number" min="0" max="5000" value="600"/></div>
+<div data-for="base-kirchhoff"><label for="kirOblique">Obliquity factor</label><select id="kirOblique"><option>On</option><option>Off</option></select></div>
+<div data-for="base-kirchhoff"><label for="kirSpread">Geometrical spreading</label><select id="kirSpread"><option value="None">Off</option><option value="Point source">On</option></select></div>
+<div data-for="base-erm mig-rtm"><label for="engineOrder">Finite-difference order</label><select id="engineOrder"><option value="8">8 (fastest)</option><option>4</option><option>2</option></select></div>
+<div data-for="base-erm mig-rtm"><label for="enginePML">Absorbing boundary (cells)</label><select id="enginePML"><option>20</option><option>40</option></select></div>
+<div data-for="base-erm"><label for="engineBackend">Compute on</label><select id="engineBackend"><option>Automatic</option><option>CPU</option><option>GPU</option></select></div>
+<div id="engineDimsBox"><label for="engineDims">3D surveys</label><select id="engineDims"><option value="Each inline">Each inline</option><option value="Full 3D">Full 3D</option></select></div>
+<div><label for="engineThreads">CPU threads</label><select id="engineThreads" data-mirror="cpuThreads"></select></div>
+</div></details>
+<p class="note" id="engineInfo" aria-live="polite"></p>
+</div>

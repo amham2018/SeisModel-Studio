@@ -89,9 +89,9 @@
     const rayButton=action('rays','Toggle ray paths',()=>$('rayVisible').click());
     function readout(){
         const m=D?.c.modelMethod;
-        method.textContent=({ray:'PP rays',fmm:'Fast marching',eikonal:'Fast sweeping',dijkstra:'Dijkstra',convolution:'Convolution'})[m]||'Seismic';
+        method.textContent=({ray:'PP rays',fmm:'Fast marching',eikonal:'Fast sweeping',dijkstra:'Dijkstra',convolution:'Convolution',...Object.fromEntries(Object.entries(engineNames).map(([k,v])=>[k,v+(engineUnmigrated(k)?' / unmigrated zero-offset':' / migrated')]))})[m]||'Seismic';
         level.value='Gain '+num('gain').toFixed(1)+'×';
-        rayButton.hidden=!m||m==='convolution';
+        rayButton.hidden=!m||m==='convolution'||!!engineNames[m];
         rayButton.setAttribute('aria-pressed',String($('rayVisible').checked));
         focusButton.setAttribute('aria-pressed',String(!!document.documentElement.dataset.focus));
     }
