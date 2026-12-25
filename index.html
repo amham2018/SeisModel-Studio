@@ -14,7 +14,7 @@ It does not revoke permissions granted for earlier releases. Third-party
 materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
-<html lang="en"><head><meta charset="utf-8"/><style>@layer shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="9.9.0"/><title>SeisModel Studio v9.9.0</title><style>
+<html lang="en"><head><meta charset="utf-8"/><style>@layer pro,shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="9.9.0"/><title>SeisModel Studio v9.9.0</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55}
 
@@ -26881,7 +26881,7 @@ function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',s
   text(labelX,labelY,ylabel,'middle',{transform:'rotate(-90 '+labelX+' '+labelY+')','dominant-baseline':'central','font-size':10,'font-weight':500,'class':'studio-native-y-label'});
  }
  if(xlabel)text((L+R)/2,B+23,xlabel,'middle',{'font-size':compact?10:11,'font-weight':500});
- if(legend){node('rect',{x:R+1,y:T-14,width:w-R-1,height:B-T+14,fill:bg});const x=R+5,bw=8;for(let j=0;j<128;j++){const c=velocityColor(5600-j/127*4100);node('rect',{x,y:T+j*(B-T)/128,width:bw,height:(B-T)/128+.3,fill:'rgb('+c.join(',')+')'});}node('rect',{x,y:T,width:bw,height:B-T,fill:'none',stroke:'#8a9ba8','stroke-width':.6});text(x,T-5,legend.unit,'start',{'font-size':9});for(let i=0;i<=4;i++){const y=T+i*(B-T)/4;node('path',{d:'M '+(x+bw)+' '+y+' h 3',stroke:'#8a9ba8','stroke-width':.7});text(x+bw+3,y,legend.labels[i],'start',{'font-size':9,'dominant-baseline':'middle'});}}
+ if(legend){node('rect',{x:R+1,y:T-14,width:w-R-1,height:B-T+14,fill:bg});const x=R+5,bw=8;for(let j=0;j<128;j++){const c=velocityColor(5600-j/127*4100);node('rect',{x,y:T+j*(B-T)/128,width:bw,height:(B-T)/128+.3,fill:'rgb('+c.join(',')+')'});}node('rect',{x,y:T,width:bw,height:B-T,fill:'none',stroke:'#8a9ba8','stroke-width':.6});text(x,T-10,legend.unit,'start',{'font-size':9});for(let i=0;i<=4;i++){const y=T+i*(B-T)/4;node('path',{d:'M '+(x+bw)+' '+y+' h 3',stroke:'#8a9ba8','stroke-width':.7});text(x+bw+3,y,legend.labels[i],'start',{'font-size':9,'dominant-baseline':'middle'});}}
 }
 function studioTickList(n,format){return Array.from({length:n+1},(_,i)=>({f:i/n,label:String(format(i/n))}));}
 const studioPlotSizes=new WeakMap();
@@ -44126,4 +44126,394 @@ const fieldData=(()=>{
 })();
 </script>
 
+<style>/* Desktop frame: menu bar, options bar, tool strip, document area and docked panels.
+   This layer is declared first, so its important rules win over the older shell. */
+@layer pro {
+:root[data-theme]{
+ --font:"Segoe UI",-apple-system,"Helvetica Neue","Noto Sans","Liberation Sans",Arial,sans-serif!important;
+ --mono:var(--font)!important;--typeface:var(--font)!important;
+ --ws-size:12px!important;--ws-control:22px!important;--ws-radius:2px!important;--ws-shadow:0 4px 14px #0007!important;
+ --pro-pick:#f0a030!important;
+}
+:root[data-theme=dark]{
+ --bg:#1f1f1f!important;--bar:#3a3a3a!important;--panel:#333!important;--seg:#444!important;
+ --line:#242424!important;--line2:#565656!important;--line3:#777!important;
+ --text:#dcdcdc!important;--text2:#cfcfcf!important;--textStrong:#f2f2f2!important;--muted:#ababab!important;
+ --accent:#e2e2e2!important;--ws-primary:#5c5c5c!important;--ws-primary-hover:#6a6a6a!important;
+ --ws-input:#262626!important;--ws-hover:#4a4a4a!important;--ws-tint:#505050!important;--ws-edge:#8a8a8a!important;
+ --ws-success:#8fc08f!important;--ws-warning:#e5b25d!important;--ws-danger:#e58b7b!important;--pro-doc:#292929!important;--pro-sel:#5a5a5a!important;
+}
+:root[data-theme=light]{
+ --bg:#b9b9b9!important;--bar:#dcdcdc!important;--panel:#e8e8e8!important;--seg:#f2f2f2!important;
+ --line:#b4b4b4!important;--line2:#9a9a9a!important;--line3:#777!important;
+ --text:#1c1c1c!important;--text2:#2a2a2a!important;--textStrong:#000!important;--muted:#4c4c4c!important;
+ --accent:#1c1c1c!important;--ws-primary:#4a4a4a!important;--ws-primary-hover:#333!important;
+ --ws-input:#fff!important;--ws-hover:#cfcfcf!important;--ws-tint:#c4c4c4!important;--ws-edge:#777!important;
+ --ws-success:#2c6b2c!important;--ws-warning:#7c4c00!important;--ws-danger:#a1281c!important;--pro-doc:#f7f7f7!important;--pro-sel:#c2c2c2!important;--pro-pick:#c46a00!important;
+}
+body *{letter-spacing:0!important;text-transform:none!important}
+.topbar,#wsExplorer,#wsRail,#jumpToSection,#wsSplitGrip:not(:hover,:focus){box-shadow:none!important}
+.topbar,#wsExplorer{display:none!important}
+
+/* Menu bar */
+#proMenu{display:flex!important;align-items:stretch!important;height:28px!important;flex:none!important;background:var(--bar)!important;color:var(--text)!important;font:12px var(--font)!important;border-bottom:1px solid var(--line)!important;position:relative!important;z-index:40!important;padding-right:6px!important}
+#proMenu .pro-name{display:flex!important;align-items:center!important;padding:0 14px 0 12px!important;font-weight:700!important;color:var(--textStrong)!important}
+#proMenu>[role=menubar]{display:flex!important}
+#proMenu [role=menubar]>button{all:unset!important;box-sizing:border-box!important;padding:0 9px!important;height:27px!important;line-height:27px!important;cursor:default!important;font:12px/27px var(--font)!important}
+#proMenu [role=menubar]>button:is(:hover,[aria-expanded=true]){background:var(--ws-hover)!important}
+#proMenu [role=menubar]>button:focus-visible{outline:1px solid var(--pro-pick)!important;outline-offset:-2px!important}
+#proMenu #wsName{all:unset!important;margin:0 auto!important;line-height:27px!important;font:12px/27px var(--font)!important;color:var(--muted)!important;cursor:default!important;max-width:320px!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+#proMenu #wsName:is(:hover,:focus-visible){color:var(--textStrong)!important;text-decoration:underline!important}
+#proMenu .b-search{margin:3px 0!important}
+#proMenu #bFind{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:6px!important;width:190px!important;height:21px!important;padding:0 7px!important;background:var(--ws-input)!important;border:1px solid var(--line2)!important;color:var(--muted)!important;font:12px var(--font)!important;cursor:text!important;white-space:nowrap!important;overflow:hidden!important}
+#proMenu #bFind svg{width:12px!important;height:12px!important}
+#proMenu #bFind kbd{border:0!important;padding:0!important;font:11px var(--font)!important}
+#bSearchPanel{top:29px!important;border-radius:0!important}
+.pro-drop{position:fixed!important;z-index:200!important;min-width:232px!important;max-height:calc(100vh - 40px)!important;overflow:auto!important;background:var(--panel)!important;border:1px solid var(--line2)!important;box-shadow:var(--ws-shadow)!important;padding:4px 0!important;font:12px var(--font)!important;color:var(--text)!important}
+.pro-drop button{all:unset!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:22px 1fr auto!important;width:100%!important;min-height:24px!important;line-height:24px!important;padding-right:14px!important;cursor:default!important;white-space:nowrap!important}
+.pro-drop button i{font-style:normal!important;text-align:center!important}
+.pro-drop button kbd{all:unset!important;color:var(--muted)!important;padding-left:28px!important;font:11px/24px var(--font)!important}
+.pro-drop button:is(:focus,:hover){background:var(--pro-sel)!important;color:var(--textStrong)!important}
+.pro-drop button:disabled{color:var(--line3)!important}
+.pro-drop hr{border:0!important;border-top:1px solid var(--line2)!important;margin:4px 0!important}
+
+/* Options bar */
+#modelingWorkflow{height:34px!important;padding:0 8px!important;gap:10px!important;background:var(--panel)!important;border-bottom:1px solid var(--line)!important;font:12px var(--font)!important}
+#modelingWorkflow>:is(#wsLeft,#wsRight,#advancedToolsPicker,#wsPreset){display:none!important}
+#modelingWorkflow button{border-radius:2px!important;height:24px!important;min-height:24px!important;font:12px var(--font)!important}
+#proTool{min-width:150px!important;color:var(--textStrong)!important;white-space:nowrap!important}
+#wsLayouts{border-inline-start:1px solid var(--line2)!important;padding-inline:8px!important;gap:2px!important}
+#wsLayouts button{width:26px!important;padding:0!important}
+#modelingWorkflow #displayPosition{display:flex!important;align-items:center!important;gap:14px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;width:auto!important}
+#modelingWorkflow #displayPosition[hidden]{display:none!important}
+#modelingWorkflow #displayPosition>div{display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;width:auto!important}
+#modelingWorkflow #displayPosition label{font:12px var(--font)!important;color:var(--muted)!important;white-space:nowrap!important}
+#modelingWorkflow #displayPosition select{width:140px!important}
+#modelingWorkflow #displayPosition input[type=range]{width:120px!important}
+#modelingWorkflow #displayPosition output{order:3!important;min-width:42px!important;font:12px var(--font)!important;color:var(--text)!important}
+#wsExecution{border:0!important;gap:8px!important;padding:0!important}
+#modelingWorkflow #run{background:var(--ws-primary)!important;color:#fff!important;border:1px solid var(--line3)!important;padding-inline:14px!important;font-weight:600!important}
+#modelingWorkflow #run:hover{background:var(--ws-primary-hover)!important}
+#modelingWorkflow #run svg{width:11px!important;height:11px!important;fill:currentColor!important}
+input:is([type=checkbox],[type=radio],[type=range]){accent-color:#8c8c8c!important}
+
+/* Tool strip */
+#proTools{order:-1!important;width:36px!important;flex:none!important;background:var(--bar)!important;border-right:1px solid var(--line)!important;display:flex!important;flex-direction:column!important;align-items:center!important;padding-top:5px!important;gap:1px!important;overflow:hidden auto!important}
+#proTools button{all:unset!important;box-sizing:border-box!important;width:28px!important;height:27px!important;flex:none!important;display:grid!important;place-items:center!important;border:1px solid transparent!important;color:var(--text)!important}
+#proTools button:hover{background:var(--ws-hover)!important}
+#proTools button[aria-pressed=true]{background:var(--bg)!important;border-color:var(--line3)!important;color:var(--textStrong)!important}
+#proTools button:focus-visible{outline:1px solid var(--pro-pick)!important}
+#proTools button:disabled{opacity:.35!important}
+#proTools svg{width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.5!important;stroke-linejoin:miter!important}
+#proTools hr{width:22px!important;border:0!important;border-top:1px solid var(--line2)!important;margin:4px 0!important;flex:none!important}
+
+/* Documents */
+#wsStage #workspace>article{padding:0!important;background:var(--bg)!important;grid-template-rows:27px minmax(0,1fr)!important;grid-template-columns:minmax(0,var(--ws-a)) 4px minmax(0,var(--ws-b))!important;overflow:hidden!important}
+[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:27px minmax(0,var(--ws-a)) 4px minmax(0,var(--ws-b))!important}
+[data-layout=stack] #wsSplitGrip{height:4px!important}
+#wsSplitGrip{background:var(--bg)!important;border-radius:0!important;width:4px!important}
+#wsDeck{background:var(--bg)!important;gap:0!important;align-items:stretch!important}
+#wsDeck .studio-result-tabs{gap:0!important;margin:0!important}
+#wsDeck .studio-result-tabs button{border:0!important;border-right:1px solid var(--line)!important;border-radius:0!important;background:var(--bar)!important;color:var(--muted)!important;height:27px!important;padding:0 14px!important;font:12px var(--font)!important}
+#wsDeck .studio-result-tabs button[aria-selected=true]{background:var(--pro-doc)!important;color:var(--textStrong)!important;border-bottom:0!important}
+#wsDeckActions{display:none!important}
+#workspace article>:is(.seismic-section,.model-section){--panel:var(--pro-doc)!important;background:var(--pro-doc)!important;border:0!important;border-radius:0!important;padding:0!important}
+#workspace article .pro-head{display:flex!important;align-items:center!important;gap:2px!important;height:28px!important;flex:none!important;padding:0 6px 0 10px!important;font:12px var(--font)!important;color:var(--text)!important;overflow:hidden!important;white-space:nowrap!important}
+.pro-head>strong{font-weight:600!important;color:var(--textStrong)!important;margin-right:auto!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#workspace article>section>h2{display:none!important}
+#workspace article .pro-head :is(.property-tabs,.plot-actions){display:flex!important;gap:1px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;min-height:0!important;width:auto!important}
+#workspace article .pro-head button{height:22px!important;min-height:22px!important;border:1px solid transparent!important;background:none!important;border-radius:2px!important;color:var(--text)!important;font:12px var(--font)!important;padding:0 7px!important;width:auto!important}
+#workspace article .pro-head button:hover{background:var(--ws-hover)!important}
+#workspace article .pro-head button[aria-pressed=true]{background:var(--pro-sel)!important;color:var(--textStrong)!important}
+#workspace article .pro-head .plot-actions>:is(.plot-method,#openVolume,#openQuality,#wsLink,#wsInspect,button:has([data-icon=focus]),button:has([data-icon=fit]),button:has([data-icon=rays])){display:none!important}
+#workspace article .pro-head output{font:12px var(--font)!important;min-width:62px!important;text-align:center!important}
+#workspace article .studio-plot-frame{border:0!important;border-radius:0!important;margin:0!important;background:var(--pro-doc)!important}
+#workspace article .studio-plot-frame canvas{border:0!important;border-radius:0!important}
+#sectionFooter,#modelnote{padding:0 10px!important;margin:0!important;height:22px!important;align-items:center!important;color:var(--muted)!important}
+#modelnote{line-height:22px!important}
+.pro-pick{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;overflow:hidden!important}
+.pro-pick path{fill:none!important;stroke:var(--pro-pick)!important;stroke-width:1.6!important;vector-effect:non-scaling-stroke!important}
+.pro-pick path.under{stroke:#000!important;stroke-opacity:.65!important;stroke-width:3.4!important}
+[data-tool=select] #model{cursor:default!important}
+
+#workspace .studio-native-title{display:none!important}
+
+/* Docked panels */
+#workspace>aside{background:var(--panel)!important;border-left:1px solid var(--line)!important}
+#workspace>aside>:is(.desktop-controls-label,#wsInspectorTools){display:none!important}
+.pro-tabs{display:flex!important;flex:none!important;height:26px!important;background:var(--bg)!important;font:12px var(--font)!important;overflow:hidden!important}
+.pro-tabs button{all:unset!important;box-sizing:border-box!important;padding:0 8px!important;height:26px!important;line-height:26px!important;color:var(--muted)!important;font:12px/26px var(--font)!important;border-right:1px solid var(--line)!important;background:var(--bar)!important;flex:0 0 auto!important}
+#workspace>aside>.pro-tabs[role=tablist] button{flex:1 1 auto!important;padding:0 3px!important;text-align:center!important}
+.pro-tabs button:hover{color:var(--textStrong)!important}
+.pro-tabs button[aria-selected=true]{background:var(--panel)!important;color:var(--textStrong)!important}
+.pro-tabs button:focus-visible{outline:1px solid var(--pro-pick)!important;outline-offset:-2px!important}
+#proModel{display:flex!important;flex-direction:column!important;flex:0 0 44%!important;min-height:0!important;border-bottom:3px solid var(--bg)!important;font:12px var(--font)!important;color:var(--text)!important}
+#proLayers{flex:1!important;min-height:0!important;overflow:auto!important;background:var(--ws-input)!important;outline-offset:-1px!important}
+#proLayers:focus-visible{outline:1px solid var(--pro-pick)!important}
+#proLayers div{display:grid!important;grid-template-columns:18px 1fr 62px 66px!important;gap:7px!important;align-items:center!important;height:21px!important;padding:0 9px 0 7px!important;border-bottom:1px solid var(--line)!important;font-variant-numeric:tabular-nums!important}
+#proLayers div:hover{background:var(--ws-hover)!important}
+#proLayers div[aria-selected=true]{background:var(--pro-sel)!important;color:var(--textStrong)!important}
+#proLayers span:nth-child(n+3){text-align:right!important}
+#proLayers i{width:16px!important;height:13px!important;border:1px solid #0008!important}
+.pro-cols{display:grid!important;grid-template-columns:18px 1fr 62px 66px!important;gap:7px!important;padding:4px 9px 4px 7px!important;color:var(--muted)!important;flex:none!important;border-bottom:1px solid var(--line)!important;overflow-y:scroll!important;scrollbar-color:transparent transparent!important}
+.pro-cols span:nth-child(n+3){text-align:right!important}
+#proEdit{flex:none!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 12px!important;padding:8px 9px!important}
+#proEdit label{display:grid!important;grid-template-columns:1fr 66px!important;gap:6px!important;align-items:center!important;color:var(--text)!important;font:12px var(--font)!important}
+#proEdit input{width:66px!important;box-sizing:border-box!important;height:21px!important;min-height:21px!important;background:var(--ws-input)!important;border:1px solid var(--line2)!important;border-radius:0!important;color:var(--text)!important;text-align:right!important;font:12px var(--font)!important;padding:0 4px!important;appearance:textfield!important}
+#proEdit input:focus{outline:1px solid var(--pro-pick)!important}
+#proEdit p{grid-column:1/-1!important;margin:0!important;color:var(--muted)!important;line-height:1.35!important}
+#proEdit footer{grid-column:1/-1!important;display:flex!important;gap:5px!important}
+#proEdit footer button{all:unset!important;box-sizing:border-box!important;height:22px!important;line-height:20px!important;padding:0 9px!important;border:1px solid var(--line2)!important;background:var(--seg)!important;font:12px/20px var(--font)!important}
+#proEdit footer button:hover{background:var(--ws-hover)!important}
+#proEdit footer button:focus-visible{outline:1px solid var(--pro-pick)!important}
+#proEdit [disabled]{opacity:.45!important}
+#proDisplay{flex:1!important;min-height:0!important;overflow:auto!important;padding:8px 10px!important}
+#proDisplay>details>summary{font:600 12px var(--font)!important;border:0!important;background:none!important;padding:5px 0!important}
+#proDisplay>details{border:0!important;background:none!important;margin:0!important;padding:0!important}
+[data-pro-page=display] #parameterScroll,html:not([data-pro-page=display]) #proDisplay{display:none!important}
+#workspace #parameterScroll{padding:8px 10px!important}
+#workspace #parameterScroll :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,button,textarea,details,fieldset),#proDisplay :is(input:not([type=range]),select,button){border-radius:0!important}
+#parameterScroll h2{font:600 12px var(--font)!important}
+#parameterScroll .group-heading{font:600 12px var(--font)!important;color:var(--text)!important}
+#wsStage #wsCompute{border-radius:0!important}
+#proDisplay .display-modes>div{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important}
+#proDisplay .display-modes span{border-radius:0!important;font:12px var(--font)!important;padding:4px 2px!important;text-align:center!important}
+#proDisplay .display-tabs button{padding:3px 5px!important;font:12px var(--font)!important}#proDisplay .display-tabs button svg{display:none!important}
+#proDisplay .display-tabs{gap:2px!important;flex-wrap:nowrap!important}
+#wsCompute{border-top:1px solid var(--line)!important;padding:4px 10px!important;font:12px var(--font)!important}
+
+/* Status bar and windows */
+#wsStatus{height:23px!important;background:var(--bar)!important;border:0!important;border-top:1px solid var(--line)!important;font:11px var(--font)!important}
+#wsStatus :is(#progress){height:5px!important;accent-color:#9a9a9a!important}
+#progress::-webkit-progress-bar{background:var(--bg)!important}#progress::-webkit-progress-value{background:#9a9a9a!important}
+#wsStatus :is(#status,#liveInfo){color:var(--text)!important}
+#studioResourceMonitor .sr-metric:has(#studioResourceMemory){border-right:0!important}
+#studioResourceMonitor .sr-metric:not(:has(#studioResourceMemory)){display:none!important}
+#wsStatus button{height:21px!important;min-height:21px!important;border-radius:0!important;font:11px var(--font)!important}
+#studioResourceDetails{bottom:23px!important}
+dialog,dialog :is(button,input:not([type=radio]),select,textarea,canvas,fieldset,section,details,summary),[role=dialog]{border-radius:0!important}
+dialog::backdrop{background:#0007!important}
+.pro-hidden #workspace>aside,.pro-hidden #proTools,[data-focus] :is(#proMenu,#proTools){display:none!important}
+@media(max-width:950px){
+ #proMenu [role=menubar]{overflow:auto!important}#proMenu :is(.b-search,#wsName){display:none!important}
+ #workspace>aside{top:63px!important;bottom:24px!important}
+ #modelingWorkflow>:is(#wsRight){display:inline-flex!important}#proTool,#wsLayouts{display:none!important}
+}
+}
+</style>
+<script>// Desktop frame around the existing controls. Every command runs the control that already exists.
+(()=>{
+'use strict';
+const root=document.documentElement,by=id=>document.getElementById(id),one=s=>document.querySelector(s);
+const make=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+const press=id=>()=>by(id).click(),shell=window.studioShell;
+const page=i=>()=>{shell.step(i);show('settings')};
+const named=(area,text)=>()=>[...document.querySelectorAll(area+' button')].find(b=>b.textContent.trim()===text)?.click();
+const toggled=id=>()=>by(id).getAttribute('aria-pressed')==='true';
+const regional=()=>document.body.dataset.modelingWorkflow==='regional';
+
+/* Menus: label, command, shortcut, state. A null entry draws a line. */
+const property=(label,key)=>[label,()=>one('[data-property='+key+']').click(),'',()=>one('[data-property='+key+']').getAttribute('aria-pressed')==='true'];
+const view=(label,key)=>[label,()=>shell.layout(key),'',()=>root.dataset.layout===key];
+const menus={
+ File:()=>[['Open project…',press('workflowLoad'),'Ctrl+O'],['Save project',press('wsSave'),'Ctrl+S'],['Save as…',()=>window.studioProjects.saveAs(),'Ctrl+Shift+S'],['Projects and recovery…',press('wsModelName')],null,
+  ['Import velocity grid…',page(1)],['Dataset library…',named('#wsResults','Dataset library')],null,['Export data…',page(4)],['Export seismic SEG-Y',press('segy')]],
+ Edit:()=>[['Undo',press('wsUndo'),'Ctrl+Z',null,by('wsUndo').disabled],['Redo',press('wsRedo'),'Ctrl+Y',null,by('wsRedo').disabled],null,['Find a tool…',press('bFind'),'Ctrl+K'],['Preferences…',press('wsPreferences')]],
+ Survey:()=>[['Survey geometry',page(0)],['Survey designer…',press('planOpen')],null,['Inspired models',press('chooseInspired'),'',()=>!regional()],['Regional modeling',press('chooseRegional'),'',regional],
+  ...(regional()?[null,...[...document.querySelectorAll('#regionalSteps button')].map(b=>[b.textContent.trim(),()=>{shell.parameters(true);b.click()},'',()=>b.getAttribute('aria-current')==='true'])]:[])],
+ Earth:()=>[['Earth model',page(1)],['Geology builder…',press('geologyOpen')],['Features, faults and bodies',page(3)],null,property('Show Vp','velocity'),property('Show Vs','shear'),property('Show density','density'),property('Show impedance','impedance')],
+ Modelling:()=>[['Method and wavelet',page(2)],['Method setup…',press('methodSetupOpen')],['Wavelet setup…',press('waveSetupOpen')],['Effects and noise',page(3)],null,['Wave equation…',press('wsWave')],['Scientific labs…',press('wsScience')],null,['Generate',press('run'),'Ctrl+Enter'],['Update while editing',press('liveUpdate'),'',()=>by('liveUpdate').checked]],
+ Processing:()=>[['Processing workflow',page(6)],['Transform lab…',press('openTransformLab')],['Effects and corrections…',press('openFxLab')]],
+ Interpretation:()=>[['Interpretation',page(9)],['Rock physics',page(7)],['Prestack and AVO',page(13)],['Project lab',page(11)],null,['Compare runs…',press('wsCompare')],['Linked sections…',named('#wsResults','Linked sections')],['Capture baseline',press('wsBaseline')],null,['Trace QC…',press('traceQC')],['Image quality…',press('openQuality')]],
+ View:()=>[view('Side by side','split'),view('Stacked','stack'),view('Seismic only','seismic'),view('Earth only','earth'),['3D volume…',press('openVolume')],null,['Display settings',()=>show('display')],['Wiggle traces',press('toggleWiggle'),'',toggled('toggleWiggle')],['Link cursors',press('wsLink'),'L',toggled('wsLink')],['Fit views',fit,'F'],null,
+  ['Hide panels',panels,'P',()=>root.classList.contains('pro-hidden')],['Light interface',()=>{root.dataset.theme=root.dataset.theme==='light'?'dark':'light';redraw()},'',()=>root.dataset.theme==='light']],
+ Help:()=>[['Help',press('studioHelpTab'),'F1'],['Model summary…',press('wsSummary')],['Activity log…',press('wsActivity')],null,['About and licence…',press('wsAbout')]],
+};
+const redraw=()=>window.dispatchEvent(new Event('resize'));
+function fit(){window.studioViews.fit()}
+function panels(){root.classList.toggle('pro-hidden');redraw()}
+const bar=make('div',{id:'proMenu'}),menubar=make('div');menubar.setAttribute('role','menubar');menubar.setAttribute('aria-label','Main menu');
+bar.append(make('span',{className:'pro-name',textContent:'SeisModel Studio'}),menubar,by('wsName'),one('.b-search'));
+one('.topbar').before(bar);
+let open=null;
+function closeMenu(focus){if(!open)return;open.drop.remove();open.head.setAttribute('aria-expanded','false');if(focus)open.head.focus();open=null}
+function openMenu(head,first){
+ closeMenu();
+ const drop=make('div',{className:'pro-drop'});drop.setAttribute('role','menu');drop.setAttribute('aria-label',head.textContent);
+ for(const item of menus[head.textContent]()){
+  if(!item){drop.append(make('hr'));continue}
+  const [label,run,keys='',state,off]=item,on=state?.();
+  const b=make('button',{type:'button',disabled:!!off},make('i',{textContent:on?'✓':''}),make('span',{textContent:label}),make('kbd',{textContent:keys}));
+  b.setAttribute('role',state?'menuitemcheckbox':'menuitem');if(state)b.setAttribute('aria-checked',String(!!on));
+  b.onclick=()=>{closeMenu(true);run()};b.onpointerenter=()=>b.focus({preventScroll:true});drop.append(b);
+ }
+ const r=head.getBoundingClientRect();document.body.append(drop);
+ drop.style.top=r.bottom+'px';drop.style.left=Math.max(0,Math.min(r.left,innerWidth-drop.offsetWidth-4))+'px';
+ head.setAttribute('aria-expanded','true');open={head,drop};if(first)drop.querySelector('button:enabled')?.focus();
+ drop.onkeydown=e=>{
+  const all=[...drop.querySelectorAll('button:enabled')],i=all.indexOf(document.activeElement);
+  if(e.key==='ArrowDown')all[(i+1)%all.length].focus();else if(e.key==='ArrowUp')all[(i-1+all.length)%all.length].focus();
+  else if(e.key==='Home')all[0].focus();else if(e.key==='End')all.at(-1).focus();
+  else if(e.key==='Escape')closeMenu(true);else if(e.key==='Tab'){closeMenu(true);return}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft')turn(e.key==='ArrowRight'?1:-1,true);else return;
+  e.preventDefault();e.stopPropagation();
+ };
+}
+const heads=Object.keys(menus).map((label,i)=>{
+ const b=make('button',{type:'button',textContent:label,tabIndex:i?-1:0});b.setAttribute('role','menuitem');b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');
+ b.onclick=e=>{open?.head===b?closeMenu(true):openMenu(b,e.detail===0)};b.onpointerenter=()=>{if(open&&open.head!==b)openMenu(b)};
+ b.onkeydown=e=>{if(e.key==='ArrowDown')openMenu(b,true);else if(e.key==='ArrowRight'||e.key==='ArrowLeft')turn(e.key==='ArrowRight'?1:-1,!!open);else if(e.key==='Escape')closeMenu(true);else return;e.preventDefault();e.stopPropagation()};
+ menubar.append(b);return b;
+});
+function turn(by,show){const i=heads.indexOf(open?.head||document.activeElement),b=heads[(i+by+heads.length)%heads.length];heads.forEach(h=>{h.tabIndex=h===b?0:-1});if(show)openMenu(b,true);else b.focus()}
+document.addEventListener('pointerdown',e=>{if(open&&!open.drop.contains(e.target)&&!menubar.contains(e.target))closeMenu()},true);
+
+for(const n of by('bFind').childNodes)if(n.nodeType===3&&n.textContent.trim())n.textContent='Find a tool';
+
+/* Options bar */
+const hint=make('span',{id:'proTool'});by('modelingWorkflow').prepend(hint,by('displayPosition'));
+
+/* Tool strip */
+const strip=make('div',{id:'proTools'});strip.setAttribute('role','toolbar');strip.setAttribute('aria-label','Tools');strip.setAttribute('aria-orientation','vertical');by('wsStage').prepend(strip);
+const icon=d=>'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+d+'"/></svg>';
+let tool='select';
+const tools={
+ select:['Select layer (V)','M5 2.5v13l3.4-3.2 2.2 5 2-.9-2.2-4.9h4.8z','Click a layer in the earth model'],
+ measure:['Measure (M)','M2.5 13.5l11-11 4 4-11 11zM6 10l1.8 1.8M8.5 7.5l1.8 1.8M11 5l1.8 1.8','Click two points on a section'],
+ body:['Place body','M10 3c4 0 7 2.6 7 6.2S14 17 10 17s-7-3.2-7-7S6 3 10 3zM10 7.5v5M7.5 10h5','Click the earth model to place the body centre'],
+};
+function choose(name){
+ if(tool==='measure'&&name!=='measure'&&by('wsMeasure').getAttribute('aria-pressed')==='true')window.studioViews.measure();
+ if(name==='measure'&&by('wsMeasure').getAttribute('aria-pressed')!=='true')window.studioViews.measure();
+ if(name==='body'){page(3)();by('rdPick').closest('details').open=true;by('rdPick').click()}
+ tool=root.dataset.tool=name;for(const b of strip.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
+ hint.textContent=tools[name][2];
+}
+const add=(label,d,run,name)=>{const b=make('button',{type:'button',title:label,innerHTML:icon(d),onclick:run});b.setAttribute('aria-label',label);if(name)b.dataset.tool=name;strip.append(b);return b};
+for(const [name,[label,d]] of Object.entries(tools))add(label,d,()=>choose(name),name);
+strip.append(make('hr'));
+const scale=z=>()=>{by(z>1?'zoomIn':'zoomOut').click();by(z>1?'vpPlus':'vpMinus').click()};
+add('Zoom in','M12.5 12.5L17.5 17.5M14 8.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0M6 8.5h5M8.5 6v5',scale(2));
+add('Zoom out','M12.5 12.5L17.5 17.5M14 8.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0M6 8.5h5',scale(.5));
+add('Fit views (F)','M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M7 7h6v6H7z',()=>fit());
+strip.append(make('hr'));
+const state=(b,id)=>{const sync=()=>b.setAttribute('aria-pressed',by(id).getAttribute('aria-pressed')||'false');new MutationObserver(sync).observe(by(id),{attributes:true});sync()};
+state(add('Wiggle traces','M6 2v2c0 1.5 4 1.500 4 3s-6 1.500-6 3 5 1.500 5 3-3 1.500-3 3v2M14 2v2c0 1.500 3 1.500 3 3s-5 1.500-5 3 4 1.500 4 3-2 1.500-2 3v2',press('toggleWiggle')),'toggleWiggle');
+state(add('Link cursors (L)','M8 12l4-4M9 5.500l2-2a3.500 3.500 0 0 1 5 5l-2 2M11 14.500l-2 2a3.500 3.500 0 0 1-5-5l2-2',press('wsLink')),'wsLink');
+add('Inspect trace','M10 2v16M10 4c4 0 4 3 0 3s-5 3 0 3 6 3 0 3',press('traceQC'));
+add('3D volume','M3 6.500l7-3.500 7 3.500v7L10 17l-7-3.500zM3 6.500l7 3.500 7-3.500M10 10v7',press('openVolume'));
+strip.append(make('hr'));
+add('Geology builder','M2 6c4-3 6 3 10 0s4-1 6-1M2 11c4-3 6 3 10 0s4-1 6-1M2 16c4-3 6 3 10 0s4-1 6-1M12 3L8 18',press('geologyOpen'));
+add('Transform lab','M3 17V3M3 17h14M4 14c2 0 2-9 4.500-9S11 14 13 14s2-4 4-4',press('openTransformLab'));
+
+/* One header line for each document */
+const seismicTitle=make('strong'),earthTitle=make('strong');
+one('.seismic-section').prepend(make('div',{className:'pro-head'},seismicTitle,one('.plot-actions')));
+one('.model-section').prepend(make('div',{className:'pro-head'},earthTitle,one('.property-tabs')));
+document.addEventListener('studio-draw',()=>{
+ if(!D)return;const c=D.c,m=val('display');
+ seismicTitle.textContent=(m==='Inline section'?'Inline '+(c.il+num('iy')*c.step):m==='Crossline section'?'Crossline '+(c.xl+num('ix')*c.step):'Slice')+', '+c.domain.toLowerCase();
+ earthTitle.textContent=c.importGrid?c.importGrid.name||'Imported grid':c.structure+(c.overridePreset?', edited':'');
+});
+
+/* Docked panels */
+const aside=one('#workspace>aside'),model=make('section',{id:'proModel'});model.setAttribute('aria-label','Layers');
+model.innerHTML='<div class="pro-tabs"><button type="button" aria-selected="true" tabindex="-1">Layers</button></div><div class="pro-cols" aria-hidden="true"><span></span><span>Name</span><span>Top, m</span><span>Vp, m/s</span></div><div id="proLayers" role="listbox" tabindex="0" aria-label="Layers of the earth model"></div>'+
+ '<form id="proEdit"><label>Top, m<input type="number" step="any" data-k="0"></label><label>Vp, m/s<input type="number" step="any" data-k="1"></label><label>Density<input type="number" step="any" data-k="2"></label><label>Vs, m/s<input type="number" step="any" data-k="3"></label><footer><button type="button" id="proSplit">Split layer</button><button type="button" id="proDelete">Delete</button></footer><p role="status"></p></form>';
+const pages=make('div',{className:'pro-tabs'});pages.setAttribute('role','tablist');pages.setAttribute('aria-label','Settings');
+const display=make('div',{id:'proDisplay'},by('advancedDisplay'),by('propertyDisplay'));
+aside.prepend(model,pages);by('parameterScroll').after(display);by('advancedDisplay').open=true;by('propertyDisplay').open=true;
+const tabs=[['Survey',0],['Earth',1],['Wavelet',2],['Effects',3],['Process',6],['Display',null]].map(([label,i])=>{
+ const b=make('button',{type:'button',textContent:label});b.setAttribute('role','tab');b.onclick=()=>i===null?show('display'):page(i)();pages.append(b);return [b,i];
+});
+function show(which){root.dataset.proPage=which;if(root.classList.contains('pro-hidden'))panels();shell.parameters(true);mark()}
+function mark(){
+ const at=[...document.querySelectorAll('.step-button')].findIndex(b=>b.getAttribute('aria-selected')==='true'),d=root.dataset.proPage==='display';
+ for(const [b,i] of tabs)b.setAttribute('aria-selected',String(i===null?d:!d&&i===at));
+}
+for(const b of document.querySelectorAll('.step-button'))b.addEventListener('click',()=>{if(root.dataset.proPage==='display')root.dataset.proPage='settings';mark()});
+
+/* Layers: k lies between interface k and k+1. The list, both outlines and the fields share one selection. */
+const list=by('proLayers'),edit=by('proEdit'),note=edit.querySelector('p'),fields=[...edit.querySelectorAll('input')];
+let selected=-1;
+const why=c=>!c?'Generate a model first.':c.importGrid?'An imported grid has no layers to edit.':c.regional?'Edit regional horizons in the Survey menu.':c.geoHistory&&geologyHistory.on(c)?'Layers are shaped by geological events. Use the geology builder.':'';
+function pick(k,scroll=true){
+ selected=k;[...list.children].forEach((r,i)=>r.setAttribute('aria-selected',String(i===k)));
+ if(scroll)list.children[k]?.scrollIntoView({block:'nearest'});
+ const c=D?.c,reason=why(c),row=!reason&&c.layers[k];
+ for(const f of fields){f.disabled=!row;f.value=row?Number(Number(row[f.dataset.k]??row[1]/1.8).toFixed(f.dataset.k==='2'?3:1)):''}
+ by('proSplit').disabled=by('proDelete').disabled=!row;
+ note.textContent=reason||(row?'':'Select a layer here or in the earth model.');note.hidden=!note.textContent;outline();
+}
+function fill(){
+ const c=D?.c,reason=why(c);
+ list.replaceChildren(...(reason?[]:c.layers.map((a,k)=>{
+  const r=make('div',{id:'proLayer'+k},make('i'),make('span',{textContent:'Layer '+(k+1)}),make('span',{textContent:String(Math.round(a[0]))}),make('span',{textContent:String(Math.round(a[1]))}));
+  r.firstChild.style.background='rgb('+velocityColor(a[1]).slice(0,3).map(Math.round).join()+')';r.setAttribute('role','option');r.onclick=()=>pick(k,false);return r;
+ })));
+ pick(reason||selected>=c.layers.length?-1:selected,false);
+}
+list.onkeydown=e=>{const n=list.children.length,k={ArrowDown:selected+1,ArrowUp:selected-1,Home:0,End:n-1}[e.key];if(k===undefined||!n)return;e.preventDefault();pick(Math.max(0,Math.min(n-1,k)));list.setAttribute('aria-activedescendant','proLayer'+selected)};
+document.addEventListener('seismodel-generated',fill);
+// Write the generated layers to the editable table, change them there, then use the normal update path.
+function change(work){
+ const c=D?.c;if(why(c))return;
+ const rows=c.layers.map(a=>[a[0],a[1],a[2],a[3]??a[1]/1.8]);work(rows);
+ const preset=by('overridePreset');if(earthPresets[c.structure]&&!preset.checked){preset.checked=true;preset.dispatchEvent(new Event('change',{bubbles:true}))}
+ by('layers').replaceChildren();rows.forEach(row);refreshGeology();
+ by('layers').rows[0].querySelector('input').dispatchEvent(new Event('change',{bubbles:true}));
+ if(!by('liveUpdate').checked)note.textContent='Press Generate to update the seismic.',note.hidden=false;
+}
+edit.onsubmit=e=>e.preventDefault();
+for(const f of fields)f.onchange=()=>{
+ const k=selected,q=Number(f.dataset.k),v=f.valueAsNumber,rows=D.c.layers;
+ const low=q===0?(k?rows[k-1][0]:0):q===1?340:q===2?.1:0,high=q===0?(rows[k+1]?.[0]??Infinity):q===1?12000:q===2?5:rows[k][1]/1.16;
+ if(!Number.isFinite(v)||v<low||v>high){note.hidden=false;note.textContent='Enter a value from '+Math.round(low*10)/10+(Number.isFinite(high)?' to '+Math.round(high*10)/10:'')+'.';return}
+ change(r=>{if(q===1&&r[k][3])r[k][3]*=v/r[k][1];r[k][q]=v});
+};
+by('proSplit').onclick=()=>change(r=>{const a=r[selected],next=r[selected+1]?.[0]??a[0]+200;r.splice(selected+1,0,[(a[0]+next)/2,...a.slice(1)])});
+by('proDelete').onclick=()=>{if(D.c.layers.length<2)return;change(r=>r.splice(selected,1))};
+
+/* Outline of the selected layer on the earth model and on a depth section */
+const ns='http://www.w3.org/2000/svg',overlay=cv=>{const s=document.createElementNS(ns,'svg');s.setAttribute('class','pro-pick');s.setAttribute('preserveAspectRatio','none');s.setAttribute('aria-hidden','true');cv.after(s);return s};
+const earth=by('model'),seismic=by('view'),onEarth=overlay(earth),onSeismic=overlay(seismic);
+let cache={};
+function edges(k){
+ const c=D.c,y=clamp(num('iy'),c.ny-1);if(cache.D===D&&cache.y===y&&cache.k===k)return cache.e;
+ const n=Math.min(c.nx,400),e=Array.from({length:n},(_,i)=>{const x=Math.round(i*(c.nx-1)/Math.max(1,n-1)),b=earthColumn(c,x,y).bounds;return [x/Math.max(1,c.nx-1),b[k],b[k+1]??c.maxDepth]});
+ cache={D,y,k,e};return e;
+}
+function trace(svg,cv,right,z,bottom){
+ svg.replaceChildren();const {w,h}=studioPlotSizes.get(cv)||{};if(!w)return;
+ const L=STUDIO_PLOT_LEFT,T=STUDIO_PLOT_TOP,W=w-L-right,H=h-T-STUDIO_PLOT_BOTTOM,at=v=>v.toFixed(1);
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ const px=u=>L+(u-z.x)*z.zx*W,py=d=>Math.max(T-9,Math.min(T+H+9,T+(d/bottom-z.y)*z.zy*H));
+ const line=j=>e.map((p,i)=>(i?'L':'M')+at(px(p[0]))+' '+at(py(p[j]))).join('');
+ const e=edges(selected),clip='<clipPath id="'+cv.id+'Clip"><rect x="'+L+'" y="'+T+'" width="'+W+'" height="'+H+'"/></clipPath>',d=line(1)+line(2);
+ svg.innerHTML=clip+'<g clip-path="url(#'+cv.id+'Clip)"><path class="under" d="'+d+'"/><path d="'+d+'"/></g>';
+}
+function outline(){
+ const c=D?.c;if(selected<0||why(c)||!c.layers[selected]){onEarth.replaceChildren();onSeismic.replaceChildren();return}
+ trace(onEarth,earth,STUDIO_MODEL_RIGHT,vpZoom,c.maxDepth);
+ if(c.domain==='Depth'&&val('display')==='Inline section'&&by('reliefOrbit').hidden)trace(onSeismic,seismic,20,zoom,(c.ns-1)*c.dz);else onSeismic.replaceChildren();
+}
+for(const cv of [earth,seismic]){const axes=cv.parentElement.querySelector('.studio-native-axes');new MutationObserver(outline).observe(axes,{childList:true})}
+let down=null;
+earth.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+earth.addEventListener('click',e=>{
+ if(tool!=='select'||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>4||why(D?.c))return;
+ const c=D.c,p=studioPlotPointer(earth,e),{w,h}=studioPlotSizes.get(earth),u=(p.x-STUDIO_PLOT_LEFT)/(w-STUDIO_PLOT_LEFT-STUDIO_MODEL_RIGHT),v=(p.y-STUDIO_PLOT_TOP)/(h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM);
+ if(u<0||u>1||v<0||v>1)return;
+ const x=clamp((vpZoom.x+u/vpZoom.zx)*(c.nx-1),c.nx-1),z=(vpZoom.y+v/vpZoom.zy)*c.maxDepth,b=earthColumn(c,x,clamp(num('iy'),c.ny-1)).bounds;
+ let k=-1;while(k+1<b.length&&z>=b[k+1])k++;pick(k);
+});
+document.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||document.querySelector('dialog[open]')||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
+ if(e.key==='v')choose('select');else if(e.key==='p')panels();
+});
+new MutationObserver(()=>{const on=by('wsMeasure').getAttribute('aria-pressed')==='true';if(on&&tool!=='measure')choose('measure');else if(!on&&tool==='measure')choose('select')}).observe(by('wsMeasure'),{attributes:true,attributeFilter:['aria-pressed']});
+if(!root.dataset.theme)root.dataset.theme='dark';
+root.dataset.proPage='settings';choose('select');mark();fill();redraw();
+})();
+</script>
 </body></html>
