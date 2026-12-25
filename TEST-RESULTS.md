@@ -45,7 +45,7 @@ Syntax and source inspection do not establish runtime correctness.
 ## Required regression and acceptance tests
 
 - Startup, automatic and manual updates, project save/load, every workflow tab, mobile/desktop layout and browser console errors.
-- All 50 presets in 2D and 3D; monotonic layer boundaries and finite, positive material properties.
+- All 88 presets in 2D and 3D; monotonic layer boundaries and finite, positive material properties.
 - Analytic single-interface reflectivity, vertical travel time, time/depth sample alignment, body boundaries, overlap and material contrast consistency.
 - Independent body creation, update, delete, picking and project round-trip.
 - Each new spatial effect separately and in combination, including Nyquist/aliasing behavior, missing traces and phase rotation.

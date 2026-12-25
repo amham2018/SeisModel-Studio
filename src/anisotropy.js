@@ -31,7 +31,7 @@ function anisoBedDip(c,col,z){
  if(!col.slopes){
   const side=h=>{
    const x=Math.max(0,Math.min(c.nx-1,col.x+h));if(x===col.x)return null;
-   let last=0;const b=c.regional?regionalColumn(c,x,col.y).bounds:c.layers.map((_,k)=>(last=Math.max(last+1,depth(c,k,x,col.y)))+c.water);
+   let last=0;const b=c.regional?regionalColumn(c,x,col.y).bounds:c.layers.map((_,k)=>(last=Math.max(last+layerGap(c),depth(c,k,x,col.y)))+c.water);
    return b.map((v,k)=>(v-col.bounds[k])/((x-col.x)*c.dx));
   },a=side(-1),b=side(1);
   col.slopes=col.bounds.map((_,k)=>!a?b[k]:!b?a[k]:a[k]*b[k]<=0?0:Math.abs(a[k])<Math.abs(b[k])?a[k]:b[k]);

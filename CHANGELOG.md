@@ -1,5 +1,13 @@
 # Changelog
 
+## v9.1.0 — More analogue models
+
+- Add 18 analogue models: Zagros, Southern North Sea Zechstein, Niger Delta, Nile Delta, NW Shelf Australia, Barents Sea, accretionary prism, Pre-Caspian platform, Vaca Muerta clinoforms, Michigan pinnacle reefs, Upper Rhine Graben, Cuu Long basement high, oceanic crust and Moho, buried impact crater, Sleipner CO2 plume, oil sands point bars, offshore wind site, and permafrost with taliks.
+- These models have their own Vp, Vs and density in every layer. Beds can pinch out, end against salt or be cut by erosion.
+- Shallow models set a finer sampling interval and a higher frequency.
+- Fix the offline runner. It modelled 20 presets, such as Inverted rift basin, as flat layers. It now stops with a message.
+- Existing models give the same samples.
+
 ## v9.0.0 — Elastic waves and independent validation
 
 - Add elastic shot gathers to **Modeling → Wave equation**, with P, S, converted and surface waves, water layers and VTI. Sources are an explosion or a vertical force.

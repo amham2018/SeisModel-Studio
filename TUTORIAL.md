@@ -90,7 +90,7 @@ Increasing local X increments the crossline number; increasing local Y increment
 
 ### 3.1 Choose a geological preset
 
-Select **Structure preset**. The application offers 50 custom structural and procedural geological choices, covering flat layers, dipping layers, folds, faults, channels, benchmark-inspired structures, regional settings, salt, carbonates, turbidites and other geological styles.
+Select **Structure preset**. The application offers 88 custom structural and procedural geological choices, covering flat layers, dipping layers, folds, faults, channels, benchmark-inspired structures, regional settings, salt, carbonates, turbidites and other geological styles.
 
 Named benchmark-inspired choices are not the original published velocity grids. For a custom model, enable **Override preset geology**, modify the interface depths and associated Vp/density, relief and fault throw. Use **+ Add interface** to add layers, or **Reset to preset geology** to restore the preset. Keep depths positive and distinct; keep material properties positive.
 

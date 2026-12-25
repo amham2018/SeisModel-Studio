@@ -1,4 +1,4 @@
-# SeisModel Studio 9.0.0
+# SeisModel Studio 9.1.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -138,7 +138,7 @@ Open [SeisModel Studio](https://amham2018.github.io/SeisModel-Studio/) in a mode
 
 - Optional local-column prestack PP/PS angle and offset gathers, two-term PP AVA fitting and mixed-saturation fluid substitution; see [v4.6 scientific scope](V4.6-SCIENCE.md).
 
-- 50 geological presets and custom structural styles; editable properties and reference links.
+- 88 geological presets and custom structural styles; editable properties and reference links.
 - Post-stack idealized seismic images in time or depth; physical survey geometry and rotated XY coordinates.
 - Ricker, generalized Ricker, Ormsby, Butterworth, Klauder, Morlet, Berlage, Küpper, air-gun, Gaussian derivative and custom wavelets, with minimum-phase conversion and phase rotation.
 - Adjustable attenuation, noise, multiples, ghosts, converted-wave and migration-artifact proxies, lateral amplitude imbalance and surface-consistent amplitude compensation proxy.
@@ -231,6 +231,14 @@ The original 26 choices are retained. The 24 additions are grouped as follows:
 - **Depositional environments:** Deltaic clinoforms, Turbidite channels and fans, Carbonate reefs, Mass transport deposits, Thin-bed wedge.
 - **Complex overburden:** Complex salt canopy, Volcanic basalt and intrusions, Shallow gas complex, Complex karst system, Complex near surface.
 - **Regional analogues:** Arabian Gulf, Red Sea, East Mediterranean, West Africa, Caspian Sea, Gulf of Mexico Shelf, Norwegian Sea, Algeria / Sahara, Canadian foothills, Permian Basin.
+
+Version 9.1.0 adds 18 models with their own Vp, Vs and density for every layer. Beds can pinch out, end against salt or be cut by erosion:
+
+- **More regional analogues:** Zagros fold belt, Southern North Sea Zechstein, Niger Delta, Nile Delta, NW Shelf Australia, Barents Sea, Accretionary prism, Pre-Caspian platform, Vaca Muerta clinoforms, Michigan pinnacle reefs, Upper Rhine Graben, Cuu Long basement high.
+- **Crustal settings:** Oceanic crust and Moho, Buried impact crater.
+- **Energy transition and near surface:** Sleipner CO2 plume, Oil sands point bars, Offshore wind site, Permafrost and taliks. These set finer sampling and a higher frequency.
+
+Depths, shapes and properties are illustrative values, not measurements from the named areas. Each interface has one depth per location, so overhanging salt and repeated thrust sheets are not represented. The Vp/Vs control does not change these models. The offline runner does not support them.
 
 The new presets are original procedural approximations using stratigraphic interfaces and material contrasts; they are not imported benchmark grids or detailed field reconstructions. Several regional models reuse a structural family with different parameters. Unconformities, salt bodies and other complex geometries are simplified by the ordered-layer representation. Additional user-controlled geological bodies can be superimposed.
 
