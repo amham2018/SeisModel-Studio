@@ -1,5 +1,11 @@
 # Changelog
 
+## v8.2.0 — More published grids
+
+- Add eight full-resolution sections from the SEG/EAGE Salt (20 m) and Overthrust (25 m) volumes.
+- Add Marmousi2 at 5 m, a Beaufort Sea field inversion model and the 3D Los Humeros geothermal field.
+- Grid-Based Models now holds 80 published grids. All work offline in the standalone edition.
+
 ## v8.1.0 — Published grids inside the app
 
 - Add the BP 2004 benchmark and the Hikurangi margin section to Grid-Based Models. They work offline in the standalone edition.

@@ -9,6 +9,11 @@
 @@SEIS_INCLUDE:src/data/geofwi-vp.js@@
 @@SEIS_INCLUDE:src/data/bp-2004-vp.js@@
 @@SEIS_INCLUDE:src/data/hikurangi-vp.js@@
+@@SEIS_INCLUDE:src/data/seg-eage-salt-sections.js@@
+@@SEIS_INCLUDE:src/data/seg-eage-overthrust-sections.js@@
+@@SEIS_INCLUDE:src/data/marmousi2-5m-vp.js@@
+@@SEIS_INCLUDE:src/data/beaufort-vp.js@@
+@@SEIS_INCLUDE:src/data/los-humeros-vp.js@@
 // The BP distribution must travel with its documentation, and each recipient must accept it.
 const benchmarkTerms = {
     'bp-2004':{title:'BP 2004 terms and documentation', credit:'Provided courtesy of BP and Frederic Billette.', text:`@@SEIS_INCLUDE:src/data/bp-2004-terms.txt@@`},
@@ -24,6 +29,8 @@ function acceptBenchmarkTerms(key) {
 }
 const benchmarkGrids = new Map([
     ['marmousi2-vp-10m', {name:'Marmousi2', nx:1701, ny:1, nz:351, dx:10, dz:10, data:marmousi2Vp, source:'https://zenodo.org/records/23469300'}],
+    ['marmousi2-vp-5m', {name:'Marmousi2 (5 m)', nx:3401, ny:1, nz:701, dx:5, dz:5, data:marmousi2FineVp, source:'https://zenodo.org/records/23469300',
+        note:'Finer sampling for high-frequency work. Every fourth published sample.'}],
     ['seg-eage-salt-vp', {name:'SEG/EAGE 3D Salt', nx:136, ny:136, nz:70, dx:100, dy:100, dz:60,
         data:segEageSaltVp, source:'https://zenodo.org/records/23469308'}],
     ['seg-eage-overthrust-vp', {name:'SEG/EAGE 3D Overthrust', nx:101, ny:101, nz:94, dx:200, dy:200, dz:50,
@@ -40,11 +47,32 @@ const benchmarkGrids = new Map([
     ['hikurangi-vp', {name:'Hikurangi margin, New Zealand', nx:1168, ny:1, nz:357, dx:180, dz:90,
         data:hikurangiVp, source:'https://zenodo.org/records/5744981',
         note:'Local section depth starts at −2,000 m on the published depth axis.'}],
+    ['beaufort-vp', {name:'Beaufort Sea mud volcano (field FWI)', nx:1001, ny:1, nz:121, dx:12.5, dz:12.5,
+        data:beaufortVp, source:'https://zenodo.org/records/22249405',
+        note:'Full-waveform inversion of field profile MCS05 across mud volcano MV420, water included.'}],
+    ['los-humeros-vp', {name:'Los Humeros geothermal field, Mexico (3D)', nx:61, ny:69, nz:25, dx:250, dy:250, dz:250,
+        data:losHumerosVp, source:'https://zenodo.org/records/3826681',
+        note:'Smooth earthquake tomography. Depth starts at 3,000 m elevation and includes air at about 1,000 m/s.'}],
     ['fwi-fault-vp', {name:'Multiparameter FWI Fault', nx:600, ny:1, nz:265, dx:20, dz:20,
         data:fwiFaultVp, source:'https://zenodo.org/records/23126067'}],
     ['fwi-overthrust-vp', {name:'Multiparameter FWI Overthrust (2D)', nx:801, ny:1, nz:187, dx:25, dz:25,
         data:fwiOverthrustVp, source:'https://zenodo.org/records/23126067'}],
 ]);
+
+// Full-resolution vertical sections cut from the 3D volumes at a zero-based source index.
+for (const [volume,label,sections,nx,nz,step,record] of [
+    ['salt','Salt',saltSections,676,210,20,'23469308'],
+    ['overthrust','Overthrust',overthrustSections,801,187,25,'23469292'],
+]) for (const [cut,data] of Object.entries(sections)) {
+    const fixed=cut[0].toUpperCase(), index=Number(cut.slice(1));
+    benchmarkGrids.set('seg-eage-'+volume+'-'+cut, {
+        name:label+' section '+fixed+' = '+index*step+' m',
+        displayName:'SEG/EAGE '+label+' section '+fixed+' = '+index*step+' m',
+        group:'SEG/EAGE sections · full resolution',
+        nx, ny:1, nz, dx:step, dz:step, data, source:'https://zenodo.org/records/'+record,
+        note:'Horizontal axis is source '+(fixed==='X'?'Y':'X')+'.',
+    });
+}
 
 const geoFwiFamilies = {fold:'Folded layers',fault:'Faults',salt:'Salt bodies'};
 for (const [index,family,layers,data] of geoFwiVp) {

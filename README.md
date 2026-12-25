@@ -1,4 +1,4 @@
-# SeisModel Studio 8.1.0
+# SeisModel Studio 8.2.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -169,6 +169,11 @@ In **Earth model → Grid-Based Models**, select a benchmark and click **Load be
 | Bay of Plenty, New Zealand | 228 × 1 × 178 | 720 m X, 180 m depth | Andrew Gase, [Bay of Plenty P-wave model](https://zenodo.org/records/5224617), from Gase et al. (2019), [Seismic Evidence of Magmatic Rifting](https://doi.org/10.1029/2019GL085269). |
 | Los Angeles Basin (Chrono-MUSCAL crop) | 59 × 48 × 51 | ≈462 m X, ≈556 m Y, 40 m depth | Te-Yang Yeh, Kim Olsen, and Monica Kohler, [Chronostratigraphic Seismic Basin Models of the Los Angeles Basin](https://zenodo.org/records/23029069). |
 | BP 2004 velocity benchmark | 1799 × 1 × 956 | 37.5 m X, 12.5 m depth | Provided courtesy of BP and Frederic Billette. Billette and Brandsberg-Dahl (2005), The 2004 BP velocity benchmark, 67th EAGE Conference, B035. [Distribution and terms](https://zenodo.org/records/23469290). BP terms, not CC BY. |
+| Marmousi2 (5 m) | 3401 × 1 × 701 | 5 m X and depth | As Marmousi2, from the [SEG distribution](https://zenodo.org/records/23469300). |
+| SEG/EAGE Salt sections — Y = 5640 and 7200 m, X = 4800 and 7660 m | 676 × 1 × 210 each | 20 m horizontal and depth | As SEG/EAGE 3D Salt. |
+| SEG/EAGE Overthrust sections — Y = 5000 and 15000 m, X = 5000 and 10000 m | 801 × 1 × 187 each | 25 m horizontal and depth | As SEG/EAGE 3D Overthrust. |
+| Beaufort Sea mud volcano (field FWI) | 1001 × 1 × 121 | 12.5 m X and depth | Jaehoon Cho and Woodon Jeong, [Processed Seismic Imaging Data Along the MCS05 Profile Across Submarine Mud Volcano MV420](https://zenodo.org/records/22249405). |
+| Los Humeros geothermal field, Mexico | 61 × 69 × 25 | 250 m X, Y and depth | Gualtiero Böhm, Erika Barison and Flavio Poletto, [P-S waves 3D velocity model of Los Humeros area](https://zenodo.org/records/3826681). Elevations above 3,000 m are omitted. |
 | Hikurangi margin, New Zealand | 1168 × 1 × 357 | 180 m X, 90 m depth | Andrew Gase, [2D P-wave velocity model of the northern Hikurangi margin](https://zenodo.org/records/5744981), from Gase et al. (2021), JGR Solid Earth 126(5), e2020JB021176. |
 | Multiparameter FWI Fault | 600 × 1 × 265 | 20 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
 | Multiparameter FWI Overthrust (2D) | 801 × 1 × 187 | 25 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
@@ -192,6 +197,11 @@ To regenerate the grids, run `python scripts/prepare-benchmark-grids.py MODEL FI
 | `geofwi` | `geofwi.zip` |
 | `bp-2004` | `vel_z6.25m_x12.5m_exact.segy.gz` |
 | `hikurangi` | `Vp_model_Line1Hik.dat` |
+| `salt-sections` | `Salt_Model_3D.tar.gz` |
+| `overthrust-sections` | `Overthrust_3D_CD1.tar.gz` |
+| `marmousi2-5m` | `elastic-marmousi-model.tar.gz` |
+| `beaufort` | `MCS05_final_FWI_velocity.npy` |
+| `los-humeros` | `OGS_seismo_model_P_S_LosHumeros.csv` |
 
 The BP 2004 model comes with its own terms. The app includes BP’s documentation and a record of changes, and asks each user to accept the terms once before loading. Projects that use this grid ask for the same acceptance on another computer. If you pass the data on, include `src/data/bp-2004-terms.txt`.
 
