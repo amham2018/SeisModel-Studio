@@ -1,4 +1,4 @@
-# SeisModel Studio 9.8.0
+# SeisModel Studio 9.9.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -17,6 +17,10 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 ### Geological history
 
 **Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 12 scenarios or add any of 46 events. See [events, order and limits](GEOLOGY.md#geological-history).
+
+### Transform processing
+
+**Processing → Open transform lab** offers F-K, Tau-P, F-X, Cadzow, curvelet, reconstruction, multiple and migration tools with a live before-and-after view. They need only a few MiB beyond the volume. See [operators, memory and limits](PROCESSING.md).
 
 ### Forward modelling methods
 

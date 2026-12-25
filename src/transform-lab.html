@@ -1,0 +1,25 @@
+<style>
+#transformLab{width:min(1380px,97vw)}
+#transformLab .setupMain{grid-template-columns:minmax(260px,1fr) minmax(0,2.6fr)}
+#tlFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:8px 12px;align-items:end;margin:10px 0}
+#tlFields p{grid-column:1/-1}
+.tlViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:8px}
+.tlPlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tlPlots canvas{height:clamp(240px,52vh,560px)!important}
+.tlPlots figure{margin:0;min-width:0}.tlPlots figcaption{font-size:12px;font-weight:600;margin-bottom:4px}
+@media(max-width:760px){.tlPlots,.tlViews{grid-template-columns:minmax(0,1fr)}}
+</style>
+<dialog class="setupWindow" id="transformLab" aria-labelledby="transformLabTitle"><form method="dialog" novalidate>
+<div class="setupBar"><strong id="transformLabTitle">Transform lab</strong><button type="button" id="tlClose">Close</button></div>
+<div class="setupMain"><div>
+<label>Operator<select id="tlOp"></select></label><p id="tlNote"></p><div id="tlFields"></div>
+<button type="button" id="tlDefaults">Defaults</button><dl id="tlFacts"></dl>
+</div><div>
+<div class="tlViews"><label>View<select id="tlView"><option value="section">Section</option><option value="fk">F-K spectrum</option><option value="fx">F-X spectrum</option><option value="taup">Tau-P</option><option value="curvelet">Curvelet energy</option></select></label><label><span id="tlLineName">Inline</span><input id="tlLine" type="number"/></label><label>Input<select id="tlSource"><option value="latest">Latest processed result</option><option value="original">Generated seismic</option></select></label></div>
+<div class="tlPlots"><figure><figcaption>Input</figcaption><canvas id="tlInput"></canvas></figure><figure><figcaption>Output</figcaption><canvas id="tlOutput"></canvas></figure><figure><figcaption>Removed</figcaption><canvas id="tlRemoved"></canvas></figure></div>
+<p id="tlViewNote"></p>
+</div></div>
+<p class="setupError" id="tlStatus" role="alert"></p>
+<div class="setupBar"><span style="flex:1"></span><button type="button" id="tlAppend">Add to workflow</button><button type="button" id="tlRun" class="primary">Apply to volume</button></div>
+</form></dialog>
+<script>@@SEIS_INCLUDE:src/transform-lab.js@@</script>

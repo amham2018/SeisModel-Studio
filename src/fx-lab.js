@@ -123,7 +123,7 @@
   try{if(stage)editor.write(fxEditor.read());refresh()}catch(e){invalidate(e.message)}
  }
  $('openFxLab').onclick=()=>open(false);
- $('fxInspect').onclick=()=>open(true);
+ $('fxInspect').onclick=()=>{if(!panelFx.has(val('labOp')))return open(true);let p;try{p=fxEditor.read();}catch{}openTransformLab(val('labOp'),p);};
  $('fxClose').onclick=()=>lab.close();
  lab.onclose=()=>invalidate();
  choice.onchange=()=>{select();refresh()};

@@ -110,6 +110,15 @@ Related sliders are grouped into Diffractors, Gas, Karst, Strong impedance and S
 
 **Exercise:** choose Geological bodies only, set gas strength 100%, gas Vp reduction 30%, gas density reduction 15%, gas radius 500 m, thickness 60 m and feature level 45%. Set shared X/Y to 50%. Generate and inspect velocity, density, impedance and seismic. Compare with zero gas strength. Exact appearance depends on the chosen layers and sampling.
 
+### Transform lab
+
+1. Generate a model with some noise. Open **Processing → Open transform lab**.
+2. Choose **Curvelet denoising**. Compare **Input**, **Output** and **Removed**. If beds show in Removed, lower the threshold.
+3. Switch **View** to **F-K spectrum** to see which dips and frequencies changed.
+4. Press **Add to workflow**, add other operators, then **Run workflow**.
+
+To migrate your own section: choose Time and **Acoustic exploding reflector** under Method & wavelet, generate, then load the workflow **Post-stack time migration of an unmigrated section**.
+
 ### Geology builder
 
 1. Open **Effects → Geology → Geological history → Open geology builder**.

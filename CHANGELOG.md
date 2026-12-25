@@ -1,5 +1,13 @@
 # Changelog
 
+## v9.9.0 — Transform-domain processing
+
+- 16 new processing operators: F-K, Tau-P (high-resolution Radon), F-X prediction, Cadzow rank reduction, curvelets, Kx-Ky footprint, POCS reconstruction, trim statics, time-frequency noise rejection, structure-oriented filter, surface multiple prediction, time-variant whitening, spectral shaping, time-variant bandpass, Stolt and phase-shift migration.
+- **Processing → Open transform lab** previews one line before and after, with the removed part, as a section or in the F-K, F-X, Tau-P and curvelet domains.
+- 14 ready-made workflows, including land, marine, migration and diffraction imaging.
+- Low memory: operators work line by line in worker threads, and later stages of a workflow reuse the same volume.
+- Disk-backed volumes: **Process to separate SEG-Y** can run the queued workflow a few inlines at a time.
+
 ## v9.8.0 — Geological history and geology builder
 
 - New **Effects → Geology → Geological history**. Build the earth model from an ordered list of events. Later events cut, bend and move earlier ones.
