@@ -18,6 +18,11 @@
 | Harmonic interference | Harmonic regression | Add deterministic sinusoids or fit sine and cosine coefficients sequentially at the fundamental and each harmonic. The count includes the fundamental. Frequencies must be below Nyquist. Energy from real events at those same frequencies may also be removed. |
 | Periodic residual statics | Residual statics correction | Known sinusoidal shifts along each inline, measured in native samples. A 16-tap windowed sinc interpolates fractional shifts. Samples outside the record are zero. The correction does not estimate unknown statics. |
 | Calibrated colored noise | Spectral noise subtraction | Seeded AR(1) noise is scaled to a target RMS signal-to-noise ratio per trace. The correction estimates stationary noise power from leading samples. A paired experiment cannot infer a noise-only gate. Check for early reflections first. |
+| Geophone response | Geophone response correction | Second-order velocity sensor with natural frequency and damping ratio. Low frequencies are attenuated and phase-shifted. The correction is regularized and gain-limited, so energy far below the natural frequency is only partly recovered. |
+| Air-gun bubble train | Bubble train correction | Three delayed positive pulses. Strength falls as bⁿ and bandwidth narrows with each pulse. Set the period from a known or measured signature. The correction does not estimate it. |
+| Rough-sea receiver ghost | Rough-sea deghosting | Ghost with Rayleigh roughness: coherent reflection −exp(−2(kσ cosθ)²). Higher waves or frequencies weaken the ghost and fill its notch. Scattered energy and time-varying sea state are not modeled. |
+| Q velocity dispersion | Inverse Q phase correction | Phase-only constant-Q delay −T ln(f/f₀)/(πQ) in short windows. Pair it with Time-varying Q loss for both parts of attenuation. The correction has unit gain and does not amplify noise. Do not apply it to generated data that already includes Absorption Q unless you want additional dispersion. |
+| Acquisition footprint | Footprint correction | Cosine amplitude striping by crossline and inline bin, fading exponentially with two-way time. The correction needs the exact pattern and does not estimate it. |
 
 ## Sampling, limits and QC
 

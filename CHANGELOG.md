@@ -1,5 +1,10 @@
 # Changelog
 
+## v7.4.0 — Acquisition and dispersion effects
+
+- Add five effect and correction pairs to Advanced effects and Processing: geophone response, air-gun bubble train, rough-sea receiver ghost, Q velocity dispersion and acquisition footprint.
+- Corrections use known parameters. They do not estimate a source signature, sea state, Q or footprint pattern from data. Existing operators and saved workflows are unchanged.
+
 ## v7.3.0 — Propagation physics
 
 - Q attenuation now removes high frequencies progressively and applies Kolsky–Futterman velocity dispersion. Energy at the reference frequency keeps its travel time. Earlier versions scaled the whole wavelet by one factor. Projects with Q above zero will change when regenerated.

@@ -1,4 +1,4 @@
-# SeisModel Studio 7.3.0
+# SeisModel Studio 7.4.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -34,7 +34,7 @@ Under **Effects**, source and receiver ghosts have separate switches, strengths 
 
 ### Advanced effects and corrections
 
-Open **Effects & correction → Advanced effects & corrections** to preview a post-stack trace and its spectrum. Twelve operators cover marine ghosts, reverberation, Q, harmonic interference, periodic statics and colored noise. Apply to the volume or queue editable effect and correction stages in Processing. See the [advanced effects guide](ADVANCED-EFFECTS.md) for assumptions, limits and examples.
+Open **Effects & correction → Advanced effects & corrections** to preview a post-stack trace and its spectrum. Twenty-two operators cover marine ghosts, rough-sea ghosts, air-gun bubble, geophone response, reverberation, Q loss and dispersion, harmonic interference, periodic statics, acquisition footprint and colored noise. Apply to the volume or queue editable effect and correction stages in Processing. See the [advanced effects guide](ADVANCED-EFFECTS.md) for assumptions, limits and examples.
 
 ### Survey display and trace inspection
 

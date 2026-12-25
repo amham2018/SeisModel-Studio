@@ -14,7 +14,7 @@ try{
  await page.click('[data-step="3"]');
  await page.click('#openFxLab');
  const ops=await page.locator('#fxChoice option').evaluateAll(nodes=>nodes.map(n=>n.value));
- assert.equal(ops.length,12);
+ assert.equal(ops.length,22);
  for(const op of ops){
   await page.selectOption('#fxChoice',op);
   assert.equal(await page.textContent('#fxStatus'),'',op);
@@ -67,5 +67,5 @@ try{
  await page.click('#fxInspect');
  assert(await page.evaluate(()=>$('fxLab').scrollWidth<=$('fxLab').clientWidth+1));
  assert.deepEqual(errors,[]);
- console.log('Twelve previews, invalid sampling, paired workflow recovery, CSV to volume matching and mobile layout passed');
+ console.log('Twenty-two previews, invalid sampling, paired workflow recovery, CSV to volume matching and mobile layout passed');
 }finally{await browser.close()}

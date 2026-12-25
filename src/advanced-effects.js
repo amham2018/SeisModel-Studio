@@ -13,6 +13,11 @@ const advancedFx=(()=>{
   drift:['Peak shift (samples)',2.5,0,100],wavelength:['Period (traces)',24,2,10000],
   snr:['Signal / noise (dB)',12,-30,90],color:['AR coefficient',0.8,-0.99,0.99],seed:['Noise seed',42,1,2147483647,1],
   gate:['Noise gate from start (samples)',64,8,8192,1],subtract:['Noise power multiplier',1,0,10],floor:['Minimum gain (%)',15,0,100],
+  natural:['Natural frequency (Hz)',10,0.1,200],zeta:['Damping ratio',0.7,0.05,2],
+  bubbleMs:['Bubble period (ms)',120,0.1,1000],bubblePct:['Bubble strength (%)',30,0,60],bubbleHz:['Bubble bandwidth (Hz)',40,1,1000],
+  cable:['Depth below sea surface (m)',12,0.1,500],sea:['RMS sea-surface height (m)',0.75,0,10],incidence:['Incidence from vertical (°)',0,0,80],water:['Water velocity (m/s)',1500,1300,1700],
+  refHz:['Reference frequency (Hz)',30,0.1,1000],
+  xPeriod:['Crossline period (traces)',8,2,10000],yPeriod:['Inline period (lines, 0 = off)',0,0,10000],stripe:['Footprint strength (%)',25,0,90],fade:['Decay time (ms, 0 = none)',800,0,100000],
   mix:['Wet mix (%)',100,0,100]
  };
  const ops={};
@@ -32,8 +37,18 @@ const advancedFx=(()=>{
  define('fxAlign','Residual statics correction','drift wavelength angle','Apply the opposite known shift. Edge samples lost to recording limits cannot be recovered.');
  define('fxNoise','Calibrated colored noise','snr color seed','Seeded AR(1) noise scaled to the requested full-trace RMS ratio. Silent traces remain silent.');
  define('fxSubtract','Spectral noise subtraction','gate frame subtract floor','Estimate stationary noise from the leading samples. Choose a noise-only interval to avoid subtracting signal.');
+ define('fxGeophone','Geophone response','natural zeta','Second-order sensor response, flat above the natural frequency. Attenuates low frequencies and advances their phase.',true);
+ define('fxDegeophone','Geophone response correction','natural zeta damping cap','Regularized inverse of a known sensor response. The gain limit controls amplified low-frequency noise.',true);
+ define('fxBubble','Air-gun bubble train','bubbleMs bubblePct bubbleHz','Add three delayed bubble pulses of decreasing strength and bandwidth.',true);
+ define('fxDebubble','Bubble train correction','bubbleMs bubblePct bubbleHz damping cap','Regularized inverse of a known bubble train. Does not estimate the source signature.',true);
+ define('fxRoughGhost','Rough-sea receiver ghost','cable sea incidence water','Ghost reflection from an irregular sea surface. Coherent reflection weakens as frequency and wave height increase.',true);
+ define('fxRoughDeghost','Rough-sea deghosting','cable sea incidence water damping cap','Regularized inverse using the frequency-dependent sea-surface reflection. Requires known depth and sea state.',true);
+ define('fxDisperse','Q velocity dispersion','quality refHz frame','Phase-only constant-Q dispersion. Low frequencies arrive later. Combine with time-varying Q loss for amplitude.',true);
+ define('fxUndisperse','Inverse Q phase correction','quality refHz frame','Remove constant-Q dispersion without changing gain, so noise is not amplified.',true);
+ define('fxFootprint','Acquisition footprint','xPeriod yPeriod stripe fade','Periodic amplitude striping across bins that fades with two-way time.',true);
+ define('fxDestripe','Footprint correction','xPeriod yPeriod stripe fade','Divide by the known striping pattern. Does not estimate the pattern from data.',true);
  const has=op=>Object.hasOwn(ops,op);
- const pair={fxGhost:'fxDeghost',fxReverb:'fxDereverb',fxQ:'fxInverseQ',fxHum:'fxHumReject',fxDrift:'fxAlign',fxNoise:'fxSubtract'};
+ const pair={fxGhost:'fxDeghost',fxReverb:'fxDereverb',fxQ:'fxInverseQ',fxHum:'fxHumReject',fxDrift:'fxAlign',fxNoise:'fxSubtract',fxGeophone:'fxDegeophone',fxBubble:'fxDebubble',fxRoughGhost:'fxRoughDeghost',fxDisperse:'fxUndisperse',fxFootprint:'fxDestripe'};
  const dt=c=>c.domain==='Depth'?c.dz:c.dt/1000;
  const seconds=(c,p)=>c.domain==='Depth'?2*c.dz/p.velocity:c.dt/1000;
  const fields=(op,c)=>ops[op].keys.filter(k=>k!=='velocity'||c.domain==='Depth');
@@ -48,6 +63,10 @@ const advancedFx=(()=>{
    p.sourceMs=Math.min(24,duration/3);p.receiverMs=Math.min(12,duration/4);
   }
   if(p.period)p.period=Math.min(2000,Math.max(seconds(c,p)*1000,Math.min(80,(c.ns-1)*seconds(c,p)*500)));
+  if(p.natural)p.natural=Math.min(10,ny*.2);
+  if(p.refHz)p.refHz=Math.min(30,ny*.5);
+  if(p.bubbleMs){p.bubbleMs=Math.min(120,(c.ns-1)*seconds(c,p)*250);p.bubbleHz=Math.min(40,ny*.5)}
+  if(p.cable)p.cable=Math.min(12,(c.ns-1)*seconds(c,p)*250);
   if(p.drift){p.drift=Math.min(p.drift,c.ns-1);p.angle=90}
   return p;
  }
@@ -67,11 +86,31 @@ const advancedFx=(()=>{
   if((op==='fxReverb'||op==='fxDereverb')&&p.period/1000<t)throw Error('Round trip must be at least one sample.');
   if(op==='fxSubtract'&&p.gate>c.ns)throw Error('Noise gate exceeds trace length.');
   if((op==='fxDrift'||op==='fxAlign')&&p.drift>=c.ns)throw Error('Static shift exceeds trace length.');
+  if(p.natural>=ny||p.refHz>=ny)throw Error((p.refHz?'Reference':'Natural')+' frequency must be below Nyquist ('+ny.toFixed(2)+' Hz).');
+  const span=(c.ns-1)*t;
+  if(p.bubbleMs*3/1000>=span)throw Error('Three bubble periods must fit within the trace.');
+  if(p.cable&&roughDelay(p)>=span)throw Error('Ghost delay exceeds trace length.');
+  if(p.refHz&&span/(Math.PI*p.quality)*Math.log(8)>labFFTSize(p.frame)*t/4)throw Error('Dispersion is too large for this window. Increase Q or the window.');
+  if(p.stripe&&p.yPeriod>0&&p.yPeriod<2)throw Error('Inline period must be 0 or at least 2 lines.');
   if(op==='fxGhost'||op==='fxDeghost'||op==='fxReverb'||op==='fxDereverb'){
    const delay=op==='fxGhost'||op==='fxDeghost'?((p.sourcePct?p.sourceMs:0)+(p.receiverPct?p.receiverMs:0)):p.period;
    if(delay/1000>=(c.ns-1)*t)throw Error('Echo delay exceeds trace length.');
   }
  }
+ const roughDelay=p=>2*p.cable*Math.cos(p.incidence*Math.PI/180)/p.water;
+ // Frequency responses in physical Hz, e^(-iωt) delay convention.
+ const responses={
+  // s²/(s²+2ζω₀s+ω₀²) with s=iω and r=f/f₀.
+  fxGeophone(p,f){const r=f/p.natural,a=1-r*r,b=2*p.zeta*r,d=a*a+b*b;return [-r*r*a/d,r*r*b/d]},
+  fxBubble(p,f){
+   let x=1,y=0;
+   for(let n=1;n<=3;n++){const g=(p.bubblePct/100)**n*Math.exp(-n*(f/p.bubbleHz)**2),w=2*Math.PI*f*n*p.bubbleMs/1000;x+=g*Math.cos(w);y-=g*Math.sin(w)}
+   return [x,y];
+  },
+  // Rayleigh roughness: coherent reflection −exp(−2(kσcosθ)²).
+  fxRoughGhost(p,f){const w=2*Math.PI*f,g=Math.exp(-2*(w/p.water*p.sea*Math.cos(p.incidence*Math.PI/180))**2),d=w*roughDelay(p);return [1-g*Math.cos(d),g*Math.sin(d)]}
+ };
+ const inverseOf={fxDegeophone:'fxGeophone',fxDebubble:'fxBubble',fxRoughDeghost:'fxRoughGhost'};
  // Hermitian frequency response on a padded record. Cap the inverse magnitude,
  // never divide by a response zero. Delays retain sub-sample precision.
  function echoPlan(op,p,t,n){
@@ -93,8 +132,10 @@ const advancedFx=(()=>{
     const a=1-g*Math.cos(w*delay),b=k===N/2?0:g*Math.sin(w*delay);
     [r,i]=[r*a-i*b,r*b+i*a];
    };
-   path(p.sourceMs,p.sourcePct/100);path(p.receiverMs,p.receiverPct/100);
-   if(op==='fxDeghost'&&(p.sourcePct||p.receiverPct)){
+   const inverse=inverseOf[op],response=responses[inverse||op];
+   if(response){[r,i]=response(p,k/(N*t));if(k===N/2)i=0}
+   else{path(p.sourceMs,p.sourcePct/100);path(p.receiverMs,p.receiverPct/100)}
+   if(inverse||op==='fxDeghost'&&(p.sourcePct||p.receiverPct)){
      const q=r*r+i*i,f=Math.min(1/(q+p.damping/100),10**(p.cap/20)/Math.max(1e-30,Math.sqrt(q)));
      r*=f;i*=-f;
    }
@@ -124,12 +165,20 @@ const advancedFx=(()=>{
    }
    for(let k=0;k<N;k++)noise[k]*=hop/power;
   }
+  const turn=op==='fxDisperse'?1:op==='fxUndisperse'?-1:0;
   for(let s=-hop;s<n;s+=hop){
    im.fill(0);
    for(let j=0;j<N;j++)re[j]=(a[s+j]??0)*win[j];
    labFFT(re,im);
    for(let k=0;k<N;k++){
     let gain;
+    if(turn){
+     const j=Math.min(k,N-k),f=j/(N*t);
+     if(!j||j===N/2)continue;
+     // Kolsky-Futterman delay −T ln(f/f₀)/(πQ) at the window center.
+     const angle=(k>N/2?-1:1)*turn*2*f*Math.max(0,Math.min(n-1,s+hop))*t/p.quality*Math.log(f/p.refHz),u=Math.cos(angle),v=Math.sin(angle),x=re[k];
+     re[k]=x*u-im[k]*v;im[k]=x*v+im[k]*u;continue;
+    }
     if(noise){
      const power=re[k]**2+im[k]**2;
      gain=Math.sqrt(Math.max((p.floor/100)**2,1-p.subtract*noise[k]/Math.max(power,1e-40)));
@@ -187,14 +236,19 @@ const advancedFx=(()=>{
   const scale=rms(a)*10**(-p.snr/20)/Math.max(1e-30,rms(v));
   return v.map((x,i)=>a[i]+scale*x);
  }
+ function footprint(a,p,t,x,y,remove){
+  const pattern=Math.cos(2*Math.PI*x/p.xPeriod)*(p.yPeriod?Math.cos(2*Math.PI*y/p.yPeriod):1)*p.stripe/100;
+  return Float64Array.from(a,(v,j)=>{const g=1+pattern*(p.fade?Math.exp(-j*t*1000/p.fade):1);return remove?v/g:v*g});
+ }
  function plan(op,p,c){
   check(op,p,c);
-  const t=seconds(c,p),echo=['fxGhost','fxDeghost','fxReverb','fxDereverb'].includes(op)?echoPlan(op,p,t,c.ns):null;
+  const t=seconds(c,p),echo=['fxGhost','fxDeghost','fxReverb','fxDereverb'].includes(op)||responses[op]||inverseOf[op]?echoPlan(op,p,t,c.ns):null;
   return (a,x,y)=>{
    let b;
    if(!p.mix)return Float32Array.from(a);
    if(echo)b=echo(a);
-   else if(op==='fxQ'||op==='fxInverseQ'||op==='fxSubtract')b=windows(a,p,t,op);
+   else if(op==='fxQ'||op==='fxInverseQ'||op==='fxSubtract'||op==='fxDisperse'||op==='fxUndisperse')b=windows(a,p,t,op);
+   else if(op==='fxFootprint'||op==='fxDestripe')b=footprint(a,p,t,x,y,op==='fxDestripe');
    else if(op==='fxNoise')b=noise(a,p,y*c.nx+x);
    else if(op==='fxDrift'||op==='fxAlign')b=shift(a,(op==='fxAlign'?-1:1)*p.drift*Math.sin(2*Math.PI*x/p.wavelength+p.angle*Math.PI/180));
    else b=harmonic(a,p,t,op==='fxHumReject');

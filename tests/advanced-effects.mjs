@@ -47,4 +47,47 @@ const attenuated=run('fxQ',sine);
 assert(fx.rms(attenuated.slice(-256))<fx.rms(attenuated.slice(0,256)));
 assert(error(run('fxInverseQ',attenuated),sine)<error(attenuated,sine));
 assert(error(run('fxInverseQ',sine,{cap:0}),sine)<1e-6);
-console.log('Advanced effects passed · ghost timing, notch stabilization, reverberation, Q, harmonics, statics, SNR, spectral subtraction, depth and time safety');
+// Compare each new response with an independent complex-arithmetic formula.
+const cx=(a,f,dt=.002)=>{let r=0,i=0;for(let j=0;j<a.length;j++){const w=2*Math.PI*f*(j-100)*dt;r+=a[j]*Math.cos(w);i-=a[j]*Math.sin(w)}return [r,i]};
+const div=([a,b],[x,y])=>[(a*x+b*y)/(x*x+y*y),(b*x-a*y)/(x*x+y*y)];
+for(const f of [5,10,20,45]){
+ const w=2*Math.PI*f,w0=20*Math.PI;
+ const geo=cx(run('fxGeophone',impulse),f),g=div([-w*w,0],[w0*w0-w*w,1.4*w0*w]);
+ near(geo[0],g[0],.01);near(geo[1],g[1],.01);
+ let e=[1,0];for(let n=1;n<=3;n++){const b=.3**n*Math.exp(-n*(f/40)**2);e[0]+=b*Math.cos(w*n*.12);e[1]-=b*Math.sin(w*n*.12)}
+ const bub=cx(run('fxBubble',impulse),f);near(bub[0],e[0],.001);near(bub[1],e[1],.001);
+ const R=Math.exp(-2*(w/1500*.75)**2),rough=cx(run('fxRoughGhost',impulse),f);
+ near(rough[0],1-R*Math.cos(w*.016),.001);near(rough[1],R*Math.sin(w*.016),.001);
+}
+// A calm sea is a full-strength simple ghost. Roughness partly fills the first notch.
+const calm=run('fxRoughGhost',impulse,{sea:0});near(calm[100],1);near(calm[108],-1);
+const notchLevel=sea=>Math.hypot(...cx(run('fxRoughGhost',impulse,{sea}),62.5));
+assert(notchLevel(0)<.001&&notchLevel(1.5)>notchLevel(.75)&&notchLevel(.75)>.05);
+// Band-limited reflections recover through every matched correction.
+const events=Float32Array.from(impulse,(_,j)=>[150,330,560,800].reduce((s,k,n)=>{const q=(Math.PI*30*(j-k)*.002)**2;return s+(n%2?-1:1)*(1-2*q)*Math.exp(-q)},0));
+for(const [effect,limit] of [['fxGeophone',.15],['fxBubble',.15],['fxRoughGhost',.15],['fxDisperse',.02],['fxFootprint',1e-6]]){
+ const changed=run(effect,events,{},4),fixed=run(fx.pair[effect],changed,{},4),before=error(changed,events),after=error(fixed,events);
+ assert(before>.02*fx.rms(events),effect+' has no visible effect');
+ assert(after<limit*before,effect+' recovery '+after/before);
+ if(fx.ops[fx.pair[effect]].keys.includes('damping')){
+  const exact=error(run(fx.pair[effect],changed,{damping:.01,cap:40},4),events)/before;
+  assert(exact<.03,effect+' weakly regularized recovery '+exact);
+ }
+ if(process.env.SHOW)console.log(effect,'default residual',after/before);
+}
+// Phase-only dispersion keeps energy and delays low frequencies by −T ln(f/f₀)/(πQ).
+{
+ const slow=f=>Float32Array.from(impulse,(_,j)=>Math.exp(-(((j-700)*.002/.12)**2))*Math.cos(2*Math.PI*f*(j-700)*.002));
+ const phase=(a,f)=>{let r=0,i=0;for(let j=0;j<a.length;j++){const w=2*Math.PI*f*(j-700)*.002;r+=a[j]*Math.cos(w);i-=a[j]*Math.sin(w)}return Math.atan2(i,r)};
+ for(const f of [15,30,60]){
+  const a=slow(f),b=run('fxDisperse',a,{quality:60});
+  near(fx.rms(b)/fx.rms(a),1,.02);
+  near(-phase(b,f)/(2*Math.PI*f),-1.4/(Math.PI*60)*Math.log(f/30),.0006);
+ }
+}
+assert.throws(()=>run('fxDisperse',events,{quality:5}),/window/);
+assert.throws(()=>run('fxGeophone',events,{natural:130},0,{...c,dt:4}),/Natural/);
+assert.throws(()=>run('fxBubble',events,{bubbleMs:900}),/bubble/);
+assert.throws(()=>run('fxFootprint',events,{yPeriod:1}),/Inline period/);
+near(run('fxFootprint',impulse,{fade:0},0)[100],1.25);near(run('fxFootprint',impulse,{fade:0},4)[100],.75);
+console.log('Advanced effects passed · geophone, bubble, rough sea, dispersion, footprint · ghost timing, notch stabilization, reverberation, Q, harmonics, statics, SNR, spectral subtraction, depth and time safety');

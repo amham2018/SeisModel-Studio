@@ -59,6 +59,10 @@
    }
   }
   if(op==='fxDrift'||op==='fxAlign')notes.push('This bin / '+fmt((op==='fxAlign'?-1:1)*p.drift*Math.sin(2*Math.PI*x/p.wavelength+p.angle*Math.PI/180))+' samples');
+  if(p.natural)notes.push(fmt(-20*Math.log10(2*p.zeta))+' dB at '+fmt(p.natural)+' Hz');
+  if(p.bubbleMs)notes.push('Bubble frequency '+fmt(1000/p.bubbleMs)+' Hz');
+  if(p.cable){const cos=Math.cos(p.incidence*Math.PI/180),delay=2*p.cable*cos/p.water;notes.push('Ghost delay '+fmt(delay*1000)+' ms / First notch '+fmt(1/delay)+' Hz / Reflection there '+fmt(100*Math.exp(-2*(2*Math.PI/delay/p.water*p.sea*cos)**2))+'%')}
+  if(p.refHz)notes.push('Delay of half the reference frequency at trace end '+fmt((c.ns-1)*t*1000/(Math.PI*p.quality)*Math.LN2)+' ms');
   if(op==='fxNoise')notes.push('Target SNR '+p.snr+' dB before wet mixing');
   if(op==='fxReverb'||op==='fxDereverb')notes.push('Echo interval '+fmt(p.period/(1000*t))+' samples');
   if(p.cap!==undefined)notes.push('Maximum gain '+fmt(10**(p.cap/20))+'×');
