@@ -1,6 +1,6 @@
 (()=>{
  const lab=$('waveLab'),fields=['waveLine','waveFreq','waveRecord','waveSide'],shotFields=['waveX','waveSZ','waveShots','waveStep','waveRZ'];
- let result=null,job=0,workers=[],timer=0,rate=5,known=null;
+ let result=null,job=0,workers=[],timer=0,known=null;const rate={false:5,true:12};
  const n=id=>{const el=$(id);if(!el.value||!el.checkValidity())throw Error('Check '+el.labels[0].firstChild.textContent.trim().toLowerCase()+'.');return Number(el.value);};
  const fmt=(v,d=3)=>Number(v.toPrecision(d));
  const status=(text,error)=>{$('waveStatus').textContent=text;$('waveStatus').toggleAttribute('data-error',!!error);};
@@ -11,10 +11,10 @@
  // Velocity range on a coarse scan fixes the grid before the fine model is built.
  function range(c,y){
   if(known?.c===c&&known.y===y)return known;
-  const {width,depth}=extents(c),cols=Math.min(c.nx,160);let vmin=Infinity,vmax=0;
+  const {width,depth}=extents(c),cols=Math.min(c.nx,160),aniso=anisotropic(c);let vmin=Infinity,vmax=0;
   for(let i=0;i<cols;i++){
    const col=column(c,cols>1?i*width/(cols-1):0,y);
-   for(let z=0;z<=depth;z+=Math.max(2,depth/1500)){const v=earthMaterial(c,col,z)[0];if(v<vmin)vmin=v;if(v>vmax)vmax=v;}
+   for(let z=0;z<=depth;z+=Math.max(2,depth/1500)){const v=earthMaterial(c,col,z)[0],a=aniso?anisoValues(c,col,z):null,fast=a?v*Math.sqrt(1+2*Math.max(0,a[0],a[1])):v,slow=a?v*Math.sqrt(1+2*Math.min(0,a[1])):v;if(slow<vmin)vmin=slow;if(fast>vmax)vmax=fast;}
   }
   return known={c,y,vmin,vmax};
  }
@@ -26,7 +26,7 @@
   if(!zero)Object.assign(s,{x:n('waveX'),sz:n('waveSZ'),shots:n('waveShots'),step:n('waveStep'),rz:n('waveRZ')});
   const {width,depth}=extents(c),{vmin,vmax}=range(c,y),k=zero?.5:1;
   // A margin covers thin extremes missed by the coarse scan.
-  s.plan=wavePlan({width,depth,dx:c.dx,vmin:vmin*k*.98,vmax:vmax*k*1.05,freq:s.freq,record:s.record,sample:s.sample,side:s.side,free:s.free,shots:s.shots});
+  s.plan=wavePlan({width,depth,dx:c.dx,vmin:vmin*k*.98,vmax:vmax*k*1.05,freq:s.freq,record:s.record,sample:s.sample,side:s.side,free:s.free,shots:s.shots,aniso:anisotropic(c)});
   s.width=width;s.depth=depth;
   if(!zero){
    const low=s.free?1:0,h=s.plan.h,node=z=>Math.max(low,Math.round(z/h));
@@ -40,22 +40,24 @@
  function describe(){
   if(workers.length)return;
   try{
-   const s=settings(),p=s.plan,seconds=p.cells*p.nt*s.shots*rate*1e-9/threads(s);
-   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':' / Source '+fmt(s.srcNode*p.h)+' m, receivers '+fmt(s.recNode*p.h)+' m deep')+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min');
+   const s=settings(),p=s.plan,seconds=p.cells*p.nt*s.shots*rate[p.aniso]*1e-9/threads(s);
+   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.aniso?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':' / Source '+fmt(s.srcNode*p.h)+' m, receivers '+fmt(s.recNode*p.h)+' m deep')+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min');
    $('waveRun').disabled=false;status('');
   }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;status(e.message,true);}
  }
  // Average four sub-samples per cell: slowness of the layered medium uses
  // harmonic bulk modulus and mean density, so thin beds keep correct timing.
  async function build(s,id){
-  const {plan:p,c,y}=s,vp=new Float32Array(p.nx*p.nz),rho=new Float32Array(vp.length);
-  studioCheckAllocation(vp.length*8+p.cells*4*11+p.nx*p.ns*4*s.shots+48*1048576,'Wave-equation modelling',[]);
+  const {plan:p,c,y}=s,vp=new Float32Array(p.nx*p.nz),rho=new Float32Array(vp.length),extra=p.aniso?Array.from({length:3},()=>new Float32Array(vp.length)):null;let raised=0;
+  studioCheckAllocation(vp.length*(p.aniso?20:8)+p.cells*4*(p.aniso?17:11)+p.nx*p.ns*4*s.shots+48*1048576,'Wave-equation modelling',[]);
   let stamp=performance.now();
   for(let i=0;i<p.nx;i++){
    const col=column(c,(i-p.pad)*p.h,y);
    for(let j=0;j<p.nz;j++){
-    let compliance=0,mass=0;
-    for(let q=0;q<4;q++){const z=Math.max(0,Math.min(s.depth,(j+(q-1.5)/4)*p.h)),[v,r]=earthMaterial(c,col,z);compliance+=1/(r*v*v);mass+=r;}
+    let compliance=0,mass=0,e=0,d=0,dip=0;
+    for(let q=0;q<4;q++){const z=Math.max(0,Math.min(s.depth,(j+(q-1.5)/4)*p.h)),[v,r]=earthMaterial(c,col,z);compliance+=1/(r*v*v);mass+=r;if(extra){const a=anisoValues(c,col,z);e+=a[0]/4;d+=a[1]/4;dip+=a[2]/4;}}
+    // The pseudo-acoustic equations need epsilon at or above delta.
+    if(extra){const k=i*p.nz+j;if(e<d-1e-6)raised++;extra[0][k]=Math.max(e,d);extra[1][k]=d;extra[2][k]=dip;}
     rho[i*p.nz+j]=mass/4;vp[i*p.nz+j]=Math.sqrt(16/(compliance*mass));
    }
    if(performance.now()-stamp>14){
@@ -64,7 +66,7 @@
     if(id!==job)throw Error('Cancelled');
    }
   }
-  return {vp,rho};
+  return {vp,rho,aniso:extra&&{eps:extra[0],delta:extra[1],dip:s.c.anisoMode==='TTI'?extra[2]:null},raised:raised/vp.length};
  }
  function stop(){job++;workers.forEach(w=>w.terminate());workers=[];$('waveFields').disabled=$('waveShotFields').disabled=false;$('waveRun').textContent='Run';$('waveProgress').hidden=true;}
  async function run(){
@@ -73,8 +75,8 @@
   const id=++job,started=performance.now();let url;
   $('waveFields').disabled=$('waveShotFields').disabled=true;$('waveRun').textContent='Cancel';$('waveProgress').hidden=false;$('waveProgress').value=0;
   try{
-   const {vp,rho}=await build(s,id),p=s.plan,shots=Array(s.shots),part=new Float64Array(s.shots);
-   const zero=s.zero?waveReflectors(vp,rho,p.nx,p.nz):null;
+   const {vp,rho,aniso,raised}=await build(s,id),p=s.plan,shots=Array(s.shots),part=new Float64Array(s.shots);
+   const zero=s.zero?waveReflectors(vp,rho,p.nx,p.nz,aniso?.dip&&aniso.dip.map((a,k)=>{const q=1+2*aniso.eps[k]*Math.sin(a)**2;return Math.sqrt(.5*q+.5*Math.sqrt(Math.max(0,q*q-2*(aniso.eps[k]-aniso.delta[k])*Math.sin(2*a)**2)));})):null;
    url=URL.createObjectURL(new Blob([waveWorkerSource()],{type:'text/javascript'}));
    let next=0;const begun=performance.now(),count=threads(s);
    await Promise.all(Array.from({length:count},()=>new Promise((resolve,reject)=>{
@@ -83,7 +85,7 @@
      if(next>=s.shots){resolve();return;}
      current=next++;
      const x=s.x+current*s.step;
-     w.postMessage({plan:p,vp:zero?.vp||vp,rho:zero?.rho||rho,options:zero?{reflect:zero.reflect,receiverZ:0,frames:60}:{shot:{x:p.pad+Math.round(x/p.h),z:s.srcNode},receiverZ:s.recNode,frames:current?0:60}});
+     w.postMessage({plan:p,vp:zero?.vp||vp,rho:zero?.rho||rho,options:{...aniso,...(zero?{reflect:zero.reflect,receiverZ:0,frames:60}:{shot:{x:p.pad+Math.round(x/p.h),z:s.srcNode},receiverZ:s.recNode,frames:current?0:60})}});
     };
     w.onerror=e=>reject(Error(e.message||'Worker failed'));
     w.onmessage=({data:m})=>{
@@ -95,13 +97,13 @@
     go();
    })));
    if(id!==job)return;
-   rate=Math.max(2,(performance.now()-begun)*1e6*count/(p.cells*p.nt*s.shots));
+   rate[p.aniso]=Math.max(2,(performance.now()-begun)*1e6*count/(p.cells*p.nt*s.shots));
    result={s,vp,rho,shots};known=null;
    stop();describe();
    $('waveShot').replaceChildren(...shots.map((_,i)=>new Option(s.zero?'Section':(i+1)+' / X '+fmt(sourceX(s,i),5)+' m',String(i))));
    $('waveShot').disabled=s.shots<2;$('waveExport').disabled=false;
    const frames=shots[0].movie.length;$('waveFrame').max=frames-1;$('waveFrame').value=Math.floor(frames/3);$('waveFrame').disabled=$('wavePlay').disabled=!frames;
-   paint();status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.shots*columns(s).length+' traces');
+   paint();status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.shots*columns(s).length+' traces'+(raised>5e-5?' / Epsilon raised to delta in '+fmt(100*raised,2)+'% of cells':''));
   }catch(e){if(id===job){stop();describe();status(e.message,true);}}
   finally{if(url)URL.revokeObjectURL(url);}
  }
@@ -157,11 +159,11 @@
    const x=col*p.h,[gx,gy]=at(x),X=s.zero?x:sourceX(s,k),[sx,sy]=at(X);
    traces.push({data:shot.traces.subarray((col+p.pad)*p.ns,(col+p.pad+1)*p.ns),ffid:s.zero?1:k+1,channel:i+1,offset:x-X,sx,sy,gx,gy,sourceDepth:s.zero?0:s.srcNode*p.h,receiverDepth:s.zero?0:s.recNode*p.h,cdp:s.zero?i+1:Math.round((x+X)/c.dx)+1,il:s.line});
   }));
-  const text=[(s.zero?'ZERO-OFFSET SECTION, EXPLODING REFLECTORS, UNMIGRATED':'SHOT GATHERS'),'SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'2D VARIABLE-DENSITY ACOUSTIC FINITE DIFFERENCE / INLINE '+s.line,'RICKER '+s.freq+' HZ / ZERO TIME AT WAVELET PEAK / RELATIVE PRESSURE','GRID '+fmt(p.h,6)+' M / STEP '+fmt(p.dt*1000,6)+' MS / '+(s.free?'FREE SURFACE':'ABSORBING SURFACE'),'FFID BYTE 9 / CHANNEL 13 / CDP 21 / OFFSET 37 / COORDINATES 73-88'];
+  const text=[(s.zero?'ZERO-OFFSET SECTION, EXPLODING REFLECTORS, UNMIGRATED':'SHOT GATHERS'),'SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'2D VARIABLE-DENSITY '+(p.aniso?'PSEUDO-ACOUSTIC '+c.anisoMode:'ACOUSTIC')+' FINITE DIFFERENCE / INLINE '+s.line,'RICKER '+s.freq+' HZ / ZERO TIME AT WAVELET PEAK / RELATIVE PRESSURE','GRID '+fmt(p.h,6)+' M / STEP '+fmt(p.dt*1000,6)+' MS / '+(s.free?'FREE SURFACE':'ABSORBING SURFACE'),'FFID BYTE 9 / CHANNEL 13 / CDP 21 / OFFSET 37 / COORDINATES 73-88'];
   download(s.zero?'wave_zero_offset.sgy':'wave_shots.sgy',[waveSegy(traces,p.ns,p.sample,text)]);
  }
  function mode(){const zero=$('waveMode').value==='zero';
-  $('waveNote').textContent=(zero?'Reflectors radiate together at time zero through half the model velocity. Shows unmigrated diffractions and bow ties. Multiples, transmission loss and vertical fault-plane reflections are not modelled.':'Acoustic variable-density waves in the vertical plane of the inline. Includes diffractions, refractions, internal multiples and, with a free surface, ghosts and surface multiples.')+' Shear waves, attenuation, anisotropy and out-of-plane energy are not included. Effects & correction settings do not apply. Display gains do not change exported samples.';
+  $('waveNote').textContent=(zero?'Reflectors radiate together at time zero through half the model velocity. Shows unmigrated diffractions and bow ties. Multiples, transmission loss and vertical fault-plane reflections are not modelled.':'Acoustic variable-density waves in the vertical plane of the inline. Includes diffractions, refractions, internal multiples and, with a free surface, ghosts and surface multiples.')+(D&&anisotropic(D.c)?' '+D.c.anisoMode+' anisotropy from the earth model is included. A weak slow shear event can follow the P wave where epsilon exceeds delta.':' For VTI or TTI, turn on anisotropy in the earth model.')+' Shear waves, attenuation and out-of-plane energy are not included. Effects & correction settings do not apply. Display gains do not change exported samples.';
   $('waveShotFields').hidden=zero;$('waveShotFields').style.display=zero?'none':'';$('waveFree').closest('label').hidden=zero;$('waveFree').closest('label').style.display=zero?'none':'';describe();}
  function reset(c){
   const {width}=extents(c);$('waveLine').value=c.il+Math.floor(c.ny/2)*c.step;$('waveLine').min=c.il;$('waveLine').max=c.il+(c.ny-1)*c.step;$('waveLineBox').hidden=c.ny<2;
@@ -181,5 +183,5 @@
  $('wavePlay').onclick=()=>play(!timer);
  $('waveExport').onclick=()=>{try{exportSegy();}catch(e){status(e.message,true);}};
  new ResizeObserver(paint).observe($('waveGather'));
- document.addEventListener('seismodel-generated',()=>{if(lab.open&&!workers.length)describe();});
+ document.addEventListener('seismodel-generated',()=>{if(lab.open&&!workers.length)mode();});
 })();

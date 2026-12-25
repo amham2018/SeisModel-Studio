@@ -62,6 +62,7 @@ try {
     const originalFrequency=await page.evaluate(()=>D.c.freq);
     for (const [id, expected] of [
         ['marmousi2-vp-10m', [1701,1,351,10,10,1028,4700]],
+        ['marmousi2-vti', [1301,1,351,10,10,1045,4700]],
         ['seg-eage-salt-vp', [136,136,70,100,60,1500,4482]],
         ['bay-of-plenty-vp', [228,1,178,720,180,1500,8019]],
         ['los-angeles-basin-vp', [59,48,51,462,40,1375,3624]],
@@ -120,6 +121,7 @@ try {
         // Density and Vs read independently with segyio (Marmousi2, BP) and from CSV (Los Humeros).
         const elastic={
             'marmousi2-vp-10m':[[[0,0],[400,100],[850,175],[1450,250],[1700,350]],[1.01,2,2.291,2.14,2.483],[0,407,1259,2600,2059]],
+            'marmousi2-vti':[[[0,0],[600,120],[200,200],[1100,90]],[1.01,2.183,2.254,2.047],null],
             'bp-2004-vp':[[[0,0],[500,300],[900,500],[1798,955]],[1,2.16,2.699,2.701],null],
             'los-humeros-vp':[[[0,0],[34*61+30,12],[68*61+60,24]],null,[578,3568,3757]],
         }[id];
@@ -139,6 +141,9 @@ try {
         assert(found.events&&found.worst<1e-12&&found.shear,id);
         if (elastic) assert.deepEqual([found.rho,found.vs],elastic.slice(1),id);
         else if (id!=='marmousi2-vp-5m') assert.deepEqual([found.rho,found.vs],[null,null],id);
+        const aniso=await page.evaluate(() => [D.c.anisoMode,...(D.c.importGrid.epsValues?[[600,120],[200,200],[1100,90]].map(([x,z])=>anisoValues(D.c,{x,y:0},z*10).map(v=>+v.toFixed(4))):[])]);
+        // Epsilon and delta read independently with NumPy. Every other grid is isotropic.
+        assert.deepEqual(aniso,id==='marmousi2-vti'?['VTI',[.2073,.1037,0],[.234,.117,0],[.1826,.0913,0]]:['None'],id);
         console.log(id+' loaded and generated seismic.');
     }
 

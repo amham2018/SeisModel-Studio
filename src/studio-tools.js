@@ -147,10 +147,10 @@ function size(bytes){
 function preview(){
     const id=file.value, grid=['exportNpy','exportParquet'].includes(id);
     const seismic=['pairsegy','segy','latRaw','latRef','su','rsf','raw'].includes(id)||(grid&&by('arrayDataset').value==='seismic');
-    const material=['vpsegy','vssegy','densitysegy','impedancesegy','vpexport'].includes(id)||(grid&&!seismic);
+    const material=['vpsegy','vssegy','densitysegy','impedancesegy','epsilonsegy','deltasegy','dipsegy','vpexport'].includes(id)||(grid&&!seismic);
     by('exportDomain').parentElement.hidden=!seismic;
     by('exportSamplingFields').hidden=!seismic||by('exportDomain').value==='default';
-    by('traceExportBackend').parentElement.hidden=!['segy','su','vpsegy','vssegy','impedancesegy','densitysegy','latRaw','latRef'].includes(id);
+    by('traceExportBackend').parentElement.hidden=!['segy','su','vpsegy','vssegy','impedancesegy','densitysegy','epsilonsegy','deltasegy','dipsegy','latRaw','latRef'].includes(id);
     const label=file.selectedOptions[0]?.textContent;
     review.replaceChildren();
     const title=document.createElement('strong'), line=document.createElement('span');

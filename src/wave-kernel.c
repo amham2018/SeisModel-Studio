@@ -35,3 +35,76 @@ void pressure(int S,int i0,int i1,int j0,int j1,F P,F px,F pz,R vx,R vz,R K,R ax
   }
  }
 }
+
+// Anisotropic loops. Collocated grid with centred eighth-order differences, so tilted derivatives
+// need no interpolation. p and q are the stresses across and along the symmetry axis, u and w the
+// velocities. c and s are the cosine and sine of the bedding dip. t = 0 skips the tilt terms.
+#define D1 (4.f/5.f)
+#define D2 (-1.f/5.f)
+#define D3 (4.f/105.f)
+#define D4 (-1.f/280.f)
+#define DX(f) (D1*(f[j+S]-f[j-S])+D2*(f[j+2*S]-f[j-2*S])+D3*(f[j+3*S]-f[j-3*S])+D4*(f[j+4*S]-f[j-4*S]))
+#define DZ(f) (D1*(f[j+1]-f[j-1])+D2*(f[j+2]-f[j-2])+D3*(f[j+3]-f[j-3])+D4*(f[j+4]-f[j-4]))
+#define PX(g,f) (D1*(g[j+S]*f[j+S]-g[j-S]*f[j-S])+D2*(g[j+2*S]*f[j+2*S]-g[j-2*S]*f[j-2*S])+D3*(g[j+3*S]*f[j+3*S]-g[j-3*S]*f[j-3*S])+D4*(g[j+4*S]*f[j+4*S]-g[j-4*S]*f[j-4*S]))
+#define PZ(g,f) (D1*(g[j+1]*f[j+1]-g[j-1]*f[j-1])+D2*(g[j+2]*f[j+2]-g[j-2]*f[j-2])+D3*(g[j+3]*f[j+3]-g[j-3]*f[j-3])+D4*(g[j+4]*f[j+4]-g[j-4]*f[j-4]))
+__attribute__((export_name("anisoVelocity")))
+void anisoVelocity(int S,int i0,int i1,int j0,int j1,int t,R P,R Q,F U,F W,R B,R Co,R Si){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  R p=P+o;R q=Q+o;F u=U+o;F w=W+o;R d=B+o;R c=Co+o;R s=Si+o;
+  if(t){
+   #pragma clang loop vectorize(assume_safety)
+   for(int j=j0;j<j1;j++){
+    const float g=d[j];
+    const float m=u[j]-g*(c[j]*DX(p)+s[j]*DZ(p)),n=w[j]-g*(c[j]*DZ(q)-s[j]*DX(q));
+    u[j]=CLEAN(m);w[j]=CLEAN(n);
+   }
+  }else{
+   #pragma clang loop vectorize(assume_safety)
+   for(int j=j0;j<j1;j++){
+    const float g=d[j];
+    const float m=u[j]-g*DX(p),n=w[j]-g*DZ(q);
+    u[j]=CLEAN(m);w[j]=CLEAN(n);
+   }
+  }
+ }
+}
+__attribute__((export_name("anisoPressure")))
+void anisoPressure(int S,int i0,int i1,int j0,int j1,int t,F P,F Q,R U,R W,R K,R E,R G,R Co,R Si){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  F p=P+o;F q=Q+o;R u=U+o;R w=W+o;R k=K+o;R e=E+o;R g=G+o;R c=Co+o;R s=Si+o;
+  if(t){
+   #pragma clang loop vectorize(assume_safety)
+   for(int j=j0;j<j1;j++){
+    const float m=k[j],x=PX(c,u)+PZ(s,u),y=PZ(c,w)-PX(s,w);
+    const float v=p[j]-m*(e[j]*x+g[j]*y),z=q[j]-m*(g[j]*x+y);
+    p[j]=CLEAN(v);q[j]=CLEAN(z);
+   }
+  }else{
+   #pragma clang loop vectorize(assume_safety)
+   for(int j=j0;j<j1;j++){
+    const float m=k[j],x=DX(u),y=DZ(w);
+    const float v=p[j]-m*(e[j]*x+g[j]*y),z=q[j]-m*(g[j]*x+y);
+    p[j]=CLEAN(v);q[j]=CLEAN(z);
+   }
+  }
+ }
+}
+// Convolutional absorbing layer on one strip. D is the stride of the derivative, 1 for depth.
+// Y keeps the memory of the strip, a and b are its coefficients per row or column.
+__attribute__((export_name("absorb")))
+void absorb(int S,int i0,int i1,int j0,int j1,int D,R F0,F T0,F V0,R M0,R E0,R G0,F Y0,R a,R b){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  R f=F0+o;F t=T0+o;F v=V0+o;R m=M0+o;R g=E0+o;R h=G0+o;F y=Y0+(long)(i-i0)*(j1-j0)-j0;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const int e=D==1?j:i;
+   const float d=D1*(f[j+D]-f[j-D])+D2*(f[j+2*D]-f[j-2*D])+D3*(f[j+3*D]-f[j-3*D])+D4*(f[j+4*D]-f[j-4*D]);
+   const float q=b[e]*y[j]+a[e]*d,r=CLEAN(q);
+   y[j]=r;t[j]-=m[j]*g[j]*r;
+  }
+  if(V0!=T0)for(int j=j0;j<j1;j++)v[j]-=m[j]*h[j]*y[j];
+ }
+}

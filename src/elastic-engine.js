@@ -11,7 +11,7 @@ let last=water,st=0;const selection=(c.convertedInterfaces||'').trim(),selected=
 for(let k=0;k<events.length;k++){const [t,a,z,v]=events[k];if(c.regional&&z===water)continue;let layer=col?col.bounds.findIndex(b=>Math.abs(b-z)<1e-5):-1,above=col?col.bounds.filter(b=>b<z-1e-5).length-1:-1;let mid=(last+z)/2;
 if(c.converted)st+=psIntervalTime(c,col||{x,y},last,z,v);last=z;
 const parent=layer>=0?(c.regional?c.regional.horizons[layer].name:'Interface '+(layer+1)):c.importGrid?'Grid boundary at '+z.toFixed(1)+' m':'Body / cell boundary at '+z.toFixed(1)+' m';let coeff=null;
-if(c.elasticMode==='zoeppritz'){const cell=col||{x,y},gap=col?1e-6:c.importGrid.dz/2,upper=earthMaterial(c,cell,Math.max(water,z-gap)),lower=earthMaterial(c,cell,z+gap);const solve=angle=>elasticCoefficients(upper[0],col?elasticVs(c,upper[0],above,col,z-1e-6):earthShear(c,cell,z-gap,upper[0]),upper[1],lower[0],col?elasticVs(c,lower[0],layer>=0?layer:above,col,z+1e-6):earthShear(c,cell,z+gap,lower[0]),lower[1],angle);
+if(c.elasticMode==='zoeppritz'){const cell=col||{x,y},gap=col?1e-6:c.importGrid.dz/2,upper=earthMaterial(c,cell,Math.max(water,z-gap)),lower=earthMaterial(c,cell,z+gap),aniso=anisotropic(c)&&[anisoValues(c,cell,z-gap),anisoValues(c,cell,z+gap)];const solve=angle=>{const q=elasticCoefficients(upper[0],col?elasticVs(c,upper[0],above,col,z-1e-6):earthShear(c,cell,z-gap,upper[0]),upper[1],lower[0],col?elasticVs(c,lower[0],layer>=0?layer:above,col,z+1e-6):earthShear(c,cell,z+gap,lower[0]),lower[1],angle);if(q&&aniso)q.pp+=anisoReflection(...aniso,angle);return q;};
 coeff=solve(c.elasticAngle||0);
 if(rays){
     const ray=rays.get(z);

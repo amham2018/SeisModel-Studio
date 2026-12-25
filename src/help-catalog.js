@@ -104,6 +104,8 @@ const studioHelpEntries = [
   ["Effects & correction", "Lateral amplitude field", "g = 10^[(smooth + patch + stripe + trend)/40]", "Combine weighted spatial patterns in rotated survey coordinates.", ""],
   ["Effects & correction", "Oracle correction", "gnet = g × g⁻ᵖ", "Fraction p removes the known imposed gain. At p = 1 the product is unity.", ""],
   ["Effects & correction", "Surface amplitude compensation", "g = exp[clip(−s mean(log RMS residual)+b, ±L)]", "Reject dead traces, cap outliers by MAD and smooth in two directions. Choose b by bisection for zero mean log gain.", ""],
+  ["Elastic & prestack", "VTI and TTI phase velocity", "v²(θ) = vₚ²[½q + ½√(q² − 2(ε−δ)sin²2θ)], q = 1 + 2ε sin²θ", "P-wave phase velocity at angle θ from the symmetry axis, with zero shear velocity along the axis. VTI has a vertical axis. TTI has an axis normal to the beds.", ""],
+  ["Elastic & prestack", "VTI reflection term", "ΔR = ½[Δδ + Δε tan²θ] sin²θ", "Rüger's linear anisotropic change of the PP reflection coefficient, added to the exact isotropic coefficient.", ""],
   ["Elastic & prestack", "Elastic properties", "μ = ρVs², K = ρ(Vp²−4Vs²/3)", "Shear and bulk moduli must be positive. Use consistent density and velocity units.", ""],
   ["Elastic & prestack", "Shear velocity", "Vs = Vp/(Vp/Vs)", "Use the specified ratio when an explicit layer Vs is unavailable.", ""],
   ["Elastic & prestack", "Zoeppritz PP and PS", "M [Rpp, Rps, Tpp, Tps]ᵀ = b", "Solve continuity of two displacements and two tractions at a solid interface. Angles obey Snell’s law.", ""],

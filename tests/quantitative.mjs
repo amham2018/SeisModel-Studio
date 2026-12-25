@@ -195,6 +195,8 @@ assert(Math.abs(restored.rows.at(-1)[5]-6.37)<.01);
 const normalize=new Function(read('project-schema')+';return normalizeProject')();
 const legacy={dim:'2D',layers:[[100,2000,2]],nx:3,ny:1,dx:25,dy:25};
 assert.equal(normalize({...legacy}).c.projectSchema,1);
+assert.equal(normalize({...legacy}).c.anisoMode,'None');
+assert.throws(()=>normalize({...legacy,anisoMode:'HTI'}),/anisotropy/);
 assert.throws(()=>normalize({...legacy,projectSchema:3}),/Unsupported/);
 assert.throws(()=>normalize({...legacy,customBodies:[{}],customFaults:[{}]}),/Body 1, Fault 1/);
 assert.throws(()=>normalize({...legacy,objectCounts:{bodies:1,faults:0}}),/mismatch/);

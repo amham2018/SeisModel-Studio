@@ -18,6 +18,7 @@
 @@SEIS_INCLUDE:src/data/marmousi2-5m-elastic.js@@
 @@SEIS_INCLUDE:src/data/bp-2004-density.js@@
 @@SEIS_INCLUDE:src/data/los-humeros-vs.js@@
+@@SEIS_INCLUDE:src/data/marmousi2-vti.js@@
 // The BP distribution must travel with its documentation, and each recipient must accept it.
 const benchmarkTerms = {
     'bp-2004':{title:'BP 2004 terms and documentation', credit:'Provided courtesy of BP and Frederic Billette.', text:`@@SEIS_INCLUDE:src/data/bp-2004-terms.txt@@`},
@@ -35,6 +36,8 @@ const benchmarkGrids = new Map([
     ['marmousi2-vp-10m', {name:'Marmousi2', nx:1701, ny:1, nz:351, dx:10, dz:10, data:marmousi2Vp, elastic:marmousi2Elastic, source:'https://zenodo.org/records/23469300'}],
     ['marmousi2-vp-5m', {name:'Marmousi2 (5 m)', nx:3401, ny:1, nz:701, dx:5, dz:5, data:marmousi2FineVp, elastic:marmousi2FineElastic, source:'https://zenodo.org/records/23469300',
         note:'Finer sampling for high-frequency work. Every fourth published sample.'}],
+    ['marmousi2-vti', {name:'Marmousi2 VTI', nx:1301, ny:1, nz:351, dx:10, dz:10, data:marmousi2Vti.vp, elastic:marmousi2Vti, source:'https://zenodo.org/records/16753397',
+        note:'Vp, density, epsilon and delta. Loads with VTI anisotropy on.'}],
     ['seg-eage-salt-vp', {name:'SEG/EAGE 3D Salt', nx:136, ny:136, nz:70, dx:100, dy:100, dz:60,
         data:segEageSaltVp, source:'https://zenodo.org/records/23469308'}],
     ['seg-eage-overthrust-vp', {name:'SEG/EAGE 3D Overthrust', nx:101, ny:101, nz:94, dx:200, dy:200, dz:50,
@@ -109,10 +112,13 @@ async function readBenchmarkGrid(id) {
     if (source.terms && !benchmarkTermsAccepted(source.terms))
         throw Error('Accept the terms of '+source.name+' in Earth model → Grid-Based Models before loading it.');
     const {nx,ny,nz,dx,dy,dz,name,data,displayName,elastic={}} = source, count=nx*ny*nz;
-    studioCheckAllocation(count*(6+4*Object.keys(elastic).length),'Benchmark velocity grid');
+    studioCheckAllocation(count*(6+4*Object.keys(elastic).filter(k=>k!=='vp').length),'Benchmark velocity grid');
     const grid = {benchmarkId:id,name:displayName??name,nx,ny,nz,dx,dy,dz,rho:2.2,values:await unpackGrid(data,count,nx,nz)};
     // Published density is stored in kg/m³ and Vs in m/s. Zero Vs marks water.
     if (elastic.rho) grid.rhoValues = (await unpackGrid(elastic.rho,count,nx,nz)).map(v=>v/1000);
+    // Thomsen parameters are stored in units of 0.0001.
+    if (elastic.eps) grid.epsValues = (await unpackGrid(elastic.eps,count,nx,nz)).map(v=>v/10000);
+    if (elastic.delta) grid.deltaValues = (await unpackGrid(elastic.delta,count,nx,nz)).map(v=>v/10000);
     if (elastic.vs) grid.vsValues = await unpackGrid(elastic.vs,count,nx,nz);
     return grid;
 }

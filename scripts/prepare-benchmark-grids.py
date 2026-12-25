@@ -17,6 +17,7 @@ import numpy as np
 OUT = Path(__file__).resolve().parents[1] / "src/data"
 MARM_SHA = "2722a5de0645d8fcf5750f380893d4875383af9b24988ece0bd07b943f5b0c91"
 SALT_SHA = "a6d9313d0de47a59c8903d93965c753e11794003cf109b10cafe01ce6ab6a7e5"
+VTI_SHA = "a71ea5956575b55e9d855cab519857ece18311cdacd3ccfc8c9e3fb6d893167e"
 OVERTHRUST_SHA = "7c10f9aa29beab25a40fc0cccede6631284bc2fa7e45a3511dbdceba8f5cf246"
 
 
@@ -48,6 +49,19 @@ def marmousi2(source):
     if np.any(words >> 31) or not np.allclose(vp[:, 0], 1500, atol=1):
         raise ValueError("Unexpected Marmousi2 surface water layer")
     return vp
+
+
+def marmousi2_vti(source):
+    """Vp (m/s), density (kg/m³), epsilon and delta of the VTI Marmousi2 section, X first."""
+    check_source(source, VTI_SHA)
+    with zipfile.ZipFile(source) as archive:
+        def read(name):
+            member = next(m for m in archive.namelist() if m.endswith(f"/MODEL_{name}_351x1301_10m.vel"))
+            return np.frombuffer(archive.read(member), dtype="<f4").reshape(1301, 351)
+        vp, rho, epsilon, delta = map(read, ("P-WAVE_VELOCITY", "DENSITY", "EPSLION", "DELTA"))
+    if epsilon.min() < 0 or epsilon.max() > 0.3 or np.any(delta > epsilon + 1e-6):
+        raise ValueError("Unexpected Thomsen parameters")
+    return vp, rho, epsilon, delta
 
 
 def seg_eage(source, salt, sections=()):
@@ -259,7 +273,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=["marmousi2", "salt", "overthrust", "bay-of-plenty", "los-angeles", "fwi-fault", "fwi-overthrust", "geofwi", "bp-2004", "hikurangi",
                                           "salt-sections", "overthrust-sections", "marmousi2-5m", "beaufort", "los-humeros",
-                                          "marmousi2-elastic", "bp-2004-density", "los-humeros-vs"])
+                                          "marmousi2-elastic", "bp-2004-density", "los-humeros-vs", "marmousi2-vti"])
     parser.add_argument("file", type=Path, help="Original source file listed in README.md")
     args = parser.parse_args()
     if args.model == "marmousi2":
@@ -298,6 +312,10 @@ def main():
         write_sections({"rho": bp_2004_density(args.file) * 1000}, "bp-2004-density.js", "bp2004Elastic", 900, 3000)
     elif args.model == "los-humeros-vs":
         write_sections({"vs": los_humeros(args.file, 4)}, "los-humeros-vs.js", "losHumerosElastic", 0, 5000)
+    elif args.model == "marmousi2-vti":
+        vp, rho, epsilon, delta = marmousi2_vti(args.file)
+        # Thomsen parameters are stored in units of 0.0001.
+        write_sections({"vp": vp, "rho": rho, "eps": epsilon * 10000, "delta": delta * 10000}, "marmousi2-vti.js", "marmousi2Vti", 0, 5000)
     elif args.model == "hikurangi":
         write_grid(hikurangi(args.file), "hikurangi-vp.js", "hikurangiVp")
     else:

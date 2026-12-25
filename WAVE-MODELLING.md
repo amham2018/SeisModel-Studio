@@ -2,11 +2,13 @@
 
 Open **Modeling → Wave equation** after generating a model. The simulation uses the current earth model on one inline.
 
+VTI and TTI models use an anisotropic solver, which takes about twice as long per step on a finer grid. See [VTI and TTI models](ANISOTROPY.md).
+
 ## Experiments
 
 | Experiment | What it gives | What it leaves out |
 |---|---|---|
-| Shot gathers | Pressure at every bin for each source, with direct waves, refractions, diffractions and internal multiples. A free surface adds ghosts and surface multiples. | Shear waves, attenuation, anisotropy, out-of-plane energy |
+| Shot gathers | Pressure at every bin for each source, with direct waves, refractions, diffractions and internal multiples. A free surface adds ghosts and surface multiples. | Shear waves, attenuation, out-of-plane energy |
 | Zero-offset section | An unmigrated stack-like section from one simulation. Compare it with the migrated convolution or ray section. | The above, plus multiples, transmission loss, offset effects and vertical fault-plane reflections |
 
 Effects & correction settings do not apply. Ghosts come from the source and receiver depths.
@@ -35,6 +37,6 @@ These cover simple media. Amplitudes are relative pressure for a line source, so
 
 ## Limits
 
-Up to 6 million cells and 60 billion cell updates per run. The time estimate improves after the first run. Closing the panel keeps a run going. The wavefield animation is stored for the first shot only. Results stay in memory until the next run or reload, so export what you need.
+VTI and TTI runs use at least six points per shortest wavelength. Up to 6 million cells and 60 billion cell updates per run. The time estimate improves after the first run. Closing the panel keeps a run going. The wavefield animation is stored for the first shot only. Results stay in memory until the next run or reload, so export what you need.
 
 The compiled kernel is generated from `src/wave-kernel.c` with `node scripts/build-wave-kernel.mjs`, which requires clang and wasm-ld. Browsers without WebAssembly vector support use slower JavaScript loops.

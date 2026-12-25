@@ -36,7 +36,7 @@ e('pre46Axis').addEventListener('change',()=>axisUI(true));for(const id of ['pre
 
 let controller = null;
 function pre46WorkerSource() {
-    return [elasticSolve,elasticCoefficients,pre46Medium,pre46Ray,pre46OffsetRay,pre46Reflect,
+    return [elasticSolve,elasticCoefficients,anisoReflection,pre46Medium,pre46Slowness,pre46Phase,pre46Ray,pre46OffsetRay,pre46Reflect,
         sinc,waveStandard,waveSamples,waveSpec,waveTable,waveClosed,qFFT,waveValue,waveHalf,pre46Gather].map(f=>f.toString()).join('\n') +
         "\nself.onmessage=e=>{const {interfaces,opts,wave,first,end}=e.data;" +
         "try{const g=pre46Gather(interfaces,opts,wave,first,end);self.postMessage({g},[g.arr.buffer]);}" +

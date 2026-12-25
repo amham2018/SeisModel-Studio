@@ -70,6 +70,26 @@ try{
   [segy({ns:50,step:10000,traces:line,value:()=>2000}).subarray(0,9000),/fixed-length/]]){
   r=await load('bad.sgy',buffer);assert.match(r.text,reason);assert.equal(r.grid.name,'feet2.sgy');
  }
+ // Thomsen and dip grids attach to the velocity grid and switch anisotropy on.
+ await load('aniso.sgy',segy({ns:50,step:10000,traces:line,value:(t,z)=>2000+20*z}));
+ const attach=async(id,name,value,ns=50)=>{
+  await page.evaluate(()=>{$('earthGridStatus').textContent='';});
+  await page.locator('#'+id).setInputFiles({name,mimeType:'application/octet-stream',buffer:segy({ns,step:10000,traces:line,value})});
+  await page.waitForFunction(()=>$('earthGridStatus').textContent&&!busy&&!liveDirty);
+  return page.evaluate(()=>({text:$('earthGridStatus').textContent,mode:$('anisoMode').value,used:D.c.importGrid.epsValues?anisoValues(D.c,{x:3,y:0},105):null}));
+ };
+ let a=await attach('gridEps','eps.sgy',t=>.1+t.i*.001);assert.equal(a.mode,'VTI',a.text);assert(Math.abs(a.used[0]-.103)<1e-6&&a.used[2]===0,JSON.stringify(a));
+ a=await attach('gridDelta','delta.sgy',()=>-.05);assert(Math.abs(a.used[1]+.05)<1e-6);
+ a=await attach('gridDip','dip.sgy',()=>30);assert.equal(a.mode,'TTI');assert(Math.abs(a.used[2]-Math.PI/6)<1e-6);assert.match(a.text,/ε, δ, dip/);
+ a=await attach('gridEps','percent.sgy',()=>12);assert.match(a.text,/fractions/);a=await attach('gridEps','short.sgy',()=>.1,40);assert.match(a.text,/Expected 30 × 1 × 50/);assert(Math.abs(a.used[0]-.103)<1e-6);
+ // Anisotropy files are not stored in projects. Reopening says so and accepts them again.
+ const later=page.waitForEvent('download');await page.evaluate(()=>$('save').click());const tilted=await readFile(await (await later).path());
+ const third=await open();await third.locator('#file').setInputFiles({name:'t.json',mimeType:'application/json',buffer:tilted});
+ await third.locator('#projectRelink input').setInputFiles({name:'aniso.sgy',mimeType:'application/octet-stream',buffer:segy({ns:50,step:10000,traces:line,value:(t,z)=>2000+20*z})});
+ await third.waitForFunction(()=>/Import epsilon and delta grids/.test($('status').textContent));
+ await third.locator('#gridEps').setInputFiles({name:'eps.sgy',mimeType:'application/octet-stream',buffer:segy({ns:50,step:10000,traces:line,value:()=>.2})});
+ await third.waitForFunction(()=>D?.c.importGrid?.epsValues&&!busy&&!liveDirty);assert.deepEqual(third.errors,[]);
+ await page.evaluate(()=>$('rdClearImport').click());assert.equal(await page.evaluate(()=>$('anisoMode').value),'None');
  // Look-alike presets lead to the published grid. BP projects need accepted terms.
  await page.evaluate(()=>{$('rdClearImport').click();$('earthAnalogueTab').click();$('structure').value='BP 2004-inspired';$('structure').dispatchEvent(new Event('change',{bubbles:true}));});
  assert(!await page.evaluate(()=>$('earthPublishedGrid').parentElement.hidden));

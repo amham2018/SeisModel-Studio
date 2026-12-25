@@ -77,5 +77,6 @@ try{
  const good=run({modelMethod:'convolution',qFactor:80,ghost:20,internalMultiples:50});assert.equal(good.status,0,good.stderr);
  const butter=run({wave:'Butterworth',bandLow:8,bandHigh:35,bandLowSlope:18,bandHighSlope:48,wavePhaseType:'Minimum phase',wavePhase:20});assert.equal(butter.status,0,butter.stderr);
  const noisy=run({swellNoise:20});assert.equal(noisy.status,1);assert.match(noisy.stderr,/swellNoise/);
+ const aniso=run({anisoMode:'VTI'});assert.equal(aniso.status,1);assert.match(aniso.stderr,/Anisotropic/);
 }finally{rmSync(dir,{recursive:true,force:true});}
 console.log('Propagation, sponge, Q, internal multiple and command-line checks passed');

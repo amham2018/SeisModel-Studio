@@ -1,4 +1,4 @@
-# SeisModel Studio 8.3.0
+# SeisModel Studio 8.4.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -11,6 +11,8 @@
 ### Wave-equation modelling
 
 Generate a model, then open **Modeling → Wave equation**. Run shot gathers with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](WAVE-MODELLING.md).
+
+Models can be isotropic, VTI or TTI. See [VTI and TTI models](ANISOTROPY.md).
 
 ### QC guide
 
@@ -169,6 +171,7 @@ In **Earth model → Grid-Based Models**, select a benchmark and click **Load be
 | Bay of Plenty, New Zealand | 228 × 1 × 178 | 720 m X, 180 m depth | Andrew Gase, [Bay of Plenty P-wave model](https://zenodo.org/records/5224617), from Gase et al. (2019), [Seismic Evidence of Magmatic Rifting](https://doi.org/10.1029/2019GL085269). |
 | Los Angeles Basin (Chrono-MUSCAL crop) | 59 × 48 × 51 | ≈462 m X, ≈556 m Y, 40 m depth | Te-Yang Yeh, Kim Olsen, and Monica Kohler, [Chronostratigraphic Seismic Basin Models of the Los Angeles Basin](https://zenodo.org/records/23029069). |
 | BP 2004 velocity benchmark | 1799 × 1 × 956 | 37.5 m X, 12.5 m depth | Provided courtesy of BP and Frederic Billette. Billette and Brandsberg-Dahl (2005), The 2004 BP velocity benchmark, 67th EAGE Conference, B035. [Distribution and terms](https://zenodo.org/records/23469290). BP terms, not CC BY. |
+| Marmousi2 VTI | 1301 × 1 × 351 | 10 m X and depth | wavetomo, [VTIAcousticModeling](https://zenodo.org/records/16753397), derived from Marmousi2. Includes published density, epsilon and delta. |
 | Marmousi2 (5 m) | 3401 × 1 × 701 | 5 m X and depth | As Marmousi2, from the [SEG distribution](https://zenodo.org/records/23469300). |
 | SEG/EAGE Salt sections — Y = 5640 and 7200 m, X = 4800 and 7660 m | 676 × 1 × 210 each | 20 m horizontal and depth | As SEG/EAGE 3D Salt. |
 | SEG/EAGE Overthrust sections — Y = 5000 and 15000 m, X = 5000 and 10000 m | 801 × 1 × 187 each | 25 m horizontal and depth | As SEG/EAGE 3D Overthrust. |
@@ -179,7 +182,7 @@ In **Earth model → Grid-Based Models**, select a benchmark and click **Load be
 | Multiparameter FWI Overthrust (2D) | 801 × 1 × 187 | 25 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
 | GeoFWI — 60 published 2D realizations | 100 × 1 × 100 each | 10 m X and depth | Chao Li, Yiran Shen, Sergey Fomel, Umair bin Waheed, Alexandros Savvaidis, and Yangkang Chen, [GeoFWI benchmark dataset](https://zenodo.org/records/24061019). The three catalog groups cover folded layers, faults, and salt bodies. |
 
-The collection includes synthetic benchmarks and velocity models derived from field data. Studio rounds published Vp to the nearest m/s, stores gzip-compressed unsigned 16-bit deltas along X, and uses constant density unless the source publishes it. Marmousi2 includes published density and S-wave velocity, BP 2004 density and Los Humeros S-wave velocity, rounded to 1 kg/m³ and 1 m/s. The compact Salt grid ends 40 m above the last original sample. Bay of Plenty selects the nearest published nodes on a uniform local section, with its top corresponding to −2,000 m on the source depth axis. Los Angeles uses a complete crop from 33.72° to 33.955° N, 118.2725° to 117.9825° W, and 0 to 2 km depth. Its local horizontal spacings approximate the geographic spacing near the crop centre. FWI Fault keeps every second node on both axes. FWI Overthrust retains the published 2D sampling.
+The collection includes synthetic benchmarks and velocity models derived from field data. Studio rounds published Vp to the nearest m/s, stores gzip-compressed unsigned 16-bit deltas along X, and uses constant density unless the source publishes it. Marmousi2 includes published density and S-wave velocity, BP 2004 density and Los Humeros S-wave velocity, rounded to 1 kg/m³ and 1 m/s. Marmousi2 VTI includes density, epsilon and delta, with the last two rounded to 0.0001. The compact Salt grid ends 40 m above the last original sample. Bay of Plenty selects the nearest published nodes on a uniform local section, with its top corresponding to −2,000 m on the source depth axis. Los Angeles uses a complete crop from 33.72° to 33.955° N, 118.2725° to 117.9825° W, and 0 to 2 km depth. Its local horizontal spacings approximate the geographic spacing near the crop centre. FWI Fault keeps every second node on both axes. FWI Overthrust retains the published 2D sampling.
 
 The GeoFWI collection contains two original realizations from each combination of structure family and layer count (2–11 layers). Studio takes the samples one-third and two-thirds of the way through each publisher-defined category, uses the 10 m spacing in the publisher's forward-modelling example, and retains the full 100 × 100 sampling. Each catalog entry gives its zero-based index in the source `geofwi.npy`.
 
@@ -212,7 +215,7 @@ The BP 2004 model comes with its own terms. The app includes BP’s documentatio
 
 | Model | Reason | What to do |
 |---|---|---|
-| Sigsbee 2A, Hess VTI, SEAM, F3 Netherlands | No redistribution licence compatible with this app was found | Obtain the velocity model from its owner. Import SEG-Y or NPY under **Grid-Based Models → Import velocity grid** |
+| Sigsbee 2A, Hess VTI, SEAM, F3 Netherlands | No redistribution licence compatible with this app was found | Obtain the velocity model from its owner. Import SEG-Y or NPY under **Grid-Based Models → Import velocity grid**, with epsilon, delta and dip if available |
 | BP 2007 TTI | Its terms require users to indemnify BP | [Download it](https://zenodo.org/records/23475636) under those terms and import `Vp_Model.sgy` |
 | OpenFWI, Kimberlina CO2 | CC BY-NC-SA 4.0 does not allow commercial use | Use the 60 bundled GeoFWI grids, or import your own copy as NPY |
 

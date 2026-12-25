@@ -1,5 +1,16 @@
 # Changelog
 
+## v8.4.0 — VTI and TTI models
+
+- Add VTI and TTI anisotropy to the earth model, by velocity range, by layer, everywhere or from grids. The TTI axis follows bedding or a constant tilt, including HTI.
+- Add an anisotropic wave-equation solver for shot gathers and zero-offset sections.
+- Convolution uses vertical velocities in tilted beds and an anisotropic reflection term at angle. Prestack gathers use exact VTI travel times.
+- Add the published Marmousi2 VTI grid with density, epsilon and delta.
+- Import epsilon, delta and dip grids to go with an imported velocity grid.
+- Add four anisotropic presets. The BP 2007 and Hess look-alike presets are now anisotropic when selected.
+- Show and export epsilon, delta and bed dip.
+- Existing projects stay isotropic and give the same samples. Ray, eikonal and command-line engines stop with a message for anisotropic models.
+
 ## v8.3.0 — Elastic grids, wavelets, noise and geology
 
 - Marmousi2 (10 m and 5 m) now uses its published density and S-wave velocity. BP 2004 uses its published density and Los Humeros its published S-wave velocity. Reflectivity, angle-dependent amplitude, converted waves, rays, QC and wave-equation modelling all use them. Projects with these grids will change when regenerated.

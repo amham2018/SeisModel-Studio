@@ -2,22 +2,23 @@
 // First-order pressure/velocity system, eighth order in space on a staggered
 // grid, second order in time, split-field perfectly matched layers.
 // Everything here is self-contained so it can run in a worker.
-const waveLimits={points:4.5,band:2.5,cells:6e6,work:6e10,pml:20};
+const waveLimits={points:4.5,band:2.5,cells:6e6,work:6e10,pml:20,anisoPoints:6,anisoPml:40};
 
 // Choose spacing from the slowest velocity and time step from the fastest.
-function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,shots=1}){
+function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,shots=1,aniso=false}){
  if(![width,depth,dx,vmin,vmax,freq,record,sample].every(v=>Number.isFinite(v)&&v>0)||!(side>=0))throw Error('Check wave equation settings.');
  if(freq*waveLimits.band>=500/sample)throw Error('Output interval is too coarse for '+freq+' Hz. Use '+Math.floor(500/(freq*waveLimits.band)*.95*4)/4+' ms or less.');
- const target=vmin/(freq*waveLimits.band*waveLimits.points);
+ const target=vmin/(freq*waveLimits.band*(aniso?waveLimits.anisoPoints:waveLimits.points));
  // Keep survey bins on grid nodes.
  const h=target>=dx?dx*Math.floor(target/dx+1e-9):dx/Math.ceil(dx/target-1e-9);
- const stable=.9*h/(vmax*Math.SQRT2*1.2863),every=Math.ceil(sample/1000/stable),dt=sample/1000/every;
- const pad=Math.ceil(side/h),n=waveLimits.pml,nx=Math.floor(width/h+1e-9)+1+2*pad,nz=Math.ceil(depth/h)+1;
+ // The centred stencil allows a longer step. vmax is then the fastest velocity in any direction.
+ const stable=.9*h/(vmax*Math.SQRT2*(aniso?.8653:1.2863)),every=Math.ceil(sample/1000/stable),dt=sample/1000/every;
+ const pad=Math.ceil(side/h),n=aniso?waveLimits.anisoPml:waveLimits.pml,nx=Math.floor(width/h+1e-9)+1+2*pad,nz=Math.ceil(depth/h)+1;
  const delay=1.5/freq,lead=Math.ceil(delay/dt),ns=Math.floor(record*1000/sample+1e-9)+1,nt=lead+(ns-1)*every;
  const cells=(nx+2*n)*(nz+(free?1:2)*n);
  if(cells>waveLimits.cells)throw Error('Grid of '+(cells/1e6).toFixed(1)+' million cells exceeds '+waveLimits.cells/1e6+' million. Reduce frequency, depth or side padding.');
  if(cells*nt*shots>waveLimits.work)throw Error('This run is too large ('+(cells*nt*shots/1e9).toFixed(0)+' billion cell updates, limit '+waveLimits.work/1e9+'). Reduce frequency, record length or shots.');
- return {h,dt,every,nx,nz,pad,ns,nt,lead,freq,sample,free,cells,points:vmin/(freq*waveLimits.band*h)};
+ return {h,dt,every,nx,nz,pad,ns,nt,lead,freq,sample,free,cells,aniso,points:vmin/(freq*waveLimits.band*h)};
 }
 
 // Leapfrog stepping propagates true frequency W at w = 2/dt·asin(W dt/2).
@@ -46,9 +47,9 @@ function waveCompiled(floats){
  try{
   const start=65536,memory=new WebAssembly.Memory({initial:Math.ceil((start+floats*4)/65536)+2});
   const bytes=Uint8Array.from(atob(waveKernel),c=>c.charCodeAt(0));
-  const {velocity,pressure}=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env:{memory}}).exports;
+  const kernels=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env:{memory}}).exports;
   let next=start;
-  return {velocity,pressure,array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
+  return {velocity:kernels.velocity,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,absorb:kernels.absorb,array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
  }catch{return null;}
 }
 
@@ -134,12 +135,99 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,frames=0,compiled=
  return {traces,movie,mx,mz,step,compiled:!!kernel};
 }
 
+// Weights of a flat half-band filter. It leaves the signal band and removes the grid-scale
+// pattern that centred differences cannot propagate.
+const waveSpread=[[0,.5],...[1225,-245,49,-5].flatMap((c,m)=>[[2*m+1,c/4096],[-2*m-1,c/4096]])];
+
+// Pseudo-acoustic VTI and TTI propagation. eps, delta: Thomsen parameters with eps >= delta.
+// dip: bedding dip in radians, positive when beds deepen with x. The symmetry axis is normal to
+// the beds and vp is the velocity along it. The spatial operators are discretely adjoint and the
+// stiffness is positive, so the energy cannot grow for any dip field.
+function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,receiverZ,frames=0,compiled=true},progress=()=>{}){
+ const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=waveLimits.anisoPml,H=4,low=free?1:0;
+ if(!p.aniso)throw Error('Plan the run for anisotropy.');
+ for(const a of [vp,rho,eps,delta,dip||vp,reflect||vp])if(a.length!==nx*nz)throw Error('Model does not match the grid.');
+ if(!Number.isInteger(receiverZ)||receiverZ<low||receiverZ>=nz)throw Error('Receiver depth is outside the model.');
+ if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.x)&&Number.isInteger(shot.z)&&shot.x>=0&&shot.x<nx&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
+ const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
+ const kernel=compiled?waveCompiled(11*N+4*(X+Z)+4*20*(X+Z)+256):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
+ const K=array(N),B=array(N),E=array(N),G=array(N),C=array(N),Q=array(N),O=array(N).fill(1),tilt=!!dip?.some(v=>v);
+ let vmax=0;
+ for(let i=0;i<X;i++)for(let j=0;j<Z;j++){
+  const mi=Math.max(0,Math.min(nx-1,i-n)),mj=Math.max(0,Math.min(nz-1,j-top)),q=mi*nz+mj,v=vp[q],d=rho[q],k=at(i,j);
+  // Turn the axis upright outside the model. Absorbing layers can be unstable in tilted media.
+  const out=Math.max(0,1-Math.max(n-i,i-(X-1-n),free?0:n-j,j-(Z-1-n),0)/(n-20)),fade=out*out*(3-2*out),b=delta[q];let e=eps[q];
+  if(!(v>0&&d>0&&Number.isFinite(v*d)))throw Error('Invalid velocity or density.');
+  if(!(b>-.5&&e>=b-1e-6&&e<2))throw Error('Anisotropic waves need −0.5 < delta ≤ epsilon < 2.');
+  // Elliptical anisotropy next to the source avoids a spurious slow shear event.
+  if(shot){const u=Math.min(1,Math.hypot(mi-shot.x,mj-shot.z)/15);e=b+(e-b)*u*u*(3-2*u);}
+  K[k]=d*v*v*dt/h;B[k]=dt/(h*d);E[k]=1+2*Math.max(e,b);G[k]=Math.sqrt(1+2*b);
+  const angle=dip&&!(free&&!mj)?dip[q]*fade:0;C[k]=Math.cos(angle);Q[k]=Math.sin(angle);
+  vmax=Math.max(vmax,v*Math.sqrt(Math.max(1,E[k])));
+ }
+ if(vmax*dt/h*Math.SQRT2*.8653>=1)throw Error('Unstable time step.');
+ // Convolutional layers on the outer 20 nodes, where the symmetry axis is vertical.
+ const L=20,d0=3*vmax*Math.log(1e6)/(2*L*h);
+ const taper=(count,first,last)=>{const a=array(count),b=array(count);for(let i=0;i<count;i++){const u=Math.max(first?(L-i)/L:0,last?(i-(count-1-L))/L:0,0),d=d0*u*u,f=Math.PI*freq*(1-u);b[i]=u?Math.exp(-(d+f)*dt):0;a[i]=u?d/(d+f)*(b[i]-1):0;}return [a,b];};
+ const tx=taper(X,true,true),tz=taper(Z,!free,true),P=array(N),R=array(N),U=array(N),W=array(N);
+ const strips=[[0,L,0,Z,S],[X-L,X,0,Z,S],[0,X,Z-L,Z,1],...(free?[]:[[0,X,0,L,1]])].map(r=>[r,array((r[1]-r[0])*(r[3]-r[2])),array((r[1]-r[0])*(r[3]-r[2]))]);
+ const absorb=(pressure,l0,l1,m0,m1)=>{for(const [[i0,i1,j0,j1,D],y0,y1] of strips){
+  if(l1<=i0||l0>=i1||m1<=j0||m0>=j1)continue;
+  const [f,t,v,m,g,l]=pressure?D===1?[W,P,R,K,G,O]:[U,P,R,K,E,G]:D===1?[R,W,W,B,O,O]:[P,U,U,B,O,O],y=pressure?y0:y1,[a,b]=D===1?tz:tx;
+  if(kernel)kernel.absorb(S,i0,i1,j0,j1,D,...[f,t,v,m,g,l,y,a,b].map(q=>q.byteOffset));
+  else for(let i=i0,q=0;i<i1;i++)for(let j=j0;j<j1;j++,q++){const k=at(i,j),e=D===1?j:i;y[q]=b[e]*y[q]+a[e]*(D===1?dz(f,k):dx(f,k));t[k]-=m[k]*g[k]*y[q];if(v!==t)v[k]-=m[k]*l[k]*y[q];}
+ }};
+ const c1=.8,c2=-.2,c3=4/105,c4=-1/280;
+ const dx=(f,k)=>c1*(f[k+S]-f[k-S])+c2*(f[k+2*S]-f[k-2*S])+c3*(f[k+3*S]-f[k-3*S])+c4*(f[k+4*S]-f[k-4*S]);
+ const dz=(f,k)=>c1*(f[k+1]-f[k-1])+c2*(f[k+2]-f[k-2])+c3*(f[k+3]-f[k-3])+c4*(f[k+4]-f[k-4]);
+ const gx=(g,f,k)=>c1*(g[k+S]*f[k+S]-g[k-S]*f[k-S])+c2*(g[k+2*S]*f[k+2*S]-g[k-2*S]*f[k-2*S])+c3*(g[k+3*S]*f[k+3*S]-g[k-3*S]*f[k-3*S])+c4*(g[k+4*S]*f[k+4*S]-g[k-4*S]*f[k-4*S]);
+ const gz=(g,f,k)=>c1*(g[k+1]*f[k+1]-g[k-1]*f[k-1])+c2*(g[k+2]*f[k+2]-g[k-2]*f[k-2])+c3*(g[k+3]*f[k+3]-g[k-3]*f[k-3])+c4*(g[k+4]*f[k+4]-g[k-4]*f[k-4]);
+ // Mirror the medium above a free surface.
+ if(free)for(let i=0;i<X;i++){const k=at(i,0);for(let e=1;e<=H;e++){C[k-e]=C[k+e];Q[k-e]=-Q[k+e];}}
+ const traces=new Float32Array(nx*ns),movie=[];
+ const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
+ // Same amplitude convention as waveSolve. Equal strain in both directions excites both stresses.
+ const map=new Map(),put=(i,j,g)=>{for(const [a,x] of waveSpread)for(const [b,z] of waveSpread){let l=j+b,s=1;if(free&&l<0){l=-l;s=-1;}if(free&&!l||l<0||l>=Z||i+a<0||i+a>=X)continue;const k=at(i+a,l);map.set(k,(map.get(k)||0)+s*x*z*g);}};
+ if(shot){const k=at(shot.x+n,shot.z+top);put(shot.x+n,shot.z+top,K[k]*B[k]/dt);}
+ else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const r=reflect[i*nz+j];if(r)put(i+n,j+top,2*r*vp[i*nz+j]*dt/h);}
+ const source=[...map].map(([k,g])=>[k,g,g*(E[k]+G[k])/(1+G[k])]);
+ for(let t=0;t<=nt;t++){
+  const s=t-lead;
+  if(s>=0&&s%every===0){
+   const j=s/every;
+   for(let i=0;i<nx;i++)traces[i*ns+j]=R[at(i+n,receiverZ+top)];
+   if(gap&&j%gap===0&&movie.length<=frames){const f=new Float32Array(mx*mz);for(let i=0;i<mx;i++)for(let q=0;q<mz;q++)f[i*mz+q]=R[at(i*step+n,q*step+top)];movie.push({time:j*p.sample,data:f});}
+  }
+  if(t===nt)break;
+  const reach=shot?Math.ceil(vmax*t*dt/h)+20:X+Z,i0=shot?Math.max(0,shot.x+n-reach):0,i1=shot?Math.min(X,shot.x+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
+  if(free)for(let i=0;i<X;i++){const k=at(i,0);P[k]=R[k]=0;for(let e=1;e<=H;e++){P[k-e]=-P[k+e];R[k-e]=-R[k+e];}}
+  if(kernel)kernel.anisoVelocity(S,i0,i1,j0,j1,tilt?1:0,...[P,R,U,W,B,C,Q].map(a=>a.byteOffset));
+  else for(let i=i0;i<i1;i++)for(let j=j0;j<j1;j++){
+   const k=at(i,j),c=C[k],q=Q[k];U[k]-=B[k]*(c*dx(P,k)+q*dz(P,k));W[k]-=B[k]*(c*dz(R,k)-q*dx(R,k));
+  }
+  absorb(false,i0,i1,j0,j1);
+  if(free)for(let i=0;i<X;i++){const k=at(i,0);for(let e=1;e<=H;e++){U[k-e]=-U[k+e];W[k-e]=W[k+e];}}
+  if(kernel)kernel.anisoPressure(S,i0,i1,j0,j1,tilt?1:0,...[P,R,U,W,K,E,G,C,Q].map(a=>a.byteOffset));
+  else for(let i=i0;i<i1;i++)for(let j=j0;j<j1;j++){
+   const k=at(i,j),x=gx(C,U,k)+gz(Q,U,k),y=gz(C,W,k)-gx(Q,W,k);
+   P[k]-=K[k]*(E[k]*x+G[k]*y);R[k]-=K[k]*(G[k]*x+y);
+  }
+  absorb(true,i0,i1,j0,j1);
+  const time=(t+.5-lead)*dt,y=(Math.PI*freq*time)**2;
+  if(y<60){const w=shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);for(const [k,g,e] of source){R[k]+=g*w;P[k]+=e*w;}}
+  if(t%50===0)progress(t/nt);
+ }
+ waveTimeCorrection(traces,ns,p.sample,dt,freq*4);
+ for(let i=0;i<traces.length;i++)if(!Number.isFinite(traces[i]))throw Error('Wavefield became non-finite.');
+ return {traces,movie,mx,mz,step,compiled:!!kernel};
+}
+
 // Exploding-reflector medium: half velocity, constant impedance, vertical reflectivity.
-function waveReflectors(vp,rho,nx,nz){
+function waveReflectors(vp,rho,nx,nz,vertical=null){
  const v=new Float32Array(vp.length),d=new Float32Array(vp.length),reflect=new Float32Array(vp.length);
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
   const k=i*nz+j;v[k]=vp[k]/2;d[k]=2000/v[k];
-  if(j){const a=vp[k-1]*rho[k-1],b=vp[k]*rho[k];reflect[k]=(b-a)/(b+a);}
+  if(j){const a=vp[k-1]*rho[k-1]*(vertical?vertical[k-1]:1),b=vp[k]*rho[k]*(vertical?vertical[k]:1);reflect[k]=(b-a)/(b+a);}
  }
  return {vp:v,rho:d,reflect};
 }
@@ -160,4 +248,4 @@ function waveSegy(traces,ns,sample,lines){
  });
  return b;
 }
-function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveSolve+'\nself.onmessage=({data:m})=>{try{const r=waveSolve(m.plan,m.vp,m.rho,m.options,f=>self.postMessage({progress:f}));self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}
+function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+'\nself.onmessage=({data:m})=>{try{const r=(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f=>self.postMessage({progress:f}));self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}

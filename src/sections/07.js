@@ -86,18 +86,25 @@ function showGridStatus(){
  sourceNotice.firstElementChild.textContent=researchGrid?
    (researchGrid.name||'Imported grid')+' remains active. Switch source to use the analogue model.':'';
  e('rdClearImport').disabled=!researchGrid;
+ for(const id of ['gridEps','gridDelta','gridDip'])e(id).disabled=true;
  if(!researchGrid){gridStatus('');return;}
- const {name,nx,ny,nz,dz}=researchGrid;
- gridStatus((name||'Imported grid')+' / '+nx+' × '+ny+' × '+nz+' samples / '+dz+' m source interval');
+ const {name,nx,ny,nz,dz}=researchGrid,extra=[['epsValues','ε'],['deltaValues','δ'],['dipValues','dip']].filter(([k])=>researchGrid[k]).map(r=>r[1]);
+ for(const id of ['gridEps','gridDelta','gridDip'])e(id).disabled=false;
+ gridStatus((name||'Imported grid')+' / '+nx+' × '+ny+' × '+nz+' samples / '+dz+' m source interval'+(extra.length?' / '+extra.join(', '):''));
 }
 function clearGrid(){
  gridRequest++;
- if(researchGrid){researchGrid=null;requestLive();}
+ if(researchGrid){researchGrid=null;gridAniso(null);requestLive();}
  e('rdImport').value='';
  showGridStatus();
 }
+// A grid with its own epsilon switches anisotropy on. Leaving it restores the isotropic default.
+function gridAniso(grid){
+ if(grid?.epsValues)setAniso({anisoMode:grid.dipValues?'TTI':'VTI',anisoSource:'From grid',anisoTiltMode:'Follow bedding'});
+ else if(e('anisoSource').value==='From grid')setAniso(anisoDefaults);
+}
 function activateGrid(grid){
- researchGrid=grid;
+ researchGrid=grid;gridAniso(grid);
  const {nx,ny,dz}=grid;
  e('dim').value=ny===1?'2D':'3D';
  if(grid.dx)e('dx').value=grid.dx;
@@ -167,7 +174,7 @@ async function readSegyGrid(file,settings){
    px[k]=v.getInt32(o+(cdp?180:72))*f;py[k]=v.getInt32(o+(cdp?184:76))*f;
    for(let z=0;z<ns;z++){
     const q=o+240+4*z,u=v.getUint32(q),x=format===5?v.getFloat32(q):(u>>>31?-1:1)*(u&0xffffff)/16777216*16**(((u>>>24)&127)-64);
-    if(!(x>0&&Number.isFinite(x)))throw Error('Velocity must be positive and finite');
+    if(!(settings.raw?Number.isFinite(x):x>0&&Number.isFinite(x)))throw Error(settings.raw?'Values must be finite':'Velocity must be positive and finite');
     raw[k*ns+z]=x;if(x>max)max=x;
    }
   }
@@ -184,9 +191,9 @@ async function readSegyGrid(file,settings){
   nx=cross;ny=lines;values=new Float32Array(raw.length);
   for(let k=0;k<count;k++)values.set(raw.subarray(order[k]*ns,(order[k]+1)*ns),k*ns);
  }
- const factor=(max<(units==='ft'?40:20)?1000:1)*scale;
+ const factor=settings.raw?1:(max<(units==='ft'?40:20)?1000:1)*scale;
  for(let i=0;i<values.length;i++)values[i]*=factor;
- if(max*factor>12000)throw Error('Velocities reach '+Math.round(max*factor)+' m/s. Check the SEG-Y model units and that the file holds velocity.');
+ if(!settings.raw&&max*factor>12000)throw Error('Velocities reach '+Math.round(max*factor)+' m/s. Check the SEG-Y model units and that the file holds velocity.');
  // Spacing is used only when every step along the axis agrees.
  const spacing=(a,b,step)=>{
   const at=k=>order?order[k]:k,length=k=>Math.hypot(px[at(k)]-px[at(k-step)],py[at(k)]-py[at(k-step)]);
@@ -228,7 +235,7 @@ window.studioReadGrid=async(file,settings)=>{
  if(nx<2||nz<2||![nx,ny,nz].every(x=>Number.isInteger(x)&&x>0)||off+4*nx*ny*nz!==b.byteLength)throw Error('Invalid grid size');
  const {dz,rho}=settings;if(!(dz>=.5&&dz<=65&&rho>0))throw Error('Invalid depth interval or density');
  const values=new Float32Array(nx*ny*nz);
- for(let i=0;i<values.length;i++){const x=v.getFloat32(off+4*i,le);if(!(x>0&&Number.isFinite(x)))throw Error('Velocity must be positive and finite');values[i]=x;}
+ for(let i=0;i<values.length;i++){const x=v.getFloat32(off+4*i,le);if(!(settings.raw?Number.isFinite(x):x>0&&Number.isFinite(x)))throw Error(settings.raw?'Values must be finite':'Velocity must be positive and finite');values[i]=x;}
  const digest=globalThis.crypto?.subtle?await crypto.subtle.digest('SHA-256',b):null;
  const sha256=digest?Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join(''):null;
  return {nx,ny,nz,dz,rho,values,name:file.name,size:file.size,sha256};
@@ -249,6 +256,22 @@ e('rdImport').onchange=guard(async()=>{
   activateGrid(grid);
   if(grid.note!==undefined)gridStatus(e('earthGridStatus').textContent+' / '+n('dx')+' m trace spacing'+(grid.spacingX?'':' from Survey geometry')+grid.note);
  }catch(error){if(request===gridRequest)gridStatus(error.message);}
+});
+// Thomsen and dip grids belong to the active velocity grid and must match its size.
+for(const [id,key] of [['gridEps','epsValues'],['gridDelta','deltaValues'],['gridDip','dipValues']])e(id).onchange=guard(async()=>{
+ const file=e(id).files[0],grid=researchGrid;if(!file||!grid)return;
+ const request=++gridRequest;
+ try{
+  const read=await window.studioReadGrid(file,{nx:grid.nx,ny:grid.ny,dz:grid.dz,rho:1,units:e('rdUnits').value,raw:true});
+  if(request!==gridRequest||researchGrid!==grid)return;
+  if(read.nx!==grid.nx||read.ny!==grid.ny||read.nz!==grid.nz)throw Error('Expected '+grid.nx+' × '+grid.ny+' × '+grid.nz+' samples like the velocity grid. This file has '+read.nx+' × '+read.ny+' × '+read.nz+'.');
+  const scale=key==='dipValues'?Number(e('gridDipUnits').value):1,limit=key==='dipValues'?Math.PI/2+1e-3:1;
+  for(let i=0;i<read.values.length;i++){const v=read.values[i]*=scale;if(!(Math.abs(v)<=limit&&(key==='dipValues'||v>-.3)))throw Error(key==='dipValues'?'Dip must be within ±90°. Check the dip units.':'Epsilon and delta must be fractions above −0.3 and at most 1.');}
+  grid[key]=read.values;if(!grid.epsValues)grid.epsValues=new Float32Array(read.values.length);
+  // Keep a new object so that running calculations and undo use consistent data.
+  researchGrid={...grid};gridAniso(researchGrid);showGridStatus();requestLive();
+ }catch(error){if(request===gridRequest)gridStatus(error.message);}
+ finally{e(id).value='';}
 });
 function ready(){if(!D||busy||liveDirty)throw Error('Generate current model first');return D;}
 function cleanConfig(c){const a={...c};for(const k of Object.keys(effectDefaults))if(!/^(diff|gas|karst|imp|geo)/.test(k))a[k]=effectDefaults[k];a.vpvs=c.vpvs??effectDefaults.vpvs;a.elasticAngle=c.elasticAngle??effectDefaults.elasticAngle;for(const k of ['geoFaultShadow','geoSaltShadow','geoPhaseVar','geoAlias','geoLineMistie','geoMigNoise','geoEdgeDiff'])a[k]=0;for(const k of ['noise','latSmooth','latPatch','latStripe','latTrend','surfAmpComp','latOracle','diffStrength','gasStrength','karstStrength','impStrength'])a[k]=0;for(const k of ['diffStrength','gasStrength','karstStrength','impStrength'])if(c.geoMode!=='seismic')a[k]=c[k];a.geoMode=c.geoMode==='seismic'?'seismic':'body';if(c.regional&&c.geoMode==='custom')Object.assign(a,{geoMode:'custom',geoPhysicalOnly:true,geoShadow:'off',geoScatter:'off',geoCavity:'off'});for(const k of ['rdQVar','rdWaveVar','rdPhase','rdFoot','rdMissingIL','rdMissingXL','rdLowNoise','rdShift','rdIllum','rdPolarity'])a[k]=0;return a;}
