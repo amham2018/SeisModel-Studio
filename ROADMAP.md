@@ -1,13 +1,12 @@
 # SeisModel Studio — development roadmap
 
-## After v9.2
+## After v9.3
 
 | Priority | Next development |
 |---|---|
-| 1 | Irregular shot and receiver geometry, ocean-bottom layouts and SPS import |
-| 2 | Every model, body and anisotropy option in every method and the command line |
-| 3 | Projects that store imported grids, and a run report with versions, parameters and seeds |
-| 4 | 3D wave equation with GPU or desktop computation |
+| 1 | Every model, body and anisotropy option in every method and the command line |
+| 2 | Projects that store imported grids, and a run report with versions, parameters and seeds |
+| 3 | 3D wave equation with GPU or desktop computation |
 
 The sections below are the history of earlier versions.
 

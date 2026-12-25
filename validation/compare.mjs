@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 const read=f=>readFileSync(new URL(f,import.meta.url),'utf8');
-export const wave=new Function(read('../src/wave-kernel.js')+read('../src/wave-model.js')+read('../src/wave-elastic.js')+';return {wavePlan,waveLimits,waveSolve,waveSolveAniso,waveSolveElastic,elasticStiffness,elasticAverage,elasticModel,elasticMaterial,elasticTilt,elasticRelaxation}')();
+export const wave=new Function(read('../src/wave-kernel.js')+read('../src/wave-model.js')+read('../src/wave-elastic.js')+';return {waveTaps,wavePlan,waveLimits,waveSolve,waveSolveAniso,waveSolveElastic,elasticStiffness,elasticAverage,elasticModel,elasticMaterial,elasticTilt,elasticRelaxation}')();
 export const cases=JSON.parse(read('cases.json'));
 // Relative RMS difference over the whole record, and the correlation at zero lag.
 export function misfit(a,b){let e=0,q=0,s=0,c=0;for(let j=0;j<a.length;j++){e+=(a[j]-b[j])**2;q+=b[j]**2;s+=a[j]**2;c+=a[j]*b[j];}return {rms:Math.sqrt(e/q),correlation:c/Math.sqrt(q*s)};}

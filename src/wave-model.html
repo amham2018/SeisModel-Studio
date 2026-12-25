@@ -4,6 +4,7 @@
 #waveLab .waveLayout>*{min-width:0}
 #waveLab label{display:block;font-size:12px;color:var(--text);margin:0}
 #waveLab :is(input:not([type=checkbox]):not([type=range]),select){display:block;width:100%;margin-top:3px;font:inherit;font-size:12px;min-height:28px}
+#waveLab textarea{display:block;width:100%;margin-top:3px;font:11px/1.45 monospace;resize:vertical;white-space:pre}
 #waveLab button{width:auto;font-size:12px;min-height:30px}
 #waveForm fieldset{display:grid;grid-template-columns:1fr 1fr;gap:9px;border:0;padding:0;margin:0 0 10px;min-width:0}
 #waveForm .wide{grid-column:1/-1}
@@ -28,7 +29,7 @@
 <div class="waveLayout">
 <form id="waveForm" novalidate>
 <fieldset id="waveFields">
-<label class="wide">Experiment<select id="waveMode"><option value="shot">Shot gathers</option><option value="zero">Zero-offset section (unmigrated)</option></select></label>
+<label class="wide">Experiment<select id="waveMode"><option value="shot">Shot gathers</option><option value="rays">Ray-based shot gathers (primaries)</option><option value="zero">Zero-offset section (unmigrated)</option></select></label>
 <label class="wide" id="wavePhysicsBox">Waves<select id="wavePhysics"><option value="acoustic">Acoustic (P only)</option><option value="elastic">Elastic (P, S and surface waves)</option></select></label>
 <label class="wide" id="waveQBox" hidden>Attenuation<select id="waveQ"><option value="off">Off</option><option value="uniform">Same Qp and Qs everywhere</option><option value="velocity">From P velocity</option></select></label>
 <label id="waveQpBox" hidden>Qp<input type="number" id="waveQp" value="80" min="10" max="5000" step="any" required></label>
@@ -42,11 +43,23 @@
 </fieldset>
 <fieldset id="waveShotFields">
 <label class="wide" id="waveSourceBox" hidden>Source<select id="waveSource"><option value="explosion">Explosion or air gun</option><option value="force">Vertical force (vibrator)</option></select></label>
-<label>First shot X (m)<input type="number" id="waveX" min="0" step="any" required></label>
-<label>Source depth (m)<input type="number" id="waveSZ" value="8" min="0" step="any" required></label>
-<label>Shots<input type="number" id="waveShots" value="1" min="1" max="200" step="1" required></label>
-<label>Shot spacing (m)<input type="number" id="waveStep" value="100" min="0" step="any" required></label>
-<label class="wide">Receiver depth (m)<input type="number" id="waveRZ" value="8" min="0" step="any" required></label>
+<label class="wide">Layout<select id="waveSpread"><option value="fixed">Fixed receivers at every bin</option><option value="moving">Moving spread (streamer or land)</option><option value="bottom">Ocean-bottom nodes or cable</option><option value="table">Table or SPS files</option></select></label>
+<label class="waveNumbers">First shot X (m)<input type="number" id="waveX" min="0" step="any" required></label>
+<label class="waveNumbers">Source depth (m)<input type="number" id="waveSZ" value="8" min="0" step="any" required></label>
+<label class="waveNumbers">Shots<input type="number" id="waveShots" value="1" min="1" max="200" step="1" required></label>
+<label class="waveNumbers">Shot spacing (m)<input type="number" id="waveStep" value="100" min="0" step="any" required></label>
+<label class="waveFixed waveMoving">Receiver depth (m)<input type="number" id="waveRZ" value="8" min="0" step="any" required></label>
+<label class="waveMoving">Receivers are<select id="waveSpreadSide"><option value="behind">Behind the shot (lower X)</option><option value="ahead">Ahead of the shot (higher X)</option><option value="split">On both sides</option></select></label>
+<label class="waveMoving">Nearest offset (m)<input type="number" id="waveNear" value="100" min="0" step="any" required></label>
+<label class="waveMoving">Channel spacing (m)<input type="number" id="waveGroup" value="12.5" min="0.1" step="any" required></label>
+<label class="waveMoving">Channels (per side)<input type="number" id="waveChannels" value="96" min="1" max="5000" step="1" required></label>
+<label class="waveBottom">First node X (m)<input type="number" id="waveNodeX" value="0" min="0" step="any" required></label>
+<label class="waveBottom">Node spacing (m)<input type="number" id="waveNodeStep" value="200" min="0.1" step="any" required></label>
+<label class="waveBottom">Nodes<input type="number" id="waveNodes" value="1" min="1" max="5000" step="1" required></label>
+<label>Largest offset (m, 0 for all)<input type="number" id="waveFar" value="0" min="0" step="any" required></label>
+<label class="wide waveTableRow">Shots and receivers<textarea id="waveTable" rows="7" spellcheck="false" aria-describedby="waveTableHelp"></textarea></label>
+<p class="wide waveTableRow" id="waveTableHelp">S, X, depth, live receivers (such as 1-48). R, X, depth or seabed.</p>
+<div class="wide waveTableRow waveBar"><button type="button" id="waveTableOpen">Open table or SPS</button><button type="button" id="waveTableSave">Save table</button><input type="file" id="waveTableFile" multiple hidden></div>
 </fieldset>
 <button type="submit" id="waveRun" data-ui-role="primary">Run</button>
 <p id="wavePlanText"></p>
@@ -59,7 +72,8 @@
 <div><h3 id="waveMovieTitle">Wavefield over velocity model</h3><canvas id="waveMovie" role="img" aria-label="Wavefield over the velocity model"></canvas></div>
 </div>
 <div class="waveBar">
-<label>Shot<select id="waveShot" disabled></select></label>
+<label id="waveSortBox">View<select id="waveSort"><option value="shot">Common shot</option><option value="receiver">Common receiver</option></select></label>
+<label><span id="waveShotName">Shot</span><select id="waveShot" disabled></select></label>
 <label id="waveComponentBox" hidden>Component<select id="waveComponent"><option value="0">Pressure</option><option value="1">Vertical velocity</option><option value="2">Horizontal velocity</option></select></label>
 <label>Display gain<input type="range" id="waveGain" min="-1" max="3" step="0.05" value="0.6"></label>
 <label>Time gain (power)<input type="range" id="waveTGain" min="0" max="3" step="0.1" value="1.5"></label>
@@ -74,4 +88,6 @@
 <script>@@SEIS_INCLUDE:src/wave-kernel.js@@
 @@SEIS_INCLUDE:src/wave-model.js@@
 @@SEIS_INCLUDE:src/wave-elastic.js@@
+@@SEIS_INCLUDE:src/acquisition.js@@
+@@SEIS_INCLUDE:src/wave-rays.js@@
 @@SEIS_INCLUDE:src/wave-model-ui.js@@</script>

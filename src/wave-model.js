@@ -55,13 +55,28 @@ function waveCompiled(floats){
  }catch{return null;}
 }
 
+// Weights that place a point between nodes along x: a Kaiser-windowed sinc over eight nodes (Hicks, 2002).
+function waveTaps(x){
+ const i=Math.round(x),d=x-i;if(Math.abs(d)<1e-6)return [[i,1]];
+ const bessel=v=>{let s=1,t=1;for(let k=1;k<30;k++){t*=(v/2/k)**2;s+=t;}return s;},low=Math.floor(x)-3,out=[];let sum=0;
+ for(let k=low;k<low+8;k++){const u=k-x,w=Math.sin(Math.PI*u)/(Math.PI*u)*bessel(6.31*Math.sqrt(Math.max(0,1-u*u/16)));out.push([k,w]);sum+=w;}
+ return out.map(([k,w])=>[k,w/sum]);
+}
+// Receivers in nodes: {x, z} with fractional x, and optional depth zv for particle velocity. The default is every node at one depth.
+function waveReceivers(receivers,receiverZ,nx,nz,low){
+ const list=receivers||Array.from({length:nx},(_,x)=>({x,z:receiverZ}));
+ if(!list.length)throw Error('Add at least one receiver.');
+ for(const r of list)if(![r.z,r.zv??r.z].every(z=>Number.isInteger(z)&&z>=low&&z<nz))throw Error('Receiver depth is outside the model.');else if(!(r.x>=0&&r.x<=nx-1))throw Error('Receiver is outside the model.');
+ return list.map(r=>({z:r.z,zv:r.zv??r.z,taps:waveTaps(r.x)}));
+}
+
 // p: plan. vp, rho: x-major model samples. shot {x,z} in nodes, or reflect: reflectivity per node.
-function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,frames=0,compiled=true},progress=()=>{}){
+function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true},progress=()=>{}){
  const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=20,H=4;
  if(vp.length!==nx*nz||rho.length!==nx*nz||reflect&&reflect.length!==nx*nz)throw Error('Model does not match the grid.');
  const low=free?1:0;
- if(!Number.isInteger(receiverZ)||receiverZ<low||receiverZ>=nz)throw Error('Receiver depth is outside the model.');
- if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.x)&&Number.isInteger(shot.z)&&shot.x>=0&&shot.x<nx&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
+ const spread=waveReceivers(receivers,receiverZ,nx,nz,low);
+ if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
  const kernel=compiled?waveCompiled(8*N+4*(X+Z)+64):null,array=n=>kernel?kernel.array(n):new Float32Array(n);
  const K=array(N),bx=array(N),bz=array(N),r=new Float32Array(N).fill(1);
@@ -89,11 +104,11 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,frames=0,compiled=
  const tx=taper(X,true,true),tz=taper(Z,!free,true),[za0,za1]=tz.a,[zb0,zb1]=tz.b;
  const P=array(N),px=array(N),pz=array(N),vx=array(N),vz=array(N);
  const c1=1225/1024,c2=-245/3072,c3=49/5120,c4=-5/7168,S2=2*S,S3=3*S,S4=4*S;
- const traces=new Float32Array(nx*ns),movie=[];
+ const points=spread.map(r=>r.taps.map(([i,w])=>[at(i+n,r.z+top),w])),traces=new Float32Array(spread.length*ns),movie=[];
  const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
  const source=[];
  // q integrates to a Ricker pressure. The scale gives p = 1/(2π)∫w(t − r cosh(u)/v)du in a uniform medium.
- if(shot){const k=at(shot.x+n,shot.z+top);source.push([k,K[k]*h/(r[k]*h*h)]);}
+ if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);source.push([k,w*K[k]*h/(r[k]*h*h)]);}
  // Exploding reflectors: each row radiates R·w(t) both ways in a constant-impedance medium.
  else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const R=reflect[i*nz+j];if(R){const k=at(i+n,j+top);source.push([k,K[k]*2*R/(r[k]*vp[i*nz+j])]);}}
  for(let t=0;t<=nt;t++){
@@ -101,12 +116,12 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,frames=0,compiled=
   const s=t-lead;
   if(s>=0&&s%every===0){
    const j=s/every;
-   for(let i=0;i<nx;i++)traces[i*ns+j]=P[at(i+n,receiverZ+top)];
+   points.forEach((q,i)=>{let v=0;for(const [k,w] of q)v+=w*P[k];traces[i*ns+j]=v;});
    if(gap&&j%gap===0&&movie.length<=frames){const f=new Float32Array(mx*mz);for(let i=0;i<mx;i++)for(let q=0;q<mz;q++)f[i*mz+q]=P[at(i*step+n,q*step+top)];movie.push({time:j*p.sample,data:f});}
   }
   if(t===nt)break;
   // Skip nodes the fastest wave cannot have reached yet.
-  const reach=shot?Math.ceil(vmax*t*dt/h)+12:X+Z,i0=shot?Math.max(0,shot.x+n-reach):0,i1=shot?Math.min(X,shot.x+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
+  const reach=shot?Math.ceil(vmax*t*dt/h)+12:X+Z,i0=shot?Math.max(0,Math.floor(shot.x)+n-reach):0,i1=shot?Math.min(X,Math.ceil(shot.x)+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
   if(free)for(let i=0;i<X;i++){const k=at(i,0);P[k]=px[k]=pz[k]=0;for(let e=1;e<=H;e++)P[k-e]=-P[k+e];}
   if(kernel)kernel.velocity(S,i0,i1,j0,j1,...[P,vx,vz,bx,bz,tx.a[1],tx.b[1],za1,zb1].map(a=>a.byteOffset));
   else for(let i=i0;i<i1;i++){
@@ -145,12 +160,12 @@ const waveSpread=[[0,.5],...[1225,-245,49,-5].flatMap((c,m)=>[[2*m+1,c/4096],[-2
 // dip: bedding dip in radians, positive when beds deepen with x. The symmetry axis is normal to
 // the beds and vp is the velocity along it. The spatial operators are discretely adjoint and the
 // stiffness is positive, so the energy cannot grow for any dip field.
-function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,receiverZ,frames=0,compiled=true},progress=()=>{}){
+function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true},progress=()=>{}){
  const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=waveLimits.anisoPml,H=4,low=free?1:0;
  if(!p.aniso)throw Error('Plan the run for anisotropy.');
  for(const a of [vp,rho,eps,delta,dip||vp,reflect||vp])if(a.length!==nx*nz)throw Error('Model does not match the grid.');
- if(!Number.isInteger(receiverZ)||receiverZ<low||receiverZ>=nz)throw Error('Receiver depth is outside the model.');
- if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.x)&&Number.isInteger(shot.z)&&shot.x>=0&&shot.x<nx&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
+ const spread=waveReceivers(receivers,receiverZ,nx,nz,low);
+ if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
  const kernel=compiled?waveCompiled(11*N+4*(X+Z)+4*20*(X+Z)+256):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
  const K=array(N),B=array(N),E=array(N),G=array(N),C=array(N),Q=array(N),O=array(N).fill(1),tilt=!!dip?.some(v=>v);
@@ -186,22 +201,22 @@ function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,rece
  const gz=(g,f,k)=>c1*(g[k+1]*f[k+1]-g[k-1]*f[k-1])+c2*(g[k+2]*f[k+2]-g[k-2]*f[k-2])+c3*(g[k+3]*f[k+3]-g[k-3]*f[k-3])+c4*(g[k+4]*f[k+4]-g[k-4]*f[k-4]);
  // Mirror the medium above a free surface.
  if(free)for(let i=0;i<X;i++){const k=at(i,0);for(let e=1;e<=H;e++){C[k-e]=C[k+e];Q[k-e]=-Q[k+e];}}
- const traces=new Float32Array(nx*ns),movie=[];
+ const points=spread.map(r=>r.taps.map(([i,w])=>[at(i+n,r.z+top),w])),traces=new Float32Array(spread.length*ns),movie=[];
  const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
  // Same amplitude convention as waveSolve. Equal strain in both directions excites both stresses.
  const map=new Map(),put=(i,j,g)=>{for(const [a,x] of waveSpread)for(const [b,z] of waveSpread){let l=j+b,s=1;if(free&&l<0){l=-l;s=-1;}if(free&&!l||l<0||l>=Z||i+a<0||i+a>=X)continue;const k=at(i+a,l);map.set(k,(map.get(k)||0)+s*x*z*g);}};
- if(shot){const k=at(shot.x+n,shot.z+top);put(shot.x+n,shot.z+top,K[k]*B[k]/dt);}
+ if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);put(i+n,shot.z+top,w*K[k]*B[k]/dt);}
  else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const r=reflect[i*nz+j];if(r)put(i+n,j+top,2*r*vp[i*nz+j]*dt/h);}
  const source=[...map].map(([k,g])=>[k,g,g*(E[k]+G[k])/(1+G[k])]);
  for(let t=0;t<=nt;t++){
   const s=t-lead;
   if(s>=0&&s%every===0){
    const j=s/every;
-   for(let i=0;i<nx;i++)traces[i*ns+j]=R[at(i+n,receiverZ+top)];
+   points.forEach((q,i)=>{let v=0;for(const [k,w] of q)v+=w*R[k];traces[i*ns+j]=v;});
    if(gap&&j%gap===0&&movie.length<=frames){const f=new Float32Array(mx*mz);for(let i=0;i<mx;i++)for(let q=0;q<mz;q++)f[i*mz+q]=R[at(i*step+n,q*step+top)];movie.push({time:j*p.sample,data:f});}
   }
   if(t===nt)break;
-  const reach=shot?Math.ceil(vmax*t*dt/h)+20:X+Z,i0=shot?Math.max(0,shot.x+n-reach):0,i1=shot?Math.min(X,shot.x+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
+  const reach=shot?Math.ceil(vmax*t*dt/h)+20:X+Z,i0=shot?Math.max(0,Math.floor(shot.x)+n-reach):0,i1=shot?Math.min(X,Math.ceil(shot.x)+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
   if(free)for(let i=0;i<X;i++){const k=at(i,0);P[k]=R[k]=0;for(let e=1;e<=H;e++){P[k-e]=-P[k+e];R[k-e]=-R[k+e];}}
   if(kernel)kernel.anisoVelocity(S,i0,i1,j0,j1,tilt?1:0,...[P,R,U,W,B,C,Q].map(a=>a.byteOffset));
   else for(let i=i0;i<i1;i++)for(let j=j0;j<j1;j++){
@@ -244,10 +259,11 @@ function waveSegy(traces,ns,sample,lines){
   const o=3600+i*stride;
   i32(o,i+1);i32(o+4,i+1);i32(o+8,t.ffid);i32(o+12,t.channel);i32(o+20,t.cdp);v.setInt16(o+28,t.id||1);
   i32(o+36,t.offset);i32(o+40,-t.receiverDepth*100);i32(o+48,t.sourceDepth*100);v.setInt16(o+68,-100);v.setInt16(o+70,-100);
+  i32(o+60,(t.sourceWater||0)*100);i32(o+64,(t.receiverWater||0)*100);
   [t.sx,t.sy,t.gx,t.gy].forEach((x,j)=>i32(o+72+4*j,x*100));v.setInt16(o+88,1);
   v.setUint16(o+114,ns);v.setUint16(o+116,u);i32(o+180,(t.sx+t.gx)*50);i32(o+184,(t.sy+t.gy)*50);i32(o+188,t.il);i32(o+192,t.cdp);
   for(let j=0;j<ns;j++)v.setFloat32(o+240+4*j,t.data[j]);
  });
  return b;
 }
-function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+elasticTilt+elasticRelaxation+waveSolveElastic+'\nself.onmessage=({data:m})=>{try{const f=v=>self.postMessage({progress:v}),r=m.plan.elastic?waveSolveElastic(m.plan,m.model,m.options,f):(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f);self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}
+function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveTaps+waveReceivers+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+elasticTilt+elasticRelaxation+waveSolveElastic+'\nself.onmessage=({data:m})=>{try{const f=v=>self.postMessage({progress:v}),r=m.plan.elastic?waveSolveElastic(m.plan,m.model,m.options,f):(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f);self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}

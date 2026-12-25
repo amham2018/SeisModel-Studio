@@ -31,7 +31,7 @@ async function studioLoadGrid(value){
     }
     return (await gridFiles.get(hash)).slice(+start,+start+Number(length));
 }
-</script><meta charset="utf-8"/><style>@layer shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="9.2.0"/><title>SeisModel Studio v9.2.0</title><style>
+</script><meta charset="utf-8"/><style>@layer shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="9.3.0"/><title>SeisModel Studio v9.3.0</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55}
 
@@ -84,7 +84,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation / <strong id="studioBuildVersion">v9.2.0</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation / <strong id="studioBuildVersion">v9.3.0</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -600,7 +600,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 <div id="sectionFooter"><p class="note" id="cursor">Hover to inspect / M to measure</p>
 <span id="sectionScale" hidden><canvas id="sectionBar" width="256" height="12" aria-label="Amplitude colors, negative to positive"></canvas><span id="scaleValue"></span></span></div>
 </section>
-<section class="model-section"><h2>Earth model / material properties</h2><div class="property-tabs" role="group" aria-label="Earth model property"><button type="button" data-property="velocity" aria-pressed="true">Vp</button><button type="button" data-property="shear" aria-pressed="false">Vs</button><button type="button" data-property="density" aria-pressed="false">Density</button><button type="button" data-property="impedance" aria-pressed="false">Impedance</button><button type="button" class="anisoProperty" data-property="epsilon" aria-pressed="false" title="Epsilon" hidden>ε</button><button type="button" class="anisoProperty" data-property="delta" aria-pressed="false" title="Delta" hidden>δ</button><button type="button" class="anisoProperty" data-property="dip" aria-pressed="false" hidden>Dip</button></div><details id="propertyDisplay"><summary>Property display<small>Palette &amp; zoom</small></summary><div class="toolbar velocity-tools"><div><label for="earthProperty">Display property</label><select id="earthProperty"><option value="velocity">Interval Vp (m/s)</option><option value="shear">S-wave velocity (m/s)</option><option value="density">Density (g/cm³)</option><option value="impedance">Acoustic impedance (MRayl)</option><option value="epsilon">Epsilon</option><option value="delta">Delta</option><option value="dip">Bed dip (°)</option></select></div><div><label for="vpPalette">Property palette</label><select id="vpPalette"><option value="original">Original velocity</option></select></div><div><label for="earthMin">Color minimum</label><input id="earthMin" type="number" step="any" value="1500"></div><div><label for="earthMax">Color maximum</label><input id="earthMax" type="number" step="any" value="5500"></div><div><button id="earthRangeReset" type="button" data-ui-role="tool">Reset color limits</button><small id="earthRangeInfo" aria-live="polite"></small></div><div><label for="vpZoomX">Horizontal zoom <output id="vpXValue">1×</output></label><input id="vpZoomX" type="range" min="1" max="20" step="0.25" value="1"></div><div><label for="vpZoomY">Vertical zoom <output id="vpYValue">1×</output></label><input id="vpZoomY" type="range" min="1" max="20" step="0.25" value="1"></div><div class="vp-buttons"><button id="vpPlus" type="button" data-ui-role="tool">Zoom +</button><button id="vpMinus" type="button" data-ui-role="tool">Zoom −</button><button id="vpReset" type="button" data-ui-role="tool">Fit / reset</button></div></div><p class="note">Scroll to zoom / drag to pan / double-click to reset. Shift / Alt + scroll: horizontal / vertical.</p></details><div class="studio-plot-frame"><canvas height="520" id="model" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p class="note" id="modelnote">Physical interval velocity palette and depth section.</p></section><section id="rdOutput" hidden><h2>Research results</h2><canvas id="rdPlot" width="1000" height="450"></canvas><pre id="rdReport" style="white-space:pre-wrap;font:inherit;font-size:.8rem"></pre></section><section id="dem48Results" hidden><h2>Particle mechanics simulation</h2><p class="note">Color: original lithology; darkening: fraction of broken incident bonds; red segments: broken bond endpoints. No stress tensor interpretation.</p><canvas id="dem48Canvas" width="1050" height="500" aria-label="Particle model with broken bonds"></canvas><p id="dem48Readout" class="note"></p></section><section id="sg47Results" hidden><h2>Structural model &amp; seismic tie</h2><p class="note">Click any section to synchronize distance and depth. Local depth convolution, optionally with lateral PSF proxy; not migrated shot data. Vertical axes: depth (m).</p><h3>Lithology / stratigraphy</h3><canvas id="sg47Geo" width="1050" height="390" aria-label="Structural lithology section"></canvas><h3>Synthetic seismic depth image</h3><canvas id="sg47Seis" width="1050" height="390" aria-label="Synthetic depth seismic"></canvas><details><summary>Velocity damage proxy</summary><canvas id="sg47Damage" width="1050" height="390" aria-label="Prescribed damage proxy"></canvas></details><h3>Linked well logs</h3><p id="sg47Readout" class="note"></p><canvas id="sg47Logs" width="1050" height="460" aria-label="Linked stratigraphy, elastic properties, damage and seismic"></canvas></section><section id="pre46Results" hidden><h2>Prestack gather results</h2><p id="pre46ResultSummary" class="note"></p><p class="note">Multiple gathers use consecutive inline bins starting at the selected inline bin, at the same crossline. Export and AVA fit apply to the displayed gather.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end"><label>Display<select id="pre46Display"><option selected value="color">Color amplitude</option><option value="gray">Grayscale amplitude</option><option value="wiggle">Wiggle (positive fill)</option><option value="wiggleNeg">Wiggle (negative fill)</option></select></label><label>Traces per gather<input id="pre46ToolbarTraces" type="number" min="2" max="221" step="1" value="21"></label><label>Number of gathers<input id="pre46GatherCount" type="number" min="1" max="16" step="1" value="1"></label><button id="pre46ApplySampling" type="button">Update gathers</button><label>View gather<select id="pre46GatherSelect" aria-label="Select generated gather"></select></label><label>Amplitude gain<input id="pre46Gain" type="range" min=".25" max="20" step=".25" value="1"></label><label><input id="pre46Boost" type="checkbox"> Enhance weak arrivals</label><label>Horizontal zoom<input id="pre46ZoomX" type="range" min="1" max="10" step=".25" value="1"></label><label>Time zoom<input id="pre46ZoomT" type="range" min="1" max="10" step=".25" value="1"></label><button id="pre46ResetView" type="button">Reset view</button></div><div class="studio-plot-frame"><canvas id="pre46Canvas" width="1050" height="650" style="touch-action:none;cursor:crosshair" aria-label="Interactive prestack gather, time increasing downwards"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><div style="display:flex;align-items:center;gap:8px"><span>−</span><span id="pre46Legend" style="width:140px;height:10px;border:1px solid #b8cad6"></span><span>+</span></div><p class="note" id="pre46DisplayInfo"></p><p class="note">Click a trace to select it; drag to pan when zoomed. Display controls never modify exported amplitudes.</p><h3>Selected trace</h3><label for="pre46Pick">Trace index</label><input id="pre46Pick" type="range" min="0" max="20" step="1" value="0"><p id="pre46Selected" class="note"></p><canvas id="pre46Trace" width="1050" height="210" aria-label="Selected prestack trace"></canvas><details id="pre46EventDetails"><summary>Event reference table</summary><div style="overflow:auto;max-height:320px"><table><thead><tr><th>Interface</th><th>Time (s)</th><th>Angle (°)</th><th>Offset (m)</th><th>PP</th><th>PS</th></tr></thead><tbody id="pre46EventRows"></tbody></table></div></details></section><section id="labResults" hidden><h2>Laboratory results</h2><div class="studio-plot-frame studio-lab-frame"><canvas id="labCanvas" width="1050" height="520" hidden></canvas><svg id="studioLabAxes" class="studio-native-axes" aria-hidden="true" focusable="false" style="display:none"></svg></div><pre id="labResultText" style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere"></pre></section><section id="studioRGBResults" hidden><h2 title="RGB spectral decomposition">RGB spectrum</h2><div class="studio-rgb-tools studio-rgb-navigation"><label>Display <select id="studioRGBSlice"><option value="inline">Inline</option><option value="crossline">Crossline</option><option value="horizontal">Depth slice</option></select></label><label><span id="studioRGBIndexLabel">Inline</span> <input id="studioRGBIndex" type="range" min="0" max="0" step="1" value="0"><output id="studioRGBIndexValue">—</output></label><button id="studioRGBRefresh" type="button">Refresh slice</button><button id="studioRGBExport" type="button">Export PNG</button></div><div class="studio-rgb-tools"><label>Red gain <input id="studioRGBGainR" type="range" min="0" max="2" step=".05" value="1"></label><label>Green gain <input id="studioRGBGainG" type="range" min="0" max="2" step=".05" value="1"></label><label>Blue gain <input id="studioRGBGainB" type="range" min="0" max="2" step=".05" value="1"></label><label><input id="studioRGBSeis" type="checkbox">Seismic overlay</label><label>Opacity <input id="studioRGBSeisOpacity" type="range" min="0" max="100" value="35"></label><label><input id="studioRGBVp" type="checkbox">Velocity overlay</label><label>Opacity <input id="studioRGBVpOpacity" type="range" min="0" max="100" value="30"></label></div><div class="studio-plot-frame"><canvas id="studioRGBCanvas" width="1050" height="520" aria-label="RGB spectral decomposition section"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p id="studioRGBReport" class="note"></p></section><section id="tunResults" hidden><h2>Resolution &amp; tuning results</h2><canvas id="tunFigure" width="1200" height="780" style="width:100%;height:auto;background:#fff"></canvas><div id="tunTable" style="overflow:auto"></div><p class="note">Quarter wavelength is a conventional reference, not a universal resolution threshold. Peak-to-peak tuning depends on the chosen amplitude metric, wavelet and sampling. No noise, transmission losses, multiples or angle dependence are modeled.</p></section><footer class="app-footer studio-footer"><div class="footer-identity"><span>SeisModel Studio v9.2.0 / Experimental seismic modeling</span><strong>Created by Ameur Hamdane</strong><a href="#license">License</a></div><details id="references"><summary>References, documentation &amp; license</summary><div class="footer-docs"><p class="note">All 50 geological choices are custom structural styles or locally generated analogues, not original grids. Regional Angola, North Sea and Brazil presets are illustrative regional styles, not named benchmark datasets.</p><p><a href="https://wiki.seg.org/wiki/Open_data" rel="noopener" style="color:var(--accent)" target="_blank">Marmousi / Marmousi2, BP 2004 / 2007, Hess VTI, Sigsbee 2A, SEG/EAGE Salt &amp; Overthrust, F3 Netherlands</a></p><p><a href="https://seg.org/seam/open-data/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Phase I and Gulf deepwater benchmark context</a></p><p><a href="https://openfwi-lanl.github.io/docs/data.html" rel="noopener" style="color:var(--accent)" target="_blank">OpenFWI FlatVel, CurveVel, FlatFault, CurveFault, Kimberlina-CO2 and 3D Kimberlina</a></p><p><a href="https://seg.org/seam/foothills-model/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Foothills model</a></p><h3>Additional geological context</h3><p class="note">The 24 new structural, depositional, overburden and regional models are original procedural interpretations, not reproductions of published velocity grids. The following institutional resources provide general geological context, not numerical source data.</p><p><a href="https://www.usgs.gov/programs/energy-resources-program" rel="noopener" target="_blank">USGS Energy Resources Program — regional basin and petroleum geology context</a></p><p><a href="https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program" rel="noopener" target="_blank">USGS Coastal and Marine Hazards and Resources Program — marine geology and sedimentary processes</a></p><p><a href="https://www.usgs.gov/programs/volcano-hazards-program" rel="noopener" target="_blank">USGS Volcano Hazards Program — volcanic geology context</a></p><p><a href="https://www.usgs.gov/mission-areas/water-resources" rel="noopener" target="_blank">USGS Water Resources — karst and subsurface hydrology context</a></p><h3 title="Technical references">References</h3><p class="note">Format specifications and general scientific background; these links do not establish validation of the experimental implementation.</p><p><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html" target="_blank" rel="noopener">NumPy NPY file format</a></p><p><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a></p><p><a href="https://seg.org/technical-standards/" target="_blank" rel="noopener">SEG technical standards</a></p><p><a href="https://wiki.seg.org/wiki/Seismic_Data_Analysis" target="_blank" rel="noopener">SEG Wiki — Seismic Data Analysis</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener">MDN Web Workers</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank" rel="noopener">MDN File System API</a></p><h3>Seismic attribute methods</h3><p class="note">References provide methodological background for independent implementations and simplified proxies.</p><p><a href="https://doi.org/10.1190/1.1440994" target="_blank" rel="noopener">Taner, Koehler &amp; Sheriff (1979), Complex seismic trace analysis</a></p><p><a href="https://doi.org/10.1190/1.1444415" target="_blank" rel="noopener">Marfurt et al. (1998), 3-D seismic attributes using a semblance-based coherency algorithm</a></p><p><a href="https://doi.org/10.1190/1.1438295" target="_blank" rel="noopener">Partyka, Gridley &amp; Lopez (1999), Interpretational applications of spectral decomposition in reservoir characterization</a></p><p><a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick, Shanmugam &amp; Dinstein (1973), Textural features for image classification</a></p><h3>Project documentation</h3><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Practical tutorial and user guide — all workflow tabs</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ATTRIBUTES.md" target="_blank" rel="noopener">Advanced attribute methods</a></p><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/README.md" target="_blank" rel="noopener">User guide / README</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TEST-RESULTS.md" target="_blank" rel="noopener">Validation history</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ROADMAP.md" target="_blank" rel="noopener">Development roadmap</a></p><details id="license"><summary>Proprietary software / Copyright (c) 2026 Ameur Hamdane</summary><pre>SeisModel Studio — Proprietary Software
+<section class="model-section"><h2>Earth model / material properties</h2><div class="property-tabs" role="group" aria-label="Earth model property"><button type="button" data-property="velocity" aria-pressed="true">Vp</button><button type="button" data-property="shear" aria-pressed="false">Vs</button><button type="button" data-property="density" aria-pressed="false">Density</button><button type="button" data-property="impedance" aria-pressed="false">Impedance</button><button type="button" class="anisoProperty" data-property="epsilon" aria-pressed="false" title="Epsilon" hidden>ε</button><button type="button" class="anisoProperty" data-property="delta" aria-pressed="false" title="Delta" hidden>δ</button><button type="button" class="anisoProperty" data-property="dip" aria-pressed="false" hidden>Dip</button></div><details id="propertyDisplay"><summary>Property display<small>Palette &amp; zoom</small></summary><div class="toolbar velocity-tools"><div><label for="earthProperty">Display property</label><select id="earthProperty"><option value="velocity">Interval Vp (m/s)</option><option value="shear">S-wave velocity (m/s)</option><option value="density">Density (g/cm³)</option><option value="impedance">Acoustic impedance (MRayl)</option><option value="epsilon">Epsilon</option><option value="delta">Delta</option><option value="dip">Bed dip (°)</option></select></div><div><label for="vpPalette">Property palette</label><select id="vpPalette"><option value="original">Original velocity</option></select></div><div><label for="earthMin">Color minimum</label><input id="earthMin" type="number" step="any" value="1500"></div><div><label for="earthMax">Color maximum</label><input id="earthMax" type="number" step="any" value="5500"></div><div><button id="earthRangeReset" type="button" data-ui-role="tool">Reset color limits</button><small id="earthRangeInfo" aria-live="polite"></small></div><div><label for="vpZoomX">Horizontal zoom <output id="vpXValue">1×</output></label><input id="vpZoomX" type="range" min="1" max="20" step="0.25" value="1"></div><div><label for="vpZoomY">Vertical zoom <output id="vpYValue">1×</output></label><input id="vpZoomY" type="range" min="1" max="20" step="0.25" value="1"></div><div class="vp-buttons"><button id="vpPlus" type="button" data-ui-role="tool">Zoom +</button><button id="vpMinus" type="button" data-ui-role="tool">Zoom −</button><button id="vpReset" type="button" data-ui-role="tool">Fit / reset</button></div></div><p class="note">Scroll to zoom / drag to pan / double-click to reset. Shift / Alt + scroll: horizontal / vertical.</p></details><div class="studio-plot-frame"><canvas height="520" id="model" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p class="note" id="modelnote">Physical interval velocity palette and depth section.</p></section><section id="rdOutput" hidden><h2>Research results</h2><canvas id="rdPlot" width="1000" height="450"></canvas><pre id="rdReport" style="white-space:pre-wrap;font:inherit;font-size:.8rem"></pre></section><section id="dem48Results" hidden><h2>Particle mechanics simulation</h2><p class="note">Color: original lithology; darkening: fraction of broken incident bonds; red segments: broken bond endpoints. No stress tensor interpretation.</p><canvas id="dem48Canvas" width="1050" height="500" aria-label="Particle model with broken bonds"></canvas><p id="dem48Readout" class="note"></p></section><section id="sg47Results" hidden><h2>Structural model &amp; seismic tie</h2><p class="note">Click any section to synchronize distance and depth. Local depth convolution, optionally with lateral PSF proxy; not migrated shot data. Vertical axes: depth (m).</p><h3>Lithology / stratigraphy</h3><canvas id="sg47Geo" width="1050" height="390" aria-label="Structural lithology section"></canvas><h3>Synthetic seismic depth image</h3><canvas id="sg47Seis" width="1050" height="390" aria-label="Synthetic depth seismic"></canvas><details><summary>Velocity damage proxy</summary><canvas id="sg47Damage" width="1050" height="390" aria-label="Prescribed damage proxy"></canvas></details><h3>Linked well logs</h3><p id="sg47Readout" class="note"></p><canvas id="sg47Logs" width="1050" height="460" aria-label="Linked stratigraphy, elastic properties, damage and seismic"></canvas></section><section id="pre46Results" hidden><h2>Prestack gather results</h2><p id="pre46ResultSummary" class="note"></p><p class="note">Multiple gathers use consecutive inline bins starting at the selected inline bin, at the same crossline. Export and AVA fit apply to the displayed gather.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end"><label>Display<select id="pre46Display"><option selected value="color">Color amplitude</option><option value="gray">Grayscale amplitude</option><option value="wiggle">Wiggle (positive fill)</option><option value="wiggleNeg">Wiggle (negative fill)</option></select></label><label>Traces per gather<input id="pre46ToolbarTraces" type="number" min="2" max="221" step="1" value="21"></label><label>Number of gathers<input id="pre46GatherCount" type="number" min="1" max="16" step="1" value="1"></label><button id="pre46ApplySampling" type="button">Update gathers</button><label>View gather<select id="pre46GatherSelect" aria-label="Select generated gather"></select></label><label>Amplitude gain<input id="pre46Gain" type="range" min=".25" max="20" step=".25" value="1"></label><label><input id="pre46Boost" type="checkbox"> Enhance weak arrivals</label><label>Horizontal zoom<input id="pre46ZoomX" type="range" min="1" max="10" step=".25" value="1"></label><label>Time zoom<input id="pre46ZoomT" type="range" min="1" max="10" step=".25" value="1"></label><button id="pre46ResetView" type="button">Reset view</button></div><div class="studio-plot-frame"><canvas id="pre46Canvas" width="1050" height="650" style="touch-action:none;cursor:crosshair" aria-label="Interactive prestack gather, time increasing downwards"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><div style="display:flex;align-items:center;gap:8px"><span>−</span><span id="pre46Legend" style="width:140px;height:10px;border:1px solid #b8cad6"></span><span>+</span></div><p class="note" id="pre46DisplayInfo"></p><p class="note">Click a trace to select it; drag to pan when zoomed. Display controls never modify exported amplitudes.</p><h3>Selected trace</h3><label for="pre46Pick">Trace index</label><input id="pre46Pick" type="range" min="0" max="20" step="1" value="0"><p id="pre46Selected" class="note"></p><canvas id="pre46Trace" width="1050" height="210" aria-label="Selected prestack trace"></canvas><details id="pre46EventDetails"><summary>Event reference table</summary><div style="overflow:auto;max-height:320px"><table><thead><tr><th>Interface</th><th>Time (s)</th><th>Angle (°)</th><th>Offset (m)</th><th>PP</th><th>PS</th></tr></thead><tbody id="pre46EventRows"></tbody></table></div></details></section><section id="labResults" hidden><h2>Laboratory results</h2><div class="studio-plot-frame studio-lab-frame"><canvas id="labCanvas" width="1050" height="520" hidden></canvas><svg id="studioLabAxes" class="studio-native-axes" aria-hidden="true" focusable="false" style="display:none"></svg></div><pre id="labResultText" style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere"></pre></section><section id="studioRGBResults" hidden><h2 title="RGB spectral decomposition">RGB spectrum</h2><div class="studio-rgb-tools studio-rgb-navigation"><label>Display <select id="studioRGBSlice"><option value="inline">Inline</option><option value="crossline">Crossline</option><option value="horizontal">Depth slice</option></select></label><label><span id="studioRGBIndexLabel">Inline</span> <input id="studioRGBIndex" type="range" min="0" max="0" step="1" value="0"><output id="studioRGBIndexValue">—</output></label><button id="studioRGBRefresh" type="button">Refresh slice</button><button id="studioRGBExport" type="button">Export PNG</button></div><div class="studio-rgb-tools"><label>Red gain <input id="studioRGBGainR" type="range" min="0" max="2" step=".05" value="1"></label><label>Green gain <input id="studioRGBGainG" type="range" min="0" max="2" step=".05" value="1"></label><label>Blue gain <input id="studioRGBGainB" type="range" min="0" max="2" step=".05" value="1"></label><label><input id="studioRGBSeis" type="checkbox">Seismic overlay</label><label>Opacity <input id="studioRGBSeisOpacity" type="range" min="0" max="100" value="35"></label><label><input id="studioRGBVp" type="checkbox">Velocity overlay</label><label>Opacity <input id="studioRGBVpOpacity" type="range" min="0" max="100" value="30"></label></div><div class="studio-plot-frame"><canvas id="studioRGBCanvas" width="1050" height="520" aria-label="RGB spectral decomposition section"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p id="studioRGBReport" class="note"></p></section><section id="tunResults" hidden><h2>Resolution &amp; tuning results</h2><canvas id="tunFigure" width="1200" height="780" style="width:100%;height:auto;background:#fff"></canvas><div id="tunTable" style="overflow:auto"></div><p class="note">Quarter wavelength is a conventional reference, not a universal resolution threshold. Peak-to-peak tuning depends on the chosen amplitude metric, wavelet and sampling. No noise, transmission losses, multiples or angle dependence are modeled.</p></section><footer class="app-footer studio-footer"><div class="footer-identity"><span>SeisModel Studio v9.3.0 / Experimental seismic modeling</span><strong>Created by Ameur Hamdane</strong><a href="#license">License</a></div><details id="references"><summary>References, documentation &amp; license</summary><div class="footer-docs"><p class="note">All 50 geological choices are custom structural styles or locally generated analogues, not original grids. Regional Angola, North Sea and Brazil presets are illustrative regional styles, not named benchmark datasets.</p><p><a href="https://wiki.seg.org/wiki/Open_data" rel="noopener" style="color:var(--accent)" target="_blank">Marmousi / Marmousi2, BP 2004 / 2007, Hess VTI, Sigsbee 2A, SEG/EAGE Salt &amp; Overthrust, F3 Netherlands</a></p><p><a href="https://seg.org/seam/open-data/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Phase I and Gulf deepwater benchmark context</a></p><p><a href="https://openfwi-lanl.github.io/docs/data.html" rel="noopener" style="color:var(--accent)" target="_blank">OpenFWI FlatVel, CurveVel, FlatFault, CurveFault, Kimberlina-CO2 and 3D Kimberlina</a></p><p><a href="https://seg.org/seam/foothills-model/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Foothills model</a></p><h3>Additional geological context</h3><p class="note">The 24 new structural, depositional, overburden and regional models are original procedural interpretations, not reproductions of published velocity grids. The following institutional resources provide general geological context, not numerical source data.</p><p><a href="https://www.usgs.gov/programs/energy-resources-program" rel="noopener" target="_blank">USGS Energy Resources Program — regional basin and petroleum geology context</a></p><p><a href="https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program" rel="noopener" target="_blank">USGS Coastal and Marine Hazards and Resources Program — marine geology and sedimentary processes</a></p><p><a href="https://www.usgs.gov/programs/volcano-hazards-program" rel="noopener" target="_blank">USGS Volcano Hazards Program — volcanic geology context</a></p><p><a href="https://www.usgs.gov/mission-areas/water-resources" rel="noopener" target="_blank">USGS Water Resources — karst and subsurface hydrology context</a></p><h3 title="Technical references">References</h3><p class="note">Format specifications and general scientific background; these links do not establish validation of the experimental implementation.</p><p><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html" target="_blank" rel="noopener">NumPy NPY file format</a></p><p><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a></p><p><a href="https://seg.org/technical-standards/" target="_blank" rel="noopener">SEG technical standards</a></p><p><a href="https://wiki.seg.org/wiki/Seismic_Data_Analysis" target="_blank" rel="noopener">SEG Wiki — Seismic Data Analysis</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener">MDN Web Workers</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank" rel="noopener">MDN File System API</a></p><h3>Seismic attribute methods</h3><p class="note">References provide methodological background for independent implementations and simplified proxies.</p><p><a href="https://doi.org/10.1190/1.1440994" target="_blank" rel="noopener">Taner, Koehler &amp; Sheriff (1979), Complex seismic trace analysis</a></p><p><a href="https://doi.org/10.1190/1.1444415" target="_blank" rel="noopener">Marfurt et al. (1998), 3-D seismic attributes using a semblance-based coherency algorithm</a></p><p><a href="https://doi.org/10.1190/1.1438295" target="_blank" rel="noopener">Partyka, Gridley &amp; Lopez (1999), Interpretational applications of spectral decomposition in reservoir characterization</a></p><p><a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick, Shanmugam &amp; Dinstein (1973), Textural features for image classification</a></p><h3>Project documentation</h3><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Practical tutorial and user guide — all workflow tabs</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ATTRIBUTES.md" target="_blank" rel="noopener">Advanced attribute methods</a></p><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/README.md" target="_blank" rel="noopener">User guide / README</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TEST-RESULTS.md" target="_blank" rel="noopener">Validation history</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ROADMAP.md" target="_blank" rel="noopener">Development roadmap</a></p><details id="license"><summary>Proprietary software / Copyright (c) 2026 Ameur Hamdane</summary><pre>SeisModel Studio — Proprietary Software
 
 Copyright (c) 2026 Ameur Hamdane. All rights reserved.
 
@@ -4413,7 +4413,7 @@ function parquetParts(d,kind){
   groups.push([field(1,A,list(T,chunks)),field(2,L,total),field(3,L,count),field(5,L,groupOffset),field(6,L,total)]);
  }
  const metadata={dataset:d.attribute||kind,domain:c.domain,shape:[c.ny,c.nx,c.ns],dimension:c.dim,axis_order:'inline,crossline,sample',sample_interval:c.domain==='Depth'?c.dz:c.dt/1000,vertical_unit:c.domain==='Depth'?'m':'s',value_unit:d.attributeUnit|| (kind==='velocity'||kind==='shear'?'m/s':kind==='density'?'g/cm3':kind==='impedance'?'MRayl':kind==='dip'?'degrees':anisoKinds.includes(kind)?'dimensionless':'relative amplitude'),first_inline:c.il,first_crossline:c.xl,line_step:c.step,dx:c.dx,dy:c.dy,origin_x:c.x0,origin_y:c.y0,azimuth:c.az,structure:c.structure};
- metadata.exporter_version='9.2.0';
+ metadata.exporter_version='9.3.0';
  if(kind==='seismic'&&!d.attribute){
   metadata.model_method=c.modelMethod;
   metadata.random_seed=c.seed;
@@ -4421,13 +4421,13 @@ function parquetParts(d,kind){
   metadata.configured_frequency_hz=c.freq;
  }
  const kv=Object.entries(metadata).map(([k,v])=>[field(1,S,k),field(2,S,typeof v==='string'?v:JSON.stringify(v))]);
- const footer=compact([field(1,I,1),field(2,A,list(T,schema)),field(3,L,n),field(4,A,list(T,groups)),field(5,A,list(T,kv)),field(6,S,'SeisModel Studio 9.2.0')]);
+ const footer=compact([field(1,I,1),field(2,A,list(T,schema)),field(3,L,n),field(4,A,list(T,groups)),field(5,A,list(T,kv)),field(6,S,'SeisModel Studio 9.3.0')]);
  const length=new Uint8Array(4);new DataView(length.buffer).setUint32(0,footer.length,true);parts.push(footer,length,magic);return parts;
 }
 function exportArray(d,kind,format){const data=kind==='seismic'?d:velocityData(d.c,kind),name=(kind==='seismic'?'synthetic':kind==='velocity'?'interval_velocity':kind==='impedance'?'acoustic_impedance':kind==='shear'?'shear_velocity':kind)+'_'+data.c.domain.toLowerCase();if(format==='npy')download(name+'.npy',numpyParts(data));else download(name+'.parquet',parquetParts(data,kind));}
 
 for(const [id,format] of [['exportNpy','npy'],['exportParquet','parquet']])$(id).onclick=()=>{const kind=$('arrayDataset').value;return (kind==='seismic'?requireSeismicExport(d=>exportArray(d,kind,format)):requireData(d=>exportArray(d,kind,format)))();};
-function traceHeader(d,su,kind){const c=d.c,le=su,b=new ArrayBuffer(su?0:3600),v=new DataView(b),bytes=new Uint8Array(b),i16=(p,x)=>v.setInt16(p,x,le),u16=(p,x)=>v.setUint16(p,x,le);if(!su){let lines=[d.attribute?'SEISMIC ATTRIBUTE '+d.attribute.toUpperCase():kind==='density'?'DENSITY (G/CM3) - SEISMODEL STUDIO':kind==='impedance'?'ACOUSTIC IMPEDANCE (MRAYL) - SEISMODEL STUDIO':kind==='shear'?'S-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':anisoKinds.includes(kind)?'THOMSEN '+kind.toUpperCase()+' - SEISMODEL STUDIO':kind==='velocity'?'INTERVAL P-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':'SYNTHETIC SEISMIC - SEISMODEL STUDIO','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN','MODE: '+c.dim+' '+c.stack+' '+c.stage,kind==='density'?'DENSITY IN G/CM3':kind==='impedance'?'ACOUSTIC IMPEDANCE IN MRAYL':kind==='dip'?'BED DIP IN DEGREES; POSITIVE DEEPENS WITH X; AXIS IS NORMAL TO BEDS':anisoKinds.includes(kind)?'DIMENSIONLESS; VP IS THE VELOCITY ALONG THE SYMMETRY AXIS':kind==='shear'?'VS IN M/S; ZERO IN WATER; '+(c.importGrid?.vsValues?'PUBLISHED GRID':'LAYER VS OR VP/VS RATIO'):kind==='velocity'?'INTERVAL VP IN M/S; NOT RMS OR STACKING VELOCITY':'CMP-CENTERED APPROXIMATE REFLECTIVITY MODEL','INLINE BYTE 189; CROSSLINE BYTE 193; XY METRES; SCALAR -100','SAMPLE INTERVAL '+(c.domain==='Depth'?'MM (DEPTH CONVENTION) ':'US ')+headerStep(c)+'; SAMPLES '+c.ns,'SYNTHETIC DATA ONLY - NOT FIELD ACQUISITION',`ORIGIN X ${c.x0} Y ${c.y0}; AZIMUTH ${c.az} DEG CLOCKWISE FROM NORTH`,`BIN SIZE ALONG IL ${c.dx} M; ALONG XL ${c.dy} M`,c.domain==='Depth'?'DEPTH METRES FROM MODEL DATUM; SET DEPTH DOMAIN ON IMPORT':'TIME SECONDS FROM DATUM'];if(c.regional)lines.splice(5,0,'REGIONAL / '+(c.regional.seabed?.mode==='constant'?'ASSIGNED SEABED':c.regional.regionId===regionalDefaultId?'EMODNET DTM 2024':'NOAA ETOPO 2022')+' / '+c.regional.source.datum+' / '+regionalCrs(c.regional.zone,c.regional.south),'ASSIGNED INTERVAL PROPERTIES; SEE REGIONAL MODEL PROVENANCE');if(d.attributeUnit)lines.splice(4,0,'ATTRIBUTE UNITS: '+d.attributeUnit);lines.push('EXPORTED BY SEISMODEL STUDIO 9.2.0');
+function traceHeader(d,su,kind){const c=d.c,le=su,b=new ArrayBuffer(su?0:3600),v=new DataView(b),bytes=new Uint8Array(b),i16=(p,x)=>v.setInt16(p,x,le),u16=(p,x)=>v.setUint16(p,x,le);if(!su){let lines=[d.attribute?'SEISMIC ATTRIBUTE '+d.attribute.toUpperCase():kind==='density'?'DENSITY (G/CM3) - SEISMODEL STUDIO':kind==='impedance'?'ACOUSTIC IMPEDANCE (MRAYL) - SEISMODEL STUDIO':kind==='shear'?'S-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':anisoKinds.includes(kind)?'THOMSEN '+kind.toUpperCase()+' - SEISMODEL STUDIO':kind==='velocity'?'INTERVAL P-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':'SYNTHETIC SEISMIC - SEISMODEL STUDIO','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN','MODE: '+c.dim+' '+c.stack+' '+c.stage,kind==='density'?'DENSITY IN G/CM3':kind==='impedance'?'ACOUSTIC IMPEDANCE IN MRAYL':kind==='dip'?'BED DIP IN DEGREES; POSITIVE DEEPENS WITH X; AXIS IS NORMAL TO BEDS':anisoKinds.includes(kind)?'DIMENSIONLESS; VP IS THE VELOCITY ALONG THE SYMMETRY AXIS':kind==='shear'?'VS IN M/S; ZERO IN WATER; '+(c.importGrid?.vsValues?'PUBLISHED GRID':'LAYER VS OR VP/VS RATIO'):kind==='velocity'?'INTERVAL VP IN M/S; NOT RMS OR STACKING VELOCITY':'CMP-CENTERED APPROXIMATE REFLECTIVITY MODEL','INLINE BYTE 189; CROSSLINE BYTE 193; XY METRES; SCALAR -100','SAMPLE INTERVAL '+(c.domain==='Depth'?'MM (DEPTH CONVENTION) ':'US ')+headerStep(c)+'; SAMPLES '+c.ns,'SYNTHETIC DATA ONLY - NOT FIELD ACQUISITION',`ORIGIN X ${c.x0} Y ${c.y0}; AZIMUTH ${c.az} DEG CLOCKWISE FROM NORTH`,`BIN SIZE ALONG IL ${c.dx} M; ALONG XL ${c.dy} M`,c.domain==='Depth'?'DEPTH METRES FROM MODEL DATUM; SET DEPTH DOMAIN ON IMPORT':'TIME SECONDS FROM DATUM'];if(c.regional)lines.splice(5,0,'REGIONAL / '+(c.regional.seabed?.mode==='constant'?'ASSIGNED SEABED':c.regional.regionId===regionalDefaultId?'EMODNET DTM 2024':'NOAA ETOPO 2022')+' / '+c.regional.source.datum+' / '+regionalCrs(c.regional.zone,c.regional.south),'ASSIGNED INTERVAL PROPERTIES; SEE REGIONAL MODEL PROVENANCE');if(d.attributeUnit)lines.splice(4,0,'ATTRIBUTE UNITS: '+d.attributeUnit);lines.push('EXPORTED BY SEISMODEL STUDIO 9.3.0');
 if(kind==='seismic'&&!d.attribute){
  lines.push('MODEL METHOD '+c.modelMethod+' / SEED '+c.seed,
             'WAVELET '+c.wave.replace('ü','u')+' / CONFIGURED FREQUENCY '+c.freq+' HZ');
@@ -6174,7 +6174,7 @@ function procMove(delta){const i=procSelected(),j=i+delta;if(i<0||j<0||j>=procSt
 e('procUp').onclick=procEdit(()=>procMove(-1));e('procDown').onclick=procEdit(()=>procMove(1));
 e('procClear').onclick=procEdit(()=>{procStages=[];procRefresh();});
 e('procOriginal').onchange=procEdit(()=>{e('procSourceNote').hidden=e('procOriginal').checked;});
-e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'9.2.0',
+e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'9.3.0',
  domain:procDomain,sampling:procSampling,samplingUnit:procDomain==='Depth'?'m':'s',
  startFromOriginal:e('procOriginal').checked,stages:procStages},null,2)],'application/json');});
 e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.filter(s=>!s.bypass).map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Enable a stage before running.');for(const s of stages){const p=s.params;if(advancedFx.has(s.op))advancedFx.check(s.op,p,original.c);if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
@@ -7105,7 +7105,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed / v9.2.0',
+            passed+'/'+rows.length+' passed / v9.3.0',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -7113,8 +7113,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' / limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['9.2.0',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-9.2.0.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['9.3.0',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-9.3.0.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted / '+e.message}
 };
@@ -12186,7 +12186,7 @@ $('qSummaryJSON').onclick=()=>{
     }
     const requested=targets*expected;
     const report={
-        schema:'seismodel.inline-qc/1',applicationVersion:'9.2.0',
+        schema:'seismodel.inline-qc/1',applicationVersion:'9.3.0',
         model:{method:source.modelMethod,structure:c.structure,seed:c.seed,domain:c.domain,
             sampleInterval:state.time?c.dt:c.dz,sampleUnit:state.time?'ms':'m',
             wavelet:c.wave,frequencyHz:state.f},
@@ -16039,6 +16039,7 @@ for(const [name,fn] of [actions[0][1][3],actions[1][1][0]]){
 #waveLab .waveLayout>*{min-width:0}
 #waveLab label{display:block;font-size:12px;color:var(--text);margin:0}
 #waveLab :is(input:not([type=checkbox]):not([type=range]),select){display:block;width:100%;margin-top:3px;font:inherit;font-size:12px;min-height:28px}
+#waveLab textarea{display:block;width:100%;margin-top:3px;font:11px/1.45 monospace;resize:vertical;white-space:pre}
 #waveLab button{width:auto;font-size:12px;min-height:30px}
 #waveForm fieldset{display:grid;grid-template-columns:1fr 1fr;gap:9px;border:0;padding:0;margin:0 0 10px;min-width:0}
 #waveForm .wide{grid-column:1/-1}
@@ -16063,7 +16064,7 @@ for(const [name,fn] of [actions[0][1][3],actions[1][1][0]]){
 <div class="waveLayout">
 <form id="waveForm" novalidate>
 <fieldset id="waveFields">
-<label class="wide">Experiment<select id="waveMode"><option value="shot">Shot gathers</option><option value="zero">Zero-offset section (unmigrated)</option></select></label>
+<label class="wide">Experiment<select id="waveMode"><option value="shot">Shot gathers</option><option value="rays">Ray-based shot gathers (primaries)</option><option value="zero">Zero-offset section (unmigrated)</option></select></label>
 <label class="wide" id="wavePhysicsBox">Waves<select id="wavePhysics"><option value="acoustic">Acoustic (P only)</option><option value="elastic">Elastic (P, S and surface waves)</option></select></label>
 <label class="wide" id="waveQBox" hidden>Attenuation<select id="waveQ"><option value="off">Off</option><option value="uniform">Same Qp and Qs everywhere</option><option value="velocity">From P velocity</option></select></label>
 <label id="waveQpBox" hidden>Qp<input type="number" id="waveQp" value="80" min="10" max="5000" step="any" required></label>
@@ -16077,11 +16078,23 @@ for(const [name,fn] of [actions[0][1][3],actions[1][1][0]]){
 </fieldset>
 <fieldset id="waveShotFields">
 <label class="wide" id="waveSourceBox" hidden>Source<select id="waveSource"><option value="explosion">Explosion or air gun</option><option value="force">Vertical force (vibrator)</option></select></label>
-<label>First shot X (m)<input type="number" id="waveX" min="0" step="any" required></label>
-<label>Source depth (m)<input type="number" id="waveSZ" value="8" min="0" step="any" required></label>
-<label>Shots<input type="number" id="waveShots" value="1" min="1" max="200" step="1" required></label>
-<label>Shot spacing (m)<input type="number" id="waveStep" value="100" min="0" step="any" required></label>
-<label class="wide">Receiver depth (m)<input type="number" id="waveRZ" value="8" min="0" step="any" required></label>
+<label class="wide">Layout<select id="waveSpread"><option value="fixed">Fixed receivers at every bin</option><option value="moving">Moving spread (streamer or land)</option><option value="bottom">Ocean-bottom nodes or cable</option><option value="table">Table or SPS files</option></select></label>
+<label class="waveNumbers">First shot X (m)<input type="number" id="waveX" min="0" step="any" required></label>
+<label class="waveNumbers">Source depth (m)<input type="number" id="waveSZ" value="8" min="0" step="any" required></label>
+<label class="waveNumbers">Shots<input type="number" id="waveShots" value="1" min="1" max="200" step="1" required></label>
+<label class="waveNumbers">Shot spacing (m)<input type="number" id="waveStep" value="100" min="0" step="any" required></label>
+<label class="waveFixed waveMoving">Receiver depth (m)<input type="number" id="waveRZ" value="8" min="0" step="any" required></label>
+<label class="waveMoving">Receivers are<select id="waveSpreadSide"><option value="behind">Behind the shot (lower X)</option><option value="ahead">Ahead of the shot (higher X)</option><option value="split">On both sides</option></select></label>
+<label class="waveMoving">Nearest offset (m)<input type="number" id="waveNear" value="100" min="0" step="any" required></label>
+<label class="waveMoving">Channel spacing (m)<input type="number" id="waveGroup" value="12.5" min="0.1" step="any" required></label>
+<label class="waveMoving">Channels (per side)<input type="number" id="waveChannels" value="96" min="1" max="5000" step="1" required></label>
+<label class="waveBottom">First node X (m)<input type="number" id="waveNodeX" value="0" min="0" step="any" required></label>
+<label class="waveBottom">Node spacing (m)<input type="number" id="waveNodeStep" value="200" min="0.1" step="any" required></label>
+<label class="waveBottom">Nodes<input type="number" id="waveNodes" value="1" min="1" max="5000" step="1" required></label>
+<label>Largest offset (m, 0 for all)<input type="number" id="waveFar" value="0" min="0" step="any" required></label>
+<label class="wide waveTableRow">Shots and receivers<textarea id="waveTable" rows="7" spellcheck="false" aria-describedby="waveTableHelp"></textarea></label>
+<p class="wide waveTableRow" id="waveTableHelp">S, X, depth, live receivers (such as 1-48). R, X, depth or seabed.</p>
+<div class="wide waveTableRow waveBar"><button type="button" id="waveTableOpen">Open table or SPS</button><button type="button" id="waveTableSave">Save table</button><input type="file" id="waveTableFile" multiple hidden></div>
 </fieldset>
 <button type="submit" id="waveRun" data-ui-role="primary">Run</button>
 <p id="wavePlanText"></p>
@@ -16094,7 +16107,8 @@ for(const [name,fn] of [actions[0][1][3],actions[1][1][0]]){
 <div><h3 id="waveMovieTitle">Wavefield over velocity model</h3><canvas id="waveMovie" role="img" aria-label="Wavefield over the velocity model"></canvas></div>
 </div>
 <div class="waveBar">
-<label>Shot<select id="waveShot" disabled></select></label>
+<label id="waveSortBox">View<select id="waveSort"><option value="shot">Common shot</option><option value="receiver">Common receiver</option></select></label>
+<label><span id="waveShotName">Shot</span><select id="waveShot" disabled></select></label>
 <label id="waveComponentBox" hidden>Component<select id="waveComponent"><option value="0">Pressure</option><option value="1">Vertical velocity</option><option value="2">Horizontal velocity</option></select></label>
 <label>Display gain<input type="range" id="waveGain" min="-1" max="3" step="0.05" value="0.6"></label>
 <label>Time gain (power)<input type="range" id="waveTGain" min="0" max="3" step="0.1" value="1.5"></label>
@@ -16166,13 +16180,28 @@ function waveCompiled(floats){
  }catch{return null;}
 }
 
+// Weights that place a point between nodes along x: a Kaiser-windowed sinc over eight nodes (Hicks, 2002).
+function waveTaps(x){
+ const i=Math.round(x),d=x-i;if(Math.abs(d)<1e-6)return [[i,1]];
+ const bessel=v=>{let s=1,t=1;for(let k=1;k<30;k++){t*=(v/2/k)**2;s+=t;}return s;},low=Math.floor(x)-3,out=[];let sum=0;
+ for(let k=low;k<low+8;k++){const u=k-x,w=Math.sin(Math.PI*u)/(Math.PI*u)*bessel(6.31*Math.sqrt(Math.max(0,1-u*u/16)));out.push([k,w]);sum+=w;}
+ return out.map(([k,w])=>[k,w/sum]);
+}
+// Receivers in nodes: {x, z} with fractional x, and optional depth zv for particle velocity. The default is every node at one depth.
+function waveReceivers(receivers,receiverZ,nx,nz,low){
+ const list=receivers||Array.from({length:nx},(_,x)=>({x,z:receiverZ}));
+ if(!list.length)throw Error('Add at least one receiver.');
+ for(const r of list)if(![r.z,r.zv??r.z].every(z=>Number.isInteger(z)&&z>=low&&z<nz))throw Error('Receiver depth is outside the model.');else if(!(r.x>=0&&r.x<=nx-1))throw Error('Receiver is outside the model.');
+ return list.map(r=>({z:r.z,zv:r.zv??r.z,taps:waveTaps(r.x)}));
+}
+
 // p: plan. vp, rho: x-major model samples. shot {x,z} in nodes, or reflect: reflectivity per node.
-function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,frames=0,compiled=true},progress=()=>{}){
+function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true},progress=()=>{}){
  const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=20,H=4;
  if(vp.length!==nx*nz||rho.length!==nx*nz||reflect&&reflect.length!==nx*nz)throw Error('Model does not match the grid.');
  const low=free?1:0;
- if(!Number.isInteger(receiverZ)||receiverZ<low||receiverZ>=nz)throw Error('Receiver depth is outside the model.');
- if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.x)&&Number.isInteger(shot.z)&&shot.x>=0&&shot.x<nx&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
+ const spread=waveReceivers(receivers,receiverZ,nx,nz,low);
+ if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
  const kernel=compiled?waveCompiled(8*N+4*(X+Z)+64):null,array=n=>kernel?kernel.array(n):new Float32Array(n);
  const K=array(N),bx=array(N),bz=array(N),r=new Float32Array(N).fill(1);
@@ -16200,11 +16229,11 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,frames=0,compiled=
  const tx=taper(X,true,true),tz=taper(Z,!free,true),[za0,za1]=tz.a,[zb0,zb1]=tz.b;
  const P=array(N),px=array(N),pz=array(N),vx=array(N),vz=array(N);
  const c1=1225/1024,c2=-245/3072,c3=49/5120,c4=-5/7168,S2=2*S,S3=3*S,S4=4*S;
- const traces=new Float32Array(nx*ns),movie=[];
+ const points=spread.map(r=>r.taps.map(([i,w])=>[at(i+n,r.z+top),w])),traces=new Float32Array(spread.length*ns),movie=[];
  const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
  const source=[];
  // q integrates to a Ricker pressure. The scale gives p = 1/(2π)∫w(t − r cosh(u)/v)du in a uniform medium.
- if(shot){const k=at(shot.x+n,shot.z+top);source.push([k,K[k]*h/(r[k]*h*h)]);}
+ if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);source.push([k,w*K[k]*h/(r[k]*h*h)]);}
  // Exploding reflectors: each row radiates R·w(t) both ways in a constant-impedance medium.
  else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const R=reflect[i*nz+j];if(R){const k=at(i+n,j+top);source.push([k,K[k]*2*R/(r[k]*vp[i*nz+j])]);}}
  for(let t=0;t<=nt;t++){
@@ -16212,12 +16241,12 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,frames=0,compiled=
   const s=t-lead;
   if(s>=0&&s%every===0){
    const j=s/every;
-   for(let i=0;i<nx;i++)traces[i*ns+j]=P[at(i+n,receiverZ+top)];
+   points.forEach((q,i)=>{let v=0;for(const [k,w] of q)v+=w*P[k];traces[i*ns+j]=v;});
    if(gap&&j%gap===0&&movie.length<=frames){const f=new Float32Array(mx*mz);for(let i=0;i<mx;i++)for(let q=0;q<mz;q++)f[i*mz+q]=P[at(i*step+n,q*step+top)];movie.push({time:j*p.sample,data:f});}
   }
   if(t===nt)break;
   // Skip nodes the fastest wave cannot have reached yet.
-  const reach=shot?Math.ceil(vmax*t*dt/h)+12:X+Z,i0=shot?Math.max(0,shot.x+n-reach):0,i1=shot?Math.min(X,shot.x+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
+  const reach=shot?Math.ceil(vmax*t*dt/h)+12:X+Z,i0=shot?Math.max(0,Math.floor(shot.x)+n-reach):0,i1=shot?Math.min(X,Math.ceil(shot.x)+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
   if(free)for(let i=0;i<X;i++){const k=at(i,0);P[k]=px[k]=pz[k]=0;for(let e=1;e<=H;e++)P[k-e]=-P[k+e];}
   if(kernel)kernel.velocity(S,i0,i1,j0,j1,...[P,vx,vz,bx,bz,tx.a[1],tx.b[1],za1,zb1].map(a=>a.byteOffset));
   else for(let i=i0;i<i1;i++){
@@ -16256,12 +16285,12 @@ const waveSpread=[[0,.5],...[1225,-245,49,-5].flatMap((c,m)=>[[2*m+1,c/4096],[-2
 // dip: bedding dip in radians, positive when beds deepen with x. The symmetry axis is normal to
 // the beds and vp is the velocity along it. The spatial operators are discretely adjoint and the
 // stiffness is positive, so the energy cannot grow for any dip field.
-function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,receiverZ,frames=0,compiled=true},progress=()=>{}){
+function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true},progress=()=>{}){
  const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=waveLimits.anisoPml,H=4,low=free?1:0;
  if(!p.aniso)throw Error('Plan the run for anisotropy.');
  for(const a of [vp,rho,eps,delta,dip||vp,reflect||vp])if(a.length!==nx*nz)throw Error('Model does not match the grid.');
- if(!Number.isInteger(receiverZ)||receiverZ<low||receiverZ>=nz)throw Error('Receiver depth is outside the model.');
- if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.x)&&Number.isInteger(shot.z)&&shot.x>=0&&shot.x<nx&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
+ const spread=waveReceivers(receivers,receiverZ,nx,nz,low);
+ if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
  const kernel=compiled?waveCompiled(11*N+4*(X+Z)+4*20*(X+Z)+256):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
  const K=array(N),B=array(N),E=array(N),G=array(N),C=array(N),Q=array(N),O=array(N).fill(1),tilt=!!dip?.some(v=>v);
@@ -16297,22 +16326,22 @@ function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,rece
  const gz=(g,f,k)=>c1*(g[k+1]*f[k+1]-g[k-1]*f[k-1])+c2*(g[k+2]*f[k+2]-g[k-2]*f[k-2])+c3*(g[k+3]*f[k+3]-g[k-3]*f[k-3])+c4*(g[k+4]*f[k+4]-g[k-4]*f[k-4]);
  // Mirror the medium above a free surface.
  if(free)for(let i=0;i<X;i++){const k=at(i,0);for(let e=1;e<=H;e++){C[k-e]=C[k+e];Q[k-e]=-Q[k+e];}}
- const traces=new Float32Array(nx*ns),movie=[];
+ const points=spread.map(r=>r.taps.map(([i,w])=>[at(i+n,r.z+top),w])),traces=new Float32Array(spread.length*ns),movie=[];
  const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
  // Same amplitude convention as waveSolve. Equal strain in both directions excites both stresses.
  const map=new Map(),put=(i,j,g)=>{for(const [a,x] of waveSpread)for(const [b,z] of waveSpread){let l=j+b,s=1;if(free&&l<0){l=-l;s=-1;}if(free&&!l||l<0||l>=Z||i+a<0||i+a>=X)continue;const k=at(i+a,l);map.set(k,(map.get(k)||0)+s*x*z*g);}};
- if(shot){const k=at(shot.x+n,shot.z+top);put(shot.x+n,shot.z+top,K[k]*B[k]/dt);}
+ if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);put(i+n,shot.z+top,w*K[k]*B[k]/dt);}
  else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const r=reflect[i*nz+j];if(r)put(i+n,j+top,2*r*vp[i*nz+j]*dt/h);}
  const source=[...map].map(([k,g])=>[k,g,g*(E[k]+G[k])/(1+G[k])]);
  for(let t=0;t<=nt;t++){
   const s=t-lead;
   if(s>=0&&s%every===0){
    const j=s/every;
-   for(let i=0;i<nx;i++)traces[i*ns+j]=R[at(i+n,receiverZ+top)];
+   points.forEach((q,i)=>{let v=0;for(const [k,w] of q)v+=w*R[k];traces[i*ns+j]=v;});
    if(gap&&j%gap===0&&movie.length<=frames){const f=new Float32Array(mx*mz);for(let i=0;i<mx;i++)for(let q=0;q<mz;q++)f[i*mz+q]=R[at(i*step+n,q*step+top)];movie.push({time:j*p.sample,data:f});}
   }
   if(t===nt)break;
-  const reach=shot?Math.ceil(vmax*t*dt/h)+20:X+Z,i0=shot?Math.max(0,shot.x+n-reach):0,i1=shot?Math.min(X,shot.x+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
+  const reach=shot?Math.ceil(vmax*t*dt/h)+20:X+Z,i0=shot?Math.max(0,Math.floor(shot.x)+n-reach):0,i1=shot?Math.min(X,Math.ceil(shot.x)+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
   if(free)for(let i=0;i<X;i++){const k=at(i,0);P[k]=R[k]=0;for(let e=1;e<=H;e++){P[k-e]=-P[k+e];R[k-e]=-R[k+e];}}
   if(kernel)kernel.anisoVelocity(S,i0,i1,j0,j1,tilt?1:0,...[P,R,U,W,B,C,Q].map(a=>a.byteOffset));
   else for(let i=i0;i<i1;i++)for(let j=j0;j<j1;j++){
@@ -16355,13 +16384,14 @@ function waveSegy(traces,ns,sample,lines){
   const o=3600+i*stride;
   i32(o,i+1);i32(o+4,i+1);i32(o+8,t.ffid);i32(o+12,t.channel);i32(o+20,t.cdp);v.setInt16(o+28,t.id||1);
   i32(o+36,t.offset);i32(o+40,-t.receiverDepth*100);i32(o+48,t.sourceDepth*100);v.setInt16(o+68,-100);v.setInt16(o+70,-100);
+  i32(o+60,(t.sourceWater||0)*100);i32(o+64,(t.receiverWater||0)*100);
   [t.sx,t.sy,t.gx,t.gy].forEach((x,j)=>i32(o+72+4*j,x*100));v.setInt16(o+88,1);
   v.setUint16(o+114,ns);v.setUint16(o+116,u);i32(o+180,(t.sx+t.gx)*50);i32(o+184,(t.sy+t.gy)*50);i32(o+188,t.il);i32(o+192,t.cdp);
   for(let j=0;j<ns;j++)v.setFloat32(o+240+4*j,t.data[j]);
  });
  return b;
 }
-function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+elasticTilt+elasticRelaxation+waveSolveElastic+'\nself.onmessage=({data:m})=>{try{const f=v=>self.postMessage({progress:v}),r=m.plan.elastic?waveSolveElastic(m.plan,m.model,m.options,f):(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f);self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}
+function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveTaps+waveReceivers+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+elasticTilt+elasticRelaxation+waveSolveElastic+'\nself.onmessage=({data:m})=>{try{const f=v=>self.postMessage({progress:v}),r=m.plan.elastic?waveSolveElastic(m.plan,m.model,m.options,f):(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f);self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}
 
 // 2D elastic P-SV modelling for isotropic, VTI and TTI media with optional attenuation and water layers. Velocity and stress on
 // the standard staggered grid, eighth order in space and second in time, convolutional absorbing
@@ -16448,12 +16478,12 @@ function elasticModel(p,material,parts=4,column=null){
  for(let i=0;i<p.nx;i++)fill(i);return m;
 }
 // Returns pressure, vertical (positive down) and horizontal particle velocity, one block after another.
-function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0},progress=()=>{}){
+function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compiled=true,firm=0},progress=()=>{}){
  const edges=[{side:waveLimits.elasticDamping,base:0},{side:.03,base:0,shift:1.5},{side:1,base:1,plain:true}][firm];
  const {nx,nz,h,hz,dt,every,ns,nt,lead,freq,free,tilt=false,lossy=false}=p,L=20,n=tilt?waveLimits.anisoPml:L,H=4,general=tilt||lossy,{c11,c13,c33,c55,rho,rhoz}=model,force=shot?.type==='force';
  for(const a of [c11,c13,c33,c55,rho,rhoz])if(a?.length!==nx*nz)throw Error('Model does not match the grid.');
- if(!Number.isInteger(receiverZ)||receiverZ<0||receiverZ>=nz)throw Error('Receiver depth is outside the model.');
- if(!shot||!(Number.isInteger(shot.x)&&Number.isInteger(shot.z)&&shot.x>=0&&shot.x<nx&&shot.z>=(free&&!force?1:0)&&shot.z<nz))throw Error('Source is outside the model.');
+ const spread=waveReceivers(receivers,receiverZ,nx,nz,0),count=spread.length;
+ if(!shot||!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=(free&&!force?1:0)&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
  const kernel=compiled?waveCompiled((11+(general?4:0)+(tilt?6:0)+(lossy?16:0)+(tilt&&lossy?3:0))*N+14*(X+Z)+4*2*n*2*(X+Z)+512):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
  const [K11,K13,K33,K55,bx,bz,A,B,T,U,W]=Array.from({length:11},()=>array(N)),q=(i,j)=>Math.max(0,Math.min(nx-1,i-n))*nz+Math.max(0,Math.min(nz-1,j-top)),g=dt/h,r=hz/h,r2=r*r;
@@ -16531,10 +16561,10 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
  const times=(w,O,a,b,add)=>run('elasticTimes',...w,[O,a,b],[add?1:0],k=>{O[k]=(add?O[k]:0)+a[k]*b[k];});
  const hooke=(w,a,b,t,[c1,c2,c3,c4],add)=>run('elasticHooke',...w,[a,b,t,EX,EZ,EG,c1,c2,c3,c4],[add?1:0],k=>{const x=EX[k],z=EZ[k];a[k]=(add?a[k]:0)+c1[k]*x+c2[k]*z;b[k]=(add?b[k]:0)+c2[k]*x+c3[k]*z;t[k]=(add?t[k]:0)+c4[k]*EG[k];});
  // Coupling of normal and shear strain. Both interpolations are transposes of each other.
- const couple=(w,a,b,t,s,p15,p35,pushed)=>{
+ const couple=(w,a,b,t,s,p15,p35,change)=>{
   const [i0,i1,j0,j1]=w,wide=[Math.max(0,i0-4),Math.min(X,i1+4),j0,j1];
   times(wide,Y1,s,EG);between(...wide,1,false,Y1,Y2);between(...w,S,false,Y2,Y3);times(w,a,p15,Y3,true);times(w,b,p35,Y3,true);
-  times(wide,Y1,p15,EX);times(wide,Y1,p35,EZ,true);if(pushed)Y1[at(shot.x+n,0)]+=pushed;between(...wide,1,true,Y1,Y2);between(...w,S,true,Y2,Y3);times(w,t,s,Y3,true);
+  times(wide,Y1,p15,EX);times(wide,Y1,p35,EZ,true);if(change)for(const [i,a] of put)Y1[at(i+n,0)]+=a*change*pull[i+n];between(...wide,1,true,Y1,Y2);between(...w,S,true,Y2,Y3);times(w,t,s,Y3,true);
  };
  const relax=lossy?elasticRelaxation(freq):null,decay=relax?.w.map(w=>(1-w*dt/2)/(1+w*dt/2)),gain=relax?.w.map((w,l)=>relax.y[l]*w*dt/(1+w*dt/2));
  const remember=(w,a,R,m)=>run('elasticMemory',...w,[a,R,...m],[...decay,...gain],k=>{let s=0;for(let l=0;l<3;l++){const o=m[l][k],v=decay[l]*o+gain[l]*R[k];m[l][k]=v;s+=o+v;}a[k]-=s/2;});
@@ -16544,18 +16574,20 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
  // finally with plain damping, which always removes energy.
  const watch=Math.max(1,Math.round(.05/freq/dt)),span=Math.ceil(2/(freq*watch*dt));let peak=0,least=Infinity,most=0,seen=0;
  const energy=()=>{let e=0;for(let i=0;i<X;i+=3)for(let j=i%3;j<Z;j+=3){const k=at(i,j);if(bx[k])e+=U[k]*U[k]/bx[k]+W[k]*W[k]/bz[k];}return e;};
- const near=4,traces=new Float32Array(3*nx*ns),movie=[];
+ const near=4,traces=new Float32Array(3*count*ns),movie=[];
  const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
  // Fourth-order interpolation between nodes and half nodes, or quadratic extrapolation to the surface.
  const depths=j=>free&&j<2?(j?[3/8,3/4,-1/8]:[15/8,-5/4,3/8]).map((w,d)=>[d,w]):[[-2,-1/16],[-1,9/16],[0,9/16],[1,-1/16]].map(([d,w])=>[j+d,w]);
- const zr=depths(receiverZ+top),row=receiverZ+top,previous=new Float64Array(2*nx),now=new Float64Array(2*nx);
- const sample=out=>{for(let i=0;i<nx;i++){let v=0;for(const [j,w] of zr)v+=w*W[at(i+n,j)];const k=at(i+n,row);out[i]=v/r;out[nx+i]=(9*(U[k]+U[k-S])-U[k+S]-U[k-2*S])/16;}};
- const source=[],ks=at(shot.x+n,shot.z+top),ms=shot.x*nz+shot.z;
+ const previous=new Float64Array(2*count),now=new Float64Array(2*count),read=(f,list)=>{let v=0;for(const [k,w] of list)v+=w*f[k];return v;};
+ const points=spread.map(({z,zv,taps})=>({p:taps.map(([i,w])=>[at(i+n,z+top),w]),z:taps.flatMap(([i,w])=>depths(zv+top).map(([j,v])=>[at(i+n,j),v*w])),x:taps.flatMap(([i,w])=>[[0,9],[-1,9],[1,-1],[-2,-1]].map(([a,v])=>[at(i+n+a,zv+top),v*w/16]))}));
+ const sample=out=>{for(let i=0;i<count;i++){out[i]=read(W,points[i].z)/r;out[count+i]=read(U,points[i].x);}};
+ const source=[],put=waveTaps(shot.x),cell=i=>Math.max(0,Math.min(nx-1,i))*nz+shot.z;
  // An explosion in water gives the same pressure as waveSolve. A force is a line load with a 1 N/m Ricker pulse.
  // At a free surface the force is a vertical traction on the surface node.
  const push=force&&free&&!shot.z;let load=0;
- if(push);else if(force)for(const [j,w] of depths(shot.z+top)){const k=at(shot.x+n,j);source.push([k,w*bz[k]/(h*r2)]);}
- else source.push([ks,-dt*c33[ms]/rho[ms]/(h*hz)]);
+ if(push);else if(force)for(const [i,a] of put)for(const [j,w] of depths(shot.z+top)){const k=at(i+n,j);source.push([k,a*w*bz[k]/(h*r2)]);}
+ else for(const [i,a] of put)source.push([at(i+n,shot.z+top),-a*dt*c33[cell(i)]/rho[cell(i)]/(h*hz)]);
+ const pushed=new Float64Array(X);if(push)for(const [i,a] of put)pushed[i+n]=a;
  for(let t=0;t<=nt;t++){
   const s=t-lead;
   if(s>=0&&s%every===0&&gap&&(s/every)%gap===0&&movie.length<=frames){
@@ -16563,8 +16595,8 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
    movie.push({time:s/every*p.sample,data:f});
   }
   // Velocities are half a step apart from stresses, so the two nearest are averaged.
-  const record=s>=0&&s%every===0;if(record){sample(previous);const j=s/every;for(let i=0;i<nx;i++){const k=at(i+n,row);traces[i*ns+j]=-(A[k]+r2*B[k])/2;}}
-  const reach=Math.ceil(vmax*t*g/Math.min(1,r))+12,i0=Math.max(0,shot.x+n-reach),i1=Math.min(X,shot.x+n+reach+1),j0=Math.max(0,shot.z+top-reach),j1=Math.min(Z,shot.z+top+reach+1),deep=free?Math.max(near,j0):j0;
+  const record=s>=0&&s%every===0;if(record){sample(previous);const j=s/every;for(let i=0;i<count;i++)traces[i*ns+j]=-(read(A,points[i].p)+r2*read(B,points[i].p))/2;}
+  const reach=Math.ceil(vmax*t*g/Math.min(1,r))+12,i0=Math.max(0,Math.floor(shot.x)+n-reach),i1=Math.min(X,Math.ceil(shot.x)+n+reach+1),j0=Math.max(0,shot.z+top-reach),j1=Math.min(Z,shot.z+top+reach+1),deep=free?Math.max(near,j0):j0;
   if(free&&j0<near)for(let i=i0;i<i1;i++)for(let j=0;j<near;j++){
    const k=at(i,j),z=k-j;
    U[k]+=bx[k]*(fw(A,k,S)+down(T,z,rowsT[j]));W[k]+=bz[k]*(bw(T,k,S)+down(B,z,rowsN[j]));
@@ -16574,18 +16606,18 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
   absorb('velocity',i0,i1,j0,j1);
   const pulse=time=>{const y=(Math.PI*freq*time)**2;return y>60?0:force?(1-2*y)*Math.exp(-y):time*Math.exp(-y);};
   if(force){const w=pulse((t-lead)*dt);if(w)for(const [k,a] of source)W[k]+=a*w;}
-  if(record){sample(now);const j=s/every;for(let i=0;i<nx;i++){traces[(nx+i)*ns+j]=(previous[i]+now[i])/2;traces[(2*nx+i)*ns+j]=(previous[nx+i]+now[nx+i])/2;}}
+  if(record){sample(now);const j=s/every;for(let i=0;i<count;i++){traces[(count+i)*ns+j]=(previous[i]+now[i])/2;traces[(2*count+i)*ns+j]=(previous[count+i]+now[count+i])/2;}}
   if(t>2*lead&&t%watch===0){
    peak=Math.max(peak,energy());
    if(++seen===span){
-    most=Math.max(most,peak);if(peak>4*least&&peak>1e-10*most||!Number.isFinite(peak)){if(firm===2)throw Error('The wavefield became unstable. Raise the slowest velocity or reduce contrasts.');return waveSolveElastic(p,model,{shot,receiverZ,frames,compiled,firm:firm+1},progress);}
+    most=Math.max(most,peak);if(peak>4*least&&peak>1e-10*most||!Number.isFinite(peak)){if(firm===2)throw Error('The wavefield became unstable. Raise the slowest velocity or reduce contrasts.');return waveSolveElastic(p,model,{shot,receiverZ,receivers,frames,compiled,firm:firm+1},progress);}
     least=Math.min(least,peak);peak=seen=0;
    }
   }
   if(t===nt)break;
   let change=0;if(push){const v=-pulse((t+1-lead)*dt)/(h*r2);change=v-load;load=v;}
   if(free&&j0<near)for(let i=i0;i<i1;i++){
-   const k0=at(i,0),ex0=bw(U,k0,S),added=i===shot.x+n?change:0,ez0=added/stiff[i]-surface[i]*ex0;
+   const k0=at(i,0),ex0=bw(U,k0,S),added=change*pushed[i],ez0=added/stiff[i]-surface[i]*ex0;
    if(added){B[k0]+=added;A[k0]+=surface[i]*added;}
    for(let j=0;j<near;j++){
     const k=at(i,j),z=k-j,x=j?bw(U,k,S):ex0,y=j?down(W,z,rowsW[j])+(j===1?-ez0/22:0):0;
@@ -16597,7 +16629,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
    const w=[i0,i1,j0,j1];
    run('elasticStrain',i0,i1,deep,j1,[U,W,EX,EZ,EG],[],k=>{EX[k]=bw(U,k,S);EZ[k]=bw(W,k,1);EG[k]=fw(U,k,1)+fw(W,k,S);});
    absorb('strain',i0,i1,j0,j1);
-   hooke(w,A,B,T,[K11,K13,K33,K55],true);if(tilt)couple(w,A,B,T,s55,k15,k35,change*pull[shot.x+n]);
+   hooke(w,A,B,T,[K11,K13,K33,K55],true);if(tilt)couple(w,A,B,T,s55,k15,k35,change);
    if(lossy){hooke(w,RA,RB,RT,[L11,L13,L33,L55],false);if(tilt)couple(w,RA,RB,RT,t55,j15,j35);remember(w,A,RA,memory.slice(0,3));remember(w,B,RB,memory.slice(3,6));remember(w,T,RT,memory.slice(6));}
    damp(...w);
   }else if(kernel)kernel.elasticStress(S,i0,i1,deep,j1,...[A,B,T,U,W,K11,K13,K33,K55].map(a=>a.byteOffset));
@@ -16611,10 +16643,479 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
  return {traces,movie,mx,mz,step,compiled:!!kernel,firm};
 }
 
+// Shot and receiver layouts on one line. Positions are metres along the inline and depths are metres down.
+// A layout is {shots: [{x, z}], stations: [{x, z} or {x, bed: true}], live: [station indices per shot]}.
+const acquisitionLimits={shots:200,stations:5000};
+
+// Table rows: S, x, depth, live stations / R, x, depth. Depth may be blank or "seabed" for receivers.
+function acquisitionTable(text,{shotDepth=0,receiverDepth=0}={}){
+ const shots=[],stations=[],ranges=[];
+ text.split(/\r?\n/).forEach((line,i)=>{
+  const row=line.replace(/#.*/,'').trim();if(!row)return;
+  const cells=(/[,;\t]/.test(row)?row.split(/\s*[,;\t]\s*/):row.split(/\s+/)),kind=cells[0].toUpperCase(),bad=why=>{throw Error('Table line '+(i+1)+': '+why);};
+  if(!/^(S|R|SHOT|RECEIVER)$/.test(kind)){if(!shots.length&&!stations.length&&/[A-Z]/.test(kind))return;bad('start with S or R.');}
+  const x=Number(cells[1]);if(!cells[1]||!Number.isFinite(x))bad('X is not a number.');
+  const depth=cells[2]||'',bed=/^(seabed|bed)$/i.test(depth),shot=kind[0]==='S';let z=shot?shotDepth:receiverDepth;
+  if(depth&&!bed){z=Number(depth);if(!(Number.isFinite(z)&&z>=0))bad('depth must be zero or more.');}
+  if(shot&&bed)bad('a shot needs a depth in metres.');
+  if(shot){shots.push({x,z});ranges.push([cells[3]||'',i+1]);}else stations.push(bed?{x,bed:true}:{x,z});
+ });
+ if(!shots.length||!stations.length)throw Error('The table needs at least one S line and one R line.');
+ const live=ranges.map(([list,line])=>{
+  if(!list||list==='all')return stations.map((_,k)=>k);
+  const on=new Set();for(const part of list.split(/[+ ]+/)){const m=/^(\d+)(?:-(\d+))?$/.exec(part),a=m&&Number(m[1]),b=m&&Number(m[2]||m[1]);if(!m||a<1||b<a||b>stations.length)throw Error('Table line '+line+': live receivers must be a range such as 1-'+stations.length+'.');for(let k=a;k<=b;k++)on.add(k-1);}
+  return [...on].sort((a,b)=>a-b);
+ });
+ return {shots,stations,live};
+}
+function acquisitionText({shots,stations,live}){
+ const f=v=>String(Number(v.toFixed(3))),ranges=list=>{
+  if(list.length===stations.length)return '';
+  const out=[];for(let i=0;i<list.length;){let j=i;while(j+1<list.length&&list[j+1]===list[j]+1)j++;out.push(j>i?(list[i]+1)+'-'+(list[j]+1):String(list[i]+1));i=j+1;}return out.join('+');};
+ return ['# Type, X (m), depth (m), live receivers',...shots.map((s,i)=>['S',f(s.x),f(s.z),ranges(live[i])].join(', ').replace(/, $/,'')),...stations.map(r=>['R',f(r.x),r.bed?'seabed':f(r.z)].join(', '))].join('\n')+'\n';
+}
+
+// SPS point (S, R) and relation (X) records, versions 2.1 (2006) and 001 (1990). All three files can be read together.
+function acquisitionSps(texts){
+ const sources=new Map(),receivers=new Map(),relations=[];
+ for(const text of texts){
+  const lines=text.split(/\r?\n/),header=lines.find(l=>/^H00/i.test(l))||'',first=lines.find(l=>/^[SR]/.test(l))||'',relation=lines.find(l=>/^X/.test(l))||'';
+  // Without a version line, the 2.1 layout has a decimal point in both the line name and the point number.
+  const modern=/SPS\s*0?0?1\b/i.test(header)?false:/2\.\d/.test(header)?true:first?/\./.test(first.slice(1,11))&&/\./.test(first.slice(11,21)):/\./.test(relation.slice(27,37));
+  const name=t=>{const v=t.trim();return v!==''&&Number.isFinite(Number(v))?String(Number(v)):v;};
+  lines.forEach((l,i)=>{
+   const cut=(a,b)=>l.slice(a-1,b),num=(a,b)=>cut(a,b).trim()===''?NaN:Number(cut(a,b)),bad=()=>{throw Error('SPS line '+(i+1)+' has missing or invalid fields.');};
+   if(/^[SR]/.test(l)){
+    const id=modern?[name(cut(2,11)),name(cut(12,21)),name(cut(24,24))||'1']:[name(cut(2,17)),name(cut(18,25)),name(cut(26,26))||'1'],east=num(47,55),north=num(56,65);
+    if(!Number.isFinite(east)||!Number.isFinite(north))bad();
+    const depth=modern?num(31,34):num(33,36),water=modern?num(41,46):num(43,46);
+    (l[0]==='S'?sources:receivers).set(id.join('/'),{line:id[0],point:Number(id[1]),index:id[2],east,north,depth:depth>0?depth:0,water:water>0?water:0});
+   }else if(/^X/.test(l)){
+    const r=modern?{ffid:num(8,15),s:[name(cut(18,27)),name(cut(28,37)),name(cut(38,38))||'1'],channels:[num(39,43),num(44,48)],line:name(cut(50,59)),points:[num(60,69),num(70,79)],index:name(cut(80,80))||'1'}
+     :{ffid:num(8,11),s:[name(cut(14,29)),name(cut(30,37)),name(cut(38,38))||'1'],channels:[num(39,42),num(43,46)],line:name(cut(48,63)),points:[num(64,71),num(72,79)],index:name(cut(80,80))||'1'};
+    if(!r.points.every(Number.isFinite))bad();relations.push(r);
+   }
+  });
+ }
+ if(!sources.size||!receivers.size)throw Error('Choose the SPS source (S) and receiver (R) files together. The relation (X) file is optional.');
+ return {sources,receivers,relations};
+}
+// Place SPS points on the inline. toLine(east, north) gives distance along and across it.
+function acquisitionPlace({sources,receivers,relations},toLine,width){
+ let shots=[...sources].map(([id,p])=>({id,...p})),stations=[...receivers.values()];
+ const everything=[...shots,...stations],near=everything.map(p=>toLine(p.east,p.north)),inside=near.filter(([x,y])=>x>=0&&x<=width&&Math.abs(y)<=width).length,notes=[];
+ let across=0;
+ if(inside>=.5*near.length)everything.forEach((p,i)=>{[p.x]=near[i];across=Math.max(across,Math.abs(near[i][1]));});
+ else{
+  // Coordinates belong to another area: keep distances along the best-fitting line and centre them on the model.
+  const n=everything.length,e=everything.reduce((s,p)=>s+p.east,0)/n,o=everything.reduce((s,p)=>s+p.north,0)/n;let a=0,b=0,c=0;
+  for(const p of everything){const u=p.east-e,v=p.north-o;a+=u*u;b+=v*v;c+=u*v;}
+  const t=Math.atan2(2*c,a-b)/2;let lo=Infinity,hi=-Infinity;for(const p of everything){p.x=(p.east-e)*Math.cos(t)+(p.north-o)*Math.sin(t);across=Math.max(across,Math.abs((p.north-o)*Math.cos(t)-(p.east-e)*Math.sin(t)));lo=Math.min(lo,p.x);hi=Math.max(hi,p.x);}
+  for(const p of everything)p.x+=(width-lo-hi)/2;
+  notes.push('coordinates are outside this survey, so the line was centred on the model');
+ }
+ if(across>1)notes.push('points up to '+Math.round(across)+' m off the line were moved onto it');
+ const counts=[shots.length,stations.length],keep=p=>p.x>=-1e-6&&p.x<=width+1e-6,fit=p=>{p.x=Math.max(0,Math.min(width,p.x));return p;};
+ shots=shots.filter(keep).map(fit);stations=stations.filter(keep).map(fit);
+ const lost=[counts[0]-shots.length,counts[1]-stations.length];if(lost[0]||lost[1])notes.push(lost[0]+' shots and '+lost[1]+' receivers beyond the model were left out');
+ if(!shots.length||!stations.length)throw Error('No shot and receiver fall on the model.');
+ const every=Math.ceil(shots.length/acquisitionLimits.shots);if(every>1){shots=shots.filter((_,i)=>i%every===0);notes.push('kept one shot in '+every+' to stay within '+acquisitionLimits.shots);}
+ stations.sort((p,q)=>p.x-q.x);
+ const byShot=new Map();for(const r of relations){const id=r.s.join('/');if(!byShot.has(id))byShot.set(id,[]);byShot.get(id).push(r);}
+ let missing=0;
+ const live=shots.map(s=>{const rows=byShot.get(s.id);if(!rows){if(relations.length)missing++;return stations.map((_,k)=>k);}const out=[];stations.forEach((p,k)=>{if(rows.some(r=>r.line===p.line&&r.index===p.index&&p.point>=Math.min(...r.points)&&p.point<=Math.max(...r.points)))out.push(k);});return out;});
+ if(missing)notes.push(missing+' shots have no relation record and use every receiver');
+ const some=live.map(l=>l.length>0);if(some.includes(false)){notes.push(some.filter(v=>!v).length+' shots without live receivers were left out');shots=shots.filter((_,i)=>some[i]);}
+ if(!shots.length)throw Error('No shot has live receivers on the model.');
+ // A receiver with a water depth and no burial depth lies on the seabed.
+ return {layout:{shots:shots.map(s=>({x:s.x,z:s.depth})),stations:stations.map(p=>p.water&&!p.depth?{x:p.x,bed:true}:{x:p.x,z:p.depth}),live:live.filter((_,i)=>some[i])},notes};
+}
+
+// Layouts from a few numbers. kind: fixed, moving or bottom.
+function acquisitionLayout({kind,first,step,count,shotDepth,receiverDepth,dx,width,near,group,channels,side,start,spacing,nodes,farthest=0}){
+ const shots=Array.from({length:count},(_,i)=>({x:first+i*step,z:shotDepth}));
+ if(shots.at(-1).x>width+1e-6)throw Error('The last shot is beyond the survey ('+Number(width.toPrecision(5))+' m).');
+ let stations=[],live,dead=0;
+ if(kind==='moving'){
+  if(!(group>0)||!(channels>=1))throw Error('Check the channel spacing and count.');
+  const known=new Map();
+  live=shots.map(s=>{const list=[],offsets=[];
+   for(let k=0;k<channels;k++){const o=near+k*group;if(side==='split'){if(o)offsets.push(-o);offsets.push(o);}else offsets.push(side==='ahead'?o:-o);}
+   for(const o of offsets){const x=s.x+o;if(x<-1e-6||x>width+1e-6){dead++;continue;}const key=Math.round(x*1000);if(!known.has(key)){known.set(key,stations.length);stations.push({x:Math.max(0,Math.min(width,x)),z:receiverDepth});}list.push(known.get(key));}
+   return list;});
+  // Stations run along the line, so channels are easy to follow.
+  const order=stations.map((_,i)=>i).sort((a,b)=>stations[a].x-stations[b].x),rank=[];order.forEach((o,i)=>{rank[o]=i;});stations=order.map(o=>stations[o]);live=live.map(l=>l.map(k=>rank[k]).sort((a,b)=>a-b));
+ }else{
+  if(kind==='bottom'){
+   if(!(spacing>0)&&nodes>1)throw Error('Check the node spacing.');
+   for(let i=0;i<nodes;i++)stations.push({x:start+i*spacing,bed:true});
+   if(stations.at(-1).x>width+1e-6)throw Error('The last node is beyond the survey ('+Number(width.toPrecision(5))+' m).');
+  }else for(let i=0;i*dx<=width+1e-6;i++)stations.push({x:i*dx,z:receiverDepth});
+  live=shots.map(()=>stations.map((_,k)=>k));
+ }
+ const layout=acquisitionTrim({shots,stations,live},farthest);layout.dead=dead;return layout;
+}
+// Drop receivers beyond an offset limit. Zero keeps all.
+function acquisitionTrim({shots,stations,live},farthest){
+ const out=farthest>0?live.map((l,i)=>l.filter(k=>Math.abs(stations[k].x-shots[i].x)<=farthest+1e-6)):live,empty=out.findIndex(l=>!l.length);
+ if(empty>=0)throw Error('Shot '+(empty+1)+' has no receivers on the model.');
+ if(shots.length>acquisitionLimits.shots)throw Error('Use '+acquisitionLimits.shots+' shots or fewer.');
+ if(stations.length>acquisitionLimits.stations)throw Error('Use '+acquisitionLimits.stations+' receiver positions or fewer.');
+ return {shots,stations,live:out};
+}
+
+// Ray-based shot gathers on one line, for isotropic models.
+// Ray fans from every shot and receiver give all arrivals (times, spreading, caustics) in a lightly smoothed
+// velocity field. Reflections are a Kirchhoff sum over the unsmoothed interfaces with exact plane-wave
+// coefficients, so diffractions, bow ties and post-critical phase are included. Self-contained for a worker.
+// model: {x0, hx, bottom, columns: [{cuts, layers}]}. layers[k] = [vp, vs, rho] lies above cuts[k].
+
+// PP and PS displacement coefficients for a P wave from medium 1 at slowness p, as [re, im, re, im].
+// Water has vs = 0, where the tangential displacement is free to slip.
+function rayCoefficients([v1,s1,r1],[v2,s2,r2],p){
+ const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],div=(a,b)=>{const m=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/m,(a[1]*b[0]-a[0]*b[1])/m];},k=(a,f)=>[a[0]*f,a[1]*f],re=x=>[x,0];
+ const cos=v=>{const q=1-p*p*v*v;return q>=0?[Math.sqrt(q),0]:[0,Math.sqrt(-q)];},a=p*v1,b=p*s1,d=p*v2,e=p*s2,[A,B,C,E]=[v1,s1,v2,s2].map(cos);
+ if(!s1&&!s2){const x=k(A,r2*v2),y=k(C,r1*v1);return [...div(sub(x,y),[x[0]+y[0],x[1]+y[1]]),0,0];}
+ const m=[[re(-a),k(B,-1),re(d),E,re(a)],[A,re(-b),C,re(-e),A],
+  [k(A,2*r1*s1*b),re(r1*s1*(1-2*b*b)),k(C,2*r2*s2*e),re(r2*s2*(1-2*e*e)),k(A,2*r1*s1*b)],
+  [re(-r1*v1*(1-2*b*b)),k(B,2*r1*s1*b),re(r2*v2*(1-2*e*e)),k(E,-2*r2*s2*e),re(r1*v1*(1-2*b*b))]];
+ const scale=r1*v1;for(let i=2;i<4;i++)for(let j=0;j<5;j++)m[i][j]=k(m[i][j],1/scale);
+ for(let j=0;j<4;j++){
+  let q=j;for(let i=j+1;i<4;i++)if(Math.hypot(...m[i][j])>Math.hypot(...m[q][j]))q=i;[m[j],m[q]]=[m[q],m[j]];
+  const v=m[j][j];if(Math.hypot(...v)<1e-9)return [0,0,0,0];
+  for(let l=j;l<5;l++)m[j][l]=div(m[j][l],v);
+  for(let i=0;i<4;i++)if(i!==j){const f=m[i][j];if(f[0]||f[1])for(let l=j;l<5;l++)m[i][l]=sub(m[i][l],mul(f,m[j][l]));}
+ }
+ return [...m[0][4],...(s1?m[1][4]:[0,0])];
+}
+
+// What a receiver on rock measures: water pressure, then vertical and horizontal velocity of the rock, each [re, im],
+// for a unit wave of horizontal slowness p arriving from the water, or as P or S from below. No water means a free surface.
+function raySurface(water,[v,s,r],p,from){
+ const mul=(a,b)=>[a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]],k=(a,f)=>[a[0]*f,a[1]*f],add=(...l)=>l.reduce((a,b)=>[a[0]+b[0],a[1]+b[1]]),q=u=>{const h=1/(u*u)-p*p;return h>=0?[Math.sqrt(h),0]:[0,Math.sqrt(-h)];},m=r*s*s;
+ // Displacement x, z and stress zz, xz of plane waves, with sign 1 for down.
+ const P=d=>{const c=k(q(v),d);return [[p*v,0],k(c,v),[r*v-2*m*p*p*v,0],k(c,2*m*p*v)];},S=d=>{const c=k(q(s),d);return [k(c,s),[-p*s,0],k(c,-2*m*p*s),k(add(mul(c,c),[-p*p,0]),m*s)];},W=d=>[[p*water[0],0],k(q(water[0]),d*water[0]),[water[2]*water[0],0],[0,0]];
+ const none=[[0,0],[0,0],[0,0],[0,0]],a=P(1),b=s?S(1):none,c=water?W(-1):none,rock=from==='P'?P(-1):from==='S'?S(-1):none,wet=from==='water'?W(1):none,one=[1,0],zero=[0,0];
+ const M=[water?[a[1],b[1],k(c[1],-1),add(wet[1],k(rock[1],-1))]:[zero,zero,one,zero],[a[2],b[2],k(c[2],-1),add(wet[2],k(rock[2],-1))],s?[a[3],b[3],zero,k(rock[3],-1)]:[zero,one,zero,zero]];
+ // Bring stress to the size of displacement before eliminating.
+ for(let l=0;l<4;l++){M[1][l]=k(M[1][l],1/(r*v));if(s)M[2][l]=k(M[2][l],1/(r*v));}
+ for(let j=0;j<3;j++){let i=j;for(let l=j+1;l<3;l++)if(Math.hypot(...M[l][j])>Math.hypot(...M[i][j]))i=l;[M[j],M[i]]=[M[i],M[j]];const d=M[j][j],n=d[0]*d[0]+d[1]*d[1];if(n<1e-24)return [zero,zero,zero];const inverse=[d[0]/n,-d[1]/n];M[j]=M[j].map(x=>mul(x,inverse));for(let l=0;l<3;l++)if(l!==j){const f=M[l][j];M[l]=M[l].map((x,t)=>add(x,k(mul(f,M[j][t]),-1)));}}
+ const [A,B,C]=M.map(x=>x[3]);return [water?add(wet[2],mul(C,c[2])):zero,add(rock[1],mul(A,a[1]),mul(B,b[1])),add(rock[0],mul(A,a[0]),mul(B,b[0]))];
+}
+
+// Smoothed velocity with gradients, plus exact vertical integrals that remove the smoothing error in time.
+function rayMedium(model,shear,sigma){
+ const {columns,hx,x0,bottom}=model,every=Math.max(1,Math.round(sigma/2/hx)),g=every*hx,nx=Math.max(4,Math.ceil((columns.length-1)/every)+1),nz=Math.ceil(bottom/g)+3,s=new Float64Array(nx*nz),loss=new Float64Array(nx*nz);
+ // Water carries no S waves. Rock velocity continues upward so that rays near the seabed are not bent.
+ const speed=column=>{const v=column.layers.map(l=>shear?l[1]:l[0]);if(shear)for(let k=v.length-1;k>=0;k--)if(!v[k])v[k]=v[k+1]||v.find(q=>q)||1;return v;};
+ const drop=(column,k)=>{const [a,b]=[column.layers[k],column.layers[k+1]];if(shear&&!(a[1]&&b[1]))return 0;const u=a[2]*(shear?a[1]:a[0]),w=b[2]*(shear?b[1]:b[0]),r=(w-u)/(w+u);return -.5*Math.log(1-Math.min(.9,r*r));};
+ const smooth=(a,D,n,count,stride,mirror)=>{const m=Math.ceil(3*D),w=Array.from({length:2*m+1},(_,k)=>Math.exp(-.5*((k-m)/D)**2)),t=w.reduce((p,q)=>p+q),line=new Float64Array(n);for(let c=0;c<count;c++){const o=c*(stride===1?n:1);for(let i=0;i<n;i++)line[i]=a[o+i*stride];for(let i=0;i<n;i++){let v=0;for(let k=-m;k<=m;k++){let q=i+k;if(q<0)q=mirror?Math.min(n-1,-q):0;if(q>=n)q=n-1;v+=w[k+m]*line[q];}a[o+i*stride]=v/t;}}};
+ for(let i=0;i<nx;i++){
+  const from=Math.max(0,i*every-(every>>1)),to=Math.min(columns.length-1,Math.max(from,i*every+((every-1)>>1))),part=[];for(let c=Math.min(from,columns.length-1);c<=to;c++)part.push(c);
+  for(const c of part){
+   const {cuts}=columns[c],v=speed(columns[c]);
+   for(let j=0,k=0;j<nz;j++){
+    let a=j?(j-.5)*g:0;const b=(j+.5)*g,whole=b-a;while(k>0&&cuts[k-1]>a)k--;while(k<cuts.length&&cuts[k]<=a)k++;
+    let sum=0,q=k;for(;;){const e=Math.min(b,cuts[q]??Infinity);sum+=(e-a)/v[q];a=e;if(e>=b)break;loss[i*nz+j]+=drop(columns[c],q)/whole/part.length;q++;}
+    s[i*nz+j]+=sum/whole/part.length;
+   }
+  }
+ }
+ for(const a of [s,loss]){smooth(a,sigma/g,nz,nx,1,true);smooth(a,sigma/g,nx,nz,nz,false);}
+ const v=new Float32Array(nx*nz),vx=new Float32Array(nx*nz),vz=new Float32Array(nx*nz);let fast=0;
+ for(let k=0;k<v.length;k++){v[k]=1/s[k];fast=Math.max(fast,v[k]);}
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=i*nz+j,a=Math.max(0,i-1),b=Math.min(nx-1,i+1);vx[k]=(v[b*nz+j]-v[a*nz+j])/((b-a)*g);vz[k]=!j?0:(v[k+(j<nz-1?1:0)]-v[k-1])/((j<nz-1?2:1)*g);}
+ // Running integrals of smoothed slowness and loss.
+ const S=new Float64Array(nx*nz),Q=new Float64Array(nx*nz);
+ for(let i=0;i<nx;i++)for(let j=1;j<nz;j++){const k=i*nz+j;S[k]=S[k-1]+(s[k]+s[k-1])*g/2;Q[k]=Q[k-1]+(loss[k]+loss[k-1])*g/2;}
+ const at=(a,x,z)=>{const u=Math.max(0,Math.min(nx-1.001,(x-x0)/g)),w=Math.max(0,Math.min(nz-1.001,z/g)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,k=i*nz+j;return (a[k]*(1-q)+a[k+1]*q)*(1-p)+(a[k+nz]*(1-q)+a[k+nz+1]*q)*p;};
+ // Integral over a node interval, with the slowness varying linearly inside it.
+ const run=(a,A,x,z)=>{const u=Math.max(0,Math.min(nx-1.001,(x-x0)/g)),w=Math.max(0,Math.min(nz-1.001,z/g)),i=Math.floor(u),j=Math.floor(w),p=u-i,q=w-j,f=k=>A[k]+g*(a[k]*q+(a[k+1]-a[k])*q*q/2);return f(i*nz+j)*(1-p)+f(i*nz+j+nz)*p;};
+ const speeds=columns.map(speed),exact=(c,z)=>{const {cuts}=columns[c],v=speeds[c];let t=0,l=0,a=0;for(let k=0;;k++){const e=Math.min(z,cuts[k]??Infinity);t+=(e-a)/v[k];a=e;if(e>=z)break;l+=drop(columns[c],k);}return [t,l];};
+ // Time and loss to add at a point for a vertical ray.
+ const correct=(x,z,below=z)=>{const u=Math.max(0,Math.min(columns.length-1,(x-x0)/hx)),i=Math.min(columns.length-1,Math.floor(u+1e-6)),j=Math.min(columns.length-1,i+1),p=Math.max(0,u-i),a=exact(i,z),b=p>1e-6?exact(j,z):a;return [a[0]*(1-p)+b[0]*p-run(s,S,x,z),a[1]*(1-p)+b[1]*p-run(loss,Q,x,below)];};
+ return {x0,g,nx,nz,v,vx,vz,loss,fast,bottom:(nz-1)*g,width:(nx-1)*g,speed:(x,z)=>1/at(s,x,z),correct};
+}
+
+// Reflecting elements: horizontal ones under each column and vertical ones between columns. Together their
+// normals add up to the true interface, so dips and steep walls need no separate geometry.
+function rayFaces(model,elastic){
+ const {columns,hx,x0,edge=0}=model,x=[],z=[],nx=[],nz=[],type=[],col=[],pairs=new Map(),list=[],weak=(a,b)=>a===b||Math.abs(Math.log(a[0]*a[2]/(b[0]*b[2])))<2e-4&&Math.abs(Math.log(a[0]/b[0]))<2e-4&&(!elastic||Math.abs(a[1]-b[1])<=2e-4*b[0]);
+ const last=(columns.length-1)*hx,taper=q=>{const d=Math.min(q,last-q)/Math.max(hx,edge);return d>=1?1:.5-.5*Math.cos(Math.PI*Math.max(0,d));};
+ const add=(px,pz,u,w,a,b,i)=>{const key=a.join()+'/'+b.join();let id=pairs.get(key);if(id===undefined){id=list.length;pairs.set(key,id);list.push([a,b]);}const f=taper(px-x0);if(!f)return;x.push(px);z.push(pz);nx.push(u*f);nz.push(w*f);type.push(id);col.push(i);};
+ columns.forEach(({cuts,layers},i)=>{
+  const px=x0+i*hx;cuts.forEach((c,k)=>{if(!weak(layers[k],layers[k+1]))add(px,c,0,hx,layers[k],layers[k+1],i);});
+  const next=columns[i+1];if(!next||next===columns[i])return;
+  let a=0,p=0,q=0;while(a<model.bottom){
+   const b=Math.min(cuts[p]??Infinity,next.cuts[q]??Infinity,model.bottom),l=layers[p],r=next.layers[q];
+   if(b-a>1e-6&&!weak(l,r)){const n=Math.ceil((b-a)/hx);for(let k=0;k<n;k++)add(px+hx/2,a+(k+.5)*(b-a)/n,(b-a)/n,0,l,r,i);}
+   if(cuts[p]===b)p++;if(next.cuts[q]===b)q++;a=b;
+  }
+ });
+ return {x:Float64Array.from(x),z:Float64Array.from(z),nx:Float32Array.from(nx),nz:Float32Array.from(nz),type:Int32Array.from(type),col:Int32Array.from(col),pairs:list};
+}
+
+// Points grouped by x and sorted in depth, for fast lookup by ray cells.
+function rayTargets(x,z){
+ const order=Array.from(x,(_,i)=>i).sort((a,b)=>x[a]-x[b]||z[a]-z[b]),xs=[],start=[],id=Int32Array.from(order),depth=Float64Array.from(order,i=>z[i]);
+ order.forEach((o,i)=>{if(!xs.length||x[o]!==xs.at(-1)){xs.push(x[o]);start.push(i);}});start.push(order.length);
+ return {xs:Float64Array.from(xs),start:Int32Array.from(start),id,depth,size:order.length};
+}
+
+// Shoot an adaptive fan from one point and record every arrival at the targets.
+// image traces the surface ghost as rays from a mirrored source with opposite sign.
+function rayFan(m,source,targets,{time,span=105,image=false,cap,spacing=60,record=false}){
+ const {x0,g,nx,nz,v,vx,vz,loss,fast}=m,dt=Math.min(.01,2*g/fast),steps=Math.ceil(time/dt)+1,F=4,zs=image?-source.z:source.z,xs=source.x;
+ let V=0,VX=0,VZ=0,E=0;
+ const look=(x,z)=>{const flip=z<0;if(flip)z=-z;let u=(x-x0)/g,w=z/g;u=u<0?0:u>nx-1.001?nx-1.001:u;w=w>nz-1.001?nz-1.001:w;const i=u|0,j=w|0,p=u-i,q=w-j,k=i*nz+j,a=(1-p)*(1-q),b=(1-p)*q,c=p*(1-q),d=p*q;V=a*v[k]+b*v[k+1]+c*v[k+nz]+d*v[k+nz+1];VX=a*vx[k]+b*vx[k+1]+c*vx[k+nz]+d*vx[k+nz+1];VZ=a*vz[k]+b*vz[k+1]+c*vz[k+nz]+d*vz[k+nz+1];E=a*loss[k]+b*loss[k+1]+c*loss[k+nz]+d*loss[k+nz+1];if(flip)VZ=-VZ;};
+ const left=x0-g,right=x0+m.width+g,floor=m.bottom,buffer=new Float32Array(steps*F);
+ const shoot=angle=>{
+  let x=xs,z=zs,a=angle,l=0,n=0,below=z>=0&&!image;const way=Math.cos(a)>=0;
+  for(;n<steps;){
+   const o=n*F;buffer[o]=x;buffer[o+1]=z;buffer[o+2]=a;buffer[o+3]=l;n++;
+   if(x<left||x>right||z>floor||z<(below?0:zs)-1e-3)break;if(z>0)below=true;
+   // Smoothing turns wide-angle rays back above an interface. That would repeat its own reflection.
+   if(Math.cos(a)>=0!==way)break;
+   let S=Math.sin(a),C=Math.cos(a);look(x,z);const x1=V*S,z1=V*C,a1=VZ*S-VX*C,l1=E*Math.abs(z1);
+   let b=a+dt/2*a1;S=Math.sin(b);C=Math.cos(b);look(x+dt/2*x1,z+dt/2*z1);const x2=V*S,z2=V*C,a2=VZ*S-VX*C,l2=E*Math.abs(z2);
+   b=a+dt/2*a2;S=Math.sin(b);C=Math.cos(b);look(x+dt/2*x2,z+dt/2*z2);const x3=V*S,z3=V*C,a3=VZ*S-VX*C,l3=E*Math.abs(z3);
+   b=a+dt*a3;S=Math.sin(b);C=Math.cos(b);look(x+dt*x3,z+dt*z3);const x4=V*S,z4=V*C,a4=VZ*S-VX*C,l4=E*Math.abs(z4);
+   x+=dt/6*(x1+2*x2+2*x3+x4);z+=dt/6*(z1+2*z2+2*z3+z4);a+=dt/6*(a1+2*a2+2*a3+a4);l+=dt/6*(l1+2*l2+2*l3+l4);
+  }
+  return {angle,n,p:buffer.slice(0,n*F)};
+ };
+ // Add rays where neighbours drift apart.
+ const first=Math.PI/180,rays=[],apart=(a,b)=>{const n=Math.min(a.n,b.n);for(let i=1;i<n;i+=3)if(Math.hypot(a.p[i*F]-b.p[i*F],a.p[i*F+1]-b.p[i*F+1])>spacing)return true;return false;};
+ const split=(a,b,depth)=>{if(!depth||rays.length>6000||!apart(a,b))return;const c=shoot((a.angle+b.angle)/2);split(a,c,depth-1);rays.push(c);split(c,b,depth-1);};
+ let before=null;const half=Math.round(span);for(let i=-half;i<=half;i++){const r=shoot(i*first);if(before)split(before,r,7);rays.push(r);before=r;}
+ look(xs,Math.abs(zs));const v0=V;
+ // Spreading J = dn/dγ from both neighbours. A sign change marks a caustic.
+ for(let i=0;i<rays.length;i++){
+  const a=rays[Math.max(0,i-1)],r=rays[i],b=rays[Math.min(rays.length-1,i+1)],J=r.J=new Float32Array(r.n),G=r.G=new Float32Array(r.n).fill(1),K=r.K=new Uint8Array(r.n);let k=0,sign=1;
+  for(let j=1;j<r.n;j++){
+   const A=j<a.n?a:r,B=j<b.n?b:r,o=j*F,width=(B.p[o]-A.p[o])*Math.cos(r.p[o+2])-(B.p[o+1]-A.p[o+1])*Math.sin(r.p[o+2]);
+   if(A===B){J[j]=J[j-1];G[j]=G[j-1];}else{J[j]=width/(B.angle-A.angle);G[j]=(B.p[o+2]-A.p[o+2])/(B.angle-A.angle);}if(J[j]*sign<0){sign=-sign;k++;}K[j]=k;
+  }
+ }
+ const {xs:tx,start,id,depth,size}=targets,head=new Int32Array(size).fill(-1);let room=Math.max(1024,size*2),count=0;
+ let next=new Int32Array(room),T=new Float32Array(room),amp=new Float32Array(room),dir=new Float32Array(room),out=new Float32Array(room),width=new Float32Array(room),bend=new Float32Array(room),kmah=new Uint8Array(room);
+ const grow=()=>{room*=2;const c=a=>{const b=new a.constructor(room);b.set(a);return b;};next=c(next);T=c(T);amp=c(amp);dir=c(dir);out=c(out);width=c(width);bend=c(bend);kmah=c(kmah);};
+ const find=q=>{let a=0,b=tx.length;while(a<b){const c=(a+b)>>1;if(tx[c]<q)a=c+1;else b=c;}return a;};
+ // Interpolate time, direction, loss, take-off angle, J, caustic count and turn of the direction onto targets inside a triangle.
+ // Shared edges are always evaluated from the same end, so neighbouring triangles leave no gaps.
+ const edge=(ax,az,bx,bz,x)=>ax<bx||ax===bx&&az<bz?az+(bz-az)*((x-ax)/(bx-ax)):bz+(az-bz)*((x-bx)/(ax-bx));
+ const triangle=(ra,ia,rb,ib,rc,ic)=>{
+  const A=ra.p,B=rb.p,C=rc.p,a=ia*F,b=ib*F,c=ic*F,ax=A[a],az=A[a+1],bx=B[b],bz=B[b+1],cx=C[c],cz=C[c+1],lo=Math.min(ax,bx,cx),hi=Math.max(ax,bx,cx);
+  if(!(hi>lo)||az<0&&bz<0&&cz<0)return;const area=(bx-ax)*(cz-az)-(cx-ax)*(bz-az);if(!area)return;
+  for(let q=find(lo);q<tx.length&&tx[q]<hi;q++){
+   const x=tx[q],A1=ax<=x,B1=bx<=x,C1=cx<=x;let e,f;
+   if(A1!==B1){e=edge(ax,az,bx,bz,x);f=B1!==C1?edge(bx,bz,cx,cz,x):edge(cx,cz,ax,az,x);}else if(B1!==C1){e=edge(bx,bz,cx,cz,x);f=edge(cx,cz,ax,az,x);}else continue;
+   if(e>f){const t=e;e=f;f=t;}
+   let i=start[q],j=start[q+1];const stop=j;while(i<j){const m=(i+j)>>1;if(depth[m]<e)i=m+1;else j=m;}
+   for(;i<stop&&depth[i]<f;i++){
+    const z=depth[i],u=((x-ax)*(cz-az)-(cx-ax)*(z-az))/area,v=((bx-ax)*(z-az)-(x-ax)*(bz-az))/area,w=1-u-v,t=(ia*w+ib*u+ic*v)*dt;if(t>time)continue;
+    if(count===room)grow();const o=id[i],J=Math.abs(ra.J[ia])*w+Math.abs(rb.J[ib])*u+Math.abs(rc.J[ic])*v;next[count]=head[o];head[o]=count;
+    T[count]=t;dir[count]=A[a+2]*w+B[b+2]*u+C[c+2]*v;out[count]=ra.angle*w+rb.angle*u+rc.angle*v;amp[count]=sign*Math.exp(-(A[a+3]*w+B[b+3]*u+C[c+3]*v));width[count]=Math.max(0,J);bend[count]=ra.G[ia]*w+rb.G[ib]*u+rc.G[ic]*v;kmah[count]=Math.round(ra.K[ia]*w+rb.K[ib]*u+rc.K[ic]*v);count++;
+   }
+  }
+ };
+ // Cells take several time steps, small near the source where wavefronts are strongly curved.
+ const sign=(image?-1:1)/Math.sqrt(v0);
+ if(size)for(let i=0;i+1<rays.length;i++){
+  const a=rays[i],b=rays[i+1],n=Math.min(a.n,b.n)-1;
+  for(let j=0;j<n;){const k=Math.min(n,j+(j<12?1:Math.min(3,j>>3)));if(j)triangle(a,j,b,j,b,k);triangle(a,j,b,k,a,k);j=k;}
+ }
+ const paths=record?{dt,rays:rays.filter(r=>Math.abs(r.angle/first/3-Math.round(r.angle/first/3))<1e-6).map(r=>{const p=new Float32Array(2*r.n);for(let j=0;j<r.n;j++){p[2*j]=r.p[j*F];p[2*j+1]=r.p[j*F+1];}return p;})}:null;
+ return {head,next:next.slice(0,count),T:T.slice(0,count),amp:amp.slice(0,count),dir:dir.slice(0,count),out:out.slice(0,count),width:width.slice(0,count),bend:bend.slice(0,count),kmah:kmah.slice(0,count),count,paths};
+}
+// Arrivals of the direct fan and its surface ghost at the reflecting faces. Rays end a little above each face, where
+// smoothing has not bent them, and continue through the true layers as if those were locally flat. This keeps
+// wide-angle and post-critical arrivals. ax and az are the slowness beside the face.
+function rayField(m,source,model,faces,reach,shear,options){
+ const own=m.correct(source.x,source.z),fans=[rayFan(m,source,reach.targets,{...options,image:!!options.only})],{columns}=model,v=shear?1:0;if(options.free&&!options.only&&source.z>0)fans.push(rayFan(m,source,reach.targets,{...options,image:true,record:false}));
+ // Take-off angles belong to the true velocity beside the point, which can sit on an interface.
+ const smoothed=m.speed(source.x,source.z);
+ fans.forEach((f,i)=>{
+  const image=options.only||i===1;
+  f.p=Float32Array.from(f.out,a=>Math.sin(a)/smoothed);for(let a=0;a<f.count;a++){const c=1-(f.p[a]*source.v)**2;f.amp[a]*=c>1e-4?Math.sqrt(Math.abs(Math.cos(f.out[a]))/Math.sqrt(c)):0;}
+  f.ax=new Float32Array(f.count);f.az=new Float32Array(f.count);
+  for(let q=0;q<f.head.length;q++)for(let a=f.head[q],last=-1;a>=0;a=f.next[a]){
+   const p0=Math.sin(f.dir[a])*reach.slow[q],C=Math.cos(f.dir[a]),up=C<0?-1:1,c=columns[faces.col[q]+(faces.nx[q]&&p0<0?1:0)],z=faces.z[q],top=reach.z[q];let low=c.cuts.length;while(low>0&&c.cuts[low-1]>=z-1e-6)low--;
+   // Time, distance and its derivative for slowness p between the two depths. Null where a layer is beyond critical.
+   let first=0;const cross=p=>{let t=0,x=0,g=0,b=z;for(let k=low;;k--){const e=k?Math.max(top,c.cuts[k-1]):top,u=c.layers[k][v],w=u?1/(u*u):0,h=w-p*p;if(h<=0)return null;const r=Math.sqrt(h);if(k===low)first=r;t+=(b-e)*w/r;x+=(b-e)*p/r;g+=(b-e)*w/(h*r);b=e;if(e<=top)return [t,x,g];}};
+   // Near this ray the path above acts like a uniform layer of thickness D, which is negative beyond a focus.
+   // Find the slowness p of the ray that lands on the face.
+   const w=reach.slow[q]**2,q0=reach.slow[q]*Math.max(1e-4,Math.abs(C)),dp=f.bend[a]*Math.abs(C)*reach.slow[q],J=f.width[a]*(f.kmah[a]&1?-1:1)/C,D=Math.abs(dp)>1e-12?J/dp*q0**3/w:Infinity;
+   const miss=(p,s)=>{const r=Math.sqrt(w-p*p);return [D*(p/r-p0/q0)+s[1],D*w/(r*r*r)+s[2],r];};
+   let p=p0,s=cross(p),e=null;const turn=Number.isFinite(D)&&(D>0||s&&miss(p,s)[1]<0);
+   if(turn&&D>0){
+    // It lies between zero and p0. Keep a bracket so that no step passes critical.
+    let near=0,far=p0;if(!s)p=.98*p0;for(let i=0;i<30;i++){s=cross(p);e=s&&miss(p,s);if(!e||e[0]*p0>0)far=p;else near=p;let next=e?p-e[0]/e[1]:(near+far)/2;if(!((next-near)*(far-next)>=0))next=(near+far)/2;if(Math.abs(next-p)<1e-11)break;p=next;}s=cross(p);
+   }else if(turn)for(let i=0;i<6&&s;i++){const [d,g]=miss(p,s),t=d/g;if(!(Math.abs(p-t)<reach.slow[q])){s=null;break;}p-=t;s=cross(p);if(Math.abs(t)<1e-11)break;}
+   if(!s||!(Math.abs(p-p0)<.4*reach.slow[q])){if(last<0)f.head[q]=f.next[a];else f.next[last]=f.next[a];continue;}last=a;
+   const near=c.layers[low][v],r=Math.sqrt(Math.max(1e-12,w-p*p)),wide=(turn?(D*w/r**3+s[2])*dp*r/q0:J+dp*s[2])*first*near;if(J*wide<0)f.kmah[a]++;f.width[a]=Math.abs(wide);f.ax[a]=p;f.az[a]=up*first;
+   f.T[a]+=up*(turn?s[0]+D*w*(1/r-1/q0):s[0]-p*s[1])+reach.time[q]/raySteep(f.dir[a])+(image?1:-1)*own[0]/raySteep(f.out[a]);f.amp[a]*=1/Math.sqrt(Math.max(options.cap,f.width[a]))*Math.exp(-reach.loss[q]+(image?-1:1)*own[1]);
+  }
+ });
+ return fans;
+}
+// Grazing rays would exaggerate the time correction.
+function raySteep(a){return Math.max(.4,Math.abs(Math.cos(a)));}
+function rayReach(m,faces,above){
+ const n=faces.x.length,z=new Float64Array(n),time=new Float32Array(n),loss=new Float32Array(n),slow=new Float32Array(n);
+ for(let i=0;i<n;i++){const x=faces.x[i];z[i]=Math.max(.3*faces.z[i],faces.z[i]-above);const c=m.correct(x,z[i]);time[i]=c[0];loss[i]=m.correct(x,faces.z[i],z[i])[1];slow[i]=1/m.speed(x,z[i]);}
+ return {z,time,loss,slow,targets:rayTargets(faces.x,z)};
+}
+
+// Ricker wavelet, its Hilbert transform, and both after half integration, on lags of dt.
+function rayWavelets(freq,dt,reach){
+ const n=Math.ceil(reach/dt),w0=2*Math.PI*freq,c=4/(Math.sqrt(Math.PI)*w0**3),N=480,top=4.2*w0,dw=top/N,out=Array.from({length:4},()=>new Float64Array(2*n+1));
+ for(let k=-n;k<=n;k++){const t=k*dt;let a=0,b=0,p=0,q=0;for(let i=1;i<=N;i++){const w=i*dw,s=w*w*Math.exp(-((w/w0)**2)),u=w*t,h=Math.sqrt(Math.PI/w);a+=s*Math.cos(u);b+=s*Math.sin(u);p+=s*h*Math.cos(u-Math.PI/4);q+=s*h*Math.sin(u-Math.PI/4);}[a,b,p,q].forEach((v,j)=>{out[j][k+n]=v*c*dw;});}
+ return {n,wave:out[0],hilbert:out[1],half:out[2],halfHilbert:out[3]};
+}
+
+function rayPlan({model,freq,elastic}){
+ const speeds=model.columns.flatMap(c=>c.layers.map(l=>l[0])).sort((a,b)=>a-b),middle=speeds[speeds.length>>1];
+ return {sigma:Math.max(1.5*model.hx,.05*middle/freq),cap:.5*middle/freq,shear:elastic};
+}
+// Traces for each shot over its live stations: pressure, and for elastic runs vertical and horizontal velocity with PS waves.
+// block selects part of the larger of the two sets, so that several workers can share a run.
+function rayGathers({model,shots,stations,live,freq,record,sample,free=true,elastic=false,direct=true,block=[0,1],memory=1.2e8},progress=()=>{}){
+ const {sigma,cap}=rayPlan({model,freq,elastic}),P=rayMedium(model,false,sigma),S=elastic?rayMedium(model,true,.6*sigma):null,faces=rayFaces(model,elastic),count=faces.x.length,reachP=rayReach(P,faces,3.5*sigma),reachS=S&&rayReach(S,faces,.6*3.5*sigma);
+ const layer=(x,z,deep)=>{const c=model.columns[Math.max(0,Math.min(model.columns.length-1,Math.round((x-model.x0)/model.hx)))];let k=0;while(k<c.cuts.length&&(deep?c.cuts[k]<=z+1e-6:c.cuts[k]<z-1e-6))k++;return c.layers[k];};
+ // Coefficient tables against the sine of incidence, from either side. Grids have too many contrasts for tables, so weak ones use the linear form.
+ const M=200,table=(id,back)=>{
+  let t;
+  const [a,b]=back?[faces.pairs[id][1],faces.pairs[id][0]]:faces.pairs[id];t=new Float32Array(4*(M+1));
+  const strong=Math.abs(Math.log(a[0]*a[2]/(b[0]*b[2])))>.15||faces.pairs.length<3000,A=[a[0],elastic?a[1]:0,a[2]],B=[b[0],elastic?b[1]:0,b[2]];
+  for(let i=0;i<=M;i++){
+   const s=Math.min(.9995,i/M),p=s/a[0];let r;
+   if(strong||s>.8)r=rayCoefficients(A,B,p);
+   else{const v=(A[0]+B[0])/2,w=(A[1]+B[1])/2,d=(A[2]+B[2])/2,dv=(B[0]-A[0])/v,ds=w?(B[1]-A[1])/w:0,dr=(B[2]-A[2])/d,q=w*w*p*p,c2=1-s*s,e=Math.sqrt(1-q),h=Math.sqrt(c2);r=[.5*(1-4*q)*dr+dv/(2*c2)-4*q*ds,0,w?-p*v/(2*e)*((1-2*q+2*w*e*h/v)*dr-(4*q-4*w*e*h/v)*ds):0,0];}
+   // Scale PS to energy flux.
+   const c=Math.sqrt(1-s*s),e=elastic&&a[1]?Math.sqrt(Math.max(0,1-(p*a[1])**2)):0,f=e?Math.sqrt(a[1]*e/(a[0]*c)):0;t.set([r[0],r[1],r[2]*f,r[3]*f],4*i);
+  }
+  return t;
+ };
+ const time=record+.02,fan={time,free,cap,span:105},swap=stations.length<shots.length,kept=swap?stations:shots,moving=swap?shots:stations,from=Math.floor(block[0]*moving.length),to=Math.floor(block[1]*moving.length);
+ const tf=Math.min(1,20/freq,sample)/1000,ratio=Math.max(1,Math.round(sample/1000/tf)),dt=sample/1000/ratio,ns=Math.floor(record*1000/sample+1e-9)+1,nt=(ns-1)*ratio+1,waves=rayWavelets(freq,dt,6/freq);
+ const pairs=[];live.forEach((l,s)=>l.forEach((r,c)=>{const m=swap?s:r;if(m>=from&&m<to)pairs.push([s,r,c]);}));
+ const byMoving=new Map();for(const p of pairs){const m=swap?p[0]:p[1];if(!byMoving.has(m))byMoving.set(m,[]);byMoving.get(m).push(p);}
+ const result=pairs.map(([s,,c])=>({shot:s,channel:c,data:new Float32Array((elastic?3:1)*ns)})),slot=new Map(pairs.map(([s,r],i)=>[s*stations.length+r,i]));
+ const spread=(out,offset,wave,at,scale)=>{const k0=at/dt;for(let j=Math.max(0,Math.ceil((k0-waves.n+1)/ratio));j<ns&&j*ratio<k0+waves.n-1;j++){const q=j*ratio-k0+waves.n,i=Math.floor(q),f=q-i;out[offset+j]+=scale*(wave[i]*(1-f)+wave[i+1]*f);}};
+ // Memory for stored fields sets how many are kept at once.
+ const room=Math.max(1,Math.floor(memory/(Math.max(1,count)*(free?3:1.6)*(elastic&&swap?2:1)*21+1))),chunks=Math.ceil(kept.length/room);let done=0,paths=null;
+ // A receiver on the seabed sees reflections from the rock side and its surface ghost from the water side.
+ const role=(point,isShot,record=false)=>{
+  if(isShot||!point.bed)return local(point,isShot,record);
+  const deep={...point,z:point.z+.01},rock=local(deep,false,record,{free:false,span:90});if(free){const [v]=layer(point.x,point.z-.01,false),up={...point,z:point.z-.01,v};rock.P.push(rayField(P,up,model,faces,reachP,false,{...fan,only:true})[0]);}return rock;
+ },local=(point,isShot,record,extra={})=>{const [v,s]=layer(point.x,point.z,!!point.bed);return {P:rayField(P,{...point,v},model,faces,reachP,false,{...fan,...extra,record}),S:!isShot&&elastic&&s?rayField(S,{...point,v:s},model,faces,reachS,true,{...fan,...extra,free:false}):[]};};
+ // A reflection samples the coefficient over its Fresnel zone, not at one angle. That matters near the critical angle.
+ // K is the phase curvature against the sine of incidence. Tables come in steps of a factor of two.
+ const few=faces.pairs.length<300,soft=[],smoothed=(id,back,K)=>{
+  const level=few&&K<2896?Math.max(1,Math.round(Math.log2(K))):0,key=(2*id+back)*16+level;let t=soft[key];if(t)return t;if(!level)return soft[key]=table(id,back);
+  const base=smoothed(id,back,Infinity),k=2**level,beta=.4,reach=Math.min(2*M,Math.ceil(M*Math.sqrt(9/(beta*k)))),wr=new Float64Array(reach+1),wi=new Float64Array(reach+1);t=new Float32Array(base.length);
+  for(let l=0;l<=reach;l++){const x=k*(l/M)**2;wr[l]=Math.exp(-beta*x)*Math.cos(x);wi[l]=-Math.exp(-beta*x)*Math.sin(x);}
+  for(let i=0;i<=M;i++){let n=0,m=0,a=0,b=0,c=0,d=0;for(let q=Math.max(1-M,i-reach);q<=Math.min(M-1,i+reach);q++){const l=Math.abs(q-i),y=wr[l],z=wi[l],o=4*Math.abs(q),w=q<0?-1:1;n+=y;m+=z;a+=base[o]*y-base[o+1]*z;b+=base[o]*z+base[o+1]*y;c+=w*(base[o+2]*y-base[o+3]*z);d+=w*(base[o+2]*z+base[o+3]*y);}
+   const e=n*n+m*m;t[4*i]=(a*n+b*m)/e;t[4*i+1]=(b*n-a*m)/e;t[4*i+2]=(c*n+d*m)/e;t[4*i+3]=(d*n-c*m)/e;}
+  soft[key]=t;return t;
+ };
+ const parts=elastic?3:1,sums=Array.from({length:parts},()=>[new Float64Array(nt+1),new Float64Array(nt+1)]),turn=[[1,0],[0,-1],[-1,0],[0,1]];
+ // A: incident P from the shot. B: P or S from the receiver, with one factor per component for its arrival direction.
+ const above=faces.pairs.map(q=>q[0]),below=faces.pairs.map(q=>q[1]),sum=(A,B,scale,shear,v0,v1)=>{
+  for(const a of A)for(const b of B)for(let q=0;q<count;q++){
+   if(a.head[q]<0||b.head[q]<0)continue;
+   const u=faces.nx[q],w=faces.nz[q],type=faces.type[q],over=above[type],under=below[type];
+   for(let i=a.head[q];i>=0;i=a.next[i])for(let j=b.head[q];j>=0;j=b.next[j]){
+    const at=(a.T[i]+b.T[j])/dt;if(!(at>=0&&at<nt))continue;
+    const ax=a.ax[i],az=a.az[i];let qx=ax+b.ax[j],qz=az+b.az[j];const size=Math.sqrt(qx*qx+qz*qz);if(size<1e-9)continue;qx/=size;qz/=size;
+    const face=u*qx+w*qz;if(!face)continue;
+    // The bisector of the two rays serves as the normal.
+    const p=ax*qz-az*qx,back=face<0?1:0,near=back?under:over,vp=near[0],vs=near[1],si=Math.abs(p)*vp;if(si>=.9995||shear&&!vs)continue;
+    const so=shear?Math.abs(p)*vs:si,c2=1-si*si,K=Math.PI*freq*(a.width[i]*v0+b.width[j]*v1)/(c2*vp*vp);
+    const t=smoothed(type,back,Math.max(1,K)),e=si*M,k=e|0,f=e-k,o=4*k+(shear?2:0),r=t[o]*(1-f)+t[o+4]*f,m=t[o+1]*(1-f)+t[o+5]*f;
+    const W=scale*a.amp[i]*b.amp[j]*Math.abs(face)*Math.sqrt(Math.sqrt(c2*(1-so*so)))*(shear&&p<0?-1:1),g4=(a.kmah[i]+b.kmah[j])&3,x=W*(g4===0?r:g4===1?m:g4===2?-r:-m),y=W*(g4===0?m:g4===1?-r:g4===2?-m:r),n=at|0,z=at-n;
+    for(let g=0;g<parts;g++){let X=x,Y=y;if(b.sides){const l=2*(g*b.count+j),c=b.sides[l],s=b.sides[l+1];if(!c&&!s)continue;X=x*c-y*s;Y=x*s+y*c;}const re=sums[g][0],im=sums[g][1];re[n]+=X*(1-z);re[n+1]+=X*z;im[n]+=Y*(1-z);im[n+1]+=Y*z;}
+   }
+  }
+ };
+ // Pressure, vertical and horizontal velocity of an arrival leaving the receiver at angle f.out. The wave travels the other way.
+ // A surface ghost arrives from above. Pressure in rock is the mean normal stress in the plane, as in the elastic solver.
+ const responses=new Map(),N=600,response=(water,rock,from)=>{
+  const key=[from,...(water||[]),...rock].join();let t=responses.get(key);if(t)return t;
+  const v=from==='water'?water[0]:rock[from==='S'?1:0];t={v,a:new Float32Array(6*(2*N+2))};
+  for(let i=0;i<=2*N;i++)raySurface(water,rock,Math.max(-.9999,Math.min(.9999,i/N-1))/v,from).forEach((c,g)=>t.a.set(c,6*i+2*g));
+  responses.set(key,t);return t;
+ };
+ const sides=(f,shear,image,station,water,rock,scale)=>{
+  if(f.sides)return;
+  const s=f.sides=new Float32Array(2*parts*f.count),surface=station.bed||elastic&&free&&rock[1]&&station.z<.1*rock[1]/freq;
+  const table=surface&&!(image&&!station.bed)?response(station.bed?water:null,rock,shear?'S':image?'water':'P'):null,turned=shear?-scale:scale;
+  for(let j=0;j<f.count;j++){
+   const S=Math.sin(f.out[j]),C=Math.cos(f.out[j]),put=(g,a)=>{if(g<parts){s[2*(g*f.count+j)]=a[0]*scale;s[2*(g*f.count+j)+1]=a[1]*scale;}};
+   if(table){const e=Math.max(0,Math.min(2*N-1e-3,N*(1-f.p[j]*table.v))),k=e|0,w=e-k,{a}=table;for(let g=0;g<parts;g++)for(let c=0;c<2;c++)s[2*(g*f.count+j)+c]=turned*(a[6*k+2*g+c]*(1-w)+a[6*k+6+2*g+c]*w);if(!station.bed&&!shear)put(0,[(1-(rock[1]/rock[0])**2)/scale,0]);}
+   else if(shear){put(1,[-S,0]);put(2,[C,0]);}
+   else{put(0,[(1-(rock[1]/rock[0])**2)/scale,0]);if(!surface){put(1,[image?C:-C,0]);put(2,[-S,0]);}}
+  }
+ };
+ // Seabed response to the direct wave, averaged over its Fresnel zone like the reflections. S is the sine of incidence.
+ const seabed=(water,rock,S,distance)=>{
+  const K=Math.max(1,Math.PI*freq*distance/(Math.max(.02,1-S*S)*water[0])),steps=Math.min(150,Math.max(40,Math.ceil(6*Math.sqrt(K)))),out=Array.from({length:parts},()=>[0,0]);let n=0,m=0;
+  for(let q=-steps+.5;q<steps;q++){const u=q/steps-S,x=K*u*u;if(.4*x>9)continue;const g=Math.exp(-.4*x),a=g*Math.cos(x),b=-g*Math.sin(x),w=raySurface(water,rock,q/steps/water[0],'water');n+=a;m+=b;for(let k=0;k<parts;k++){out[k][0]+=w[k][0]*a-w[k][1]*b;out[k][1]+=w[k][0]*b+w[k][1]*a;}}
+  const e=n*n+m*m;return out.map(([x,y])=>[(x*n+y*m)/e,(y*n-x*m)/e]);
+ };
+ const flush=out=>sums.forEach(([re,im],g)=>{
+  const offset=g*ns;
+  const {n,wave,hilbert}=waves;
+  for(let k=0;k<=nt;k++){const x=re[k],y=im[k];if(!x&&!y)continue;re[k]=im[k]=0;for(let j=Math.max(0,Math.ceil((k-n)/ratio));j<ns&&j*ratio<=k+n;j++){const q=j*ratio-k+n;out[offset+j]+=x*wave[q]+y*hilbert[q];}}
+ });
+ const first=layer=>layer.cuts[0]??Infinity,open=(a,b)=>{const lo=Math.floor((Math.min(a.x,b.x)-model.x0)/model.hx),hi=Math.ceil((Math.max(a.x,b.x)-model.x0)/model.hx),z=Math.max(a.z,b.z);for(let i=Math.max(0,lo);i<=Math.min(model.columns.length-1,hi);i++)if(first(model.columns[i])<z-1e-6||model.columns[i].layers[0].some((v,k)=>v!==model.columns[Math.max(0,lo)].layers[0][k]))return false;return true;};
+ for(let chunk=0;chunk<chunks;chunk++){
+  const low=chunk*room,saved=kept.slice(low,low+room).map((p,i)=>role(p,!swap,!paths&&!swap&&low+i===0&&from===0));
+  if(!paths&&!swap)paths=saved[0].P[0].paths;
+  for(const [m,list] of byMoving){
+   const mine=list.filter(([s,r])=>{const k=swap?r:s;return k>=low&&k<low+saved.length;});
+   if(mine.length){
+    const field=role(moving[m],swap,swap&&m===0&&!paths);if(swap&&m===0&&!paths)paths=field.P[0].paths;
+    for(const [s,r] of mine){
+     const other=saved[(swap?r:s)-low],A=(swap?field:other),B=(swap?other:field),shot=shots[s],station=stations[r],[vs0,,rs]=layer(shot.x,shot.z),rock=layer(station.x,station.z,!!station.bed),water=station.bed?layer(station.x,station.z-.01,false):rock,[vr,sr,rr]=rock,[vw,,rw]=water,out=result[slot.get(s*stations.length+r)].data;
+     const stress=elastic?1-(sr/vr)**2:1,lift=vs0/(4*Math.PI);
+     // Each fan is scaled by the impedance on its own side of the seabed.
+     B.P.forEach((f,i)=>{const from=i===1&&station.bed?water:rock,[v,,d]=from;if(elastic||station.bed)sides(f,false,i===1,station,water,rock,1/(d*v));sum(A.P,[f],lift*Math.sqrt(v*d/(vs0*rs)),false,vs0,v);});
+     if(elastic){B.S.forEach(f=>sides(f,true,false,station,water,rock,1));sum(A.P,B.S,lift/Math.sqrt(vs0*rs*rr*sr),true,vs0,sr);}
+     flush(out);
+     if(direct){
+      const lead=vs0/(2*Math.PI*Math.SQRT2),end=station.bed?{...station,z:station.z-.01}:station;
+      // x and z give the direction of travel. The second wavelet carries phase shifts.
+      const put=(at,w,x,z,c=1,s=0)=>{
+       const wave=(g,a)=>{const X=w*(c*a[0]-s*a[1]),Y=w*(c*a[1]+s*a[0]);if(X)spread(out,g*ns,waves.half,at,X);if(Y)spread(out,g*ns,waves.halfHilbert,at,Y);};
+       if(station.bed)seabed(water,rock,x,Math.hypot(station.x-shot.x,end.z-shot.z)).forEach((a,g)=>wave(g,[a[0]/(rw*vw),a[1]/(rw*vw)]));
+       else{wave(0,[stress,0]);if(elastic){wave(1,[z/(rr*vr),0]);wave(2,[x/(rr*vr),0]);}}
+      };
+      if(open(shot,end)){
+       // Straight path in the first layer, with its surface ghost.
+       for(const [z,sign] of free?[[shot.z,1],[-shot.z,-1]]:[[shot.z,1]]){const d=Math.max(.25*vs0/freq/Math.PI,Math.hypot(station.x-shot.x,station.z-z));put(d/vs0,sign*lead/Math.sqrt(d*vs0),(station.x-shot.x)/d,(station.z-z)/d);}
+      }else{
+       const spot=rayTargets([end.x],[end.z]),own=P.correct(shot.x,shot.z),last=P.correct(end.x,end.z);
+       for(const image of free&&shot.z>0?[false,true]:[false]){
+        const a=rayFan(P,shot,spot,{...fan,span:180,image});
+        for(let i=a.head[0];i>=0;i=a.next[i]){const [c,s]=turn[a.kmah[i]&3],way=image?1:-1,w=lead*Math.sqrt(vw*rw/(vs0*rs)/Math.max(cap,a.width[i]))*a.amp[i]*Math.exp(-last[1]-way*own[1]),at=a.T[i]+last[0]/raySteep(a.dir[i])+way*own[0]/raySteep(a.out[i]);put(at,w,Math.sin(a.dir[i]),Math.cos(a.dir[i]),c,s);}
+       }
+      }
+     }
+    }
+   }
+   progress(++done/(chunks*byMoving.size));
+  }
+ }
+ return {traces:result,paths,faces:count};
+}
+function rayWorkerSource(){return [rayCoefficients,raySurface,rayMedium,rayFaces,rayTargets,rayFan,rayField,raySteep,rayReach,rayWavelets,rayPlan,rayGathers].join('\n')+'\nself.onmessage=({data:m})=>{try{const r=rayGathers(m,v=>self.postMessage({progress:v}));self.postMessage(r,r.traces.map(t=>t.data.buffer))}catch(e){self.postMessage({error:e.message})}};';}
+
 (()=>{
  const lab=$('waveLab'),fields=['waveLine','waveFreq','waveRecord','waveSide'],shotFields=['waveX','waveSZ','waveShots','waveStep','waveRZ'];
  let result=null,job=0,workers=[],timer=0,known=null;const rate={acoustic:5,anisotropic:12,elastic:14,elasticTilt:45,elasticLossy:45,elasticTiltLossy:85},kind=p=>p.elastic?'elastic'+(p.tilt?'Tilt':'')+(p.lossy?'Lossy':''):p.aniso?'anisotropic':'acoustic';
- const elasticOn=()=>$('waveMode').value==='shot'&&$('wavePhysics').value==='elastic';
+ const elasticOn=()=>$('waveMode').value!=='zero'&&$('wavePhysics').value==='elastic';
  const components=[['Pressure','pressure',11],['Vertical velocity','vertical',12],['Horizontal velocity','horizontal',14]];
  const n=id=>{const el=$(id);if(!el.value||!el.checkValidity())throw Error('Check '+el.labels[0].firstChild.textContent.trim().toLowerCase()+'.');return Number(el.value);};
  const fmt=(v,d=3)=>Number(v.toPrecision(d));
@@ -16644,34 +17145,69 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
    if(wet)deep=Infinity;
   }
   // A flat seabed can be placed exactly on the elastic grid.
-  return known={c,y,vmin,vmax,smin:Math.min(smin,vmin),seabed:deep-shallow<.5&&deep>0?(deep+shallow)/2:0};
+  return known={c,y,beds:new Map(),vmin,vmax,smin:Math.min(smin,vmin),seabed:deep-shallow<.5&&deep>0?(deep+shallow)/2:0};
+ }
+ // Seabed depth at any X, or NaN where there is no water.
+ function bedDepth(c,y,x){
+  const {beds}=range(c,y);if(beds.has(x))return beds.get(x);
+  const {depth}=extents(c),col=column(c,x,y),wet=z=>!shearAt(c,col,z,earthMaterial(c,col,z)[0]),gap=Math.max(2,depth/1500);let z=0,b=NaN;
+  if(wet(0)){while(z<=depth&&wet(z))z+=gap;if(z<=depth){let lo=z-gap,hi=z;for(let k=0;k<24;k++){const m=(lo+hi)/2;if(wet(m))lo=m;else hi=m;}b=hi;}}
+  beds.set(x,b);return b;
+ }
+ // The layout asked for by the form, in metres.
+ function spread(c,y,width){
+  const kind=$('waveSpread').value,farthest=n('waveFar');
+  if(kind==='table'){const layout=acquisitionTable($('waveTable').value,{shotDepth:n('waveSZ'),receiverDepth:n('waveRZ')});for(const [list,name] of [[layout.shots,'Shot'],[layout.stations,'Receiver']])list.forEach((p,i)=>{if(!(p.x>=-1e-6&&p.x<=width+1e-6))throw Error(name+' '+(i+1)+' is beyond the survey (0 to '+fmt(width,5)+' m).');});return acquisitionTrim(layout,farthest);}
+  const o={kind,first:n('waveX'),step:n('waveStep'),count:n('waveShots'),shotDepth:n('waveSZ'),dx:c.dx,width,farthest};
+  if(kind==='bottom')Object.assign(o,{start:n('waveNodeX'),spacing:n('waveNodeStep'),nodes:n('waveNodes')});else o.receiverDepth=n('waveRZ');
+  if(kind==='moving')Object.assign(o,{near:n('waveNear'),group:n('waveGroup'),channels:n('waveChannels'),side:$('waveSpreadSide').value});
+  return acquisitionLayout(o);
  }
  function settings(){
-  const c=dataset(),zero=$('waveMode').value==='zero',line=n('waveLine'),y=c.ny>1?(line-c.il)/c.step:0;
+  const c=dataset(),zero=$('waveMode').value==='zero',rays=$('waveMode').value==='rays',line=n('waveLine'),y=c.ny>1?(line-c.il)/c.step:0;
   if(!Number.isInteger(y)||y<0||y>=c.ny)throw Error('Choose an inline on the survey grid.');
   if(c.nx<2)throw Error('At least two crosslines are required.');
-  const s={c,y,line:c.il+y*c.step,zero,freq:n('waveFreq'),record:n('waveRecord'),sample:Number($('waveSample').value),side:n('waveSide'),free:!zero&&$('waveFree').checked,shots:1,elastic:elasticOn()};
-  s.q={mode:s.elastic?$('waveQ').value:'off'};if(s.q.mode==='uniform')Object.assign(s.q,{qp:n('waveQp'),qs:n('waveQs')});
-  if(!zero)Object.assign(s,{x:n('waveX'),sz:n('waveSZ'),shots:n('waveShots'),step:n('waveStep'),rz:n('waveRZ'),type:s.elastic?$('waveSource').value:'explosion'});
+  const s={c,y,line:c.il+y*c.step,zero,rays,freq:n('waveFreq'),record:n('waveRecord'),sample:Number($('waveSample').value),side:n('waveSide'),free:!zero&&$('waveFree').checked,shots:1,elastic:elasticOn()};
+  s.q={mode:s.elastic&&!rays?$('waveQ').value:'off'};if(s.q.mode==='uniform')Object.assign(s.q,{qp:n('waveQp'),qs:n('waveQs')});
+  if(!zero)s.type=s.elastic&&!rays?$('waveSource').value:'explosion';
   const {width,depth}=extents(c),{vmin,vmax,smin,seabed}=range(c,y),k=zero?.5:1;
+  s.width=width;s.depth=depth;
+  s.layout=zero?acquisitionLayout({kind:'fixed',first:0,step:0,count:1,shotDepth:0,receiverDepth:0,dx:c.dx,width}):spread(c,y,width);s.shots=s.layout.shots.length;s.traces=s.layout.live.reduce((a,l)=>a+l.length,0);
+  s.layout.stations.forEach((r,i)=>{if(!r.bed)return;r.z=bedDepth(c,y,r.x);if(!(r.z>0))throw Error('Receiver '+(i+1)+' at '+fmt(r.x,5)+' m needs water above it.');});
+  if([...s.layout.shots,...s.layout.stations].some(p=>p.z>=depth))throw Error('Source or receiver is below the model.');
+  if(rays)return raySettings(s,vmin,smin);
   // A margin covers thin extremes missed by the coarse scan.
   s.relaxation=s.q.mode==='off'?null:elasticRelaxation(s.freq);
   s.plan=wavePlan({width,depth,dx:c.dx,vmin:(s.elastic?smin:vmin)*k*.98,vmax:vmax*k*1.05*(s.relaxation?Math.sqrt(s.relaxation.factor(s.q.mode==='uniform'&&!c.customBodies?.some(b=>b.qp)?s.q.qp:10)[0]):1),freq:s.freq,record:s.record,sample:s.sample,side:s.side,free:s.free,shots:s.shots,aniso:!s.elastic&&anisotropic(c),elastic:s.elastic,seabed,tilt:c.anisoMode==='TTI',lossy:!!s.relaxation});
-  s.width=width;s.depth=depth;
   if(!zero){
    const node=(z,low)=>Math.max(s.free&&low?1:0,Math.round(z/s.plan.hz));
-   s.srcNode=node(s.sz,s.type!=='force');s.recNode=node(s.rz,!s.elastic);
-   if(s.x+(s.shots-1)*s.step>width+1e-6)throw Error('The last shot is beyond the survey ('+fmt(width,5)+' m).');
-   if(Math.max(s.srcNode,s.recNode)>=s.plan.nz)throw Error('Source or receiver is below the model.');
+   s.seabed=seabed;
+   for(const p of s.layout.shots)p.node=node(p.z,s.type!=='force');
+   // A receiver on the seabed is the last node in the water. Elastic runs take velocity from the first node in rock.
+   for(const r of s.layout.stations)r.node=r.bed?Math.max(s.free&&!s.elastic?1:0,Math.floor(r.z/s.plan.hz+1e-6)):node(r.z,!s.elastic);
+   if([...s.layout.shots,...s.layout.stations].some(p=>p.node>=s.plan.nz-1))throw Error('Source or receiver is below the model.');
   }
   return s;
  }
+ // Ray runs need columns narrow enough for the shortest wavelength on steep reflectors.
+ function raySettings(s,vmin,smin){
+  const {c}=s;if(anisotropic(c))throw Error('Ray-based gathers are isotropic. Choose Shot gathers for '+c.anisoMode+'.');
+  if(s.sample>1000/(6*s.freq))throw Error('Output interval is too long for this frequency.');
+  const limit=Math.max(s.width/6000,Math.min(vmin/(10*s.freq),s.elastic?smin/(6*s.freq):Infinity)),hx=c.dx/Math.ceil(c.dx/limit-1e-9),pad=Math.ceil(Math.max(s.side,3*vmin/s.freq,300)/hx);
+  s.plan={rays:true,elastic:s.elastic,h:hx,pad,columns:Math.round(s.width/hx)+1,gap:Math.max(1,s.depth/4000,vmin/(40*s.freq)),sample:s.sample,ns:Math.floor(s.record*1000/s.sample+1e-9)+1};
+  if(s.free&&!s.elastic)for(const p of [...s.layout.shots,...s.layout.stations])if(!p.bed)p.z=Math.max(1,p.z);
+  return s;
+ }
+ const span=l=>{let a=Infinity,b=-Infinity;for(const v of l){a=Math.min(a,v);b=Math.max(b,v);}return fmt(a,5)===fmt(b,5)?fmt(a,5)+'':fmt(a,5)+' to '+fmt(b,5);};
+ const layoutText=s=>{const {shots,stations,dead}=s.layout,d=p=>s.plan.rays?p.z:p.node*s.plan.hz,beds=stations.filter(r=>r.bed),rest=stations.filter(r=>!r.bed);return ' / Source '+span(shots.map(d))+' m, receivers '+[rest.length&&span(rest.map(d))+' m deep',beds.length&&'on the seabed at '+span(beds.map(r=>r.z))+' m'].filter(Boolean).join(' and ')+(shots.length>1||stations.length!==s.c.nx?' / '+shots.length+(shots.length>1?' shots, ':' shot, ')+stations.length+(stations.length>1?' receivers, ':' receiver, ')+s.traces+' traces':'')+(dead?' / '+dead+' channels fall beyond the model':'');};
  const threads=s=>Math.max(1,Math.min(s.shots,cpuCount()));
  function describe(){
   if(workers.length)return;
   try{
-   const s=settings(),p=s.plan,seconds=p.cells*p.nt*s.shots*rate[kind(p)]*1e-9/threads(s);
-   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.elastic?'Elastic / ':'')+(p.lossy?'Attenuation / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':' / Source '+fmt(s.srcNode*p.hz)+' m, receivers '+fmt(s.recNode*p.hz)+' m deep')+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min');
+   const s=settings(),p=s.plan;
+   if(p.rays){$('wavePlanText').textContent='Ray tracing and Kirchhoff summation / '+(p.elastic?'P and converted S waves / ':'')+p.columns+' columns at '+fmt(p.h)+' m'+layoutText(s);$('waveRun').disabled=false;status('');return;}
+   const seconds=p.cells*p.nt*s.shots*rate[kind(p)]*1e-9/threads(s);
+   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.elastic?'Elastic / ':'')+(p.lossy?'Attenuation / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':layoutText(s))+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min');
    $('waveRun').disabled=false;status('');
   }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;status(e.message,true);}
  }
@@ -16679,7 +17215,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
  // harmonic bulk modulus and mean density, so thin beds keep correct timing.
  async function build(s,id){
   const {plan:p,c,y}=s,vp=new Float32Array(p.nx*p.nz),rho=new Float32Array(vp.length),extra=p.aniso?Array.from({length:3},()=>new Float32Array(vp.length)):null;let raised=0;
-  studioCheckAllocation(vp.length*(p.aniso?20:8)+(p.elastic?p.cells*4*(6+(p.tilt?4:0)+(p.lossy?4:0)+(p.tilt&&p.lossy?3:0)+(13+(p.tilt||p.lossy?4:0)+(p.tilt?6:0)+(p.lossy?16:0)+(p.tilt&&p.lossy?3:0))*threads(s))+p.nx*p.ns*12*s.shots:p.cells*4*(p.aniso?17:11)+p.nx*p.ns*4*s.shots)+48*1048576,'Wave-equation modelling',[]);
+  studioCheckAllocation(vp.length*(p.aniso?20:8)+(p.elastic?p.cells*4*(6+(p.tilt?4:0)+(p.lossy?4:0)+(p.tilt&&p.lossy?3:0)+(13+(p.tilt||p.lossy?4:0)+(p.tilt?6:0)+(p.lossy?16:0)+(p.tilt&&p.lossy?3:0))*threads(s))+s.traces*p.ns*12:p.cells*4*(p.aniso?17:11)+s.traces*p.ns*4)+48*1048576,'Wave-equation modelling',[]);
   let stamp=performance.now();const staggered=p.elastic?elasticModel(p,(i,z)=>{const col=columnAt,q=Math.min(s.depth,z),[v,r]=earthMaterial(c,col,q),a=anisotropic(c)?anisoValues(c,col,q):[0,0],vs=shearAt(c,col,q,v),[qp,qs]=p.lossy&&vs?quality(s,col,q,v):[0,0];return elasticMaterial(v,vs,r*1000,{eps:a[0],delta:a[1],dip:vs?a[2]:0,qp,qs,relaxation:s.relaxation});},4,true):null;let columnAt;
   for(let i=0;i<p.nx;i++){
    const col=column(c,(i-p.pad)*p.h,y);
@@ -16699,6 +17235,44 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
   }
   return {vp,rho,model:staggered?.model,aniso:extra&&{eps:extra[0],delta:extra[1],dip:s.c.anisoMode==='TTI'?extra[2]:null},raised:raised/vp.length};
  }
+ // Layers under each column, found by scanning the earth model and refining each jump. Ray engines need exact interfaces.
+ async function buildRays(s,id){
+  const {plan:p,c,y}=s,round=c.importGrid?10:1,known=new Map(),columns=[];let stamp=performance.now(),cuts=0;
+  const intern=m=>{const key=m.join();if(!known.has(key))known.set(key,m);return known.get(key);};
+  for(let i=0;i<p.columns;i++){
+   const col=column(c,i*p.h,y),at=z=>{const [v,r]=earthMaterial(c,col,z);return [Math.round(v/round)*round,Math.round(shearAt(c,col,z,v)/round)*round,Math.round(r*1000/round)*round];};
+   const near=(a,b)=>Math.abs(a[0]-b[0])<=.004*a[0]&&Math.abs(a[1]-b[1])<=.004*a[0]&&Math.abs(a[2]-b[2])<=.004*a[2]&&!a[1]===!b[1],far=(a,b)=>Math.abs(a[0]-b[0])/a[0]+Math.abs(a[1]-b[1])/a[0]+Math.abs(a[2]-b[2])/a[2]+(!a[1]===!b[1]?0:1);
+   const one={cuts:[],layers:[]};let first=at(0),last=first;
+   for(let z=p.gap;z<s.depth;z+=p.gap){
+    const m=at(z);
+    if(!near(m,first)){let lo=z-p.gap,hi=z;for(let k=0;k<14;k++){const q=(lo+hi)/2,x=at(q);if(far(last,x)<=far(m,x))lo=q;else hi=q;}one.cuts.push(hi);one.layers.push(intern(first.map((v,k)=>(v+last[k])/2)));first=m;}
+    last=m;
+   }
+   one.layers.push(intern(first.map((v,k)=>(v+last[k])/2)));columns.push(one);cuts+=one.cuts.length;
+   if(performance.now()-stamp>14){status('Building model '+Math.round(100*i/p.columns)+'%');$('waveProgress').value=.05*i/p.columns;await new Promise(r=>setTimeout(r,0));stamp=performance.now();if(id!==job)throw Error('Cancelled');}
+  }
+  if(cuts>6e5)throw Error('Too many interfaces for ray tracing. Lower the frequency or choose Shot gathers.');
+  const left=Array(p.pad).fill(columns[0]),right=Array(p.pad).fill(columns.at(-1));
+  return {x0:-p.pad*p.h,hx:p.h,bottom:s.depth,edge:p.pad*p.h,columns:[...left,...columns,...right]};
+ }
+ async function runRays(s,id){
+  const model=await buildRays(s,id),{shots,stations,live}=s.layout,larger=Math.max(shots.length,stations.length),count=Math.min(larger,cpuCount()),memory=Math.min(1.2e8,4e8/count),part=new Float64Array(count),out=shots.map((_,k)=>({count:live[k].length,movie:[],traces:new Float32Array(live[k].length*s.plan.ns*(s.elastic?3:1))}));
+  studioCheckAllocation(count*(memory+6e7)+s.traces*s.plan.ns*(s.elastic?24:8),'Ray-based modelling',[]);
+  const url=URL.createObjectURL(new Blob([rayWorkerSource()],{type:'text/javascript'}));let paths=null;
+  try{await Promise.all(Array.from({length:count},(_,b)=>new Promise((resolve,reject)=>{
+   const w=new Worker(url);workers.push(w);w.onerror=e=>reject(Error(e.message||'Worker failed'));
+   w.onmessage=({data:m})=>{
+    if(id!==job)return;if(m.error){reject(Error(m.error));return;}
+    if(m.progress!==undefined){part[b]=m.progress;const f=part.reduce((x,v)=>x+v,0)/count;$('waveProgress').value=.05+.95*f;status('Tracing rays '+Math.round(100*f)+'%');return;}
+    const {ns}=s.plan;for(const t of m.traces)for(let g=0;g<(s.elastic?3:1);g++)out[t.shot].traces.set(t.data.subarray(g*ns,(g+1)*ns),(g*out[t.shot].count+t.channel)*ns);
+    paths||=m.paths;w.terminate();resolve();
+   };
+   w.postMessage({model,shots:shots.map(({x,z})=>({x,z})),stations:stations.map(({x,z,bed})=>({x,z,bed:!!bed})),live,freq:s.freq,record:s.record,sample:s.sample,free:s.free,elastic:s.elastic,block:[b/count,(b+1)/count],memory});
+  })));}finally{URL.revokeObjectURL(url);}
+  // Velocity picture for the wavefront display.
+  const nx=Math.min(600,s.plan.columns),nz=400,vp=new Float32Array(nx*nz);for(let i=0;i<nx;i++){const {cuts,layers}=model.columns[s.plan.pad+Math.round(i*(s.plan.columns-1)/Math.max(1,nx-1))];for(let j=0,k=0;j<nz;j++){while(k<cuts.length&&cuts[k]<=j*s.depth/(nz-1))k++;vp[i*nz+j]=layers[k][0];}}
+  return {shots:out,vp,paths,nx,nz};
+ }
  function stop(){job++;workers.forEach(w=>w.terminate());workers=[];$('waveFields').disabled=$('waveShotFields').disabled=false;$('waveRun').textContent='Run';$('waveProgress').hidden=true;}
  async function run(){
   if($('waveProgress').hidden===false){stop();describe();status('Cancelled');return;}
@@ -16706,8 +17280,16 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
   const id=++job,started=performance.now();let url;
   $('waveFields').disabled=$('waveShotFields').disabled=true;$('waveRun').textContent='Cancel';$('waveProgress').hidden=false;$('waveProgress').value=0;
   try{
+   if(s.plan.rays){
+    const r=await runRays(s,id);if(id!==job)return;result={s,...r};known=null;finish(s,r.paths?61:0,started);return;
+   }
    const {vp,rho,model,aniso,raised}=await build(s,id),p=s.plan,shots=Array(s.shots),part=new Float64Array(s.shots);
    const zero=s.zero?waveReflectors(vp,rho,p.nx,p.nz,aniso?.dip&&aniso.dip.map((a,k)=>{const q=1+2*aniso.eps[k]*Math.sin(a)**2;return Math.sqrt(.5*q+.5*Math.sqrt(Math.max(0,q*q-2*(aniso.eps[k]-aniso.delta[k])*Math.sin(2*a)**2)));})):null;
+   // Take seabed depths from the finished grid. On a slope, receivers move to the nearest column of nodes.
+   if(p.elastic)for(const r of s.layout.stations)if(r.bed){
+    const i=p.pad+Math.round(r.x/p.h);if(!s.seabed)r.x=(i-p.pad)*p.h;let j=0;while(j<p.nz&&!(model.c55[i*p.nz+j]>0))j++;
+    if(!j||j>=p.nz)throw Error('No seabed at '+fmt(r.x,5)+' m on the grid.');r.node=j-1;r.rock=j;
+   }
    url=URL.createObjectURL(new Blob([waveWorkerSource()],{type:'text/javascript'}));
    let next=0;const begun=performance.now(),count=threads(s);
    await Promise.all(Array.from({length:count},()=>new Promise((resolve,reject)=>{
@@ -16715,38 +17297,52 @@ function waveSolveElastic(p,model,{shot,receiverZ,frames=0,compiled=true,firm=0}
     const go=()=>{
      if(next>=s.shots){resolve();return;}
      current=next++;
-     const x=s.x+current*s.step;
-     w.postMessage(p.elastic?{plan:p,model,options:{shot:{x:p.pad+Math.round(x/p.h),z:s.srcNode,type:s.type},receiverZ:s.recNode,frames:current?0:60}}:{plan:p,vp:zero?.vp||vp,rho:zero?.rho||rho,options:{...aniso,...(zero?{reflect:zero.reflect,receiverZ:0,frames:60}:{shot:{x:p.pad+Math.round(x/p.h),z:s.srcNode},receiverZ:s.recNode,frames:current?0:60})}});
+     const from=s.layout.shots[current],shot={x:p.pad+from.x/p.h,z:from.node,...(p.elastic?{type:s.type}:{})},receivers=s.layout.live[current].map(k=>{const r=s.layout.stations[k];return {x:p.pad+r.x/p.h,z:r.node??0,...(r.rock?{zv:r.rock}:{})};}),frames=current?0:60;
+     w.postMessage(p.elastic?{plan:p,model,options:{shot,receivers,frames}}:{plan:p,vp:zero?.vp||vp,rho:zero?.rho||rho,options:{...aniso,...(zero?{reflect:zero.reflect}:{shot}),receivers,frames}});
     };
     w.onerror=e=>reject(Error(e.message||'Worker failed'));
     w.onmessage=({data:m})=>{
      if(id!==job)return;
      if(m.error){reject(Error(m.error));return;}
      if(m.progress!==undefined){part[current]=m.progress;const f=part.reduce((a,b)=>a+b,0)/s.shots;$('waveProgress').value=.05+.95*f;status('Propagating waves '+Math.round(100*f)+'%'+(s.shots>1?' / '+s.shots+' shots':''));return;}
-     part[current]=1;shots[current]=m;go();
+     part[current]=1;m.count=s.layout.live[current].length;shots[current]=m;go();
     };
     go();
    })));
    if(id!==job)return;
    rate[kind(p)]=Math.max(2,(performance.now()-begun)*1e6*count/(p.cells*p.nt*s.shots));
-   result={s,vp,rho,shots};known=null;
-   stop();describe();
-   $('waveShot').replaceChildren(...shots.map((_,i)=>new Option(s.zero?'Section':(i+1)+' / X '+fmt(sourceX(s,i),5)+' m',String(i))));
-   $('waveShot').disabled=s.shots<2;$('waveExport').disabled=false;
-   $('waveComponentBox').hidden=!p.elastic;if(p.elastic)$('waveComponent').value=s.type==='force'||s.recNode===0?1:0;
-   const frames=shots[0].movie.length;$('waveFrame').max=frames-1;$('waveFrame').value=Math.floor(frames/3);$('waveFrame').disabled=$('wavePlay').disabled=!frames;
-   paint();status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.shots*columns(s).length+' traces'+(shots.some(r=>r.firm)?' / Edge layers were strengthened for stability'+(shots.some(r=>r.firm===2)?'. Expect some edge reflections':''):'')+(raised>5e-5?' / Epsilon raised to delta in '+fmt(100*raised,2)+'% of cells':''));
+   result={s,vp,shots,nx:p.nx,nz:p.nz};known=null;
+   finish(s,shots[0].movie.length,started,(shots.some(r=>r.firm)?' / Edge layers were strengthened for stability'+(shots.some(r=>r.firm===2)?'. Expect some edge reflections':''):'')+(raised>5e-5?' / Epsilon raised to delta in '+fmt(100*raised,2)+'% of cells':''));
   }catch(e){if(id===job){stop();describe();status(e.message,true);}}
   finally{if(url)URL.revokeObjectURL(url);}
  }
- const sourceX=(s,i)=>Math.round((s.x+i*s.step)/s.plan.h)*s.plan.h;
+ function finish(s,frames,started,extra=''){
+  stop();describe();$('waveSortBox').hidden=s.zero;if(s.zero)$('waveSort').value='shot';choices();$('waveExport').disabled=false;
+  $('waveComponentBox').hidden=!s.plan.elastic;if(s.plan.elastic)$('waveComponent').value=s.type==='force'||s.layout.stations.every(r=>!r.bed&&(r.node??r.z)===0)?1:0;
+  $('waveFrame').max=Math.max(0,frames-1);$('waveFrame').value=Math.floor(frames/3);$('waveFrame').disabled=$('wavePlay').disabled=!frames;
+  paint();status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.traces+' traces'+extra);
+ }
+ const byReceiver=()=>result&&!result.s.zero&&$('waveSort').value==='receiver';
+ // Fill the list with shots, or with receivers that recorded something.
+ function choices(){
+  const {s}=result,{shots,stations,live}=s.layout,on=byReceiver(),used=on?new Set(live.flat()):null;
+  $('waveShotName').textContent=on?'Receiver':'Shot';
+  $('waveShot').replaceChildren(...(on?stations.map((r,i)=>[r,i]).filter(([,i])=>used.has(i)):shots.map((p,i)=>[p,i])).map(([p,i])=>new Option(s.zero?'Section':(i+1)+' / X '+fmt(p.x,5)+' m',String(i))));
+  $('waveShot').disabled=$('waveShot').options.length<2;
+ }
+ const trace=(k,i,g)=>{const {ns}=result.s.plan,o=(g*result.shots[k].count+i)*ns;return result.shots[k].traces.subarray(o,o+ns);};
+ // Traces of the gather on display, with their X position.
+ function gather(){
+  const {s}=result,{shots,stations,live}=s.layout,g=component(),at=Number($('waveShot').value)||0,out=[];
+  if(byReceiver())live.forEach((l,k)=>{const i=l.indexOf(at);if(i>=0)out.push({x:shots[k].x,data:trace(k,i,g)});});
+  else live[at].forEach((r,i)=>out.push({x:stations[r].x,data:trace(at,i,g)}));
+  return out.sort((a,b)=>a.x-b.x);
+ }
 const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
- // Trace positions inside the survey. Grid nodes at bins, or every node if the grid is coarser.
- function columns(s){const every=Math.max(1,Math.round(s.c.dx/s.plan.h)),out=[];for(let i=0;i*every*s.plan.h<=s.width+1e-6;i++)out.push(i*every);return out;}
- function frame(cv,xMax,yMax,xLabel,yLabel){
+ function frame(cv,ticks,yMax,xLabel,yLabel){
   const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,3);cv.width=w*d;cv.height=h*d;
   const g=cv.getContext('2d'),L=46,T=10,R=w-10,B=h-32;g.scale(d,d);g.fillStyle='#ceddea';g.strokeStyle='#607387';g.font='10px monospace';
-  for(let k=0;k<=4;k++){const x=L+(R-L)*k/4,y=T+(B-T)*k/4;g.textAlign='right';g.fillText(String(fmt(yMax*k/4)),L-5,y+3);g.textAlign=k===4?'right':'center';g.fillText(String(fmt(xMax*k/4,4)),x,B+13);g.beginPath();g.moveTo(L-3,y);g.lineTo(L,y);g.moveTo(x,B);g.lineTo(x,B+3);g.stroke();}
+  for(let k=0;k<=4;k++){const x=L+(R-L)*k/4,y=T+(B-T)*k/4;g.textAlign='right';g.fillText(String(fmt(yMax*k/4)),L-5,y+3);g.textAlign=k===4?'right':'center';g.fillText(String(fmt(ticks[k],4)),x,B+13);g.beginPath();g.moveTo(L-3,y);g.lineTo(L,y);g.moveTo(x,B);g.lineTo(x,B+3);g.stroke();}
   g.textAlign='center';g.fillText(xLabel,(L+R)/2,h-5);g.save();g.translate(9,(T+B)/2);g.rotate(-Math.PI/2);g.fillText(yLabel,0,0);g.restore();
   return {g,L,T,R,B,d};
  }
@@ -16756,61 +17352,105 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   g.putImageData(im,Math.round(L*d),Math.round(T*d));
  }
  function paintGather(){
-  const {s,shots}=result,p=s.plan,a=shots[Number($('waveShot').value)||0].traces,cols=columns(s),power=Number($('waveTGain').value);
-  const first=component()*p.nx,weight=Float64Array.from({length:p.ns},(_,j)=>((j+1)/p.ns)**power),pool=[];
-  const get=(i,j)=>a[(first+cols[i]+p.pad)*p.ns+j]*weight[j];
-  for(let i=0;i<cols.length;i+=Math.ceil(cols.length/80))for(let j=0;j<p.ns;j+=3)pool.push(Math.abs(get(i,j)));
+  const {s}=result,p=s.plan,list=gather(),count=list.length,power=Number($('waveTGain').value);
+  const weight=Float64Array.from({length:p.ns},(_,j)=>((j+1)/p.ns)**power),pool=[],get=(i,j)=>list[i].data[j]*weight[j];
+  for(let i=0;i<count;i+=Math.ceil(count/80))for(let j=0;j<p.ns;j+=3)pool.push(Math.abs(get(i,j)));
   pool.sort((x,y)=>x-y);
   const clip=(pool[Math.floor(pool.length*.98)]||1e-30)/10**(Number($('waveGain').value)-.6),lut=paletteLUT();
-  image(frame($('waveGather'),s.width,(p.ns-1)*p.sample/1000,s.zero?'Distance (m)':'Receiver X (m)',s.zero?'Two-way time (s)':'Time (s)'),(u,v,data,k)=>{
-   const x=u*(cols.length-1),y=v*(p.ns-1),i=Math.min(cols.length-2,Math.floor(x)),j=Math.min(p.ns-2,Math.floor(y)),fx=x-i,fy=y-j;
-   const z=(get(i,j)*(1-fy)+get(i,j+1)*fy)*(1-fx)+(get(i+1,j)*(1-fy)+get(i+1,j+1)*fy)*fx,q=Math.max(0,Math.min(255,Math.round(127.5+127.5*z/clip)))*3;
+  // Evenly spaced traces form a continuous picture. Others get one column each, labelled with their true X.
+  const first=list[0].x,last=list[count-1].x,even=count>1&&last>first&&list.every((t,i)=>Math.abs(t.x-first-i*(last-first)/(count-1))<.02*(last-first)/(count-1)),smooth=even&&count>12;
+  const ticks=[0,1,2,3,4].map(k=>even&&smooth?first+(last-first)*k/4:list[Math.min(count-1,Math.floor(count*k/4))].x);
+  image(frame($('waveGather'),ticks,(p.ns-1)*p.sample/1000,s.zero?'Distance (m)':(byReceiver()?'Shot':'Receiver')+' X (m)'+(smooth?'':', one column per trace'),s.zero?'Two-way time (s)':'Time (s)'),(u,v,data,k)=>{
+   const x=smooth?u*(count-1):Math.min(count-1,Math.floor(u*count)),y=v*(p.ns-1),i=Math.max(0,smooth?Math.min(count-2,Math.floor(x)):x),j=Math.min(p.ns-2,Math.floor(y)),fx=x-i,fy=y-j;
+   const z=(get(i,j)*(1-fy)+get(i,j+1)*fy)*(1-fx)+(fx?(get(i+1,j)*(1-fy)+get(i+1,j+1)*fy)*fx:0),q=Math.max(0,Math.min(255,Math.round(127.5+127.5*z/clip)))*3;
    data[k]=lut[q];data[k+1]=lut[q+1];data[k+2]=lut[q+2];data[k+3]=255;
   });
-  $('waveGatherTitle').textContent=s.zero?'Zero-offset section / Inline '+s.line+' / unmigrated':(p.elastic?components[component()][0]:'Shot gather')+' / Inline '+s.line+' / Source X '+fmt(sourceX(s,Number($('waveShot').value)||0),5)+' m';
+  $('waveGatherTitle').textContent=s.zero?'Zero-offset section / Inline '+s.line+' / unmigrated':(p.elastic?components[component()][0]:byReceiver()?'Receiver gather':'Shot gather')+' / Inline '+s.line+' / '+(byReceiver()?'Receiver':'Source')+' X '+fmt(s.layout[byReceiver()?'stations':'shots'][Number($('waveShot').value)||0].x,5)+' m';
+ }
+ // Sources and receivers of the first shot, drawn on the model.
+ function markers(box,depth){
+  const {s}=result,{g,L,T,R,B}=box;if(s.zero)return;const x=v=>L+(R-L)*v/s.width,y=v=>T+(B-T)*Math.max(0,v)/depth,{shots,stations,live}=s.layout;
+  g.fillStyle='#7df0c8';for(const k of live[0])g.fillRect(x(stations[k].x)-1.5,y(stations[k].z)-1.5,3,3);
+  g.fillStyle='#ffe14d';shots.forEach((p,i)=>{g.beginPath();g.arc(x(p.x),y(p.z),i?1.5:4,0,7);g.fill();});
+ }
+ function paintRays(){
+  const {s,vp,nx,nz,paths}=result;let lo=Infinity,hi=0;for(const v of vp){if(v<lo)lo=v;if(v>hi)hi=v;}
+  const box=frame($('waveMovie'),[0,1,2,3,4].map(k=>s.width*k/4),s.depth,'Distance (m)','Depth (m)'),{g,L,T,R,B}=box;
+  image(box,(u,v,data,k)=>{const q=70+150*(vp[Math.min(nx-1,Math.round(u*(nx-1)))*nz+Math.min(nz-1,Math.round(v*(nz-1)))]-lo)/Math.max(1,hi-lo);data[k]=data[k+1]=data[k+2]=q;data[k+3]=255;});
+  g.save();g.beginPath();g.rect(L,T,R-L,B-T);g.clip();
+  const x=v=>L+(R-L)*v/s.width,y=v=>T+(B-T)*v/s.depth;
+  if(paths){
+   const longest=paths.rays.reduce((a,r)=>Math.max(a,r.length/2),0),now=Math.round((longest-1)*Number($('waveFrame').value)/60);
+   g.strokeStyle='rgba(255,150,60,.55)';g.lineWidth=.8;for(const r of paths.rays){g.beginPath();for(let j=0;j<=now&&2*j<r.length;j+=2)g[j?'lineTo':'moveTo'](x(r[2*j]),y(r[2*j+1]));g.stroke();}
+   g.fillStyle='#ff3b30';for(const r of paths.rays)if(2*now<r.length)g.fillRect(x(r[2*now])-1.5,y(r[2*now+1])-1.5,3,3);
+   $('waveTime').textContent=Math.round(now*paths.dt*1000)+' ms';
+  }
+  g.restore();markers(box,s.depth);$('waveMovieTitle').textContent='P rays and wavefront / first shot';
  }
  function paintMovie(){
+  if(result.s.plan.rays){paintRays();return;}
   const {s,shots,vp}=result,p=s.plan,{movie,mx,mz,step}=shots[0],f=movie[Number($('waveFrame').value)];if(!f)return;
   let max=0,lo=Infinity,hi=0;for(const v of f.data)max=Math.max(max,Math.abs(v));for(const v of vp){if(v<lo)lo=v;if(v>hi)hi=v;}
   const span=Math.max(1,hi-lo),clip=Math.max(1e-30,max*.35)/10**(Number($('waveGain').value)-.6),width=s.width;
-  const box=frame($('waveMovie'),width,(p.nz-1)*p.hz,'Distance (m)','Depth (m)');
+  const box=frame($('waveMovie'),[0,1,2,3,4].map(k=>width*k/4),(p.nz-1)*p.hz,'Distance (m)','Depth (m)');
   image(box,(u,v,data,k)=>{
    const i=p.pad+u*width/p.h,j=v*(p.nz-1),shade=70+150*(vp[Math.min(p.nx-1,Math.round(i))*p.nz+Math.round(j)]-lo)/span;
    const x=Math.min(mx-1.001,i/step),y=Math.min(mz-1.001,j/step),a=Math.floor(x),b=Math.floor(y),fx=x-a,fy=y-b,A=Math.min(mx-1,a+1),B=Math.min(mz-1,b+1);
    const z=Math.max(-1,Math.min(1,((f.data[a*mz+b]*(1-fy)+f.data[a*mz+B]*fy)*(1-fx)+(f.data[A*mz+b]*(1-fy)+f.data[A*mz+B]*fy)*fx)/clip)),m=Math.abs(z),c=z>0?[230,40,40]:[30,80,235];
    for(let q=0;q<3;q++)data[k+q]=shade*(1-m)+c[q]*m;data[k+3]=255;
   });
-  if(!s.zero){const {g,L,T,R,B}=box;g.fillStyle='#ffe14d';g.beginPath();g.arc(L+(R-L)*sourceX(s,0)/width,T+(B-T)*s.srcNode/(p.nz-1),4,0,7);g.fill();}
+  markers(box,(p.nz-1)*p.hz);
   $('waveTime').textContent=Math.round(f.time)+' ms';
   $('waveMovieTitle').textContent=s.zero?'Upgoing field / half-velocity experiment':(p.elastic?'Vertical velocity over velocity model':'Wavefield over velocity model')+(s.shots>1?' / first shot':'');
  }
  function paint(){if(result&&lab.open){paintGather();paintMovie();}}
  function play(on){clearInterval(timer);timer=0;$('wavePlay').textContent=on?'Pause':'Play';if(on)timer=setInterval(()=>{const f=$('waveFrame');f.value=(Number(f.value)+1)%(Number(f.max)+1);paintMovie();},110);}
  function exportSegy(){
-  const {s,shots}=result,{c,plan:p}=s,cols=columns(s),first=component(),part=components[first],traces=[],at=x=>{const q=geom(c,x/c.dx,s.y,0);return [q.mx,q.my];};
-  shots.forEach((shot,k)=>cols.forEach((col,i)=>{
-   const x=col*p.h,[gx,gy]=at(x),X=s.zero?x:sourceX(s,k),[sx,sy]=at(X);
-   traces.push({data:shot.traces.subarray((first*p.nx+col+p.pad)*p.ns,(first*p.nx+col+p.pad+1)*p.ns),id:p.elastic?part[2]:1,ffid:s.zero?1:k+1,channel:i+1,offset:x-X,sx,sy,gx,gy,sourceDepth:s.zero?0:s.srcNode*p.hz,receiverDepth:s.zero?0:s.recNode*p.hz,cdp:s.zero?i+1:Math.round((x+X)/c.dx)+1,il:s.line});
-  }));
-  const text=[(s.zero?'ZERO-OFFSET SECTION, EXPLODING REFLECTORS, UNMIGRATED':'SHOT GATHERS'),'SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'2D VARIABLE-DENSITY '+(p.elastic?(anisotropic(c)?c.anisoMode+' ':'')+(p.lossy?'VISCOELASTIC':'ELASTIC'):p.aniso?'PSEUDO-ACOUSTIC '+c.anisoMode:'ACOUSTIC')+' FINITE DIFFERENCE / INLINE '+s.line,'RICKER '+s.freq+' HZ / ZERO TIME AT WAVELET PEAK / '+(p.elastic?part[0].toUpperCase()+(first?', POSITIVE '+(first===1?'DOWN':'WITH X'):'')+' / '+(s.type==='force'?'VERTICAL FORCE 1 N/M':'EXPLOSION'):'RELATIVE PRESSURE'),'GRID '+fmt(p.h,6)+' M X, '+fmt(p.hz,6)+' M Z / STEP '+fmt(p.dt*1000,6)+' MS / '+(s.free?'FREE SURFACE':'ABSORBING SURFACE'),...(p.lossy?['ATTENUATION '+(s.q.mode==='uniform'?'QP '+s.q.qp+' QS '+s.q.qs:'QP = 14 VP^2.2 (KM/S), QS = QP/2')+' / VELOCITIES AT '+s.freq+' HZ']:[]),'FFID BYTE 9 / CHANNEL 13 / CDP 21 / OFFSET 37 / COORDINATES 73-88'];
-  download(s.zero?'wave_zero_offset.sgy':p.elastic?'wave_shots_'+part[1]+'.sgy':'wave_shots.sgy',[waveSegy(traces,p.ns,p.sample,text)]);
+  const {s}=result,{c,plan:p}=s,first=component(),part=components[first],traces=[],at=x=>{const q=geom(c,x/c.dx,s.y,0);return [q.mx,q.my];},{shots,stations,live}=s.layout,deep=q=>p.rays?q.z:q.node*p.hz;
+  const water=x=>s.zero?0:bedDepth(c,s.y,x)||0,wells=stations.map(r=>water(r.x));
+  live.forEach((list,k)=>{const [sx,sy]=at(shots[k].x),sourceWater=water(shots[k].x);list.forEach((r,i)=>{
+   const q=stations[r],[gx,gy]=at(q.x),X=s.zero?q.x:shots[k].x;
+   traces.push({data:trace(k,i,first),id:p.elastic?part[2]:1,ffid:k+1,channel:i+1,offset:q.x-X,sx:s.zero?gx:sx,sy:s.zero?gy:sy,gx,gy,sourceDepth:s.zero?0:deep(shots[k]),receiverDepth:s.zero?0:q.bed?q.z:deep(q),sourceWater,receiverWater:wells[r],cdp:s.zero?i+1:Math.round((q.x+X)/c.dx)+1,il:s.line});
+  });});
+  const text=[(s.zero?'ZERO-OFFSET SECTION, EXPLODING REFLECTORS, UNMIGRATED':(p.rays?'RAY-BASED ':'')+'SHOT GATHERS'+(stations.some(r=>r.bed)?' / OCEAN BOTTOM RECEIVERS':'')),'SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'2D VARIABLE-DENSITY '+(p.elastic?(anisotropic(c)?c.anisoMode+' ':'')+(p.lossy?'VISCOELASTIC':'ELASTIC'):p.aniso?'PSEUDO-ACOUSTIC '+c.anisoMode:'ACOUSTIC')+(p.rays?' RAY TRACING, KIRCHHOFF':' FINITE DIFFERENCE')+' / INLINE '+s.line,'RICKER '+s.freq+' HZ / ZERO TIME AT WAVELET PEAK / '+(p.elastic?part[0].toUpperCase()+(first?', POSITIVE '+(first===1?'DOWN':'WITH X'):'')+' / '+(s.type==='force'?'VERTICAL FORCE 1 N/M':'EXPLOSION'):'RELATIVE PRESSURE'),(p.rays?'COLUMNS '+fmt(p.h,6)+' M / ':'GRID '+fmt(p.h,6)+' M X, '+fmt(p.hz,6)+' M Z / STEP '+fmt(p.dt*1000,6)+' MS / ')+(s.free?'FREE SURFACE':'ABSORBING SURFACE'),...(p.lossy?['ATTENUATION '+(s.q.mode==='uniform'?'QP '+s.q.qp+' QS '+s.q.qs:'QP = 14 VP^2.2 (KM/S), QS = QP/2')+' / VELOCITIES AT '+s.freq+' HZ']:[]),'FFID BYTE 9 / CHANNEL 13 / CDP 21 / OFFSET 37 / DEPTHS 41, 49 / WATER 61, 65 / COORDINATES 73-88'];
+  download(s.zero?'wave_zero_offset.sgy':p.elastic?(p.rays?'ray':'wave')+'_shots_'+part[1]+'.sgy':(p.rays?'ray':'wave')+'_shots.sgy',[waveSegy(traces,p.ns,p.sample,text)]);
  }
- function mode(){const zero=$('waveMode').value==='zero',elastic=elasticOn();
-  $('wavePhysicsBox').hidden=zero;$('waveSourceBox').hidden=$('waveQBox').hidden=!elastic;$('waveQpBox').hidden=$('waveQsBox').hidden=!elastic||$('waveQ').value!=='uniform';
-  $('waveNote').textContent=elastic?'Elastic waves in the vertical plane of the inline, with P and S waves, conversions, surface waves and water layers. Vs comes from the earth model. The slowest S wave sets the grid, so runs take longer than acoustic ones. Pressure in rock is the mean normal stress in the plane. '+(D&&anisotropic(D.c)?D.c.anisoMode+' anisotropy from the earth model is included. ':'')+($('waveQ').value==='off'?'':'Attenuation keeps Q nearly constant over the signal band, and model velocities apply at the peak frequency. A body with its own Qp uses it, with Qs at half. ')+'Out-of-plane energy is not included. Effects & correction settings do not apply. Display gains do not change exported samples.':(zero?'Reflectors radiate together at time zero through half the model velocity. Shows unmigrated diffractions and bow ties. Multiples, transmission loss and vertical fault-plane reflections are not modelled.':'Acoustic variable-density waves in the vertical plane of the inline. Includes diffractions, refractions, internal multiples and, with a free surface, ghosts and surface multiples.')+(D&&anisotropic(D.c)?' '+D.c.anisoMode+' anisotropy from the earth model is included. A weak slow shear event can follow the P wave where epsilon exceeds delta.':' For VTI or TTI, turn on anisotropy in the earth model.')+(zero?' Shear waves, attenuation':' For shear waves or attenuation, choose Elastic. Attenuation')+' and out-of-plane energy are not included. Effects & correction settings do not apply. Display gains do not change exported samples.';
+ function mode(){const zero=$('waveMode').value==='zero',rays=$('waveMode').value==='rays',elastic=elasticOn(),layout=$('waveSpread').value;
+  if(layout==='table'&&!$('waveTable').value.trim())try{$('waveSpread').value=before;const c=dataset();$('waveTable').value=acquisitionText(spread(c,0,extents(c).width));}catch{$('waveTable').value='S, 0, 8\nR, 0, 8\n';}finally{$('waveSpread').value='table';}
+  before=layout;
+  for(const [name,on] of [['waveNumbers',layout!=='table'],['waveTableRow',layout==='table'],['waveMoving',layout==='moving'],['waveBottom',layout==='bottom']])for(const el of lab.querySelectorAll('.'+name))el.hidden=!on;
+  if(layout==='fixed')$('waveRZ').closest('label').hidden=false;
+  $('wavePhysics').options[1].textContent=rays?'Elastic (P and converted S)':'Elastic (P, S and surface waves)';$('waveFree').nextSibling.textContent=rays?'Free surface (ghosts)':'Free surface (ghosts and surface multiples)';
+  $('wavePhysicsBox').hidden=zero;$('waveSourceBox').hidden=$('waveQBox').hidden=!elastic||rays;$('waveQpBox').hidden=$('waveQsBox').hidden=!elastic||rays||$('waveQ').value!=='uniform';
+  $('waveNote').textContent=rays?'Rays from every shot and receiver give times, spreading and caustics. A Kirchhoff sum over all interfaces adds exact plane-wave coefficients, so dips, diffractions, bow ties and wide angles are included. '+(elastic?'Elastic runs add the change of P amplitude with angle, waves converted from P to S at a reflector, and three components. ':'')+'Ghosts come from the free surface. Multiples, head waves, surface waves, attenuation and out-of-plane energy are not modelled. Amplitudes are least accurate near critical angles. Use Shot gathers for the full wavefield.':elastic?'Elastic waves in the vertical plane of the inline, with P and S waves, conversions, surface waves and water layers. Vs comes from the earth model. The slowest S wave sets the grid, so runs take longer than acoustic ones. Pressure in rock is the mean normal stress in the plane. '+(D&&anisotropic(D.c)?D.c.anisoMode+' anisotropy from the earth model is included. ':'')+($('waveQ').value==='off'?'':'Attenuation keeps Q nearly constant over the signal band, and model velocities apply at the peak frequency. A body with its own Qp uses it, with Qs at half. ')+'Out-of-plane energy is not included. Effects & correction settings do not apply. Display gains do not change exported samples.':(zero?'Reflectors radiate together at time zero through half the model velocity. Shows unmigrated diffractions and bow ties. Multiples, transmission loss and vertical fault-plane reflections are not modelled.':'Acoustic variable-density waves in the vertical plane of the inline. Includes diffractions, refractions, internal multiples and, with a free surface, ghosts and surface multiples.')+(D&&anisotropic(D.c)?' '+D.c.anisoMode+' anisotropy from the earth model is included. A weak slow shear event can follow the P wave where epsilon exceeds delta.':' For VTI or TTI, turn on anisotropy in the earth model.')+(zero?' Shear waves, attenuation':' For shear waves or attenuation, choose Elastic. Attenuation')+' and out-of-plane energy are not included. Effects & correction settings do not apply. Display gains do not change exported samples.';
   $('waveShotFields').hidden=zero;$('waveShotFields').style.display=zero?'none':'';$('waveFree').closest('label').hidden=zero;$('waveFree').closest('label').style.display=zero?'none':'';describe();}
  function reset(c){
   const {width}=extents(c);$('waveLine').value=c.il+Math.floor(c.ny/2)*c.step;$('waveLine').min=c.il;$('waveLine').max=c.il+(c.ny-1)*c.step;$('waveLineBox').hidden=c.ny<2;
   $('waveX').value=Math.round(width/2/c.dx)*c.dx;$('waveX').max=width;
+  // Layout defaults that fit this survey.
+  $('waveGroup').value=fmt(Math.min(c.dx,width/8),6);$('waveChannels').value=Math.max(1,Math.min(96,Math.floor(width/3/$('waveGroup').value)));$('waveNear').value=fmt(Math.min(100,width/20),3);$('waveNodeStep').value=fmt(Math.max(c.dx,Math.round(width/10/c.dx)*c.dx),6);$('waveNodes').value=Math.floor(width/$('waveNodeStep').value+1e-9)+1;$('waveTable').value='';if($('waveSpread').value==='table')$('waveSpread').value='fixed';
  }
- let seen=null;
+ let seen=null,before='fixed';
  function open(){lab.showModal();if(D&&!liveDirty&&!busy&&seen!==D.c){seen=D.c;reset(D.c);}mode();paint();}
  $('wsWave').addEventListener('click',open);
  $('waveClose').onclick=()=>lab.close();
  lab.addEventListener('close',()=>play(false));
  $('waveForm').onsubmit=e=>{e.preventDefault();run();};
- $('waveForm').addEventListener('input',e=>{e.stopPropagation();if(['waveMode','wavePhysics','waveQ'].includes(e.target.id))mode();else describe();});
+ $('waveForm').addEventListener('input',e=>{e.stopPropagation();if(['waveMode','wavePhysics','waveQ','waveSpread'].includes(e.target.id))mode();else describe();});
  $('waveForm').addEventListener('change',e=>e.stopPropagation());
+ $('waveSort').onchange=e=>{e.stopPropagation();if(result){choices();paintGather();}};
+ $('waveTableOpen').onclick=()=>$('waveTableFile').click();
+ $('waveTableSave').onclick=()=>download('acquisition.csv',[$('waveTable').value],'text/csv');
+ $('waveTableFile').onchange=async e=>{
+  e.stopPropagation();const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  try{
+   if(files.reduce((a,f)=>a+f.size,0)>5e7)throw Error('Choose files below 50 MB in total.');
+   const texts=await Promise.all(files.map(f=>f.text())),c=dataset(),{width}=extents(c),sps=texts.some(t=>/^(H\d\d|[SRX][^,;\t]{40})/m.test(t));let note='';
+   if(sps){const o=geom(c,0,n('waveLine')-c.il?(n('waveLine')-c.il)/c.step:0,0),a=geom(c,1,0,0),b=geom(c,0,0,0),ux=(a.mx-b.mx)/c.dx,uy=(a.my-b.my)/c.dx,{layout,notes}=acquisitionPlace(acquisitionSps(texts),(east,north)=>[(east-o.mx)*ux+(north-o.my)*uy,(north-o.my)*ux-(east-o.mx)*uy],width);$('waveTable').value=acquisitionText(layout);note=notes.length?'SPS import: '+notes.join('. ')+'.':'SPS files imported.';}
+   else{if(files.length>1)throw Error('Open one table at a time.');acquisitionTable(texts[0]);$('waveTable').value=texts[0];}
+   describe();if(note&&!$('waveStatus').hasAttribute('data-error'))status(note);
+  }catch(x){status(x.message,true);}
+ };
  $('waveShot').onchange=e=>{e.stopPropagation();paintGather();};
  $('waveComponent').onchange=e=>{e.stopPropagation();paintGather();};
  for(const id of ['waveGain','waveTGain'])$(id).oninput=e=>{e.stopPropagation();paint();};

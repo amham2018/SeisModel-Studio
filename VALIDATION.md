@@ -64,7 +64,7 @@ Exact checks of the acoustic, VTI and TTI solvers are in [wave-equation modellin
 - **Irregular seabed.** The elastic grid fits a flat seabed exactly. With a seabed on the grid nodes instead, the marine case above gave misfits of 3–20% on a 5 m grid. Expect similar errors for a sloping or rough seabed.
 - **Absorbing surface at long offset.** With the source 50 m below an absorbing top, the acoustic direct wave is off by up to 6.5% at 3 km. The free surface does not have this problem.
 - **Strong contrasts at the model edges.** Random blocks with extreme contrasts can make the absorbing layers unstable. The run then repeats with stronger layers. In a layered test, the strongest setting raised edge reflections from under 1% to 5–32% of the trace, most at long offset. Side padding moves the edges away.
-- **Not compared with another code:** pseudo-acoustic VTI and TTI, zero-offset sections, ray and eikonal methods, and prestack gathers. They have exact or internal checks only.
+- **Not compared with another code:** pseudo-acoustic VTI and TTI, zero-offset sections, ray and eikonal methods, ray-based shot gathers, and prestack gathers. They have exact or internal checks only.
 - **Not modelled:** 3D propagation.
 
 ## Repeat the comparison

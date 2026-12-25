@@ -34,14 +34,14 @@ jobs:
           python-version: '3.11'
       - run: node scripts/build.mjs --check
         if: hashFiles('scripts/build.mjs') != ''
-      - run: node tests/quantitative.mjs && node tests/propagation.mjs && node tests/wave-model.mjs && node tests/wave-aniso.mjs
+      - run: node tests/quantitative.mjs && node tests/propagation.mjs && node tests/wave-model.mjs && node tests/wave-aniso.mjs && node tests/acquisition.mjs && node tests/wave-rays.mjs
       - run: |
           node tests/wave-validation.mjs marmousi2-elastic & job=$!
           node tests/wave-elastic.mjs && node tests/wave-validation.mjs land marine vti tti attenuation marmousi2-acoustic && wait $job
       - run: node tests/phase1.mjs && node tests/phase2.mjs && node tests/memory.mjs && node tests/prestack.mjs && node tests/structural.mjs && node tests/dem.mjs && node tests/compute.mjs && node tests/dem-gpu.mjs && node tests/dem-checkpoint.mjs && node tests/acoustic-reference.mjs && node tests/seismic-imaging-reference.mjs && node tests/rtm-reference.mjs && node tests/volume-reference.mjs
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
-      - run: node tests/wave-browser.mjs
+      - run: node tests/wave-browser.mjs && node tests/wave-layouts.mjs
       - run: node tests/grid-import.mjs
       - run: node tests/model-effects.mjs
       - run: node tests/anisotropy.mjs && node tests/analogues.mjs

@@ -1,5 +1,15 @@
 # Changelog
 
+## v9.3.0 — Acquisition layouts and ray-based shot gathers
+
+- Choose a layout for shot gathers: fixed receivers, a moving streamer or land spread, ocean-bottom nodes or cable, or a table of irregular positions. Limit the largest offset if needed.
+- Import SPS files, versions 2.1 and 001. Source, receiver and relation files can be opened together.
+- Place receivers on the seabed. Elastic runs record pressure in the water and velocity in the rock.
+- View common-receiver gathers. Sources and receivers appear on the model.
+- Add ray-based shot gathers with several arrivals per point, caustics, diffractions, exact plane-wave coefficients and P to S conversions, on three components. They leave out multiples.
+- Shots and receivers no longer move sideways to the nearest grid node, except receivers on a sloping seabed in elastic runs.
+- SEG-Y files hold exact positions, receiver depths and water depths.
+
 ## v9.2.0 — Attenuation and TTI in elastic waves
 
 - Add attenuation to elastic shot gathers, with separate Qp and Qs. Use the same values everywhere or derive them from P velocity. Water has no loss, and a body with its own Qp uses it.

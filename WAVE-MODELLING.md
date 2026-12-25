@@ -9,9 +9,60 @@ Shot gathers are **acoustic** or **elastic**. VTI and TTI models use an anisotro
 | Experiment | What it gives | What it leaves out |
 |---|---|---|
 | Shot gathers | Pressure at every bin for each source, with direct waves, refractions, diffractions and internal multiples. A free surface adds ghosts and surface multiples. | Out-of-plane energy. Acoustic runs also leave out shear waves and attenuation |
+| Ray-based shot gathers | Direct waves, reflections, diffractions and surface ghosts from ray tracing. Elastic runs add P to S conversions. | Multiples, head waves, surface waves, attenuation, anisotropy and out-of-plane energy |
 | Zero-offset section | An unmigrated stack-like section from one simulation. Compare it with the migrated convolution or ray section. | The above, plus multiples, transmission loss, offset effects and vertical fault-plane reflections |
 
 Effects & correction settings do not apply. Ghosts come from the source and receiver depths.
+
+## Layouts
+
+| Layout | Receivers |
+|---|---|
+| Fixed receivers at every bin | The same for every shot |
+| Moving spread | Follow each shot, behind it, ahead of it or on both sides. Channels beyond the model are left out |
+| Ocean-bottom nodes or cable | On the seabed at any spacing |
+| Table or SPS files | Any positions, depths and live receivers per shot |
+
+**Largest offset** drops receivers farther from the shot. **View** switches between common-shot and common-receiver gathers. Unevenly spaced traces are drawn as one column each.
+
+A table has one line per point:
+
+    S, 250.5, 6, 1-48
+    S, 300, 6, 1-20+30-48
+    R, 100, 12
+    R, 412.5, seabed
+
+These are X and depth in metres. The last value of a shot lists its live receivers, numbered in the order of the R lines. Leave it out to use them all. Choosing the table fills it with the current layout.
+
+**SPS.** Open the source, receiver and optional relation files together, in version 2.1 or 001. Points inside the survey keep their coordinates and move onto the inline. If the coordinates belong elsewhere, the line is centred on the model at its true distances. A receiver with a water depth and no burial depth goes on the seabed. The status line lists every change. The 001 relation format has not been tested with a file from another program.
+
+**Seabed receivers.** Acoustic runs record pressure in the water. Elastic runs take pressure from the last node in the water and velocity from the first node in the rock. On a sloping seabed, elastic receivers move to the nearest column of nodes, by less than one cell.
+
+Up to 200 shots and 5000 receiver positions.
+
+## Ray-based shot gathers
+
+Each shot and receiver sends out a fan of rays through a lightly smoothed velocity model. The fans give all arrivals at every interface with their times, spreading and caustics. A Kirchhoff sum over the unsmoothed interfaces then adds plane-wave reflection coefficients, so dips, faults, diffractions, bow ties and phase changes beyond the critical angle are included. Elastic runs give pressure, vertical and horizontal velocity, with the response of the seabed or land surface.
+
+Use it to see primaries and conversions without multiples, or to separate them from the full record. It is not always quicker: one shot on a model with many layers can take longer than the acoustic wave equation. It gains when there are many shots and few receivers, long lines or high frequencies.
+
+`node tests/wave-rays.mjs` compares it with the wave-equation solvers at 12 Hz. Values are the largest RMS misfit of the reflections.
+
+| Case | Pressure | Vertical | Horizontal |
+|---|---|---|---|
+| Flat reflector, offsets to 700 m, 500 m above it | 11.7% | | |
+| Dipping reflector, elastic, with conversions | 6.2% | 11.5% | 13.7% |
+| Syncline with crossing rays | 7.4% | | |
+| Seabed receivers, elastic, with conversions | 18.0% | 15.9% | 32.2% |
+
+Known weaknesses:
+
+- **Near and beyond the critical angle**, misfits of 15–60% are common, and seabed direct waves can be too weak by half.
+- **Behind faults**, where rays cross a block close to its critical angle, reflections were off by 20–50% or more.
+- **Strong layering.** The wave equation adds internal multiples that rays leave out. On the default model with 52 interfaces, the shallow part of short-offset traces correlates at about 0.95, and the deeper part does not match.
+- **Shear waves near a land surface** use the surface response only within a tenth of a wavelength of it. Deeper buried receivers miss the S wave reflected from the surface.
+- **Shallow land charges.** The S wave made at the free surface above a buried charge is left out. At 200 m offset, vertical reflections correlate at 0.95–0.97 and horizontal ones at 0.65–0.71. With a deep source both reach 0.97 or better.
+- Reflectors within a few tens of metres of a receiver can be too weak.
 
 ## Elastic shot gathers
 
@@ -29,7 +80,7 @@ Choose **Waves → Elastic** for P and S waves, conversions, surface waves and w
 
 - **Peak frequency** sets the Ricker wavelet and the grid. The spacing gives about 4.5 points or more for the shortest wavelength at 2.5 times the peak frequency. Doubling the frequency takes about eight times longer.
 - **Side padding** extends the edge columns so that energy leaving the survey can return. Absorbing layers surround the padded model.
-- **Source and receiver depths** move to the nearest grid node. The plan line shows the values used. With a free surface the shallowest node is one cell deep, because pressure is zero at the surface.
+- **Source and receiver depths** move to the nearest grid node. X positions are exact. The plan line shows the values used. With a free surface the shallowest node is one cell deep, because pressure is zero at the surface.
 - **Time zero** is the peak of the wavelet, so arrivals match geometric travel times.
 
 ## Method
