@@ -148,6 +148,14 @@ Choose **Wavelet & sampling**.
 | Ormsby | Specify increasing corners, e.g. 5, 10, 35, 50 Hz. |
 | Klauder | Specify sweep start, end and duration; end must exceed start. |
 | Gaussian derivative | Alternative wavelet shape. |
+| Generalized Ricker | Ricker with adjustable bandwidth. |
+| Morlet | Narrow band, set by the number of cycles. |
+| Butterworth | Band-pass with corners and slopes in dB per octave. |
+| Berlage, Küpper | Causal source pulses. Energy arrives below the interface. |
+| Air gun | Pulse with bubble oscillations. |
+| Custom | Your wavelet from a text file. |
+
+**Phase type** converts any wavelet to minimum phase. **Phase rotation** turns it by a constant angle.
 | Random seed | Keep fixed for reproducible comparisons. |
 
 The time Nyquist frequency is 1/(2 Δt), where Δt is seconds. A vertical depth sample maps approximately to a two-way time step 2 Δz/Vp; the nominal depth-domain wavelet Nyquist limit is Vp/(4 Δz). The application checks nominal frequency/corner limits against sampling. Ricker and derivative wavelets are not strictly band-limited; use sampling comfortably finer than the nominal limit and account for low-velocity inclusions or imported grids.
@@ -163,7 +171,7 @@ Use **Clean / all off** before building a controlled experiment. This reset incl
 | Advanced imaging artifacts | Fault-edge and salt shadows, spatial phase distortion, residual alias proxy, line misties, correlated imaging noise, fault-edge diffraction. Fault-linked controls require user-defined faults; the salt shadow is a high-Vp body proxy. |
 | Advanced spatial effects | Spatial Q/bandwidth variation, phase rotation, footprint, missing inline/crossline intervals, low-frequency noise, local shifts, illumination and polarity. Spatial Q variation requires nonzero Q. |
 | Propagation & bandwidth | Absorption Q, frequency/amplitude decay, divergence, first and second ghost strengths and delays. |
-| Coherent & incoherent noise | Random Gaussian, burst, spike, colored, linear, surface-wave, blending and footprint contributions. |
+| Coherent & incoherent noise | Random Gaussian, burst, spike, colored, linear, surface-wave, blending and footprint contributions. Also band-limited, swell, hum, ground roll, seismic interference, scatter and machinery noise. |
 | Secondary events & imaging artifacts | Multiples, converted-wave proxy, migration smiles and swings. |
 | Trace imperfections | Mistie, gain variation, dead/reversed traces, clipping and DC bias. |
 | Amplitude imbalance & compensation | Smooth/patchy/striped/trending gains, anomaly scale/angle, compensation, known-gain benchmark and correction limits. |

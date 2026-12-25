@@ -42,3 +42,10 @@ const changed=gridRay();
 assert.ok(changed.pairs[1].time>.2/Math.sqrt(.75));
 close(changed.pairs[0].time,.2);
 console.log('Velocity grid traversal and lateral refraction passed');
+// Density alone changes transmission but not the path. Two-way loss is 1-R² at normal incidence.
+const same=changed.pairs[0].gain;close(same,1);
+grid.rhoValues=[2,2.5,2.5,2,2.5,2.5,2,2.5,2.5];
+const dense=gridRay();
+close(dense.pairs[0].time,.2);
+close(dense.pairs[0].gain,1-(.5/4.5)**2);
+console.log('Published density affects grid transmission');

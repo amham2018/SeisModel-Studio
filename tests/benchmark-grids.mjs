@@ -117,6 +117,28 @@ try {
             });
             assert.deepEqual(landmarks,[1500,1654,2761,4500,3800]);
         }
+        // Density and Vs read independently with segyio (Marmousi2, BP) and from CSV (Los Humeros).
+        const elastic={
+            'marmousi2-vp-10m':[[[0,0],[400,100],[850,175],[1450,250],[1700,350]],[1.01,2,2.291,2.14,2.483],[0,407,1259,2600,2059]],
+            'bp-2004-vp':[[[0,0],[500,300],[900,500],[1798,955]],[1,2.16,2.699,2.701],null],
+            'los-humeros-vp':[[[0,0],[34*61+30,12],[68*61+60,24]],null,[578,3568,3757]],
+        }[id];
+        const found = await page.evaluate(points => {
+            const {rhoValues:r,vsValues:s,values:v,nz,nx,dz} = D.c.importGrid;
+            const at=(a,round)=>a?points.map(([x,z]) => +a[x*nz+z].toFixed(round)):null;
+            // Normal-incidence reflectivity must equal the impedance contrast at every event.
+            let worst=0,events=0;
+            for (const x of [0,Math.floor(nx/2),nx-1]) for (const [,rc,z] of eventList(D.c,x,0)) {
+                const j=x*nz+Math.round(z/dz),a=v[j-1]*(r?r[j-1]:1),b=v[j]*(r?r[j]:1);
+                worst=Math.max(worst,Math.abs(rc-(b-a)/(b+a)));events++;
+            }
+            const middle=[Math.floor(nx/2),Math.floor(nz/2)],k=middle[0]*nz+middle[1],col={x:middle[0],y:0};
+            return {rho:at(r,3),vs:at(s,0),worst,events,
+                shear:earthProperty('shear',D.c,col,middle[1]*dz)===(s?s[k]:v[k]/D.c.vpvs)};
+        }, elastic?.[0]??[]);
+        assert(found.events&&found.worst<1e-12&&found.shear,id);
+        if (elastic) assert.deepEqual([found.rho,found.vs],elastic.slice(1),id);
+        else if (id!=='marmousi2-vp-5m') assert.deepEqual([found.rho,found.vs],[null,null],id);
         console.log(id+' loaded and generated seismic.');
     }
 

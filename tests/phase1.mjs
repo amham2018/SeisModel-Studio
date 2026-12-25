@@ -6,7 +6,8 @@ for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(!/sr
 function extract(name,next){const start=html.indexOf('function '+name+'('),end=html.indexOf('function '+next+'(',start);assert(start>=0&&end>start);return html.slice(start,end).trim();}
 const slope=vm.runInNewContext('('+extract('labSlope','report').split('\n')[0]+')');
 assert.equal(slope(new Float32Array(20),new Float32Array(20),20,10,4,3),0);
-const ctx={TextEncoder};vm.createContext(ctx);vm.runInContext(extract('zipCapacity','zipStore'),ctx);
+const seen=new Set();for(const [,id] of html.replace(/<script[\s\S]*?<\/script>/g,'').matchAll(/\sid="([^"]+)"/g)){assert(!seen.has(id),'Duplicate id '+id);seen.add(id);}
+const ctx={TextEncoder,materialCells:()=>false};vm.createContext(ctx);vm.runInContext(extract('zipCapacity','zipStore'),ctx);
 assert.equal(ctx.zipCapacity([['a',{byteLength:10}]]),110);
 assert.throws(()=>ctx.zipCapacity([['a',{byteLength:0xffffffff-10}]]),/capacity/);
 assert.throws(()=>ctx.zipCapacity(Array(65535)),/count/);

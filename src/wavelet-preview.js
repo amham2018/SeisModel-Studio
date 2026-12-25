@@ -2,7 +2,8 @@ function updateWave(){
     const wave=val('wave');
     $('ormsbyControls').hidden=wave!=='Ormsby';
     $('klauderControls').hidden=wave!=='Klauder';
-    $('freq').disabled=wave==='Ormsby'||wave==='Klauder';
+    for(const box of document.querySelectorAll('[data-wave]'))box.hidden=box.dataset.wave!==wave;
+    $('freq').disabled=['Ormsby','Klauder','Butterworth','Custom'].includes(wave);
     if(wavePreview)renderWavePreview();
 }
 
@@ -10,12 +11,14 @@ function updateWave(){
 var wavePreview=$('wavePreview');
 const wavePreviewButtons=[...document.querySelectorAll('[data-wave-preview]')];
 let wavePreviewMode='time', wavePreviewCursor=null, waveSpectrumCache=null;
-const wavePreviewParameters=['freq','f1','f2','f3','f4','sweepLow','sweepHigh','sweepDuration'];
+const wavePreviewParameters=['freq','f1','f2','f3','f4','sweepLow','sweepHigh','sweepDuration',
+    'wavePhaseType','wavePhase','waveCycles','waveOrder','bandLow','bandHigh','bandLowSlope','bandHighSlope','waveRise','waveDecay','waveLobes','gunPeriod','gunBubble','waveSamples'];
 const wavePreviewInsets={left:43,right:15,top:23,bottom:35};
 
 function wavePreviewConfig(){
-    const c={wave:val('wave'),...Object.fromEntries(wavePreviewParameters.map(id=>[id,num(id)]))};
-    const high=c.wave==='Ormsby'?c.f4:c.wave==='Klauder'?c.sweepHigh:c.freq;
+    const c={wave:val('wave'),...Object.fromEntries(wavePreviewParameters.map(id=>[id,$(id).type==='number'?num(id):val(id)]))};
+    try{waveValidate({...c,domain:'Time',dt:.02,layers:[]});}catch{return null;}
+    const high=waveHigh(c);
     const half=waveHalf(c);
     if(!Number.isFinite(high)||high<=0||!Number.isFinite(half)||half<=0)return null;
     if(c.wave==='Ormsby'&&!(c.f1<c.f2&&c.f2<c.f3&&c.f3<c.f4))return null;
@@ -68,7 +71,7 @@ function renderWavePreview(){
     ctx.fillStyle=color('--panel','#ffffff');
     ctx.fillRect(0,0,w,h);
     const setup=wavePreviewConfig();
-    const note=$('waveNote'), readout=$('waveReadout');
+    const note=$('waveletNote'), readout=$('waveReadout');
     readout.textContent='';
     if(!setup){
         note.textContent='Enter valid wavelet parameters to show the preview.';
@@ -185,3 +188,22 @@ wavePreview.addEventListener('keydown',event=>{
 });
 for(const id of ['domain','dt'])$(id).addEventListener('input',renderWavePreview);
 studioWatchPlots(['wavePreview'],renderWavePreview);
+// One amplitude per line at a chosen interval, or two columns with time in milliseconds.
+$('waveFile').onchange=async()=>{
+    const file=$('waveFile').files[0],report=$('waveFileNote');if(!file)return;
+    try{
+        if(file.size>1048576)throw Error('Wavelet file exceeds 1 MiB.');
+        const rows=(await file.text()).split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!/^[#!%A-Za-z]/.test(line)).map(line=>line.split(/[\s,;]+/).filter(Boolean).map(Number));
+        const columns=rows[0]?.length;
+        if(!(columns===1||columns===2)||rows.some(row=>row.length!==columns||!row.every(Number.isFinite)))throw Error('Use one amplitude per line, or time in ms and amplitude.');
+        const dt=columns===2?(rows.at(-1)[0]-rows[0][0])/(rows.length-1):num('waveFileInterval');
+        if(columns===2&&rows.some((row,i)=>Math.abs(row[0]-rows[0][0]-i*dt)>.01*dt+1e-6))throw Error('Time samples must be evenly spaced.');
+        const text=dt/1000+'|'+rows.map(row=>+row.at(-1).toPrecision(7)).join(',');
+        waveSamples(text);
+        $('waveSamples').value=text;
+        report.textContent=file.name+' / '+rows.length+' samples / '+wavePlotNumber(dt)+' ms';
+        $('waveSamples').dispatchEvent(new Event('input',{bubbles:true}));
+        $('waveSamples').dispatchEvent(new Event('change',{bubbles:true}));
+    }catch(error){report.textContent=error.message;}
+    $('waveFile').value='';
+};

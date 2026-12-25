@@ -23,7 +23,8 @@
 
     const stages=['regionalSurvey','regionalSeabed','regionalCatalogue','regionalIntervalStage','regionalSyntheticStage'];
     const controls = ['dim','dx','dy','lx','ly','az','x0','y0','domain','dz','ns','dt','wave','freq',
-        'f1','f2','f3','f4','sweepLow','sweepHigh','sweepDuration'];
+        'f1','f2','f3','f4','sweepLow','sweepHigh','sweepDuration',
+        'wavePhaseType','wavePhase','waveCycles','waveOrder','bandLow','bandHigh','bandLowSlope','bandHighSlope','waveRise','waveDecay','waveLobes','gunPeriod','gunBubble','waveSamples'];
     const moves=[
         ...['dim','dx','dy'].map(id=>[$(id).parentElement,$('regionalGeometryControls')]),
         [$('step2'),$('regionalSamplingMount')],[$('step4'),$('regionalExportMount')],[$('save'),$('regionalProjectActions')],

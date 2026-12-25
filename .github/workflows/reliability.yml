@@ -40,6 +40,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/wave-browser.mjs
       - run: node tests/grid-import.mjs
+      - run: node tests/model-effects.mjs
       - run: node tests/science-labs.mjs && node tests/designer.mjs
       - run: node tests/layouts.mjs
       - run: node tests/science.cjs && node tests/connected.cjs && node tests/study.cjs && node tests/help.mjs && node tests/image-rays.mjs && node tests/eikonal.mjs

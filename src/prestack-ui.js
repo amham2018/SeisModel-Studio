@@ -37,7 +37,7 @@ e('pre46Axis').addEventListener('change',()=>axisUI(true));for(const id of ['pre
 let controller = null;
 function pre46WorkerSource() {
     return [elasticSolve,elasticCoefficients,pre46Medium,pre46Ray,pre46OffsetRay,pre46Reflect,
-        sinc,waveValue,waveHalf,pre46Gather].map(f=>f.toString()).join('\n') +
+        sinc,waveStandard,waveSamples,waveSpec,waveTable,waveClosed,qFFT,waveValue,waveHalf,pre46Gather].map(f=>f.toString()).join('\n') +
         "\nself.onmessage=e=>{const {interfaces,opts,wave,first,end}=e.data;" +
         "try{const g=pre46Gather(interfaces,opts,wave,first,end);self.postMessage({g},[g.arr.buffer]);}" +
         "catch(err){self.postMessage({error:err.message});}};";
@@ -72,7 +72,7 @@ function pre46WorkerTask(worker, data, signal) {
 }
 
 async function pre46Compute(columns,opts,c,onProgress,signal) {
-    const wave = Object.fromEntries(['wave','freq','f1','f2','f3','f4','sweepDuration','sweepLow','sweepHigh'].map(k=>[k,c[k]]));
+    const wave = Object.fromEntries(['wave',...wavePreviewParameters].map(k=>[k,c[k]]));
     const tasks = [], total = columns.length*opts.count, workers = [];
     const out = columns.map(()=>({arr:new Float32Array(opts.count*opts.ns),events:[],coordinates:Array.from({length:opts.count},(_,i)=>opts.max*i/(opts.count-1)),unsupported:0,clipped:0,options:opts}));
     pendingBatch = out;
@@ -153,7 +153,7 @@ e('pre46Run').onclick = async () => {
         const reference=e('pre46Model').value==='reference';
         if(researchGrid)throw Error('Imported grids are not supported by prestack; clear the import first.');
         const current=config(true,!reference);
-        const c=reference?{...current,water:0,geoMode:'seismic',geoHetero:0,customBodies:[]}:current;
+        const c=reference?{...current,water:0,geoMode:'seismic',geoHetero:0,geoCyclic:0,geoCompact:0,geoPressure:0,customBodies:[]}:current;
         const x=n('pre46X'),y=n('pre46Y');
         if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=c.nx||y>=c.ny)throw Error('Column index out of range');
         const opts={mode:e('pre46Mode').value,axis:e('pre46Axis').value,max:n('pre46Max'),count:n('pre46Count'),ns:n('pre46Ns'),dt:n('pre46Dt')/1000};

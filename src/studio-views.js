@@ -89,8 +89,8 @@
         const label='IL '+il+' / XL '+xl+' / '+(depth?'Z ':'TWT ')+fmt(vertical)+(depth?' m':' ms');
         let readout;
         if(isEarth){
-            const [vp,rho]=earthMaterial(c,c.importGrid?{x,y}:earthColumn(c,x,y),vertical);
-            readout=val('earthProperty')==='density'?fmt(rho)+' g/cm³':val('earthProperty')==='impedance'?fmt(vp*rho/1000)+' MRayl':'Vp '+fmt(vp)+' m/s';
+            const kind=val('earthProperty'),prefix={velocity:'Vp ',shear:'Vs '}[kind]??'';
+            readout=prefix+fmt(earthProperty(kind,c,c.importGrid?{x,y}:earthColumn(c,x,y),vertical))+' '+earthProperties[kind][1];
         }else readout='Amp '+viewInfo.at(i,j).toExponential(3);
         return {cv,i,j,x,y,map,depth,vertical,label,readout,mx,my};
     }

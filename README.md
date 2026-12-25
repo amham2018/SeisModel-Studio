@@ -1,4 +1,4 @@
-# SeisModel Studio 8.2.0
+# SeisModel Studio 8.3.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -138,7 +138,7 @@ Open [SeisModel Studio](https://amham2018.github.io/SeisModel-Studio/) in a mode
 
 - 50 geological presets and custom structural styles; editable properties and reference links.
 - Post-stack idealized seismic images in time or depth; physical survey geometry and rotated XY coordinates.
-- Ricker, Ormsby, Klauder and Gaussian derivative wavelets.
+- Ricker, generalized Ricker, Ormsby, Butterworth, Klauder, Morlet, Berlage, Küpper, air-gun, Gaussian derivative and custom wavelets, with minimum-phase conversion and phase rotation.
 - Adjustable attenuation, noise, multiples, ghosts, converted-wave and migration-artifact proxies, lateral amplitude imbalance and surface-consistent amplitude compensation proxy.
 - Live modeling, configurable CPU Web Workers, seismic and velocity palettes, zoom/pan and inline/crossline/time or depth slices.
 - Seismic, interval velocity, density and impedance SEG-Y, NumPy and Parquet exports; seismic + velocity ZIP, SU, RSF, raw samples, QC/geometry exports and saved projects.
@@ -179,7 +179,7 @@ In **Earth model → Grid-Based Models**, select a benchmark and click **Load be
 | Multiparameter FWI Overthrust (2D) | 801 × 1 × 187 | 25 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
 | GeoFWI — 60 published 2D realizations | 100 × 1 × 100 each | 10 m X and depth | Chao Li, Yiran Shen, Sergey Fomel, Umair bin Waheed, Alexandros Savvaidis, and Yangkang Chen, [GeoFWI benchmark dataset](https://zenodo.org/records/24061019). The three catalog groups cover folded layers, faults, and salt bodies. |
 
-The collection includes synthetic benchmarks and velocity models derived from field data. Studio rounds published Vp to the nearest m/s, stores gzip-compressed unsigned 16-bit deltas along X, and uses constant density. The compact Salt grid ends 40 m above the last original sample. Bay of Plenty selects the nearest published nodes on a uniform local section, with its top corresponding to −2,000 m on the source depth axis. Los Angeles uses a complete crop from 33.72° to 33.955° N, 118.2725° to 117.9825° W, and 0 to 2 km depth. Its local horizontal spacings approximate the geographic spacing near the crop centre. FWI Fault keeps every second node on both axes. FWI Overthrust retains the published 2D sampling.
+The collection includes synthetic benchmarks and velocity models derived from field data. Studio rounds published Vp to the nearest m/s, stores gzip-compressed unsigned 16-bit deltas along X, and uses constant density unless the source publishes it. Marmousi2 includes published density and S-wave velocity, BP 2004 density and Los Humeros S-wave velocity, rounded to 1 kg/m³ and 1 m/s. The compact Salt grid ends 40 m above the last original sample. Bay of Plenty selects the nearest published nodes on a uniform local section, with its top corresponding to −2,000 m on the source depth axis. Los Angeles uses a complete crop from 33.72° to 33.955° N, 118.2725° to 117.9825° W, and 0 to 2 km depth. Its local horizontal spacings approximate the geographic spacing near the crop centre. FWI Fault keeps every second node on both axes. FWI Overthrust retains the published 2D sampling.
 
 The GeoFWI collection contains two original realizations from each combination of structure family and layer count (2–11 layers). Studio takes the samples one-third and two-thirds of the way through each publisher-defined category, uses the 10 m spacing in the publisher's forward-modelling example, and retains the full 100 × 100 sampling. Each catalog entry gives its zero-based index in the source `geofwi.npy`.
 
@@ -202,6 +202,9 @@ To regenerate the grids, run `python scripts/prepare-benchmark-grids.py MODEL FI
 | `marmousi2-5m` | `elastic-marmousi-model.tar.gz` |
 | `beaufort` | `MCS05_final_FWI_velocity.npy` |
 | `los-humeros` | `OGS_seismo_model_P_S_LosHumeros.csv` |
+| `marmousi2-elastic` | `elastic-marmousi-model.tar.gz` |
+| `bp-2004-density` | `density_z6.25m_x12.5m.segy.gz` |
+| `los-humeros-vs` | `OGS_seismo_model_P_S_LosHumeros.csv` |
 
 The BP 2004 model comes with its own terms. The app includes BP’s documentation and a record of changes, and asks each user to accept the terms once before loading. Projects that use this grid ask for the same acceptance on another computer. If you pass the data on, include `src/data/bp-2004-terms.txt`.
 

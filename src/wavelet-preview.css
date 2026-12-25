@@ -4,5 +4,5 @@
 #waveletDisplay .wave-preview-controls button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 -2px var(--accent); }
 #workspace #wavePreview { display: block; width: 100%; height: 190px; max-height: none; box-sizing: border-box; border: 1px solid var(--line); border-radius: 7px; cursor: crosshair; }
 #wavePreview:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-#waveletDisplay #waveNote { margin-block: 4px 0; }
+#waveletDisplay #waveletNote { margin-block: 4px 0; }
 #waveletDisplay .wave-preview-readout { display: block; min-height: 1.3em; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }

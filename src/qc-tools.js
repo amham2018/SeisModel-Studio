@@ -53,11 +53,10 @@ function pickPositionQC(){
 }
 function inspectorQC(col,z){
     const {c,y}=state,[vp,rho]=earthMaterial(c,col.material,z);
-    const layer=c.importGrid?-1:col.material.bounds.filter(t=>t<=z).length-1;
-    const vs=z<col.material.water?0:c.importGrid?vp/(c.vpvs||1.8):elasticVs(c,vp,layer);
+    const vs=earthShear(c,col.material,z,vp);
     const {il,xl}=geom(c,col.x,y,state.o);
     const snap=val('qSnap')==='snap'&&!selected(col).length?'No reflector / free depth / ':'';
-    $('qInspector').textContent=snap+'IL '+il+' / XL '+xl+' / X '+fmt(col.x*c.dx)+' m / Y '+fmt(y*c.dy)+' m / Z '+fmt(z)+' m / Vp '+fmt(vp)+' m/s / Vs estimate '+fmt(vs)+' m/s / ρ '+rho.toFixed(3)+' g/cm³ / Ip '+fmt(vp*rho)+' kRayl';
+    $('qInspector').textContent=snap+'IL '+il+' / XL '+xl+' / X '+fmt(col.x*c.dx)+' m / Y '+fmt(y*c.dy)+' m / Z '+fmt(z)+' m / Vp '+fmt(vp)+' m/s / Vs '+(c.importGrid?.vsValues?'':'estimate ')+fmt(vs)+' m/s / ρ '+rho.toFixed(3)+' g/cm³ / Ip '+fmt(vp*rho)+' kRayl';
 }
 function resetMeasureQC(active=$('qMeasure').ariaPressed==='true'){
     anchorQC=measuredQC=null;

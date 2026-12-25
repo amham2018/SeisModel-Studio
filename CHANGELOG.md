@@ -1,5 +1,17 @@
 # Changelog
 
+## v8.3.0 — Elastic grids, wavelets, noise and geology
+
+- Marmousi2 (10 m and 5 m) now uses its published density and S-wave velocity. BP 2004 uses its published density and Los Humeros its published S-wave velocity. Reflectivity, angle-dependent amplitude, converted waves, rays, QC and wave-equation modelling all use them. Projects with these grids will change when regenerated.
+- Show and export S-wave velocity for every model.
+- Add seven wavelets: generalized Ricker, Morlet, Butterworth, Berlage, Küpper, air gun and custom from a text file. Any wavelet can be converted to minimum phase or rotated.
+- Add seven noise types: band-limited, swell, power-line hum, dispersive ground roll, seismic interference, near-surface scatter and periodic machinery.
+- Expand the advanced noise settings with 53 new parameters, including lateral mixing, growth with time, start time, realization, burst and spike shape, dip fan, source position and shot dither.
+- Add twelve geological bodies: flat-based dome, volcano, saucer sill, dyke, salt canopy, clinoforms, channel with levees, mass-transport deposit, impact crater, fluid pipe, hydrate layer and fracture corridor.
+- Add cyclic bedding, compaction and overpressure trends.
+- Water over solid is now handled exactly in the elastic interface solver.
+- Other projects give identical samples to v8.2.0. The command-line engine supports the new wavelets and stops with a message if the new noise, bodies or trends are present.
+
 ## v8.2.0 — More published grids
 
 - Add eight full-resolution sections from the SEG/EAGE Salt (20 m) and Overthrust (25 m) volumes.

@@ -186,4 +186,6 @@ Modification for SeisModel Studio, 2026
 Source file: vel_z6.25m_x12.5m_exact.segy (SHA-256 of the gzip file 01b3d65c6318491b1412465c904614a6c35bd73ea0ffc6a8d866917181749b9c).
 Every third trace and every second depth sample were kept (1799 x 956 samples, 37.5 m x 12.5 m).
 Velocities were rounded to the nearest m/s, delta coded and compressed. No smoothing was applied.
+Density file: density_z6.25m_x12.5m.segy (SHA-256 of the gzip file 109b3d4e955f7afa79db322cdbc511d944fa89f92a4a2422ec9aa78cae07efbf).
+The same samples were kept, rounded to the nearest kg/m3 and compressed. No smoothing was applied.
 The other files of the distribution are not included. Source record: https://zenodo.org/records/23469290

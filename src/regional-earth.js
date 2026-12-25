@@ -454,7 +454,7 @@ function regionalConfiguration(c) {
     c.overridePreset = false;
     c.water = 0;
     if(c.geoMode!=='custom'){c.geoMode = 'seismic';c.customBodies=[];}
-    c.geoHetero = 0;
+    c.geoHetero = c.geoCyclic = c.geoCompact = c.geoPressure = 0;
 
     c.customFaults = [];
 }

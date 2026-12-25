@@ -2,7 +2,7 @@
 const lab=$('qStudy'),chart=$('studyGraph'),g=chart.getContext('2d'),mode=$('studyMode'),note=$('studyNote');
 const groups={
     'Source ghost':'ghost','Receiver ghost':'receiverGhost','Absorption':'qFactor freqDecay divergence gainDecay',
-    'Random noise':'noise coloredNoise spikeNoise burstNoise','Coherent noise':'linearNoise surfaceNoise blendNoise stripeNoise rdLowNoise',
+    'Random noise':'noise coloredNoise spikeNoise burstNoise bandNoise swellNoise','Coherent noise':'linearNoise surfaceNoise blendNoise stripeNoise rdLowNoise humNoise groundRoll interferenceNoise scatterNoise machineNoise',
     'Multiples':'multiples internalMultiples waterMultiple','Conversions':'converted','Imaging':'smiles swings geoMigNoise geoEdgeDiff psfSigma',
     'Trace defects':'staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias','Spatial variation':'rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdShift rdIllum rdPolarity geoPhaseVar geoAlias geoLineMistie geoFaultShadow geoSaltShadow',
     'Amplitude field':'latSmooth latPatch latStripe latTrend'

@@ -55,7 +55,7 @@ for(const panel of effects.querySelectorAll(':scope > :is(details,h4)')){
 
     // Only reversible, zero-strength parameters are bypassable. A manual edit
     // invalidates the remembered values to prevent overwriting a user's changes.
-    const strength=new Set(('qFactor freqDecay divergence gainDecay ghost receiverGhost multiples internalMultiples converted waterMultiple psfSigma smiles swings noise burstNoise spikeNoise coloredNoise linearNoise surfaceNoise blendNoise stripeNoise staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias latSmooth latPatch latStripe latTrend surfAmpComp latOracle rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdLowNoise rdShift rdIllum rdPolarity geoFaultShadow geoSaltShadow geoPhaseVar geoAlias geoLineMistie geoMigNoise geoEdgeDiff').split(' '));
+    const strength=new Set(('qFactor freqDecay divergence gainDecay ghost receiverGhost multiples internalMultiples converted waterMultiple psfSigma smiles swings noise burstNoise spikeNoise coloredNoise linearNoise surfaceNoise blendNoise stripeNoise bandNoise swellNoise humNoise groundRoll interferenceNoise scatterNoise machineNoise staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias latSmooth latPatch latStripe latTrend surfAmpComp latOracle rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdLowNoise rdShift rdIllum rdPolarity geoFaultShadow geoSaltShadow geoPhaseVar geoAlias geoLineMistie geoMigNoise geoEdgeDiff').split(' '));
     const sliders=controls.filter(c=>strength.has(c.id));
     if(!sliders.length)continue;
     const toggle=button('Bypass group',()=>{
@@ -147,10 +147,10 @@ function size(bytes){
 function preview(){
     const id=file.value, grid=['exportNpy','exportParquet'].includes(id);
     const seismic=['pairsegy','segy','latRaw','latRef','su','rsf','raw'].includes(id)||(grid&&by('arrayDataset').value==='seismic');
-    const material=['vpsegy','densitysegy','impedancesegy','vpexport'].includes(id)||(grid&&!seismic);
+    const material=['vpsegy','vssegy','densitysegy','impedancesegy','vpexport'].includes(id)||(grid&&!seismic);
     by('exportDomain').parentElement.hidden=!seismic;
     by('exportSamplingFields').hidden=!seismic||by('exportDomain').value==='default';
-    by('traceExportBackend').parentElement.hidden=!['segy','su','vpsegy','impedancesegy','densitysegy','latRaw','latRef'].includes(id);
+    by('traceExportBackend').parentElement.hidden=!['segy','su','vpsegy','vssegy','impedancesegy','densitysegy','latRaw','latRef'].includes(id);
     const label=file.selectedOptions[0]?.textContent;
     review.replaceChildren();
     const title=document.createElement('strong'), line=document.createElement('span');

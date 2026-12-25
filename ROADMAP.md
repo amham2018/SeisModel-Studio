@@ -8,7 +8,7 @@ Status: December 2026, experimental v4.4 R&D workbench. The project remains a br
 | QC | Histogram, central trace spectrum, clean/current comparison, RMS/peak, energy ratio | Phase/F-K spectra, RMS/SNR maps, time-shift and correlation QC |
 | Attributes | Envelope, phase, frequency, sweetness, RMS, variance, adjacent-trace similarity, difference | Dip/azimuth, curvature, true multi-trace coherence, spectral decomposition, relative impedance |
 | Spatial effects | Ten analytic effects | Irregular sampling, explicit aliasing and more accurate spatially varying wavelets |
-| External models | NPY and raw float32 Vp, constant density | SEG-Y, Parquet, RSF, CSV/XYZ, independent density grid and import QC |
+| External models | NPY and raw float32 Vp, constant density | Parquet, RSF, CSV/XYZ, independent density grid and import QC |
 | Visualization | Inline, crossline and horizontal slices (projected orthogonal cube removed) | Interactive 3D clipping, dual-dataset display and GPU rendering |
 | ML | Seeded noisy/clean pairs, Vp/density/impedance and binary body mask | Independent geological randomization, facies/fault/salt/gas/karst labels, robust grouped splits, reproducible batch manifests |
 | Performance | CPU workers, chunked trace generation, timing, direct NPY disk output | WebGPU compute, out-of-core volume modeling, streamed Parquet and ZIP64 |

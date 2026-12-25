@@ -56,8 +56,9 @@ function traceLeg(planes,k,x,y,u,v,w,mesh,record){
 function gridLeg(c,x,y,z,u,v,w,mesh,record){
     const g=c.importGrid,{dx,dy}=mesh,dz=g.dz;
     let i=Math.round(x/dx),j=Math.round(y/dy),k=Math.round(z/dz)-1;
-    const speed=()=>g.values[(Math.min(g.ny-1,Math.max(0,j))*g.nx+Math.min(g.nx-1,Math.max(0,i)))*g.nz+k];
-    let time=0,gain=1,prev=speed();
+    const cell=()=>(Math.min(g.ny-1,Math.max(0,j))*g.nx+Math.min(g.nx-1,Math.max(0,i)))*g.nz+k;
+    const density=at=>g.rhoValues?g.rhoValues[at]:1;
+    let time=0,gain=1,at=cell(),prev=g.values[at],rho=density(at);
     const path=record?[[x,y,z]]:null;
     while(k>=0){
         if(w>=-1e-7)return null;
@@ -75,17 +76,18 @@ function gridLeg(c,x,y,z,u,v,w,mesh,record){
         else if(length===tx){i+=Math.sign(u);ci=Math.abs(u);}
         else{j+=Math.sign(v);ci=Math.abs(v);}
         if(k<0)break;
-        const next=speed();
-        if(next===prev)continue;
-        const ratio=next/prev,ct2=1-ratio*ratio*(1-ci*ci);
+        at=cell();
+        const next=g.values[at],below=density(at);
+        if(next===prev&&below===rho)continue;
+        const ratio=next/prev,impedance=ratio*below/rho,ct2=1-ratio*ratio*(1-ci*ci);
         if(ct2<=0)return null;
         const ct=Math.sqrt(ct2);
-        gain*=2*Math.sqrt(ratio*ci*ct)/(ratio*ci+ct);
+        gain*=2*Math.sqrt(impedance*ci*ct)/(impedance*ci+ct);
         u*=ratio;v*=ratio;w*=ratio;
         if(length===tz)w=-ct;
         else if(length===tx)u=Math.sign(u)*ct;
         else v=Math.sign(v)*ct;
-        prev=next;
+        prev=next;rho=below;
     }
     return {x,y,time,gain,path};
 }

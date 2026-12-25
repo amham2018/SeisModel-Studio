@@ -594,7 +594,7 @@ try{
      const c={...D.c,dim,nx,ny,domain:'Time',maxDepth:15,dz:5,water:10,
        importGrid,regional:null,structure:'Dipping layers',relief:0,customFaults:[],geoMode:'seismic',geoHetero:0,layers:[[100,3000,2.5]]};
      const files={};
-     for(const kind of ['velocity','density','impedance']){
+     for(const kind of ['velocity','shear','density','impedance']){
        const data=velocityData(c,kind);
        for(const [ext,parts] of [['npy',numpyParts(data)],['parquet',parquetParts(data,kind)]])
          files[kind+'.'+ext]=Array.from(new Uint8Array(await new Blob(parts).arrayBuffer()));

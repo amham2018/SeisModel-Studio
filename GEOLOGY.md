@@ -24,6 +24,27 @@ Dimensions are radii in metres. Dip moves the centre depth along the rotated loc
 
 Vs zero inherits the host Vp/Vs relationship. Explicit Vs affects elastic coefficients and converted travel times. Qp zero inherits Body Qp. A positive override is active even when the common body value is zero.
 
+### Added bodies
+
+| Shape | How the dimensions are used |
+| --- | --- |
+| Flat-based dome | Roof rises by the half thickness above a flat base at the depth. Use it for a gas column with a flat contact. |
+| Volcanic cone | Height is the half thickness. The base is at the depth. |
+| Saucer-shaped sill | Flat inner half. The rim rises by the half thickness. Sheet thickness is about a quarter of it. |
+| Dyke or steep sheet | Radius X is the horizontal half thickness. Dip sets the inclination, and 0 is vertical. |
+| Salt canopy with feeder | Sheet at the depth above a narrow stem, four half thicknesses long. |
+| Prograding clinoforms | Four sigmoid beds within one unit. |
+| Channel with levees | Sinuous fill with wedges on both sides. Run it across the section with an azimuth. |
+| Mass-transport deposit | Lens with a flat top and seeded blocks from 82% to 118% of Vp. |
+| Impact crater | Disturbed bowl with a rim and central uplift. |
+| Fluid pipe | Vertical pipe of irregular radius over the full height. |
+| Seabed-parallel layer | Depth is measured below the seabed, so it can represent a hydrate layer above a BSR. |
+| Fracture corridor | Five narrow zones of seeded width and height. |
+
+### Sediment trends
+
+Cyclic bedding, compaction and overpressure change Vp on the material cell grid, and density by 35% of the Vp change. They work in every geological mode except on regional surveys and imported grids.
+
 ## Interpretation limits
 
 These are vertical-path approximations. For each traversed body interval the attenuation exponent uses π times the reference frequency times two-way interval time divided by Qp. The wavelet bandwidth also narrows empirically. Loss adds to global Q. Two-way transmission multiplies deeper amplitudes by 1 − R² at each crossed body boundary using normal-incidence impedance reflectivity. Coda adds six seeded, decaying wavelets. Gas shadow uses the built-in gas controls. No extra gas delay is added in Custom mode.

@@ -1,4 +1,4 @@
-(()=>{const tabs=[...document.querySelectorAll('.step-button')];function show(i){tabs.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));document.getElementById('step'+j).hidden=i!==j;});}tabs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));const panels=[...document.querySelectorAll('#effectsPanel details')];const strengthIds=new Set('qFactor freqDecay divergence gainDecay waterMultiple psfSigma ghost receiverGhost noise linearNoise surfaceNoise blendNoise burstNoise spikeNoise stripeNoise coloredNoise multiples internalMultiples converted smiles swings staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias latSmooth latPatch latStripe latTrend surfAmpComp latOracle diffStrength gasStrength karstStrength impStrength rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdLowNoise rdShift rdIllum rdPolarity geoHetero geoFaultShadow geoSaltShadow geoPhaseVar geoAlias geoLineMistie geoMigNoise geoEdgeDiff'.split(' '));const switches=['ghost','receiverGhost'];
+(()=>{const tabs=[...document.querySelectorAll('.step-button')];function show(i){tabs.forEach((b,j)=>{b.setAttribute('aria-selected',String(i===j));document.getElementById('step'+j).hidden=i!==j;});}tabs.forEach((b,i)=>b.addEventListener('click',()=>show(i)));const panels=[...document.querySelectorAll('#effectsPanel details')];const strengthIds=new Set('bandNoise swellNoise humNoise groundRoll interferenceNoise scatterNoise machineNoise geoCyclic geoCompact geoPressure qFactor freqDecay divergence gainDecay waterMultiple psfSigma ghost receiverGhost noise linearNoise surfaceNoise blendNoise burstNoise spikeNoise stripeNoise coloredNoise multiples internalMultiples converted smiles swings staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias latSmooth latPatch latStripe latTrend surfAmpComp latOracle diffStrength gasStrength karstStrength impStrength rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdLowNoise rdShift rdIllum rdPolarity geoHetero geoFaultShadow geoSaltShadow geoPhaseVar geoAlias geoLineMistie geoMigNoise geoEdgeDiff'.split(' '));const switches=['ghost','receiverGhost'];
 for(const id of switches){
  const slider=$(id);
  let previous=50;
@@ -31,7 +31,7 @@ function counts(){
  const overridden=!!researchGrid;
  const faults=overridden?0:labFaults.filter(f=>Number(f.throw)!==0).length;
  const bodies=overridden?0:researchBodies.filter(b=>!b.hidden).length;
- const on=e=>strengthIds.has(e.id)&&Number(e.value)!==0&&!(overridden&&e.id==='geoHetero');
+ const on=e=>strengthIds.has(e.id)&&Number(e.value)!==0&&!(overridden&&['geoHetero','geoCyclic','geoCompact','geoPressure'].includes(e.id));
  function badge(label,text){
    let tag=label.querySelector('.effect-count');
    if(!tag){tag=document.createElement('span');tag.className='effect-count';label.append(tag)}

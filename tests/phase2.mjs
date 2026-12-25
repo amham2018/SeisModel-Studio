@@ -4,7 +4,7 @@ const lines=html.split('\n');
 const line=n=>{const v=lines.find(x=>x.startsWith('function '+n+'('));if(!v)throw Error('Missing '+n);return v;};
 const block=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);if(i<0||j<=i)throw Error('Missing block '+a);return html.slice(i,j);};
 const code=[block('function elasticSolve(', 'function synth('),block('function sinc(', 'function updateWave('),block('function labFFT(', '/* Experimental bounded WebGPU'),line('labFFTSize'),block('function saAnalytic(', 'function labGassmann('),line('labGassmann'),line('labPercentile'),lines.find(x=>x.startsWith('const saGroups='))].join('\n');
-const api=new Function(code+'\nreturn {analyticalPhysicsTests,elasticCoefficients,psIntervalTime,psVerticalTime,waveValue,waveValidate,labGassmann,saComputeTrace,saGroups};')();
+const api=new Function(code+'\nreturn {earthShear,analyticalPhysicsTests,elasticCoefficients,psIntervalTime,psVerticalTime,waveValue,waveValidate,labGassmann,saComputeTrace,saGroups};')();
 const passed=[];const near=(name,a,b,t=1e-9)=>{if(!Number.isFinite(a)||Math.abs(a-b)>t)throw Error(name+': '+a+' != '+b);passed.push(name);};
 const rejects=(name,f)=>{let ok=false;try{f()}catch{ok=true}near(name,+ok,1);};
 for(const name of api.analyticalPhysicsTests())passed.push(name);
@@ -13,6 +13,14 @@ const grid={vpvs:2,importGrid:{nx:1,ny:1,nz:4,dz:100,values:[2000,3000,3000,4000
 const shear=api.psIntervalTime(grid,{x:0,y:0},0,300,0),pp=2*(100/2000+200/3000);
 near('Multilayer PS',api.psVerticalTime(pp,0,shear),.35);
 near('Multilayer OBN PS',api.psVerticalTime(pp+.4,300,shear),.55);
+const marine={converted:1,importGrid:{nx:1,ny:1,nz:4,dz:100,values:[1500,2000,3000,3000],vsValues:[0,800,1500,1500]}};
+near('Published Vs with water path',api.psIntervalTime(marine,{x:0,y:0},0,300,0),100/1500+100/800+100/1500);
+near('Water shear velocity',api.earthShear(marine,{x:0,y:0},50,1500),0);near('Published shear velocity',api.earthShear(marine,{x:0,y:0},150,2000),800);
+{const p=Math.sin(25*Math.PI/180)/1500,flux=(v,r)=>v?v*r*Math.sqrt(1-(p*v)**2):0;
+ for(const [name,m] of [['Water over solid',[1500,0,1,1900,700,2]],['Solid over fluid',[2600,1200,2.2,1500,0,1]],['Fluid over fluid',[1500,0,1,1800,0,1.2]]]){
+  const [v1,s1,r1,v2,s2,r2]=m,angle=Math.asin(p*v1)*180/Math.PI,q=api.elasticCoefficients(...m,angle),n=api.elasticCoefficients(...m,0);
+  near(name+' energy',(q.pp**2*flux(v1,r1)+q.ps**2*flux(s1,r1)+q.tp**2*flux(v2,r2)+q.ts**2*flux(s2,r2))/flux(v1,r1),1,1e-8);
+  near(name+' normal incidence',n.pp,(v2*r2-v1*r1)/(v2*r2+v1*r1));}}
 const wave={wave:'Ricker',freq:25,domain:'Time',dt:2,layers:[[100,2500,2.2]]};
 near('Ricker peak',api.waveValue(wave,0),1);
 near('Ricker zero',api.waveValue(wave,1/(Math.sqrt(2)*Math.PI*25)),0);
