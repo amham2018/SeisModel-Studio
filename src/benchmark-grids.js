@@ -1,4 +1,4 @@
-// Published grid sources and CC BY 4.0 attribution are documented in README.md.
+// Published grid sources, licences and attribution are documented in README.md.
 @@SEIS_INCLUDE:src/data/marmousi2-vp.js@@
 @@SEIS_INCLUDE:src/data/seg-eage-salt-vp.js@@
 @@SEIS_INCLUDE:src/data/seg-eage-overthrust-vp.js@@
@@ -7,6 +7,21 @@
 @@SEIS_INCLUDE:src/data/fwi-fault-vp.js@@
 @@SEIS_INCLUDE:src/data/fwi-overthrust-vp.js@@
 @@SEIS_INCLUDE:src/data/geofwi-vp.js@@
+@@SEIS_INCLUDE:src/data/bp-2004-vp.js@@
+@@SEIS_INCLUDE:src/data/hikurangi-vp.js@@
+// The BP distribution must travel with its documentation, and each recipient must accept it.
+const benchmarkTerms = {
+    'bp-2004':{title:'BP 2004 terms and documentation', credit:'Provided courtesy of BP and Frederic Billette.', text:`@@SEIS_INCLUDE:src/data/bp-2004-terms.txt@@`},
+};
+const benchmarkAccepted = new Set();
+function benchmarkTermsAccepted(key) {
+    if (benchmarkAccepted.has(key)) return true;
+    try {return localStorage.getItem('seismodel.terms.'+key)==='accepted';} catch {return false;}
+}
+function acceptBenchmarkTerms(key) {
+    benchmarkAccepted.add(key);
+    try {localStorage.setItem('seismodel.terms.'+key,'accepted');} catch {}
+}
 const benchmarkGrids = new Map([
     ['marmousi2-vp-10m', {name:'Marmousi2', nx:1701, ny:1, nz:351, dx:10, dz:10, data:marmousi2Vp, source:'https://zenodo.org/records/23469300'}],
     ['seg-eage-salt-vp', {name:'SEG/EAGE 3D Salt', nx:136, ny:136, nz:70, dx:100, dy:100, dz:60,
@@ -19,6 +34,12 @@ const benchmarkGrids = new Map([
     ['los-angeles-basin-vp', {name:'Los Angeles Basin (Chrono-MUSCAL crop)', nx:59, ny:48, nz:51, dx:462, dy:556, dz:40,
         data:losAngelesBasinVp, source:'https://zenodo.org/records/23029069',
         note:'Top 2 km of the published basin model. Horizontal distances approximate the geographic grid.'}],
+    ['bp-2004-vp', {name:'BP 2004 velocity benchmark', nx:1799, ny:1, nz:956, dx:37.5, dz:12.5,
+        data:bp2004Vp, source:'https://zenodo.org/records/23469290', terms:'bp-2004',
+        note:'Exact velocity model, every third trace and second depth sample.'}],
+    ['hikurangi-vp', {name:'Hikurangi margin, New Zealand', nx:1168, ny:1, nz:357, dx:180, dz:90,
+        data:hikurangiVp, source:'https://zenodo.org/records/5744981',
+        note:'Local section depth starts at −2,000 m on the published depth axis.'}],
     ['fwi-fault-vp', {name:'Multiparameter FWI Fault', nx:600, ny:1, nz:265, dx:20, dz:20,
         data:fwiFaultVp, source:'https://zenodo.org/records/23126067'}],
     ['fwi-overthrust-vp', {name:'Multiparameter FWI Overthrust (2D)', nx:801, ny:1, nz:187, dx:25, dz:25,
@@ -40,6 +61,8 @@ for (const [index,family,layers,data] of geoFwiVp) {
 async function readBenchmarkGrid(id) {
     const source = benchmarkGrids.get(id);
     if (!source) throw Error('Unknown bundled benchmark grid');
+    if (source.terms && !benchmarkTermsAccepted(source.terms))
+        throw Error('Accept the terms of '+source.name+' in Earth model → Grid-Based Models before loading it.');
     const {nx,ny,nz,dx,dy,dz,name,data,displayName} = source;
     studioCheckAllocation(nx*ny*nz*6,'Benchmark velocity grid');
     const bytes = Uint8Array.from(atob(data), character => character.charCodeAt(0));

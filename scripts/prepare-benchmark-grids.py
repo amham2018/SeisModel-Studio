@@ -111,6 +111,42 @@ def multiparameter_model(source, fault):
     return np.fromfile(source, dtype="<f4").reshape(801, 187)
 
 
+def segy_traces(stream, nx, nz):
+    """Read fixed-length IBM float SEG-Y without decoding the whole file at once."""
+    header = stream.read(3600)
+    samples, _, encoding = struct.unpack(">HHH", header[3220:3226])
+    if samples != nz or encoding != 1:
+        raise ValueError("Expected IBM float SEG-Y")
+    vp = np.empty((nx, nz), dtype="f4")
+    for row in range(nx):
+        trace = stream.read(240 + nz * 4)
+        if len(trace) != 240 + nz * 4:
+            raise ValueError("Unexpected trace count")
+        words = np.frombuffer(trace, dtype=">u4", offset=240)
+        exponent = ((words >> 24) & 0x7F).astype(np.int16) - 64
+        vp[row] = (words & 0xFFFFFF) / 2**24 * np.exp2(4.0 * exponent)
+        if np.any(words >> 31):
+            raise ValueError("Negative velocity")
+    if stream.read(1):
+        raise ValueError("Unexpected trailing data")
+    return vp
+
+
+def bp_2004(source):
+    check_source(source, "01b3d65c6318491b1412465c904614a6c35bd73ea0ffc6a8d866917181749b9c")
+    with gzip.open(source) as stream:
+        return segy_traces(stream, 5395, 1911)[::3, ::2]
+
+
+def hikurangi(source):
+    check_source(source, "e147571b90ec986dd05bb097050283d46ce238ac2af4eb4a2aa1b3de7c5192bc")
+    points = np.loadtxt(source).reshape(1168, 357, 3)
+    x, z = points[:, 0, 0], points[0, :, 1]
+    if not (np.all(points[..., 0] == x[:, None]) and np.all(points[..., 1] == z[None, :])):
+        raise ValueError("Unexpected Hikurangi sample ordering")
+    return points[..., 2] * 1000
+
+
 def pack_grid(vp):
     if not np.all((vp >= 1000) & (vp <= 12000)):
         raise ValueError("Unexpected velocity range")
@@ -175,7 +211,7 @@ def write_geofwi(source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("model", choices=["marmousi2", "salt", "overthrust", "bay-of-plenty", "los-angeles", "fwi-fault", "fwi-overthrust", "geofwi"])
+    parser.add_argument("model", choices=["marmousi2", "salt", "overthrust", "bay-of-plenty", "los-angeles", "fwi-fault", "fwi-overthrust", "geofwi", "bp-2004", "hikurangi"])
     parser.add_argument("file", type=Path, help="Original source file listed in README.md")
     args = parser.parse_args()
     if args.model == "marmousi2":
@@ -192,6 +228,10 @@ def main():
         write_grid(multiparameter_model(args.file, fault=True), "fwi-fault-vp.js", "fwiFaultVp")
     elif args.model == "fwi-overthrust":
         write_grid(multiparameter_model(args.file, fault=False), "fwi-overthrust-vp.js", "fwiOverthrustVp")
+    elif args.model == "bp-2004":
+        write_grid(bp_2004(args.file), "bp-2004-vp.js", "bp2004Vp")
+    elif args.model == "hikurangi":
+        write_grid(hikurangi(args.file), "hikurangi-vp.js", "hikurangiVp")
     else:
         write_geofwi(args.file)
 

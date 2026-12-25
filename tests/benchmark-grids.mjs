@@ -67,10 +67,21 @@ try {
         ['los-angeles-basin-vp', [59,48,51,462,40,1375,3624]],
         ['fwi-fault-vp', [600,1,265,20,20,2100,4950]],
         ['fwi-overthrust-vp', [801,1,187,25,25,2365,6000]],
+        ['bp-2004-vp', [1799,1,956,37.5,12.5,1429,4790]],
+        ['hikurangi-vp', [1168,1,357,180,90,1500,8207]],
         ['seg-eage-overthrust-vp', [101,101,94,200,50,2182,6000]],
     ]) {
         await page.locator('#earthBenchmark').selectOption(id);
         await page.locator('#earthBenchmarkLoad').click();
+        if (id.startsWith('bp-')) {
+            // Nothing loads until the distribution terms are accepted.
+            assert.match(await page.locator('#earthGridStatus').textContent(),/accept the terms/);
+            assert.notEqual(await page.evaluate(() => researchGrid?.benchmarkId),id);
+            assert.match(await page.locator('#earthBenchmarkTerms pre').textContent(),/REDISTRIBUTION[\s\S]*Modification for SeisModel Studio/);
+            assert(await page.locator('#earthBenchmarkLicense').isHidden());
+            await page.locator('#earthBenchmarkAccept').check();
+            await page.locator('#earthBenchmarkLoad').click();
+        }
         await page.waitForFunction(id => researchGrid?.benchmarkId === id, id);
         await idle();
         const grid = await page.evaluate(() => {

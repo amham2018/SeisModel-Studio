@@ -64,8 +64,8 @@ function capture(name=projectName){
     waveValidate(c);
     let externalGrid;
     if(researchGrid&&!researchGrid.benchmarkId){
-        const {name,size,nx,ny,nz,dz,rho,sha256}=researchGrid;
-        externalGrid={name,size,nx,ny,nz,dz,rho,sha256};
+        const {name,size,nx,ny,nz,dz,rho,sha256,units}=researchGrid;
+        externalGrid={name,size,nx,ny,nz,dz,rho,sha256,units};
     }
     return JSON.stringify({...c,projectSchema:1,applicationVersion:document.querySelector('meta[name="version"]').content,
         objectCounts:{bodies:c.customBodies?.length||0,faults:c.customFaults?.length||0},importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
@@ -360,14 +360,14 @@ async function list(){
 async function relink(meta){
     if(typeof meta.name!=='string'||![meta.nx,meta.ny,meta.nz,meta.size].every(v=>Number.isSafeInteger(v)&&v>0)||
        ![meta.dz,meta.rho].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid velocity file reference');
-    const matches=g=>g&&['nx','ny','nz','size','dz','rho'].every(k=>meta[k]===g[k])&&
+    const matches=g=>g&&['nx','ny','nz','size','dz','rho','units'].every(k=>meta[k]===g[k])&&
         (meta.sha256?meta.sha256===g.sha256:g.name===meta.name);
     if(matches(researchGrid))return researchGrid;
     const dialog=document.createElement('dialog');
     dialog.id='projectRelink';
     dialog.setAttribute('aria-label','Relink velocity file');
     const input=document.createElement('input');
-    input.type='file';input.accept='.npy,.bin';input.setAttribute('aria-label','Original velocity grid');
+    input.type='file';input.accept='.npy,.bin,.sgy,.segy';input.setAttribute('aria-label','Original velocity grid');
     const info=node('p','Select '+meta.name+' / '+[meta.nx,meta.ny,meta.nz].join(' × ')+' samples.'+
         (meta.sha256?' The file fingerprint must match.':' Match by filename and dimensions. Verify the file source.'));
     dialog.append(node('h2','Relink velocity file'),info,input,action('Cancel',()=>dialog.close()));
@@ -384,7 +384,7 @@ async function relink(meta){
             input.disabled=true;
             try{
                 if(file.size!==meta.size)throw Error('File size differs. Choose the original velocity file.');
-                const grid=await window.studioReadGrid(file,meta);
+                const grid=await window.studioReadGrid(file,{...meta,linked:true});
                 if(!matches(grid))throw Error('Grid does not match. Select the original file.');
                 linked=grid;
                 if(dialog.open)dialog.close();

@@ -1,5 +1,12 @@
 # Changelog
 
+## v8.1.0 — Published grids inside the app
+
+- Add the BP 2004 benchmark and the Hikurangi margin section to Grid-Based Models. They work offline in the standalone edition.
+- Show BP’s terms and documentation in the app and ask for acceptance before loading.
+- Import depth velocity models from SEG-Y, in 2D or 3D, metres or feet, m/s or km/s.
+- Look-alike presets with a published grid in the app now offer a button to open it.
+
 ## v8.0.0 — Wave-equation modelling
 
 - Add Modeling → Wave equation. It propagates acoustic, variable-density waves through the current earth model, including bodies, faults, regional horizons and imported velocity grids.

@@ -1,4 +1,4 @@
-# SeisModel Studio 8.0.0
+# SeisModel Studio 8.1.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -168,6 +168,8 @@ In **Earth model → Grid-Based Models**, select a benchmark and click **Load be
 | SEG/EAGE 3D Overthrust | 101 × 101 × 94 | 200 m X/Y, 50 m depth | Aminzadeh, Brac, and Kunz (1997), SEG/EAGE 3-D Modeling Series No. 1. [SEG distribution and terms](https://zenodo.org/records/23469292). |
 | Bay of Plenty, New Zealand | 228 × 1 × 178 | 720 m X, 180 m depth | Andrew Gase, [Bay of Plenty P-wave model](https://zenodo.org/records/5224617), from Gase et al. (2019), [Seismic Evidence of Magmatic Rifting](https://doi.org/10.1029/2019GL085269). |
 | Los Angeles Basin (Chrono-MUSCAL crop) | 59 × 48 × 51 | ≈462 m X, ≈556 m Y, 40 m depth | Te-Yang Yeh, Kim Olsen, and Monica Kohler, [Chronostratigraphic Seismic Basin Models of the Los Angeles Basin](https://zenodo.org/records/23029069). |
+| BP 2004 velocity benchmark | 1799 × 1 × 956 | 37.5 m X, 12.5 m depth | Provided courtesy of BP and Frederic Billette. Billette and Brandsberg-Dahl (2005), The 2004 BP velocity benchmark, 67th EAGE Conference, B035. [Distribution and terms](https://zenodo.org/records/23469290). BP terms, not CC BY. |
+| Hikurangi margin, New Zealand | 1168 × 1 × 357 | 180 m X, 90 m depth | Andrew Gase, [2D P-wave velocity model of the northern Hikurangi margin](https://zenodo.org/records/5744981), from Gase et al. (2021), JGR Solid Earth 126(5), e2020JB021176. |
 | Multiparameter FWI Fault | 600 × 1 × 265 | 20 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
 | Multiparameter FWI Overthrust (2D) | 801 × 1 × 187 | 25 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
 | GeoFWI — 60 published 2D realizations | 100 × 1 × 100 each | 10 m X and depth | Chao Li, Yiran Shen, Sergey Fomel, Umair bin Waheed, Alexandros Savvaidis, and Yangkang Chen, [GeoFWI benchmark dataset](https://zenodo.org/records/24061019). The three catalog groups cover folded layers, faults, and salt bodies. |
@@ -188,8 +190,22 @@ To regenerate the grids, run `python scripts/prepare-benchmark-grids.py MODEL FI
 | `fwi-fault` | `true_fault_vp.bin` |
 | `fwi-overthrust` | `true_over_model-vp.bin` |
 | `geofwi` | `geofwi.zip` |
+| `bp-2004` | `vel_z6.25m_x12.5m_exact.segy.gz` |
+| `hikurangi` | `Vp_model_Line1Hik.dat` |
 
-The models are licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The license permits copying and redistribution in any medium or format, and remixing, transforming, and building upon the material for any purpose, including commercially. The license contains the terms and disclaimer of warranties. Keep the license, source attribution, and modification notice with redistributed data.
+The BP 2004 model comes with its own terms. The app includes BP’s documentation and a record of changes, and asks each user to accept the terms once before loading. Projects that use this grid ask for the same acceptance on another computer. If you pass the data on, include `src/data/bp-2004-terms.txt`.
+
+#### Models that are not included
+
+| Model | Reason | What to do |
+|---|---|---|
+| Sigsbee 2A, Hess VTI, SEAM, F3 Netherlands | No redistribution licence compatible with this app was found | Obtain the velocity model from its owner. Import SEG-Y or NPY under **Grid-Based Models → Import velocity grid** |
+| BP 2007 TTI | Its terms require users to indemnify BP | [Download it](https://zenodo.org/records/23475636) under those terms and import `Vp_Model.sgy` |
+| OpenFWI, Kimberlina CO2 | CC BY-NC-SA 4.0 does not allow commercial use | Use the 60 bundled GeoFWI grids, or import your own copy as NPY |
+
+SEG-Y import reads big-endian, fixed-length IBM or IEEE float files with depth samples. Regular inline and crossline numbers make a 3D grid. Other files become one 2D section. The depth interval comes from the header interval ÷ 1000, and trace spacing comes from CDP or source coordinates if they are even. The status line shows the values used. Output sampling is refined where the wavelet needs it, as for the published grids. Choose **Feet** for models in feet and ft/s.
+
+The other models are licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The license permits copying and redistribution in any medium or format, and remixing, transforming, and building upon the material for any purpose, including commercially. The license contains the terms and disclaimer of warranties. Keep the license, source attribution, and modification notice with redistributed data.
 
 ### Expanded model library
 

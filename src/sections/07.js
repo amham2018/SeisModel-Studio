@@ -36,12 +36,22 @@ for(const [id,grid] of benchmarkGrids){
  benchmarkGroups.get(label).append(new Option(grid.name,id));
 }
 function showBenchmark(){
- const {nx,ny,nz,dx,dy,dz,source,note}=benchmarkGrids.get(benchmarkSelect.value);
+ const {nx,ny,nz,dx,dy,dz,source,note,terms}=benchmarkGrids.get(benchmarkSelect.value);
  const horizontal=ny===1?dx+' m':dx+' × '+dy+' m';
  e('earthBenchmarkDetails').textContent=(ny===1?'2D':'3D')+' / '+nx+' × '+(ny===1?'':ny+' × ')+nz+
   ' samples / '+horizontal+' horizontal, '+dz+' m depth. Loading sets survey geometry and output sampling of 10 m or finer. Density is constant.'+
   (note?' '+note:'');
  e('earthBenchmarkSource').href=source;
+ e('earthBenchmarkLicense').hidden=!!terms;
+ e('earthBenchmarkTerms').hidden=!terms;
+ if(terms){
+  const {title,text,credit}=benchmarkTerms[terms],box=e('earthBenchmarkTerms');
+  e('earthBenchmarkCredit').textContent=credit;
+  box.querySelector('summary').textContent=title;
+  box.querySelector('pre').textContent=text;
+  e('earthBenchmarkAccept').checked=benchmarkTermsAccepted(terms);
+  e('earthBenchmarkAccept').disabled=benchmarkTermsAccepted(terms);
+ }
 }
 benchmarkSelect.onchange=showBenchmark;
 showBenchmark();
@@ -57,7 +67,20 @@ sourceNotice.className='wide project-source';
 sourceNotice.innerHTML='<span></span><button type="button" id="studioUseAnalogue">Switch to analogue model</button>';
 e('earthAnaloguePanel').prepend(sourceNotice);
 e('studioUseAnalogue').onclick=clearGrid;
+// Offer the published grid where a procedural look-alike has one in the app.
+const publishedGrids={'Marmousi2-inspired':'marmousi2-vp-10m','SEG/EAGE Salt-inspired':'seg-eage-salt-vp','Overthrust-inspired':'seg-eage-overthrust-vp','BP 2004-inspired':'bp-2004-vp'};
+const gridOffer=document.createElement('div');
+gridOffer.className='wide project-source';
+gridOffer.innerHTML='<span>This preset is a procedural look-alike. The published grid is included.</span><button type="button" id="earthPublishedGrid">Open published grid</button>';
+sourceNotice.after(gridOffer);
+function showGridOffer(){gridOffer.hidden=!!researchGrid||!publishedGrids[e('structure').value];}
+e('structure').addEventListener('change',showGridOffer);
+e('earthPublishedGrid').onclick=()=>{
+ benchmarkSelect.value=publishedGrids[e('structure').value];
+ showBenchmark();setGridPanel(true);benchmarkSelect.focus();
+};
 function showGridStatus(){
+ showGridOffer();
  sourceNotice.hidden=!researchGrid;
  sourceNotice.firstElementChild.textContent=researchGrid?
    (researchGrid.name||'Imported grid')+' remains active. Switch source to use the analogue model.':'';
@@ -82,8 +105,9 @@ function activateGrid(grid){
  e('ly').value=Math.max(1,ny-1)*n('dy');
  e('domain').value='Depth';
  // Only refine the output sampling. Preserve the grid spacing and wavelet.
- let interval=grid.benchmarkId?Math.min(dz,10):dz;
- if(grid.benchmarkId&&e('wave').value==='Ricker'&&n('freq')>0){
+ const refine=!!(grid.benchmarkId||grid.units);
+ let interval=refine?Math.min(dz,10):dz;
+ if(refine&&e('wave').value==='Ricker'&&n('freq')>0){
   let minVp=1500;
   for(const vp of grid.values)if(vp>0&&vp<minVp)minVp=vp;
   const safe=Math.floor(2*minVp/(6*n('freq')))/2;
@@ -109,7 +133,11 @@ document.addEventListener('seismodel-project-load',event=>{
 e('earthBenchmarkLoad').onclick=async()=>{
  if(regionalState.enabled){gridStatus('Switch off the geographic regional model to load a benchmark grid.');return;}
  const request=++gridRequest;
- const id=benchmarkSelect.value;
+ const id=benchmarkSelect.value,terms=benchmarkGrids.get(id).terms;
+ if(terms&&!benchmarkTermsAccepted(terms)){
+  if(!e('earthBenchmarkAccept').checked){gridStatus('Read and accept the terms to load this model.');e('earthBenchmarkAccept').focus();return;}
+  acceptBenchmarkTerms(terms);showBenchmark();
+ }
  gridStatus('Loading '+benchmarkGrids.get(id).name+'…');
  try{
   const grid=await readBenchmarkGrid(id);
@@ -120,7 +148,72 @@ e('earthBenchmarkLoad').onclick=async()=>{
  }catch(error){if(request===gridRequest)gridStatus(error.message);}
 };
 // Validate a linked grid against its saved layout before changing the open project.
+// Depth velocity models in fixed-length SEG-Y, one trace per grid column.
+async function readSegyGrid(file,settings){
+ const {count,start,stride,format,ns,step,measurement}=await segyGridLayout(file);
+ const units=settings.units||'m',scale=units==='ft'?.3048:1;
+ studioCheckAllocation(count*ns*4+stride*256,'SEG-Y velocity grid');
+ const raw=new Float32Array(count*ns),il=new Int32Array(count),xl=new Int32Array(count),px=new Float64Array(count),py=new Float64Array(count);
+ const block=Math.max(1,Math.floor(4194304/stride));
+ let max=0;
+ for(let i=0;i<count;i+=block){
+  const m=Math.min(block,count-i),at=start+i*stride,v=new DataView(await file.slice(at,at+m*stride).arrayBuffer());
+  for(let j=0;j<m;j++){
+   const o=j*stride,k=i+j,s=v.getInt16(o+70)||1,f=s>0?s:-1/s,cdp=v.getInt32(o+180)||v.getInt32(o+184);
+   const samples=v.getUint16(o+114);
+   if(samples&&samples!==ns)throw Error('SEG-Y traces must all have '+ns+' samples');
+   il[k]=v.getInt32(o+188);xl[k]=v.getInt32(o+192);
+   px[k]=v.getInt32(o+(cdp?180:72))*f;py[k]=v.getInt32(o+(cdp?184:76))*f;
+   for(let z=0;z<ns;z++){
+    const q=o+240+4*z,u=v.getUint32(q),x=format===5?v.getFloat32(q):(u>>>31?-1:1)*(u&0xffffff)/16777216*16**(((u>>>24)&127)-64);
+    if(!(x>0&&Number.isFinite(x)))throw Error('Velocity must be positive and finite');
+    raw[k*ns+z]=x;if(x>max)max=x;
+   }
+  }
+ }
+ // A regular inline/crossline block is 3D. Anything else is read as one section in file order.
+ const lines=new Set(il).size,cross=new Set(xl).size;
+ let nx=count,ny=1,values=raw,order=null;
+ if(lines>1&&cross>1&&lines*cross===count){
+  const I=[...new Set(il)].sort((a,b)=>a-b),X=[...new Set(xl)].sort((a,b)=>a-b),iy=new Map(I.map((a,i)=>[a,i])),ix=new Map(X.map((a,i)=>[a,i]));
+  order=new Int32Array(count).fill(-1);
+  for(let k=0;k<count;k++)order[iy.get(il[k])*cross+ix.get(xl[k])]=k;
+  if(order.includes(-1))throw Error('Duplicate inline and crossline numbers in SEG-Y');
+  studioCheckAllocation(raw.byteLength*2,'SEG-Y velocity grid');
+  nx=cross;ny=lines;values=new Float32Array(raw.length);
+  for(let k=0;k<count;k++)values.set(raw.subarray(order[k]*ns,(order[k]+1)*ns),k*ns);
+ }
+ const factor=(max<(units==='ft'?40:20)?1000:1)*scale;
+ for(let i=0;i<values.length;i++)values[i]*=factor;
+ if(max*factor>12000)throw Error('Velocities reach '+Math.round(max*factor)+' m/s. Check the SEG-Y model units and that the file holds velocity.');
+ // Spacing is used only when every step along the axis agrees.
+ const spacing=(a,b,step)=>{
+  const at=k=>order?order[k]:k,length=k=>Math.hypot(px[at(k)]-px[at(k-step)],py[at(k)]-py[at(k-step)]);
+  const mean=Math.hypot(px[at(b)]-px[at(a)],py[at(b)]-py[at(a)])/((b-a)/step);
+  if(!(mean>0))return null;
+  for(let k=a+step;k<=b;k+=step)if(Math.abs(length(k)-mean)>Math.max(1.01,.02*mean))return null;
+  return Number((mean*scale).toFixed(3));
+ };
+ const header=Number((step*scale).toFixed(5)),fromHeader=!settings.linked&&header>=.5&&header<=65;
+ return {nx,ny,nz:ns,dz:fromHeader?header:settings.dz,rho:settings.rho,values,units,spacingX:spacing(0,nx-1,1),spacingY:ny>1?spacing(0,(ny-1)*nx,nx):null,
+  note:(fromHeader?'':' / depth interval taken from the field')+(measurement===2&&units==='m'?' / read as metres although the header says feet, check SEG-Y model units':'')};
+}
+async function segyGridLayout(file){
+ const v=new DataView(await file.slice(3200,3600).arrayBuffer());
+ if(v.byteLength!==400)throw Error('Incomplete SEG-Y header');
+ const format=v.getUint16(24),ns=v.getUint16(20),ext=Math.max(0,v.getInt16(304)),start=3600+3200*ext,stride=240+4*ns,count=(file.size-start)/stride;
+ if(![1,5].includes(format))throw Error('SEG-Y samples must be IBM or IEEE 32-bit float');
+ if(ns<2||!Number.isInteger(count)||count<2)throw Error('Expected big-endian SEG-Y with fixed-length traces');
+ return {count,start,stride,format,ns,step:v.getUint16(16)/1000,measurement:v.getUint16(54)};
+}
 window.studioReadGrid=async(file,settings)=>{
+ if(/\.se?gy$/i.test(file.name)){
+  if(!(settings.dz>=.5&&settings.dz<=65&&settings.rho>0))throw Error('Invalid depth interval or density');
+  const grid=await readSegyGrid(file,settings);
+  // Hashing needs the whole file in memory. Larger files are matched by name, size and geometry.
+  const digest=file.size<=268435456&&globalThis.crypto?.subtle?await crypto.subtle.digest('SHA-256',await file.arrayBuffer()):null;
+  return {...grid,name:file.name,size:file.size,sha256:digest?Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join(''):null};
+ }
  studioCheckAllocation(file.size*3,'Velocity grid import');
  const b=await file.arrayBuffer();
  const v=new DataView(b),u=new Uint8Array(b);
@@ -146,10 +239,14 @@ e('rdImport').onchange=guard(async()=>{
  try{
   if(regionalState.enabled)throw Error('Switch off the geographic regional model to import a grid.');
   geometryUI();
-  const grid=await window.studioReadGrid(file,{nx:n('nx'),ny:n('ny'),dz:n('rdDz'),rho:n('rdDensity')});
+  const grid=await window.studioReadGrid(file,{nx:n('nx'),ny:n('ny'),dz:n('rdDz'),rho:n('rdDensity'),units:e('rdUnits').value});
   if(request!==gridRequest||e('earthGridPanel').hidden)return;
   if(regionalState.enabled)throw Error('Switch off the geographic regional model to import a grid.');
+  if(grid.spacingX)e('dx').value=grid.spacingX;
+  if(grid.spacingY)e('dy').value=grid.spacingY;
+  if(grid.note!==undefined)e('rdDz').value=grid.dz;
   activateGrid(grid);
+  if(grid.note!==undefined)gridStatus(e('earthGridStatus').textContent+' / '+n('dx')+' m trace spacing'+(grid.spacingX?'':' from Survey geometry')+grid.note);
  }catch(error){if(request===gridRequest)gridStatus(error.message);}
 });
 function ready(){if(!D||busy||liveDirty)throw Error('Generate current model first');return D;}
