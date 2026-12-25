@@ -1,4 +1,4 @@
-# SeisModel Studio 8.4.0
+# SeisModel Studio 9.0.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -10,7 +10,7 @@
 
 ### Wave-equation modelling
 
-Generate a model, then open **Modeling → Wave equation**. Run shot gathers with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](WAVE-MODELLING.md).
+Generate a model, then open **Modeling → Wave equation**. Run acoustic or elastic shot gathers with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](WAVE-MODELLING.md) and [validation against SPECFEM2D and Devito](VALIDATION.md).
 
 Models can be isotropic, VTI or TTI. See [VTI and TTI models](ANISOTROPY.md).
 

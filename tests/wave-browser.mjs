@@ -42,6 +42,15 @@ try{
  await page.fill('#waveRecord','6');await page.click('#waveRun');await page.waitForFunction(()=>$('waveRun').textContent==='Cancel');await page.click('#waveRun');
  assert.match(await page.textContent('#waveStatus'),/Cancelled/);assert(!await page.isDisabled('#waveExport'));
  assert.equal(await page.evaluate(()=>D.arr.reduce((s,v)=>s+v*v,0)),before);
+ // Elastic run: every component exports with its own trace code, and a surface force is allowed.
+ await page.selectOption('#waveMode','shot');await page.selectOption('#wavePhysics','elastic');await page.selectOption('#waveSource','force');
+ await page.fill('#waveFreq','4');await page.fill('#waveRecord','1');await page.fill('#waveSZ','0');await page.fill('#waveRZ','0');await page.fill('#waveShots','1');
+ assert.match(await page.textContent('#wavePlanText'),/Elastic.*Source 0 m, receivers 0 m/);
+ await page.click('#waveRun');await done();
+ for(const [value,code] of [['0',11],['1',12],['2',14]]){await page.selectOption('#waveComponent',value);v=await save();assert.equal(v.byteLength,3600+61*stride);assert.equal(v.getInt16(3600+28),code);const e=peak(3600+20*stride);assert(value==='0'?e<1e-6:e>0,'component '+value+' '+e);}
+ assert.match(await page.textContent('#waveGatherTitle'),/Horizontal velocity/);
+ await page.evaluate(()=>{const c=D.c;c.anisoMode='TTI';});await page.selectOption('#wavePhysics','acoustic');await page.selectOption('#wavePhysics','elastic');
+ assert.match(await page.textContent('#waveStatus'),/Choose Acoustic for TTI/);await page.evaluate(()=>{D.c.anisoMode='None';});
  await page.setViewportSize({width:390,height:844});
  assert(await page.evaluate(()=>$('waveLab').scrollWidth<=$('waveLab').clientWidth+1),'mobile overflow');
  assert.deepEqual(errors,[]);

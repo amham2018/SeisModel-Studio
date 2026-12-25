@@ -141,6 +141,7 @@ const studioHelpEntries = [
   ["Structure & geomechanics", "Kinetic energy and speed", "Ek = Σ m‖v‖²/2, vmax = max ‖v‖", "Monitor motion and stability during stepping.", ""],
   ["Structure & geomechanics", "Neighbor search and rasterization", "cell = floor(position/2r), nearest = argmin distance", "Search adjacent cells for contacts and a spatial tree for nearest particle properties.", ""],
   ["Acoustic wave modelling", "Acquisition geometry", "midpoint = (S + R)/2, offset = ‖R − S‖", "Pair each shot S with receiver R. Fold counts traces per bin.", ""],
+  ["Elastic & prestack", "Elastic wave equation", "ρ∂v/∂t = ∇·σ + f, ∂σ/∂t = C:∇v", "Propagate P, S and surface waves on a staggered grid for isotropic or VTI rock and water. Open Wave equation and choose Elastic.", ""],
   ["Acoustic wave modelling", "Acoustic wave equation", "∂²p/∂t² = Vp² ∇²p + source", "Propagate scalar pressure p in a constant-density medium.", ""],
   ["Acoustic wave modelling", "Finite differences / 2D and 3D", "∇²p ≈ Σaxes (p₊ − 2p + p₋)/Δaxis²", "Use the two adjacent cells along each active axis.", ""],
   ["Acoustic wave modelling", "Time stepping", "pₙ₊₁ = 2pₙ − pₙ₋₁ + (Vp Δt)² ∇²pₙ + injection", "Add the source pulse at the shot and sample the field at receivers.", ""],

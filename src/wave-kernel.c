@@ -108,3 +108,48 @@ void absorb(int S,int i0,int i1,int j0,int j1,int D,R F0,F T0,F V0,R M0,R E0,R G
   if(V0!=T0)for(int j=j0;j<j1;j++)v[j]-=m[j]*h[j]*y[j];
  }
 }
+
+// Elastic P-SV loops on the standard staggered grid. A and B are the normal stresses at nodes, T the
+// shear stress at half nodes in both directions. FW and BW are derivatives at half nodes and nodes.
+#define FW(f,D) (C1*(f[j+D]-f[j])+C2*(f[j+2*D]-f[j-D])+C3*(f[j+3*D]-f[j-2*D])+C4*(f[j+4*D]-f[j-3*D]))
+#define BW(f,D) (C1*(f[j]-f[j-D])+C2*(f[j+D]-f[j-2*D])+C3*(f[j+2*D]-f[j-3*D])+C4*(f[j+3*D]-f[j-4*D]))
+__attribute__((export_name("elasticVelocity")))
+void elasticVelocity(int S,int i0,int i1,int j0,int j1,R A,R B,R T,F U,F W,R bx,R bz){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  R a=A+o;R b=B+o;R t=T+o;F u=U+o;F w=W+o;R dx=bx+o;R dz=bz+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const float m=u[j]+dx[j]*(FW(a,S)+BW(t,1)),n=w[j]+dz[j]*(BW(t,S)+FW(b,1));
+   u[j]=CLEAN(m);w[j]=CLEAN(n);
+  }
+ }
+}
+__attribute__((export_name("elasticStress")))
+void elasticStress(int S,int i0,int i1,int j0,int j1,F A,F B,F T,R U,R W,R c11,R c13,R c33,R c55){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  F a=A+o;F b=B+o;F t=T+o;R u=U+o;R w=W+o;R e=c11+o;R f=c13+o;R g=c33+o;R m=c55+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const float x=BW(u,S),z=BW(w,1);
+   const float p=a[j]+e[j]*x+f[j]*z,q=b[j]+f[j]*x+g[j]*z,s=t[j]+m[j]*(FW(u,1)+FW(w,S));
+   a[j]=CLEAN(p);b[j]=CLEAN(q);t[j]=CLEAN(s);
+  }
+ }
+}
+// Convolutional absorbing layer for one derivative on one strip, with plain damping c of its targets. half = 1 for a derivative at half nodes.
+__attribute__((export_name("elasticAbsorb")))
+void elasticAbsorb(int S,int i0,int i1,int j0,int j1,int D,int half,R F0,F T0,F V0,R M0,R L0,F Y0,R a,R b,R c){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;
+  R f=F0+o;F t=T0+o;F v=V0+o;R m=M0+o;R l=L0+o;F y=Y0+(long)(i-i0)*(j1-j0)-j0;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const int e=D==1?j:i;
+   const float d=half?FW(f,D):BW(f,D),q=b[e]*y[j]+a[e]*d,r=CLEAN(q);
+   y[j]=r;t[j]=c[e]*(t[j]+m[j]*r);
+  }
+  if(V0!=T0)for(int j=j0;j<j1;j++)v[j]=c[D==1?j:i]*(v[j]+l[j]*y[j]);
+ }
+}

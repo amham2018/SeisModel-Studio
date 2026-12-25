@@ -29,6 +29,7 @@
 <form id="waveForm" novalidate>
 <fieldset id="waveFields">
 <label class="wide">Experiment<select id="waveMode"><option value="shot">Shot gathers</option><option value="zero">Zero-offset section (unmigrated)</option></select></label>
+<label class="wide" id="wavePhysicsBox">Waves<select id="wavePhysics"><option value="acoustic">Acoustic (P only)</option><option value="elastic">Elastic (P, S and surface waves)</option></select></label>
 <label class="wide" id="waveLineBox">Inline<input type="number" id="waveLine" required></label>
 <label>Peak frequency (Hz)<input type="number" id="waveFreq" value="15" min="2" max="80" step="any" required></label>
 <label>Record (s)<input type="number" id="waveRecord" value="3" min="0.1" max="12" step="any" required></label>
@@ -37,6 +38,7 @@
 <label class="wide check"><input type="checkbox" id="waveFree" checked>Free surface (ghosts and surface multiples)</label>
 </fieldset>
 <fieldset id="waveShotFields">
+<label class="wide" id="waveSourceBox" hidden>Source<select id="waveSource"><option value="explosion">Explosion or air gun</option><option value="force">Vertical force (vibrator)</option></select></label>
 <label>First shot X (m)<input type="number" id="waveX" min="0" step="any" required></label>
 <label>Source depth (m)<input type="number" id="waveSZ" value="8" min="0" step="any" required></label>
 <label>Shots<input type="number" id="waveShots" value="1" min="1" max="200" step="1" required></label>
@@ -51,10 +53,11 @@
 <div>
 <div class="wavePlots">
 <div><h3 id="waveGatherTitle">Seismic</h3><canvas id="waveGather" role="img" aria-label="Modelled seismic traces"></canvas></div>
-<div><h3 id="waveMovieTitle">Wavefield over velocity model</h3><canvas id="waveMovie" role="img" aria-label="Pressure wavefield over the velocity model"></canvas></div>
+<div><h3 id="waveMovieTitle">Wavefield over velocity model</h3><canvas id="waveMovie" role="img" aria-label="Wavefield over the velocity model"></canvas></div>
 </div>
 <div class="waveBar">
 <label>Shot<select id="waveShot" disabled></select></label>
+<label id="waveComponentBox" hidden>Component<select id="waveComponent"><option value="0">Pressure</option><option value="1">Vertical velocity</option><option value="2">Horizontal velocity</option></select></label>
 <label>Display gain<input type="range" id="waveGain" min="-1" max="3" step="0.05" value="0.6"></label>
 <label>Time gain (power)<input type="range" id="waveTGain" min="0" max="3" step="0.1" value="1.5"></label>
 <label>Wavefield time <output id="waveTime"></output><input type="range" id="waveFrame" min="0" max="0" value="0" disabled></label>
@@ -67,4 +70,5 @@
 </dialog>
 <script>@@SEIS_INCLUDE:src/wave-kernel.js@@
 @@SEIS_INCLUDE:src/wave-model.js@@
+@@SEIS_INCLUDE:src/wave-elastic.js@@
 @@SEIS_INCLUDE:src/wave-model-ui.js@@</script>

@@ -1,5 +1,12 @@
 # Changelog
 
+## v9.0.0 — Elastic waves and independent validation
+
+- Add elastic shot gathers to **Modeling → Wave equation**, with P, S, converted and surface waves, water layers and VTI. Sources are an explosion or a vertical force.
+- Show and export pressure, vertical velocity and horizontal velocity.
+- Publish a validation report against SPECFEM2D and Devito, including Marmousi2, with scripts and reference seismograms to repeat it. The checks run with every release.
+- Acoustic, convolution and other results are unchanged.
+
 ## v8.4.0 — VTI and TTI models
 
 - Add VTI and TTI anisotropy to the earth model, by velocity range, by layer, everywhere or from grids. The TTI axis follows bedding or a constant tilt, including HTI.

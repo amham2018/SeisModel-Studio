@@ -1,6 +1,18 @@
 # SeisModel Studio — development roadmap
 
-Status: December 2026, experimental v4.4 R&D workbench. The project remains a browser-based, post-stack/post-migration idealized convolutional modeler; no finite-difference or wave-equation solver is planned here.
+## After v9.0
+
+| Priority | Next development |
+|---|---|
+| 1 | Attenuation (Qp and Qs) and TTI in elastic waves |
+| 2 | Irregular shot and receiver geometry, ocean-bottom layouts and SPS import |
+| 3 | Every model, body and anisotropy option in every method and the command line |
+| 4 | Projects that store imported grids, and a run report with versions, parameters and seeds |
+| 5 | 3D wave equation with GPU or desktop computation |
+
+The sections below are the history of earlier versions.
+
+Status: December 2026, experimental v4.4 R&D workbench. At that time the project was a convolutional modeler without a wave-equation solver.
 
 | Area | Implemented in source | Next development |
 |---|---|---|

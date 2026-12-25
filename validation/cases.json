@@ -1,0 +1,11 @@
+{
+ "land": {"title": "Land: vertical force on a free surface", "freq": 10, "record": 1.4, "source": {"type": "force", "x": 4000, "z": 0},
+  "layers": [[200, 1800, 800, 2000, 0, 0], [600, 2600, 1300, 2200, 0, 0], [3000, 3600, 2000, 2400, 0, 0]],
+  "receivers": [{"name": "surface", "z": 0, "fields": ["vz", "vx"]}, {"name": "300 m deep", "z": 300, "fields": ["vz", "vx"]}]},
+ "marine": {"title": "Marine: explosion in water over folded solid layers", "freq": 10, "record": 1.4, "source": {"type": "explosion", "x": 4000, "z": 20},
+  "layers": [[210, 1500, 0, 1000, 0, 0], [500, 1900, 700, 1950, 0, 0], [900, 2800, 1400, 2250, 0, 0], [3000, 3800, 2200, 2450, 0, 0]], "fold": {"interface": 2, "height": 60, "length": 1200},
+  "receivers": [{"name": "streamer", "z": 40, "fields": ["p"]}, {"name": "10 m below seabed", "z": 220, "fields": ["vz", "vx"]}]},
+ "vti": {"title": "VTI: vertical force on a free surface", "freq": 10, "record": 1.4, "source": {"type": "force", "x": 4000, "z": 0},
+  "layers": [[300, 2400, 1100, 2200, 0.2, 0.1], [700, 3000, 1600, 2300, 0.15, 0], [3000, 3800, 2200, 2450, 0.05, 0.05]],
+  "receivers": [{"name": "surface", "z": 0, "fields": ["vz", "vx"]}, {"name": "400 m deep", "z": 400, "fields": ["vz", "vx"]}]}
+}

@@ -31,14 +31,15 @@ Water, salt and other custom bodies stay isotropic. Dip is in degrees within the
 | Convolution, zero offset | Same as isotropic, because vertical velocity is unchanged | Vertical times and reflectivity use the vertical phase velocity |
 | Convolution, reflection angle above zero | Adds Rüger's linear epsilon and delta term to PP | Same, with the angle measured from the bed normal |
 | Prestack gathers | Exact P and SV travel times and the linear PP term. Converted-wave amplitudes stay isotropic | Not supported |
-| Wave equation | Included | Included |
+| Wave equation, acoustic | Included | Included |
+| Wave equation, elastic | Included | Not supported |
 | Rays, eikonal and command-line engine | Not supported | Not supported |
 
 Unsupported combinations stop with a message.
 
 ## Wave equation
 
-The solver uses coupled pseudo-acoustic equations for horizontal and axis-normal stress in an energy-stable form. Vs along the axis is zero. P-wave travel times are accurate, but amplitudes are not those of an elastic medium. A weak, slow shear event can appear where epsilon exceeds delta. Epsilon is raised to delta where it is lower, and the status line reports how many cells changed. Anisotropy is elliptical within 15 nodes of the source to limit the shear event. The symmetry axis turns upright close to the absorbing layers.
+The solver uses coupled pseudo-acoustic equations for horizontal and axis-normal stress in an energy-stable form. Vs along the axis is zero. For VTI with true amplitudes and S waves, choose elastic waves instead. P-wave travel times are accurate, but amplitudes are not those of an elastic medium. A weak, slow shear event can appear where epsilon exceeds delta. Epsilon is raised to delta where it is lower, and the status line reports how many cells changed. Anisotropy is elliptical within 15 nodes of the source to limit the shear event. The symmetry axis turns upright close to the absorbing layers.
 
 `node tests/wave-aniso.mjs` compares results with exact 2D solutions:
 
