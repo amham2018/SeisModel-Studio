@@ -18,7 +18,7 @@ try{
   window.go=async o=>{put(o);const t=performance.now();await generate();while(busy)await new Promise(r=>setTimeout(r,20));if(/^Error/.test($('status').textContent))throw Error($('status').textContent);console.log('RUN '+JSON.stringify(o)+' '+((performance.now()-t)/1000).toFixed(1)+' s');return D.arr.slice();};window.off=(a,b)=>{let e=0,q=0;a.forEach((v,i)=>{e+=(v-b[i])**2;q+=b[i]**2;});return Math.sqrt(e/q);};});
  assert.equal(await page.evaluate(()=>val('modelMethod')),'convolution');
  assert.equal(await page.evaluate(()=>$('enginePanel').hidden),true);
- const visible=()=>page.evaluate(()=>[...document.querySelectorAll('#enginePanel [data-for],#engineDimsBox')].filter(n=>!n.hidden).flatMap(n=>[...n.querySelectorAll('select,input')].map(e=>e.id)));
+ const visible=()=>page.evaluate(()=>[...document.querySelectorAll('#enginePanel :is(select,input),#engineAdvanced :is(select,input)')].filter(n=>!n.closest('[data-for][hidden],#engineDimsBox[hidden]')).map(n=>n.id));
  await page.evaluate(()=>put({noise:0,ns:600,freq:7,engineAccuracy:'Fast'}));
  const result={};
  if(only==='methods')for(const [m,domain,stage,shown,hidden] of [['psf','Depth','Approximate migrated','psfKernel','engineOrder'],['kirchhoff','Time','Unmigrated zero-offset','kirOblique','psfKernel'],['oneway','Time','Unmigrated zero-offset','enginePad','kirOblique'],['erm','Time','Unmigrated zero-offset','engineOrder','kirSpread'],['ermmig','Depth','Depth migrated','engineMigration','engineOrder']]){

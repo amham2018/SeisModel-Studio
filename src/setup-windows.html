@@ -1,0 +1,135 @@
+<style>
+.setupWindow{padding:0;width:min(1120px,96vw);max-height:94dvh;border:1px solid var(--border,#708690);border-radius:12px;color:var(--text);background:var(--panel,#172831);box-shadow:0 18px 80px #0006}
+.setupWindow::backdrop{background:#06101b99}
+.setupWindow form{display:flex;flex-direction:column;max-height:92dvh;margin:0}
+.setupWindow .setupBar{display:flex;align-items:center;gap:8px;padding:12px 18px;flex-wrap:wrap}
+.setupWindow .setupBar strong{font-size:16px;flex:1}
+.setupWindow .setupBar button{width:auto;min-height:32px}
+.setupWindow .setupBar .setupReset{margin-right:auto}
+.setupWindow .setupMain{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);overflow:hidden;min-height:0;border-block:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.setupWindow .setupMain>div{overflow:auto;min-height:0;padding:12px 18px}
+.setupWindow .setupMain>div+div{border-left:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.setupWindow fieldset{border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:8px;margin:0 0 10px;padding:8px 12px 10px;min-width:0}
+.setupWindow legend{font-size:13px;font-weight:600;padding:0 4px}
+.setupWindow .setupGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px 12px;align-items:end}
+.setupWindow label{display:block;font-size:12px;margin:0;color:inherit}
+.setupWindow :is(input:not([type=checkbox]),select){display:block;width:100%;min-width:0;min-height:30px;margin-top:3px}
+.setupWindow p{font-size:12px;line-height:1.5;margin:6px 0}
+.setupWindow canvas{display:block;width:100%;height:200px;margin-bottom:8px}
+.setupWindow .setupError{font-weight:600;margin:0 18px;min-height:1.2em}
+.setupWindow dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;margin:6px 0}
+.setupWindow dd{margin:0;text-align:right}
+#methodSetupOpen,#waveSetupOpen{margin:6px 0 10px}
+.sourceChips{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
+.sourceChips label{display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
+.sourceChips input{width:auto;margin:0}
+@media(max-width:760px){.setupWindow .setupMain{display:block;overflow:auto}.setupWindow .setupMain>div{overflow:visible}.setupWindow .setupMain>div+div{border-left:0}}
+</style>
+<dialog class="setupWindow" id="waveSetup" aria-labelledby="waveSetupTitle"><form novalidate>
+<div class="setupBar"><strong id="waveSetupTitle">Advanced wavelet setup</strong><label>Start from <select id="waveSetupPreset"><option value="">Choose a setup…</option></select></label></div>
+<div class="setupMain"><div>
+<fieldset><legend>Source pulse</legend><div class="setupGrid" id="waveSetupPulse"></div></fieldset>
+<fieldset data-group="srcGhost"><legend>Source ghost</legend><div class="setupGrid">
+<label>Source ghost<select id="srcGhost"><option>Off</option><option>On</option></select></label>
+<label>Source depth (m)<input id="srcDepth" type="number" min="0.5" max="200" step="any" value="6"/></label>
+<label>Surface reflection (%)<input id="srcGhostR" type="number" min="0" max="100" step="any" value="95"/></label></div></fieldset>
+<fieldset data-group="srcRecGhost"><legend>Receiver ghost</legend><div class="setupGrid">
+<label>Receiver ghost<select id="srcRecGhost"><option>Off</option><option>On</option></select></label>
+<label>Receiver depth (m)<input id="srcRecDepth" type="number" min="0.5" max="6000" step="any" value="8"/></label>
+<label>Deepest receiver, slanted cable (m, 0 = flat)<input id="srcRecDeep" type="number" min="0" max="6000" step="any" value="0"/></label>
+<label>Surface reflection (%)<input id="srcRecR" type="number" min="0" max="100" step="any" value="95"/></label>
+<label>Sensor<select id="srcReceiver"><option>Pressure</option><option>Vertical velocity</option><option>Dual sensor</option></select></label></div>
+<p>Pressure ghosts reverse polarity, vertical-velocity ghosts do not. A dual-sensor sum has no receiver ghost.</p></fieldset>
+<fieldset data-group="srcBubble"><legend>Bubble</legend><div class="setupGrid">
+<label>Bubble<select id="srcBubble"><option>Off</option><option>On</option></select></label>
+<label>Period from<select id="srcPeriodFrom"><option>Air gun</option><option>Entered</option></select></label>
+<label data-period="Air gun">Gun volume (in³)<input id="srcVolume" type="number" min="5" max="10000" step="any" value="250"/></label>
+<label data-period="Air gun">Pressure (psi)<input id="srcPressure" type="number" min="500" max="6000" step="any" value="2000"/></label>
+<label data-period="Entered">Period (ms)<input id="srcPeriod" type="number" min="10" max="1000" step="any" value="100"/></label>
+<label>First bubble (% of pulse)<input id="srcBubbleAmp" type="number" min="0" max="90" step="any" value="15"/></label>
+<label>Bubbles<input id="srcBubbleCount" type="number" min="1" max="8" step="1" value="3"/></label>
+<label>Each next bubble (%)<input id="srcBubbleDecay" type="number" min="0" max="90" step="any" value="45"/></label>
+<label>Bubble bandwidth (Hz)<input id="srcBubbleHigh" type="number" min="5" max="500" step="any" value="60"/></label></div>
+<p>The air-gun period uses the Rayleigh–Willis law at the source depth. A tuned array has a weak bubble, a single gun a strong one.</p></fieldset>
+<fieldset data-group="srcArray"><legend>Source and receiver arrays</legend><div class="setupGrid">
+<label>Array response<select id="srcArray"><option>Off</option><option>On</option></select></label>
+<label>Sources along inline<input id="srcGuns" type="number" min="1" max="100" step="1" value="6"/></label>
+<label>Inline spacing (m)<input id="srcGunStep" type="number" min="0" max="100" step="any" value="3"/></label>
+<label>Strings<input id="srcLines" type="number" min="1" max="20" step="1" value="3"/></label>
+<label>String spacing (m)<input id="srcLineStep" type="number" min="0" max="200" step="any" value="8"/></label>
+<label>Firing time error (ms rms)<input id="srcSync" type="number" min="0" max="20" step="any" value="0.5"/></label>
+<label>Receiver group length (m)<input id="srcGroup" type="number" min="0" max="500" step="any" value="12.5"/></label></div>
+<p>Array length matters only away from the vertical. Set a take-off angle below.</p></fieldset>
+<fieldset data-group="srcSensor"><legend>Sensor response</legend><div class="setupGrid">
+<label>Geophone response<select id="srcSensor"><option>Off</option><option>On</option></select></label>
+<label>Natural frequency (Hz)<input id="srcNatural" type="number" min="0.5" max="40" step="any" value="10"/></label>
+<label>Damping (% of critical)<input id="srcDamping" type="number" min="10" max="200" step="any" value="70"/></label></div></fieldset>
+<fieldset data-group="srcFilter"><legend>Recording filter</legend><div class="setupGrid">
+<label>Recording filter<select id="srcFilter"><option>Off</option><option>On</option></select></label>
+<label>Low cut (Hz, 0 = none)<input id="srcLowCut" type="number" min="0" max="100" step="any" value="3"/></label>
+<label>Low slope (dB/oct)<input id="srcLowSlope" type="number" min="6" max="96" step="6" value="18"/></label>
+<label>High cut (Hz)<input id="srcHighCut" type="number" min="5" max="2000" step="any" value="200"/></label>
+<label>High slope (dB/oct)<input id="srcHighSlope" type="number" min="6" max="96" step="6" value="72"/></label>
+<label>Filter phase<select id="srcFilterPhase"><option>Minimum phase</option><option>Zero phase</option></select></label></div></fieldset>
+<fieldset><legend>Geometry and near surface</legend><div class="setupGrid">
+<label>Take-off angle from vertical (°)<input id="srcAngle" type="number" min="0" max="80" step="any" value="0"/></label>
+<label>Azimuth from inline (°)<input id="srcAzimuth" type="number" min="-360" max="360" step="any" value="0"/></label>
+<label>Water or near-surface velocity (m/s)<input id="srcVelocity" type="number" min="200" max="6000" step="any" value="1500"/></label>
+<label>Sea-surface roughness (m rms)<input id="srcSea" type="number" min="0" max="10" step="any" value="0"/></label></div></fieldset>
+<fieldset><legend>Final signature</legend><div class="setupGrid">
+<label>Phase after recording<select id="srcFinal"><option>As recorded</option><option>Peak at zero time</option><option>Zero phase</option></select></label>
+<label>Amplitude<select id="srcScale"><option>Peak = 1</option><option>Relative to pulse</option></select></label></div>
+<p>Zero phase keeps the amplitude spectrum, ghost notches included. Phase rotation is applied last.</p></fieldset>
+</div><div>
+<canvas id="waveSetupTime" width="480" height="200" role="img" aria-label="Pulse before and after the source and recording effects"></canvas>
+<canvas id="waveSetupSpectrum" width="480" height="200" role="img" aria-label="Amplitude spectrum in decibels before and after the source and recording effects"></canvas>
+<p>Dashed: source pulse. Solid: far-field signature used by every forward modelling method. Wave-equation shots have their own source.</p>
+<dl id="waveSetupFacts"></dl><p id="waveSetupNote" role="status"></p>
+<button type="button" id="waveSetupExport">Export signature</button>
+</div></div>
+<p class="setupError" role="alert"></p>
+<div class="setupBar"><button type="button" class="setupReset">Reset source effects</button><button type="button" class="setupCancel">Cancel</button><button type="submit" class="primary">Apply</button></div>
+</form></dialog>
+<dialog class="setupWindow" id="methodSetup" aria-labelledby="methodSetupTitle"><form novalidate>
+<div class="setupBar"><strong id="methodSetupTitle">Advanced method setup</strong></div>
+<div class="setupMain"><div>
+<fieldset id="methodSetupBasicBox"><legend>Method settings</legend><div id="methodSetupBasic"></div></fieldset>
+<div id="engineAdvanced">
+<fieldset><legend>Frequency and grid</legend><div class="setupGrid">
+<div><label for="engineHigh">Highest frequency (Hz, 0 = automatic)</label><input id="engineHigh" type="number" min="0" max="500" value="0"/></div>
+<div><label for="engineThreshold">Band edge (% of spectral peak, 0 = automatic)</label><input id="engineThreshold" type="number" min="0" max="20" step="any" data-low="0.1" value="0"/></div>
+<div><label for="engineLateral">Lateral node spacing (× alias limit, 0 = automatic)</label><input id="engineLateral" type="number" min="0" max="2.5" step="any" data-low="0.3" value="0"/></div>
+<div><label for="engineVertical">Vertical node spacing (× shortest wavelength, 0 = automatic)</label><input id="engineVertical" type="number" min="0" max="0.45" step="any" data-low="0.1" value="0"/></div>
+<div data-for="base-kirchhoff base-erm base-oneway"><label for="engineSmooth">Velocity smoothing (m)</label><input id="engineSmooth" type="number" min="0" max="1000" value="0"/></div>
+<div data-for="base-kirchhoff base-erm base-oneway"><label for="enginePad">Edge padding (m)</label><input id="enginePad" type="number" min="0" max="5000" value="600"/></div>
+<div data-for="base-kirchhoff base-erm base-oneway"><label for="enginePeriod">Time padding (% of record, 0 = automatic)</label><input id="enginePeriod" type="number" min="0" max="200" step="any" data-low="2" value="0"/></div>
+</div></fieldset>
+<fieldset data-for="psf"><legend>Point response</legend><div class="setupGrid">
+<div><label for="psfEdge">Survey aperture</label><select id="psfEdge"><option>Off</option><option>Survey edges</option></select></div>
+<div><label for="psfTilt">Illumination tilt (°)</label><input id="psfTilt" type="number" min="-45" max="45" value="0"/></div>
+<div><label for="psfBlur">Extra lateral blur (m)</label><input id="psfBlur" type="number" min="0" max="2000" value="0"/></div>
+<div><label for="psfSize">Kernel half-width (wavelengths)</label><input id="psfSize" type="number" min="3" max="20" value="6"/></div>
+</div></fieldset>
+<fieldset data-for="psf base-oneway mig-oneway"><legend>Reference velocities</legend><div class="setupGrid">
+<div><label for="engineRatio">Step between references (%, 0 = automatic)</label><input id="engineRatio" type="number" min="0" max="50" step="any" data-low="3" value="0"/></div>
+<div id="engineDimsBox"><label for="engineDims">3D surveys</label><select id="engineDims"><option value="Each inline">Each inline</option><option value="Full 3D">Full 3D</option></select></div>
+</div></fieldset>
+<fieldset data-for="base-kirchhoff mig-kirchhoff"><legend>Kirchhoff</legend><div class="setupGrid">
+<div data-for="base-kirchhoff"><label for="kirOblique">Obliquity factor</label><select id="kirOblique"><option>On</option><option>Off</option></select></div>
+<div data-for="base-kirchhoff"><label for="kirSpread">Geometrical spreading</label><select id="kirSpread"><option value="None">Off</option><option value="Point source">On</option></select></div>
+<div><label for="engineStations">Traveltime station interval (m, 0 = automatic)</label><input id="engineStations" type="number" min="0" max="1000" step="any" data-low="10" value="0"/></div>
+</div></fieldset>
+<fieldset data-for="base-erm mig-rtm"><legend>Finite differences</legend><div class="setupGrid">
+<div><label for="engineOrder">Finite-difference order</label><select id="engineOrder"><option value="8">8 (fastest)</option><option>4</option><option>2</option></select></div>
+<div><label for="enginePoints">Points per shortest wavelength (0 = automatic)</label><input id="enginePoints" type="number" min="0" max="20" step="any" data-low="3" value="0"/></div>
+<div><label for="engineCourant">Time step (% of stability limit, 0 = automatic)</label><input id="engineCourant" type="number" min="0" max="98" step="any" data-low="20" value="0"/></div>
+<div><label for="enginePML">Absorbing boundary (cells)</label><select id="enginePML"><option>20</option><option>40</option><option>60</option></select></div>
+<div data-for="base-erm"><label for="engineBackend">Compute on</label><select id="engineBackend"><option>Automatic</option><option>CPU</option><option>GPU</option></select></div>
+</div></fieldset>
+<fieldset><legend>Computer</legend><div class="setupGrid"><div><label for="engineThreads">CPU threads</label><select id="engineThreads" data-mirror="cpuThreads"></select></div></div></fieldset>
+</div></div><div>
+<p id="methodSetupText"></p><dl id="methodSetupFacts"></dl><p id="methodSetupNote" role="status"></p>
+</div></div>
+<p class="setupError" role="alert"></p>
+<div class="setupBar"><button type="button" class="setupReset">Reset advanced</button><button type="button" class="setupCancel">Cancel</button><button type="submit" class="primary">Apply</button></div>
+</form></dialog>

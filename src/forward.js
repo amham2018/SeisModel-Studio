@@ -49,10 +49,10 @@ async function generateEngine(c,arr,cancelled,progress){
  finally{clearInterval(timer);studioPerf.workers=0;studioPerf.workerLimit=0;studioPerf.workerBytes=0;engineSummary();}
 }
 // Settings checked before a run.
-const engineFields=['engineAccuracy','engineDensity','engineHigh','engineAngle','engineSmooth','enginePad','engineDims','engineOrder','enginePML','engineBackend','engineBase','engineMigration','psfKernel','psfTilt','psfEdge','psfSize','psfBlur','kirOblique','kirSpread'];
+const engineFields=['engineThreshold','engineLateral','engineVertical','enginePeriod','engineRatio','engineStations','enginePoints','engineCourant','engineAccuracy','engineDensity','engineHigh','engineAngle','engineSmooth','enginePad','engineDims','engineOrder','enginePML','engineBackend','engineBase','engineMigration','psfKernel','psfTilt','psfEdge','psfSize','psfBlur','kirOblique','kirSpread'];
 function engineValidate(c){
  if(!engineNames[c.modelMethod])return;
- for(const id of engineFields){const n=$(id);if(n.type==='number'&&(!n.value||!n.checkValidity()))throw Error('Check '+n.labels[0].textContent+': '+n.min+' to '+n.max+'.');}
+ for(const id of engineFields){const n=$(id);if(n.type==='number'&&(!n.value||!n.checkValidity()))throw Error('Check '+n.labels[0].textContent+': '+n.min+' to '+n.max+'.');if(n.dataset.low&&+n.value>0&&+n.value<+n.dataset.low)throw Error('Check '+n.labels[0].textContent+': 0, or '+n.dataset.low+' to '+n.max+'.');}
  if(engineUnmigrated(c.modelMethod)){c.stage='Unmigrated zero-offset';if(c.domain==='Depth')throw Error('An unmigrated zero-offset section has no depth axis. Set Vertical domain to Time, or choose Exploding reflector + migration.');}
  else c.stage=c.modelMethod==='psf'?'Approximate migrated':c.domain==='Depth'?'Depth migrated':c.engineMigration==='kirchhoff'?'Time migrated':'Depth migrated, vertical time';
 }
@@ -60,9 +60,9 @@ const engineTimer={value:0};
 function engineUI(){
  const m=val('modelMethod'),box=$('enginePanel');box.hidden=!engineNames[m];
  const base=m==='ermmig'?val('engineBase'):m,active=new Set([m,'base-'+base,...(m==='ermmig'?['mig-'+val('engineMigration')]:[]),...(m==='psf'?['kernel-'+val('psfKernel')]:[])]);
- for(const n of box.querySelectorAll('[data-for]'))n.hidden=!n.dataset.for.split(' ').some(k=>active.has(k));
+ for(const n of document.querySelectorAll('#enginePanel [data-for],#engineAdvanced [data-for]'))n.hidden=!n.dataset.for.split(' ').some(k=>active.has(k));
  $('engineDimsBox').hidden=val('dim')!=='3D'||!(m==='oneway'||m==='ermmig'&&base==='oneway'&&val('engineMigration')==='oneway');
- for(const n of box.querySelectorAll('[data-mirror]'))if(document.activeElement!==n)n.value=$(n.dataset.mirror).value;
+ for(const n of document.querySelectorAll('#enginePanel [data-mirror],#engineAdvanced [data-mirror]'))if(document.activeElement!==n)n.value=$(n.dataset.mirror).value;
  const text={psf:'Migrated section. Each reflection is imaged with a point response that follows local velocity, dip, frequency and Q. The responses are analytical unless you choose modelled ones.',kirchhoff:'Unmigrated zero-offset section. First-arrival times from an eikonal solver, single scattering. No multiples, later arrivals or shadow-zone energy.',erm:'Unmigrated zero-offset section from the full acoustic wave equation at half velocity. The most complete engine and the slowest.',oneway:'Unmigrated zero-offset section by phase-shift extrapolation. Includes diffractions, focusing and later arrivals. Beds steeper than the aperture, turning waves and backscatter are left out.',ermmig:'Models a zero-offset section, then migrates it with the same velocity.'};
  $('engineNote').textContent=text[m]||'';clearTimeout(engineTimer.value);engineTimer.value=setTimeout(engineSummary,250);
 }
@@ -78,7 +78,7 @@ function engineSummary(){
 }
 function engineStart(){
  const threads=$('engineThreads');for(const o of $('cpuThreads').options)threads.add(new Option(o.text,o.value));
- for(const n of document.querySelectorAll('#enginePanel [data-mirror]')){const target=$(n.dataset.mirror);n.addEventListener('change',()=>{target.value=n.value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));});target.addEventListener('change',()=>{n.value=target.value;});}
+ for(const n of document.querySelectorAll('#enginePanel [data-mirror],#engineAdvanced [data-mirror]')){const target=$(n.dataset.mirror);n.addEventListener('change',()=>{target.value=n.value;target.dispatchEvent(new Event('input',{bubbles:true}));target.dispatchEvent(new Event('change',{bubbles:true}));});target.addEventListener('change',()=>{n.value=target.value;});}
  for(const id of ['engineBase','engineMigration','psfKernel','dim'])$(id).addEventListener('change',engineUI);$('enginePanel').addEventListener('change',engineUI);
  document.addEventListener('seismodel-generated',()=>setTimeout(engineSummary));
  $('psfExport').onclick=()=>{if(engineKernels){const k=engineKernels.kernels;download('modelled_psfs.json',[JSON.stringify({format:'seismodel-psf',...k,items:k.items.map(a=>({...a,values:Array.from(a.values,v=>+v.toPrecision(6))}))})],'application/json');}};

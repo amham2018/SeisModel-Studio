@@ -1,4 +1,4 @@
-# SeisModel Studio 9.6.1
+# SeisModel Studio 9.7.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -151,6 +151,7 @@ Open [SeisModel Studio](https://amham2018.github.io/SeisModel-Studio/) in a mode
 - 88 geological presets and custom structural styles; editable properties and reference links.
 - Post-stack idealized seismic images in time or depth; physical survey geometry and rotated XY coordinates.
 - Ricker, generalized Ricker, Ormsby, Butterworth, Klauder, Morlet, Berlage, Küpper, air-gun, Gaussian derivative and custom wavelets, with minimum-phase conversion and phase rotation.
+- Far-field signature: source and receiver ghosts, bubble, arrays, sensor response and recording filter, with a setup window and preview.
 - Adjustable attenuation, noise, multiples, ghosts, converted-wave and migration-artifact proxies, lateral amplitude imbalance and surface-consistent amplitude compensation proxy.
 - Live modeling, configurable CPU Web Workers, seismic and velocity palettes, zoom/pan and inline/crossline/time or depth slices.
 - Seismic, interval velocity, density and impedance SEG-Y, NumPy and Parquet exports; seismic + velocity ZIP, SU, RSF, raw samples, QC/geometry exports and saved projects.

@@ -41,27 +41,32 @@ function engineFFTn(re,im,dims){
 
 // Spectrum of the selected wavelet, W(f) = ∫w(t)exp(−2πift)dt, and the band that carries it.
 // low and high are where |W| falls below the threshold. A user limit may narrow the band.
-function engineWavelet(c,threshold=.01,limit=0){
+// eps: the spectrum of w(t)·exp(−eps·t), for engines that run at a complex frequency and undo the damping in time.
+function engineWavelet(c,threshold=.01,limit=0,eps=0){
  const cache=engineWavelet.cache??=new WeakMap();let known=cache.get(c);
  if(!known){
   const half=waveHalf(c),top=waveStandard(c)?(c.wave==='Ormsby'?c.f4:c.wave==='Klauder'?c.sweepHigh:4*c.freq):waveTable(c).top,dt=1/(8*top);
   const n=engineSize(16*Math.ceil(half/dt)),re=new Float64Array(n),im=new Float64Array(n);
   for(let j=-Math.ceil(half/dt);j<=half/dt;j++)re[(j+n)%n]=waveValue(c,j*dt)*dt;
   engineFFT(n)(re,im);let peak=0;for(let k=0;k<n/2;k++)peak=Math.max(peak,Math.hypot(re[k],im[k]));
-  known={re,im,df:1/(n*dt),n,peak,half};cache.set(c,known);
+  known={re,im,df:1/(n*dt),dt,n,peak,half};cache.set(c,known);
  }
- const {re,im,df,n,peak}=known;let lo=n/2-1,hi=1;
+ const {re,im,df,n,peak,half}=known;let lo=n/2-1,hi=1;
  for(let k=1;k<n/2;k++)if(Math.hypot(re[k],im[k])>threshold*peak){lo=Math.min(lo,k);hi=Math.max(hi,k);}
+ let wr=re,wi=im;
+ if(eps>0){
+  const {dt}=known,m=Math.ceil(half/dt);wr=new Float64Array(n);wi=new Float64Array(n);for(let j=-m;j<=half/dt;j++)wr[(j+n)%n]=waveValue(c,j*dt)*dt*Math.exp(-eps*j*dt);engineFFT(n)(wr,wi);
+ }
  const high=limit>0?Math.min(limit,hi*df):hi*df,low=Math.min(lo*df,high/4),f0=c.fxQReference||effectFreq(c),out=new Float64Array(2);
  // tstar = two-way time / Q, band < 1 lowers the frequency content, as in convolution.
  const at=(f,tstar=0,band=1)=>{
   const x=f/band/df,k=Math.floor(x),u=x-k;if(k<0||k+1>=n/2||f/band>1.15*high){out[0]=out[1]=0;return out;}
-  let a=(re[k]*(1-u)+re[k+1]*u)/band,b=(im[k]*(1-u)+im[k+1]*u)/band;
+  let a=(wr[k]*(1-u)+wr[k+1]*u)/band,b=(wi[k]*(1-u)+wi[k+1]*u)/band;
   if(f/band>high){const g=.5+.5*Math.cos(Math.PI*(f/band/high-1)/.15);a*=g;b*=g;}
   if(tstar>0&&f>0){const g=Math.exp(-Math.PI*f*tstar),p=2*f*tstar*Math.log(f/f0),x=g*Math.cos(p),y=g*Math.sin(p),q=a*x-b*y;b=a*y+b*x;a=q;}
   out[0]=a;out[1]=b;return out;
  };
- return {at,low,high,half:known.half};
+ return {at,low,high,half};
 }
 
 // Layer boundaries, interval velocities and reflection coefficients at any position, x and y in bins.
@@ -130,12 +135,14 @@ const engineTaper=(a,limit,width)=>{const u=(limit-a)/width;return u>=1?1:u<=0?0
 // Method B. Image = Σ PSFₐ * (wₐ·reflectivity). Smooth weights wₐ split each reflection between
 // reference velocities, times and edge limits, so neighbouring kernels blend without seams.
 // plan: {ix0,ix1,iy0,iy1 output bins, rx,ry,rv refinement, halo in metres}
+// Vertical padding in depth. A signature with ghosts or bubbles is longer than the point response.
+const engineTail=(c,wave,vmax,halo)=>waveSourceActive(c)?Math.max(halo,Math.min(wave.half,1.5)*vmax/2):halo;
 // Vertical frequencies up to the top of the band, for a column of Nv samples of dv.
 const engineBandCells=(depth,vmin,high,Nv,dv)=>Math.min(Nv>>1,Math.ceil((depth?2/vmin:1)*high*1.2*Nv*dv)+2);
 function enginePSF(c,o,p){
  const wave=engineWavelet(c,o.threshold,o.high),depth=c.domain==='Depth',dv=(depth?c.dz:c.dt/1000)/p.rv,hx=c.dx/p.rx,hy=c.dy/p.ry,d3=c.ny>1;
  const padx=Math.ceil(p.halo/hx),pady=d3?Math.ceil(p.halo/hy):0,cx=(p.ix1-p.ix0-1)*p.rx+1,cy=(p.iy1-p.iy0-1)*p.ry+1;
- const Nx=engineSize(cx+2*padx),Ny=d3?engineSize(cy+2*pady):1,padv=Math.ceil(Math.min(depth?p.halo/dv:wave.half/dv,(c.ns-1)*p.rv/2+64)),nv=(c.ns-1)*p.rv+1,Nv=engineSize(nv+2*padv);
+ const Nx=engineSize(cx+2*padx),Ny=d3?engineSize(cy+2*pady):1,padv=Math.ceil(Math.min(depth?engineTail(c,wave,p.vmax,p.halo)/dv:wave.half/dv,(c.ns-1)*p.rv/2+64)),nv=(c.ns-1)*p.rv+1,Nv=engineSize(nv+2*padv);
  const total=Nx*Ny*Nv,rad=Math.PI/180,limit=o.angle*rad,soft=Math.min(15*rad,limit/2),tilt=(o.tilt||0)*rad;
  const kernels=o.kernels||null,refs=[],banks=new Map(),W=(c.nx-1)*c.dx,H=(c.ny-1)*c.dy;
  // Reference velocities a fixed ratio apart, reference times and lateral anchors.
@@ -536,8 +543,8 @@ function engineHalfVelocity(line,g,p,x0){
 }
 function engineERMPlan(g,o,wave,record,sample){
  // Points per shortest wavelength for each spatial order, at the highest modelled frequency.
- const points={2:12,4:6.5,8:4.5}[o.order],h0=o.vmin/2/(wave.high*points),h=g.dx>=h0?g.dx/Math.ceil(g.dx/h0-1e-9):g.dx*Math.floor(h0/g.dx+1e-9),sum={2:1,4:7/6,8:1.2863}[o.order];
- const dt0=.9*h/(o.vmax/2*Math.SQRT2*sum),every=Math.max(1,Math.ceil(sample/1000/dt0)),dt=sample/1000/every,n=o.pml||20,nx=Math.round((g.nx-1)*g.hx/h)+1,nz=Math.ceil((g.nz-1)*g.dz/h)+1,ns=Math.round(record*1000/sample)+1;
+ const points=o.points||{2:12,4:6.5,8:4.5}[o.order],h0=o.vmin/2/(wave.high*points),h=g.dx>=h0?g.dx/Math.ceil(g.dx/h0-1e-9):g.dx*Math.floor(h0/g.dx+1e-9),sum={2:1,4:7/6,8:1.2863}[o.order];
+ const dt0=(o.courant||.9)*h/(o.vmax/2*Math.SQRT2*sum),every=Math.max(1,Math.ceil(sample/1000/dt0)),dt=sample/1000/every,n=o.pml||20,nx=Math.round((g.nx-1)*g.hx/h)+1,nz=Math.ceil((g.nz-1)*g.dz/h)+1,ns=Math.round(record*1000/sample)+1;
  let lead=Math.ceil(Math.min(wave.half,1.5)/dt);const nt=lead+(ns-1)*every,cells=(nx+2*n)*(nz+2*n);
  return {h,hz:h,dt,every,nx,nz,pad:0,ns,nt,lead,freq:wave.high/2.5,sample,free:false,cells,pmlCells:n,points:o.vmin/2/(wave.high*h),work:cells*nt};
 }

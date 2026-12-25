@@ -84,6 +84,22 @@ The zero-offset section is modelled on a padded surface and migrated with the sa
 
 Modelling and migration use the same velocity, so errors common to both can cancel. The section shows an ideal velocity model.
 
+## Advanced method setup
+
+Zero means automatic, following **Accuracy and speed**.
+
+| Setting | Meaning |
+|---|---|
+| Band edge | Frequencies below this share of the spectral peak are not modelled |
+| Lateral node spacing | 1 is the alias limit v / (4 f sin θ) |
+| Vertical node spacing | Share of the shortest wavelength |
+| Step between references | Velocity ratio of neighbouring reference velocities |
+| Traveltime station interval | Distance between eikonal tables |
+| Points per shortest wavelength | Finite-difference grid |
+| Time step | Share of the stability limit |
+
+The window shows the resulting grid, time step, memory and time before you apply. Coarse values are accepted and can alias or disperse.
+
 ## Limits common to the new methods
 
 - Isotropic acoustic P waves. VTI and TTI models need convolution.
@@ -110,10 +126,12 @@ The adjoints are exact transposes of the discrete forward operators. The finite-
 |---|---|---|
 | Adaptive PSF | 0.2% | 0.3% |
 | Kirchhoff | 0.5% | 1.9% |
-| One-way | 2.1% | 2.6% |
+| One-way | 0.5% | 1.8% |
 | Acoustic exploding reflector | 6.3% | 5.3% |
-| One-way + PSPI, phase shift or Kirchhoff, depth | 1.8% | 1.8% |
+| One-way + PSPI, phase shift or Kirchhoff, depth | 0.3–0.7% | 0.5–0.9% |
 | Exploding reflector + reverse time, depth | 1.1% | 9.0% |
+
+With both ghosts and a strong 130 ms bubble the flat-bed misfit is 0.4–0.8% for the PSF, Kirchhoff and one-way methods and 1.6–2.7% for the exploding reflector.
 
 Diffraction arrival times are within 2.2 ms of the exact hyperbola. The adjoint identity holds to 2 parts in 10⁶, and the reflectivity gradient matches finite differences to 6 parts in 10⁶. Second-order finite differences differ from eighth order by 16%, fourth order by 1.3%.
 
@@ -125,29 +143,29 @@ Migrated sections, against exploding reflector + reverse-time migration:
 
 | Model | 1D convolution | Adaptive PSF | One-way + PSPI | One-way + Kirchhoff |
 |---|---|---|---|---|
-| Horizontal layers | 19% / 0.98 / 0.96 | 19% / 0.98 / 0.95 | 5% / 1.00 / 1.00 | 6% / 1.00 / 1.00 |
+| Horizontal layers | 19% / 0.98 / 0.96 | 19% / 0.98 / 0.95 | 4% / 1.00 / 1.00 | 5% / 1.00 / 1.00 |
 | Dipping layers, 20° | 26% / 0.97 / 0.97 | 14% / 0.99 / 0.98 | 6% / 1.00 / 0.99 | 8% / 1.00 / 1.00 |
-| Fault | 25% / 0.97 / 0.97 | 21% / 0.98 / 0.96 | 12% / 0.99 / 0.99 | 20% / 0.98 / 0.99 |
-| Wedge / thin bed | 21% / 0.98 / 1.00 | 20% / 0.98 / 1.00 | 4% / 1.00 / 1.00 | 5% / 1.00 / 1.00 |
+| Fault | 25% / 0.97 / 0.97 | 21% / 0.98 / 0.96 | 11% / 0.99 / 0.99 | 20% / 0.98 / 0.99 |
+| Wedge / thin bed | 21% / 0.98 / 1.00 | 20% / 0.98 / 1.00 | 3% / 1.00 / 1.00 | 5% / 1.00 / 1.00 |
 | Point diffractors | 111% / 0.74 / 1.62 | 42% / 0.94 / 1.18 | 28% / 0.96 / 0.92 | 29% / 0.96 / 0.93 |
-| Channel | 24% / 0.97 / 0.96 | 20% / 0.98 / 0.97 | 6% / 1.00 / 1.00 | 9% / 1.00 / 1.01 |
-| Strong lateral velocity | 35% / 0.94 / 0.91 | 32% / 0.95 / 0.92 | 7% / 1.00 / 0.96 | 13% / 0.99 / 0.98 |
-| Salt | 68% / 0.75 / 0.94 | 60% / 0.81 / 0.92 | 59% / 0.83 / 1.01 | 42% / 0.92 / 1.06 |
-| Complex, finely layered | 50% / 0.88 / 1.01 | 32% / 0.95 / 0.97 | 38% / 0.93 / 0.92 | 39% / 0.92 / 0.97 |
+| Channel | 24% / 0.97 / 0.96 | 20% / 0.98 / 0.97 | 6% / 1.00 / 1.00 | 9% / 1.00 / 1.00 |
+| Strong lateral velocity | 35% / 0.94 / 0.91 | 32% / 0.95 / 0.92 | 6% / 1.00 / 0.96 | 12% / 0.99 / 0.98 |
+| Salt | 68% / 0.75 / 0.94 | 60% / 0.81 / 0.92 | 58% / 0.83 / 1.01 | 42% / 0.92 / 1.06 |
+| Complex, finely layered | 50% / 0.88 / 1.01 | 32% / 0.95 / 0.97 | 37% / 0.93 / 0.91 | 38% / 0.93 / 0.97 |
 
 Unmigrated sections, against the acoustic exploding reflector:
 
 | Model | One-way | Kirchhoff |
 |---|---|---|
 | Horizontal layers | 6% / 1.00 / 1.00 | 6% / 1.00 / 1.00 |
-| Dipping layers, 20° | 8% / 1.00 / 1.00 | 8% / 1.00 / 1.00 |
-| Fault | 10% / 0.99 / 0.99 | 19% / 0.98 / 0.99 |
-| Wedge / thin bed | 6% / 1.00 / 1.00 | 5% / 1.00 / 1.00 |
+| Dipping layers, 20° | 7% / 1.00 / 1.00 | 8% / 1.00 / 1.00 |
+| Fault | 9% / 1.00 / 0.99 | 19% / 0.98 / 0.99 |
+| Wedge / thin bed | 5% / 1.00 / 1.00 | 5% / 1.00 / 1.00 |
 | Point diffractors | 19% / 0.98 / 0.95 | 22% / 0.98 / 0.93 |
-| Channel | 8% / 1.00 / 1.00 | 9% / 1.00 / 1.00 |
-| Strong lateral velocity | 15% / 0.99 / 0.97 | 8% / 1.00 / 1.00 |
+| Channel | 7% / 1.00 / 1.00 | 9% / 1.00 / 1.00 |
+| Strong lateral velocity | 14% / 0.99 / 0.97 | 8% / 1.00 / 1.00 |
 | Salt | 16% / 0.99 / 0.99 | 26% / 0.97 / 1.09 |
-| Complex, finely layered | 42% / 0.91 / 0.91 | 39% / 0.92 / 0.90 |
+| Complex, finely layered | 40% / 0.91 / 0.91 | 39% / 0.92 / 0.90 |
 
 Reading the table:
 

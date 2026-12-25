@@ -156,6 +156,21 @@ Choose **Method & wavelet**.
 | Custom | Your wavelet from a text file. |
 
 **Phase type** converts any wavelet to minimum phase. **Phase rotation** turns it by a constant angle.
+
+**Source and recording effects** turn the pulse into a far-field signature. Tick an effect, or open **Advanced wavelet setup** for its values:
+
+| Effect | Main settings |
+|---|---|
+| Source ghost | Source depth, surface reflection |
+| Receiver ghost | Receiver depth, slanted cable, pressure, velocity or dual sensor |
+| Bubble | Gun volume and pressure, or an entered period; strength, count and decay |
+| Arrays | Guns, strings, spacing, firing error, receiver group length |
+| Sensor response | Geophone natural frequency and damping |
+| Recording filter | Low and high cut, slopes, minimum or zero phase |
+
+Time zero stays at the direct pulse. **Phase after recording** can move the peak to zero time or make the signature zero phase. A measured signature loads as the **Custom** wavelet and may already contain ghosts and bubble. The ghosts in **Effects & correction** are separate: use one or the other. Wave-equation shots have their own source.
+
+**Advanced method setup** holds the settings of the chosen forward modelling method.
 | Random seed | Keep fixed for reproducible comparisons. |
 
 The time Nyquist frequency is 1/(2 Δt), where Δt is seconds. A vertical depth sample maps approximately to a two-way time step 2 Δz/Vp; the nominal depth-domain wavelet Nyquist limit is Vp/(4 Δz). The application checks nominal frequency/corner limits against sampling. Ricker and derivative wavelets are not strictly band-limited; use sampling comfortably finer than the nominal limit and account for low-velocity inclusions or imported grids.

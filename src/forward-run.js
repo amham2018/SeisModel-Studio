@@ -7,7 +7,8 @@ const engineLevels={Fast:{threshold:.05,lateral:1.6,vertical:.42,ratio:1.3,perio
 // Settings of a model configuration, with automatic values for anything left at zero.
 function engineOptions(c){
  const a=engineLevels[c.engineAccuracy]||engineLevels.Balanced;
- return {method:c.modelMethod,...a,refRatio:c.modelMethod==='psf'?a.velocities:a.ratio,high:c.engineHigh||0,angle:c.engineAngle||60,constant:c.engineDensity!=='Model',smooth:c.engineSmooth||0,pad:c.enginePad??600,order:Number(c.engineOrder)||8,pml:Number(c.enginePML)||20,
+ const own={};if(c.engineThreshold>0)own.threshold=c.engineThreshold/100;if(c.engineLateral>0)own.lateral=c.engineLateral;if(c.engineVertical>0)own.vertical=c.engineVertical;if(c.enginePeriod>0)own.period=1+c.enginePeriod/100;
+ return {method:c.modelMethod,...a,...own,stations:c.engineStations||0,points:c.enginePoints||0,courant:(c.engineCourant||0)/100,refRatio:c.engineRatio>0?1+c.engineRatio/100:c.modelMethod==='psf'?a.velocities:a.ratio,high:c.engineHigh||0,angle:c.engineAngle||60,constant:c.engineDensity!=='Model',smooth:c.engineSmooth||0,pad:c.enginePad??600,order:Number(c.engineOrder)||8,pml:Number(c.enginePML)||20,
   kernel:{'Gaussian':'gaussian','Modelled':'modelled','Loaded':'loaded'}[c.psfKernel]||'aperture',tilt:c.psfTilt||0,edge:c.psfEdge==='Survey edges',blur:c.psfBlur||0,size:c.psfSize||6,
   oblique:c.kirOblique!=='Off',spread:c.kirSpread==='Point source',base:c.engineBase||'oneway',migration:c.engineMigration||'oneway',volume:c.engineDims==='Full 3D'&&c.ny>1,damping:1,compiled:c.engineCompiled!==false,backend:c.engineBackend||'Automatic'};
 }
@@ -26,7 +27,7 @@ function enginePlan(c,o=engineOptions(c),workers=1){
  if(o.method==='psf'){
   if(o.kernel==='modelled'||o.kernel==='loaded')if(!depthOut)throw Error('Modelled and loaded PSFs work in depth. Set the output domain to Depth.');
   const target=s.vmin/(4*wave.high*sin)*o.lateral,dv=depthOut?c.dz:c.dt/1000,rv=refine(dv,depthOut?o.vertical*s.vmin/(2*wave.high):o.vertical/wave.high,16);let rx=refine(c.dx,target,32),ry=c.ny>1?refine(c.dy,target,32):1;
-  const lambda=(s.vmin+s.vmax)/2/(2*effectFreq(c)),halo=Math.min(W+c.dx,o.size*lambda/2+c.dx),nv=(c.ns-1)*rv+1,padv=Math.ceil(Math.min(depthOut?halo/(dv/rv):wave.half/(dv/rv),(c.ns-1)*rv/2+64)),Nv=engineSize(nv+2*padv),band=engineBandCells(depthOut,s.vmin,wave.high,Nv,dv/rv),budget=6e6;let bx,by,cells;
+  const lambda=(s.vmin+s.vmax)/2/(2*effectFreq(c)),halo=Math.min(W+c.dx,o.size*lambda/2+c.dx),nv=(c.ns-1)*rv+1,padv=Math.ceil(Math.min(depthOut?engineTail(c,wave,s.vmax*1.0001,halo)/(dv/rv):wave.half/(dv/rv),(c.ns-1)*rv/2+64)),Nv=engineSize(nv+2*padv),band=engineBandCells(depthOut,s.vmin,wave.high,Nv,dv/rv),budget=6e6;let bx,by,cells;
   for(;;){
    // Of the transform sizes that fit the budget, take the one that finishes first on these workers.
    const px=Math.ceil(halo*rx/c.dx),py=c.ny>1?Math.ceil(halo*ry/c.dy):0,sizes=(n,r,p)=>{const all=[];for(let m=engineSize(2*p+1);m<=65536;m*=2){const q=Math.min(n,Math.floor((m-2*p-1)/r)+1);if(q<1)continue;all.push([m,q]);if(q===n)break;}return all;};let best=Infinity,least=Infinity;
@@ -47,7 +48,7 @@ function enginePlan(c,o=engineOptions(c),workers=1){
  const g={nx,nz,hx,dz,dx:c.dx,x0:-left*hx,m,ny,hy:c.dy/my,my,left,top},period=record*o.period+(migrated?wave.half:0),nf=Math.ceil((1.15*wave.high-wave.low)*period),lines=o.volume?1:c.ny;
  const dt=migrated?Math.min(.0035,.22/wave.high):c.dt/1000/refine(c.dt/1000,.25/wave.high,16),nt=Math.round(record/dt)+1;
  const parts=o.volume?workers:Math.max(1,Math.ceil(workers/lines)),stations=20;
- const table={tableStep:Math.max(hx,Math.min(40,20*o.table)),stationStep:Math.max(c.dx,100*o.table)};
+ const table={tableStep:Math.max(hx,Math.min(40,20*o.table)),stationStep:o.stations||Math.max(c.dx,100*o.table)};
  let erm=null,bytes=nx*ny*nz*4*(model==='oneway'||migrated&&power?o.volume?11:8:4),seconds=0,work=0;
  const speed={oneway:5.2e7,fd:1.6e8,sum:9e6},tables=(W+2*o.pad)/table.stationStep*nx*nz*4e-7;
  if(model==='erm'||migrated&&o.migration==='rtm'){erm=engineERMPlan(g,{...o,vmin:s.vmin*.999,vmax:s.vmax*1.001},wave,record,migrated?dt*1000:c.dt);if(erm.cells>2.4e7)throw Error('The finite-difference grid needs '+(erm.cells/1e6).toFixed(0)+' million cells. Limit the maximum frequency, or use the one-way engine.');bytes=Math.max(bytes,erm.cells*36);}
@@ -58,6 +59,8 @@ function enginePlan(c,o=engineOptions(c),workers=1){
  return {o,s,g,record,period,nf,dt,nt,lines,parts,erm,table,migrated,model,power,bytes:bytes*Math.min(workers,lines*parts),seconds:seconds*lines/Math.min(workers,lines),notes};
 }
 
+// Damping of the one-way engine, in 1/s. Energy that wraps around the period arrives 60 times weaker.
+const engineDamping=p=>Math.log(60)/p.period;
 // Traveltimes depend on the slowness grid and its geometry only, so the key is a hash of every sample.
 // A change of reflectivity, density, wavelet or gain keeps the tables. Any change of velocity rebuilds them.
 function engineBackgroundKey(line,p){
@@ -89,11 +92,11 @@ const engineSpan=(n,part,parts)=>[Math.floor(n*part/parts),Math.floor(n*(part+1)
 
 // Stage one: zero-offset traces. kirchhoff returns its own nodes; the others return partial sums.
 function engineModelJob(c,p,y,part,progress){
- const {o,g,dt,nt}=p,line=engineLineFor(c,p,y),wave=engineWavelet(c,o.threshold,o.high),at=engineNodes(c,p);
+ const {o,g,dt,nt}=p,line=engineLineFor(c,p,y),wave=engineWavelet(c,o.threshold,o.high,p.model==='oneway'?engineDamping(p):0),at=engineNodes(c,p);
  if(p.model==='oneway'){
   const op=engineOneWay(line,g,o);
   // Decimated output: only bins and output samples are evaluated.
-  return {traces:engineOneWayModel(op,wave,{period:p.period,eps:Math.log(60)/p.period,at,nt,dt,part,parts:p.parts},g,progress)};
+  return {traces:engineOneWayModel(op,wave,{period:p.period,eps:engineDamping(p),at,nt,dt,part,parts:p.parts},g,progress)};
  }
  const [from,to]=engineSpan(at.length,part,p.parts),mine=at.slice(from,to),xs=mine.map(i=>g.x0+(i%g.nx)*g.hx);
  if(p.model==='kirchhoff'){
@@ -254,8 +257,8 @@ function engineEffects(c,data,start){const quiet={...c,signalReady:true};for(let
 // gradient. It is not a velocity gradient, which would also need ∂L/∂v.
 function engineOperator(c,y=0){
  let p,line,op,tables,scatterers,wave;
- const build=()=>{p=enginePlan(c,engineOptions(c),1);if(p.model!=='oneway'&&p.model!=='kirchhoff')throw Error('Exact adjoints exist for the Kirchhoff and one-way engines.');line=engineLineFor(c,p,y);wave=engineWavelet(c,p.o.threshold,p.o.high);op=tables=null;if(p.model==='oneway')op=engineOneWay(line,p.g,p.o);else{tables=engineTablesFor(c,p,y,line,0,(c.nx-1)*c.dx);scatterers=engineScatterers(line,p.g,tables);}};build();
- const q=()=>({period:p.period,eps:Math.log(60)/p.period,at:engineNodes(c,p),nt:p.nt,dt:p.dt}),shape=f=>{const [a,b]=engineHalf(f),w=wave.at(f);return [a*w[0]-b*w[1],a*w[1]+b*w[0]];},opts=()=>({...p.o,reach:6,spreadReference:2000*p.s.vmin}),xs=()=>engineNodes(c,p).map(i=>p.g.x0+(i%p.g.nx)*p.g.hx);
+ const build=()=>{p=enginePlan(c,engineOptions(c),1);if(p.model!=='oneway'&&p.model!=='kirchhoff')throw Error('Exact adjoints exist for the Kirchhoff and one-way engines.');line=engineLineFor(c,p,y);wave=engineWavelet(c,p.o.threshold,p.o.high,p.model==='oneway'?engineDamping(p):0);op=tables=null;if(p.model==='oneway')op=engineOneWay(line,p.g,p.o);else{tables=engineTablesFor(c,p,y,line,0,(c.nx-1)*c.dx);scatterers=engineScatterers(line,p.g,tables);}};build();
+ const q=()=>({period:p.period,eps:engineDamping(p),at:engineNodes(c,p),nt:p.nt,dt:p.dt}),shape=f=>{const [a,b]=engineHalf(f),w=wave.at(f);return [a*w[0]-b*w[1],a*w[1]+b*w[0]];},opts=()=>({...p.o,reach:6,spreadReference:2000*p.s.vmin}),xs=()=>engineNodes(c,p).map(i=>p.g.x0+(i%p.g.nx)*p.g.hx);
  const api={
   get plan(){return p;},get reflectivity(){return op?line.ref:scatterers.r;},variable:'reflectivity at fixed background velocity',
   forward(r=api.reflectivity){if(op)return engineOneWayModel(op,wave,{...q(),ref:r},p.g);const x=xs(),d=new Float32Array(x.length*p.nt);engineKirchhoff(tables,{...scatterers,r},p.g,opts(),x,p.nt,p.dt,d,false);return engineShape(d,p.nt,p.dt,shape,false,p.nt);},

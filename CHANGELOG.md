@@ -1,5 +1,14 @@
 # Changelog
 
+## v9.7.0 — Source signature and advanced setup windows
+
+- The wavelet can now include the source ghost, receiver ghost, bubble, source and receiver arrays, sensor response and recording filter. All are off by default, so existing sections do not change.
+- **Advanced wavelet setup** shows the pulse and spectrum before and after, ghost notches and bubble period. It has six ready-made acquisition setups and exports the signature as a text file.
+- The signature applies to every forward modelling method.
+- **Advanced method setup** holds the settings of the chosen method, with estimates of grid, time step, memory and time. New expert settings control band edge, node spacing, reference velocities, traveltime stations, points per wavelength and time step. Zero means automatic.
+- Both windows change nothing until **Apply**.
+- Fixed: the one-way engine slightly amplified the tail of the wavelet. Its error on a flat bed falls from 2.1% to 0.5%.
+
 ## v9.6.1 — Clearer section title
 
 - **Wavelet & sampling** is now **Method & wavelet**, because it also holds the forward modelling method.

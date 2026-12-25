@@ -12,7 +12,7 @@ var wavePreview=$('wavePreview');
 const wavePreviewButtons=[...document.querySelectorAll('[data-wave-preview]')];
 let wavePreviewMode='time', wavePreviewCursor=null, waveSpectrumCache=null;
 const wavePreviewParameters=['freq','f1','f2','f3','f4','sweepLow','sweepHigh','sweepDuration',
-    'wavePhaseType','wavePhase','waveCycles','waveOrder','bandLow','bandHigh','bandLowSlope','bandHighSlope','waveRise','waveDecay','waveLobes','gunPeriod','gunBubble','waveSamples'];
+    'wavePhaseType','wavePhase','waveCycles','waveOrder','bandLow','bandHigh','bandLowSlope','bandHighSlope','waveRise','waveDecay','waveLobes','gunPeriod','gunBubble','waveSamples',...Object.keys(sourceDefaults)];
 const wavePreviewInsets={left:43,right:15,top:23,bottom:35};
 
 function wavePreviewConfig(){
@@ -85,9 +85,11 @@ function renderWavePreview(){
         return;
     }
     const {left,right,top,bottom}=wavePreviewInsets, width=w-left-right, height=h-top-bottom;
-    const lowX=frequency?0:-half*1000;
-    const highX=frequency?Math.min(spectrum.maxHz,Math.ceil(2.5*high/10)*10):half*1000;
-    const lowY=frequency?0:-1.1, highY=1.1;
+    // A signature with ghosts and bubbles trails far behind its pulse.
+    const span=!frequency&&waveSourceActive(c)?signatureData(c):null;
+    const lowX=frequency?0:span?Math.min(-10,span.from*1050):-half*1000;
+    const highX=frequency?Math.min(spectrum.maxHz,Math.ceil(2.5*high/10)*10):span?Math.max(10,span.to*1050):half*1000;
+    const highY=span?Math.max(1,span.size)*1.1:1.1, lowY=frequency?0:-highY;
     const xPixel=value=>left+(value-lowX)/(highX-lowX)*width;
     const yPixel=value=>top+(highY-value)/(highY-lowY)*height;
     const valueAt=frequency?value=>{
@@ -159,7 +161,7 @@ function renderWavePreview(){
 
     note.textContent=frequency?c.wave+' / peak '+wavePlotNumber(spectrum.peakHz)+' Hz'
         +(nyquist?' / model Nyquist '+wavePlotNumber(nyquist)+' Hz':'')
-        :c.wave+' / ±'+wavePlotNumber(half*1000)+' ms';
+        :c.wave+(span?' / '+wavePlotNumber(span.from*1000)+' to '+wavePlotNumber(span.to*1000)+' ms':' / ±'+wavePlotNumber(half*1000)+' ms');
 }
 
 for(const button of wavePreviewButtons)button.addEventListener('click',()=>{

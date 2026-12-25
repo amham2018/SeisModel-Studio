@@ -45,6 +45,21 @@ const parts={
   {const o={modelMethod:'psf',domain:'Depth'},b2=await run(config({...o,nx:41},(x,z)=>z<900?2000:2500)),c=config({...o,nx:41,ny:11},(x,z)=>z<900?2000:2500),b3=await run(c);check('PSF 3D against 2D, flat bed',misfit(b3.subarray((5*41+20)*c.ns,(5*41+21)*c.ns),b2.subarray(20*c.ns,21*c.ns)),.02);}
   {const o={modelMethod:'psf',nx:41,freq:30},v=(x,z)=>z<1500?2000:2500,a=await run(config(o,v)),b=await run(config({...o,qFactor:60},v)),ratio=peak(b)[0]/peak(a)[0];if(!(ratio>.1&&ratio<.75))throw Error('Q amplitude ratio '+ratio);console.log('Q = 60 lowers the peak to',ratio.toFixed(2));}
  },
+ // Ghosts and a strong bubble train last far longer than the pulse. Every engine must reproduce them.
+ async signature(){
+  const source={srcGhost:'On',srcDepth:12,srcGhostR:95,srcVelocity:1500,srcAngle:0,srcSea:0,srcRecGhost:'On',srcRecDepth:20,srcRecDeep:0,srcRecR:95,srcReceiver:'Pressure',srcBubble:'On',srcPeriodFrom:'Entered',srcPeriod:130,srcBubbleAmp:40,srcBubbleCount:3,srcBubbleDecay:60,srcBubbleHigh:40,srcFinal:'As recorded',srcScale:'Peak = 1'};
+  for(const e of engines)for(const domain of e[0]==='psf'||e[0]==='ermmig'?['Time','Depth']:['Time']){
+   if(domain==='Time'&&e[2]==='rtm')continue;
+   const migrated=e[0]==='psf'||e[0]==='ermmig',c=layered(options(e,{domain,nx:101,freq:20,ns:401,engineDensity:'Model',...source}),()=>[[900,2000,.09]],2000,1800),a=await run(c),t=j=>domain==='Depth'?(j*c.dz-900)/1000:j*c.dt/1000-.9;
+   check(label(e)+' with ghosts and bubble, '+domain,trace(c,a,50,j=>.09*f.waveValue(c,t(j))),e.includes('erm')?.05:.02);
+  }
+ },
+ // Expert settings: finer sampling than Accurate must stay close to it, and coarse limits must still run.
+ async overrides(){
+  const v=(x,z)=>z<400+x*.2?1800:z<900?2400:3000,fine={engineThreshold:.3,engineLateral:.4,engineVertical:.15,enginePeriod:40,engineRatio:5,engineStations:40,enginePoints:7,engineCourant:50},coarse={engineThreshold:20,engineLateral:2.5,engineVertical:.45,enginePeriod:2,engineRatio:50,engineStations:1000,enginePoints:3,engineCourant:98};
+  for(const m of ['psf','kirchhoff','oneway','erm']){const o={modelMethod:m,nx:61,freq:12,ns:301,depth:1200},a=await run(config({...o,engineAccuracy:'Accurate'},v));check(m+', finer than Accurate',misfit(await run(config({...o,...fine},v)),a),.08);
+   const b=await run(config({...o,...coarse},v));if(!b.every(Number.isFinite)||peak(b)[0]>3*peak(a)[0])throw Error(m+' is unstable at its coarsest settings');console.log(m,'coarsest settings, difference',misfit(b,a).toFixed(2));}
+ },
  async refusals(){
   const bad=async(name,o)=>{let ok=false;try{await run(config(o,()=>2000));}catch{ok=true;}if(!ok)throw Error(name+' was accepted');console.log(name,'refused');};
   await bad('Depth output for an unmigrated section',{modelMethod:'erm',domain:'Depth'});await bad('Aperture of 85°',{modelMethod:'psf',engineAngle:85});await bad('Modelled PSF in time',{modelMethod:'psf',psfKernel:'Modelled'});
