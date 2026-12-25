@@ -31,7 +31,7 @@ async function studioLoadGrid(value){
     }
     return (await gridFiles.get(hash)).slice(+start,+start+Number(length));
 }
-</script><meta charset="utf-8"/><style>@layer shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="7.4.0"/><title>SeisModel Studio v7.4.0</title><style>
+</script><meta charset="utf-8"/><style>@layer shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="8.0.0"/><title>SeisModel Studio v8.0.0</title><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55}
 
@@ -84,7 +84,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation / <strong id="studioBuildVersion">v7.4.0</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation / <strong id="studioBuildVersion">v8.0.0</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -589,7 +589,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 <div id="sectionFooter"><p class="note" id="cursor">Hover to inspect / M to measure</p>
 <span id="sectionScale" hidden><canvas id="sectionBar" width="256" height="12" aria-label="Amplitude colors, negative to positive"></canvas><span id="scaleValue"></span></span></div>
 </section>
-<section class="model-section"><h2>Earth model / material properties</h2><div class="property-tabs" role="group" aria-label="Earth model property"><button type="button" data-property="velocity" aria-pressed="true">Velocity</button><button type="button" data-property="density" aria-pressed="false">Density</button><button type="button" data-property="impedance" aria-pressed="false">Impedance</button></div><details id="propertyDisplay"><summary>Property display<small>Palette &amp; zoom</small></summary><div class="toolbar velocity-tools"><div><label for="earthProperty">Display property</label><select id="earthProperty"><option value="velocity">Interval Vp (m/s)</option><option value="density">Density (g/cm³)</option><option value="impedance">Acoustic impedance (MRayl)</option></select></div><div><label for="vpPalette">Property palette</label><select id="vpPalette"><option value="original">Original velocity</option></select></div><div><label for="earthMin">Color minimum</label><input id="earthMin" type="number" step="any" value="1500"></div><div><label for="earthMax">Color maximum</label><input id="earthMax" type="number" step="any" value="5500"></div><div><button id="earthRangeReset" type="button" data-ui-role="tool">Reset color limits</button><small id="earthRangeInfo" aria-live="polite"></small></div><div><label for="vpZoomX">Horizontal zoom <output id="vpXValue">1×</output></label><input id="vpZoomX" type="range" min="1" max="20" step="0.25" value="1"></div><div><label for="vpZoomY">Vertical zoom <output id="vpYValue">1×</output></label><input id="vpZoomY" type="range" min="1" max="20" step="0.25" value="1"></div><div class="vp-buttons"><button id="vpPlus" type="button" data-ui-role="tool">Zoom +</button><button id="vpMinus" type="button" data-ui-role="tool">Zoom −</button><button id="vpReset" type="button" data-ui-role="tool">Fit / reset</button></div></div><p class="note">Scroll to zoom / drag to pan / double-click to reset. Shift / Alt + scroll: horizontal / vertical.</p></details><div class="studio-plot-frame"><canvas height="520" id="model" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p class="note" id="modelnote">Physical interval velocity palette and depth section.</p></section><section id="rdOutput" hidden><h2>Research results</h2><canvas id="rdPlot" width="1000" height="450"></canvas><pre id="rdReport" style="white-space:pre-wrap;font:inherit;font-size:.8rem"></pre></section><section id="dem48Results" hidden><h2>Particle mechanics simulation</h2><p class="note">Color: original lithology; darkening: fraction of broken incident bonds; red segments: broken bond endpoints. No stress tensor interpretation.</p><canvas id="dem48Canvas" width="1050" height="500" aria-label="Particle model with broken bonds"></canvas><p id="dem48Readout" class="note"></p></section><section id="sg47Results" hidden><h2>Structural model &amp; seismic tie</h2><p class="note">Click any section to synchronize distance and depth. Local depth convolution, optionally with lateral PSF proxy; not migrated shot data. Vertical axes: depth (m).</p><h3>Lithology / stratigraphy</h3><canvas id="sg47Geo" width="1050" height="390" aria-label="Structural lithology section"></canvas><h3>Synthetic seismic depth image</h3><canvas id="sg47Seis" width="1050" height="390" aria-label="Synthetic depth seismic"></canvas><details><summary>Velocity damage proxy</summary><canvas id="sg47Damage" width="1050" height="390" aria-label="Prescribed damage proxy"></canvas></details><h3>Linked well logs</h3><p id="sg47Readout" class="note"></p><canvas id="sg47Logs" width="1050" height="460" aria-label="Linked stratigraphy, elastic properties, damage and seismic"></canvas></section><section id="pre46Results" hidden><h2>Prestack gather results</h2><p id="pre46ResultSummary" class="note"></p><p class="note">Multiple gathers use consecutive inline bins starting at the selected inline bin, at the same crossline. Export and AVA fit apply to the displayed gather.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end"><label>Display<select id="pre46Display"><option selected value="color">Color amplitude</option><option value="gray">Grayscale amplitude</option><option value="wiggle">Wiggle (positive fill)</option><option value="wiggleNeg">Wiggle (negative fill)</option></select></label><label>Traces per gather<input id="pre46ToolbarTraces" type="number" min="2" max="221" step="1" value="21"></label><label>Number of gathers<input id="pre46GatherCount" type="number" min="1" max="16" step="1" value="1"></label><button id="pre46ApplySampling" type="button">Update gathers</button><label>View gather<select id="pre46GatherSelect" aria-label="Select generated gather"></select></label><label>Amplitude gain<input id="pre46Gain" type="range" min=".25" max="20" step=".25" value="1"></label><label><input id="pre46Boost" type="checkbox"> Enhance weak arrivals</label><label>Horizontal zoom<input id="pre46ZoomX" type="range" min="1" max="10" step=".25" value="1"></label><label>Time zoom<input id="pre46ZoomT" type="range" min="1" max="10" step=".25" value="1"></label><button id="pre46ResetView" type="button">Reset view</button></div><div class="studio-plot-frame"><canvas id="pre46Canvas" width="1050" height="650" style="touch-action:none;cursor:crosshair" aria-label="Interactive prestack gather, time increasing downwards"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><div style="display:flex;align-items:center;gap:8px"><span>−</span><span id="pre46Legend" style="width:140px;height:10px;border:1px solid #b8cad6"></span><span>+</span></div><p class="note" id="pre46DisplayInfo"></p><p class="note">Click a trace to select it; drag to pan when zoomed. Display controls never modify exported amplitudes.</p><h3>Selected trace</h3><label for="pre46Pick">Trace index</label><input id="pre46Pick" type="range" min="0" max="20" step="1" value="0"><p id="pre46Selected" class="note"></p><canvas id="pre46Trace" width="1050" height="210" aria-label="Selected prestack trace"></canvas><details id="pre46EventDetails"><summary>Event reference table</summary><div style="overflow:auto;max-height:320px"><table><thead><tr><th>Interface</th><th>Time (s)</th><th>Angle (°)</th><th>Offset (m)</th><th>PP</th><th>PS</th></tr></thead><tbody id="pre46EventRows"></tbody></table></div></details></section><section id="labResults" hidden><h2>Laboratory results</h2><div class="studio-plot-frame studio-lab-frame"><canvas id="labCanvas" width="1050" height="520" hidden></canvas><svg id="studioLabAxes" class="studio-native-axes" aria-hidden="true" focusable="false" style="display:none"></svg></div><pre id="labResultText" style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere"></pre></section><section id="studioRGBResults" hidden><h2 title="RGB spectral decomposition">RGB spectrum</h2><div class="studio-rgb-tools studio-rgb-navigation"><label>Display <select id="studioRGBSlice"><option value="inline">Inline</option><option value="crossline">Crossline</option><option value="horizontal">Depth slice</option></select></label><label><span id="studioRGBIndexLabel">Inline</span> <input id="studioRGBIndex" type="range" min="0" max="0" step="1" value="0"><output id="studioRGBIndexValue">—</output></label><button id="studioRGBRefresh" type="button">Refresh slice</button><button id="studioRGBExport" type="button">Export PNG</button></div><div class="studio-rgb-tools"><label>Red gain <input id="studioRGBGainR" type="range" min="0" max="2" step=".05" value="1"></label><label>Green gain <input id="studioRGBGainG" type="range" min="0" max="2" step=".05" value="1"></label><label>Blue gain <input id="studioRGBGainB" type="range" min="0" max="2" step=".05" value="1"></label><label><input id="studioRGBSeis" type="checkbox">Seismic overlay</label><label>Opacity <input id="studioRGBSeisOpacity" type="range" min="0" max="100" value="35"></label><label><input id="studioRGBVp" type="checkbox">Velocity overlay</label><label>Opacity <input id="studioRGBVpOpacity" type="range" min="0" max="100" value="30"></label></div><div class="studio-plot-frame"><canvas id="studioRGBCanvas" width="1050" height="520" aria-label="RGB spectral decomposition section"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p id="studioRGBReport" class="note"></p></section><section id="tunResults" hidden><h2>Resolution &amp; tuning results</h2><canvas id="tunFigure" width="1200" height="780" style="width:100%;height:auto;background:#fff"></canvas><div id="tunTable" style="overflow:auto"></div><p class="note">Quarter wavelength is a conventional reference, not a universal resolution threshold. Peak-to-peak tuning depends on the chosen amplitude metric, wavelet and sampling. No noise, transmission losses, multiples or angle dependence are modeled.</p></section><footer class="app-footer studio-footer"><div class="footer-identity"><span>SeisModel Studio v7.4.0 / Experimental seismic modeling</span><strong>Created by Ameur Hamdane</strong><a href="#license">License</a></div><details id="references"><summary>References, documentation &amp; license</summary><div class="footer-docs"><p class="note">All 50 geological choices are custom structural styles or locally generated analogues, not original grids. Regional Angola, North Sea and Brazil presets are illustrative regional styles, not named benchmark datasets.</p><p><a href="https://wiki.seg.org/wiki/Open_data" rel="noopener" style="color:var(--accent)" target="_blank">Marmousi / Marmousi2, BP 2004 / 2007, Hess VTI, Sigsbee 2A, SEG/EAGE Salt &amp; Overthrust, F3 Netherlands</a></p><p><a href="https://seg.org/seam/open-data/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Phase I and Gulf deepwater benchmark context</a></p><p><a href="https://openfwi-lanl.github.io/docs/data.html" rel="noopener" style="color:var(--accent)" target="_blank">OpenFWI FlatVel, CurveVel, FlatFault, CurveFault, Kimberlina-CO2 and 3D Kimberlina</a></p><p><a href="https://seg.org/seam/foothills-model/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Foothills model</a></p><h3>Additional geological context</h3><p class="note">The 24 new structural, depositional, overburden and regional models are original procedural interpretations, not reproductions of published velocity grids. The following institutional resources provide general geological context, not numerical source data.</p><p><a href="https://www.usgs.gov/programs/energy-resources-program" rel="noopener" target="_blank">USGS Energy Resources Program — regional basin and petroleum geology context</a></p><p><a href="https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program" rel="noopener" target="_blank">USGS Coastal and Marine Hazards and Resources Program — marine geology and sedimentary processes</a></p><p><a href="https://www.usgs.gov/programs/volcano-hazards-program" rel="noopener" target="_blank">USGS Volcano Hazards Program — volcanic geology context</a></p><p><a href="https://www.usgs.gov/mission-areas/water-resources" rel="noopener" target="_blank">USGS Water Resources — karst and subsurface hydrology context</a></p><h3 title="Technical references">References</h3><p class="note">Format specifications and general scientific background; these links do not establish validation of the experimental implementation.</p><p><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html" target="_blank" rel="noopener">NumPy NPY file format</a></p><p><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a></p><p><a href="https://seg.org/technical-standards/" target="_blank" rel="noopener">SEG technical standards</a></p><p><a href="https://wiki.seg.org/wiki/Seismic_Data_Analysis" target="_blank" rel="noopener">SEG Wiki — Seismic Data Analysis</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener">MDN Web Workers</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank" rel="noopener">MDN File System API</a></p><h3>Seismic attribute methods</h3><p class="note">References provide methodological background for independent implementations and simplified proxies.</p><p><a href="https://doi.org/10.1190/1.1440994" target="_blank" rel="noopener">Taner, Koehler &amp; Sheriff (1979), Complex seismic trace analysis</a></p><p><a href="https://doi.org/10.1190/1.1444415" target="_blank" rel="noopener">Marfurt et al. (1998), 3-D seismic attributes using a semblance-based coherency algorithm</a></p><p><a href="https://doi.org/10.1190/1.1438295" target="_blank" rel="noopener">Partyka, Gridley &amp; Lopez (1999), Interpretational applications of spectral decomposition in reservoir characterization</a></p><p><a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick, Shanmugam &amp; Dinstein (1973), Textural features for image classification</a></p><h3>Project documentation</h3><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Practical tutorial and user guide — all workflow tabs</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ATTRIBUTES.md" target="_blank" rel="noopener">Advanced attribute methods</a></p><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/README.md" target="_blank" rel="noopener">User guide / README</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TEST-RESULTS.md" target="_blank" rel="noopener">Validation history</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ROADMAP.md" target="_blank" rel="noopener">Development roadmap</a></p><details id="license"><summary>Proprietary software / Copyright (c) 2026 Ameur Hamdane</summary><pre>SeisModel Studio — Proprietary Software
+<section class="model-section"><h2>Earth model / material properties</h2><div class="property-tabs" role="group" aria-label="Earth model property"><button type="button" data-property="velocity" aria-pressed="true">Velocity</button><button type="button" data-property="density" aria-pressed="false">Density</button><button type="button" data-property="impedance" aria-pressed="false">Impedance</button></div><details id="propertyDisplay"><summary>Property display<small>Palette &amp; zoom</small></summary><div class="toolbar velocity-tools"><div><label for="earthProperty">Display property</label><select id="earthProperty"><option value="velocity">Interval Vp (m/s)</option><option value="density">Density (g/cm³)</option><option value="impedance">Acoustic impedance (MRayl)</option></select></div><div><label for="vpPalette">Property palette</label><select id="vpPalette"><option value="original">Original velocity</option></select></div><div><label for="earthMin">Color minimum</label><input id="earthMin" type="number" step="any" value="1500"></div><div><label for="earthMax">Color maximum</label><input id="earthMax" type="number" step="any" value="5500"></div><div><button id="earthRangeReset" type="button" data-ui-role="tool">Reset color limits</button><small id="earthRangeInfo" aria-live="polite"></small></div><div><label for="vpZoomX">Horizontal zoom <output id="vpXValue">1×</output></label><input id="vpZoomX" type="range" min="1" max="20" step="0.25" value="1"></div><div><label for="vpZoomY">Vertical zoom <output id="vpYValue">1×</output></label><input id="vpZoomY" type="range" min="1" max="20" step="0.25" value="1"></div><div class="vp-buttons"><button id="vpPlus" type="button" data-ui-role="tool">Zoom +</button><button id="vpMinus" type="button" data-ui-role="tool">Zoom −</button><button id="vpReset" type="button" data-ui-role="tool">Fit / reset</button></div></div><p class="note">Scroll to zoom / drag to pan / double-click to reset. Shift / Alt + scroll: horizontal / vertical.</p></details><div class="studio-plot-frame"><canvas height="520" id="model" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p class="note" id="modelnote">Physical interval velocity palette and depth section.</p></section><section id="rdOutput" hidden><h2>Research results</h2><canvas id="rdPlot" width="1000" height="450"></canvas><pre id="rdReport" style="white-space:pre-wrap;font:inherit;font-size:.8rem"></pre></section><section id="dem48Results" hidden><h2>Particle mechanics simulation</h2><p class="note">Color: original lithology; darkening: fraction of broken incident bonds; red segments: broken bond endpoints. No stress tensor interpretation.</p><canvas id="dem48Canvas" width="1050" height="500" aria-label="Particle model with broken bonds"></canvas><p id="dem48Readout" class="note"></p></section><section id="sg47Results" hidden><h2>Structural model &amp; seismic tie</h2><p class="note">Click any section to synchronize distance and depth. Local depth convolution, optionally with lateral PSF proxy; not migrated shot data. Vertical axes: depth (m).</p><h3>Lithology / stratigraphy</h3><canvas id="sg47Geo" width="1050" height="390" aria-label="Structural lithology section"></canvas><h3>Synthetic seismic depth image</h3><canvas id="sg47Seis" width="1050" height="390" aria-label="Synthetic depth seismic"></canvas><details><summary>Velocity damage proxy</summary><canvas id="sg47Damage" width="1050" height="390" aria-label="Prescribed damage proxy"></canvas></details><h3>Linked well logs</h3><p id="sg47Readout" class="note"></p><canvas id="sg47Logs" width="1050" height="460" aria-label="Linked stratigraphy, elastic properties, damage and seismic"></canvas></section><section id="pre46Results" hidden><h2>Prestack gather results</h2><p id="pre46ResultSummary" class="note"></p><p class="note">Multiple gathers use consecutive inline bins starting at the selected inline bin, at the same crossline. Export and AVA fit apply to the displayed gather.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end"><label>Display<select id="pre46Display"><option selected value="color">Color amplitude</option><option value="gray">Grayscale amplitude</option><option value="wiggle">Wiggle (positive fill)</option><option value="wiggleNeg">Wiggle (negative fill)</option></select></label><label>Traces per gather<input id="pre46ToolbarTraces" type="number" min="2" max="221" step="1" value="21"></label><label>Number of gathers<input id="pre46GatherCount" type="number" min="1" max="16" step="1" value="1"></label><button id="pre46ApplySampling" type="button">Update gathers</button><label>View gather<select id="pre46GatherSelect" aria-label="Select generated gather"></select></label><label>Amplitude gain<input id="pre46Gain" type="range" min=".25" max="20" step=".25" value="1"></label><label><input id="pre46Boost" type="checkbox"> Enhance weak arrivals</label><label>Horizontal zoom<input id="pre46ZoomX" type="range" min="1" max="10" step=".25" value="1"></label><label>Time zoom<input id="pre46ZoomT" type="range" min="1" max="10" step=".25" value="1"></label><button id="pre46ResetView" type="button">Reset view</button></div><div class="studio-plot-frame"><canvas id="pre46Canvas" width="1050" height="650" style="touch-action:none;cursor:crosshair" aria-label="Interactive prestack gather, time increasing downwards"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><div style="display:flex;align-items:center;gap:8px"><span>−</span><span id="pre46Legend" style="width:140px;height:10px;border:1px solid #b8cad6"></span><span>+</span></div><p class="note" id="pre46DisplayInfo"></p><p class="note">Click a trace to select it; drag to pan when zoomed. Display controls never modify exported amplitudes.</p><h3>Selected trace</h3><label for="pre46Pick">Trace index</label><input id="pre46Pick" type="range" min="0" max="20" step="1" value="0"><p id="pre46Selected" class="note"></p><canvas id="pre46Trace" width="1050" height="210" aria-label="Selected prestack trace"></canvas><details id="pre46EventDetails"><summary>Event reference table</summary><div style="overflow:auto;max-height:320px"><table><thead><tr><th>Interface</th><th>Time (s)</th><th>Angle (°)</th><th>Offset (m)</th><th>PP</th><th>PS</th></tr></thead><tbody id="pre46EventRows"></tbody></table></div></details></section><section id="labResults" hidden><h2>Laboratory results</h2><div class="studio-plot-frame studio-lab-frame"><canvas id="labCanvas" width="1050" height="520" hidden></canvas><svg id="studioLabAxes" class="studio-native-axes" aria-hidden="true" focusable="false" style="display:none"></svg></div><pre id="labResultText" style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere"></pre></section><section id="studioRGBResults" hidden><h2 title="RGB spectral decomposition">RGB spectrum</h2><div class="studio-rgb-tools studio-rgb-navigation"><label>Display <select id="studioRGBSlice"><option value="inline">Inline</option><option value="crossline">Crossline</option><option value="horizontal">Depth slice</option></select></label><label><span id="studioRGBIndexLabel">Inline</span> <input id="studioRGBIndex" type="range" min="0" max="0" step="1" value="0"><output id="studioRGBIndexValue">—</output></label><button id="studioRGBRefresh" type="button">Refresh slice</button><button id="studioRGBExport" type="button">Export PNG</button></div><div class="studio-rgb-tools"><label>Red gain <input id="studioRGBGainR" type="range" min="0" max="2" step=".05" value="1"></label><label>Green gain <input id="studioRGBGainG" type="range" min="0" max="2" step=".05" value="1"></label><label>Blue gain <input id="studioRGBGainB" type="range" min="0" max="2" step=".05" value="1"></label><label><input id="studioRGBSeis" type="checkbox">Seismic overlay</label><label>Opacity <input id="studioRGBSeisOpacity" type="range" min="0" max="100" value="35"></label><label><input id="studioRGBVp" type="checkbox">Velocity overlay</label><label>Opacity <input id="studioRGBVpOpacity" type="range" min="0" max="100" value="30"></label></div><div class="studio-plot-frame"><canvas id="studioRGBCanvas" width="1050" height="520" aria-label="RGB spectral decomposition section"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p id="studioRGBReport" class="note"></p></section><section id="tunResults" hidden><h2>Resolution &amp; tuning results</h2><canvas id="tunFigure" width="1200" height="780" style="width:100%;height:auto;background:#fff"></canvas><div id="tunTable" style="overflow:auto"></div><p class="note">Quarter wavelength is a conventional reference, not a universal resolution threshold. Peak-to-peak tuning depends on the chosen amplitude metric, wavelet and sampling. No noise, transmission losses, multiples or angle dependence are modeled.</p></section><footer class="app-footer studio-footer"><div class="footer-identity"><span>SeisModel Studio v8.0.0 / Experimental seismic modeling</span><strong>Created by Ameur Hamdane</strong><a href="#license">License</a></div><details id="references"><summary>References, documentation &amp; license</summary><div class="footer-docs"><p class="note">All 50 geological choices are custom structural styles or locally generated analogues, not original grids. Regional Angola, North Sea and Brazil presets are illustrative regional styles, not named benchmark datasets.</p><p><a href="https://wiki.seg.org/wiki/Open_data" rel="noopener" style="color:var(--accent)" target="_blank">Marmousi / Marmousi2, BP 2004 / 2007, Hess VTI, Sigsbee 2A, SEG/EAGE Salt &amp; Overthrust, F3 Netherlands</a></p><p><a href="https://seg.org/seam/open-data/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Phase I and Gulf deepwater benchmark context</a></p><p><a href="https://openfwi-lanl.github.io/docs/data.html" rel="noopener" style="color:var(--accent)" target="_blank">OpenFWI FlatVel, CurveVel, FlatFault, CurveFault, Kimberlina-CO2 and 3D Kimberlina</a></p><p><a href="https://seg.org/seam/foothills-model/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Foothills model</a></p><h3>Additional geological context</h3><p class="note">The 24 new structural, depositional, overburden and regional models are original procedural interpretations, not reproductions of published velocity grids. The following institutional resources provide general geological context, not numerical source data.</p><p><a href="https://www.usgs.gov/programs/energy-resources-program" rel="noopener" target="_blank">USGS Energy Resources Program — regional basin and petroleum geology context</a></p><p><a href="https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program" rel="noopener" target="_blank">USGS Coastal and Marine Hazards and Resources Program — marine geology and sedimentary processes</a></p><p><a href="https://www.usgs.gov/programs/volcano-hazards-program" rel="noopener" target="_blank">USGS Volcano Hazards Program — volcanic geology context</a></p><p><a href="https://www.usgs.gov/mission-areas/water-resources" rel="noopener" target="_blank">USGS Water Resources — karst and subsurface hydrology context</a></p><h3 title="Technical references">References</h3><p class="note">Format specifications and general scientific background; these links do not establish validation of the experimental implementation.</p><p><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html" target="_blank" rel="noopener">NumPy NPY file format</a></p><p><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a></p><p><a href="https://seg.org/technical-standards/" target="_blank" rel="noopener">SEG technical standards</a></p><p><a href="https://wiki.seg.org/wiki/Seismic_Data_Analysis" target="_blank" rel="noopener">SEG Wiki — Seismic Data Analysis</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener">MDN Web Workers</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank" rel="noopener">MDN File System API</a></p><h3>Seismic attribute methods</h3><p class="note">References provide methodological background for independent implementations and simplified proxies.</p><p><a href="https://doi.org/10.1190/1.1440994" target="_blank" rel="noopener">Taner, Koehler &amp; Sheriff (1979), Complex seismic trace analysis</a></p><p><a href="https://doi.org/10.1190/1.1444415" target="_blank" rel="noopener">Marfurt et al. (1998), 3-D seismic attributes using a semblance-based coherency algorithm</a></p><p><a href="https://doi.org/10.1190/1.1438295" target="_blank" rel="noopener">Partyka, Gridley &amp; Lopez (1999), Interpretational applications of spectral decomposition in reservoir characterization</a></p><p><a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick, Shanmugam &amp; Dinstein (1973), Textural features for image classification</a></p><h3>Project documentation</h3><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Practical tutorial and user guide — all workflow tabs</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ATTRIBUTES.md" target="_blank" rel="noopener">Advanced attribute methods</a></p><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/README.md" target="_blank" rel="noopener">User guide / README</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TEST-RESULTS.md" target="_blank" rel="noopener">Validation history</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ROADMAP.md" target="_blank" rel="noopener">Development roadmap</a></p><details id="license"><summary>Proprietary software / Copyright (c) 2026 Ameur Hamdane</summary><pre>SeisModel Studio — Proprietary Software
 
 Copyright (c) 2026 Ameur Hamdane. All rights reserved.
 
@@ -3601,7 +3601,7 @@ function parquetParts(d,kind){
   groups.push([field(1,A,list(T,chunks)),field(2,L,total),field(3,L,count),field(5,L,groupOffset),field(6,L,total)]);
  }
  const metadata={dataset:d.attribute||kind,domain:c.domain,shape:[c.ny,c.nx,c.ns],dimension:c.dim,axis_order:'inline,crossline,sample',sample_interval:c.domain==='Depth'?c.dz:c.dt/1000,vertical_unit:c.domain==='Depth'?'m':'s',value_unit:d.attributeUnit|| (kind==='velocity'?'m/s':kind==='density'?'g/cm3':kind==='impedance'?'MRayl':'relative amplitude'),first_inline:c.il,first_crossline:c.xl,line_step:c.step,dx:c.dx,dy:c.dy,origin_x:c.x0,origin_y:c.y0,azimuth:c.az,structure:c.structure};
- metadata.exporter_version='7.4.0';
+ metadata.exporter_version='8.0.0';
  if(kind==='seismic'&&!d.attribute){
   metadata.model_method=c.modelMethod;
   metadata.random_seed=c.seed;
@@ -3609,13 +3609,13 @@ function parquetParts(d,kind){
   metadata.configured_frequency_hz=c.freq;
  }
  const kv=Object.entries(metadata).map(([k,v])=>[field(1,S,k),field(2,S,typeof v==='string'?v:JSON.stringify(v))]);
- const footer=compact([field(1,I,1),field(2,A,list(T,schema)),field(3,L,n),field(4,A,list(T,groups)),field(5,A,list(T,kv)),field(6,S,'SeisModel Studio 7.4.0')]);
+ const footer=compact([field(1,I,1),field(2,A,list(T,schema)),field(3,L,n),field(4,A,list(T,groups)),field(5,A,list(T,kv)),field(6,S,'SeisModel Studio 8.0.0')]);
  const length=new Uint8Array(4);new DataView(length.buffer).setUint32(0,footer.length,true);parts.push(footer,length,magic);return parts;
 }
 function exportArray(d,kind,format){const data=kind==='seismic'?d:velocityData(d.c,kind),name=(kind==='seismic'?'synthetic':kind==='velocity'?'interval_velocity':kind==='impedance'?'acoustic_impedance':kind)+'_'+data.c.domain.toLowerCase();if(format==='npy')download(name+'.npy',numpyParts(data));else download(name+'.parquet',parquetParts(data,kind));}
 
 for(const [id,format] of [['exportNpy','npy'],['exportParquet','parquet']])$(id).onclick=()=>{const kind=$('arrayDataset').value;return (kind==='seismic'?requireSeismicExport(d=>exportArray(d,kind,format)):requireData(d=>exportArray(d,kind,format)))();};
-function traceHeader(d,su,kind){const c=d.c,le=su,b=new ArrayBuffer(su?0:3600),v=new DataView(b),bytes=new Uint8Array(b),i16=(p,x)=>v.setInt16(p,x,le),u16=(p,x)=>v.setUint16(p,x,le);if(!su){let lines=[d.attribute?'SEISMIC ATTRIBUTE '+d.attribute.toUpperCase():kind==='density'?'DENSITY (G/CM3) - SEISMODEL STUDIO':kind==='impedance'?'ACOUSTIC IMPEDANCE (MRAYL) - SEISMODEL STUDIO':kind==='velocity'?'INTERVAL P-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':'SYNTHETIC SEISMIC - SEISMODEL STUDIO','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN','MODE: '+c.dim+' '+c.stack+' '+c.stage,kind==='density'?'DENSITY IN G/CM3':kind==='impedance'?'ACOUSTIC IMPEDANCE IN MRAYL':kind==='velocity'?'INTERVAL VP IN M/S; NOT RMS OR STACKING VELOCITY':'CMP-CENTERED APPROXIMATE REFLECTIVITY MODEL','INLINE BYTE 189; CROSSLINE BYTE 193; XY METRES; SCALAR -100','SAMPLE INTERVAL '+(c.domain==='Depth'?'MM (DEPTH CONVENTION) ':'US ')+headerStep(c)+'; SAMPLES '+c.ns,'SYNTHETIC DATA ONLY - NOT FIELD ACQUISITION',`ORIGIN X ${c.x0} Y ${c.y0}; AZIMUTH ${c.az} DEG CLOCKWISE FROM NORTH`,`BIN SIZE ALONG IL ${c.dx} M; ALONG XL ${c.dy} M`,c.domain==='Depth'?'DEPTH METRES FROM MODEL DATUM; SET DEPTH DOMAIN ON IMPORT':'TIME SECONDS FROM DATUM'];if(c.regional)lines.splice(5,0,'REGIONAL / '+(c.regional.seabed?.mode==='constant'?'ASSIGNED SEABED':c.regional.regionId===regionalDefaultId?'EMODNET DTM 2024':'NOAA ETOPO 2022')+' / '+c.regional.source.datum+' / '+regionalCrs(c.regional.zone,c.regional.south),'ASSIGNED INTERVAL PROPERTIES; SEE REGIONAL MODEL PROVENANCE');if(d.attributeUnit)lines.splice(4,0,'ATTRIBUTE UNITS: '+d.attributeUnit);lines.push('EXPORTED BY SEISMODEL STUDIO 7.4.0');
+function traceHeader(d,su,kind){const c=d.c,le=su,b=new ArrayBuffer(su?0:3600),v=new DataView(b),bytes=new Uint8Array(b),i16=(p,x)=>v.setInt16(p,x,le),u16=(p,x)=>v.setUint16(p,x,le);if(!su){let lines=[d.attribute?'SEISMIC ATTRIBUTE '+d.attribute.toUpperCase():kind==='density'?'DENSITY (G/CM3) - SEISMODEL STUDIO':kind==='impedance'?'ACOUSTIC IMPEDANCE (MRAYL) - SEISMODEL STUDIO':kind==='velocity'?'INTERVAL P-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':'SYNTHETIC SEISMIC - SEISMODEL STUDIO','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN','MODE: '+c.dim+' '+c.stack+' '+c.stage,kind==='density'?'DENSITY IN G/CM3':kind==='impedance'?'ACOUSTIC IMPEDANCE IN MRAYL':kind==='velocity'?'INTERVAL VP IN M/S; NOT RMS OR STACKING VELOCITY':'CMP-CENTERED APPROXIMATE REFLECTIVITY MODEL','INLINE BYTE 189; CROSSLINE BYTE 193; XY METRES; SCALAR -100','SAMPLE INTERVAL '+(c.domain==='Depth'?'MM (DEPTH CONVENTION) ':'US ')+headerStep(c)+'; SAMPLES '+c.ns,'SYNTHETIC DATA ONLY - NOT FIELD ACQUISITION',`ORIGIN X ${c.x0} Y ${c.y0}; AZIMUTH ${c.az} DEG CLOCKWISE FROM NORTH`,`BIN SIZE ALONG IL ${c.dx} M; ALONG XL ${c.dy} M`,c.domain==='Depth'?'DEPTH METRES FROM MODEL DATUM; SET DEPTH DOMAIN ON IMPORT':'TIME SECONDS FROM DATUM'];if(c.regional)lines.splice(5,0,'REGIONAL / '+(c.regional.seabed?.mode==='constant'?'ASSIGNED SEABED':c.regional.regionId===regionalDefaultId?'EMODNET DTM 2024':'NOAA ETOPO 2022')+' / '+c.regional.source.datum+' / '+regionalCrs(c.regional.zone,c.regional.south),'ASSIGNED INTERVAL PROPERTIES; SEE REGIONAL MODEL PROVENANCE');if(d.attributeUnit)lines.splice(4,0,'ATTRIBUTE UNITS: '+d.attributeUnit);lines.push('EXPORTED BY SEISMODEL STUDIO 8.0.0');
 if(kind==='seismic'&&!d.attribute){
  lines.push('MODEL METHOD '+c.modelMethod+' / SEED '+c.seed,
             'WAVELET '+c.wave+' / CONFIGURED FREQUENCY '+c.freq+' HZ');
@@ -5140,7 +5140,7 @@ function procMove(delta){const i=procSelected(),j=i+delta;if(i<0||j<0||j>=procSt
 e('procUp').onclick=procEdit(()=>procMove(-1));e('procDown').onclick=procEdit(()=>procMove(1));
 e('procClear').onclick=procEdit(()=>{procStages=[];procRefresh();});
 e('procOriginal').onchange=procEdit(()=>{e('procSourceNote').hidden=e('procOriginal').checked;});
-e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'7.4.0',
+e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'8.0.0',
  domain:procDomain,sampling:procSampling,samplingUnit:procDomain==='Depth'?'m':'s',
  startFromOriginal:e('procOriginal').checked,stages:procStages},null,2)],'application/json');});
 e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.filter(s=>!s.bypass).map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Enable a stage before running.');for(const s of stages){const p=s.params;if(advancedFx.has(s.op))advancedFx.check(s.op,p,original.c);if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
@@ -6071,7 +6071,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed / v7.4.0',
+            passed+'/'+rows.length+' passed / v8.0.0',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -6079,8 +6079,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' / limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['7.4.0',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-7.4.0.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['8.0.0',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-8.0.0.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted / '+e.message}
 };
@@ -8665,6 +8665,8 @@ const studioHelpEntries = [
   ["Wavelets & synthetics", "Depth-domain wavelet", "τ = 2(z−zₖ)/Vₖ", "Convert local depth separation to wavelet time using the incident P velocity.", ""],
   ["Wavelets & synthetics", "Converted PS events", "tPS = zw/1500 + (tPP−tw)/2 + Σ h/Vs", "Use down-going P and up-going S intervals for selected interfaces. The converted-event control scales amplitude.", ""],
   ["Wavelets & synthetics", "Surface multiples", "tₙ = (n+1)t₀, Aₙ = R(−m)ⁿ", "Repeat a primary at integer travel times with multiple strength m.", ""],
+  ["Wavelets & synthetics", "Wave-equation shot gathers", "∂p/∂t = −ρv² ∇·u, ∂u/∂t = −∇p/ρ", "Acoustic finite differences on the selected inline. Eighth order in space with absorbing layers and an optional free surface.", ""],
+  ["Wavelets & synthetics", "Exploding-reflector section", "v′ = v/2, p(x, z, 0) ∝ R(x, z)", "Unmigrated zero-offset section from one simulation. Vertical reflectivity radiates at time zero.", ""],
   ["Wavelets & synthetics", "Internal multiples", "t = 2tₖ−tₖ₋₁, A = −mRₖ²Rₖ₋₁", "Add the first-order multiple between consecutive reflectors. 100% keeps the reflection-coefficient product and omits transmission loss.", ""],
   ["Wavelets & synthetics", "Water reverberations", "tₙ = (n+1)tw, Aₙ = m Rw(−Rw)ⁿ", "Rw is seabed reflectivity. The free surface reverses polarity.", ""],
   ["Wavelets & synthetics", "Point spread function (PSF)", "s′ = Σ wᵢsᵢ / Σ wᵢ, wᵢ = exp(−rᵢ²/2σ²)", "Blend nearby traces with a lateral Gaussian measured in bins.", ""],
@@ -11117,7 +11119,7 @@ $('qSummaryJSON').onclick=()=>{
     }
     const requested=targets*expected;
     const report={
-        schema:'seismodel.inline-qc/1',applicationVersion:'7.4.0',
+        schema:'seismodel.inline-qc/1',applicationVersion:'8.0.0',
         model:{method:source.modelMethod,structure:c.structure,seed:c.seed,domain:c.domain,
             sampleInterval:state.time?c.dt:c.dz,sampleUnit:state.time?'ms':'m',
             wavelet:c.wave,frequencyHz:state.f},
@@ -12151,6 +12153,7 @@ function step(i){
 for(const [i,name,ico] of [[6,'Processing','wave'],[9,'Interpretation','pick'],[7,'Rock physics','lab'],[13,'Prestack','layers'],[11,'Project lab','clock']]){
  const btn=button(tools,null,name,ico,()=>step(i),true);toolActions.push([btn,i]);
 }
+button(models,"wsWave","Wave equation","wave",()=>{},true);
 button(tools,"wsScience","Scientific labs","lab",()=>by("scienceLab").showModal(),true);
 button(tools,'wsQC','Advanced QC','qc',()=>by('openQuality').click(),true);
 button(data,'wsSeismic','Seismic section','wave',()=>layout('seismic'),true);
@@ -14960,6 +14963,427 @@ for(const [name,fn] of [actions[0][1][3],actions[1][1][0]]){
  $('fxRun').onclick=()=>transfer(true);
  new ResizeObserver(paint).observe($('fxWave'));
  document.addEventListener('seismodel-generated',()=>{if(lab.open)invalidate('Model changed. Close and reopen the preview.')});
+})();
+</script>
+
+<style>
+#waveLab{width:min(1240px,97vw);max-height:95dvh;overflow:auto;padding:16px}
+#waveLab .waveLayout{display:grid;grid-template-columns:minmax(230px,265px) minmax(0,1fr);gap:16px}
+#waveLab .waveLayout>*{min-width:0}
+#waveLab label{display:block;font-size:12px;color:var(--text);margin:0}
+#waveLab :is(input:not([type=checkbox]):not([type=range]),select){display:block;width:100%;margin-top:3px;font:inherit;font-size:12px;min-height:28px}
+#waveLab button{width:auto;font-size:12px;min-height:30px}
+#waveForm fieldset{display:grid;grid-template-columns:1fr 1fr;gap:9px;border:0;padding:0;margin:0 0 10px;min-width:0}
+#waveForm .wide{grid-column:1/-1}
+#waveForm .check{display:flex;align-items:center;gap:7px}
+#waveForm .check input{width:auto;margin:0}
+#waveLab p{font-size:12px;line-height:1.5;margin:6px 0;color:var(--muted)}
+#waveLab #waveStatus[data-error]{color:var(--ws-danger)}
+#waveLab progress{width:100%}
+#waveLab label output{display:inline;font:inherit;padding:0;margin:0 0 0 4px;border:0;background:none;min-height:0}
+#waveLab .wavePlots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#waveLab .wavePlots>div{min-width:0}
+#waveLab h3{font-size:12px;margin:0 0 5px}
+#waveLab canvas{display:block;width:100%;height:clamp(230px,50vh,480px);background:#101926;border-radius:4px}
+#waveLab .waveBar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
+#waveLab .waveBar label{flex:1 1 110px}
+#waveLab input[type=range]{width:100%}
+#waveLab #waveRun{width:100%!important;background:var(--ws-primary)!important;color:white!important}
+@media(max-width:820px){#waveLab .waveLayout,#waveLab .wavePlots{grid-template-columns:minmax(0,1fr)}#waveLab{padding:11px}}
+</style>
+<dialog class="studioLibrary" id="waveLab" aria-labelledby="waveTitle">
+<div class="libRow"><h2 id="waveTitle">Wave-equation modelling</h2><button type="button" id="waveClose">Close</button></div>
+<div class="waveLayout">
+<form id="waveForm" novalidate>
+<fieldset id="waveFields">
+<label class="wide">Experiment<select id="waveMode"><option value="shot">Shot gathers</option><option value="zero">Zero-offset section (unmigrated)</option></select></label>
+<label class="wide" id="waveLineBox">Inline<input type="number" id="waveLine" required></label>
+<label>Peak frequency (Hz)<input type="number" id="waveFreq" value="15" min="2" max="80" step="any" required></label>
+<label>Record (s)<input type="number" id="waveRecord" value="3" min="0.1" max="12" step="any" required></label>
+<label>Output interval (ms)<select id="waveSample"><option>1</option><option>2</option><option selected>4</option></select></label>
+<label>Side padding (m)<input type="number" id="waveSide" value="500" min="0" max="10000" step="any" required></label>
+<label class="wide check"><input type="checkbox" id="waveFree" checked>Free surface (ghosts and surface multiples)</label>
+</fieldset>
+<fieldset id="waveShotFields">
+<label>First shot X (m)<input type="number" id="waveX" min="0" step="any" required></label>
+<label>Source depth (m)<input type="number" id="waveSZ" value="8" min="0" step="any" required></label>
+<label>Shots<input type="number" id="waveShots" value="1" min="1" max="200" step="1" required></label>
+<label>Shot spacing (m)<input type="number" id="waveStep" value="100" min="0" step="any" required></label>
+<label class="wide">Receiver depth (m)<input type="number" id="waveRZ" value="8" min="0" step="any" required></label>
+</fieldset>
+<button type="submit" id="waveRun" data-ui-role="primary">Run</button>
+<p id="wavePlanText"></p>
+<progress id="waveProgress" max="1" value="0" hidden></progress>
+<p id="waveStatus" role="status"></p>
+</form>
+<div>
+<div class="wavePlots">
+<div><h3 id="waveGatherTitle">Seismic</h3><canvas id="waveGather" role="img" aria-label="Modelled seismic traces"></canvas></div>
+<div><h3 id="waveMovieTitle">Wavefield over velocity model</h3><canvas id="waveMovie" role="img" aria-label="Pressure wavefield over the velocity model"></canvas></div>
+</div>
+<div class="waveBar">
+<label>Shot<select id="waveShot" disabled></select></label>
+<label>Display gain<input type="range" id="waveGain" min="-1" max="3" step="0.05" value="0.6"></label>
+<label>Time gain (power)<input type="range" id="waveTGain" min="0" max="3" step="0.1" value="1.5"></label>
+<label>Wavefield time <output id="waveTime"></output><input type="range" id="waveFrame" min="0" max="0" value="0" disabled></label>
+<button type="button" id="wavePlay" disabled>Play</button>
+<button type="button" id="waveExport" disabled>Export SEG-Y</button>
+</div>
+<p id="waveNote"></p>
+</div>
+</div>
+</dialog>
+<script>// Generated from src/wave-kernel.c by scripts/build-wave-kernel.mjs.
+const waveKernel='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';
+
+// 2D variable-density acoustic modelling on the current earth model.
+// First-order pressure/velocity system, eighth order in space on a staggered
+// grid, second order in time, split-field perfectly matched layers.
+// Everything here is self-contained so it can run in a worker.
+const waveLimits={points:4.5,band:2.5,cells:6e6,work:6e10,pml:20};
+
+// Choose spacing from the slowest velocity and time step from the fastest.
+function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,shots=1}){
+ if(![width,depth,dx,vmin,vmax,freq,record,sample].every(v=>Number.isFinite(v)&&v>0)||!(side>=0))throw Error('Check wave equation settings.');
+ if(freq*waveLimits.band>=500/sample)throw Error('Output interval is too coarse for '+freq+' Hz. Use '+Math.floor(500/(freq*waveLimits.band)*.95*4)/4+' ms or less.');
+ const target=vmin/(freq*waveLimits.band*waveLimits.points);
+ // Keep survey bins on grid nodes.
+ const h=target>=dx?dx*Math.floor(target/dx+1e-9):dx/Math.ceil(dx/target-1e-9);
+ const stable=.9*h/(vmax*Math.SQRT2*1.2863),every=Math.ceil(sample/1000/stable),dt=sample/1000/every;
+ const pad=Math.ceil(side/h),n=waveLimits.pml,nx=Math.floor(width/h+1e-9)+1+2*pad,nz=Math.ceil(depth/h)+1;
+ const delay=1.5/freq,lead=Math.ceil(delay/dt),ns=Math.floor(record*1000/sample+1e-9)+1,nt=lead+(ns-1)*every;
+ const cells=(nx+2*n)*(nz+(free?1:2)*n);
+ if(cells>waveLimits.cells)throw Error('Grid of '+(cells/1e6).toFixed(1)+' million cells exceeds '+waveLimits.cells/1e6+' million. Reduce frequency, depth or side padding.');
+ if(cells*nt*shots>waveLimits.work)throw Error('This run is too large ('+(cells*nt*shots/1e9).toFixed(0)+' billion cell updates, limit '+waveLimits.work/1e9+'). Reduce frequency, record length or shots.');
+ return {h,dt,every,nx,nz,pad,ns,nt,lead,freq,sample,free,cells,points:vmin/(freq*waveLimits.band*h)};
+}
+
+// Leapfrog stepping propagates true frequency W at w = 2/dt·asin(W dt/2).
+// Reading each spectrum at w removes that known time dispersion. Only the
+// difference is added, so record edges do not ring.
+function waveTimeCorrection(traces,ns,sample,dt,high){
+ const T=ns*sample/1000,nf=Math.ceil(Math.min(high,.45/(sample/1000))*2*T),forward=[new Float32Array(nf*ns),new Float32Array(nf*ns),new Float32Array(nf*ns),new Float32Array(nf*ns)];
+ for(let k=1;k<nf;k++){
+  const W=Math.PI*k/T,w=2/dt*Math.asin(Math.min(1,W*dt/2));
+  for(let j=0;j<ns;j++){const t=j*sample/1000,o=k*ns+j;forward[0][o]=Math.cos(W*t);forward[1][o]=Math.sin(W*t);forward[2][o]=Math.cos(w*t);forward[3][o]=Math.sin(w*t);}
+ }
+ const [C,S,c,s]=forward;
+ for(let i=0;i<traces.length;i+=ns){
+  const a=traces.subarray(i,i+ns),add=new Float64Array(ns);
+  for(let k=1;k<nf;k++){
+   let x=0,y=0;const o=k*ns;
+   for(let j=0;j<ns;j++){const v=a[j];x+=v*(c[o+j]-C[o+j]);y+=v*(s[o+j]-S[o+j]);}
+   for(let j=0;j<ns;j++)add[j]+=x*C[o+j]+y*S[o+j];
+  }
+  for(let j=0;j<ns;j++)a[j]+=add[j]/ns;
+ }
+}
+
+// Vectorized WebAssembly loops where available. Returns null to use JavaScript.
+function waveCompiled(floats){
+ try{
+  const start=65536,memory=new WebAssembly.Memory({initial:Math.ceil((start+floats*4)/65536)+2});
+  const bytes=Uint8Array.from(atob(waveKernel),c=>c.charCodeAt(0));
+  const {velocity,pressure}=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env:{memory}}).exports;
+  let next=start;
+  return {velocity,pressure,array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
+ }catch{return null;}
+}
+
+// p: plan. vp, rho: x-major model samples. shot {x,z} in nodes, or reflect: reflectivity per node.
+function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,frames=0,compiled=true},progress=()=>{}){
+ const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=20,H=4;
+ if(vp.length!==nx*nz||rho.length!==nx*nz||reflect&&reflect.length!==nx*nz)throw Error('Model does not match the grid.');
+ const low=free?1:0;
+ if(!Number.isInteger(receiverZ)||receiverZ<low||receiverZ>=nz)throw Error('Receiver depth is outside the model.');
+ if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.x)&&Number.isInteger(shot.z)&&shot.x>=0&&shot.x<nx&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
+ const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
+ const kernel=compiled?waveCompiled(8*N+4*(X+Z)+64):null,array=n=>kernel?kernel.array(n):new Float32Array(n);
+ const K=array(N),bx=array(N),bz=array(N),r=new Float32Array(N).fill(1);
+ let vmax=0;
+ for(let i=0;i<X;i++)for(let j=0;j<Z;j++){
+  const q=Math.max(0,Math.min(nx-1,i-n))*nz+Math.max(0,Math.min(nz-1,j-top)),v=vp[q],d=rho[q],k=at(i,j);
+  if(!(v>0&&d>0&&Number.isFinite(v*d)))throw Error('Invalid velocity or density.');
+  if(v>vmax)vmax=v;K[k]=d*v*v*dt/h;r[k]=d;
+ }
+ if(vmax*dt/h*Math.SQRT2*1.2863>=1)throw Error('Unstable time step.');
+ for(let i=0;i<X;i++)for(let j=0;j<Z;j++){
+  const k=at(i,j);
+  bx[k]=2*dt/h/(r[k]+(i<X-1?r[k+S]:r[k]));bz[k]=2*dt/h/(r[k]+(j<Z-1?r[k+1]:r[k]));
+ }
+ // Damping at integer and half nodes. a multiplies the old value, b the update.
+ const d0=3*vmax*Math.log(1e6)/(2*n*h);
+ const taper=(count,first,last)=>{
+  const a=[array(count),array(count)],b=[array(count),array(count)];
+  for(let e=0;e<2;e++)for(let i=0;i<count;i++){
+   const x=i+e/2,u=Math.max(first?(n-x)/n:0,last?(x-(count-1-n))/n:0,0),d=d0*u*u*dt;
+   a[e][i]=Math.exp(-d);b[e][i]=Math.exp(-d/2);
+  }
+  return {a,b};
+ };
+ const tx=taper(X,true,true),tz=taper(Z,!free,true),[za0,za1]=tz.a,[zb0,zb1]=tz.b;
+ const P=array(N),px=array(N),pz=array(N),vx=array(N),vz=array(N);
+ const c1=1225/1024,c2=-245/3072,c3=49/5120,c4=-5/7168,S2=2*S,S3=3*S,S4=4*S;
+ const traces=new Float32Array(nx*ns),movie=[];
+ const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
+ const source=[];
+ // q integrates to a Ricker pressure. The scale gives p = 1/(2π)∫w(t − r cosh(u)/v)du in a uniform medium.
+ if(shot){const k=at(shot.x+n,shot.z+top);source.push([k,K[k]*h/(r[k]*h*h)]);}
+ // Exploding reflectors: each row radiates R·w(t) both ways in a constant-impedance medium.
+ else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const R=reflect[i*nz+j];if(R){const k=at(i+n,j+top);source.push([k,K[k]*2*R/(r[k]*vp[i*nz+j])]);}}
+ for(let t=0;t<=nt;t++){
+  // Pressure at time index t is current here; zero time is after the source delay.
+  const s=t-lead;
+  if(s>=0&&s%every===0){
+   const j=s/every;
+   for(let i=0;i<nx;i++)traces[i*ns+j]=P[at(i+n,receiverZ+top)];
+   if(gap&&j%gap===0&&movie.length<=frames){const f=new Float32Array(mx*mz);for(let i=0;i<mx;i++)for(let q=0;q<mz;q++)f[i*mz+q]=P[at(i*step+n,q*step+top)];movie.push({time:j*p.sample,data:f});}
+  }
+  if(t===nt)break;
+  // Skip nodes the fastest wave cannot have reached yet.
+  const reach=shot?Math.ceil(vmax*t*dt/h)+12:X+Z,i0=shot?Math.max(0,shot.x+n-reach):0,i1=shot?Math.min(X,shot.x+n+reach+1):X,j0=shot?Math.max(0,shot.z+top-reach):0,j1=shot?Math.min(Z,shot.z+top+reach+1):Z;
+  if(free)for(let i=0;i<X;i++){const k=at(i,0);P[k]=px[k]=pz[k]=0;for(let e=1;e<=H;e++)P[k-e]=-P[k+e];}
+  if(kernel)kernel.velocity(S,i0,i1,j0,j1,...[P,vx,vz,bx,bz,tx.a[1],tx.b[1],za1,zb1].map(a=>a.byteOffset));
+  else for(let i=i0;i<i1;i++){
+   const a=tx.a[1][i],b=tx.b[1][i],base=at(i,0);
+   for(let j=j0;j<j1;j++){
+    const k=base+j,q=P[k],u=P[k+1];
+    vx[k]=a*vx[k]-b*bx[k]*(c1*(P[k+S]-q)+c2*(P[k+S2]-P[k-S])+c3*(P[k+S3]-P[k-S2])+c4*(P[k+S4]-P[k-S3]));
+    vz[k]=za1[j]*vz[k]-zb1[j]*bz[k]*(c1*(u-q)+c2*(P[k+2]-P[k-1])+c3*(P[k+3]-P[k-2])+c4*(P[k+4]-P[k-3]));
+   }
+  }
+  if(free)for(let i=0;i<X;i++){const k=at(i,0);for(let e=1;e<=H;e++)vz[k-e]=vz[k+e-1];}
+  if(kernel)kernel.pressure(S,i0,i1,j0,j1,...[P,px,pz,vx,vz,K,tx.a[0],tx.b[0],za0,zb0].map(a=>a.byteOffset));
+  else for(let i=i0;i<i1;i++){
+   const a=tx.a[0][i],b=tx.b[0][i],base=at(i,0);
+   for(let j=j0;j<j1;j++){
+    const k=base+j,g=K[k];
+    const m=a*px[k]-b*g*(c1*(vx[k]-vx[k-S])+c2*(vx[k+S]-vx[k-S2])+c3*(vx[k+S2]-vx[k-S3])+c4*(vx[k+S3]-vx[k-S4]));
+    const o=za0[j]*pz[k]-zb0[j]*g*(c1*(vz[k]-vz[k-1])+c2*(vz[k+1]-vz[k-2])+c3*(vz[k+2]-vz[k-3])+c4*(vz[k+3]-vz[k-4]));
+    px[k]=m;pz[k]=o;P[k]=m+o;
+   }
+  }
+  const time=(t+.5-lead)*dt,y=(Math.PI*freq*time)**2;
+  if(y<60){const w=shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);for(const [k,g] of source){const u=g*w/2;px[k]+=u;pz[k]+=u;P[k]+=2*u;}}
+  if(t%50===0)progress(t/nt);
+ }
+ waveTimeCorrection(traces,ns,p.sample,dt,freq*4);
+ for(let i=0;i<traces.length;i++)if(!Number.isFinite(traces[i]))throw Error('Wavefield became non-finite.');
+ return {traces,movie,mx,mz,step,compiled:!!kernel};
+}
+
+// Exploding-reflector medium: half velocity, constant impedance, vertical reflectivity.
+function waveReflectors(vp,rho,nx,nz){
+ const v=new Float32Array(vp.length),d=new Float32Array(vp.length),reflect=new Float32Array(vp.length);
+ for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+  const k=i*nz+j;v[k]=vp[k]/2;d[k]=2000/v[k];
+  if(j){const a=vp[k-1]*rho[k-1],b=vp[k]*rho[k];reflect[k]=(b-a)/(b+a);}
+ }
+ return {vp:v,rho:d,reflect};
+}
+
+// SEG-Y Rev 1, big-endian IEEE. Each trace: {data, ffid, channel, offset, sx, sy, gx, gy, sourceDepth, receiverDepth, cdp, il}.
+function waveSegy(traces,ns,sample,lines){
+ const stride=240+4*ns,b=new ArrayBuffer(3600+traces.length*stride),v=new DataView(b),bytes=new Uint8Array(b),u=Math.round(sample*1000);
+ for(let i=0;i<40;i++){const line=('C'+String(i+1).padStart(2,'0')+' '+(i===39?'END TEXTUAL HEADER':lines[i]||'')).padEnd(80).slice(0,80);for(let j=0;j<80;j++)bytes[i*80+j]=line.charCodeAt(j)&127;}
+ v.setInt16(3212,Math.min(32767,traces.length));v.setUint16(3216,u);v.setUint16(3220,ns);v.setInt16(3224,5);v.setInt16(3254,1);v.setUint16(3500,256);v.setInt16(3502,1);
+ const i32=(p,x)=>v.setInt32(p,Math.round(x));
+ traces.forEach((t,i)=>{
+  const o=3600+i*stride;
+  i32(o,i+1);i32(o+4,i+1);i32(o+8,t.ffid);i32(o+12,t.channel);i32(o+20,t.cdp);v.setInt16(o+28,1);
+  i32(o+36,t.offset);i32(o+40,-t.receiverDepth*100);i32(o+48,t.sourceDepth*100);v.setInt16(o+68,-100);v.setInt16(o+70,-100);
+  [t.sx,t.sy,t.gx,t.gy].forEach((x,j)=>i32(o+72+4*j,x*100));v.setInt16(o+88,1);
+  v.setUint16(o+114,ns);v.setUint16(o+116,u);i32(o+180,(t.sx+t.gx)*50);i32(o+184,(t.sy+t.gy)*50);i32(o+188,t.il);i32(o+192,t.cdp);
+  for(let j=0;j<ns;j++)v.setFloat32(o+240+4*j,t.data[j]);
+ });
+ return b;
+}
+function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveSolve+'\nself.onmessage=({data:m})=>{try{const r=waveSolve(m.plan,m.vp,m.rho,m.options,f=>self.postMessage({progress:f}));self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}
+
+(()=>{
+ const lab=$('waveLab'),fields=['waveLine','waveFreq','waveRecord','waveSide'],shotFields=['waveX','waveSZ','waveShots','waveStep','waveRZ'];
+ let result=null,job=0,workers=[],timer=0,rate=5,known=null;
+ const n=id=>{const el=$(id);if(!el.value||!el.checkValidity())throw Error('Check '+el.labels[0].firstChild.textContent.trim().toLowerCase()+'.');return Number(el.value);};
+ const fmt=(v,d=3)=>Number(v.toPrecision(d));
+ const status=(text,error)=>{$('waveStatus').textContent=text;$('waveStatus').toggleAttribute('data-error',!!error);};
+ function dataset(){if(!D||busy||liveDirty)throw Error('Generate an up-to-date model first.');return D.c;}
+ function extents(c){return {width:(c.nx-1)*c.dx,depth:c.importGrid?(c.importGrid.nz-1)*c.importGrid.dz:c.maxDepth};}
+ // Column sampler at any distance along the inline, clamped to the survey.
+ function column(c,x,y){const i=Math.max(0,Math.min(c.nx-1,x/c.dx));return c.importGrid?{x:i,y}:earthColumn(c,i,y);}
+ // Velocity range on a coarse scan fixes the grid before the fine model is built.
+ function range(c,y){
+  if(known?.c===c&&known.y===y)return known;
+  const {width,depth}=extents(c),cols=Math.min(c.nx,160);let vmin=Infinity,vmax=0;
+  for(let i=0;i<cols;i++){
+   const col=column(c,cols>1?i*width/(cols-1):0,y);
+   for(let z=0;z<=depth;z+=Math.max(2,depth/1500)){const v=earthMaterial(c,col,z)[0];if(v<vmin)vmin=v;if(v>vmax)vmax=v;}
+  }
+  return known={c,y,vmin,vmax};
+ }
+ function settings(){
+  const c=dataset(),zero=$('waveMode').value==='zero',line=n('waveLine'),y=c.ny>1?(line-c.il)/c.step:0;
+  if(!Number.isInteger(y)||y<0||y>=c.ny)throw Error('Choose an inline on the survey grid.');
+  if(c.nx<2)throw Error('At least two crosslines are required.');
+  const s={c,y,line:c.il+y*c.step,zero,freq:n('waveFreq'),record:n('waveRecord'),sample:Number($('waveSample').value),side:n('waveSide'),free:!zero&&$('waveFree').checked,shots:1};
+  if(!zero)Object.assign(s,{x:n('waveX'),sz:n('waveSZ'),shots:n('waveShots'),step:n('waveStep'),rz:n('waveRZ')});
+  const {width,depth}=extents(c),{vmin,vmax}=range(c,y),k=zero?.5:1;
+  // A margin covers thin extremes missed by the coarse scan.
+  s.plan=wavePlan({width,depth,dx:c.dx,vmin:vmin*k*.98,vmax:vmax*k*1.05,freq:s.freq,record:s.record,sample:s.sample,side:s.side,free:s.free,shots:s.shots});
+  s.width=width;s.depth=depth;
+  if(!zero){
+   const low=s.free?1:0,h=s.plan.h,node=z=>Math.max(low,Math.round(z/h));
+   s.srcNode=node(s.sz);s.recNode=node(s.rz);
+   if(s.x+(s.shots-1)*s.step>width+1e-6)throw Error('The last shot is beyond the survey ('+fmt(width,5)+' m).');
+   if(Math.max(s.srcNode,s.recNode)>=s.plan.nz)throw Error('Source or receiver is below the model.');
+  }
+  return s;
+ }
+ const threads=s=>Math.max(1,Math.min(s.shots,cpuCount()));
+ function describe(){
+  if(workers.length)return;
+  try{
+   const s=settings(),p=s.plan,seconds=p.cells*p.nt*s.shots*rate*1e-9/threads(s);
+   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':' / Source '+fmt(s.srcNode*p.h)+' m, receivers '+fmt(s.recNode*p.h)+' m deep')+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min');
+   $('waveRun').disabled=false;status('');
+  }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;status(e.message,true);}
+ }
+ // Average four sub-samples per cell: slowness of the layered medium uses
+ // harmonic bulk modulus and mean density, so thin beds keep correct timing.
+ async function build(s,id){
+  const {plan:p,c,y}=s,vp=new Float32Array(p.nx*p.nz),rho=new Float32Array(vp.length);
+  studioCheckAllocation(vp.length*8+p.cells*4*11+p.nx*p.ns*4*s.shots+48*1048576,'Wave-equation modelling',[]);
+  let stamp=performance.now();
+  for(let i=0;i<p.nx;i++){
+   const col=column(c,(i-p.pad)*p.h,y);
+   for(let j=0;j<p.nz;j++){
+    let compliance=0,mass=0;
+    for(let q=0;q<4;q++){const z=Math.max(0,Math.min(s.depth,(j+(q-1.5)/4)*p.h)),[v,r]=earthMaterial(c,col,z);compliance+=1/(r*v*v);mass+=r;}
+    rho[i*p.nz+j]=mass/4;vp[i*p.nz+j]=Math.sqrt(16/(compliance*mass));
+   }
+   if(performance.now()-stamp>14){
+    status('Building model '+Math.round(100*i/p.nx)+'%');$('waveProgress').value=.05*i/p.nx;
+    await new Promise(r=>setTimeout(r,0));stamp=performance.now();
+    if(id!==job)throw Error('Cancelled');
+   }
+  }
+  return {vp,rho};
+ }
+ function stop(){job++;workers.forEach(w=>w.terminate());workers=[];$('waveFields').disabled=$('waveShotFields').disabled=false;$('waveRun').textContent='Run';$('waveProgress').hidden=true;}
+ async function run(){
+  if($('waveProgress').hidden===false){stop();describe();status('Cancelled');return;}
+  let s;try{s=settings();}catch(e){status(e.message,true);return;}
+  const id=++job,started=performance.now();let url;
+  $('waveFields').disabled=$('waveShotFields').disabled=true;$('waveRun').textContent='Cancel';$('waveProgress').hidden=false;$('waveProgress').value=0;
+  try{
+   const {vp,rho}=await build(s,id),p=s.plan,shots=Array(s.shots),part=new Float64Array(s.shots);
+   const zero=s.zero?waveReflectors(vp,rho,p.nx,p.nz):null;
+   url=URL.createObjectURL(new Blob([waveWorkerSource()],{type:'text/javascript'}));
+   let next=0;const begun=performance.now(),count=threads(s);
+   await Promise.all(Array.from({length:count},()=>new Promise((resolve,reject)=>{
+    const w=new Worker(url);workers.push(w);let current;
+    const go=()=>{
+     if(next>=s.shots){resolve();return;}
+     current=next++;
+     const x=s.x+current*s.step;
+     w.postMessage({plan:p,vp:zero?.vp||vp,rho:zero?.rho||rho,options:zero?{reflect:zero.reflect,receiverZ:0,frames:60}:{shot:{x:p.pad+Math.round(x/p.h),z:s.srcNode},receiverZ:s.recNode,frames:current?0:60}});
+    };
+    w.onerror=e=>reject(Error(e.message||'Worker failed'));
+    w.onmessage=({data:m})=>{
+     if(id!==job)return;
+     if(m.error){reject(Error(m.error));return;}
+     if(m.progress!==undefined){part[current]=m.progress;const f=part.reduce((a,b)=>a+b,0)/s.shots;$('waveProgress').value=.05+.95*f;status('Propagating waves '+Math.round(100*f)+'%'+(s.shots>1?' / '+s.shots+' shots':''));return;}
+     part[current]=1;shots[current]=m;go();
+    };
+    go();
+   })));
+   if(id!==job)return;
+   rate=Math.max(2,(performance.now()-begun)*1e6*count/(p.cells*p.nt*s.shots));
+   result={s,vp,rho,shots};known=null;
+   stop();describe();
+   $('waveShot').replaceChildren(...shots.map((_,i)=>new Option(s.zero?'Section':(i+1)+' / X '+fmt(sourceX(s,i),5)+' m',String(i))));
+   $('waveShot').disabled=s.shots<2;$('waveExport').disabled=false;
+   const frames=shots[0].movie.length;$('waveFrame').max=frames-1;$('waveFrame').value=Math.floor(frames/3);$('waveFrame').disabled=$('wavePlay').disabled=!frames;
+   paint();status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.shots*columns(s).length+' traces');
+  }catch(e){if(id===job){stop();describe();status(e.message,true);}}
+  finally{if(url)URL.revokeObjectURL(url);}
+ }
+ const sourceX=(s,i)=>Math.round((s.x+i*s.step)/s.plan.h)*s.plan.h;
+ // Trace positions inside the survey. Grid nodes at bins, or every node if the grid is coarser.
+ function columns(s){const every=Math.max(1,Math.round(s.c.dx/s.plan.h)),out=[];for(let i=0;i*every*s.plan.h<=s.width+1e-6;i++)out.push(i*every);return out;}
+ function frame(cv,xMax,yMax,xLabel,yLabel){
+  const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,3);cv.width=w*d;cv.height=h*d;
+  const g=cv.getContext('2d'),L=46,T=10,R=w-10,B=h-32;g.scale(d,d);g.fillStyle='#ceddea';g.strokeStyle='#607387';g.font='10px monospace';
+  for(let k=0;k<=4;k++){const x=L+(R-L)*k/4,y=T+(B-T)*k/4;g.textAlign='right';g.fillText(String(fmt(yMax*k/4)),L-5,y+3);g.textAlign=k===4?'right':'center';g.fillText(String(fmt(xMax*k/4,4)),x,B+13);g.beginPath();g.moveTo(L-3,y);g.lineTo(L,y);g.moveTo(x,B);g.lineTo(x,B+3);g.stroke();}
+  g.textAlign='center';g.fillText(xLabel,(L+R)/2,h-5);g.save();g.translate(9,(T+B)/2);g.rotate(-Math.PI/2);g.fillText(yLabel,0,0);g.restore();
+  return {g,L,T,R,B,d};
+ }
+ function image(box,fn){
+  const {g,L,T,R,B,d}=box,w=Math.round((R-L)*d),h=Math.round((B-T)*d),im=g.createImageData(w,h);
+  for(let x=0;x<w;x++)for(let y=0;y<h;y++)fn((x+.5)/w,(y+.5)/h,im.data,(y*w+x)*4);
+  g.putImageData(im,Math.round(L*d),Math.round(T*d));
+ }
+ function paintGather(){
+  const {s,shots}=result,p=s.plan,a=shots[Number($('waveShot').value)||0].traces,cols=columns(s),power=Number($('waveTGain').value);
+  const weight=Float64Array.from({length:p.ns},(_,j)=>((j+1)/p.ns)**power),pool=[];
+  const get=(i,j)=>a[(cols[i]+p.pad)*p.ns+j]*weight[j];
+  for(let i=0;i<cols.length;i+=Math.ceil(cols.length/80))for(let j=0;j<p.ns;j+=3)pool.push(Math.abs(get(i,j)));
+  pool.sort((x,y)=>x-y);
+  const clip=(pool[Math.floor(pool.length*.98)]||1e-30)/10**(Number($('waveGain').value)-.6),lut=paletteLUT();
+  image(frame($('waveGather'),s.width,(p.ns-1)*p.sample/1000,s.zero?'Distance (m)':'Receiver X (m)',s.zero?'Two-way time (s)':'Time (s)'),(u,v,data,k)=>{
+   const x=u*(cols.length-1),y=v*(p.ns-1),i=Math.min(cols.length-2,Math.floor(x)),j=Math.min(p.ns-2,Math.floor(y)),fx=x-i,fy=y-j;
+   const z=(get(i,j)*(1-fy)+get(i,j+1)*fy)*(1-fx)+(get(i+1,j)*(1-fy)+get(i+1,j+1)*fy)*fx,q=Math.max(0,Math.min(255,Math.round(127.5+127.5*z/clip)))*3;
+   data[k]=lut[q];data[k+1]=lut[q+1];data[k+2]=lut[q+2];data[k+3]=255;
+  });
+  $('waveGatherTitle').textContent=s.zero?'Zero-offset section / Inline '+s.line+' / unmigrated':'Shot gather / Inline '+s.line+' / Source X '+fmt(sourceX(s,Number($('waveShot').value)||0),5)+' m';
+ }
+ function paintMovie(){
+  const {s,shots,vp}=result,p=s.plan,{movie,mx,mz,step}=shots[0],f=movie[Number($('waveFrame').value)];if(!f)return;
+  let max=0,lo=Infinity,hi=0;for(const v of f.data)max=Math.max(max,Math.abs(v));for(const v of vp){if(v<lo)lo=v;if(v>hi)hi=v;}
+  const span=Math.max(1,hi-lo),clip=Math.max(1e-30,max*.35)/10**(Number($('waveGain').value)-.6),width=s.width;
+  const box=frame($('waveMovie'),width,(p.nz-1)*p.h,'Distance (m)','Depth (m)');
+  image(box,(u,v,data,k)=>{
+   const i=p.pad+u*width/p.h,j=v*(p.nz-1),shade=70+150*(vp[Math.min(p.nx-1,Math.round(i))*p.nz+Math.round(j)]-lo)/span;
+   const x=Math.min(mx-1.001,i/step),y=Math.min(mz-1.001,j/step),a=Math.floor(x),b=Math.floor(y),fx=x-a,fy=y-b,A=Math.min(mx-1,a+1),B=Math.min(mz-1,b+1);
+   const z=Math.max(-1,Math.min(1,((f.data[a*mz+b]*(1-fy)+f.data[a*mz+B]*fy)*(1-fx)+(f.data[A*mz+b]*(1-fy)+f.data[A*mz+B]*fy)*fx)/clip)),m=Math.abs(z),c=z>0?[230,40,40]:[30,80,235];
+   for(let q=0;q<3;q++)data[k+q]=shade*(1-m)+c[q]*m;data[k+3]=255;
+  });
+  if(!s.zero){const {g,L,T,R,B}=box;g.fillStyle='#ffe14d';g.beginPath();g.arc(L+(R-L)*sourceX(s,0)/width,T+(B-T)*s.srcNode/(p.nz-1),4,0,7);g.fill();}
+  $('waveTime').textContent=Math.round(f.time)+' ms';
+  $('waveMovieTitle').textContent=s.zero?'Upgoing field / half-velocity experiment':'Wavefield over velocity model'+(s.shots>1?' / first shot':'');
+ }
+ function paint(){if(result&&lab.open){paintGather();paintMovie();}}
+ function play(on){clearInterval(timer);timer=0;$('wavePlay').textContent=on?'Pause':'Play';if(on)timer=setInterval(()=>{const f=$('waveFrame');f.value=(Number(f.value)+1)%(Number(f.max)+1);paintMovie();},110);}
+ function exportSegy(){
+  const {s,shots}=result,{c,plan:p}=s,cols=columns(s),traces=[],at=x=>{const q=geom(c,x/c.dx,s.y,0);return [q.mx,q.my];};
+  shots.forEach((shot,k)=>cols.forEach((col,i)=>{
+   const x=col*p.h,[gx,gy]=at(x),X=s.zero?x:sourceX(s,k),[sx,sy]=at(X);
+   traces.push({data:shot.traces.subarray((col+p.pad)*p.ns,(col+p.pad+1)*p.ns),ffid:s.zero?1:k+1,channel:i+1,offset:x-X,sx,sy,gx,gy,sourceDepth:s.zero?0:s.srcNode*p.h,receiverDepth:s.zero?0:s.recNode*p.h,cdp:s.zero?i+1:Math.round((x+X)/c.dx)+1,il:s.line});
+  }));
+  const text=[(s.zero?'ZERO-OFFSET SECTION, EXPLODING REFLECTORS, UNMIGRATED':'SHOT GATHERS'),'SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'2D VARIABLE-DENSITY ACOUSTIC FINITE DIFFERENCE / INLINE '+s.line,'RICKER '+s.freq+' HZ / ZERO TIME AT WAVELET PEAK / RELATIVE PRESSURE','GRID '+fmt(p.h,6)+' M / STEP '+fmt(p.dt*1000,6)+' MS / '+(s.free?'FREE SURFACE':'ABSORBING SURFACE'),'FFID BYTE 9 / CHANNEL 13 / CDP 21 / OFFSET 37 / COORDINATES 73-88'];
+  download(s.zero?'wave_zero_offset.sgy':'wave_shots.sgy',[waveSegy(traces,p.ns,p.sample,text)]);
+ }
+ function mode(){const zero=$('waveMode').value==='zero';
+  $('waveNote').textContent=(zero?'Reflectors radiate together at time zero through half the model velocity. Shows unmigrated diffractions and bow ties. Multiples, transmission loss and vertical fault-plane reflections are not modelled.':'Acoustic variable-density waves in the vertical plane of the inline. Includes diffractions, refractions, internal multiples and, with a free surface, ghosts and surface multiples.')+' Shear waves, attenuation, anisotropy and out-of-plane energy are not included. Effects & correction settings do not apply. Display gains do not change exported samples.';
+  $('waveShotFields').hidden=zero;$('waveShotFields').style.display=zero?'none':'';$('waveFree').closest('label').hidden=zero;$('waveFree').closest('label').style.display=zero?'none':'';describe();}
+ function reset(c){
+  const {width}=extents(c);$('waveLine').value=c.il+Math.floor(c.ny/2)*c.step;$('waveLine').min=c.il;$('waveLine').max=c.il+(c.ny-1)*c.step;$('waveLineBox').hidden=c.ny<2;
+  $('waveX').value=Math.round(width/2/c.dx)*c.dx;$('waveX').max=width;
+ }
+ let seen=null;
+ function open(){lab.showModal();if(D&&!liveDirty&&!busy&&seen!==D.c){seen=D.c;reset(D.c);}mode();paint();}
+ $('wsWave').addEventListener('click',open);
+ $('waveClose').onclick=()=>lab.close();
+ lab.addEventListener('close',()=>play(false));
+ $('waveForm').onsubmit=e=>{e.preventDefault();run();};
+ $('waveForm').addEventListener('input',e=>{e.stopPropagation();if(e.target===$('waveMode'))mode();else describe();});
+ $('waveForm').addEventListener('change',e=>e.stopPropagation());
+ $('waveShot').onchange=e=>{e.stopPropagation();paintGather();};
+ for(const id of ['waveGain','waveTGain'])$(id).oninput=e=>{e.stopPropagation();paint();};
+ $('waveFrame').oninput=e=>{e.stopPropagation();play(false);if(result)paintMovie();};
+ $('wavePlay').onclick=()=>play(!timer);
+ $('waveExport').onclick=()=>{try{exportSegy();}catch(e){status(e.message,true);}};
+ new ResizeObserver(paint).observe($('waveGather'));
+ document.addEventListener('seismodel-generated',()=>{if(lab.open&&!workers.length)describe();});
 })();
 </script>
 

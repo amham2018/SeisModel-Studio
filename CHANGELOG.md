@@ -1,5 +1,13 @@
 # Changelog
 
+## v8.0.0 — Wave-equation modelling
+
+- Add Modeling → Wave equation. It propagates acoustic, variable-density waves through the current earth model, including bodies, faults, regional horizons and imported velocity grids.
+- Shot gathers include direct waves, refractions, diffractions, internal multiples and, with a free surface, ghosts and surface multiples. Multiple shots run in parallel workers.
+- Zero-offset sections use exploding reflectors and show unmigrated diffractions and bow ties.
+- Play the wavefield over the velocity model. Export SEG-Y with shot, channel, offset, depth and coordinate headers.
+- Existing convolution, ray and eikonal results are unchanged.
+
 ## v7.4.0 — Acquisition and dispersion effects
 
 - Add five effect and correction pairs to Advanced effects and Processing: geophone response, air-gun bubble train, rough-sea receiver ghost, Q velocity dispersion and acquisition footprint.

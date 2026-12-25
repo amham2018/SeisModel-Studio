@@ -31,6 +31,8 @@ const studioHelpEntries = [
   ["Wavelets & synthetics", "Depth-domain wavelet", "τ = 2(z−zₖ)/Vₖ", "Convert local depth separation to wavelet time using the incident P velocity.", ""],
   ["Wavelets & synthetics", "Converted PS events", "tPS = zw/1500 + (tPP−tw)/2 + Σ h/Vs", "Use down-going P and up-going S intervals for selected interfaces. The converted-event control scales amplitude.", ""],
   ["Wavelets & synthetics", "Surface multiples", "tₙ = (n+1)t₀, Aₙ = R(−m)ⁿ", "Repeat a primary at integer travel times with multiple strength m.", ""],
+  ["Wavelets & synthetics", "Wave-equation shot gathers", "∂p/∂t = −ρv² ∇·u, ∂u/∂t = −∇p/ρ", "Acoustic finite differences on the selected inline. Eighth order in space with absorbing layers and an optional free surface.", ""],
+  ["Wavelets & synthetics", "Exploding-reflector section", "v′ = v/2, p(x, z, 0) ∝ R(x, z)", "Unmigrated zero-offset section from one simulation. Vertical reflectivity radiates at time zero.", ""],
   ["Wavelets & synthetics", "Internal multiples", "t = 2tₖ−tₖ₋₁, A = −mRₖ²Rₖ₋₁", "Add the first-order multiple between consecutive reflectors. 100% keeps the reflection-coefficient product and omits transmission loss.", ""],
   ["Wavelets & synthetics", "Water reverberations", "tₙ = (n+1)tw, Aₙ = m Rw(−Rw)ⁿ", "Rw is seabed reflectivity. The free surface reverses polarity.", ""],
   ["Wavelets & synthetics", "Point spread function (PSF)", "s′ = Σ wᵢsᵢ / Σ wᵢ, wᵢ = exp(−rᵢ²/2σ²)", "Blend nearby traces with a lateral Gaussian measured in bins.", ""],

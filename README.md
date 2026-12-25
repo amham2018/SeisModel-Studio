@@ -1,4 +1,4 @@
-# SeisModel Studio 7.4.0
+# SeisModel Studio 8.0.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -7,6 +7,10 @@
 [Explore SEG-Y volumes and screenshots](docs/v7/README.md). Open **Analysis → Scientific labs → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
+
+### Wave-equation modelling
+
+Generate a model, then open **Modeling → Wave equation**. Run shot gathers with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](WAVE-MODELLING.md).
 
 ### QC guide
 

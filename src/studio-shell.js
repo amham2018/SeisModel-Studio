@@ -80,6 +80,7 @@ function step(i){
 for(const [i,name,ico] of [[6,'Processing','wave'],[9,'Interpretation','pick'],[7,'Rock physics','lab'],[13,'Prestack','layers'],[11,'Project lab','clock']]){
  const btn=button(tools,null,name,ico,()=>step(i),true);toolActions.push([btn,i]);
 }
+button(models,"wsWave","Wave equation","wave",()=>{},true);
 button(tools,"wsScience","Scientific labs","lab",()=>by("scienceLab").showModal(),true);
 button(tools,'wsQC','Advanced QC','qc',()=>by('openQuality').click(),true);
 button(data,'wsSeismic','Seismic section','wave',()=>layout('seismic'),true);
