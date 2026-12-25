@@ -28,7 +28,7 @@ if(!coeff)throw Error('Elastic angle exceeds critical angle at '+parent+'; reduc
 out.push({t,a:coeff?coeff.pp:a,z,v,kind:'PP',parent});
 if(c.converted&&Math.abs(a)>=(c.convertedMinRC??.15)&&(!selected||layer>=0&&selected.includes(layer+1))){let ps=psVerticalTime(t,water,st);out.push({t:ps,a:(coeff?coeff.ps:a)*c.converted/100,z,v,kind:'PS',parent});}
 if(c.multiples)for(let n=1;n<=c.multipleOrder;n++)out.push({t:t*(n+1),a:a*Math.pow(-c.multiples/100*(1-(c.fxMultipleDecay||0)/100),n),z:z*(n+1),v,kind:'surface proxy',parent});
-if(c.internalMultiples&&k>0&&(!c.fxInternalGap||t-events[k-1][0]>=c.fxInternalGap/1000)){let p=events[k-1];out.push({t:t+t-p[0],a:a*p[1]*c.internalMultiples/100,z:z+z-p[2],v,kind:'internal proxy',parent});}}
+if(c.internalMultiples&&k>0&&(!c.fxInternalGap||t-events[k-1][0]>=c.fxInternalGap/1000)){let p=events[k-1];out.push({t:t+t-p[0],a:-a*a*p[1]*c.internalMultiples/100,z:z+z-p[2],v,kind:'internal proxy',parent});}}
 if(water&&(c.regional||c.waterMultiple)){const m=earthMaterial(c,col,water+1e-6),rc=(m[0]*m[1]-1500*1.03)/(m[0]*m[1]+1500*1.03);out.push({t:2*water/1500,z:water,a:c.regional?rc:rc*c.waterMultiple/100,v:1500,kind:'water primary',parent:'Water bottom'});for(const e of waterReverberations(water,rc,c.waterMultiple,c.multipleOrder))out.push({...e,v:1500});}
 if(rays)for(const arrival of out){
     if(arrival.kind!=='PP'&&arrival.kind!=='water primary')continue;

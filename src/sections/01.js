@@ -275,9 +275,10 @@ function synth(c,x,y,o,r,buf){
  let mistie=c.staticJitter?normal(r)*c.staticJitter/1000:0,px=x*c.dx,py=y*c.dy;if(c.fxJitterLimit)mistie=Math.sign(mistie)*Math.min(Math.abs(mistie),c.fxJitterLimit/1000);const spatial=Math.sin(x*(c.fxSpatialX??.13)+y*(c.fxSpatialY??.19)+c.seed*.01);mistie+=(c.rdShift||0)*.001*spatial+(c.geoLineMistie||0)*.001*(y%2?1:-1);const qLocal=c.qFactor*(1+(c.rdQVar||0)/100*spatial),bandLocal=1+(c.rdWaveVar||0)/100*spatial;
  let componentAllowed=!c.component||c.component==='all';
  // Render individual events in time or approximate depth; bandwidth scaling changes the selected wavelet itself.
- function add(t,a,z,vp,band=1){if(c.component&&c.component!=='all'&&!componentAllowed)return;if(!a||!Number.isFinite(a))return;band*=bandLocal;let ds=dep?2*c.dz/vp:dt,center=dep?(z+mistie*vp/2)/c.dz:(t+mistie)/dt,half=Math.ceil(waveHalf(c)/(ds*band));for(let j=Math.max(0,Math.floor(center-half));j<=Math.min(c.ns-1,Math.ceil(center+half));j++)buf[j]+=a*waveValue(c,(j-center)*ds*band);}
+ const qF0=c.fxQReference||f;
+ function add(t,a,z,vp,band=1,s=0){if(c.component&&c.component!=='all'&&!componentAllowed)return;if(!a||!Number.isFinite(a))return;band*=bandLocal;let ds=dep?2*c.dz/vp:dt,center=dep?(z+mistie*vp/2)/c.dz:(t+mistie)/dt,q=s>0?qSampler(qBank(c),s,band,qF0):null,half=Math.ceil((q?.half??waveHalf(c))/(ds*band));for(let j=Math.max(0,Math.floor(center-half));j<=Math.min(c.ns-1,Math.ceil(center+half));j++)buf[j]+=a*(q?q.value((j-center)*ds*band):waveValue(c,(j-center)*ds*band));}
  const path=c.geoMode==='custom'&&!c.geoPhysicalOnly?geoPath(c,x,y,events):null;
- function event(t,a,z,vp,ray){const travel=ray?.time??t;let frac=Math.min(1,Math.max(0,t/endT))**(c.fxDecayPower||1),band=(ray?.projection??1)*Math.max(.15,1-c.freqDecay/100*frac),amp=a*(c.qFactor?Math.exp(-Math.PI*(c.fxQReference||f)*travel/qLocal):1)*Math.pow(1+travel/(c.fxSpreadTime||.3),-c.divergence)*(1-c.gainDecay/100*frac);
+ function event(t,a,z,vp,ray){const travel=ray?.time??t;let frac=Math.min(1,Math.max(0,t/endT))**(c.fxDecayPower||1),band=(ray?.projection??1)*Math.max(.15,1-c.freqDecay/100*frac),tstar=c.qFactor?Math.max(0,travel/qLocal):0,amp=a*Math.pow(1+travel/(c.fxSpreadTime||.3),-c.divergence)*(1-c.gainDecay/100*frac);
  if(path){
    const p=path.get(z);
    if(p){
@@ -287,17 +288,17 @@ function synth(c,x,y,o,r,buf){
        const random=rng((c.seed^Math.round(z*100)^x*193^y*389^(c.geoTailSeed||0))>>>0);
        for(let j=1;j<=(c.geoTailCount||6);j++){
          const lag=(j+random()*((c.geoTailJitter??100)/100))*(c.geoTailInterval||.5)/f;
-         add(t+lag,amp*c.geoCoda*.01*(2*random()-1)*Math.exp(-j/(c.geoTailDecay||3)),z+lag*vp/2,vp,band*((c.geoTailBand||100)/100));
+         add(t+lag,amp*c.geoCoda*.01*(2*random()-1)*Math.exp(-j/(c.geoTailDecay||3)),z+lag*vp/2,vp,band*((c.geoTailBand||100)/100),tstar);
        }
      }
    }
  }
- add(t,amp,z,vp,band);
+ add(t,amp,z,vp,band,tstar);
  if(!c.ghost&&!c.receiverGhost)return;
  const g=(c.fxGunBand||100)/100,h=(c.fxReceiverBand||100)/100;
- if(c.ghost)add(t+c.ghostDelay/1000,-amp*c.ghost/100,z+c.ghostDelay/1000*vp/2,vp,band*g);
- if(c.receiverGhost)add(t+c.receiverDelay/1000,-amp*c.receiverGhost/100,z+c.receiverDelay/1000*vp/2,vp,band*h);
- if(c.ghost&&c.receiverGhost){let delay=(c.ghostDelay+c.receiverDelay)/1000;add(t+delay,amp*c.ghost*c.receiverGhost/10000,z+delay*vp/2,vp,band*g*h);}
+ if(c.ghost)add(t+c.ghostDelay/1000,-amp*c.ghost/100,z+c.ghostDelay/1000*vp/2,vp,band*g,tstar);
+ if(c.receiverGhost)add(t+c.receiverDelay/1000,-amp*c.receiverGhost/100,z+c.receiverDelay/1000*vp/2,vp,band*h,tstar);
+ if(c.ghost&&c.receiverGhost){let delay=(c.ghostDelay+c.receiverDelay)/1000;add(t+delay,amp*c.ghost*c.receiverGhost/10000,z+delay*vp/2,vp,band*g*h,tstar);}
  }
  if(c.geoMode==='seismic'||!c.geoMode){geoFeatures(c,x,y,events,ref,vr,add);events=gasOverburden(c,x,y,events);}else if(c.geoMode==='custom'){
  const local=c.regional?{...c,water:regionalColumn(c,x,y).water}:c;
@@ -358,7 +359,7 @@ function traceRandom(c,i){return rng((c.seed+Math.imul(i,0x9e3779b1))>>>0)}
 function traceBlock(c,start,end){const a=new Float32Array((end-start)*c.ns);for(let i=start;i<end;i++)imageTrace(c,i%c.nx,Math.floor(i/c.nx),traceRandom(c,i),a.subarray((i-start)*c.ns,(i-start+1)*c.ns));return a;}
 
 function cpuCount(){const n=Math.max(1,navigator.hardwareConcurrency||2),v=$('cpuThreads').value;return typeof compute81Workers==='function'?compute81Workers(n,v,window.studioComputeWorkerCap?.()??n):v==='auto'?Math.max(1,n-1):v==='all'?n:Math.min(n,Math.max(1,Number(v)||1));}
-function workerSource(){return 'const detailed='+JSON.stringify(detailed)+';const profileCache=new WeakMap();const smileSourceCache=new WeakMap();const G='+G.toString()+';\n'+[geom,regionalLonLat,regionalUtm,regionalCrs,regionalSample,regionalColumn,regionalEvents,complexDepth,detailedDepths,baseDepth,faultDistance,depth,materialVariation,rng,normal,backgroundEvents,geoPath,bodyEnabled,earthColumn,earthMaterial,eventList,effectFreq,sinc,waveValue,waveHalf,geoFeatures,gasOverburden,migrationSmileSources,migrationSmiles,elasticSolve,elasticCoefficients,elasticVs,psIntervalTime,psVerticalTime,waterReverberations,eikonalField,frontField,graphPath,inlineFields,eikonalSample,eikonalPath,eikonalPairs,traceLeg,gridLeg,rayMesh,migratedRays,modeledArrivals,psfWeights,imageTrace,synth,traceRandom,traceBlock].map(f=>f.toString()).join('\n')+'\nself.onmessage=e=>{try{const {c,start,end}=e.data;if(c)self.modelConfig=c;const a=traceBlock(self.modelConfig,start,end);self.postMessage({start,end,buffer:a.buffer},[a.buffer]);}catch(e){self.postMessage({error:e.message});}};';}
+function workerSource(){return 'const detailed='+JSON.stringify(detailed)+';const profileCache=new WeakMap();const smileSourceCache=new WeakMap();const G='+G.toString()+';\n'+[geom,regionalLonLat,regionalUtm,regionalCrs,regionalSample,regionalColumn,regionalEvents,complexDepth,detailedDepths,baseDepth,faultDistance,depth,materialVariation,rng,normal,backgroundEvents,geoPath,bodyEnabled,earthColumn,earthMaterial,eventList,effectFreq,sinc,waveValue,waveHalf,qFFT,qBank,qRow,qSampler,geoFeatures,gasOverburden,migrationSmileSources,migrationSmiles,elasticSolve,elasticCoefficients,elasticVs,psIntervalTime,psVerticalTime,waterReverberations,eikonalField,frontField,graphPath,inlineFields,eikonalSample,eikonalPath,eikonalPairs,traceLeg,gridLeg,rayMesh,migratedRays,modeledArrivals,psfWeights,imageTrace,synth,traceRandom,traceBlock].map(f=>f.toString()).join('\n')+'\nself.onmessage=e=>{try{const {c,start,end}=e.data;if(c)self.modelConfig=c;const a=traceBlock(self.modelConfig,start,end);self.postMessage({start,end,buffer:a.buffer},[a.buffer]);}catch(e){self.postMessage({error:e.message});}};';}
 async function generateTraceBlocks(c,arr,revision){const n=c.nx*c.ny,count=Math.min(n,cpuCount()),block=Math.max(1,Math.min(64,Math.floor(262144/c.ns)));let next=0,done=0;const update=()=>{$('progress').value=done/n;};
  if(count===1||typeof Worker==='undefined'){studioPerf.workerLimit=0;$('cpuInfo').textContent='Single-thread processing';for(let start=0;start<n;start+=block){if(revision!==liveRevision)return;const end=Math.min(n,start+block);arr.set(traceBlock(c,start,end),start*c.ns);done=end;update();await new Promise(r=>setTimeout(r,0));}return;}
  const workers=[];let url,timer;studioPerf.workerLimit=count;studioPerf.workerBytes=studioTraceWorkerBytes(c);try{url=URL.createObjectURL(new Blob([workerSource()],{type:'text/javascript'}));$('cpuInfo').textContent=count+' parallel workers';await new Promise((resolve,reject)=>{let settled=false;const finish=e=>{if(settled)return;settled=true;

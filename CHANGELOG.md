@@ -1,5 +1,14 @@
 # Changelog
 
+## v7.3.0 — Propagation physics
+
+- Q attenuation now removes high frequencies progressively and applies Kolsky–Futterman velocity dispersion. Energy at the reference frequency keeps its travel time. Earlier versions scaled the whole wavelet by one factor. Projects with Q above zero will change when regenerated.
+- Internal multiples use −Rₖ²Rₖ₋₁. Earlier versions had opposite polarity and larger amplitude. Projects with internal multiples will change when regenerated. Transmission loss is still omitted.
+- Acoustic, 3D acoustic and RTM reference solvers use an eighth-order spatial stencil. The time step limit is now v·dt·√Σ(1/h²) ≤ 0.75.
+- The acoustic sponge tapers both stored time levels. Earlier versions reflected energy from the absorbing zone.
+- The command-line engine applies the same Q and internal multiple corrections and rejects ray tracing, eikonal and Dijkstra configurations, which it previously ignored.
+- Illumination and energy diagnostics still evaluate Q loss at a single frequency.
+
 ## v7.2.30 — Local storage estimates
 
 - Projects shows estimated origin-wide browser usage and remaining quota when available. At 90% usage it recommends a JSON backup. Estimates cannot guarantee a write will succeed.
