@@ -17,6 +17,8 @@
  .rv-row output{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap;border:0!important;background:none!important;padding:0!important;margin:0!important;min-height:0!important}
  .rv-gain{min-width:68px;text-align:center}
  .rv-only{max-width:190px}
+ .rv-palette{max-width:165px}
+ .rv-swatch{width:44px;height:12px;border:1px solid var(--line);border-radius:2px;flex:none}
  .rv-place{display:flex;align-items:center;gap:6px;flex:1 1 210px;max-width:360px}
  .rv-place input{flex:1;min-width:70px;width:auto!important;margin:0!important}
  .rv-place output{min-width:44px}

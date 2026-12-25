@@ -719,7 +719,7 @@ function saRenderRGB(activate=true){
  };
  const frame=studioSurveyPlane({c,arr:[]},kind,pos);
  rgbViewer??=studioResultView({name:'RGB spectrum',canvases:['studioRGBCanvas'],color:false,seismic:false,watch:false});
- rgbViewer.show([[{...frame,w:a[0].w,h:a[0].h,vp:null,pixel:mix,read:(i,j)=>'R '+a.map(slice=>slice.get(i,j).toExponential(2)).join(' G ').replace(/ G (?=[^G]*$)/,' B '),lo:0,hi:1,title:'RGB / '+saRGB.map(d=>d.attributeOptions.freq).join(' / ')+' '+saUnit('dominant',c)+' / '+a[0].title}]]);
+ rgbViewer.show([[{...frame,w:a[0].w,h:a[0].h,vp:null,pixel:mix,level:(x,y)=>{const m=mix(x,y);return (m[0]+m[1]+m[2])/765;},levelName:'mean of the three bands',read:(i,j)=>'R '+a.map(slice=>slice.get(i,j).toExponential(2)).join(' G ').replace(/ G (?=[^G]*$)/,' B '),lo:0,hi:1,title:'RGB / '+saRGB.map(d=>d.attributeOptions.freq).join(' / ')+' '+saUnit('dominant',c)+' / '+a[0].title}]]);
  rgbRenderedKey=kind+':'+pos;cv.style.visibility='visible';cv.parentElement.querySelector('svg').style.visibility='visible';e('studioRGBExport').disabled=false;e('labRGBExport').disabled=false;e('studioRGBReport').textContent=rgbCache.get(rgbKey(rgbJob,kind,pos)).backend+' / '+(rgbJob.volume?'Full volume':'Slice cache')+' / Interpolated display / independent channel normalization. '+(so?'Seismic overlay uses the RGB input dataset. ':'')+(vo?'Vp overlay: 1500–5600 m/s, earth-model palette. '+(depth?'Depth aligned.':'Vertical two-way-time approximation.'):'')+' Display only.';
 }
 function studioRGBExportPNG(){e('studioRGBCanvas').toBlob(b=>{if(b)download('spectral_rgb.png',[b],'image/png');});}

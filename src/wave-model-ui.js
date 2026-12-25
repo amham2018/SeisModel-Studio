@@ -237,7 +237,7 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   for(let x=0;x<w;x++)for(let y=0;y<h;y++)fn((x+.5)/w,(y+.5)/h,im.data,(y*w+x)*4);
   g.putImageData(im,Math.round(L*d),Math.round(T*d));
  }
- let viewer=null;
+ let viewer=null,tint='';
  function paintGather(){
   const {s}=result,p=s.plan,list=gather(),count=list.length,power=Number($('waveTGain').value);
   const weight=Float64Array.from({length:p.ns},(_,j)=>((j+1)/p.ns)**power),pool=[],get=(i,j)=>list[i].data[j]*weight[j];
@@ -246,7 +246,7 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   const clip=(pool[Math.floor(pool.length*.98)]||1e-30)/10**(Number($('waveGain').value)-.6),lut=paletteLUT(),step=p.sample/1000;
   // Evenly spaced traces form a continuous picture. Others get one column each, labelled with their true X.
   const first=list[0].x,last=list[count-1].x,even=count>1&&last>first&&list.every((t,i)=>Math.abs(t.x-first-i*(last-first)/(count-1))<.02*(last-first)/(count-1)),smooth=even&&count>12;
-  viewer??=studioResultView({name:'Modelled gather',canvases:['waveGather'],dark:true,watch:false,enlarge:()=>lab.querySelector('.wavePlots').classList.toggle('waveLarge')});
+  viewer??=studioResultView({name:'Modelled gather',canvases:['waveGather'],dark:true,watch:false,onChange:v=>{if(v.palette!==tint){tint=v.palette;paintMovie();}},enlarge:()=>lab.querySelector('.wavePlots').classList.toggle('waveLarge')});
   const known=component(),names=byReceiver()?'Shot':'Receiver';
   viewer.show([[{w:count,h:p.ns,get,title:s.zero?'Zero-offset section':(p.elastic?components[known][0]+' / ':'')+count+(count===1?' trace':' traces'),lo:-clip,hi:clip,nearest:!smooth,unit:power?'with time gain':'relative amplitude',
    color:t=>{const q=Math.round(t*255)*3;return [lut[q],lut[q+1],lut[q+2]];},xlabel:(s.zero?'Distance':names+' X')+' (m)',ylabel:s.zero?'Two-way time (s)':'Time (s)',
@@ -277,12 +277,12 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   if(result.s.plan.rays){paintRays();return;}
   const {s,shots,vp}=result,p=s.plan,{movie,mx,mz,step}=shots[0],f=movie[Number($('waveFrame').value)];if(!f)return;
   let max=0,lo=Infinity,hi=0;for(const v of f.data)max=Math.max(max,Math.abs(v));for(const v of vp){if(v<lo)lo=v;if(v>hi)hi=v;}
-  const span=Math.max(1,hi-lo),clip=Math.max(1e-30,max*.35)/10**(Number($('waveGain').value)-.6),width=s.width;
+  const colors=tint?paletteLUT(tint):null,span=Math.max(1,hi-lo),clip=Math.max(1e-30,max*.35)/10**(Number($('waveGain').value)-.6),width=s.width;
   const box=frame($('waveMovie'),[0,1,2,3,4].map(k=>width*k/4),(p.nz-1)*p.hz,'Distance (m)','Depth (m)');
   image(box,(u,v,data,k)=>{
    const i=p.pad+u*width/p.h,j=v*(p.nz-1),shade=70+150*(vp[Math.min(p.nx-1,Math.round(i))*p.nz+Math.round(j)]-lo)/span;
    const x=Math.min(mx-1.001,i/step),y=Math.min(mz-1.001,j/step),a=Math.floor(x),b=Math.floor(y),fx=x-a,fy=y-b,A=Math.min(mx-1,a+1),B=Math.min(mz-1,b+1);
-   const z=Math.max(-1,Math.min(1,((f.data[a*mz+b]*(1-fy)+f.data[a*mz+B]*fy)*(1-fx)+(f.data[A*mz+b]*(1-fy)+f.data[A*mz+B]*fy)*fx)/clip)),m=Math.abs(z),c=z>0?[230,40,40]:[30,80,235];
+   const z=Math.max(-1,Math.min(1,((f.data[a*mz+b]*(1-fy)+f.data[a*mz+B]*fy)*(1-fx)+(f.data[A*mz+b]*(1-fy)+f.data[A*mz+B]*fy)*fx)/clip)),m=Math.abs(z),q0=colors?Math.round(127.5+127.5*z)*3:0,c=colors?[colors[q0],colors[q0+1],colors[q0+2]]:z>0?[230,40,40]:[30,80,235];
    for(let q=0;q<3;q++)data[k+q]=shade*(1-m)+c[q]*m;data[k+3]=255;
   });
   markers(box,(p.nz-1)*p.hz);

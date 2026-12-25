@@ -13,9 +13,9 @@ return {p,rc,dt,ns,nh,times,hs,series};
 }
 
 (()=>{const e=id=>document.getElementById(id);let result=null;studioPerf.tuningRoots=()=>[result];const keys=['vp','rho','hostVp','hostRho','fmin','fmax','nf','dtMs','hmax','nh'],ids=["tunVp","tunRho","tunHostVp","tunHostRho","tunFmin","tunFmax","tunFn","tunDt","tunHmax","tunNh"];const read=()=>Object.fromEntries(keys.map((k,i)=>[k,Number(e(ids[i]).value)]));const exports=['tunCSV','tunTraces','tunMeta','tunPNG'];
-let viewer=null;
+let viewer=null,tint='';
 function section(r){
- viewer??=studioResultView({name:'Wedge section',canvases:['tunSection'],ratio:'1000 / 420'});e('tunResults').hidden=false;
+ viewer??=studioResultView({name:'Wedge section',canvases:['tunSection'],ratio:'1000 / 420',onChange:v=>{if(v.palette!==tint){tint=v.palette;if(result)render(result);}}});e('tunResults').hidden=false;
  const scale=Math.max(...r.series.map(s=>s.peak))*Math.abs(r.rc)||1e-12,p=r.p;
  viewer.show([r.series.map(s=>({w:r.nh,h:r.ns,get:(i,j)=>s.traces[i*r.ns+j],title:'Synthetic wedge / '+s.f.toFixed(1)+' Hz',short:s.f.toFixed(1)+' Hz',lo:-scale,hi:scale,color:studioSeismicColor,unit:'reflection coefficient',
   xlabel:'Bed thickness (m)',ylabel:'Two-way time (ms)',x:i=>r.hs[i],y:j=>r.times[j]*1000,sx:p.hmax/(r.nh-1),ux:'m',sy:r.dt*1000,uy:'ms',
@@ -29,6 +29,7 @@ for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++){
  const a=Math.max(-1,Math.min(1,value/norm)),k=4*(y*im.width+x);
  im.data[k]=255*(1-Math.max(0,-a));im.data[k+1]=255*(1-Math.abs(a));im.data[k+2]=255*(1-Math.max(0,a));im.data[k+3]=255;
 }
+if(tint){const lut=paletteLUT(tint);for(let y=0,k=0;y<im.height;y++)for(let x=0;x<im.width;x++,k+=4){const a=Math.max(-1,Math.min(1,studioSampleGrid(s.traces,r.ns,r.nh,(x+.5)/im.width*(r.nh-1),(y+.5)/im.height*(r.ns-1))/norm)),q=Math.round(127.5+127.5*a)*3;im.data[k]=lut[q];im.data[k+1]=lut[q+1];im.data[k+2]=lut[q+2];}}
 ctx.putImageData(im,left,top);const ty=t=>y0+(t-r.times[0])/(r.times[r.ns-1]-r.times[0])*h;ctx.strokeStyle='#172c42';ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(x0,ty(0));ctx.lineTo(x0+w,ty(0));ctx.moveTo(x0,ty(0));ctx.lineTo(x0+w,ty(2*p.hmax/p.vp));ctx.stroke();ctx.setLineDash([]);ctx.font='12px system-ui';for(let i=0;i<=5;i++){const t=r.times[0]+(r.times[r.ns-1]-r.times[0])*i/5;ctx.fillText((t*1000).toFixed(0),15,y0+h*i/5+4);}ctx.fillText('TWT (ms)',8,40);
 const y1=445,h1=250,max=Math.max(1.1,...r.series.map(s=>s.peak))*1.08;ctx.fillStyle='#172c42';ctx.font='16px system-ui';ctx.fillText('Peak-to-peak tuning response / normalized to 2|R|',75,420);ctx.font='12px system-ui';for(let i=0;i<=5;i++){const v=max*i/5,y=y1+h1-i*h1/5;ctx.strokeStyle='#e5e7eb';ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+w,y);ctx.stroke();ctx.fillStyle='#172c42';ctx.fillText(v.toFixed(2),25,y+4);}for(let i=0;i<=5;i++){const x=x0+w*i/5;ctx.fillText((p.hmax*i/5).toFixed(1),x-10,y1+h1+20);ctx.fillText((p.hmax*i/5).toFixed(1),x-10,y0+h+20);}ctx.fillText('Bed thickness (m)',W/2-55,y1+h1+38);ctx.fillText('Bed thickness (m)',W/2-55,y0+h+38);
 const colors=['#1769aa','#b44b37','#008577','#7449a8','#9a6b16','#326d81'];r.series.forEach((s,i)=>{ctx.strokeStyle=colors[i%colors.length];ctx.lineWidth=1.8;ctx.beginPath();s.rows.forEach((q,j)=>{const x=x0+w*q.h/p.hmax,y=y1+h1-h1*q.norm/max;j?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();if(s.quarter<=p.hmax){const x=x0+w*s.quarter/p.hmax;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y1+h1);ctx.stroke();ctx.setLineDash([]);}ctx.fillStyle=colors[i%colors.length];ctx.fillText(s.f.toFixed(1)+' Hz',x0+(i%6)*175,745+Math.floor(i/6)*18);});ctx.lineWidth=1;

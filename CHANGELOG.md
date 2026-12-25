@@ -1,5 +1,11 @@
 # Changelog
 
+## v9.5.0 — Color palettes in every result tab
+
+- Choose a color palette directly on the toolbar of every result tab, with a preview strip.
+- Palettes now also apply to the lithology section, particle models, the wavefield animation and the tuning figure.
+- In the RGB tab a palette colors the mean of the three bands. Automatic brings back the RGB blend.
+
 ## v9.4.0 — Movable panels and full viewing tools in every seismic tab
 
 - Drag Properties, Earth model and Seismic section by their headers into any order, including Properties between the plots. The dotted handle also takes the arrow keys. Stacked plots swap up and down, with Properties at either side.

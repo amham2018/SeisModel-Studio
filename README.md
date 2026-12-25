@@ -1,4 +1,4 @@
-# SeisModel Studio 9.4.0
+# SeisModel Studio 9.5.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 

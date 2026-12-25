@@ -65,6 +65,13 @@ function studioSurveyPlane(d,kind,pos){
   sx:cross?c.dy:c.dx,ux:'m',sy:map?c.dy:step,uy:map?'m':unit};
 }
 
+// The same palette list everywhere. An empty value keeps the colors a plot was designed with.
+function studioPaletteSelect(change){
+ const n=document.createElement('select');n.className='rv-palette';n.title='Color palette';n.setAttribute('aria-label','Color palette');
+ n.add(new Option('Palette: automatic',''));for(const o of $('palette').options)n.add(new Option(o.text,o.value));
+ n.addEventListener('input',e=>{e.stopPropagation();change(n.value)});n.addEventListener('change',e=>e.stopPropagation());
+ return n;
+}
 const studioResultViews=[];
 function studioResultView({name,canvases,before,survey=false,color=true,seismic=true,dark=false,ratio='',watch=true,onPick=null,onPlane=null,onChange=null,enlarge=null}){
  const fresh=()=>({gain:1,style:'density',palette:'',polarity:1,x:0,y:0,zx:1,zy:1,only:-1,grid:false,vp:false,opacity:35,skip:0,width:.8,pen:1,alpha:100,paper:true,positive:'#17232d',negative:'#bd4545',line:'#18232d',yaw:-28,pitch:24,scale:1,relief:.5});
@@ -90,6 +97,7 @@ function studioResultView({name,canvases,before,survey=false,color=true,seismic=
  kindBox.setAttribute('aria-label','Section');posBox.type='range';posBox.min=0;posBox.setAttribute('aria-label','Section position');
  for(const [v,t] of [['inline','Inline'],['crossline','Crossline'],['horizontal','Slice']])kindBox.add(new Option(t,v));
  const only=el('select','rv-only',row);only.setAttribute('aria-label','Panels');
+ const quick=studioPaletteSelect(v=>{s.palette=v;sync()}),swatch=el('span','rv-swatch');swatch.setAttribute('aria-hidden','true');row.append(quick,swatch);
  const wiggle=act('Wiggle','Toggle wiggle traces',()=>{s.style=s.style==='density'||s.style==='relief'||s.style==='surface'?'wigglePositive':'density';sync()});
  const traceButton=act('Trace','Show the trace under the cursor and its spectrum',()=>{traceBox.hidden=!traceBox.hidden;press(traceButton,!traceBox.hidden);if(!probe&&!traceBox.hidden)centre();paintTrace()});
  const minus=act('Less gain','Decrease display gain',()=>gain(1/1.25),'M5 12h14'),gainOut=el('output','rv-gain',row);gainOut.setAttribute('aria-label','Display gain');
@@ -151,11 +159,13 @@ function studioResultView({name,canvases,before,survey=false,color=true,seismic=
   const list=all(),wide=list.length>1&&surfaces.length===1,data=list.some(p=>p.data),amps=list.some(signed),kind=wiggly(),flat=upright();
   for(const [key,[input]] of Object.entries(inputs)){if(key===skip)continue;if(input.type==='checkbox')input.checked=s[key];else input.value=String(s[key])}
   gainOut.value='Gain '+(s.gain<10?s.gain.toFixed(s.gain<1?2:1):s.gain.toFixed(0))+'×';
+  quick.value=s.palette;swatch.hidden=!s.palette;
+  if(s.palette){const q=paletteLUT(s.palette);swatch.style.background='linear-gradient(90deg,'+Array.from({length:17},(_,k)=>Math.min(255,k*16)*3).map(k=>'rgb('+q[k]+','+q[k+1]+','+q[k+2]+')').join(',')+')'}
   for(const n of [minus,plus,gainOut])n.hidden=!color;
   wiggle.hidden=traceButton.hidden=!seismic||!amps||!flat;cube.hidden=!seismic&&!color;
   press(wiggle,kind);press(cube,s.style==='surface');
   for(const o of inputs.style[0].options)o.disabled=(!amps||!flat)&&!['density','relief','surface'].includes(o.value);
-  boxes.style.hidden=boxes.palette.hidden=boxes.gain.hidden=!color;boxes.polarity.hidden=!color||!amps;
+  boxes.style.hidden=boxes.gain.hidden=!color;boxes.polarity.hidden=!color||!amps;
   boxes.relief.hidden=!['relief','surface'].includes(s.style);
   for(const key of ['paper','skip','width','pen','alpha','positive','negative','line'])boxes[key].hidden=!kind;
   boxes.vp.hidden=!survey||!list.some(p=>p.data);boxes.opacity.hidden=boxes.vp.hidden||!s.vp;
@@ -216,7 +226,7 @@ function studioResultView({name,canvases,before,survey=false,color=true,seismic=
  }
  function panel(f,ctx,b,{w,h,bg,ink,bars,index,left}){
   const {p,L,T,R,B,W,H}=b,t=tone(p),traces=wiggly()&&t.sym&&p.vertical!==false&&!p.pixel,paper=traces&&s.paper;
-  let title=p.title||'';
+  let title=(p.title||'')+(p.pixel&&s.palette&&p.levelName?' / '+p.levelName:'');
   if(s.style==='surface'&&!p.pixel)surface(ctx,b,t,ink);
   else{
    if(paper){ctx.fillStyle='#fff';ctx.fillRect(L,T,W,H)}
@@ -253,13 +263,14 @@ function studioResultView({name,canvases,before,survey=false,color=true,seismic=
  }
  function rule(ctx,a,b,c,d){ctx.save();ctx.setLineDash([3,4]);ctx.strokeStyle='rgba(90,110,135,.6)';ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();ctx.restore()}
  function raster(ctx,b,t,bg){
-  const {p,L,T,W,H}=b,{image,left,top}=studioRaster(ctx,L,T,W,H),rw=image.width,rh=image.height,data=image.data,at=sampler(p),shade=s.style==='relief'&&!p.pixel;
+  const {p,L,T,W,H}=b,{image,left,top}=studioRaster(ctx,L,T,W,H),rw=image.width,rh=image.height,data=image.data,at=sampler(p),shade=s.style==='relief'&&!p.pixel,remap=p.pixel&&p.level&&s.palette;
   const xs=Array.from({length:rw},(_,i)=>clamp(b.x0+(i+.5)*b.nx/rw-.5,0,p.w-1)),ys=Array.from({length:rh},(_,j)=>clamp(b.y0+(j+.5)*b.ny/rh-.5,0,p.h-1));
   const blank=bg==='#fff'?[255,255,255]:[23,28,36],field=shade?new Float32Array(rw*rh):null,vo=s.vp&&p.vp?s.opacity/100:0;
   const speeds=vo?Array.from({length:256},(_,i)=>velocityColor(1500+4100*i/255)):null;
   for(let j=0,k=0;j<rh;j++)for(let i=0;i<rw;i++,k+=4){
    let r,g,a;
-   if(p.pixel)[r,g,a]=p.pixel(xs[i],ys[j]);
+   if(remap){const m=Math.round(clamp(p.level(xs[i],ys[j]),0,1)*1023)*3;r=t.lut[m];g=t.lut[m+1];a=t.lut[m+2]}
+   else if(p.pixel)[r,g,a]=p.pixel(xs[i],ys[j]);
    else{
     const q=t.value(at(xs[i],ys[j]));if(field)field[k/4]=q;
     if(Number.isFinite(q)){const m=Math.round(clamp(q,0,1)*1023)*3;r=t.lut[m];g=t.lut[m+1];a=t.lut[m+2]}else[r,g,a]=blank;

@@ -1,9 +1,9 @@
 (()=>{'use strict';const e=$,n=id=>Number(e(id).value);let m=null,s=null,pick=0,depthPick=0;studioPerf.structuralRoots=()=>[m,s];const status=t=>e('sg47Status').textContent=t;function params(){return {...Object.fromEntries(['nx','nz','steps','width','depth','throw','dip','detach','growth','damage','freq','blur'].map(k=>[k,n('sg47_'+k)])),style:e('sg47_style').value};}function color(k){return [Math.round(125+90*Math.sin(k*2.4)),Math.round(135+80*Math.sin(k*2.4+2)),Math.round(130+85*Math.sin(k*2.4+4))];}let viewer=null;
 function section(data,kind){
  const {nx,nz,width,depth}=m.p;let peak=0;if(kind==='seismic')for(const v of data)peak=Math.max(peak,Math.abs(v));
- const colors=new Map(),lith=k=>{if(!colors.has(k))colors.set(k,color(k));return colors.get(k);};
+ const top=kind==='lith'?data.reduce((a,v)=>Math.max(a,v),1):1,colors=new Map(),lith=k=>{if(!colors.has(k))colors.set(k,color(k));return colors.get(k);};
  return {w:nx,h:nz,get:(i,j)=>data[i*nz+j],title:{lith:'Lithology',damage:'Damage proxy',seismic:'Synthetic seismic'}[kind],
-  ...(kind==='lith'?{pixel:(x,y)=>lith(data[Math.round(x)*nz+Math.round(y)]),read:(i,j)=>'layer '+data[i*nz+j]}:kind==='damage'?{lo:0,hi:.5,signed:false,color:a=>[255,255-200*a,255-230*a],unit:''}:{lo:-(peak||1),hi:peak||1,color:studioSeismicColor,unit:'relative amplitude'}),
+  ...(kind==='lith'?{pixel:(x,y)=>lith(data[Math.round(x)*nz+Math.round(y)]),level:(x,y)=>data[Math.round(x)*nz+Math.round(y)]/top,read:(i,j)=>'layer '+data[i*nz+j]}:kind==='damage'?{lo:0,hi:.5,signed:false,color:a=>[255,255-200*a,255-230*a],unit:''}:{lo:-(peak||1),hi:peak||1,color:studioSeismicColor,unit:'relative amplitude'}),
   xlabel:'Distance (m)',ylabel:'Depth (m)',x:i=>i*width/(nx-1),y:j=>j*depth/(nz-1),sx:width/(nx-1),ux:'m',sy:depth/(nz-1),uy:'m',
   marks:(c,b)=>{c.strokeStyle='#008b79';c.setLineDash([5,3]);c.beginPath();c.moveTo(b.px(pick),b.T);c.lineTo(b.px(pick),b.B);c.moveTo(b.L,b.py(depthPick));c.lineTo(b.R,b.py(depthPick));c.stroke();}};
 }
