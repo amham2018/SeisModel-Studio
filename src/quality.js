@@ -36,7 +36,7 @@ $('openQuality').onclick=async()=>{
         const f=effectFreq(c),time=c.domain!=='Depth',cols=[];
         const line=geom(c,0,y,o).il, key=traceKey();
         $('qLine').textContent='Inline '+line+' / '+c.domain+' / '+fmt(f)+' Hz';
-        if(!Number.isInteger(c.rayCount)||c.rayCount<1||c.rayCount>31||!(c.rayAngle>=0&&c.rayAngle<=75))throw Error('Check ray angle and sample count under Wavelet & sampling.');
+        if(!Number.isInteger(c.rayCount)||c.rayCount<1||c.rayCount>31||!(c.rayAngle>=0&&c.rayAngle<=75))throw Error('Check ray angle and sample count under Method & wavelet.');
         const mode=val('qAccuracy'),edge=val('qEdge'),limit=num('qLimit');
         if(edge==='physical')c.rayPad=0;
         const focused=mode==='target',mid=Math.round((c.nx-1)*(focused?num('qCenter')/100:.5));

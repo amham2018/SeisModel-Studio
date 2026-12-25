@@ -1,5 +1,9 @@
 # Changelog
 
+## v9.6.1 — Clearer section title
+
+- **Wavelet & sampling** is now **Method & wavelet**, because it also holds the forward modelling method.
+
 ## v9.6.0 — Five new forward modelling methods
 
 - Adaptive 2D/3D PSF: a fast migrated section with resolution that follows velocity, dip, frequency and Q. Point responses can be analytical, modelled or loaded from a file.

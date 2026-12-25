@@ -1,4 +1,4 @@
-# SeisModel Studio 9.6.0
+# SeisModel Studio 9.6.1
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -16,7 +16,7 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Forward modelling methods
 
-**Wavelet & sampling → Forward modelling method** offers convolution, an adaptive point-spread method, zero-offset Kirchhoff, an acoustic exploding reflector, a one-way wave equation, and exploding reflector with migration. Sections are labelled migrated or unmigrated. See [methods, limits and measured accuracy](FORWARD-MODELLING.md).
+**Method & wavelet → Forward modelling method** offers convolution, an adaptive point-spread method, zero-offset Kirchhoff, an acoustic exploding reflector, a one-way wave equation, and exploding reflector with migration. Sections are labelled migrated or unmigrated. See [methods, limits and measured accuracy](FORWARD-MODELLING.md).
 
 ### Wave-equation modelling
 
@@ -44,7 +44,7 @@ Choose **2D** on any map for a full-size depth section with independent palette,
 
 Select **3D** on any QC panel for an inline relief plot. The base spans distance and depth, with normalized values as height. Drag to orbit, scroll to zoom and use the controls for rendering, palette, relief, contrast and threshold. Each panel saves its own settings in browser storage when available. Reset view restores that panel alone. PNG exports the current plot.
 
-Choose **QC** next to **3D** after generation. QC samples the selected inline using a separate PP ray experiment. Configure angle samples, aperture and padding under Wavelet & sampling. Use the reflector selector to isolate a target, scroll to zoom, drag to pan and export the measurements with CSV. Read Methods in the dialog for the analytical PSF assumptions and peak-picking limits. Full inline is the default. Choose Preview, Adaptive or Target for large models. See the QC guide below.
+Choose **QC** next to **3D** after generation. QC samples the selected inline using a separate PP ray experiment. Configure angle samples, aperture and padding under Method & wavelet. Use the reflector selector to isolate a target, scroll to zoom, drag to pan and export the measurements with CSV. Read Methods in the dialog for the analytical PSF assumptions and peak-picking limits. Full inline is the default. Choose Preview, Adaptive or Target for large models. See the QC guide below.
 
 Under **Effects**, source and receiver ghosts have separate switches, strengths and delays. Zero strength displays Off. In **Ghosts → Ghost timing**, choose **Water velocity and depths** to derive the source and receiver delays from gun and receiver depth below the water surface. Each delay in milliseconds is 2000 × depth in metres divided by water velocity in m/s, assuming vertical propagation. The default 1500 m/s, 18 m and 9 m reproduce 24 ms and 12 ms. This velocity applies only to ghost timing. Older projects open with manual delays.
 
@@ -82,7 +82,7 @@ Browser-based 2D/3D synthetic seismic modeling and visualization.
 
 ### Post-stack migrated synthetics
 
-In **Wavelet & sampling → Synthetic modelling method**, choose **Convolution** (default), **Ray tracing**, **Eikonal · fast sweeping**, **Eikonal · fast marching** or **Dijkstra · shortest paths** and regenerate. All five produce one trace per bin in depth or vertical two-way time.
+In **Method & wavelet → Forward modelling method**, choose **Convolution** (default), **Ray tracing**, **Eikonal · fast sweeping**, **Eikonal · fast marching** or **Dijkstra · shortest paths** and regenerate. All five produce one trace per bin in depth or vertical two-way time.
 
 Ray paths appear on the inline section after generation. Click the section to move the yellow pick to the nearest interface. Orange lines lead to sources and teal lines to receivers. Coincident paths overlap. Use **Show rays on inline section** to hide them. Zoom and pan preserve the pick. **Inspect ray paths** includes the padded area and geometric times before elastic filtering.
 
@@ -291,7 +291,7 @@ In Export & project, choose seismic, interval velocity, density or acoustic impe
 
 1. **Survey geometry:** choose 2D or 3D, lengths, bin sizes, line numbering, origin and azimuth (clockwise from north).
 2. **Earth model:** choose one of 50 model choices or edit custom layers. Expand Geological effects or Geological body editor to add material contrasts.
-3. **Wavelet & sampling:** select depth/time output, sample interval and wavelet.
+3. **Method & wavelet:** select depth/time output, sample interval and wavelet.
 4. **Effects & correction:** optionally introduce propagation proxies, noise and lateral amplitude distortion. Advanced spatial effects default to zero.
 5. **Generate:** use live updates or Regenerate now, and select the CPU worker count.
 6. **Export & project:** select the desired property and file format.

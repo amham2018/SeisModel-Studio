@@ -10,7 +10,7 @@ This guide follows the 12 workflow tabs in application source revision `dc04696b
 1. [Getting started](#1-getting-started)
 2. [Survey geometry](#2-survey-geometry)
 3. [Earth model](#3-earth-model)
-4. [Wavelet and sampling](#4-wavelet-and-sampling)
+4. [Method and wavelet](#4-method-and-wavelet)
 5. [Effects and correction](#5-effects-and-correction)
 6. [Generate and inspect](#6-generate-and-inspect)
 7. [Export and project](#7-export-and-project)
@@ -34,7 +34,7 @@ The workflow is:
 ```mermaid
 flowchart TD
   A[Survey geometry] --> B[Earth model]
-  B --> C[Wavelet and sampling]
+  B --> C[Method and wavelet]
   C --> D[Effects and correction]
   D --> E[Generate and inspect]
   E --> F[Export and project]
@@ -58,11 +58,11 @@ Start small to make interactive changes inexpensive.
 | Survey geometry | Inline-direction bin size | 25 m |
 | Survey geometry | Water depth | 0 m |
 | Earth model | Structure preset | Anticline + fault |
-| Wavelet & sampling | Vertical domain | Time (legacy) |
-| Wavelet & sampling | Samples / trace | 1501 |
-| Wavelet & sampling | Sample interval | 2 ms |
-| Wavelet & sampling | Wavelet / dominant frequency | Ricker / 25 Hz |
-| Wavelet & sampling | Random seed | 12345 |
+| Method & wavelet | Vertical domain | Time (legacy) |
+| Method & wavelet | Samples / trace | 1501 |
+| Method & wavelet | Sample interval | 2 ms |
+| Method & wavelet | Wavelet / dominant frequency | Ricker / 25 Hz |
+| Method & wavelet | Random seed | 12345 |
 | Effects & correction | Clean / all off | Click |
 | Generation | CPU threads | Automatic |
 
@@ -135,9 +135,9 @@ Expand **Advanced geology & independent faults**.
 
 These are analytic displacement and deterministic spatial-variation proxies. Complex fault topology, unrestricted salt overhangs and calibrated geostatistical realizations are not implied.
 
-## 4. Wavelet and sampling
+## 4. Method and wavelet
 
-Choose **Wavelet & sampling**.
+Choose **Method & wavelet**.
 
 | Control | Guidance |
 |---|---|
