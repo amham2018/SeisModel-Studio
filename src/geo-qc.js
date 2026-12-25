@@ -52,8 +52,8 @@
      const c=D.c,x=num('geoBinX'),y=num('geoBinY');
      if(c.importGrid)throw Error('A layered model is required.');
      if(!['geoBinX','geoBinY'].every(id=>$(id).value&&$(id).checkValidity()))throw Error('Choose bins inside the survey.');
-     const bg={...c,customBodies:[],gasStrength:0,diffStrength:0,karstStrength:0,impStrength:0,geoMode:'body'};
-     const physical=c.geoMode==='seismic'?{...bg,customBodies:c.customBodies}:{...c,geoMode:'body'};
+     const bg={...c,geoHistory:'',customBodies:[],gasStrength:0,diffStrength:0,karstStrength:0,impStrength:0,geoMode:'body'};
+     const physical=c.geoMode==='seismic'?{...bg,geoHistory:c.geoHistory,customBodies:c.customBodies}:{...c,geoMode:'body'};
      // Regional body geometry is enabled only for custom runs.
      if(c.regional&&c.geoMode==='custom')Object.assign(physical,{geoMode:'custom',geoPhysicalOnly:true,geoScatter:'off',geoCavity:'off',geoShadow:'off'});
      const index=y*c.nx+x;
@@ -93,7 +93,7 @@
  $('geoColumn').onclick=()=>{
    const {col,c,base,bg,x,y}=data;
    const rows=['depth_m,background_vp_m_s,vp_m_s,delta_vp_m_s,vs_m_s,rho_g_cm3,ai_MRayl,si_MRayl,vp_vs,mask,editor_id'];
-   const depths=new Set([...col.bounds,...col.bodies.flatMap(b=>[b.top,b.base])]);
+   const depths=new Set([...col.bounds,...col.bodies.flatMap(b=>[b.top,b.base])].filter(z=>z<=col.bottom));
    const dz=Math.max(1,col.bottom/50000);
    for(let z=0;z<col.bottom;z+=dz)depths.add(z);
    for(const z of [...depths].sort((a,b)=>a-b)){

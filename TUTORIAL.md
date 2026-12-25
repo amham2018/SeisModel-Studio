@@ -110,6 +110,14 @@ Related sliders are grouped into Diffractors, Gas, Karst, Strong impedance and S
 
 **Exercise:** choose Geological bodies only, set gas strength 100%, gas Vp reduction 30%, gas density reduction 15%, gas radius 500 m, thickness 60 m and feature level 45%. Set shared X/Y to 50%. Generate and inspect velocity, density, impedance and seismic. Compare with zero gas strength. Exact appearance depends on the chosen layers and sampling.
 
+### Geology builder
+
+1. Open **Effects → Geology → Geological history → Open geology builder**.
+2. Choose **Start from → Rift basin with growth faults**. The preview shows the section.
+3. Select an event to change its values, or drag in the preview to move it.
+4. Move the fault below the unconformity in the list. It now cuts the cover too.
+5. Press **Apply**. The section regenerates.
+
 ### 3.3 Independent geological body editor
 
 Expand **Geological body editor**.

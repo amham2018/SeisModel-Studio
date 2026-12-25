@@ -163,7 +163,7 @@ e('pre46Run').onclick = async () => {
         const reference=e('pre46Model').value==='reference';
         if(researchGrid)throw Error('Imported grids are not supported by prestack; clear the import first.');
         const current=config(true,!reference);
-        const c=reference?{...current,water:0,geoMode:'seismic',geoHetero:0,geoCyclic:0,geoCompact:0,geoPressure:0,customBodies:[]}:current;
+        const c=reference?{...current,water:0,geoMode:'seismic',geoHistory:'',geoHetero:0,geoCyclic:0,geoCompact:0,geoPressure:0,customBodies:[]}:current;
         const x=n('pre46X'),y=n('pre46Y');
         if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=c.nx||y>=c.ny)throw Error('Column index out of range');
         const opts={mode:e('pre46Mode').value,axis:e('pre46Axis').value,max:n('pre46Max'),count:n('pre46Count'),ns:n('pre46Ns'),dt:n('pre46Dt')/1000};

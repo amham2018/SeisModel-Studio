@@ -18,6 +18,38 @@ Independent editor objects are physical in all inspired modes. Regional surveys 
 3. Set Body Qp to 40, enable two-way transmission, regenerate and compare. Inspect deeper events, residual RMS, bottom two-way time shift and the Hann-windowed spectra. A depth-domain spectrum uses cycles per metre.
 4. Export trace and property CSVs. The mask marks all bodies. Editor IDs follow the current one-based list order. Zero means no editor object. Save the project to preserve order, parameters and seed.
 
+## Geological history
+
+Open **Effects → Geology → Geological history → Open geology builder**. The list runs from the oldest event to the youngest. Each event changes everything above it in the list, so a fault placed before an unconformity is sealed and one placed after it cuts the cover.
+
+| Group | Events |
+|---|---|
+| Folds & relief | Fold train, Dome or basin, Regional tilt, Irregular relief, Monocline |
+| Faults | Fault with slip and drag, Listric growth fault, Fault blocks, Relay ramp, Ramp-flat thrust, Imbricate thrust stack, Fault-propagation fold, Strike-slip flower structure, Polygonal faults |
+| Salt & mobile shale | Diapir or salt wall, Salt pillow, Salt minibasins, Allochthonous salt sheet |
+| Erosion & deposition | Unconformity with new cover, Incised valley, Channel belt, Turbidite lobes, Prograding clinoforms, Sediment waves or drift, Cross-bedded dunes, Mass-transport complex, Marker beds, Pinch-out wedge |
+| Carbonates & karst | Carbonate platform, Pinnacle reefs, Paleocave collapse, Fault-zone alteration |
+| Igneous & basement | Sill complex, Dyke swarm, Seaward-dipping lavas, Buried volcano, Hydrothermal vents, Crystalline basement |
+| Fluids & rock properties | Oil and gas with flat contacts, CO₂ plume, Gas chimney, Gas hydrate and BSR, Fine layering, Sand and shale facies, Rock heterogeneity, Overpressure |
+
+Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Rugged basement and buried hills.
+
+### How it works
+
+Each point is followed back through the events, youngest first. A deforming event moves the point to where it was before. A rock-forming event ends the search with its own rock. Points that pass every event take the original layer. Bodies from **Features** and the **Body editor** are added on top.
+
+- Fault slip is measured along the fault. Throw is slip × sin(dip). Negative slip is reverse.
+- Fluid contacts are level depths below the seabed datum. Rock values follow Gassmann with quartz grains and a fixed shear modulus.
+- Positions are percentages of the survey. Depths are in metres below the seabed datum.
+- The same **Variation** number gives the same shapes.
+
+### Limits
+
+- Movements are geometric. They do not solve stress, compaction or salt flow, and some do not conserve area.
+- Beds thinner than a few metres may be missed in a column. The search step grows from 0.5 m to 5 m with model depth.
+- Built-in presets keep their own relief and faults. Choose **Flat layers** for a plain start.
+- An imported grid or the regional workspace replaces this history. The command-line engine and prestack gathers do not support it and say so.
+
 ## Body editor
 
 Dimensions are radii in metres. Dip moves the centre depth along the rotated local X axis. Reef relief is asymmetric, the sill has constant vertical thickness and the fan widens and thins toward positive local X. Duplicate starts at the same position. Change the copy and press **Update selected**. Later objects override earlier overlaps. Hide retains an object for future runs.

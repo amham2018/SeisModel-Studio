@@ -47,7 +47,7 @@ function counts(){
  }
  for(const p of panels){
    const inputs=[...p.querySelectorAll('input')];
-   const n=inputs.filter(on).length+(p.id==='faultEffects'?faults:p.id==='bodyEffects'?bodies:0);
+   const n=inputs.filter(on).length+(p.id==='faultEffects'?faults:p.id==='bodyEffects'?bodies:p.id==='geologyPanel'?(overridden?0:geologyEvents().filter(a=>a.on!==false).length):0);
    badge(p.querySelector('summary'),n?n+' active':'Off');
    for(const g of p.querySelectorAll('.slider-group')){
      const title=g.querySelector('.slider-group-title');

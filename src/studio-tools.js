@@ -90,7 +90,7 @@ function filterEffects(){
         const active=badge?.textContent.includes('active');
         const changed=controls.some(c=>c.id in effectDefaults?Number(c.value)!==effectDefaults[c.id]:
             c.tagName==='SELECT'?[...c.options].some(o=>o.defaultSelected&&!o.selected):c.value!==c.defaultValue)
-            || (['bodyEffects','faultEffects'].includes(panel.id)&&active);
+            || (['bodyEffects','faultEffects','geologyPanel'].includes(panel.id)&&active);
         const visible=search.every(term=>keywords.includes(term))&&
             ({all:true,active:active||group.restore,changed,favorite:favorites.has(name)})[scope.value];
         panel.classList.toggle('st-filtered',!visible);

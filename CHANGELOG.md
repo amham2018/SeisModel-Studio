@@ -1,5 +1,14 @@
 # Changelog
 
+## v9.8.0 — Geological history and geology builder
+
+- New **Effects → Geology → Geological history**. Build the earth model from an ordered list of events. Later events cut, bend and move earlier ones.
+- 46 event types: folds and relief, faults, salt, erosion and deposition, carbonates and karst, igneous and basement, fluids and rock properties.
+- Beds can now repeat across reverse faults and thrusts, overturn in folds, and be sealed by an unconformity. Hydrocarbon contacts are flat and use Gassmann values.
+- **Geology builder** has a live preview as a section or a depth slice. Drag in the preview to move an event. Reorder, hide, duplicate or rename events, and pick rocks from a list.
+- 12 ready-made scenarios, from a rift basin to a CO₂ storage site.
+- The history feeds every forward modelling method in 2D and 3D, and is saved in the project. Without events, sections are the same as before.
+
 ## v9.7.0 — Source signature and advanced setup windows
 
 - The wavelet can now include the source ghost, receiver ghost, bubble, source and receiver arrays, sensor response and recording filter. All are off by default, so existing sections do not change.

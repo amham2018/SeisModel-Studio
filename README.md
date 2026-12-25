@@ -1,4 +1,4 @@
-# SeisModel Studio 9.7.0
+# SeisModel Studio 9.8.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -13,6 +13,10 @@
 Drag the header of **Properties**, **Earth model** or **Seismic section** to reorder the three panels. The dotted handle also takes the arrow keys. **Workspace settings** offers the same choices, saves them as named layouts and resets them.
 
 Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-click to fit, and press M to measure. **Advanced display** holds style, palette, polarity, wiggle settings, grid and velocity overlay. The link button follows the main section. Event isolation, ray paths, survey QC and bookmarks stay with the main section, because they need the full model.
+
+### Geological history
+
+**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 12 scenarios or add any of 46 events. See [events, order and limits](GEOLOGY.md#geological-history).
 
 ### Forward modelling methods
 
@@ -64,7 +68,7 @@ Choose **Wiggle** beside the seismic section title to show traces with positive 
 
 **Workspace settings → Error popups** switches shared status error notifications on or off on this device. Errors remain in the status bar when popups are off.
 
-Under Geology, use Features, Faults & texture or Body editor. Select ? beside a panel for guidance.
+Under Geology, use Geological history, Features, Faults & texture or Body editor. Select ? beside a panel for guidance.
 
 Select **3D** above the seismic plot to orbit the generated survey. Use **Sections** for movable planes or **Volume** for a WebGL 2 preview. The display uses scaled axes and the selected offset. The GPU preview uses a bounded 8-bit texture and a temporary CPU staging buffer of the same size. The original volume must fit in memory. Closing the viewer releases the caches.
 

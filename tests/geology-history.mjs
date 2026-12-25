@@ -1,0 +1,49 @@
+// Geological events against exact geometry, then every event and scenario in 2D and 3D.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=readFileSync(new URL('../src/geology-history.js',import.meta.url),'utf8');
+const G=new Function('const layerGap=()=>1,depth=(c,k)=>c.layers[k][0];'+src+';return geologyHistory')();
+const layers=[[600,2300,2.1,1100],[1200,2800,2.25,1500],[1900,3400,2.4,1900],[2600,4200,2.55,2400]];
+const base={nx:201,ny:1,dx:25,dy:25,water:100,seed:4,layers,vpvs:1.8,dz:5};
+const conf=(list,o={})=>{const c={...base,...o};c.geoHistory=JSON.stringify(list.map(([t,p={}])=>G.create(t,c,p)));return c;};
+const near=(a,b,e,label)=>assert(Math.abs(a-b)<=e,label+': '+a+' instead of '+b);
+const at=(c,x)=>G.column(c,x,0),vp=(c,x,z)=>G.material(at(c,x),z+c.water).v;
+// No events: the original layers.
+{const col=at(conf([]),77);assert.deepEqual(col.bounds.map(b=>Math.round(b*10)/10),layers.map(a=>a[0]+100));assert.equal(col.bodies.length,0);}
+// Vertical movement of beds.
+{const c=conf([['fold',{length:2000,amp:80}]]);for(const x of [60,80,100,120,133])near(at(c,x).bounds[1],1300-80*Math.cos(2*Math.PI*(x*25-2500)/2000),.03,'Fold');}
+{const c=conf([['dome',{height:150,rx:800}]]);near(at(c,100).bounds[2],1850,.03,'Dome crest');near(at(c,132).bounds[2],2000-150*Math.exp(-1),.03,'Dome flank');}
+{const c=conf([['tilt',{dip:5}]]);near(at(c,140).bounds[3],2700+1000*Math.tan(5*Math.PI/180),.03,'Tilt');}
+// Normal fault: throw = slip·sin(dip). Reverse fault repeats beds.
+{const c=conf([['fault',{dip:60,slip:200,x:50}]]),t=200*Math.sin(Math.PI/3);near(at(c,60).bounds[0],700,.03,'Footwall');near(at(c,190).bounds[1],1300+t,.03,'Hanging wall');}
+{const c=conf([['fault',{dip:35,slip:-300,x:20}]]),col=at(c,Math.round((1000+1100/Math.tan(35*Math.PI/180))/25)),k=col.parts.map(p=>p.k);assert(k.some((v,i)=>i&&v<k[i-1]),'Reverse fault must repeat beds '+k);assert(col.bodies.length>0);}
+// Overturned fold: younger beds under older ones.
+{const c=conf([['fold',{length:2400,amp:900,lean:60}]]);let turned=0;for(let x=0;x<201;x+=5){const k=at(c,x).parts.map(p=>p.k);if(k.some((v,i)=>i&&v<k[i-1]))turned++;}assert(turned>5,'Overturned '+turned);}
+// Thrust stacks beds by the ramp height.
+{const c=conf([['thrust',{x:20,base:2000,top:500,dip:30,slip:8000}]],{nx:601}),k=at(c,380).parts.map(p=>p.k);assert(k.filter(v=>v===1).length>1,'Thrust duplicates '+k);}
+// Erosion and order of events: a later fault cuts the cover, an earlier one does not.
+{const cover=['unconformity',{depth:900,relief:0,bed:50}],fault=['fault',{dip:89.5,slip:120,x:50}],old=conf([fault,cover]),young=conf([cover,fault]);
+ assert.equal(at(old,20).bodies.length>0,true);const first=(c,x)=>at(c,x).parts.find(p=>p.k>=0).top;near(first(old,180),900,.03,'Older fault is sealed');near(first(young,180),1020,.05,'Younger fault cuts the cover');near(first(old,20),900,.03,'Erosion');}
+// Flat contact across a dome, with Gassmann values.
+{const c=conf([['dome',{height:200,rx:700}],['fluid',{layer:3,contact:1150,sat:100,phi:25,fluid:'Gas'}]]),col=at(c,100),gas=col.bodies[0];near(gas.top,1100,.03,'Top gas');near(gas.base,1250,.03,'Contact');near(gas.r,2.25+.25*(.2-1.04),1e-4,'Gas density');
+ const [v,r,s]=[2.8,2.25,1.5],mu=r*s*s,K=r*v*v-4/3*mu,dry=(K*(.25*37/2.6+1-.25)-37)/(.25*37/2.6+K/37-1-.25),sat=dry+(1-dry/37)**2/(.25/.06+.75/37-dry/37**2);near(gas.v,1000*Math.sqrt((sat+4/3*mu)/gas.r),1.5,'Gassmann');near(at(c,112).bodies[0].base,1250,.03,'Flat spot');}
+// Sill opens space. Salt pillow lifts the overburden by its thickness.
+{const c=conf([['sills',{count:1,thick:60,rise:0,bake:0,top:1500,base:1600,radius:3000}]]);const col=at(c,100),sill=col.bodies[0];near(col.bounds[0]+sill.base-sill.top,700,.05,'Beds above the sill');near(col.bounds[3],2700,.03,'Beds below the sill');}
+{const c=conf([['pillow',{base:2300,height:400,rx:900,sheet:0}]]),col=at(c,100),salt=col.bodies.find(b=>b.v===4500);near(salt.top,2000,.05,'Pillow top');near(salt.base,2400,.03,'Pillow base');near(col.bounds[2],1600,.05,'Overburden');}
+// Thin beds and share of sand.
+{const c=conf([['markers',{layer:3,first:20,count:3,space:60,thick:4,gaps:0}]]),coal=at(c,50).bodies.filter(b=>b.v===2300);assert.equal(coal.length,3);for(const b of coal)near(b.base-b.top,4,.03,'Marker bed');}
+{const c=conf([['facies',{layer:3,sand:30}]]);let sand=0,n=0;for(let x=0;x<201;x+=3)for(let z=1210;z<1890;z+=7){n++;sand+=vp(c,x,z)<2799;}near(sand/n,.3,.09,'Sand share');}
+// Everything at its own defaults, with finite rock values, sorted intervals and speed.
+const slow=[];
+for(const o of [{},{ny:41,nx:121}])for(const [name,list] of [...Object.values(G.types).map(t=>[t.name,t.id==='layering'?[[t.id]]:[['layering'],[t.id]]]),...Object.keys(G.scenarios).map(s=>[s,s])]){
+ const c=typeof list==='string'?{...base,...o}:conf(list,o),ref=conf(list[1]?.[0]&&typeof list!=='string'?[['layering']]:[],o);if(typeof list==='string')c.geoHistory=JSON.stringify(G.scenario(list,c));
+ let changed=0,n=0;const from=performance.now();
+ for(let i=0;i<60;i++){const x=Math.round(i*(c.nx-1)/59),y=o.ny?(i*7)%o.ny:0,col=G.column(c,x,y);n++;let last=-1;for(const p of col.parts){assert(p.top>last-1e-6&&p.base>p.top&&[p.v,p.r,p.s,p.q].every(Number.isFinite)&&p.v>=340&&p.v<=9000,name+' '+JSON.stringify(p));last=p.top;}
+  for(let k=1;k<col.bounds.length;k++)assert(col.bounds[k]>=col.bounds[k-1]);assert(col.bottom>c.water&&col.bottom<20000);const plain=G.column(ref,x,y);if(col.parts.length!==plain.parts.length||col.parts.some((p,k)=>Math.abs(p.top-plain.parts[k].top)>.5||Math.abs(p.v-plain.parts[k].v)>1))changed++;}
+ slow.push([(performance.now()-from)/n,name,changed]);assert(changed>2,name+' does nothing');
+}
+slow.sort((a,b)=>b[0]-a[0]);console.log(Object.keys(G.types).length,'events,',Object.keys(G.scenarios).length,'scenarios. Slowest columns (ms):',slow.slice(0,6).map(a=>a[1]+' '+a[0].toFixed(1)).join(', '));
+// Same input gives the same rock. Bad input is refused.
+{const c=conf([['channels'],['random']]);assert.deepEqual(at(c,33),at({...c},33));}
+for(const bad of ['x','{}','[{"type":"none","p":{}}]',JSON.stringify([{type:'dome',p:{rx:-5}}]),JSON.stringify([{type:'polygonal',p:{top:900,base:200}}]),JSON.stringify([{type:'wedge',p:{vp:2000,vs:1900}}])])assert.throws(()=>G.read({...base,geoHistory:bad}),/Geological/);
+console.log('Geological history checks passed');

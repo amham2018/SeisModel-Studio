@@ -167,6 +167,7 @@ function waveValidate(c){waveSourceValidate(c);if(c.wave==='Ormsby'&&!(c.f1>0&&c
  if(c.wave==='Küpper'&&!Number.isInteger(c.waveLobes))throw Error('Küpper lobes must be a whole number.');
  if(c.wave!=='Butterworth'&&c.wave!=='Custom'&&c.wave!=='Ormsby'&&c.wave!=='Klauder'&&!(c.freq>0))throw Error('Wavelet frequency must be positive.');
  let high=waveHigh(c);if(!Number.isFinite(high)||high<=0)throw Error('Wavelet frequency must be positive.');let minVp=Math.min(2000,...c.layers.map(a=>a[1]));if(c.water>0||c.regional)minVp=Math.min(minVp,1500);
+ if(c.geoHistory&&c.domain==='Depth'&&typeof geologyHistory!=='undefined'&&geologyHistory.on(c))minVp=Math.min(minVp,geologyHistory.slowest(c));
  for(const b of c.customBodies||[])if(b.vp>0)minVp=Math.min(minVp,b.vp);
  if(c.domain==='Depth'&&c.importGrid?.values)for(const vp of c.importGrid.values)if(vp>0&&vp<minVp)minVp=vp;
  let nyq=c.domain==='Depth'?minVp/(4*c.dz):500/c.dt;if(c.wave==='Ricker'&&high<nyq&&nyq/high<1.5)throw Error('Ricker bandwidth approaches Nyquist. Reduce frequency or sample interval to reserve at least 1.5 times peak frequency.');

@@ -10,7 +10,7 @@ const assert=require('node:assert/strict');
  await page.setContent(require('fs').readFileSync('index.html','utf8'));
  await page.click('[data-step="3"]');
  const help=page.locator('#effectsPanel .studio-help-trigger');
- assert.equal(await help.count(),12);
+ assert.equal(await help.count(),13);
  for(const btn of await help.all()){
     await btn.click();
     const content=page.locator('#'+await btn.getAttribute('aria-controls'));

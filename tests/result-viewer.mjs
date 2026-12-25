@@ -48,6 +48,7 @@ try{
  s=await state('Lab results');await page.mouse.move(...at(.25,.4));await page.mouse.down();await page.mouse.move(...at(.2,.3),{steps:4});await page.mouse.up();
  const moved=await state('Lab results');assert(moved.x>s.x&&moved.y>s.y,'Drag pans');
  await page.mouse.dblclick(...at(.25,.4));s=await state('Lab results');assert.deepEqual([s.x,s.y,s.zx,s.zy],[0,0,1,1]);
+ await idle();
  const probe=await page.evaluate(()=>{const v=studioResultViews.find(v=>v.name==='Lab results'),b=v.box(),r=$('labCanvas').getBoundingClientRect(),i=5,j=40;return {x:r.left+b.px(i),y:r.top+b.py(j),i,j,value:D.arr[(num('iy')*D.c.nx+i)*D.c.ns+j],xl:D.c.xl+i*D.c.step}});
  await page.mouse.move(probe.x,probe.y);
  const words=await page.locator('#labResults .rv-readout').innerText();
