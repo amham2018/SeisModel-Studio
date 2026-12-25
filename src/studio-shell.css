@@ -365,7 +365,25 @@ body #wsRail #wsRegion button[aria-current=true]{color:var(--textStrong)!importa
   html[data-plot-order=earth][data-layout=split]:not([data-focus]) #wsStage #workspace article>.seismic-section{grid-column:3!important}
   html[data-plot-order=earth][data-layout=stack]:not([data-focus]) #wsStage #workspace article>.model-section{grid-area:2/1/3/-1!important}
   html[data-plot-order=earth][data-layout=stack]:not([data-focus]) #wsStage #workspace article>.seismic-section{grid-area:4/1/5/-1!important}
+  /* Properties between the plots: leave a column free in the plot grid and place the panel over it. */
+  html[data-inspector-side=middle] #wsStage #workspace{position:relative}
+  html[data-inspector-side=middle] #wsStage #workspace>article{grid-template-columns:minmax(0,var(--ws-a)) 6px var(--ws-width) 6px minmax(0,var(--ws-b))!important;overflow:hidden!important}
+  html[data-inspector-side=middle] #wsStage #workspace article>.model-section{grid-column:5!important}
+  html[data-inspector-side=middle][data-plot-order=earth] #wsStage #workspace article>.model-section{grid-column:1!important}
+  html[data-inspector-side=middle][data-plot-order=earth] #wsStage #workspace article>.seismic-section{grid-column:5!important}
+  html[data-inspector-side=middle] #wsStage #workspace>aside{position:absolute!important;top:38px!important;bottom:7px;height:auto!important;left:calc(13px + (100% - 26px - var(--ws-width))*var(--ws-share));border:1px solid var(--line)!important;border-radius:7px!important}
+  html[data-inspector-side=middle] #wsStage #wsInspectorGrip{left:auto!important;right:0!important}
  }
+ .ws-movable{cursor:grab;user-select:none;-webkit-user-select:none}
+ html[data-theme] #wsStage #workspace .ws-movable>.ws-move.ws-move{display:inline-flex!important;align-items:center;justify-content:center;flex:none;width:18px!important;min-width:18px!important;height:22px!important;min-height:22px!important;padding:0!important;margin:0 2px 0 -4px!important;border:0!important;background:none!important;color:var(--muted)!important;cursor:grab;touch-action:none}
+ html[data-theme] #wsStage #workspace .ws-movable>.ws-move.ws-move:is(:hover,:focus-visible){color:var(--accent)!important}
+ #wsStage #workspace .ws-movable>.ws-move svg{width:15px!important;height:15px!important;flex:none;margin:0!important;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+ .ws-dragging,.ws-dragging *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+ .ws-moving{opacity:.55}
+ #wsDropLine{position:fixed;z-index:60;background:var(--accent);border-radius:2px;pointer-events:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+ #wsDropLine[hidden]{display:none}
+ #wsOrderStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ @media(max-width:950px){html[data-theme] #wsStage #workspace .ws-movable>.ws-move.ws-move{display:none!important}.ws-movable{cursor:auto;user-select:auto;-webkit-user-select:auto}}
  #wsSettings #wsProfiles{display:grid;gap:7px;padding:12px 16px;border-top:1px solid var(--line);font-size:12px}
  #wsProfiles>div{display:flex;gap:5px;min-width:0}
  #wsProfiles :is(input,select){flex:1;min-width:0!important;width:0!important}

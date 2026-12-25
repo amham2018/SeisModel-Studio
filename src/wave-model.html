@@ -16,6 +16,9 @@
 #waveLab label output{display:inline;font:inherit;padding:0;margin:0 0 0 4px;border:0;background:none;min-height:0}
 #waveLab .wavePlots{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #waveLab .wavePlots>div{min-width:0}
+#waveLab .wavePlots.waveLarge{grid-template-columns:minmax(0,1fr)}
+#waveLab .waveLarge canvas{height:clamp(300px,64vh,720px)}
+#waveLab .rv-trace canvas{height:170px}
 #waveLab h3{font-size:12px;margin:0 0 5px}
 #waveLab canvas{display:block;width:100%;height:clamp(230px,50vh,480px);background:#101926;border-radius:4px}
 #waveLab .waveBar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}

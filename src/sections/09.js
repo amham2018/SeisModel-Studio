@@ -181,7 +181,7 @@ const e=$,n=id=>Number(e(id).value),v=id=>e(id).value,canvas=e('labCanvas'),ctx=
 const libraryRuns=new Map();
 let processed=null,history=[],pair=null,ensemble=null,advanced=null,rock=null,picks=[],pickMode=null,mapRows=[],wellRows=[],snapshots=[],undone=[],running=false,cancel=false,lastReport='';studioPerf.labRoots=()=>[processed,pair,ensemble,advanced,snapshots,undone,libraryRuns,...rgbCache.values()];
 window.sciencePair=()=>pair;
-function report(t){lastReport=t;e('labResults').hidden=false;e('labResultText').textContent=t;if(t.startsWith('Error:')){canvas.hidden=true;e('studioLabAxes').style.display='none';labView=null;pickMode=null;}}
+function report(t){lastReport=t;e('labResults').hidden=false;e('labResultText').textContent=t;if(t.startsWith('Error:')){canvas.hidden=true;labViewer?.clear();labView=null;pickMode=null;}}
 function safe(fn,label){return async()=>{if(running||labJobActive){report('A laboratory calculation is running.');return;}if(label){labJobBegin(label);await labJobTick(0,'Preparing');}try{await fn();if(label)labJobEnd();}catch(err){if(label)labJobEnd(err);report('Error: '+err.message);}};}
 function ready(){if(!D||busy||liveDirty)throw Error('Generate current model first');return D;}
 function compatible(a,b){return ['nx','ny','ns','dx','dy','dt','dz','domain','x0','y0','az','il','xl','step'].every(k=>a.c[k]===b.c[k]);}
@@ -189,32 +189,20 @@ function data(c,arr,attribute){return {c,n:c.nx*c.ny,arr,attribute};}
 function current(){let d=ready();if(!processed||processed.source!==d){processed={...d,source:d};history=[];}return processed;}
 function trace(d,x,y){const i=(y*d.c.nx+x)*d.c.ns;return d.arr.subarray(i,i+d.c.ns);}
 
-let labView=null,labGeometry=null;
-function labPaint(panels){
- const cv=canvas,svg=e('studioLabAxes'),ns='http://www.w3.org/2000/svg';e('labResults').hidden=false;cv.hidden=false;document.querySelector('[data-result="labResults"]')?.click();
- const {w,h}=studioPlotCanvas(cv),tr=ctx.getTransform(),bg=studioPlotDark()?'#171c24':'#fff',ink=studioPlotDark()?'#dce3ec':'#263746';
- ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);svg.style.display='';svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.replaceChildren();
- const node=(tag,attrs,txt)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);if(txt!==undefined)el.textContent=txt;svg.append(el);return el;};
- const text=(x,y,t,anchor='start',extra={})=>node('text',{x,y,fill:ink,'font-size':10,'text-anchor':anchor,...extra},t);
- const pw=w/panels.length;
- panels.forEach((p,index)=>{
- const L=index*pw+43,T=22,R=(index+1)*pw-12,B=h-58,W=Math.max(1,R-L),H=Math.max(1,B-T),rw=Math.max(1,Math.round(W*tr.a)),rh=Math.max(1,Math.round(H*tr.d)),im=ctx.createImageData(rw,rh);
- if(index===0)labGeometry={L,T,R,B};
- const lut=Array.from({length:1024},(_,i)=>p.color(i/1023));
- const xs=Array.from({length:rw},(_,i)=>i/Math.max(1,rw-1)*(p.slice.w-1)),ys=Array.from({length:rh},(_,j)=>j/Math.max(1,rh-1)*(p.slice.h-1));
- for(let j=0;j<rh;j++)for(let i=0;i<rw;i++){const x=xs[i],y=ys[j],v=p.nearest?p.slice.get(Math.round(x),Math.round(y)):studioRGBBilinear(p.slice,x,y),t=Math.max(0,Math.min(1023,Math.round(1023*(v-p.lo)/Math.max(1e-20,p.hi-p.lo)))),rgb=lut[Number.isFinite(t)?t:0],k=(j*rw+i)*4;im.data[k]=rgb[0];im.data[k+1]=rgb[1];im.data[k+2]=rgb[2];im.data[k+3]=255;}
- ctx.putImageData(im,Math.round(L*tr.a),Math.round(T*tr.d));
- node('rect',{x:L,y:T,width:W,height:H,fill:'none',stroke:'#8293a1','stroke-width':.7});
- const title=text(L,T-6,p.title,'start',{'font-size':11});if(title.getComputedTextLength()>W){let t=p.title;while(t.length>1&&title.getComputedTextLength()>W){t=t.slice(0,-1);title.textContent=t+'…';}node('title',{},p.title);}
- for(let k=0;k<=4;k++){const f=k/4,x=L+W*f,y=T+H*f;node('path',{d:'M '+(L-3)+' '+y+' H '+L+' M '+x+' '+B+' v 3',stroke:'#8293a1','stroke-width':.7});text(L-5,y,String(p.y(f)),'end',{'dominant-baseline':'middle','font-size':9});text(x,B+12,String(p.x(f)),'middle',{'font-size':9});}
- text((L+R)/2,B+24,p.xlabel,'middle',{'font-size':10});text(index*pw+8,(T+B)/2,p.ylabel,'middle',{transform:'rotate(-90 '+(index*pw+8)+' '+((T+B)/2)+')'});
- const bw=Math.min(180,W),defs=node('defs',{}),grad=document.createElementNS(ns,'linearGradient'),id='studioLabGradient'+index;grad.id=id;defs.append(grad);for(let k=0;k<=32;k++){const stop=document.createElementNS(ns,'stop');stop.setAttribute('offset',String(k/32));stop.setAttribute('stop-color','rgb('+p.color(k/32).map(Math.round).join(',')+')');grad.append(stop);}node('rect',{x:L,y:B+29,width:bw,height:7,fill:'url(#'+id+')'});text(L,B+48,p.lo.toPrecision(4)+' → '+p.hi.toPrecision(4)+' '+p.unit,'start',{'font-size':9});
- });
+let labView=null,labGeometry=null,labViewer=null;
+// at names the plane shown first. locked keeps that plane, for picking.
+function labPaint(panels,at,locked=false){
+ e('labResults').hidden=false;canvas.hidden=false;document.querySelector('[data-result="labResults"]')?.click();
+ labViewer??=studioResultView({name:'Lab results',canvases:['labCanvas'],survey:true,onPick:labPick,onPlane:({kind})=>{if(saLastView!=='rgb'&&labView===saView)e('labAttrSlice').value=kind;}});
+ labView=()=>labViewer.paint();labGeometry=true;labViewer.show([panels],{at,locked});
 }
-function labAxes(c,kind,slice){const map=kind==='horizontal',cross=kind==='crossline',round=x=>Number(x.toFixed(2));return {xlabel:cross?'Inline':'Crossline',ylabel:map?'Inline':c.domain==='Depth'?'Depth (m)':'Time (ms)',x:f=>(cross?c.il:c.xl)+Math.round(f*(slice.w-1))*c.step,y:f=>map?c.il+Math.round(f*(slice.h-1))*c.step:round(f*(slice.h-1)*verticalStep(c))};}
-function labSeismicColor(t){if(studioPlotDark()){const a=2*t-1,bg=[23,28,36],target=a<0?[65,105,255]:[255,75,75];return bg.map((v,i)=>v+(target[i]-v)*Math.abs(a));}return saColor(t,'seismic');}
-function imagePanels(items,labels){if(!labels[0].startsWith('Interpretation'))pickMode=null;const c=items[0].c,ny=Math.max(0,Math.min(c.ny-1,n('iy')));let max=1e-20;for(const d of items.slice(0,2))for(const a of d.arr)max=Math.max(max,Math.abs(a));const panels=items.map((d,i)=>{const slice=studioRGBSliceData(d,'inline',ny);return {slice,title:labels[i],lo:-max,hi:max,unit:'relative amplitude',color:labSeismicColor,...labAxes(c,'inline',slice)};});labView=()=>labPaint(panels);labView();}
-function labLegacy(){labView=null;labGeometry=null;e('studioLabAxes').style.display='none';canvas.hidden=false;}
+function imagePanels(items,labels,marks=null){
+ if(!labels[0].startsWith('Interpretation'))pickMode=null;
+ const c=items[0].c,pos=Math.max(0,Math.min(c.ny-1,n('iy')));let max=1e-20;for(const d of items.slice(0,2))for(const a of d.arr)max=Math.max(max,Math.abs(a));
+ labPaint(items.map((d,i)=>({data:d,title:labels[i],lo:-max,hi:max,unit:'relative amplitude',color:studioSeismicColor,marks})),{kind:'inline',pos},!!marks);
+}
+function labLegacy(){labView=null;labGeometry=null;labViewer?.clear();canvas.hidden=false;}
+
 function compare(a,b,label='Output'){if(!compatible(a,b))throw Error('Datasets must have identical geometry and sampling');const diff=data(a.c,labDifference(b.arr,a.arr),'difference');imagePanels([a,b,diff],['Original',label,'Difference']);const m=labMetrics(a.arr,b.arr);report('NRMS '+m.nrms.toFixed(3)+'% / correlation '+m.correlation.toFixed(4)+' / squared zero-lag correlation '+m.predictability.toFixed(4));}
 function saveArray(d,name){download(name+'.npy',numpyParts(d));}
 async function zipArrays(name,items,meta){const files=[];let size=0;for(const [key,d] of items){const b=await new Blob(numpyParts(d)).arrayBuffer();size+=b.byteLength;if(size>=0xf0000000)throw Error('ZIP32 size limit');files.push([key+'.npy',b]);}files.push(['metadata.json',new TextEncoder().encode(JSON.stringify(meta,null,2)).buffer]);download(name+'.zip',zipStore(files),'application/zip');}
@@ -506,13 +494,14 @@ syncPickPanel(true);
 function showPicks(){
     const d=ready();
     requireFrame(d.c);
-    imagePanels([d],['Interpretation / '+pickSet().name+' / inline '+(d.c.il+n('iy')*d.c.step)]);
-    for(const p of picks.filter(p=>p.y===n('iy'))){
-        ctx.fillStyle=p.type==='fault'?'#ffb000':'#00b76b';
-        ctx.beginPath();
-        ctx.arc(labGeometry.L+p.x/Math.max(1,d.c.nx-1)*(labGeometry.R-labGeometry.L),labGeometry.T+p.j/Math.max(1,d.c.ns-1)*(labGeometry.B-labGeometry.T),3.5,0,2*Math.PI);
-        ctx.fill();
-    }
+    imagePanels([d],['Interpretation / '+pickSet().name],(g,b)=>{
+        for(const p of picks.filter(p=>p.y===n('iy'))){
+            g.fillStyle=p.type==='fault'?'#ffb000':'#00b76b';
+            g.beginPath();
+            g.arc(b.px(p.x),b.py(p.j),3.5,0,2*Math.PI);
+            g.fill();
+        }
+    });
     report(picks.length+' picks / '+(pickMode||'view')+' mode');
     syncPickPanel();
 }
@@ -529,17 +518,15 @@ e('labPickClear').onclick=safe(()=>{
     storePicks();
     if(D&&!busy&&!liveDirty)showPicks();
 });
-canvas.addEventListener('click',ev=>{
+function labPick(x,j){
     if(!pickMode||!D||busy||liveDirty||!labGeometry||!frameMatches(D.c))return;
-    const pt=studioPlotPointer(canvas,ev),g=labGeometry;
-    const x=Math.round((pt.x-g.L)/(g.R-g.L)*(D.c.nx-1)),j=Math.round((pt.y-g.T)/(g.B-g.T)*(D.c.ns-1));
     if(x>=0&&x<D.c.nx&&j>=0&&j<D.c.ns){
         pickSet().frame??=pickFrame(D.c);
         picks.push({x,y:n('iy'),j,type:pickMode});
         storePicks();
         showPicks();
     }
-});
+}
 e('labTrack').onclick=safe(()=>{
     const d=ready(),c=d.c;
     requireFrame(c);
@@ -580,19 +567,9 @@ e('labPickCSV').onclick=safe(()=>{
     }));
 });
 async function drawMap(thickness){labLegacy();pickMode=null;const d=ready(),c=d.c,k=Math.floor(n('labHorizon'))-1;if(c.importGrid)throw Error('No procedural horizon in imported model');if(k<0||k>=c.layers.length-(thickness?1:0))throw Error('Horizon index unavailable');mapRows=[];let min=Infinity,max=-Infinity;for(let y=0;y<c.ny;y++)for(let x=0;x<c.nx;x++){const i=y*c.nx+x;if(i%64===0)await labJobTick(.95*i/(c.nx*c.ny),'Mapping survey bins');const col=earthColumn(c,x,y),z=thickness?col.bounds[k+1]-col.bounds[k]:col.bounds[k],g=geom(c,x,y,0);mapRows.push([g.il,g.xl,g.mx,g.my,z]);min=Math.min(min,z);max=Math.max(max,z);}const rows=mapRows;
- labView=()=>{
-  const {w,h}=studioPlotCanvas(canvas),{image,left,top}=studioRaster(ctx,0,25,w,h-30);
-  const lut=Array.from({length:1024},(_,i)=>velocityColor(1500+4100*i/1023)),scale=1023/Math.max(1e-9,max-min);
-  for(let j=0;j<image.height;j++)for(let i=0;i<image.width;i++){
-   const x=(i+.5)/image.width*(c.nx-1),y=(j+.5)/image.height*(c.ny-1);
-   const ix=Math.floor(x),iy=Math.floor(y),xx=Math.min(c.nx-1,ix+1),yy=Math.min(c.ny-1,iy+1),u=x-ix,v=y-iy;
-   const z=(1-v)*((1-u)*rows[iy*c.nx+ix][4]+u*rows[iy*c.nx+xx][4])+v*((1-u)*rows[yy*c.nx+ix][4]+u*rows[yy*c.nx+xx][4]);
-   const rgb=lut[Math.max(0,Math.min(1023,Math.round((z-min)*scale)))],k=(j*image.width+i)*4;
-   image.data[k]=rgb[0];image.data[k+1]=rgb[1];image.data[k+2]=rgb[2];image.data[k+3]=255;
-  }
-  ctx.clearRect(0,0,w,h);ctx.putImageData(image,left,top);
- };
- labView();report((thickness?'Vertical thickness':'Structural depth')+' map / '+min.toFixed(2)+'–'+max.toFixed(2)+' m / interpolated display');}
+ labPaint([{w:c.nx,h:c.ny,get:(x,y)=>rows[y*c.nx+x][4],title:thickness?'Vertical thickness':'Structural depth',lo:min,hi:max>min?max:min+1,signed:false,vertical:false,unit:'m',color:t=>velocityColor(1500+4100*t),
+  xlabel:'Crossline',ylabel:'Inline',x:x=>c.xl+x*c.step,y:y=>c.il+y*c.step,sx:c.dx,ux:'m',sy:c.dy,uy:'m'}]);
+ report((thickness?'Vertical thickness':'Structural depth')+' map / '+min.toFixed(2)+'–'+max.toFixed(2)+' m / interpolated display');}
 e('labMap').onclick=safe(()=>drawMap(false),'Structural map');e('labThickness').onclick=safe(()=>drawMap(true),'Thickness map');e('labMapCSV').onclick=safe(()=>{if(!mapRows.length)throw Error('Compute map first');csv('horizon_map','IL,XL,X_m,Y_m,value_m',mapRows);});
 e('labWell').onclick=safe(()=>{labLegacy();pickMode=null;const c=ready().c,x=n('ix'),y=n('iy'),col=earthColumn(c,x,y),dz=c.dz||5;wellRows=[];for(let z=0;z<=c.maxDepth;z+=dz){const [vp,rho]=earthMaterial(c,col,z);wellRows.push([z,vp,rho,vp*rho/1000]);}const rows=wellRows;
  labView=()=>{const {w,h}=studioPlotCanvas(canvas);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);for(let k=1;k<=3;k++){const max=Math.max(...rows.map(r=>r[k]));ctx.strokeStyle=['','#08743b','#2463a0','#9a6230'][k];ctx.beginPath();rows.forEach((r,j)=>{let x=(k-1)*w/3+r[k]/max*(w/3-15),y=20+j/Math.max(1,rows.length-1)*(h-40);j?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();ctx.fillText(['','Vp','Density','Impedance'][k],(k-1)*w/3+10,15);}};
@@ -600,7 +577,7 @@ e('labWell').onclick=safe(()=>{labLegacy();pickMode=null;const c=ready().c,x=n('
 e('labWellCSV').onclick=safe(()=>{if(!wellRows.length)throw Error('Compute well first');csv('pseudo_well','depth_m,vp_m_s,density_g_cm3,impedance_mrayl',wellRows);});
 
 const saGroups=[{"label":"Amplitude & statistics","items":[{"id":"raw","name":"Original amplitude","unit":"relative amplitude"},{"id":"mean","name":"Mean amplitude","unit":"relative amplitude"},{"id":"absmean","name":"Mean absolute amplitude","unit":"relative amplitude"},{"id":"rms","name":"RMS amplitude","unit":"relative amplitude"},{"id":"max","name":"Maximum amplitude","unit":"relative amplitude"},{"id":"min","name":"Minimum amplitude","unit":"relative amplitude"},{"id":"peakabs","name":"Maximum absolute amplitude","unit":"relative amplitude"},{"id":"p2p","name":"Peak-to-peak amplitude","unit":"relative amplitude"},{"id":"variance","name":"Amplitude variance","unit":"amplitude²"},{"id":"contrast","name":"Standard deviation / contrast","unit":"relative amplitude"},{"id":"energy","name":"Integrated energy","unit":"amplitude² × interval"},{"id":"intensity","name":"Mean squared amplitude","unit":"amplitude²"},{"id":"skew","name":"Skewness","unit":"dimensionless"},{"id":"kurt","name":"Excess kurtosis","unit":"dimensionless"},{"id":"positive","name":"Positive amplitude sum","unit":"relative amplitude"},{"id":"negative","name":"Negative amplitude sum","unit":"relative amplitude"},{"id":"median","name":"Median amplitude","unit":"relative amplitude"},{"id":"mad","name":"Median absolute deviation","unit":"relative amplitude"},{"id":"crest","name":"Crest factor","unit":"dimensionless"},{"id":"zerocross","name":"Zero crossing rate","unit":"inverse vertical unit"}]},{"label":"Complex trace","items":[{"id":"envelope","name":"Envelope / reflection strength","unit":"relative amplitude"},{"id":"phase","name":"Instantaneous phase","unit":"degrees"},{"id":"cosphase","name":"Cosine of phase","unit":"dimensionless"},{"id":"sinphase","name":"Sine of phase","unit":"dimensionless"},{"id":"quadrature","name":"Quadrature / Hilbert trace","unit":"relative amplitude"},{"id":"instfreq","name":"Instantaneous frequency","unit":"frequency"},{"id":"instband","name":"Instantaneous bandwidth","unit":"frequency"},{"id":"instq","name":"Instantaneous Q proxy","unit":"dimensionless"},{"id":"envslope","name":"Envelope derivative","unit":"amplitude / vertical unit"},{"id":"envcurv","name":"Envelope second derivative","unit":"amplitude / vertical unit²"},{"id":"sweetness","name":"Sweetness","unit":"amplitude / sqrt(frequency)"},{"id":"polarity","name":"Apparent polarity proxy","unit":"dimensionless"},{"id":"weightedfreq","name":"Envelope-weighted local frequency","unit":"frequency"}]},{"label":"Spectral","items":[{"id":"spectral","name":"Spectral magnitude at target frequency","unit":"relative amplitude"},{"id":"specphase","name":"Spectral phase at target frequency","unit":"degrees"},{"id":"dominant","name":"Peak / dominant frequency","unit":"frequency"},{"id":"centroid","name":"Spectral centroid","unit":"frequency"},{"id":"specwidth","name":"Spectral bandwidth","unit":"frequency"},{"id":"specentropy","name":"Spectral entropy","unit":"bits"},{"id":"lowenergy","name":"Low-frequency energy fraction","unit":"dimensionless"},{"id":"highenergy","name":"High-frequency energy fraction","unit":"dimensionless"},{"id":"energyratio","name":"Low/high energy ratio","unit":"dimensionless"},{"id":"rolloff","name":"85% spectral roll-off","unit":"frequency"},{"id":"flatness","name":"Spectral flatness","unit":"dimensionless"}]},{"label":"Structure & curvature","items":[{"id":"dip","name":"Inline slope","unit":"samples/trace"},{"id":"crossdip","name":"Crossline slope","unit":"samples/trace"},{"id":"dipmag","name":"Dip magnitude","unit":"slope unit"},{"id":"azimuth","name":"Dip azimuth from local X","unit":"degrees"},{"id":"curvature","name":"Inline curvature proxy","unit":"curvature unit"},{"id":"crosscurv","name":"Crossline curvature proxy","unit":"curvature unit"},{"id":"meancurv","name":"Mean curvature (small-slope proxy)","unit":"curvature unit"},{"id":"gausscurv","name":"Gaussian curvature (small-slope proxy)","unit":"curvature unit²"},{"id":"maxcurv","name":"Maximum principal curvature proxy","unit":"curvature unit"},{"id":"mincurv","name":"Minimum principal curvature proxy","unit":"curvature unit"},{"id":"poscurv","name":"Most positive curvature","unit":"curvature unit"},{"id":"negcurv","name":"Most negative curvature","unit":"curvature unit"},{"id":"shapeindex","name":"Shape index","unit":"dimensionless"},{"id":"curvedness","name":"Curvedness","unit":"curvature unit"}]},{"label":"Continuity & discontinuity","items":[{"id":"coherence","name":"Multi-trace semblance","unit":"dimensionless"},{"id":"chaos","name":"Chaos (1 − semblance)","unit":"dimensionless"},{"id":"fault","name":"Fault likelihood proxy","unit":"dimensionless"},{"id":"continuity","name":"Dip-aligned reflector continuity","unit":"dimensionless"},{"id":"corr","name":"Adjacent-trace correlation","unit":"dimensionless"},{"id":"discontinuity","name":"Correlation discontinuity","unit":"dimensionless"},{"id":"spatialvar","name":"Spatial variance","unit":"amplitude²"},{"id":"eigcoh","name":"Eigenstructure coherence","unit":"dimensionless"},{"id":"edge","name":"Lateral edge strength","unit":"amplitude/m"}]},{"label":"Texture","items":[{"id":"entropy","name":"Local amplitude histogram entropy","unit":"bits"},{"id":"uniformity","name":"Histogram uniformity","unit":"dimensionless"},{"id":"homogeneity","name":"GLCM homogeneity","unit":"dimensionless"},{"id":"glcmcontrast","name":"GLCM contrast","unit":"dimensionless"},{"id":"dissimilarity","name":"GLCM dissimilarity","unit":"dimensionless"},{"id":"glcmcorr","name":"GLCM correlation","unit":"dimensionless"},{"id":"glcmentropy","name":"GLCM entropy","unit":"bits"},{"id":"glcmenergy","name":"GLCM angular second moment","unit":"dimensionless"},{"id":"roughness","name":"Mean absolute sample difference","unit":"relative amplitude"}]},{"label":"Reservoir & integrated","items":[{"id":"impedance","name":"Relative log-impedance proxy","unit":"relative amplitude"},{"id":"integrated","name":"Local signed amplitude integral","unit":"amplitude × interval"},{"id":"thickness","name":"Above-threshold interval thickness","unit":"vertical unit"},{"id":"tuning","name":"Half-cycle thickness proxy","unit":"vertical unit"},{"id":"attenuation","name":"Relative high-frequency depletion proxy","unit":"dimensionless"}]},{"label":"Signal processing","items":[{"id":"vertical","name":"Vertical derivative","unit":"amplitude / vertical unit"},{"id":"horizontal","name":"Inline derivative","unit":"amplitude/m"},{"id":"crossderiv","name":"Crossline derivative","unit":"amplitude/m"},{"id":"laplacian","name":"Vertical second derivative","unit":"amplitude / vertical unit²"},{"id":"gradient","name":"Lateral gradient magnitude","unit":"amplitude/m"},{"id":"gaussian","name":"Gaussian vertical smoothing","unit":"relative amplitude"},{"id":"normalize","name":"Local RMS normalization","unit":"dimensionless"},{"id":"agc","name":"Local demeaned normalization","unit":"dimensionless"}]}],saCatalog=Object.fromEntries(saGroups.flatMap(g=>g.items.map(a=>[a.id,a])));
-let saCancel=false,saBusy=false,saRGB=null,saLastView='attribute';
+let saCancel=false,saBusy=false,saRGB=null,saLastView='attribute',saView=null;
 // Frequency controls follow the generated dataset, not pending geometry edits.
 let saFrequencyKey='',saRGBSource=null;
 const saFrequencyIds=['labRGBR','labRGBG','labRGBB','labAttrFreq'];
@@ -638,7 +615,15 @@ async function saCompute(d,kind,o,base=0,span=.98){studioCheckAllocation(d.arr.b
 function saSlice(d){const c=d.c,kind=v('labAttrSlice'),x=Math.max(0,Math.min(c.nx-1,n('ix'))),y=Math.max(0,Math.min(c.ny-1,n('iy'))),z=Math.max(0,Math.min(c.ns-1,Math.round(n('slice')/verticalStep(c))));if(kind==='crossline')return {w:c.ny,h:c.ns,get:(i,j)=>d.arr[(i*c.nx+x)*c.ns+j],title:'Crossline '+(c.xl+x*c.step)};if(kind==='horizontal')return {w:c.nx,h:c.ny,get:(i,j)=>d.arr[(j*c.nx+i)*c.ns+z],title:(c.domain==='Depth'?'Depth ':'Time ')+(z*verticalStep(c))+(c.domain==='Depth'?' m':' ms')};return {w:c.nx,h:c.ns,get:(i,j)=>d.arr[(y*c.nx+i)*c.ns+j],title:'Inline '+(c.il+y*c.step)};}
 function saRange(d,slice,manual=true){let lo=Infinity,hi=-Infinity;for(let j=0;j<slice.h;j++)for(let i=0;i<slice.w;i++){const a=slice.get(i,j);if(Number.isFinite(a)){lo=Math.min(lo,a);hi=Math.max(hi,a);}}if(!Number.isFinite(lo))lo=hi=0;if(manual&&['phase','specphase'].includes(d.attribute)){lo=-180;hi=180;}if(manual&&d.attribute==='azimuth'){lo=0;hi=360;}if(manual){if(v('labAttrMin')!=='')lo=n('labAttrMin');if(v('labAttrMax')!=='')hi=n('labAttrMax');}if(lo===hi){if(manual&&(v('labAttrMin')!==''||v('labAttrMax')!==''))throw Error('Color maximum must exceed minimum');hi=lo+Math.max(1e-12,Math.abs(lo)*.01);}if(!(hi>lo))throw Error('Color maximum must exceed minimum');return [lo,hi];}
 function saColor(t,p){t=Math.max(0,Math.min(1,t));if(p==='gray')return [255*t,255*t,255*t];if(p==='seismic')return t<.5?[510*t,510*t,255]:[255,510*(1-t),510*(1-t)];if(p==='phase'){const a=2*Math.PI*t;return [127.5*(1+Math.cos(a)),127.5*(1+Math.cos(a-2.0944)),127.5*(1+Math.cos(a+2.0944))];}const stops=p==='fire'?[[0,0,0],[135,20,20],[240,105,10],[255,255,170]]:[[68,1,84],[59,82,139],[33,145,140],[94,201,98],[253,231,37]],k=t*(stops.length-1),i=Math.min(stops.length-2,Math.floor(k)),f=k-i;return stops[i].map((x,j)=>x+f*(stops[i+1][j]-x));}
-function saRender(compare=false){if(!advanced)throw Error('Compute attribute first');saLastView=compare?'compare':'attribute';pickMode=null;const a=saSlice(advanced),items=compare?[saSource,advanced]:[advanced],kind=v('labAttrSlice');const panels=items.map(d=>{const slice=saSlice(d),range=saRange(d,slice,d===advanced),palette=d!==advanced?'seismic':v('labAttrPalette')==='auto'?(['phase','specphase','azimuth'].includes(advanced.attribute)?'phase':range[0]<0&&range[1]>0?'seismic':'viridis'):v('labAttrPalette');return {slice,title:(d===advanced?saCatalog[d.attribute].name:'Input seismic')+' / '+slice.title,lo:range[0],hi:range[1],unit:d.attributeUnit||'relative amplitude',color:palette==='seismic'?labSeismicColor:t=>saColor(t,palette),nearest:['phase','specphase','azimuth','polarity'].includes(d.attribute),...labAxes(d.c,kind,slice)};});labView=()=>labPaint(panels);labView();report(saCatalog[advanced.attribute].name+' / '+advanced.attributeUnit+' / '+a.title+' / '+advanced.c.nx+' × '+advanced.c.ny+' × '+advanced.c.ns+' samples');}
+function saRender(compare=false){if(!advanced)throw Error('Compute attribute first');saLastView=compare?'compare':'attribute';pickMode=null;const a=saSlice(advanced),items=compare?[saSource,advanced]:[advanced],kind=v('labAttrSlice'),c=advanced.c,manual=v('labAttrMin')!==''||v('labAttrMax')!=='';
+ const panels=items.map(d=>{
+  const own=d===advanced,range=saRange(d,saSlice(d),own),cyclic=['phase','specphase','azimuth'].includes(d.attribute),palette=!own?'seismic':v('labAttrPalette')==='auto'?(cyclic?'phase':range[0]<0&&range[1]>0?'seismic':'viridis'):v('labAttrPalette');
+  // Center a two-sided color scale on zero unless limits were typed in.
+  const even=palette==='seismic'&&range[0]<0&&range[1]>0&&!(own&&manual);
+  return {data:d,signed:even,title:own?saCatalog[d.attribute].name:'Input seismic',lo:range[0],hi:range[1],unit:d.attributeUnit||'relative amplitude',color:palette==='seismic'?studioSeismicColor:t=>saColor(t,palette),nearest:own&&(cyclic||d.attribute==='polarity'),cyclic:own&&cyclic,
+   range:slice=>{const [lo,hi]=saRange(d,slice,own),m=Math.max(Math.abs(lo),Math.abs(hi));return even?[-m,m]:[lo,hi];}};
+ });
+ labPaint(panels,{kind,pos:Math.max(0,Math.min((kind==='crossline'?c.nx:kind==='horizontal'?c.ns:c.ny)-1,kind==='crossline'?n('ix'):kind==='horizontal'?Math.round(n('slice')/verticalStep(c)):n('iy')))});saView=labView;report(saCatalog[advanced.attribute].name+' / '+advanced.attributeUnit+' / '+a.title+' / '+advanced.c.nx+' × '+advanced.c.ny+' × '+advanced.c.ns+' samples');}
 let saSource=null;
 function saSearch(){const q=v('labAttrSearch').trim().toLowerCase(),sel=e('labAttribute'),old=sel.value;sel.replaceChildren();for(const g of saGroups){const og=document.createElement('optgroup');og.label=g.label;for(const a of g.items)if((g.label+' '+a.id+' '+a.name).toLowerCase().includes(q))og.append(new Option(a.name,a.id));if(og.children.length)sel.append(og);}if([...sel.options].some(a=>a.value===old))sel.value=old;e('labAttrUnits').textContent=sel.value?'Units: '+saUnit(sel.value,D?.c):'No matching attributes';}
 e('labAttrSearch').oninput=saSearch;e('labAttribute').onchange=saSearch;saSearch();
@@ -687,7 +672,7 @@ async function rgbRefreshSlice(){
  catch(err){rgbDisplayPending(err.message);}
  finally{rgbRunning=false;if(rgbAgain&&!rgbCancelled){rgbAgain=false;studioRGBQueue();}}
 }
-let studioRGBSelection=null,studioRGBPending=false;
+let rgbViewer=null,studioRGBSelection=null,studioRGBPending=false;
 function studioRGBQueue(){if(studioRGBPending)return;studioRGBPending=true;requestAnimationFrame(()=>{studioRGBPending=false;if(saRGB&&!e('studioRGBResults').hidden&&e('studioRGBCanvas').clientWidth)rgbRefreshSlice();});}
 function studioRGBControls(c,reset=false){
  const kind=e('studioRGBSlice'),map=kind.value==='horizontal',cross=kind.value==='crossline',pos=e('studioRGBIndex');
@@ -720,30 +705,24 @@ function saRenderRGB(activate=true){
  const cv=e('studioRGBCanvas');if(!cv.clientWidth)return;
  saLastView='rgb';pickMode=null;
  const {kind,pos}=studioRGBControls(c),map=kind==='horizontal',cross=kind==='crossline',a=saRGB.map(d=>rgbResultSlice(d,kind,pos)),seis=studioRGBSliceData(source,kind,pos);if(a.some(x=>!x)){rgbDisplayPending('Computing selected slice…');studioRGBQueue();return;}
- const {ctx,w,h}=studioPlotCanvas(cv),L=STUDIO_PLOT_LEFT,T=STUDIO_PLOT_TOP,R=w-20,B=h-STUDIO_PLOT_BOTTOM,W=R-L,H=B-T,transform=ctx.getTransform();
- const rw=Math.max(1,Math.round(W*transform.a)),rh=Math.max(1,Math.round(H*transform.d)),im=ctx.createImageData(rw,rh),bg=studioPlotDark()?'#171c24':'#fff';
- ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  const max=a.map(slice=>{let p=0;for(let j=0;j<slice.h;j++)for(let i=0;i<slice.w;i++)p=Math.max(p,slice.get(i,j));return Math.max(p,1e-20);});
  const gains=['studioRGBGainR','studioRGBGainG','studioRGBGainB'].map(id=>Number(e(id).value));
  const so=e('studioRGBSeis').checked?Number(e('studioRGBSeisOpacity').value)/100:0,vo=e('studioRGBVp').checked?Number(e('studioRGBVpOpacity').value)/100:0;
  let peak=1e-20;if(so)for(let j=0;j<seis.h;j++)for(let i=0;i<seis.w;i++)peak=Math.max(peak,Math.abs(seis.get(i,j)));
  const depth=c.domain==='Depth',scale=depth?c.dz:c.dt/1000,profiles=new Map(),vpMap=new Map(),vpColors=Array.from({length:256},(_,i)=>velocityColor(1500+4100*i/255));
  const vp=(i,j)=>{const x=cross?pos:i,y=map?j:cross?i:pos,key=y*c.nx+x;if(map&&vpMap.has(key))return vpMap.get(key);let p=profiles.get(key);if(!p){p=overlayVelocityColumn(c,x,y);if(!map)profiles.set(key,p);}const value=overlayVelocityAt(p,(map?pos:j)*scale,depth);if(map)vpMap.set(key,value);return value;};
- const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(a[0].w-1,(i+.5)*a[0].w/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(a[0].h-1,(j+.5)*a[0].h/rh-.5)));
- for(let j=0;j<rh;j++){const y=ys[j],iy=Math.round(y);for(let i=0;i<rw;i++){const x=xs[i],ix=Math.round(x),k=(j*rw+i)*4;let red=Math.min(255,255*gains[0]*Math.sqrt(Math.max(0,studioRGBBilinear(a[0],x,y)/max[0]))),green=Math.min(255,255*gains[1]*Math.sqrt(Math.max(0,studioRGBBilinear(a[1],x,y)/max[1]))),blue=Math.min(255,255*gains[2]*Math.sqrt(Math.max(0,studioRGBBilinear(a[2],x,y)/max[2])));
- if(vo){const value=vp(ix,iy);if(Number.isFinite(value)){const color=vpColors[Math.max(0,Math.min(255,Math.round((value-1500)/4100*255)))];red=red*(1-vo)+color[0]*vo;green=green*(1-vo)+color[1]*vo;blue=blue*(1-vo)+color[2]*vo;}}
- if(so){const value=Math.max(-1,Math.min(1,studioRGBBilinear(seis,x,y)/peak)),gray=value>=0?255:0,alpha=so*Math.abs(value);red=red*(1-alpha)+gray*alpha;green=green*(1-alpha)+gray*alpha;blue=blue*(1-alpha)+gray*alpha;}
- im.data[k]=red;im.data[k+1]=green;im.data[k+2]=blue;im.data[k+3]=255;
- }}
- ctx.putImageData(im,Math.round(L*transform.a),Math.round(T*transform.d));
- const title='RGB / '+saRGB.map(d=>d.attributeOptions.freq).join(' / ')+' '+saUnit('dominant',c)+' / '+a[0].title;
- const xt=studioTickList(5,f=>Math.round((cross?c.il:c.xl)+Math.round(f*(a[0].w-1))*c.step)),yt=studioTickList(5,f=>map?Math.round(c.il+Math.round(f*(a[0].h-1))*c.step):Number((Math.round(f*(a[0].h-1))*verticalStep(c)).toFixed(2)));
- studioNativeAxes(cv,w,h,{L,T,R,B,title,xlabel:cross?'Inline':'Crossline',ylabel:map?'Inline':depth?'Depth (m)':'Time (ms)',xTicks:xt,yTicks:yt});
+ const mix=(x,y)=>{
+  let [red,green,blue]=a.map((slice,k)=>Math.min(255,255*gains[k]*Math.sqrt(Math.max(0,studioRGBBilinear(slice,x,y)/max[k]))));
+  if(vo){const value=vp(Math.round(x),Math.round(y));if(Number.isFinite(value)){const color=vpColors[Math.max(0,Math.min(255,Math.round((value-1500)/4100*255)))];red=red*(1-vo)+color[0]*vo;green=green*(1-vo)+color[1]*vo;blue=blue*(1-vo)+color[2]*vo;}}
+  if(so){const value=Math.max(-1,Math.min(1,studioRGBBilinear(seis,x,y)/peak)),gray=value>=0?255:0,alpha=so*Math.abs(value);red=red*(1-alpha)+gray*alpha;green=green*(1-alpha)+gray*alpha;blue=blue*(1-alpha)+gray*alpha;}
+  return [red,green,blue];
+ };
+ const frame=studioSurveyPlane({c,arr:[]},kind,pos);
+ rgbViewer??=studioResultView({name:'RGB spectrum',canvases:['studioRGBCanvas'],color:false,seismic:false,watch:false});
+ rgbViewer.show([[{...frame,w:a[0].w,h:a[0].h,vp:null,pixel:mix,read:(i,j)=>'R '+a.map(slice=>slice.get(i,j).toExponential(2)).join(' G ').replace(/ G (?=[^G]*$)/,' B '),lo:0,hi:1,title:'RGB / '+saRGB.map(d=>d.attributeOptions.freq).join(' / ')+' '+saUnit('dominant',c)+' / '+a[0].title}]]);
  rgbRenderedKey=kind+':'+pos;cv.style.visibility='visible';cv.parentElement.querySelector('svg').style.visibility='visible';e('studioRGBExport').disabled=false;e('labRGBExport').disabled=false;e('studioRGBReport').textContent=rgbCache.get(rgbKey(rgbJob,kind,pos)).backend+' / '+(rgbJob.volume?'Full volume':'Slice cache')+' / Interpolated display / independent channel normalization. '+(so?'Seismic overlay uses the RGB input dataset. ':'')+(vo?'Vp overlay: 1500–5600 m/s, earth-model palette. '+(depth?'Depth aligned.':'Vertical two-way-time approximation.'):'')+' Display only.';
 }
-function studioRGBExportPNG(){
- const cv=e('studioRGBCanvas'),svg=cv.parentElement.querySelector('svg'),out=document.createElement('canvas');out.width=cv.width;out.height=cv.height;const ctx=out.getContext('2d');ctx.drawImage(cv,0,0);const copy=svg.cloneNode(true);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.setAttribute('width',String(out.width));copy.setAttribute('height',String(out.height));copy.setAttribute('font-family','Arial, sans-serif');const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml;charset=utf-8'})),img=new Image();img.onload=()=>{ctx.drawImage(img,0,0);URL.revokeObjectURL(url);out.toBlob(b=>{if(b)download('spectral_rgb.png',[b],'image/png');});};img.onerror=()=>{URL.revokeObjectURL(url);report('Error: RGB annotation export failed');};img.src=url;
-}
+function studioRGBExportPNG(){e('studioRGBCanvas').toBlob(b=>{if(b)download('spectral_rgb.png',[b],'image/png');});}
 e('labRGBRun').onclick=saTask(async()=>{if(rgbRunning){rgbAgain=true;return;}rgbCancelled=false;saSyncFrequency();const d=saInput(),o=saOptions(),freqs=['labRGBR','labRGBG','labRGBB'].map(n);for(const freq of freqs)saFrequencyCheck(d,'spectral',{...o,freq});saRGB=null;saRGBSource=null;rgbCache.clear();rgbJob={d,o,freqs,backend:v('studioRGBBackend'),volume:v('studioRGBScope')==='volume'};studioRGBSelection=null;e('studioRGBSlice').value=v('labAttrSlice');const {kind,pos}=studioRGBControls(d.c,true);await rgbEnsure(kind,pos,async(f,t)=>{saProgress(t);await labJobTick(.96*f,t);});saRGB=freqs.map((freq,rgbChannel)=>({c:d.c,rgbChannel,attributeOptions:{...o,freq}}));saRGBSource=d;rgbCancelled=false;saProgress('RGB complete');await labJobTick(.99,'Rendering RGB blend');saRenderRGB();},'RGB spectral decomposition');e('labRGBExport').onclick=safe(()=>{if(!saRGB||!rgbJob)throw Error('Compute RGB first');const {kind,pos}=studioRGBControls(rgbJob.d.c);if(!rgbCache.has(rgbKey(rgbJob,kind,pos)))throw Error('Compute selected slice before exporting');saRenderRGB();studioRGBExportPNG();});
 for(const id of ['studioRGBGainR','studioRGBGainG','studioRGBGainB','studioRGBSlice','studioRGBIndex','studioRGBSeis','studioRGBSeisOpacity','studioRGBVp','studioRGBVpOpacity'])e(id).addEventListener('input',()=>{rgbCancelled=false;studioRGBQueue();});
 e('studioRGBRefresh').onclick=()=>{rgbCancelled=false;rgbRefreshSlice();};e('studioRGBCancel').onclick=()=>{rgbCancelled=true;rgbAgain=false;saCancel=true;};

@@ -580,6 +580,7 @@ function studioEventPreview(c,mode,x,y,o,s,arr){
 @@SEIS_INCLUDE:src/pseudo-relief.js@@
 @@SEIS_INCLUDE:src/relief-orbit.js@@
 @@SEIS_INCLUDE:src/seismic-display.js@@
+@@SEIS_INCLUDE:src/result-viewer.js@@
 function draw(forceSection=false){
  document.dispatchEvent(new Event('studio-draw'));
 const style=val('renderStyle'),map=val('display')==='Time slice';
@@ -657,37 +658,11 @@ if(paper){
 }
 if(traces){
 ctx.save();ctx.beginPath();ctx.rect(STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H);ctx.clip();ctx.globalAlpha=(paper?1:.72)*Math.min(100,Math.max(5,num("wiggleOpacity")||100))/100;
-let pos=['positive','both','wigglePositive','wiggleBoth','overlayPositive'].includes(style),neg=['negative','both','wiggleNegative','wiggleBoth','overlayNegative'].includes(style),line=style==='wiggle'||style.startsWith('wiggle')||style.startsWith('overlay');
 // Trace selection is explicit. Resizing changes the pen width, never the stride.
 const skip=Math.max(1,Math.min(1000,Math.round(num('traceSkip'))||1));
-const spacing=W*skip/nx,dx=spacing*num('wiggleWidth');
-const first=Math.max(0,Math.floor(x0/skip)*skip),jstart=Math.max(0,Math.floor(y0)-1),jend=Math.min(rows-1,Math.ceil(y0+ny));
-const pen=Math.min(3,Math.max(.25,num("wigglePen")||1))*Math.min(paper?1:.8,spacing*((pos||neg) ? .22 : .32));
-ctx.lineJoin='round';
 const summary=skip===1?'Wiggle / all traces':'Wiggle / 1 in '+skip;
 if($('displayModeSummary').textContent!==summary)$('displayModeSummary').textContent=summary;
-for(let i=first;i<Math.min(cols,x0+nx+skip);i+=skip){let base=STUDIO_PLOT_LEFT+(i+.5-x0)*W/nx,py=j=>STUDIO_PLOT_TOP+(j+.5-y0)*H/ny,ax=j=>Math.max(-1,Math.min(1,amp(i,j)))*dx;
-// One closed contour per lobe avoids seams between adjacent sample strips.
-for(const sign of [1,-1]){
- if(sign===1?!pos:!neg)continue;
- ctx.fillStyle=val(sign===1?'positiveColor':'negativeColor');
- ctx.beginPath();
- let a=ax(jstart);
- if(a*sign>0){ctx.moveTo(base,py(jstart));ctx.lineTo(base+a,py(jstart))}
- for(let j=jstart+1;j<=jend;j++){
-  const b=ax(j);
-  if((a*sign>0)!==(b*sign>0)){
-   const crossing=py(j-1+a/(a-b));
-   if(b*sign>0)ctx.moveTo(base,crossing);
-   else{ctx.lineTo(base,crossing);ctx.closePath()}
-  }
-  if(b*sign>0)ctx.lineTo(base+b,py(j));
-  a=b;
- }
- if(a*sign>0){ctx.lineTo(base,py(jend));ctx.closePath()}
- ctx.fill();
-}
-if(line){ctx.strokeStyle=val('traceColor');ctx.lineWidth=pen;ctx.beginPath();for(let j=jstart;j<=jend;j++){let xx=base+ax(j),yy=py(j);j===jstart?ctx.moveTo(xx,yy):ctx.lineTo(xx,yy);}ctx.stroke();}}
+studioWiggles(ctx,{cols,rows,x0,y0,nx,ny,L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,W,H,amp,style,skip,width:num('wiggleWidth'),pen:num('wigglePen'),paper,positive:val('positiveColor'),negative:val('negativeColor'),line:val('traceColor')});
 ctx.restore();}
 paintVelocityOverlay(c,ctx,W,H,mode,x,y,s,xi,yi);
 if(mode==='Inline section'&&!reliefMode)window.paintDeficiency?.(c,ctx,W,H,x0,y0,nx,ny,y);
@@ -856,28 +831,23 @@ function largeClearCheckpoint(){localStorage.removeItem(largeCheckpointKey);}
 let largePause=false;
 function largeCheckpointUI(){try{const p=largeReadCheckpoint();$('largeModelResume').disabled=busy||!p;$('largeModelDiscard').disabled=busy||!p;}catch(err){$('largeModelStatus').textContent=err.message;}}
 let largeSaved=null,largeSavedURL=null;
-async function largeReleaseSaved(){if(largeProcessing||largeProcessed)throw Error('Cancel processing or release processed output first');largeViewRevision++;largeViewPreview=null;$('largeViewPanel').hidden=true;$('largeViewCanvas').hidden=true;if(largeSavedURL){URL.revokeObjectURL(largeSavedURL);largeSavedURL=null;}if(largeSaved){await largeSaved.root.removeEntry(largeSaved.key);largeSaved=null;}$('largeModelDownload').hidden=true;$('largeModelRelease').hidden=true;}
+async function largeReleaseSaved(){if(largeProcessing||largeProcessed)throw Error('Cancel processing or release processed output first');largeViewRevision++;largeViewPreview=null;$('largeViewPanel').hidden=true;$('largeViewCanvas').hidden=true;largeViewer?.clear();if(largeSavedURL){URL.revokeObjectURL(largeSavedURL);largeSavedURL=null;}if(largeSaved){await largeSaved.root.removeEntry(largeSaved.key);largeSaved=null;}$('largeModelDownload').hidden=true;$('largeModelRelease').hidden=true;}
 async function largeDirectExport(resume=false){if(busy||labJobActive||traceExportBusy||largeProcessing)return;const msg=$('largeModelStatus'),bar=$('largeModelProgress'),disk=resume||$('largeModelStorage').value==='opfs';if(!disk&&typeof showSaveFilePicker!=='function'){msg.textContent='Direct file saving unavailable. Use browser disk storage or export a configuration for the local engine above.';return;}if(disk&&largeSaved){msg.textContent='Release the previous disk-backed file before creating another.';return;}let writer=null,revision=liveRevision,checkpoint=null,paused=false;largeCancel=false;largePause=false;busy=true;$('run').disabled=true;$('largeModelRun').disabled=true;$('largeModelCancel').disabled=false;studioPerf.modelTask={start:performance.now(),state:'Running'};const check=()=>{if(largeCancel||revision!==liveRevision)throw Error('Generation cancelled');};try{if(resume){checkpoint=largeReadCheckpoint();if(!checkpoint)throw Error('No checkpoint available');}else if(disk&&largeReadCheckpoint())throw Error('Resume or discard the existing checkpoint first');const c=resume?checkpoint.c:config(true);effectsConfig(c);waveValidate(c);const n=largePlan(c);if(c.importGrid)throw Error('Imported-grid worker duplication is not supported in direct mode');if(c.regional)throw Error('Regional models use in-memory generation and chunked seismic export.');validate({...c,ns:c.domain==='Depth'?1:c.ns});const name='synthetic_large_'+c.domain.toLowerCase()+'.sgy',handle=disk?null:await showSaveFilePicker({suggestedName:name});check();bar.value=0;$('largeModelPause').disabled=!disk;if(!resume){msg.textContent='Scanning exact geological depth bounds';let max=0;await largePool(c,n,1024,'depth',async r=>{max=Math.max(max,r.max);bar.value=.08*r.end/n;msg.textContent='Depth scan / '+Math.floor(100*r.end/n)+'%';},check);const dz=c.dz>0?c.dz:5;c.maxDepth=Math.ceil((max+150)/dz)*dz;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;}validate(c);const total=3600+n*(240+c.ns*4);if(!Number.isSafeInteger(total))throw Error('File size exceeds safe integer range');check();writer=disk?await largeOpenDisk(total,checkpoint):await handle.createWritable();if(!resume){await writer.write(traceHeader({c},false,'seismic'));if(disk){checkpoint={version:1,engine:'out-of-core-v1',key:writer.key,c,n,total,next:0,offset:await writer.checkpoint()};largeWriteCheckpoint(checkpoint);}}const block=Math.max(1,Math.floor(4*1048576/(240+c.ns*4)));await largePool(c,n,block,'trace',async r=>{const arr=new Float32Array(r.buffer);const bytes=traceChunk({c,arr},false,r.start,r.end,false,r.start);await writer.write(bytes);if(disk&&(largePause||r.end===n||r.end-checkpoint.next>=16384)){checkpoint={...checkpoint,next:r.end,offset:await writer.checkpoint()};largeWriteCheckpoint(checkpoint);}if(largePause&&disk){paused=true;throw Error('Paused');}bar.value=.08+.92*r.end/n;msg.textContent='Generating and writing / '+(100*r.end/n).toFixed(2)+'% / '+((3600+r.end*(240+c.ns*4))/1073741824).toFixed(2)+' / '+(total/1073741824).toFixed(2)+' GiB';},check,checkpoint?.next||0);check();await writer.close();if(disk){largeSaved={root:writer.root,key:writer.key,c,n,total};writer=null;const file=await (await largeSaved.root.getFileHandle(largeSaved.key)).getFile();if(file.size!==total)throw Error('Stored file size mismatch');largeClearCheckpoint();largeSavedURL=URL.createObjectURL(file);const link=$('largeModelDownload');link.href=largeSavedURL;link.download=name;link.hidden=false;$('largeModelRelease').hidden=false;$('largeViewPanel').hidden=false;largeViewSync();msg.textContent='Disk-backed SEG-Y prepared / '+(total/1073741824).toFixed(2)+' GiB. Use download link to save a copy.';}else{writer=null;msg.textContent='Saved '+(total/1073741824).toFixed(2)+' GiB SEG-Y. Previous in-memory model retained.';}bar.value=1;studioPerf.modelTask.state='Complete';}catch(e){if(paused&&writer){try{await writer.suspend();writer=null;msg.textContent='Paused. Resume from the saved checkpoint.';studioPerf.modelTask.state='Paused';return;}catch(err){msg.textContent='Pause failed: '+err.message;}}if(writer)try{await writer.abort();}catch{}if(disk&&checkpoint&&(!resume||writer))try{largeClearCheckpoint();}catch{}if(disk&&largeSaved)try{await largeReleaseSaved();}catch{}msg.textContent=e.name==='AbortError'||largeCancel||revision!==liveRevision?'Cancelled; no completed output published.':'Error: '+e.message;studioPerf.modelTask.state=e.name==='AbortError'||largeCancel||revision!==liveRevision?'Cancelled':'Failed';}finally{studioPerf.modelTask.end=performance.now();busy=false;$('run').disabled=false;$('largeModelRun').disabled=false;$('largeModelCancel').disabled=true;$('largeModelPause').disabled=true;largeCheckpointUI();}}
 $('largeModelRun').onclick=()=>largeDirectExport(false);$('largeModelResume').onclick=()=>largeDirectExport(true);$('largeModelPause').onclick=()=>{largePause=true;};$('largeModelDiscard').onclick=async()=>{if(busy)return;try{const p=largeReadCheckpoint();if(p){const root=await navigator.storage.getDirectory();await root.removeEntry(p.key);largeClearCheckpoint();}largeCheckpointUI();}catch(err){$('largeModelStatus').textContent=err.message;}};largeCheckpointUI();$('largeModelCancel').onclick=()=>{largeCancel=true;};$('largeModelRelease').onclick=async()=>{if(busy)return;try{await largeReleaseSaved();$('largeModelStatus').textContent='Disk-backed file released.';}catch(e){$('largeModelStatus').textContent='Cleanup error: '+e.message;}};
 
 function largeSectionPlan(c,axis,index,maxW=1000,maxH=700){const width=axis==='inline'?c.nx:axis==='crossline'?c.ny:c.nx,height=axis==='depth'?c.ny:c.ns;if(!['inline','crossline','depth'].includes(axis)||!Number.isInteger(index)||index<0||index>=(axis==='inline'?c.ny:axis==='crossline'?c.nx:c.ns))throw Error('Invalid section index');const w=Math.min(width,maxW),h=Math.min(height,maxH);return {w,h,x:Array.from({length:w},(_,i)=>Math.round(i*(width-1)/Math.max(1,w-1))),y:Array.from({length:h},(_,i)=>Math.round(i*(height-1)/Math.max(1,h-1)))};}
 async function largeReadSection(file,c,axis,index,check=()=>{}){const p=largeSectionPlan(c,axis,index),stride=240+c.ns*4,out=new Float32Array(p.w*p.h);if(file.size!==3600+c.nx*c.ny*stride)throw Error('SEG-Y size mismatch');if(axis==='depth'){const span=Math.max(1,Math.floor(4*1048576/stride));for(let j=0;j<p.h;j++){check();const base=3600+p.y[j]*c.nx*stride;for(let i=0;i<p.w;){check();let end=i+1;while(end<p.w&&p.x[end]-p.x[i]<span)end++;const first=p.x[i],off=base+first*stride+240+index*4,len=(p.x[end-1]-first)*stride+4,b=await file.slice(off,off+len).arrayBuffer();if(b.byteLength!==len)throw Error('Short sample read');const v=new DataView(b);for(;i<end;i++)out[j*p.w+i]=v.getFloat32((p.x[i]-first)*stride,false);}}}else{for(let i=0;i<p.w;i++){check();const t=axis==='inline'?index*c.nx+p.x[i]:p.x[i]*c.nx+index,off=3600+t*stride+240,b=await file.slice(off,off+c.ns*4).arrayBuffer();if(b.byteLength!==c.ns*4)throw Error('Short trace read');const v=new DataView(b);for(let j=0;j<p.h;j++)out[j*p.w+i]=v.getFloat32(p.y[j]*4,false);}}return {...p,out};}
 let largeViewPreview=null;
+let largeViewer=null;
 function drawLargeView(){
- const cv=$('largeViewCanvas');if(cv.hidden||!largeViewPreview)return;
- const {w,h,out,peak}=largeViewPreview,{ctx}=studioFixedPlot(cv,w,h),im=ctx.createImageData(cv.width,cv.height);
- for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++){
-  const sx=(x+.5)/im.width*(w-1),sy=(y+.5)/im.height*(h-1);
-  const i=Math.floor(sx),j=Math.floor(sy),ii=Math.min(w-1,i+1),jj=Math.min(h-1,j+1),u=sx-i,v=sy-j;
-  const value=(1-v)*((1-u)*out[j*w+i]+u*out[j*w+ii])+v*((1-u)*out[jj*w+i]+u*out[jj*w+ii]);
-  const a=Math.max(-1,Math.min(1,value/peak)),k=(y*im.width+x)*4;
-  im.data[k]=255*(1-Math.max(0,-a));im.data[k+1]=255*(1-Math.abs(a));im.data[k+2]=255*(1-Math.max(0,a));im.data[k+3]=255;
- }
- ctx.putImageData(im,0,0);
+ if($('largeViewCanvas').hidden||!largeViewPreview)return;
+ const {w,h,x,y,out,peak,axis,index}=largeViewPreview,c=largeSaved?.c;if(!c)return;
+ largeViewer??=studioResultView({name:'Saved survey',canvases:['largeViewCanvas'],ratio:'10 / 7'});
+ const p=studioSurveyPlane({c,arr:out},axis==='depth'?'horizontal':axis,index);
+ largeViewer.show([[{...p,w,h,get:(i,j)=>out[j*w+i],x:i=>p.x(x[i]),y:j=>p.y(y[j]),sx:w>1?p.sx*(x[w-1]-x[0])/(w-1):0,sy:h>1?p.sy*(y[h-1]-y[0])/(h-1):0,title:p.plane,lo:-peak,hi:peak,color:t=>studioSeismicColor(t),unit:'relative amplitude'}]]);
 }
-studioWatchPlots(['largeViewCanvas'],drawLargeView);
 let largeViewRevision=0;
-async function largeView(){if(!largeSaved||busy)return;const token=++largeViewRevision,axis=$('largeViewAxis').value,index=Number($('largeViewIndex').value),msg=$('largeViewStatus');try{msg.textContent='Reading disk-backed section…';const f=await (await largeSaved.root.getFileHandle(largeSaved.key)).getFile(),p=await largeReadSection(f,largeSaved.c,axis,index,()=>{if(token!==largeViewRevision||busy)throw Error('View superseded');});if(token!==largeViewRevision)return;let peak=0;for(const v of p.out)peak=Math.max(peak,Math.abs(v));largeViewPreview={...p,peak:peak||1};$('largeViewCanvas').hidden=false;drawLargeView();msg.textContent=axis+' index '+index+' / '+p.w+' × '+p.h+' preview samples / interpolated display';}catch(err){if(token===largeViewRevision)msg.textContent=err.message;}}
+async function largeView(){if(!largeSaved||busy)return;const token=++largeViewRevision,axis=$('largeViewAxis').value,index=Number($('largeViewIndex').value),msg=$('largeViewStatus');try{msg.textContent='Reading disk-backed section…';const f=await (await largeSaved.root.getFileHandle(largeSaved.key)).getFile(),p=await largeReadSection(f,largeSaved.c,axis,index,()=>{if(token!==largeViewRevision||busy)throw Error('View superseded');});if(token!==largeViewRevision)return;let peak=0;for(const v of p.out)peak=Math.max(peak,Math.abs(v));largeViewPreview={...p,axis,index,peak:peak||1};$('largeViewCanvas').hidden=false;drawLargeView();msg.textContent=axis+' index '+index+' / '+p.w+' × '+p.h+' preview samples / interpolated display';}catch(err){if(token===largeViewRevision)msg.textContent=err.message;}}
 function largeViewSync(){const c=largeSaved?.c;if(!c)return;const a=$('largeViewAxis').value,el=$('largeViewIndex');el.max=(a==='inline'?c.ny:a==='crossline'?c.nx:c.ns)-1;el.value=Math.min(Number(el.max),Math.max(0,Number(el.value)||0));}
 $('largeViewAxis').onchange=largeViewSync;$('largeViewRun').onclick=largeView;
 

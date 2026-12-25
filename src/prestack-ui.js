@@ -1,36 +1,46 @@
 (()=>{'use strict';let result=null,batch=[],pendingBatch=null,batchInfo=null;studioPerf.prestackRoots=()=>[batch,pendingBatch];const e=$,n=id=>Number(e(id).value),status=t=>e('pre46Status').textContent=t;
 window.scienceGather=()=>result;
-let view={x:.5,t:.5,selected:0},peak=0,drag=null,plot=null;
+let view={selected:0},peak=0,viewer=null,echo=false;
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-function bounds(g){const zx=n('pre46ZoomX'),zt=n('pre46ZoomT'),{count,ns}=g.options;const a=1/zx,b=1/zt;return {x0:clamp(view.x-a/2,0,1-a)*(count-1),x1:(clamp(view.x-a/2,0,1-a)+a)*(count-1),t0:clamp(view.t-b/2,0,1-b)*(ns-1),t1:(clamp(view.t-b/2,0,1-b)+b)*(ns-1)};}
-function interp(g,x,y){const {count,ns}=g.options;x=clamp(x,0,count-1);y=clamp(y,0,ns-1);const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,k=Math.min(count-1,i+1),l=Math.min(ns-1,j+1);return (1-a)*((1-b)*g.arr[i*ns+j]+b*g.arr[i*ns+l])+a*((1-b)*g.arr[k*ns+j]+b*g.arr[k*ns+l]);}
-function render(g){const cv=e('pre46Canvas'),{ctx,w,h}=studioPlotCanvas(cv),{count,ns,dt,axis,max}=g.options,L=STUDIO_PLOT_LEFT,R=w-22,T=24,B=h-29,W=R-L,H=B-T,q=bounds(g),style=e('pre46Display').value,gain=n('pre46Gain'),boost=e('pre46Boost').checked;plot={L,R,T,B,q};const amp=v=>{const z=v/(peak||1)*gain;return clamp(boost?Math.asinh(6*z)/Math.asinh(6):z,-1,1);};ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.font='13px Arial Narrow, Arial, sans-serif';ctx.fillStyle='#526879';ctx.textAlign='center';ctx.fillText(axis==='angle'?'Incident P angle (°)':'Full source–receiver offset (m)',(L+R)/2,h-8);
-if(style==='color'||style==='gray'){if(W<2||H<2)return;const {image:im,left,top}=studioRaster(ctx,L,T,W,H),rw=im.width,rh=im.height;
-for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
- const v=amp(interp(g,q.x0+(x+.5)/rw*(q.x1-q.x0),q.t0+(y+.5)/rh*(q.t1-q.t0))),k=(y*rw+x)*4;
- if(style==='gray'){im.data[k]=im.data[k+1]=im.data[k+2]=127.5*(1-v);}
- else{
-  const a=Math.abs(v),c=v>=0?[23,76,131]:[180,75,42];
-  for(let j=0;j<3;j++)im.data[k+j]=255+(c[j]-255)*a;
- }
- im.data[k+3]=255;
+// The older controls above the plot and the shared viewer drive the same display state.
+const prestackStyles={color:['density',''],gray:['density','gray (reversed)'],wiggle:['wigglePositive',''],wiggleNeg:['wiggleNegative','']};
+function render(g){
+ viewer??=studioResultView({name:'Prestack gather',canvases:['pre46Canvas'],watch:false,onPick:i=>{view.selected=i;e('pre46Pick').value=i;redraw();},onChange:s=>{
+  if(echo)return;e('pre46Gain').value=s.gain;e('pre46ZoomX').value=s.zx;e('pre46ZoomT').value=s.zy;
+  const kind=Object.keys(prestackStyles).find(k=>prestackStyles[k][0]===s.style&&(s.style!=='density'||prestackStyles[k][1]===s.palette));if(kind)e('pre46Display').value=kind;info();
+ }});
+ const {count,ns,dt,axis,max}=g.options,angle=axis==='angle',boost=e('pre46Boost').checked,sel=view.selected,name='Selected '+g.coordinates[sel].toFixed(angle?1:0)+(angle?'°':' m');
+ viewer.show([[{w:count,h:ns,get:(i,j)=>g.arr[i*ns+j],title:'',short:g.options.mode,lo:-(peak||1),hi:peak||1,unit:'relative amplitude',
+  color:t=>{const v=2*t-1,a=Math.abs(v),c=v>=0?[23,76,131]:[180,75,42];return c.map(k=>255+(k-255)*a);},map:boost?a=>Math.asinh(6*a)/Math.asinh(6):null,
+  xlabel:angle?'Incident P angle (°)':'Full source–receiver offset (m)',ylabel:'Time (s)',x:i=>i*max/(count-1),y:j=>j*dt,sx:max/(count-1),ux:angle?'°':'m',sy:dt,uy:'s',
+  marks:(c,b)=>{c.strokeStyle='#008b79';c.setLineDash([4,4]);c.beginPath();c.moveTo(b.px(sel),b.T);c.lineTo(b.px(sel),b.B);c.stroke();},
+  selected:b=>{const x=b.px(sel);return x>=b.L&&x<=b.R?{selectedLabel:name,selectedX:x}:{};}}]]);
+ info();
 }
-ctx.putImageData(im,left,top);}else{ctx.save();ctx.beginPath();ctx.rect(L,T,W,H);ctx.clip();const dx=W/Math.max(1,q.x1-q.x0);for(let i=Math.ceil(q.x0);i<=Math.floor(q.x1);i++){const x=L+(i-q.x0)*dx;ctx.strokeStyle='#a4b1bb';ctx.lineWidth=.55;ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.stroke();ctx.fillStyle='#172c42';ctx.beginPath();ctx.moveTo(x,T);for(let y=0;y<=H;y++){const v=amp(interp(g,i,q.t0+y/H*(q.t1-q.t0))),a=style==='wiggleNeg'?Math.min(0,v):Math.max(0,v);ctx.lineTo(x+a*dx*.75,T+y);}ctx.lineTo(x,B);ctx.closePath();ctx.fill();ctx.strokeStyle='#354858';ctx.lineWidth=.7;ctx.beginPath();for(let y=0;y<=H;y++){const v=amp(interp(g,i,q.t0+y/H*(q.t1-q.t0)));if(!y)ctx.moveTo(x+v*dx*.75,T+y);else ctx.lineTo(x+v*dx*.75,T+y);}ctx.stroke();}ctx.restore();}
-ctx.strokeStyle='#a4b1bb';ctx.lineWidth=1;ctx.strokeRect(L,T,W,H);for(let i=0;i<=5;i++){const x=L+i*W/5,y=T+i*H/5;ctx.fillStyle='#526879';ctx.textAlign='center';ctx.fillText(((q.x0+(q.x1-q.x0)*i/5)*max/(count-1)).toFixed(axis==='angle'?1:0),x,B+16);ctx.textAlign='right';ctx.fillText(((q.t0+(q.t1-q.t0)*i/5)*dt).toFixed(3),L-7,y+4);ctx.strokeStyle='#94a3b8';ctx.beginPath();ctx.moveTo(L-4,y);ctx.lineTo(L,y);ctx.moveTo(x,B);ctx.lineTo(x,B+4);ctx.stroke();}ctx.save();ctx.translate(15,(T+B)/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.fillText('Time (s)',0,0);ctx.restore();const sel=view.selected;if(sel>=q.x0&&sel<=q.x1){const x=L+(sel-q.x0)/(q.x1-q.x0)*W;ctx.fillStyle='#16746d';ctx.textAlign='center';ctx.fillText('Selected '+g.coordinates[sel].toFixed(axis==='angle'?1:0)+(axis==='angle'?'°':' m'),clamp(x,L+65,R-65),T-12);ctx.strokeStyle='#008b79';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,B);ctx.stroke();ctx.setLineDash([]);}studioNativeAxes(cv,w,h,{L,T,R,B,selectedLabel:sel>=q.x0&&sel<=q.x1?'Selected '+g.coordinates[sel].toFixed(axis==='angle'?1:0)+(axis==='angle'?'°':' m'):'',selectedX:L+(sel-q.x0)/(q.x1-q.x0)*W,xlabel:axis==='angle'?'Incident P angle (°)':'Full source–receiver offset (m)',ylabel:'Time (s)',xTicks:studioTickList(5,u=>((q.x0+(q.x1-q.x0)*u)*max/(count-1)).toFixed(axis==='angle'?1:0)),yTicks:studioTickList(5,u=>((q.t0+(q.t1-q.t0)*u)*dt).toFixed(3))});e('pre46DisplayInfo').textContent='Gain '+gain.toFixed(2)+'× / horizontal '+n('pre46ZoomX').toFixed(2)+'× / time '+n('pre46ZoomT').toFixed(2)+'× / common peak '+peak.toExponential(3)+' / '+(boost?'compressed display':'linear display');e('pre46Legend').style.background=style==='gray'?'linear-gradient(90deg,#fff,#808080,#000)':style==='color'?'linear-gradient(90deg,#b44b2a,#fff,#174c83)':'#172c42';}
+function info(){
+ const s=viewer.state;
+ e('pre46DisplayInfo').textContent='Gain '+s.gain.toFixed(2)+'× / horizontal '+s.zx.toFixed(2)+'× / time '+s.zy.toFixed(2)+'× / common peak '+peak.toExponential(3)+' / '+(e('pre46Boost').checked?'compressed display':'linear display');
+ const lut=s.palette?paletteLUT(s.palette):null;
+ e('pre46Legend').style.background=!['density','relief','surface'].includes(s.style)?'#172c42':lut?'linear-gradient(90deg,'+[0,64,128,192,255].map(k=>'rgb('+lut.slice(3*k,3*k+3).join(',')+')').join(',')+')':'linear-gradient(90deg,#b44b2a,#fff,#174c83)';
+}
+// Copy one of the older controls into the viewer.
+function control(id){
+ if(!viewer)return;const s=viewer.state;
+ if(id==='pre46Display')[s.style,s.palette]=prestackStyles[e(id).value];
+ if(id==='pre46Gain')s.gain=n(id);
+ for(const [box,z,at] of [['pre46ZoomX','zx','x'],['pre46ZoomT','zy','y']])if(id===box){const c=s[at]+.5/s[z];s[z]=n(id);s[at]=c-.5/s[z];}
+ echo=true;try{viewer.sync();}finally{echo=false;}info();
+}
 function selected(g){const i=view.selected,cv=e('pre46Trace'),{ctx,w,h}=studioPlotCanvas(cv),{ns,dt}=g.options,L=42,R=w-18,T=12,B=h-27;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#b8cad6';ctx.strokeRect(L,T,R-L,B-T);const a=g.arr.subarray(i*ns,(i+1)*ns),mid=(T+B)/2,scale=(B-T)*.45/(peak||1);ctx.beginPath();ctx.moveTo(L,mid);ctx.lineTo(R,mid);ctx.stroke();ctx.strokeStyle='#174c83';ctx.beginPath();for(let x=0;x<=R-L;x++){const j=Math.round(x/(R-L)*(ns-1)),y=mid-a[j]*scale;x?ctx.lineTo(L+x,y):ctx.moveTo(L+x,y);}ctx.stroke();ctx.fillStyle='#334155';ctx.font='10px Arial';ctx.textAlign='center';for(let k=0;k<=4;k++)ctx.fillText((k/4*(ns-1)*dt).toFixed(2),L+k/4*(R-L),B+15);ctx.fillText('Time (s)',(L+R)/2,h-2);e('pre46Selected').textContent='Trace '+(i+1)+' / '+g.options.count+' / '+g.coordinates[i].toFixed(2)+(g.options.axis==='angle'?'°':' m');const body=e('pre46EventRows');body.replaceChildren();for(const v of g.events.filter(v=>v.trace===i)){const row=document.createElement('tr');for(const value of [v.interface,v.time,v.angle,v.offset,v.pp,v.ps]){const cell=document.createElement('td');cell.textContent=value===null?'—':Number(value).toFixed(4);row.append(cell);}body.append(row);}}
 function redraw(){if(result){render(result);selected(result);}}
 studioWatchPlots(['pre46Canvas','pre46Trace'],redraw);
-function showGather(i){result=batch[i];if(!result)return;peak=0;for(const v of result.arr)peak=Math.max(peak,Math.abs(v));view={x:.5,t:.5,selected:0};e('pre46Pick').max=result.options.count-1;e('pre46Pick').value=0;e('pre46GatherSelect').value=i;e('pre46Results').hidden=false;document.querySelector('[data-result="pre46Results"]')?.click();redraw();const {count,ns,dt,mode,axis}=result.options;e('pre46ResultSummary').textContent=(batchInfo.reference?'Dry background reference (water and body effects omitted)':batchInfo.regional?'Current regional model':'Current dry model')+' / '+mode+' '+axis+' / '+count+' traces per gather / '+batch.length+' gathers / '+(batch.length*count)+' total traces / viewing '+(i+1)+' / '+batch.length+' (inline bin '+(batchInfo.x+i)+', crossline bin '+batchInfo.y+') / '+((ns-1)*dt).toFixed(3)+' s / '+result.unsupported+' unsupported rays / '+result.clipped+' arrivals outside window';}
+function showGather(i){result=batch[i];if(!result)return;peak=0;for(const v of result.arr)peak=Math.max(peak,Math.abs(v));view={selected:0};e('pre46Pick').max=result.options.count-1;e('pre46Pick').value=0;e('pre46GatherSelect').value=i;e('pre46Results').hidden=false;document.querySelector('[data-result="pre46Results"]')?.click();redraw();const {count,ns,dt,mode,axis}=result.options;e('pre46ResultSummary').textContent=(batchInfo.reference?'Dry background reference (water and body effects omitted)':batchInfo.regional?'Current regional model':'Current dry model')+' / '+mode+' '+axis+' / '+count+' traces per gather / '+batch.length+' gathers / '+(batch.length*count)+' total traces / viewing '+(i+1)+' / '+batch.length+' (inline bin '+(batchInfo.x+i)+', crossline bin '+batchInfo.y+') / '+((ns-1)*dt).toFixed(3)+' s / '+result.unsupported+' unsupported rays / '+result.clipped+' arrivals outside window';}
 e('pre46GatherSelect').onchange=()=>showGather(n('pre46GatherSelect'));
 e('pre46ToolbarTraces').oninput=()=>{e('pre46Count').value=e('pre46ToolbarTraces').value;e('pre46CountRange').value=e('pre46Count').value;spacing();};
 e('pre46ApplySampling').onclick=()=>e('pre46Run').click();
-for(const id of ['pre46Display','pre46Gain','pre46Boost','pre46ZoomX','pre46ZoomT'])e(id).addEventListener('input',redraw);
-e('pre46ResetView').onclick=()=>{view={x:.5,t:.5,selected:view.selected};e('pre46ZoomX').value=e('pre46ZoomT').value=1;e('pre46Gain').value=1;e('pre46Boost').checked=false;redraw();};
+for(const id of ['pre46Display','pre46Gain','pre46Boost','pre46ZoomX','pre46ZoomT'])e(id).addEventListener('input',()=>{control(id);redraw();});
+e('pre46ResetView').onclick=()=>{e('pre46ZoomX').value=e('pre46ZoomT').value=1;e('pre46Gain').value=1;e('pre46Boost').checked=false;e('pre46Display').value='color';viewer?.reset();redraw();};
 e('pre46Pick').oninput=()=>{if(result){view.selected=clamp(n('pre46Pick'),0,result.options.count-1);redraw();}};
-const cv=e('pre46Canvas');function pos(ev){return studioPlotPointer(cv,ev);}
-cv.onpointerdown=ev=>{if(!result||!plot)return;const p=pos(ev);if(p.x<plot.L||p.x>plot.R||p.y<plot.T||p.y>plot.B)return;drag={...p,cx:view.x,ct:view.t,moved:false};cv.setPointerCapture(ev.pointerId);};
-cv.onpointermove=ev=>{if(!drag||!result)return;const p=pos(ev),dx=p.x-drag.x,dy=p.y-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;if(drag.moved){view.x=clamp(drag.cx-dx/(plot.R-plot.L)/n('pre46ZoomX'),0,1);view.t=clamp(drag.ct-dy/(plot.B-plot.T)/n('pre46ZoomT'),0,1);render(result);}};
-cv.onpointerup=ev=>{if(!drag||!result)return;if(!drag.moved){const p=pos(ev),q=plot.q;view.selected=clamp(Math.round(q.x0+(p.x-plot.L)/(plot.R-plot.L)*(q.x1-q.x0)),0,result.options.count-1);e('pre46Pick').value=view.selected;redraw();}drag=null;};cv.onpointercancel=()=>{drag=null;};
 const limits={angle:{max:80,step:.5,initial:35},offset:{max:20000,step:25,initial:2000}};function axisUI(reset){const a=e('pre46Axis').value,q=limits[a];e('pre46MaxLabel').textContent=a==='angle'?'Maximum angle (°)':'Maximum full offset (m)';const m=e('pre46Max'),s=e('pre46MaxRange');m.max=s.max=q.max;m.step=s.step=q.step;m.min=s.min=q.step;if(reset)m.value=q.initial;s.value=m.value;spacing();}function spacing(){const count=n('pre46Count'),max=n('pre46Max');e('pre46ToolbarTraces').value=count;e('pre46Spacing').textContent=count>1?(max/(count-1)).toFixed(2)+(e('pre46Axis').value==='angle'?'° angle interval':' m offset interval'):'';e('pre46Duration').textContent=((n('pre46Ns')-1)*n('pre46Dt')/1000).toFixed(3)+' s record length';}
 e('pre46Axis').addEventListener('change',()=>axisUI(true));for(const id of ['pre46Max','pre46Count','pre46Ns','pre46Dt']){const a=e(id),s=e(id+'Range');a.addEventListener('input',()=>{s.value=a.value;spacing();});s.addEventListener('input',()=>{a.value=s.value;spacing();});}axisUI(false);
 

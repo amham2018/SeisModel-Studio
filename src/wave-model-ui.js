@@ -237,20 +237,20 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   for(let x=0;x<w;x++)for(let y=0;y<h;y++)fn((x+.5)/w,(y+.5)/h,im.data,(y*w+x)*4);
   g.putImageData(im,Math.round(L*d),Math.round(T*d));
  }
+ let viewer=null;
  function paintGather(){
   const {s}=result,p=s.plan,list=gather(),count=list.length,power=Number($('waveTGain').value);
   const weight=Float64Array.from({length:p.ns},(_,j)=>((j+1)/p.ns)**power),pool=[],get=(i,j)=>list[i].data[j]*weight[j];
   for(let i=0;i<count;i+=Math.ceil(count/80))for(let j=0;j<p.ns;j+=3)pool.push(Math.abs(get(i,j)));
   pool.sort((x,y)=>x-y);
-  const clip=(pool[Math.floor(pool.length*.98)]||1e-30)/10**(Number($('waveGain').value)-.6),lut=paletteLUT();
+  const clip=(pool[Math.floor(pool.length*.98)]||1e-30)/10**(Number($('waveGain').value)-.6),lut=paletteLUT(),step=p.sample/1000;
   // Evenly spaced traces form a continuous picture. Others get one column each, labelled with their true X.
   const first=list[0].x,last=list[count-1].x,even=count>1&&last>first&&list.every((t,i)=>Math.abs(t.x-first-i*(last-first)/(count-1))<.02*(last-first)/(count-1)),smooth=even&&count>12;
-  const ticks=[0,1,2,3,4].map(k=>even&&smooth?first+(last-first)*k/4:list[Math.min(count-1,Math.floor(count*k/4))].x);
-  image(frame($('waveGather'),ticks,(p.ns-1)*p.sample/1000,s.zero?'Distance (m)':(byReceiver()?'Shot':'Receiver')+' X (m)'+(smooth?'':', one column per trace'),s.zero?'Two-way time (s)':'Time (s)'),(u,v,data,k)=>{
-   const x=smooth?u*(count-1):Math.min(count-1,Math.floor(u*count)),y=v*(p.ns-1),i=Math.max(0,smooth?Math.min(count-2,Math.floor(x)):x),j=Math.min(p.ns-2,Math.floor(y)),fx=x-i,fy=y-j;
-   const z=(get(i,j)*(1-fy)+get(i,j+1)*fy)*(1-fx)+(fx?(get(i+1,j)*(1-fy)+get(i+1,j+1)*fy)*fx:0),q=Math.max(0,Math.min(255,Math.round(127.5+127.5*z/clip)))*3;
-   data[k]=lut[q];data[k+1]=lut[q+1];data[k+2]=lut[q+2];data[k+3]=255;
-  });
+  viewer??=studioResultView({name:'Modelled gather',canvases:['waveGather'],dark:true,watch:false,enlarge:()=>lab.querySelector('.wavePlots').classList.toggle('waveLarge')});
+  const known=component(),names=byReceiver()?'Shot':'Receiver';
+  viewer.show([[{w:count,h:p.ns,get,title:s.zero?'Zero-offset section':(p.elastic?components[known][0]+' / ':'')+count+(count===1?' trace':' traces'),lo:-clip,hi:clip,nearest:!smooth,unit:power?'with time gain':'relative amplitude',
+   color:t=>{const q=Math.round(t*255)*3;return [lut[q],lut[q+1],lut[q+2]];},xlabel:(s.zero?'Distance':names+' X')+' (m)',ylabel:s.zero?'Two-way time (s)':'Time (s)',
+   x:i=>list[i].x,y:j=>j*step,sx:count>1?(last-first)/(count-1):0,ux:'m',sy:step,uy:'s'}]]);
   $('waveGatherTitle').textContent=s.zero?'Zero-offset section / Inline '+s.line+' / unmigrated':(p.elastic?components[component()][0]:byReceiver()?'Receiver gather':'Shot gather')+' / Inline '+s.line+' / '+(byReceiver()?'Receiver':'Source')+' X '+fmt(s.layout[byReceiver()?'stations':'shots'][Number($('waveShot').value)||0].x,5)+' m';
  }
  // Sources and receivers of the first shot, drawn on the model.

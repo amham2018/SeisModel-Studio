@@ -13,6 +13,15 @@ return {p,rc,dt,ns,nh,times,hs,series};
 }
 
 (()=>{const e=id=>document.getElementById(id);let result=null;studioPerf.tuningRoots=()=>[result];const keys=['vp','rho','hostVp','hostRho','fmin','fmax','nf','dtMs','hmax','nh'],ids=["tunVp","tunRho","tunHostVp","tunHostRho","tunFmin","tunFmax","tunFn","tunDt","tunHmax","tunNh"];const read=()=>Object.fromEntries(keys.map((k,i)=>[k,Number(e(ids[i]).value)]));const exports=['tunCSV','tunTraces','tunMeta','tunPNG'];
+let viewer=null;
+function section(r){
+ viewer??=studioResultView({name:'Wedge section',canvases:['tunSection'],ratio:'1000 / 420'});e('tunResults').hidden=false;
+ const scale=Math.max(...r.series.map(s=>s.peak))*Math.abs(r.rc)||1e-12,p=r.p;
+ viewer.show([r.series.map(s=>({w:r.nh,h:r.ns,get:(i,j)=>s.traces[i*r.ns+j],title:'Synthetic wedge / '+s.f.toFixed(1)+' Hz',short:s.f.toFixed(1)+' Hz',lo:-scale,hi:scale,color:studioSeismicColor,unit:'reflection coefficient',
+  xlabel:'Bed thickness (m)',ylabel:'Two-way time (ms)',x:i=>r.hs[i],y:j=>r.times[j]*1000,sx:p.hmax/(r.nh-1),ux:'m',sy:r.dt*1000,uy:'ms',
+  marks:(c,b)=>{const y=t=>b.py((t-r.times[0])/r.dt);c.strokeStyle='#172c42';c.setLineDash([6,4]);c.beginPath();c.moveTo(b.px(0),y(0));c.lineTo(b.px(r.nh-1),y(0));c.moveTo(b.px(0),y(0));c.lineTo(b.px(r.nh-1),y(2*p.hmax/p.vp));c.stroke();}}))]);
+ if(r.series.length>3&&viewer.state.only<0){viewer.state.only=0;viewer.sync();}
+}
 function render(r){const cv=e('tunFigure'),{ctx,w:W,h:H}=studioFixedPlot(cv,1200,780),s=r.series[0],p=r.p;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.font='16px system-ui';ctx.fillStyle='#172c42';ctx.fillText('Wedge geometry and synthetic section / '+s.f.toFixed(1)+' Hz',70,25);
 const x0=75,y0=47,w=1050,h=320,scale=Math.max(...r.series.map(s=>s.peak))*Math.abs(r.rc)*2;const {image:im,left,top}=studioRaster(ctx,x0,y0,w,h),norm=Math.max(scale*.5,1e-12);
 for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++){
@@ -23,6 +32,7 @@ for(let y=0;y<im.height;y++)for(let x=0;x<im.width;x++){
 ctx.putImageData(im,left,top);const ty=t=>y0+(t-r.times[0])/(r.times[r.ns-1]-r.times[0])*h;ctx.strokeStyle='#172c42';ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(x0,ty(0));ctx.lineTo(x0+w,ty(0));ctx.moveTo(x0,ty(0));ctx.lineTo(x0+w,ty(2*p.hmax/p.vp));ctx.stroke();ctx.setLineDash([]);ctx.font='12px system-ui';for(let i=0;i<=5;i++){const t=r.times[0]+(r.times[r.ns-1]-r.times[0])*i/5;ctx.fillText((t*1000).toFixed(0),15,y0+h*i/5+4);}ctx.fillText('TWT (ms)',8,40);
 const y1=445,h1=250,max=Math.max(1.1,...r.series.map(s=>s.peak))*1.08;ctx.fillStyle='#172c42';ctx.font='16px system-ui';ctx.fillText('Peak-to-peak tuning response / normalized to 2|R|',75,420);ctx.font='12px system-ui';for(let i=0;i<=5;i++){const v=max*i/5,y=y1+h1-i*h1/5;ctx.strokeStyle='#e5e7eb';ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x0+w,y);ctx.stroke();ctx.fillStyle='#172c42';ctx.fillText(v.toFixed(2),25,y+4);}for(let i=0;i<=5;i++){const x=x0+w*i/5;ctx.fillText((p.hmax*i/5).toFixed(1),x-10,y1+h1+20);ctx.fillText((p.hmax*i/5).toFixed(1),x-10,y0+h+20);}ctx.fillText('Bed thickness (m)',W/2-55,y1+h1+38);ctx.fillText('Bed thickness (m)',W/2-55,y0+h+38);
 const colors=['#1769aa','#b44b37','#008577','#7449a8','#9a6b16','#326d81'];r.series.forEach((s,i)=>{ctx.strokeStyle=colors[i%colors.length];ctx.lineWidth=1.8;ctx.beginPath();s.rows.forEach((q,j)=>{const x=x0+w*q.h/p.hmax,y=y1+h1-h1*q.norm/max;j?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();if(s.quarter<=p.hmax){const x=x0+w*s.quarter/p.hmax;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(x,y1+h1);ctx.stroke();ctx.setLineDash([]);}ctx.fillStyle=colors[i%colors.length];ctx.fillText(s.f.toFixed(1)+' Hz',x0+(i%6)*175,745+Math.floor(i/6)*18);});ctx.lineWidth=1;
+section(r);
 e('tunTable').innerHTML='<table><thead><tr><th>Frequency (Hz)</th><th>Quarter wavelength (m)</th><th>Measured peak thickness (m)</th><th>Normalized peak</th><th>Peak at sweep limit</th></tr></thead><tbody>'+r.series.map(s=>'<tr><td>'+s.f.toFixed(2)+'</td><td>'+s.quarter.toFixed(2)+'</td><td>'+s.peakH.toFixed(2)+'</td><td>'+s.peak.toFixed(4)+'</td><td>'+(s.peakIndex===r.nh-1?'Yes':'No')+'</td></tr>').join('')+'</tbody></table>';e('tunResults').hidden=false;}
 studioWatchPlots(['tunFigure'],()=>{if(result)render(result);});
 e('tunRun').onclick=async()=>{if(!labJobBegin('Resolution and tuning'))return;try{await labJobTick(0,'Preparing wedge experiment');const r=tuningStudy(read());await labJobTick(.85,'Rendering tuning curves');render(r);result=r;exports.forEach(id=>e(id).disabled=false);e('tunStatus').textContent='Complete / reflection coefficient '+r.rc.toFixed(5)+' / '+r.nh+' thickness samples';labJobEnd();e('tunResults').scrollIntoView({block:'nearest'});}catch(err){e('tunStatus').textContent=err.message;labJobEnd(err);}};

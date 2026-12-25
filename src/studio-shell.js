@@ -151,7 +151,7 @@ for(const [action,keys] of [
 }
 const settingsFooter=node('footer',null,settings);
 const reset=button(settingsFooter,'wsReset','Reset workspace layout','undo',()=>{
- preferences.side='right';preferences.plotOrder='seismic';placementSettings();preferences.width=292;preferences.ratio=56;preferences.rail=182;
+ preferences.side='right';preferences.plotOrder='seismic';delete preferences.tabs;for(const id of Object.keys(resultLabels)){const tab=tv.find(b=>b.dataset.result===id);if(tab)tabs.append(tab)}tv.splice(0,tv.length,...tabs.querySelectorAll('[data-result]'));placementSettings();preferences.width=292;preferences.ratio=56;preferences.rail=182;
  parameters(true);showRail(true);layout('split');sizes();settings.close();
 },true);
 button(settingsFooter,'wsDone','Done',null,()=>settings.close(),true);
@@ -248,7 +248,7 @@ function showRail(on){
 function parameters(on){
  inspector.hidden=!on;right.setAttribute('aria-pressed',String(on));
  if(on&&narrow.matches)showRail(false);
- if(!narrow.matches){preferences.inspector=on;persist()}resize();
+ if(!narrow.matches){preferences.inspector=on;persist()}placementSettings();resize();
 }
 function refreshPanels(){
  showRail(!narrow.matches&&preferences.explorer!==false);
@@ -280,17 +280,20 @@ for(const b of tv){
  b.ondragover=e=>e.preventDefault();
  b.ondrop=e=>{
   e.preventDefault();const source=tv.find(t=>t.dataset.result===e.dataTransfer.getData('application/x-seismodel-tab'));
-  if(source){tabs.insertBefore(source,b);tv.splice(0,tv.length,...tabs.querySelectorAll('[data-result]'))}
+  if(source){tabs.insertBefore(source,b);tv.splice(0,tv.length,...tabs.querySelectorAll('[data-result]'));preferences.tabs=tv.map(t=>t.dataset.result);persist()}
  };
  b.addEventListener('click',()=>{article.scrollTop=0;resize()});
 }
+for(const id of Array.isArray(preferences.tabs)?preferences.tabs:[]){const tab=tv.find(b=>b.dataset.result===id);if(tab)tabs.append(tab)}
+tv.splice(0,tv.length,...tabs.querySelectorAll('[data-result]'));
+const share=()=>Math.min(Math.max(30,Number(preferences.ratio)||56),70)/100;
 function sizes(){
  const width=Math.min(Math.max(238,Number(preferences.width)||292),Math.min(480,innerWidth*.4));
  const side=Math.min(Math.max(160,Number(preferences.rail)||182),310);
  const ratio=Math.min(Math.max(30,Number(preferences.ratio)||56),70);
  for(const [id,n] of [['wsInspectorGrip',width],['wsExplorerGrip',side],['wsSplitGrip',ratio]])by(id)?.setAttribute('aria-valuenow',Math.round(n));
  root.style.setProperty('--ws-width',width+'px');root.style.setProperty('--ws-rail',side+'px');
- root.style.setProperty('--ws-a',ratio+'fr');root.style.setProperty('--ws-b',(100-ratio)+'fr');
+ root.style.setProperty('--ws-a',ratio+'fr');root.style.setProperty('--ws-b',(100-ratio)+'fr');root.style.setProperty('--ws-share',ratio/100);
 }
 function grip(parent,id,title,prop,measure){
  const g=node('div',id,parent);g.className='ws-grip';g.tabIndex=0;g.role='separator';g.setAttribute('aria-label',title);
@@ -306,16 +309,21 @@ function grip(parent,id,title,prop,measure){
  g.onkeydown=e=>{
   if(['Home','End'].includes(e.key)){e.preventDefault();move(e.key==='Home'?lo:hi);persist();resize();return}
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-  e.preventDefault();const sign=(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)*(prop==='width'&&preferences.side!=='left'?-1:1);
+  e.preventDefault();const sign=(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)*(prop==='width'&&root.dataset.inspectorSide==='right'?-1:1);
   move((preferences[prop]||{width:292,rail:182,ratio:56}[prop])+sign*(prop==='ratio'?3:10));persist();resize();
  };
  g.ondblclick=()=>{delete preferences[prop];sizes();persist();resize()};
  return g;
 }
-grip(inspector,'wsInspectorGrip','Resize inspector','width',e=>preferences.side==='left'?e.clientX-main.getBoundingClientRect().left:main.getBoundingClientRect().right-e.clientX);
+grip(inspector,'wsInspectorGrip','Resize inspector','width',e=>{
+ const r=main.getBoundingClientRect(),side=root.dataset.inspectorSide;
+ if(side!=='middle')return side==='left'?e.clientX-r.left:r.right-e.clientX;
+ // The left edge moves too, because both plots share what is left over.
+ const a=share();return (e.clientX-r.left-13-(r.width-26)*a)/(1-a);
+});
 grip(explorer,'wsExplorerGrip','Resize explorer','rail',e=>e.clientX);
 const splitter=grip(article,'wsSplitGrip','Resize plots','ratio',e=>{
- const r=article.getBoundingClientRect();return 100*(root.dataset.layout==='stack'?(e.clientY-r.y-deck.offsetHeight)/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
+ const r=article.getBoundingClientRect();return 100*(root.dataset.inspectorSide==='middle'?(e.clientX-r.x-10)/(r.width-26-inspector.offsetWidth):root.dataset.layout==='stack'?(e.clientY-r.y-deck.offsetHeight)/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
 });
 function layout(value,activate=true){
  if(!Object.hasOwn(layoutButtons,value))value='split';
@@ -325,9 +333,11 @@ function layout(value,activate=true){
  for(const [id,b] of Object.entries(layoutButtons))b.setAttribute('aria-pressed',String(id===value));
  for(const [id,mode] of [['wsEarth','earth'],['wsSeismic','seismic']])by(id).setAttribute('aria-current',String(mode===value));
  if(narrow.matches&&activate){showRail(false);parameters(false)}
- article.scrollTop=0;persist();resize();
+ article.scrollTop=0;placementSettings();persist();resize();
 }
 @@SEIS_INCLUDE:src/layout-profiles.js@@
+@@SEIS_INCLUDE:src/panel-order.js@@
+new MutationObserver(()=>{placementSettings();resize()}).observe(movable.seismic.el,{attributes:true,attributeFilter:['class']});
 preset.onchange=()=>{
  const p=preset.value;preset.value=preferences.layout;
  if(p.startsWith('saved-'))applyNamed(Number(p.slice(6)));
@@ -370,16 +380,18 @@ narrow.addEventListener('change',refreshPanels);
 function focusChanged(){
  if(root.dataset.focus)root.dataset.maximized=root.dataset.layout==='earth'?'earth':'seismic';
  else delete root.dataset.maximized;
+ placementSettings();
  resize();
 }
 new MutationObserver(focusChanged).observe(root,{attributes:true,attributeFilter:['data-focus']});
+const resultView=()=>studioResultViews.find(v=>v.visible());
 function command(e){
  if(e.altKey||e.defaultPrevented||document.querySelector('dialog[open]'))return;
  const editing=e.target.matches('input,textarea,select,[contenteditable=true]'), ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  const shortcuts=ctrl?{o:()=>by('workflowLoad').click(),s:()=>e.shiftKey?window.studioProjects.saveAs():by('wsSave').click(),
  enter:()=>{const b=run.hidden?by('regionalCreate'):run;if(!b.disabled)b.click()},
  ...(!editing?{z:()=>by(e.shiftKey?'wsRedo':'wsUndo').click(),y:()=>by('wsRedo').click()}:{})}:
- editing?{}:{f:()=>window.studioViews.fit(),l:()=>window.studioViews.link(),m:()=>window.studioViews.measure(),b:()=>window.studioViews.bookmark(),escape:leaveFocus};
+ editing?{}:{f:()=>(resultView()||window.studioViews).fit(),l:()=>window.studioViews.link(),m:()=>(resultView()||window.studioViews).measure(),b:()=>window.studioViews.bookmark(),escape:leaveFocus};
  if(Object.hasOwn(shortcuts,k)){e.preventDefault();shortcuts[k]()}
 }
 document.addEventListener('keydown',command);

@@ -1,5 +1,15 @@
 # Changelog
 
+## v9.4.0 — Movable panels and full viewing tools in every seismic tab
+
+- Drag Properties, Earth model and Seismic section by their headers into any order, including Properties between the plots. The dotted handle also takes the arrow keys. Stacked plots swap up and down, with Properties at either side.
+- Panel order and result tab order are kept on the device, saved with named layouts and cleared by Reset workspace layout.
+- The Lab, Research, Structure, Gathers and Resolution tabs, the wave-equation gather, the reference model and the saved-survey preview share one viewer: gain, polarity, wiggles, palettes, pseudo-relief, 3D relief, zoom, pan, reference grid, cursor values, distance measurement, trace and spectrum, enlarge and PNG.
+- Lab and Research results can show any inline, crossline or slice, overlay interval velocity, and follow the main section's position and zoom.
+- The RGB tab gains zoom, pan, cursor values, measurement and enlarge. Its PNG export now has readable axes.
+- Structural and thickness maps show survey coordinates, a depth scale and values under the cursor.
+- Two-sided attribute colors are centered on zero unless limits are typed in.
+
 ## v9.3.0 — Acquisition layouts and ray-based shot gathers
 
 - Choose a layout for shot gathers: fixed receivers, a moving streamer or land spread, ocean-bottom nodes or cable, or a table of irregular positions. Limit the largest offset if needed.

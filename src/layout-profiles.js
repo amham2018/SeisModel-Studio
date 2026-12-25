@@ -1,13 +1,17 @@
 // Included in the shell closure so changing a layout never reloads the model.
 const placement=node('label',null,options,'Properties panel');
 const side=node('select','wsSide',placement);
-side.add(new Option('Right','right'));side.add(new Option('Left','left'));
+side.add(new Option('Right','right'));side.add(new Option('Between the plots','middle'));side.add(new Option('Left','left'));
 const orderLabel=node('label',null,options,'Plot order');
 const plotOrder=node('select','wsPlotOrder',orderLabel);
 plotOrder.add(new Option('Seismic first','seismic'));plotOrder.add(new Option('Earth model first','earth'));
 function placementSettings(){
- root.dataset.inspectorSide=side.value=preferences.side==='left'?'left':'right';
+ side.value=['left','middle'].includes(preferences.side)?preferences.side:'right';
  root.dataset.plotOrder=plotOrder.value=preferences.plotOrder==='earth'?'earth':'seismic';
+ // The middle column needs both plots side by side. Otherwise Properties sits beside the plot on view.
+ const view=root.dataset.layout,main=article.querySelector('.seismic-section'),both=view==='split'&&!main.classList.contains('studio-result-inactive')&&!root.dataset.focus&&!narrow.matches&&!inspector.hidden;
+ const first=preferences.plotOrder==='earth'?'earth':'seismic';
+ root.dataset.inspectorSide=side.value!=='middle'?side.value:both?'middle':['seismic','earth'].includes(view)&&view!==first&&!main.classList.contains('studio-result-inactive')?'left':'right';
 }
 placementSettings();
 side.onchange=plotOrder.onchange=()=>{
@@ -41,6 +45,7 @@ function restoreLayout(state){
   if([...field.options].some(o=>o.value===state[prop])){field.value=state[prop];field.onchange()}
  }
  if(Array.isArray(state.tabs)){
+  preferences.tabs=state.tabs;
   for(const id of state.tabs){const tab=tv.find(b=>b.dataset.result===id);if(tab)tabs.append(tab)}
   tv.splice(0,tv.length,...tabs.querySelectorAll('[data-result]'));
  }

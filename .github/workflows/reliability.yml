@@ -46,7 +46,7 @@ jobs:
       - run: node tests/model-effects.mjs
       - run: node tests/anisotropy.mjs && node tests/analogues.mjs
       - run: node tests/science-labs.mjs && node tests/designer.mjs
-      - run: node tests/layouts.mjs
+      - run: node tests/layouts.mjs && node tests/result-viewer.mjs
       - run: node tests/science.cjs && node tests/connected.cjs && node tests/study.cjs && node tests/help.mjs && node tests/image-rays.mjs && node tests/eikonal.mjs
       - run: node tests/quality.cjs && node tests/effect-panels.cjs && node tests/ray-browser.mjs && node tests/volume-browser.mjs
       - run: python -m pip install numpy==2.2.4 pyarrow==19.0.1 segyio==1.9.13

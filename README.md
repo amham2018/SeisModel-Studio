@@ -1,4 +1,4 @@
-# SeisModel Studio 9.3.0
+# SeisModel Studio 9.4.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -7,6 +7,12 @@
 [Explore SEG-Y volumes and screenshots](docs/v7/README.md). Open **Analysis → Scientific labs → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
+
+### Panels and viewing tools
+
+Drag the header of **Properties**, **Earth model** or **Seismic section** to reorder the three panels. The dotted handle also takes the arrow keys. **Workspace settings** offers the same choices, saves them as named layouts and resets them.
+
+Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-click to fit, and press M to measure. **Advanced display** holds style, palette, polarity, wiggle settings, grid and velocity overlay. The link button follows the main section. Event isolation, ray paths, survey QC and bookmarks stay with the main section, because they need the full model.
 
 ### Wave-equation modelling
 
