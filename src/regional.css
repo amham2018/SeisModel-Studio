@@ -18,7 +18,7 @@
 [data-modeling-workflow="regional"] #workspaceNavigation,
 [data-modeling-workflow="regional"] #workspace .workspace-selector,
 [data-modeling-workflow="regional"] #workspace .desktop-controls-label,
-[data-modeling-workflow="regional"] #parameterScroll > .workflow-page,
+[data-modeling-workflow="regional"]:not([data-regional-view="tool"]) #parameterScroll > .workflow-page,
 [data-modeling-workflow="regional"] .run-dock > .live-toggle,
 [data-modeling-workflow="regional"] .run-dock > details,
 [data-modeling-workflow="regional"] #run,

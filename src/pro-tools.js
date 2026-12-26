@@ -30,16 +30,18 @@ let toolPlace=null;
 function closeTool(){const dock=wasDocked;leaveTool();if(dock)shell.parameters(true)}
 const openFloat=()=>{if(!shell.narrow()&&toolPlace&&!aside.getAttribute('style'))aside.setAttribute('style',toolPlace);return floatTool()};
 function named3(title,ic){if(!root.hasAttribute('data-tool-window'))return;toolTitle.textContent=title;aside.querySelector('.pro-win-icon').innerHTML=icon(ic)}
+// With a regional model, its own steps replace the survey and layer pages.
 // i is a settings page. Display settings open beside the sections. find returns the part to show, or nothing for the whole page.
 function openTool(i,find,title,ic){
  if(i==='display'){show('display');return}
  openFloat();root.dataset.proPage='settings';
- shell.step(i);const part=!regional()&&find?.();isolate(part);mark();
+ const own=regional()&&(i===0||i===1&&!find);if(own)one('#regionalSteps [data-regional-step="'+(i?3:0)+'"]').click();else shell.step(i);
+ const part=!own&&find?.();isolate(part);mark();
  if(part&&shell.docked())part.scrollIntoView({block:'start'});
- named3(regional()?'Regional model':title||toolName(),ic||(regional()?'regional':toolIcons[i]));
+ named3(own?'Regional model':title||toolName(),own?'regional':ic||toolIcons[i]);
 }
 const toolName=()=>(one('.step-button[aria-selected=true]')?.textContent||'Settings').replace(/\?.*$/s,'').trim();
-window.studioTool={open(){openFloat();mark();named3(regional()?'Regional model':toolName(),'gear')},whole(){whole();named3(regional()?'Regional model':toolName(),toolIcons[[...document.querySelectorAll('.step-button')].findIndex(b=>b.getAttribute('aria-selected')==='true')]||'gear')},leave:leaveTool,close:closeTool,show:openTool};
+window.studioTool={open(){openFloat();mark();named3(regionPanel()?'Regional model':toolName(),'gear')},whole(){whole();named3(regionPanel()?'Regional model':toolName(),toolIcons[[...document.querySelectorAll('.step-button')].findIndex(b=>b.getAttribute('aria-selected')==='true')]||'gear')},leave:leaveTool,close:closeTool,show:openTool};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.hasAttribute('data-tool-window')&&!document.querySelector('dialog[open]')&&!e.target.closest?.('#spectrumWindow,#proMenu')&&!root.dataset.focus&&!aside.querySelector('.studio-help-trigger[aria-expanded=true]')&&![...document.querySelectorAll(':popover-open')].some(n=>n!==aside&&n.id!=='spectrumWindow'))closeTool()},true);
 // Keep the window on the screen when the browser window changes.
 function clampTool(){

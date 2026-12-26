@@ -2,7 +2,7 @@
 const effect=text=>()=>[...by('effectsPanel').children].find(d=>d.localName==='details'&&d.querySelector('summary').textContent.trim().startsWith(text));
 const detail=(i,text)=>()=>[...by('step'+i).querySelectorAll('details')].find(d=>d.querySelector('summary').textContent.trim().startsWith(text));
 const functions={
- Survey:[['Survey geometry','survey',page(0)],['Survey designer','designer',press('planOpen')],['Inspired models','inspired',press('chooseInspired')],['Regional model','regional',press('chooseRegional')],['Regional map and geology','regional',()=>{if(!regionalWorkspaceActive)by('chooseRegional').click();setTimeout(()=>by('regionalExpand').click(),60)}]],
+ Survey:[['Survey geometry','survey',page(0)],['Survey designer','designer',designer],['Inspired models','inspired',press('chooseInspired')],['Regional model','regional',press('chooseRegional')],['Regional map and geology','regional',()=>{if(!regionalWorkspaceActive)by('chooseRegional').click();setTimeout(()=>by('regionalExpand').click(),60)}]],
  Geology:[['Earth model','earth',page(1)],['Import grid','importing',importGrid],['Anisotropy','earth',part(1,'anisoPanel','Anisotropy')],['Geology builder','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults, texture','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
  Modelling:[['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Wave equation','seismic',press('wsWave')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]],
  Effects:[['All effects','effects',page(3)],...[['Attenuation','wave'],['Ghosts','wave'],['Secondary events','flow'],['Noise','trace'],['Trace defects','wiggle'],['Amplitude','fx'],['Spatial effects','grains'],['Imaging artifacts','mig']].map(([t,ic])=>[t,ic,()=>openTool(3,effect(t),t,ic)])],
@@ -49,7 +49,7 @@ function openMenu(e,at){
   menuItems.push(['Trace QC here','trace',()=>{by('traceQC').click();if(!by('qcData').hidden){by('qcIL').value=c.il+y*c.step;by('qcXL').value=c.xl+x*c.step;by('qcLocate').requestSubmit()}}]);
   if(!cross)menuItems.push(['Place well here','well',()=>{wellAt=x/Math.max(1,c.nx-1);hover=null;if(!root.classList.contains('pro-log'))logging(true);queueLog()}]);
   if(j!==undefined)menuItems.push(['Spectrum around here','spectrum',()=>{const w=studioSpectrum.windows,q=w.extent(),i=cross?y:x,half=Math.max(4,Math.round(q.w*.08)),span=Math.max(16,Math.round(q.h*.08))*q.step;w.start();if(w.add({from:pos-span,to:pos+span,first:i-half,last:i+half})<0)by('spNote').textContent='Four windows at most. Remove one first.';choose('select')}]);
-  if(!c.importGrid&&!c.regional){
+  if(!c.importGrid){
    const set=(id,v)=>{by(id).value=Math.round(v)};
    menuItems.push(['Add fault here…','fault',()=>{set('labFaultX',m);set('labFaultY',y*c.dy);part(3,'labFaultList','Faults and texture')()}]);
    if(z!==null)menuItems.push(['Add body here…','body',()=>{set('rdX',m);set('rdY',y*c.dy);set('rdZ',z);part(3,'rdBody','Bodies')()}]);

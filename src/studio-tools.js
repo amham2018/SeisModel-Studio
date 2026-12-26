@@ -231,10 +231,11 @@ function catalog(){
     const add=(label,group,node,opts={})=>entries.push({label,group,node,...opts,search:normalize([label,group,opts.alias].join(' '))});
     if(regional()){
         for(const stage of stages)add(text(stage),'Regional modeling',by(stage.getAttribute('aria-controls')),{stage,workflow:true});
-    }else{
+    }
+    {
         add('Method','Modelling',null,{run:()=>by('methodSetupOpen').click(),alias:'forward modelling sampling'});
         add('Wavelet','Modelling',null,{run:()=>by('waveSetupOpen').click(),alias:'source signature pulse'});
-        for(const tab of tabs)if(tab.dataset.step!=='2')add(text(tab.querySelector('span')||tab),'Workflow',by('step'+tab.dataset.step),{tab,workflow:true});
+        for(const tab of tabs)if(tab.dataset.step!=='2'&&!(regional()&&tab.dataset.step<2))add(text(tab.querySelector('span')||tab),'Workflow',by('step'+tab.dataset.step),{tab,workflow:true});
     }
     add('Save project (.json)','Project',regional()?by('save'):save);
     add('Load project (.json)','Project',load,{alias:'open'});
@@ -243,8 +244,8 @@ function catalog(){
     for(const command of qcButtons())add(text(command),'Advanced QC',null,{run:()=>qc(command),alias:command.title});
     add('Seismic display','Seismic section',by('advancedDisplay').querySelector('summary'),{display:true});
     for(const option of file.options)add(option.textContent,'Data export',go,{kind:option.value});
-    if(!regional())for(const group of groups)add(group.name,'Effects',group.panel.querySelector('summary'),{effect:true});
-    const regions=regional()?['#regionalWorkspace']:['#parameterScroll > .workflow-page'];
+    for(const group of groups)add(group.name,'Effects',group.panel.querySelector('summary'),{effect:true});
+    const regions=regional()?['#regionalWorkspace','#parameterScroll > .workflow-page:not(#step0,#step1)','#anisoPanel']:['#parameterScroll > .workflow-page'];
     regions.push('#workspace .seismic-section','#workspace .model-section','#workspace .run-dock');
     const seen=new Set([load,save,by('save'),by('studioExportGo'),by('openQuality')]);
     for(const node of document.querySelectorAll(regions.map(s=>s+' :is(label,button[id])').join(','))){
@@ -253,7 +254,7 @@ function catalog(){
         if(node.closest('dialog,.studio-help-content,.st-file-group,.studio-original-export,#stFilters,#displayPosition[hidden]'))continue;
         if(regional()&&node.closest('.run-dock details,#run'))continue;
         const page=node.closest('.workflow-page'), stage=regional()?stageFor(node):null;
-        const tab=!regional()&&page?tabs[+page.id.slice(4)]:null;
+        const tab=!stage&&page?tabs[+page.id.slice(4)]:null;
         const title=node.tagName==='LABEL'?[...node.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join(' ').trim():text(node);
         if(!title||title.length>96)continue;
         if(target.id==='arrayDataset'&&!['exportNpy','exportParquet'].includes(file.value))continue;
@@ -274,14 +275,14 @@ function choose(entry){
     let node=entry.node;
     const stage=entry.stage||(regional()&&stageFor(node));
     // Method and wavelet settings live in their own windows.
-    const own=!regional()&&node.closest('#step2');
+    const own=!stage&&node.closest('#step2');
     if(own&&!window.studioShell?.docked()){
         by(node.matches('#modelMethod,#domain,#dz,#ns,#dt,#seed,#enginePanel *,#rayInfo *')?'methodSetupOpen':'waveSetupOpen').click();
         requestAnimationFrame(()=>{if(node.getClientRects().length){node.scrollIntoView({block:'nearest'});node.focus({preventScroll:true})}});
         return;
     }
     const page=node.closest('.workflow-page');
-    const tab=entry.tab||(!regional()&&page?tabs[+page.id.slice(4)]:null);
+    const tab=entry.tab||(!stage&&page?tabs[+page.id.slice(4)]:null);
     if(tab||stage){
         window.studioShell?.reveal();
         if(page?.id==='step3')allEffects();

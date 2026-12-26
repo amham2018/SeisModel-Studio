@@ -166,6 +166,21 @@ function regionalColumn(c, x, y) {
         last = z;
         interval = horizon.below;
     }
+    // Faults move the surfaces after they are placed, and depth uncertainty stretches them. Order and the seabed are kept.
+    if (c.customFaults?.length || c.regional.stretch) {
+        last = water; lastTime = 2*water/1500;
+        bounds.forEach((bound,k) => {
+            let z = water+(bound-water)*(c.regional.stretch || 1);
+            for (const f of c.customFaults || []) {
+                const d = faultDistance(f,x*c.dx,y*c.dy,z);
+                if (f.width > 0) z += f.throw*(.5+.5*Math.tanh(d/f.width));
+                else if (d > 0) z += f.throw;
+            }
+            bounds[k] = Math.max(last+1,z);
+            lastTime += 2*(bounds[k]-last)/(k ? horizons[k-1].below : top)[0];
+            last = bounds[k];
+        });
+    }
     return {x, y, water, bounds, bottom: last, bottomTwt: lastTime, bodies: []};
 }
 
@@ -186,7 +201,7 @@ async function regionalScan(c, isCurrent, onProgress) {
         const column=regionalColumn(c,i%c.nx,Math.floor(i/c.nx));
         qc.minWater=Math.min(qc.minWater,column.water);
         qc.maxWater=Math.max(qc.maxWater,column.water);
-        const bottomTime=c.geoMode==='custom'&&column.bounds.length
+        const bottomTime=(c.geoMode==='custom'||materialCells(c))&&column.bounds.length
             ?eventList(c,column.x,column.y).at(-1)[0]:column.bottomTwt;
         qc.maxPrimaryTwt=Math.max(qc.maxPrimaryTwt,bottomTime);
         maxDepth=Math.max(maxDepth,column.bottom);
@@ -381,7 +396,7 @@ function regionalProjectRecord(state = regionalState) {
     const {enabled,survey,horizons,top} = state;
     const seabed=regionalSeabed(state.seabed);
     const bathymetrySource = regionalSource(survey?.regionId ?? regionalDefaultId);
-    return {enabled,survey,top,seabed,strata:{on:regionalStrataOn(state),regions:state.strata?.regions??{}},version:2,bathymetryId:bathymetrySource.id,bathymetrySource:regionalSeabedSource(bathymetrySource,seabed),
+    return {enabled,survey,top,seabed,strata:{on:regionalStrataOn(state),regions:state.strata?.regions??{}},rock:true,version:2,bathymetryId:bathymetrySource.id,bathymetrySource:regionalSeabedSource(bathymetrySource,seabed),
         horizons:horizons.map(h=>({...h,grid:{...h.grid,values:Array.from(h.grid.values,v=>Number.isFinite(v)?v:null)}}))};
 }
 
@@ -463,9 +478,6 @@ function regionalConfiguration(c) {
     c.overridePreset = false;
     c.water = 0;
     if(c.geoMode!=='custom'){c.geoMode = 'seismic';c.customBodies=[];}
-    c.geoHetero = c.geoCyclic = c.geoCompact = c.geoPressure = 0;
-
-    c.customFaults = [];
 }
 
 function regionalManifest(c) {

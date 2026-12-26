@@ -20,6 +20,11 @@ async function studioApplyProject(source, options = {}) {
         const picks=window.studioInterpretation.validate(c.interpretation);
         if (c.externalGrid && c.benchmarkGrid!==undefined) throw Error('Project contains conflicting grid sources');
         const nextRegional = regionalReadProject(c.regionalProject);
+        // Before 10.4.2 a regional model ignored these settings. Older projects keep the result they had.
+        if (nextRegional.enabled && !c.regionalProject.rock) {
+            nextFaults.length = 0;
+            c.geoHetero = c.geoCyclic = c.geoCompact = c.geoPressure = 0;
+        }
         const nextGrid = c.externalGrid ? await projects.relink(c.externalGrid) :
             c.benchmarkGrid === undefined ? null : await readBenchmarkGrid(c.benchmarkGrid);
         if (nextGrid && (nextRegional.enabled || c.dim !== (nextGrid.ny === 1 ? '2D' : '3D') ||

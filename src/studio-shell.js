@@ -74,7 +74,6 @@ const tv=[...tabs.querySelectorAll('[data-result]')];
 const toolActions=[];
 function leaveFocus(){if(root.dataset.focus)by('bFocus').click()}
 function step(i){
- if(document.body.dataset.modelingWorkflow==='regional'&&i!==null)return;
  leaveFocus();steps[i].click();
 }
 for(const [i,name,ico] of [[6,'Processing','wave'],[9,'Interpretation','pick'],[7,'Rock physics','lab'],[13,'Prestack','layers'],[11,'Project lab','clock']]){
@@ -362,7 +361,6 @@ preset.querySelector('[value=custom]').disabled=!preferences.custom;
 function workflow(){
  const regional=document.body.dataset.modelingWorkflow==='regional';
  for(const el of [tools,models])el.hidden=regional;
- for(const opt of preset.options)if(['rock','analysis'].includes(opt.value))opt.disabled=regional;
  for(const el of [run])el.hidden=regional;
  if(!regional)runbox.prepend(live);
  if(regional)reveal();

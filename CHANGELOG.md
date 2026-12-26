@@ -1,5 +1,13 @@
 # Changelog
 
+## v10.4.2 — All functions with regional models
+
+- With a regional model, about 30 functions opened the regional panel instead of their own window. Effects, noise, processing, interpretation, rock physics, prestack, geology and the other tools now open and work there.
+- Faults, bodies, rock texture and sediment trends now change regional models. Before, they were ignored without a message. Projects saved by older versions keep the result they had.
+- Time-lapse and uncertainty runs accept regional models. The wavelet window previews its settings on them.
+- The regional and the inspired workspace keep separate lists of faults and bodies. New ones start inside the sediment of the regional line.
+- **Find a tool** lists every tool while a regional model is active. **Survey designer** opens the regional map there.
+
 ## v10.4.1 — Safer Windows program
 
 - The Windows program opens no network port and refuses every web request of the page. Links open in the default browser.

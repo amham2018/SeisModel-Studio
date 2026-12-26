@@ -24,7 +24,8 @@
     const stages=['regionalSurvey','regionalSeabed','regionalCatalogue','regionalIntervalStage','regionalSyntheticStage'];
     const controls = ['dim','dx','dy','lx','ly','az','x0','y0','domain','dz','ns','dt','wave','freq',
         'f1','f2','f3','f4','sweepLow','sweepHigh','sweepDuration',
-        'wavePhaseType','wavePhase','waveCycles','waveOrder','bandLow','bandHigh','bandLowSlope','bandHighSlope','waveRise','waveDecay','waveLobes','gunPeriod','gunBubble','waveSamples',...Object.keys(sourceDefaults)];
+        'wavePhaseType','wavePhase','waveCycles','waveOrder','bandLow','bandHigh','bandLowSlope','bandHighSlope','waveRise','waveDecay','waveLobes','gunPeriod','gunBubble','waveSamples',...Object.keys(sourceDefaults),
+        'rdX','rdY','rdZ','rdRX','rdRY','rdRZ','labFaultX','labFaultY','labFaultThrow'];
     const moves=[
         ...['dim','dx','dy'].map(id=>[$(id).parentElement,$('regionalGeometryControls')]),
         [$('step2'),$('regionalSamplingMount')],[$('step4'),$('regionalExportMount')],[$('save'),$('regionalProjectActions')],
@@ -35,40 +36,69 @@
         return {element,mount,marker};
     });
     const tabs=[...$('regionalSteps').querySelectorAll('button')];
-    // The advanced picker is shared by both workspaces. Only QC has a
-    // destination in Regional. Keep borrowed Wavelet and Export pages visible.
+    // The regional steps borrow the Wavelet, Export and geology controls. A tool page gives them back while it is shown.
     const picker = $('workspaceTab');
     const geologySlots=['geologicalBodies','bodyEffects'].map(id=>{
         const panel=$(id),slot=document.createComment(id);
         panel.before(slot);
         return {panel,slot};
     });
+    const selectedPage=id=>document.querySelector('[data-step="'+id.slice(4)+'"]').getAttribute('aria-selected')==='true';
+    let toolPage=false;
+    function showToolPage(on) {
+        toolPage=on;
+        document.body.dataset.regionalView=on?'tool':'region';
+        $('regionalWorkspace').hidden=on||!regionalWorkspaceActive;
+        for(const {element,mount,marker} of moves)if(element.id==='step2'||element.id==='step4'){
+            if(on)marker.after(element);else mount.append(element);
+            element.hidden=on&&!selectedPage(element.id);
+        }
+        scopeTools(true);
+    }
     function scopeTools(regional) {
+        const borrow=regional&&!toolPage;
         for(const {panel,slot} of geologySlots){
-            if(regional)$('regionalGeology').append(panel);
+            if(borrow)$('regionalGeology').append(panel);
             else slot.after(panel);
         }
-        for(const option of picker.options) {
-            if(option.value && option.value!=='qc') option.hidden=option.disabled=regional;
-        }
         const step = document.querySelector('#workspaceNavigation [aria-selected=true]')?.dataset.step;
-        picker.value = !regional && Number(step)>=5 ? step : '';
-        if(regional) $('step2').hidden=$('step4').hidden=false;
+        picker.value = !borrow && Number(step)>=5 ? step : '';
+        if(borrow) $('step2').hidden=$('step4').hidden=false;
     }
     picker.addEventListener('change',event=>{
-        if(!regionalWorkspaceActive)return;
+        if(!regionalWorkspaceActive||picker.value!=='qc')return;
         event.stopImmediatePropagation();
-        const qc=picker.value==='qc';
         scopeTools(true);
-        if(qc) $('openQuality').click();
+        $('openQuality').click();
     },true);
     $('workspaceNavigation').addEventListener('click',event=>{
-        if(regionalWorkspaceActive && event.target.closest('.step-button'))event.stopImmediatePropagation();
+        const step=regionalWorkspaceActive && event.target.closest('.step-button');
+        if(!step)return;
+        // The regional survey and its intervals replace the two pages of the layered model.
+        if(step.dataset.step==='0'){event.stopImmediatePropagation();showPanel(0);}
+        else showToolPage(true);
     },true);
     const active=()=>busy||largeProcessing||labJobActive||traceExportBusy;
     let currentStep=0, inspiredControls=null, regionalControls=null;
     let surveyRevision=0, committedGeometry=null;
     const initializedRegions=new Set();
+    // Each workspace keeps its own bodies and faults.
+    let parked={bodies:[],faults:[]};
+    // New bodies and faults start inside the sediment of the line, at a size that can be seen on it.
+    let placed='';
+    document.addEventListener('seismodel-generated',()=>{
+        const c=D?.c;
+        if(!c?.regional||researchBodies.length||labFaults.length)return;
+        const key=[c.x0,c.y0,c.az,c.nx,c.ny,c.dx,c.regional.regionId].join();
+        if(key===placed)return;
+        placed=key;
+        const x=Math.floor(c.nx/2),y=Math.floor(c.ny/2),col=regionalColumn(c,x,y),thick=col.bottom-col.water,wide=(c.nx-1)*c.dx;
+        const set=(id,value)=>{$(id).value=Math.round(value);};
+        set('rdX',x*c.dx);set('rdY',y*c.dy);set('labFaultX',x*c.dx);set('labFaultY',y*c.dy);
+        if(thick<=0)return;
+        set('rdZ',col.water+thick*.4);set('rdRX',Math.max(c.dx,wide*.05));set('rdRY',Math.max(c.dy,wide*.05));
+        set('rdRZ',Math.max(20,thick*.06));set('labFaultThrow',Math.max(20,thick*.05));
+    });
     const geometryIds=['dim','dx','dy'];
     let checking=false;
     let inspiredLive=$('liveUpdate').checked, regionalLive=true, resumeRegional=false;
@@ -85,6 +115,7 @@
     }
 
     function showPanel(index, focus=false) {
+        if(regionalWorkspaceActive)showToolPage(false);
         currentStep=index;
         stages.forEach((id,i)=>{$(id).hidden=i!==index;
             if(i===index)tabs[i].setAttribute('aria-current','true');else tabs[i].removeAttribute('aria-current');
@@ -161,21 +192,26 @@
                 }
                 for(const {element,marker} of moves){
                     marker.after(element);
-                    if(element.id==='step2'||element.id==='step4'){
-                        element.hidden=document.querySelector('[data-step="'+element.id.slice(4)+'"]').getAttribute('aria-selected')!=='true';
-                    }
+                    if(element.id==='step2'||element.id==='step4')element.hidden=!selectedPage(element.id);
                 }
                 $('liveUpdate').checked=inspiredLive;
             }
             regionalState={...regionalState,enabled:false};
         }
+        if(!loading){
+            const other=parked;
+            parked={bodies:researchBodies,faults:labFaults};
+            researchBodies=other.bodies;labFaults=other.faults;
+        }else parked={bodies:[],faults:[]};
         regionalWorkspaceActive=regional;
+        toolPage=false;
         scopeTools(regional);
         report('liveUpdateState',$('liveUpdate').checked?'On':'Off');
         document.body.dataset.modelingWorkflow=regional?'regional':'inspired';
         $('regionalWorkspace').hidden=!regional;
         $('chooseRegional').setAttribute('aria-pressed',String(regional));
         $('chooseInspired').setAttribute('aria-pressed',String(!regional));
+        document.dispatchEvent(new Event('seismodel-objects'));
         if(!loading)D=null;
         dimensionUI();
         updateDomain();

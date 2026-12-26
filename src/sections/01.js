@@ -201,7 +201,7 @@ function earthMaterial(c,column,z){
 }
 function eventList(c,x,y){const e=materialEvents(c,x,y);return c.anisoMode==='TTI'?tiltedEvents(c,x,y,e):e;}
 function materialEvents(c,x,y){
- if(c.regional){const col=earthColumn(c,x,y);if(col.bodies.length)c={...c,water:col.water};else return col.bounds.length?regionalEvents(c,col):[[2*col.water/1500,0,col.water,1500,1500,0]];}
+ if(c.regional){const col=earthColumn(c,x,y);if(col.bodies.length||(col.bounds.length&&materialCells(c)))c={...c,water:col.water};else return col.bounds.length?regionalEvents(c,col):[[2*col.water/1500,0,col.water,1500,1500,0]];}
  if(c.importGrid){const g=c.importGrid,out=[];let t=0,v2=0,base=(y*g.nx+x)*g.nz;for(let j=1;j<g.nz;j++){const v=g.values[base+j-1],nv=g.values[base+j],dt=2*g.dz/v;t+=dt;v2+=dt*v*v;const ratio=g.rhoValues?g.rhoValues[base+j]/g.rhoValues[base+j-1]:1;if(v!==nv||ratio!==1)out.push([t,(nv*ratio-v)/(nv*ratio+v),j*g.dz,v,Math.sqrt(v2/t),t]);}return out.length?out:[[2*g.dz/g.values[base],0,g.dz,g.values[base],g.values[base],0]];}if(!bodyEnabled(c)&&!analogueModels[c.structure])return backgroundEvents(c,x,y);
  const col=earthColumn(c,x,y);if(!col.history&&!col.bodies.length&&!materialCells(c)&&!analogueModels[c.structure])return backgroundEvents(c,x,y);
  const cells=[];if(materialCells(c))for(let z=Math.ceil(c.water/(c.geoCell||20))*(c.geoCell||20);z<col.bottom;z+=c.geoCell||20)cells.push(z);const cuts=[...new Set([...col.bounds,...cells,...col.bodies.flatMap(b=>[b.top,b.base])])].filter(z=>!col.history||z<=Math.min(col.bottom,c.maxDepth||Infinity)).sort((a,b)=>a-b),out=[];

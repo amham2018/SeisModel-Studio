@@ -7,7 +7,7 @@ const views=new Map(),css=n=>getComputedStyle(n);
 // Windows that draw the seismic themselves start with the panel closed. The others start with it open.
 const windows={waveSetup:1,methodSetup:1,geologyBuilder:1,fxLab:1,traceInspector:1,surveyDesigner:1,tuneDialog:1,transformLab:0,waveLab:0,scienceLab:0,wellTie:0,quality:0,qStudy:0,runComparison:0,geoQC:0,regionalMapDialog:0,volumeView:0};
 // Settings that a window has not applied yet. They are modelled on the displayed line only.
-const drafts=new Set(['waveSetup','geologyBuilder']),quick=c=>c.modelMethod==='convolution'&&!c.regional;
+const drafts=new Set(['waveSetup','geologyBuilder']),quick=c=>c.modelMethod==='convolution';
 
 function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  const bar=w.querySelector(':scope>.pro-win'),tools=bar.querySelector('.pro-win-tools'),pane=make('div',{className:'pro-preview',hidden:true}),state={x:0,y:0,zx:1,zy:1};
@@ -59,7 +59,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  // Unapplied settings: model the displayed line in short steps so that typing stays smooth.
  const later=()=>{if(!drafts.has(w.id)||!active()||busy)return;clearTimeout(wait);wait=setTimeout(modelDraft,220)};
  async function modelDraft(){
-  const id=++run,p=line();if(!p||!active())return;let c;try{c=config(true);effectsConfig(c);waveValidate(c);if(quick(c)){c.maxDepth=await modelBottomAsync(c,liveRevision);if(id!==run||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;validate(c)}}catch{if(id===run){draft=null;queue()}return}
+  const id=++run,p=line();if(!p||!active())return;let c;try{c=config(true);effectsConfig(c);waveValidate(c);if(quick(c)){if(c.regional&&D.c.regional){c.maxDepth=D.c.maxDepth;c.regional.qc=D.c.regional.qc;if(c.domain!=='Depth')c.ns=regionalTimeSamples(c)}else c.maxDepth=await modelBottomAsync(c,liveRevision);if(id!==run||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;validate(c)}}catch{if(id===run){draft=null;queue()}return}
   if(!quick(c)||c.nx!==p.c.nx||c.ny!==p.c.ny){draft={blocked:true};queue();return}
   try{
    draft={busy:true,...(draft?.a?draft:{})};draft.busy=true;queue();const a=new Float32Array(p.w*c.ns),peak={v:0};

@@ -7,7 +7,8 @@ const press=id=>()=>by(id).click(),shell=window.studioShell;
 const page=i=>()=>openTool(i);
 const named=(area,text)=>()=>[...document.querySelectorAll(area+' button')].find(b=>b.textContent.trim()===text)?.click();
 const toggled=id=>()=>by(id).getAttribute('aria-pressed')==='true';
-const regional=()=>document.body.dataset.modelingWorkflow==='regional';
+const regional=()=>document.body.dataset.modelingWorkflow==='regional',regionPanel=()=>regional()&&document.body.dataset.regionalView!=='tool';
+const designer=()=>by(regional()?'regionalExpand':'planOpen').click();
 
 const icon=name=>'<svg class="pro-icon" viewBox="0 0 256 256" aria-hidden="true">'+studioIconSet[name]+'</svg>';
 
@@ -28,7 +29,7 @@ const ribbon={
   Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Effects','effects',page(3)]],
   Results:[['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
   Application:[['All commands','all',press('wsCommands')],['Preferences','gear',press('wsPreferences')],['Help','help',press('studioHelpTab')]]},
- Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',press('planOpen')]],
+ Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',designer]],
   Workflow:[['Inspired models','inspired',press('chooseInspired'),()=>!regional()],['Regional model','regional',press('chooseRegional'),regional]],'Regional steps':[]},
  Geology:{Model:[['Earth model','earth',page(1)],['Import grid','importing',()=>importGrid()]],Structure:[['Geology builder','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults, texture','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
   Well:[['Well tie','tie',()=>studioWellTie.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
@@ -68,7 +69,7 @@ tabRow.onkeydown=e=>{const all=[...tabRow.children].filter(b=>!b.hidden),i=all.i
 function states(){
  for(const [b,on] of toggles)b.setAttribute('aria-pressed',String(!!on()));
  regionBox.hidden=!regional();
- if(regional())regionBox.replaceChildren(command(['Map and geology','regional',press('regionalExpand')]),...[...document.querySelectorAll('#regionalSteps button')].map(r=>{const b=command([r.textContent.trim(),'regional',()=>{show('settings');r.click()}]);b.setAttribute('aria-pressed',String(r.getAttribute('aria-current')==='true'));return b}));
+ if(regional())regionBox.replaceChildren(command(['Map and geology','regional',press('regionalExpand')]),...[...document.querySelectorAll('#regionalSteps button')].map(r=>{const b=command([r.textContent.trim(),'regional',()=>{show('settings');r.click()}]);b.setAttribute('aria-pressed',String(regionPanel()&&r.getAttribute('aria-current')==='true'));return b}));
 }
 
 /* Toolbar of the sections: layout, tools, position, and tabs for finished results */
@@ -128,7 +129,7 @@ for(const n of strips){
 {const watch=new ResizeObserver(levelStrips);for(const n of strips)for(const c of n.children)watch.observe(c);watch.observe(one('.seismic-section'));watch.observe(one('.model-section'))}
 function show(which){if(which==='display'){leaveTool();foldDisplay(true);return}root.dataset.proPage=which;shell.reveal();mark()}
 @@SEIS_INCLUDE:src/pro-tools.js@@
-function mark(){const p=one('.step-button[aria-selected=true]');settings.querySelector('strong').textContent=(regional()?'Regional model':(p?.textContent||'Model').replace(/\?.*$/s,'').trim())}
+function mark(){const p=one('.step-button[aria-selected=true]');settings.querySelector('strong').textContent=(regionPanel()?'Regional model':(p?.textContent||'Model').replace(/\?.*$/s,'').trim())}
 for(const b of document.querySelectorAll('.step-button'))b.addEventListener('click',()=>{root.dataset.proPage='settings';setTimeout(mark)});
 
 /* Panels move by their header, as before */

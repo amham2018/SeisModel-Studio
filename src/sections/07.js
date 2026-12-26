@@ -18,7 +18,7 @@ for(const action of ['Copy','Toggle','Raise','Lower'])e('rd'+action).onclick=gua
  }
  refreshBodies();e('rdBody').value=i;loadBody();requestLive();
 });
-e('rdBody').onchange=loadBody;e('rdAdd').onclick=guard(()=>{researchBodies.push(readBody());refreshBodies();e('rdBody').value=researchBodies.length-1;loadBody();requestLive();});e('rdApply').onclick=guard(()=>{if(!researchBodies.length)throw Error('Add a body first');Object.assign(researchBodies[Number(e('rdBody').value)],readBody());refreshBodies();requestLive();});e('rdDelete').onclick=()=>{if(researchBodies.length){researchBodies.splice(Number(e('rdBody').value),1);refreshBodies();requestLive();}};e('rdPick').onclick=()=>{picking=true;status('Click within the earth model to set body center, then Add or Update.');};
+e('rdBody').onchange=loadBody;e('rdAdd').onclick=guard(()=>{researchBodies.push(readBody());if(regionalState.enabled&&e('geoMode').value!=='custom'){e('geoMode').value='custom';e('geoMode').dispatchEvent(new Event('change',{bubbles:true}));}refreshBodies();e('rdBody').value=researchBodies.length-1;loadBody();requestLive();});e('rdApply').onclick=guard(()=>{if(!researchBodies.length)throw Error('Add a body first');Object.assign(researchBodies[Number(e('rdBody').value)],readBody());refreshBodies();requestLive();});e('rdDelete').onclick=()=>{if(researchBodies.length){researchBodies.splice(Number(e('rdBody').value),1);refreshBodies();requestLive();}};e('rdPick').onclick=()=>{picking=true;status('Click within the earth model to set body center, then Add or Update.');};
 e('model').addEventListener('pointerdown',ev=>{if(!picking)return;ev.stopImmediatePropagation();const c=D?.c||config(),cv=e('model'),p=studioPlotPointer(cv,ev),{w,h}=studioPlotSizes.get(cv)||{w:cv.clientWidth,h:cv.clientHeight},u=(p.x-STUDIO_PLOT_LEFT)/(w-STUDIO_PLOT_LEFT-STUDIO_MODEL_RIGHT),v=(p.y-STUDIO_PLOT_TOP)/(h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM);if(u<0||u>1||v<0||v>1)return;e('rdX').value=Math.round((vpZoom.x+u/vpZoom.zx)*(c.nx-1)*c.dx);e('rdY').value=n('iy')*c.dy;e('rdZ').value=Math.round((vpZoom.y+v/vpZoom.zy)*c.maxDepth);picking=false;status('Center picked. Add or update body.');},true);
 const gridStatus = text => e('earthGridStatus').textContent = text;
 let gridRequest = 0;
@@ -139,7 +139,7 @@ document.addEventListener('seismodel-project-load',event=>{
  showGridStatus();
 });
 e('earthBenchmarkLoad').onclick=async()=>{
- if(regionalState.enabled){gridStatus('Switch off the geographic regional model to load a benchmark grid.');return;}
+ if(regionalState.enabled){gridStatus('Choose Survey > Inspired models first to load a benchmark grid.');return;}
  const request=++gridRequest;
  const id=benchmarkSelect.value,terms=benchmarkGrids.get(id).terms;
  if(terms&&!benchmarkTermsAccepted(terms)){
@@ -150,7 +150,7 @@ e('earthBenchmarkLoad').onclick=async()=>{
  try{
   const grid=await readBenchmarkGrid(id);
   if(request!==gridRequest)return;
-  if(regionalState.enabled)throw Error('Switch off the geographic regional model to load a benchmark grid.');
+  if(regionalState.enabled)throw Error('Choose Survey > Inspired models first to load a benchmark grid.');
   e('rdImport').value='';
   activateGrid(grid);
  }catch(error){if(request===gridRequest)gridStatus(error.message);}
@@ -245,11 +245,11 @@ e('rdImport').onchange=guard(async()=>{
  if(!file)return;
  const request=++gridRequest;
  try{
-  if(regionalState.enabled)throw Error('Switch off the geographic regional model to import a grid.');
+  if(regionalState.enabled)throw Error('Choose Survey > Inspired models first to import a grid.');
   geometryUI();
   const grid=await window.studioReadGrid(file,{nx:n('nx'),ny:n('ny'),dz:n('rdDz'),rho:n('rdDensity'),units:e('rdUnits').value});
   if(request!==gridRequest||e('earthGridPanel').hidden)return;
-  if(regionalState.enabled)throw Error('Switch off the geographic regional model to import a grid.');
+  if(regionalState.enabled)throw Error('Choose Survey > Inspired models first to import a grid.');
   if(grid.spacingX)e('dx').value=grid.spacingX;
   if(grid.spacingY)e('dy').value=grid.spacingY;
   if(grid.note!==undefined)e('rdDz').value=grid.dz;
@@ -311,5 +311,5 @@ e('rdStream').onclick=guard(async()=>{const d=ready();if(!window.showSaveFilePic
 e('rdBench').onclick=guard(()=>{const d=ready(),count=Math.min(d.n,32),t=performance.now();traceBlock(d.c,0,count);status(count+' traces: '+(performance.now()-t).toFixed(1)+' ms on one thread (sample benchmark).');});
 e('rdTest').onclick=guard(()=>{const d=ready(),c=d.c,a=traceBlock(c,0,1),b=traceBlock(c,0,1),p=numpyParts({c:{...c,nx:1,ny:1,dim:'2D'},arr:a}),tests=[['Deterministic trace',a.every((v,i)=>v===b[i])],['Finite trace',a.every(Number.isFinite)],['Normal incidence RC',Math.abs((6000-4000)/(6000+4000)-.2)<1e-12],['NPY magic',p[0][0]===147&&p[0][1]===78],['NPY alignment',(p[0].length+p[1].length)%64===0],['Positive material',earthMaterial(c,earthColumn(c,0,0),c.water+1).every(v=>v>0)],['SEG-Y format code',new DataView(traceFile({c:{...c,nx:1,ny:1,nout:1},n:1,arr:a},false,'seismic',true)).getInt16(3224)===5]];status(tests.map(([k,v])=>(v?'PASS ':'FAIL ')+k).join(' / '));e('rdOutput').hidden=false;e('rdReport').textContent=tests.map(([k,v])=>(v?'PASS ':'FAIL ')+k).join('\n');});
 e('rdGPU').textContent=navigator.gpu?'WebGPU detected; modeling still uses CPU workers.':'WebGPU unavailable; CPU workers remain enabled.';
-refreshBodies();document.addEventListener('seismodel-project-load',event=>{if(event.detail.ok)refreshBodies();});
+refreshBodies();document.addEventListener('seismodel-objects',refreshBodies);document.addEventListener('seismodel-project-load',event=>{if(event.detail.ok)refreshBodies();});
 })();
