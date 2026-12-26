@@ -91,10 +91,10 @@ function facts(){
  $('wtTieNote').textContent=(picking?pending===null?'Click an event on the synthetic.':'Now click the same event on the seismic.':pairs.length?pairs.length+(pairs.length===1?' tie point.':' tie points.'):'')+(out?.drift.length?' Largest checkshot drift '+fmt(Math.max(...out.drift.map(d=>Math.abs(d[1]))),1)+' ms.':'');
  for(const id of ['wtFind','wtFindPhase','wtTiePoint','wtSaveCSV'])$(id).disabled=!out||!trace;for(const id of ['wtBuild','wtSaveTD','wtSaveWave'])$(id).disabled=!out;$('wtClear').disabled=!pairs.length;$('wtFreq').disabled=$('wtWave').value!=='ricker';$('wtExtract').disabled=!['least','statistical'].includes($('wtWave').value);
 }
-// Several edits can share one update, so a needed trace reload is remembered until it has been done.
+// Several edits can share one update, so a needed trace reload is remembered. An edit made while a trace is read asks for the next one.
 async function update({seismic=false,again=false}={}){
  clearTimeout(timer);if(seismic)stale=true;if(!box.open)return;
- try{condition();if(stale){if(await readSeismic()===false)return;stale=false}if(!box.open)return;compute(again);say(!log?'Load a LAS file, or use the earth model at the well.':!trace?'Choose a seismic trace to measure the tie.'+out.guess:(wave.note?'Least-squares wavelet: '+wave.note+'. A long wavelet can fit noise. ':'')+out.guess.trim())}
+ try{condition();if(stale){stale=false;const mine=job+1;let read;try{read=await readSeismic()}catch(e){if(job!==mine)return;stale=true;throw e}if(read===false)return}if(!box.open)return;compute(again);say(!log?'Load a LAS file, or use the earth model at the well.':!trace?'Choose a seismic trace to measure the tie.'+out.guess:(wave.note?'Least-squares wavelet: '+wave.note+'. A long wavelet can fit noise. ':'')+out.guess.trim())}
  catch(e){out=null;say(e.message,true)}
  facts();draw();document.dispatchEvent(new Event('studio-spectrum'));
 }

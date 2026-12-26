@@ -1,5 +1,9 @@
 # Changelog
 
+## v10.4.4 — Well tie trace position
+
+- In the well tie window, a new trace position entered while the previous SEG-Y trace was still loading could be ignored. The last position is now always shown.
+
 ## v10.4.3 — Windows link hidden
 
 - **View → Windows program** is hidden until the next Windows version.

@@ -51,6 +51,9 @@ const tie=async()=>{
  await p.setInputFiles('#wtFile',{name:'test7.las',mimeType:'text/plain',buffer:Buffer.from(made.las)});await p.waitForFunction(()=>/Test 7/.test($('wtLogNote').textContent));
  await p.setInputFiles('#wtSegy',{name:'line.sgy',mimeType:'application/octet-stream',buffer:Buffer.from(made.sgy,'base64')});await p.waitForFunction(()=>/line\.sgy/.test($('wtSeisNote').textContent));
  await p.fill('#wtIL','100');await p.fill('#wtXL','203');await p.fill('#wtStart','614');await p.selectOption('#wtWave','ricker');await p.fill('#wtFreq','28');await p.waitForFunction(()=>/trace 4 of 12/.test($('wtSeisNote').textContent)&&studioWellTie.state.wave?.key.startsWith('ricker')&&studioWellTie.state.out?.t[0]===614);
+ // A position changed while the previous trace is still being read is not forgotten when another field follows at once.
+ await p.evaluate(async()=>{const read=fieldData.segy,put=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))},wait=ms=>new Promise(r=>setTimeout(r,ms));let calls=0;fieldData.segy=async(...a)=>{calls++;await wait(8);return read(...a)};put('wtXL','201');while(!calls)await wait(5);put('wtXL','203');put('wtStart','614');await wait(1500);fieldData.segy=read});
+ assert.match(await p.evaluate(()=>$('wtSeisNote').textContent),/trace 4 of 12/,'The last position is shown');
  await p.waitForTimeout(400);assert(await p.evaluate(()=>studioWellTie.state.out.r)<.6);await p.click('#wtFindPhase');await p.waitForTimeout(300);
  assert.deepEqual(await p.evaluate(()=>[Number($('wtShift').value),Number($('wtPhase').value)]),[14,60],'Planted shift and phase');assert(await p.evaluate(()=>studioWellTie.state.out.r)>.985);
  // Least squares finds the rotated wavelet by itself; the statistical one keeps the spectrum.
