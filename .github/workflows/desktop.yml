@@ -43,7 +43,7 @@ jobs:
         shell: pwsh
         run: ./desktop/store/pack.ps1
       - name: Test the Microsoft Store package
-        shell: pwsh
+        shell: powershell
         run: ./desktop/store/test.ps1
       - name: Signed record of where the program was built
         if: github.ref == 'refs/heads/main'

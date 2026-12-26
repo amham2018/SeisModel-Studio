@@ -23,4 +23,8 @@
 
 `sh desktop/build.sh` needs Go 1.26 or newer. `test.mjs` runs on Windows with the copy from `sh desktop/build.sh inspect`.
 
+## Microsoft Store package
+
+`store/pack.ps1` makes the package on Windows. `store/identity.json` must hold the values of the Product identity page in Partner Center; it has temporary values until then. `store/LISTING.md` has the text of the Store page. The Store signs the package.
+
 Libraries: go-webview2 and golang.org/x/sys. Their licences are in `licenses`.
