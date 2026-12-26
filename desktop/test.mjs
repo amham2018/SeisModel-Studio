@@ -20,6 +20,8 @@ async function start(){
  return {page,stop:async()=>{const end=new Promise(r=>child.once('exit',r));await browser.close().catch(()=>{});child.kill();await end;await wait(3000)}};
 }
 mkdirSync(join(here,'shots'),{recursive:true});
+// Elevated programs take browser arguments only from this policy. Used on the test machine alone.
+if(process.env.CI)spawnSync('reg',['add','HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments','/v',exe.split(/[\\/]/).at(-1),'/t','REG_SZ','/d','--remote-debugging-port=9333','/f'],{stdio:'inherit'});
 let app=await start();const errors=[];app.page.on('pageerror',e=>errors.push(e.message));
 console.log(await app.page.evaluate(()=>[document.querySelector('meta[name=version]').content,D.c.nx+' traces',innerWidth+' × '+innerHeight,'secure '+isSecureContext].join(', ')));
 await app.page.screenshot({path:join(here,'shots/main.png')});
