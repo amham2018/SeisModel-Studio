@@ -5,3 +5,8 @@ node_modules
 shots
 SeisModel Studio data
 package*.json
+store/layout/
+store/*.msix
+store/*.cer
+store/report.xml
+store/priconfig.xml

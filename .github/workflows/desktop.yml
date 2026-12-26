@@ -8,7 +8,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: read
       id-token: write
@@ -39,6 +39,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Defender returned $LASTEXITCODE" }
       - name: Test
         run: npm install --no-save --prefix desktop playwright-core@1.56.1 && node desktop/test.mjs
+      - name: Microsoft Store package
+        shell: pwsh
+        run: ./desktop/store/pack.ps1
+      - name: Test the Microsoft Store package
+        shell: pwsh
+        run: ./desktop/store/test.ps1
       - name: Signed record of where the program was built
         if: github.ref == 'refs/heads/main'
         uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
@@ -51,3 +57,5 @@ jobs:
           path: |
             desktop/SeisModel-Studio.exe
             desktop/shots/*.png
+            desktop/store/*.msix
+            desktop/store/report.xml
