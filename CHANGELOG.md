@@ -1,5 +1,9 @@
 # Changelog
 
+## v10.0.1 — Layer count verification
+
+- Record the layer count in project backups and reject mismatches before applying settings. Older projects without a recorded layer count remain supported. This check cannot detect edits that preserve the count.
+
 ## v10.0.0 — New main window and live well log
 
 - New header with workspaces, a command bar for each one, a model tree and a settings panel. Every settings page has a command.
