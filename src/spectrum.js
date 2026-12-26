@@ -29,7 +29,11 @@ for(const [k,name] of Object.entries(spectra.tapers))$('spTaper').add(new Option
 // Each window lists its curves: data holds h samples for each of w traces. "section" curves obey the area choice.
 const sources={},chosen=new Map(),memory=new Map();let host=null,offered=[],curves=[],cursor=null,timer=0,placed=false,range=[0,1],scales=[];
 const lineOf=(name,data,c,y,section=true)=>({name,data,w:c.nx,h:c.ns,step:verticalStep(c),depth:c.domain==='Depth',section,c,y});
-function runLine(r,y){const {c,arr}=r.data,n=c.nx*c.ns,k=c.nout||1;if(y>=c.ny||arr.length<c.nx*c.ny*k*c.ns)return null;if(k===1)return lineOf(r.label,arr.subarray(y*n,(y+1)*n),c,y);const a=new Float32Array(n);for(let x=0;x<c.nx;x++)a.set(arr.subarray((y*c.nx+x)*k*c.ns,((y*c.nx+x)*k+1)*c.ns),x*c.ns);return lineOf(r.label,a,c,y)}
+// The line on display: an inline, or a crossline when the section shows one.
+const crossing=()=>$('display').value==='Crossline section';
+function runLine(r,y){const {c,arr}=r.data,n=c.nx*c.ns,k=c.nout||1;if(y>=c.ny||arr.length<c.nx*c.ny*k*c.ns)return null;
+ if(crossing()&&c.ny>1){const x=Math.max(0,Math.min(c.nx-1,num('ix')||0)),a=new Float32Array(c.ny*c.ns);for(let i=0;i<c.ny;i++){const o=(i*c.nx+x)*k*c.ns;a.set(arr.subarray(o,o+c.ns),i*c.ns)}return {...lineOf(r.label,a,c,x),w:c.ny,cross:true}}
+ if(k===1)return lineOf(r.label,arr.subarray(y*n,(y+1)*n),c,y);const a=new Float32Array(n);for(let x=0;x<c.nx;x++)a.set(arr.subarray((y*c.nx+x)*k*c.ns,((y*c.nx+x)*k+1)*c.ns),x*c.ns);return lineOf(r.label,a,c,y)}
 function waveletCurve(){const q=wavePreviewConfig();if(!q)return null;const step=Math.max(.05,Math.min(2,1000/(10*q.high))),half=Math.min(20000,Math.ceil(q.half*1000/step)),data=Float64Array.from({length:2*half+1},(_,i)=>waveValue(q.c,(i-half)*step/1000));return {name:'Wavelet',data,w:1,h:data.length,step,zero:half*step}}
 sources.main=()=>{
  const list=[],runs=studioLabSources.runs(),y=Math.max(0,num('iy')||0);for(const id of ['original','processed']){const r=runs.find(r=>r.id===id);if(r){const s=runLine(r,Math.min(y,r.data.c.ny-1));if(s)list.push(s)}}
@@ -50,27 +54,50 @@ function area(s){
  const whole={from:0,to:s.h,first:0,last:s.w};if(!s.section)return whole;const kind=$('spArea').value,limit=(v,a,b)=>Math.max(a,Math.min(b,v));
  if(kind==='well'){const x=limit(Math.round((window.studioFrame?.fraction()??.5)*(s.w-1)),0,s.w-1);return {...whole,first:x,last:x+1}}
  if(kind==='view'){const a=limit(Math.floor(zoom.x*s.w),0,s.w-1),b=limit(Math.ceil((zoom.x+1/zoom.zx)*s.w),a+1,s.w),p=limit(Math.floor(zoom.y*s.h),0,s.h-8),q=limit(Math.ceil((zoom.y+1/zoom.zy)*s.h),p+8,s.h);return {from:p,to:q,first:a,last:b}}
- if(kind==='own'){const v=(id,d)=>$(id).value===''?d:num(id),p=limit(Math.round(v('spFrom',0)/s.step),0,s.h),q=limit(Math.round(v('spTo',(s.h-1)*s.step)/s.step)+1,0,s.h);if(q-p<8)throw Error('Choose a window of 8 samples or more.');const a=limit(Math.round(v('spFirst',1))-1,0,s.w-1);return {from:p,to:q,first:a,last:limit(Math.round(v('spLast',s.w)),a+1,s.w)}}
+ if(kind==='own'&&s.window){const p=limit(Math.round(s.window.from/s.step),0,s.h),q=limit(Math.round(s.window.to/s.step)+1,0,s.h);if(q-p<8)throw Error('Use 8 samples or more inside the section.');if(s.window.first>=s.w)throw Error('Outside the traces of this line.');return {from:p,to:q,first:s.window.first,last:limit(s.window.last+1,s.window.first+1,s.w)}}
  return whole;
 }
+// Windows on the section: depth or time in the units of the section, and first and last trace, counted from 0.
+let wins=[],current=-1,serial=0,typing='',winDomain='',drawing=false;const slots=new Map();
+const told=()=>document.dispatchEvent(new Event('studio-spectrum-windows')),windowsOn=()=>box.matches(':popover-open')&&!host&&$('spArea').value==='own';
+const extent=()=>{const c=D?.c;return c?{h:c.ns,step:verticalStep(c),w:crossing()?c.ny:c.nx,base:crossing()?c.il:c.xl,inc:c.step,name:crossing()?'inline':'crossline',unit:c.domain==='Depth'?'m':'ms'}:null};
+function setWindow(i,q){const e=extent();if(!e)return;const top=(e.h-1)*e.step,span=7*e.step;let from=Math.max(0,Math.min(top-span,Math.min(q.from,q.to))),to=Math.min(top,Math.max(from+span,Math.max(q.from,q.to)));from=Math.round(from/e.step)*e.step;to=Math.round(to/e.step)*e.step;const trace=v=>Math.max(0,Math.min(e.w-1,Math.round(v)));wins[i]={id:wins[i]?.id??++serial,from,to,first:trace(Math.min(q.first,q.last)),last:trace(Math.max(q.first,q.last))};current=i;later(60);told()}
+function addWindow(q){if(wins.length>=4)return -1;setWindow(wins.length,q);return current}
+function removeWindow(i){wins.splice(i,1);current=Math.min(current,wins.length-1);refresh();told()}
+function draw(on){if(on&&$('spArea').value!=='own')$('spArea').value='own';drawing=on&&!host;$('spDraw').setAttribute('aria-pressed',drawing);window.studioFrame?.tool(drawing?'spectrum':'select');refresh();told()}
+// A curve keeps its colour while others come and go.
+function colour(keys){for(const k of [...slots.keys()])if(!keys.includes(k))slots.delete(k);for(const k of keys)if(!slots.has(k))slots.set(k,[0,1,2,3].find(n=>![...slots.values()].includes(n)));return keys.map(k=>slots.get(k))}
+const near4=v=>String(Number(v.toPrecision(4)));
+function windowList(){
+ const own=$('spArea').value==='own'&&!$('spAreaBox').hidden,colors=studioSeries(),e=extent();$('spWindows').hidden=!own;$('spDraw').hidden=!!host;$('spDraw').disabled=wins.length>=4&&!drawing;$('spClear').hidden=!wins.length;
+ $('spList').replaceChildren(...wins.map((q,i)=>{const s=document.createElement('span'),b=document.createElement('button'),x=document.createElement('button'),m=document.createElement('i'),c=curves.find(c=>c.window?.id===q.id);s.dataset.on=i===current;m.style.setProperty('background',c?c.color:'var(--line2)','important');b.type=x.type='button';b.title='Edit this window';b.append(m,(i+1)+': '+near4(q.from)+'–'+near4(q.to)+(e?' '+e.unit+', '+e.name+'s '+(e.base+q.first*e.inc)+'–'+(e.base+q.last*e.inc):''));b.onclick=()=>{current=i;fieldsOf();windowList();told()};x.textContent='×';x.setAttribute('aria-label','Remove window '+(i+1));x.onclick=()=>removeWindow(i);s.append(b,x);return s}));
+}
+function fieldsOf(){const q=wins[current],e=extent();if(!e)return;$('spFirstName').textContent='First '+e.name;$('spLastName').textContent='Last '+e.name;for(const [id,k] of [['spFrom','from'],['spTo','to'],['spFirst','first'],['spLast','last']])if(typing!==id)$(id).value=!q?'':Number((id==='spFirst'||id==='spLast'?e.base+q[k]*e.inc:q[k]).toFixed(3))}
+function typed(){const e=extent();if(!e)return;const v=(id,d)=>$(id).value===''||!Number.isFinite(num(id))?d:num(id),q={from:v('spFrom',0),to:v('spTo',(e.h-1)*e.step),first:(v('spFirst',e.base)-e.base)/e.inc,last:(v('spLast',e.base+(e.w-1)*e.inc)-e.base)/e.inc};if(q.to<=q.from||q.last<q.first){fieldsOf();$('spNote').textContent='The end of a window must lie after its start.';return}if(current<0)addWindow(q);else setWindow(current,q)}
 function speed(s,a){
  const own=num('spVelocity');if(own>=300&&own<=12000)return own;if(s.velocity)return s.velocity;const c=s.c;if(!c)return 2500;
- const key=[s.y,a.from,a.to,a.first,a.last].join(),was=memory.get('v');if(was?.c===c&&was.key===key)return was.v;
- const x=(a.first+a.last-1)>>1,column=c.importGrid?{x,y:s.y}:earthColumn(c,x,s.y);let slow=0,n=0;for(let j=a.from;j<a.to;j+=Math.max(1,Math.floor((a.to-a.from)/200))){const v=earthProperty('velocity',c,column,j*c.dz);if(v>0){slow+=1/v;n++}}const v=n?n/slow:2500;memory.set('v',{c,key,v});return v;
+ const key=[s.y,s.cross,a.from,a.to,a.first,a.last].join(),was=memory.get('v');if(was?.c===c&&was.key===key)return was.v;
+ const mid=(a.first+a.last-1)>>1,x=s.cross?s.y:mid,y=s.cross?mid:s.y,column=c.importGrid?{x,y}:earthColumn(c,x,y);let slow=0,n=0;for(let j=a.from;j<a.to;j+=Math.max(1,Math.floor((a.to-a.from)/200))){const v=earthProperty('velocity',c,column,j*c.dz);if(v>0){slow+=1/v;n++}}const v=n?n/slow:2500;memory.set('v',{c,key,v});return v;
 }
 function refresh(){
  clearTimeout(timer);if(!box.matches(':popover-open'))return;
  const picked=gather(),colors=studioSeries(),km=$('spDepth').value==='km',notes=[];curves=[];
- const active=offered.filter(s=>picked.has(s.name)).slice(0,4);$('spSources').replaceChildren(...offered.map(s=>{const l=document.createElement('label'),i=document.createElement('input'),mark=document.createElement('i'),k=active.indexOf(s);i.type='checkbox';i.checked=k>=0;i.disabled=k<0&&active.length>=4;if(i.disabled)l.title='Four curves at most';if(k>=0)mark.style.setProperty('background',colors[k],'important');i.onchange=()=>{i.checked?picked.add(s.name):picked.delete(s.name);refresh()};l.append(i,mark,s.name);return l}));
- const depth=active.some(s=>s.depth);$('spDepthBox').hidden=!depth;$('spVelocityBox').hidden=!depth||km;$('spAreaBox').hidden=!active.some(s=>s.section);$('spOwn').hidden=$('spArea').value!=='own'||$('spAreaBox').hidden;$('spFromName').textContent=active.find(s=>s.section)?.depth?'From (m)':'From (ms)';
- active.forEach((s,k)=>{
-  if(depth&&km&&!s.depth){notes.push(s.name+' is a time signal, so it has no cycles per km.');return}
+ if(D&&winDomain!==D.c.domain){if(winDomain)wins=[];winDomain=D.c.domain;current=Math.min(current,wins.length-1)}
+ const active=offered.filter(s=>picked.has(s.name)).slice(0,4),byWindow=$('spArea').value==='own';
+ // Each window gives its own curve of every section that is ticked.
+ const wanted=active.flatMap(s=>s.section&&byWindow?wins.map((q,i)=>({...s,label:s.name+', window '+(i+1),window:q})):[{...s,label:s.name}]),plan=wanted.slice(0,4);if(wanted.length>4)notes.push('Four curves at most. Untick a curve or remove a window to see the others.');
+ const tint=colour(plan.map(s=>s.window?s.name+'#'+s.window.id:s.name)).map(k=>colors[k]);$('spSources').replaceChildren(...offered.map(s=>{const l=document.createElement('label'),i=document.createElement('input'),mark=document.createElement('i'),k=active.indexOf(s),shown=plan.findIndex(q=>q.name===s.name&&!q.window);i.type='checkbox';i.checked=k>=0;i.disabled=k<0&&active.length>=4;if(i.disabled)l.title='Four curves at most';if(shown>=0)mark.style.setProperty('background',tint[shown],'important');i.onchange=()=>{i.checked?picked.add(s.name):picked.delete(s.name);refresh()};l.append(i,mark,s.name);return l}));
+ const depth=active.some(s=>s.depth);$('spDepthBox').hidden=!depth;$('spVelocityBox').hidden=!depth||km;$('spAreaBox').hidden=!active.some(s=>s.section);$('spOwn').hidden=!byWindow||$('spAreaBox').hidden;$('spFromName').textContent=active.find(s=>s.section)?.depth?'From (m)':'From (ms)';
+ plan.forEach((s,k)=>{
+  if(depth&&km&&!s.depth){notes.push(s.label+' is a time signal, so it has no cycles per km.');return}
   try{const a=area(s);let step=s.step,at='';if(s.depth&&!km){const v=speed(s,a);step=s.step*2000/v;at=Math.round(v)+' m/s'}
    const mode=$('spReference').value,reference=mode==='auto'?s.zero??'peak':mode,q=spectra.analyse({data:s.data,w:s.w,h:s.h,step},{...a,kind:s.zero===undefined?$('spTaper').value:'none',smooth:num('spSmooth')||0,reference});
-   curves.push({...q,name:s.name,color:colors[k],at,unit:s.depth?'m':'ms',depth:s.depth,k:s.step/step,trace:a.last-a.first})}catch(e){notes.push(s.name+': '+e.message)}
+   curves.push({...q,name:s.label,window:s.window,color:tint[k],at,unit:s.depth?'m':'ms',depth:s.depth,k:s.step/step,trace:a.last-a.first})}catch(e){notes.push(s.label+': '+e.message)}
  });
  if(curves.some(c=>c.at))notes.push('Depth data use f = v·k/2 with '+[...new Set(curves.filter(c=>c.at).map(c=>c.at))].join(', ')+'.');
  if(curves.some(c=>c.trace>1))notes.push('Amplitude and power are averaged over the traces. Phase is that of the average trace.');
+ if(byWindow&&!wins.length&&active.some(s=>s.section))notes.unshift(host?'Enter the limits of a window.':'Press Draw window and drag a box on the seismic section, or enter the limits. Up to four windows.');
+ fieldsOf();windowList();if(wins.length)told();
  $('spNote').textContent=curves.length?notes.join(' '):notes.join(' ')||'Generate a model or tick a curve.';paint();
 }
 const later=(wait=160)=>{if(!box.matches(':popover-open'))return;clearTimeout(timer);timer=setTimeout(refresh,wait)};
@@ -99,26 +126,29 @@ plots.addEventListener('pointerleave',()=>{if(cursor!==null){cursor=null;paint()
 function open(w=topDialog(),focus=true){
  host=w;(w||document.body).append(box);if(!box.matches(':popover-open'))box.showPopover();
  if(!placed&&!studioWindows.small()){const r=box.getBoundingClientRect();studioWindows.place(box,{left:Math.max(8,innerWidth-r.width-24)+'px',top:Math.max(8,innerHeight-r.height-40)+'px',right:'auto',bottom:'auto'});placed=true}
- if(focus)$('spView').focus({preventScroll:true});refresh();
+ if(w&&drawing)draw(false);if(focus)$('spView').focus({preventScroll:true});refresh();told();
 }
-function close(){box.hidePopover();host=null;document.body.append(box)}
+function close(){if(drawing)draw(false);box.hidePopover();host=null;document.body.append(box);told()}
 $('spClose').onclick=close;studioWindows.frame(box);
 // A dialog makes everything outside it inert, so the window moves into the dialog on top and back again.
 new MutationObserver(()=>{if(!box.matches(':popover-open'))return;const w=topDialog();if(w!==host)open(w,false)}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 // Its own controls must not reach the live updates of the window below.
-for(const type of ['input','change','click','keydown','pointerdown','submit','wheel'])box.addEventListener(type,e=>{e.stopPropagation();if(type==='keydown'&&e.key==='Escape'){e.preventDefault();close()}if(type==='change'||type==='input'&&e.target.type==='number'){if(['spView','spScale','spUnwrap','spMax'].includes(e.target.id))paint();else later(type==='input'?250:0)}});
+for(const type of ['input','change','click','keydown','pointerdown','submit','wheel'])box.addEventListener(type,e=>{e.stopPropagation();if(type==='keydown'&&e.key==='Escape'){e.preventDefault();close()}if(type==='change'||type==='input'&&e.target.type==='number'){if(['spView','spScale','spUnwrap','spMax'].includes(e.target.id))paint();else if(['spFrom','spTo','spFirst','spLast'].includes(e.target.id)){typing=type==='input'?e.target.id:'';if(type==='change')typed()}else{if(e.target.id==='spArea'){if(drawing&&e.target.value!=='own')draw(false);else if(e.target.value==='own'&&!wins.length&&!host)draw(true)}later(type==='input'?250:0);told()}}});
+box.addEventListener('focusout',()=>{typing=''});$('spDraw').onclick=()=>draw(!drawing);$('spClear').onclick=()=>{wins=[];current=-1;refresh();told()};
 for(const type of ['input','change'])document.addEventListener(type,e=>{if(!box.contains(e.target))later(300)},true);
 for(const type of ['studio-draw','seismodel-generated','studio-spectrum'])document.addEventListener(type,()=>later());
 new ResizeObserver(()=>{if(box.matches(':popover-open'))paint()}).observe(plots);
 new MutationObserver(()=>later()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-function rows(){const unit=$('spDepth').value==='km'&&curves.some(c=>c.depth)?'cycles_per_km':'frequency_hz',lines=['curve,'+unit+',amplitude,amplitude_db,power_density,power_db,phase_deg,phase_unwrapped_deg'];for(const c of curves)for(let k=0;k<=Math.min(c.size/2,Math.ceil(range[1]/c.df));k++)lines.push(['"'+c.name.replaceAll('"','""')+'"',(k*c.df).toFixed(4),c.amplitude[k].toPrecision(6),(20*Math.log10(Math.max(1e-12,c.amplitude[k]/c.top))).toFixed(3),c.density[k].toPrecision(6),(10*Math.log10(Math.max(1e-24,c.density[k]/c.dense))).toFixed(3),...[c.phase[k],c.unwrapped[k]].map(v=>Number.isFinite(v)?v.toFixed(2):'')].join(','));return lines.join('\n')+'\n'}
-$('spCSV').onclick=()=>{if(curves.length)download('spectrum.csv',[rows()],'text/csv')};
-$('spPNG').onclick=()=>{
+function rows(){const unit=$('spDepth').value==='km'&&curves.some(c=>c.depth)?'cycles_per_km':'frequency_hz',lines=['curve,'+unit+',amplitude,amplitude_db,power_density,power_db,phase_deg,phase_unwrapped_deg'];const e=extent();for(const c of curves)for(let k=0;k<=Math.min(c.size/2,Math.ceil(range[1]/c.df));k++)lines.push(['"'+(c.name+(c.window?' ('+near4(c.window.from)+'-'+near4(c.window.to)+' '+e.unit+' '+e.name+'s '+(e.base+c.window.first*e.inc)+'-'+(e.base+c.window.last*e.inc)+')':'')).replaceAll('"','""')+'"',(k*c.df).toFixed(4),c.amplitude[k].toPrecision(6),(20*Math.log10(Math.max(1e-12,c.amplitude[k]/c.top))).toFixed(3),c.density[k].toPrecision(6),(10*Math.log10(Math.max(1e-24,c.density[k]/c.dense))).toFixed(3),...[c.phase[k],c.unwrapped[k]].map(v=>Number.isFinite(v)?v.toFixed(2):'')].join(','));return lines.join('\n')+'\n'}
+$('spCSV').onclick=()=>{refresh();if(curves.length)download('spectrum.csv',[rows()],'text/csv')};
+$('spPNG').onclick=()=>{refresh();
  if(!curves.length)return;cursor=null;paint();const all=[...plots.children],two=all.length>1&&!studioWindows.small()?2:1,W=Math.max(...all.map(c=>c.width)),H=Math.max(...all.map(c=>c.height)),r=devicePixelRatio||1,top=34*r,out=document.createElement('canvas');out.width=W*two;out.height=top+H*Math.ceil(all.length/two);
  const g=out.getContext('2d'),css=getComputedStyle(document.documentElement);g.fillStyle=css.getPropertyValue('--panel').trim();g.fillRect(0,0,out.width,out.height);g.font=12*r+'px '+css.getPropertyValue('--font');let x=14*r;for(const c of curves){g.fillStyle=c.color;g.fillRect(x,16*r,16*r,3*r);g.fillStyle=css.getPropertyValue('--text').trim();g.fillText(c.name,x+22*r,21*r);x+=g.measureText(c.name).width+44*r}
  all.forEach((c,i)=>g.drawImage(c,i%two*W,top+Math.floor(i/two)*H));out.toBlob(b=>download('spectrum.png',[b],'image/png'));
 };
 return {open:w=>open(w===undefined?topDialog():w),close,refresh,serves:id=>id in sources,register(id,fn){sources[id]=fn},get curves(){return curves},
+  windows:{get list(){return wins},get current(){return current},get visible(){return windowsOn()},get drawing(){return drawing},add:addWindow,set:setWindow,remove:removeWindow,select(i){current=i;fieldsOf();windowList();told()},color:i=>curves.find(c=>c.window&&c.window.id===wins[i]?.id)?.color,extent,
+   start(){if(!box.matches(':popover-open')||host)open(null,false);draw(true)},stop(){if(drawing)draw(false)}},
   speed:c=>speed({c,y:c.ny>>1},{from:0,to:c.ns,first:0,last:c.nx})};
 })();
 window.studioSpectrum=studioSpectrum;

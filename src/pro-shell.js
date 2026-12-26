@@ -76,12 +76,13 @@ deck.prepend(toolbar);toolbar.setAttribute('role','toolbar');toolbar.setAttribut
 new MutationObserver(states).observe(root,{attributes:true,attributeFilter:['data-layout','data-theme']});
 new MutationObserver(states).observe(aside,{attributes:true,attributeFilter:['hidden']});
 let tool='select';
-const tools={select:['Select layer (V)','cursor'],measure:['Measure (M)','ruler'],body:['Place body','body']};
+const tools={select:['Select layer (V)','cursor'],measure:['Measure (M)','ruler'],body:['Place body','body'],spectrum:['Spectrum windows: drag boxes on the seismic (S)','spectrum']};
 function choose(name){
  if(tool==='measure'&&name!=='measure'&&by('wsMeasure').getAttribute('aria-pressed')==='true')window.studioViews.measure();
  if(name==='measure'&&by('wsMeasure').getAttribute('aria-pressed')!=='true')window.studioViews.measure();
  if(name==='body'){page(3)();by('rdPick').closest('details').open=true;by('rdPick').click()}
- tool=root.dataset.tool=name;for(const b of toolbar.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
+ const was=tool;tool=root.dataset.tool=name;if(name==='spectrum'){if(!studioSpectrum.windows.drawing)studioSpectrum.windows.start()}else if(was==='spectrum')studioSpectrum.windows.stop();
+ for(const b of toolbar.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
 }
 const add=(label,ic,run,name)=>{const b=make('button',{type:'button',title:label,innerHTML:icon(ic),onclick:run});b.setAttribute('aria-label',label);if(name)b.dataset.tool=name;toolbar.append(b);return b},rule=()=>toolbar.append(make('hr'));
 const windows=[['Side by side','split'],['Stacked','stack'],['Seismic only','seismic'],['Earth only','earth']].map(([label,key])=>{const b=add(label,key,()=>shell.layout(key));toggles.push([b,view(key)[1]]);return b});rule();toolbar.append(by('displayPosition'));{const r=make('hr'),box=by('displayPosition'),sync=()=>{r.hidden=box.hidden};toolbar.append(r);new MutationObserver(sync).observe(box,{attributes:true,attributeFilter:['hidden']});sync()}
@@ -301,10 +302,42 @@ function modelLog(){
 }
 let realLog=null;
 window.studioFrame={
+ tool:name=>{if(tool!==name&&(name==='spectrum'||tool==='spectrum'))choose(name)},
  fraction:()=>hover??wellAt,log:modelLog,
  reflectivity(){const log=modelLog();if(!log)return null;const {t}=wellTie.timeDepth(log,0),n=Math.ceil(t.at(-1))+2,{rc}=wellTie.reflectivity(log,t,1,n);return {name:'Earth reflectivity at the well',data:rc,w:1,h:n,step:1}},
  overlay(log){realLog=log;if(log&&!root.classList.contains('pro-log'))logging(true);else queueLog()},get overlaid(){return realLog}
 };
+/* Spectrum windows on the seismic section: draw a box, move it, or pull an edge. */
+{
+ const layer=overlay(seismic),area=seismic.parentElement,W=studioSpectrum.windows;layer.setAttribute('class','pro-pick pro-spec');let grab=null;
+ const box=()=>{const {w,h}=studioPlotSizes.get(seismic)||{};return w?{w,h,L:STUDIO_PLOT_LEFT,T:STUDIO_PLOT_TOP,W:w-STUDIO_PLOT_LEFT-20,H:h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM}:null};
+ const usable=()=>D&&val('display')!=='Depth slice'&&!/slice/i.test(val('display'))&&by('reliefOrbit').hidden;
+ const spot=e=>{const b=box(),q=W.extent(),p=studioPlotPointer(seismic,e),u=(p.x-b.L)/b.W,v=(p.y-b.T)/b.H;return {px:p.x,py:p.y,x:(zoom.x+u/zoom.zx)*(q.w-1),z:(zoom.y+v/zoom.zy)*(q.h-1)*q.step,inside:u>=0&&u<=1&&v>=0&&v<=1}};
+ const edgesOf=q=>{const b=box(),e=W.extent(),X=x=>b.L+(x/Math.max(1,e.w-1)-zoom.x)*zoom.zx*b.W,Y=z=>b.T+(z/((e.h-1)*e.step)-zoom.y)*zoom.zy*b.H;return {l:X(q.first),r:X(q.last),t:Y(q.from),b:Y(q.to)}};
+ const hit=e=>{const p=spot(e);if(!p.inside)return null;for(let i=W.list.length-1;i>=0;i--){const q=edgesOf(W.list[i]),n=6;if(p.px<q.l-n||p.px>q.r+n||p.py<q.t-n||p.py>q.b+n)continue;return {i,l:Math.abs(p.px-q.l)<n,r:Math.abs(p.px-q.r)<n,t:Math.abs(p.py-q.t)<n,b:Math.abs(p.py-q.b)<n,p}}return {i:-1,p}};
+ const paintBoxes=()=>{
+  layer.replaceChildren();const b=box();if(!b||!usable()||!(W.visible||tool==='spectrum'))return;layer.setAttribute('viewBox','0 0 '+b.w+' '+b.h);const colors=studioSeries(),clip='<clipPath id="specClip"><rect x="'+b.L+'" y="'+b.T+'" width="'+b.W+'" height="'+b.H+'"/></clipPath>';
+  layer.innerHTML=clip+'<g clip-path="url(#specClip)">'+W.list.map((q,i)=>{const r=edgesOf(q),w=Math.max(2,r.r-r.l),h=Math.max(2,r.b-r.t),at='x="'+r.l.toFixed(1)+'" y="'+r.t.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'"';return '<rect class="under" '+at+'/><rect '+at+' stroke="'+(W.color(i)||'#666')+'" class="'+(i===W.current?'on':'')+'"/><g transform="translate('+Math.max(b.L,r.l).toFixed(1)+' '+Math.max(b.T,r.t).toFixed(1)+')"><rect class="tag" width="17" height="17" fill="'+(W.color(i)||'#666')+'"/><text x="8.5" y="13">'+(i+1)+'</text></g>'}).join('')+(grab?.box?'<rect class="new" x="'+Math.min(grab.p.px,grab.box.px)+'" y="'+Math.min(grab.p.py,grab.box.py)+'" width="'+Math.abs(grab.p.px-grab.box.px)+'" height="'+Math.abs(grab.p.py-grab.box.py)+'" />':'')+'</g>';
+ };
+ area.addEventListener('pointerdown',e=>{
+  if(tool!=='spectrum'||e.button||e.target!==seismic||!box()||!usable())return;const h=hit(e);if(!h)return;e.stopImmediatePropagation();e.preventDefault();seismic.setPointerCapture(e.pointerId);
+  grab={...h,start:h.i>=0?{...W.list[h.i]}:null};if(h.i>=0)W.select(h.i);
+ },true);
+ area.addEventListener('pointermove',e=>{
+  if(tool!=='spectrum'||e.target!==seismic||!box()||!usable())return;e.stopImmediatePropagation();
+  if(!grab){const h=hit(e);seismic.style.setProperty('cursor',!h?'':h.i<0?'crosshair':(h.l||h.r)&&(h.t||h.b)?(h.l===h.t?'nwse-resize':'nesw-resize'):h.l||h.r?'ew-resize':h.t||h.b?'ns-resize':'move');return}
+  const p=spot(e),q=grab.start;if(!q){grab.box=p;paintBoxes();return}
+  let dx=p.x-grab.p.x,dz=p.z-grab.p.z;const n={...q},edge=grab.l||grab.r||grab.t||grab.b,k=W.extent();
+  if(edge){if(grab.l)n.first=Math.min(q.last,q.first+dx);else if(grab.r)n.last=Math.max(q.first,q.last+dx);if(grab.t)n.from=Math.min(q.to-7*k.step,q.from+dz);else if(grab.b)n.to=Math.max(q.from+7*k.step,q.to+dz)}
+  else{dx=Math.round(Math.max(-q.first,Math.min(k.w-1-q.last,dx)));dz=Math.max(-q.from,Math.min((k.h-1)*k.step-q.to,dz));n.first+=dx;n.last+=dx;n.from+=dz;n.to+=dz}
+  W.set(grab.i,n);
+ },true);
+ const end=e=>{if(!grab)return;e.stopImmediatePropagation();const g=grab,p=g.box;grab=null;if(p&&Math.abs(p.px-g.p.px)>5&&Math.abs(p.py-g.p.py)>5&&W.add({from:g.p.z,to:p.z,first:g.p.x,last:p.x})<0)by('spNote').textContent='Four windows at most. Remove one first.';paintBoxes()};
+ area.addEventListener('pointerup',end,true);area.addEventListener('pointercancel',()=>{grab=null;paintBoxes()},true);
+ area.addEventListener('click',e=>{if(tool==='spectrum'&&e.target===seismic)e.stopImmediatePropagation()},true);
+ new MutationObserver(paintBoxes).observe(area.querySelector('.studio-native-axes'),{childList:true});
+ document.addEventListener('studio-spectrum-windows',()=>{if(tool!=='spectrum')seismic.style.removeProperty('cursor');paintBoxes()});
+}
 function saveLog(){
  if(!D)return;const c=D.c,x=wellX(),y=clamp(num('iy'),c.ny-1),column=c.importGrid?{x,y}:earthColumn(c,x,y),step=c.dz>0?c.dz:5,n=Math.floor(c.maxDepth/step),f=(v,d)=>v.toFixed(d).padStart(12);
  const item=(a,unit,value,text)=>(a+'.'+unit).padEnd(12)+' '+String(value).padEnd(20)+': '+text;
@@ -324,7 +357,7 @@ new ResizeObserver(()=>root.style.setProperty('--pro-top',head.offsetHeight+'px'
 new ResizeObserver(()=>{root.classList.toggle('pro-tight',modelBox.clientWidth<400);queueLog()}).observe(modelBox);
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||document.querySelector('dialog[open]')||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
- if(e.key==='v')choose('select');else if(e.key==='p'){const hide=settingsShown()||treeShown();root.classList.toggle('pro-no-left',hide);shell.parameters(!hide);redraw();states()}
+ if(e.key==='v')choose('select');else if(e.key==='s')choose(tool==='spectrum'?'select':'spectrum');else if((e.key==='Delete'||e.key==='Backspace')&&tool==='spectrum'&&studioSpectrum.windows.current>=0)studioSpectrum.windows.remove(studioSpectrum.windows.current);else if(e.key==='p'){const hide=settingsShown()||treeShown();root.classList.toggle('pro-no-left',hide);shell.parameters(!hide);redraw();states()}
 });
 new MutationObserver(()=>{const on=by('wsMeasure').getAttribute('aria-pressed')==='true';if(on&&tool!=='measure')choose('measure');else if(!on&&tool==='measure')choose('select')}).observe(by('wsMeasure'),{attributes:true,attributeFilter:['aria-pressed']});
 root.dataset.proPage='settings';ribbonTab('Project');root.classList.add('pro-log');choose('select');fill();grow();mark();states();redraw();

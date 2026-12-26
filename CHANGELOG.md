@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.2.0 — Spectrum windows
+
+- Drag up to four boxes on the seismic section and compare their spectra. Each window has its own colour, on the section and in the plots.
+- Move a window, pull its edges, or type its limits. **S** starts and stops drawing, **Delete** removes the selected window.
+- Works on inline and crossline sections, in time and depth. The spectrum follows the crossline when the section shows one.
+- CSV rows name the limits of each window.
+
 ## v10.1.1 — Layer count verification
 
 - Record the layer count in project backups and reject mismatches before applying settings. Older projects without a recorded layer count remain supported. This check cannot detect edits that preserve the count.

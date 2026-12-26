@@ -1,4 +1,4 @@
-# SeisModel Studio 10.1.1
+# SeisModel Studio 10.2.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -22,7 +22,9 @@ A loaded log is drawn in orange beside the model log. Exports: time–depth tabl
 
 ### Spectrum
 
-**Spectrum** opens over the main window and over the wavelet, transform, effects, comparison, wave-equation, trace, 3D and well tie windows. It shows amplitude, amplitude in dB, power and phase of up to four curves at once, with peak, mean frequency, −6 and −20 dB bands, a common cursor, and CSV and PNG export. **Data** limits it to the visible area, one trace or a chosen window.
+**Spectrum** opens over the main window and over the wavelet, transform, effects, comparison, wave-equation, trace, 3D and well tie windows. It shows amplitude, amplitude in dB, power and phase of up to four curves at once, with peak, mean frequency, −6 and −20 dB bands, a common cursor, and CSV and PNG export. **Data** limits it to the visible area, one trace or chosen windows.
+
+To compare windows, press **S** or the spectrum button above the section and drag boxes on the seismic, up to four. Drag a box to move it, pull an edge to resize it, or type its limits. Each window is one curve in the colour of its box. In depth, each window uses the model velocity at its own centre to convert to Hz.
 
 - Amplitude is one-sided: a sine wave of amplitude A reads A. Power is a density that adds up to the mean square.
 - Depth sections are shown in cycles/km, or in Hz as f = v·k/2 with the stated velocity.

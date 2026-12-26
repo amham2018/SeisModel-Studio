@@ -143,7 +143,7 @@ const list=node('dl',null,shortcuts);
 for(const [action,keys] of [
  ['Find a tool','Ctrl+K'],['Help','F1'],['Open project','Ctrl+O'],['Save','Ctrl+S'],
  ['Save as','Ctrl+Shift+S'],['Generate','Ctrl+Enter'],['Fit view','F'],['Link views','L'],
- ['Measure','M'],['Bookmark','B'],['Exit focus','Esc']
+ ['Measure','M'],['Spectrum windows','S'],['Bookmark','B'],['Exit focus','Esc']
 ]){
  const pair=node('div',null,list);
  node('dt',null,pair,action);

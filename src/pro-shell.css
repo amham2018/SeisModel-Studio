@@ -143,6 +143,12 @@ input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--accent)!i
 .pro-pick path{fill:none!important;stroke:#fff!important;stroke-width:1.5!important;vector-effect:non-scaling-stroke!important}
 .pro-pick path.under{stroke:#000!important;stroke-width:3.6!important}
 .pro-pick path.moving{stroke:#000!important;stroke-width:2!important;stroke-dasharray:5 4!important}
+.pro-spec rect:not(.tag){fill:none!important;stroke-width:2!important;vector-effect:non-scaling-stroke!important}
+.pro-spec rect.on{stroke-width:3!important}
+.pro-spec rect.under{stroke:#fff!important;stroke-width:5!important}
+.pro-spec rect.tag{stroke:none!important}
+.pro-spec rect.new{stroke:#000!important;stroke-width:1.5!important;stroke-dasharray:5 4!important}
+.pro-spec text{font:600 12px var(--font)!important;fill:#fff!important;text-anchor:middle!important}
 .pro-well{position:absolute!important;width:0!important;border-left:1.5px dashed #000!important;filter:drop-shadow(0 0 1px #fff)!important;pointer-events:none!important}
 .pro-well[hidden]{display:none!important}
 [data-tool=select] #model{cursor:default!important}

@@ -97,7 +97,7 @@ try {
  await p.waitForFunction(()=>D&&!liveDirty&&!busy);
  // Error notification preferences persist without suppressing status messages.
  await p.dispatchEvent('#wsPreferences','click');
- assert.equal(await p.locator('#wsShortcuts kbd').count(),11);
+ assert.equal(await p.locator('#wsShortcuts kbd').count(),12);
  assert(!(await p.innerText('#wsSettings')).includes('·'));
  await p.selectOption('#wsErrorPopups','off');
  await p.keyboard.press('Escape');
@@ -112,7 +112,7 @@ try {
  await p.waitForFunction(()=>$('status').textContent.startsWith('Error: Enter a ghost water velocity'));
  assert(!await p.isVisible('#studioErrorPopup'));
  await p.dispatchEvent('#wsPreferences','click');
- assert.equal(await p.locator('#wsShortcuts kbd').count(),11);
+ assert.equal(await p.locator('#wsShortcuts kbd').count(),12);
  assert(!(await p.innerText('#wsSettings')).includes('·'));
  await p.selectOption('#wsErrorPopups','on');
  await p.keyboard.press('Escape');
