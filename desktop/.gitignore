@@ -1,4 +1,4 @@
-app.html.gz
+app.html
 *.syso
 *.exe
 node_modules

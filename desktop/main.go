@@ -1,99 +1,137 @@
 //go:build windows
 
 // SeisModel Studio for the Windows desktop: one file with the whole application.
-// The page is served to its own window only from this computer. Nothing is sent to the internet.
+//
+// The page is in the program and is handed to the window directly. The program opens no network port,
+// and every web request of the page is refused. Links open in the user's own browser.
 package main
 
 import (
-	"bytes"
-	"compress/gzip"
 	_ "embed"
-	"io"
-	"net"
-	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
-	"strconv"
+	"runtime"
 	"strings"
-	"syscall"
-	"time"
 	"unsafe"
 
-	"github.com/jchv/go-webview2"
-	"github.com/jchv/go-webview2/webviewloader"
+	"github.com/wailsapp/go-webview2/pkg/edge"
+	"github.com/wailsapp/go-webview2/webviewloader"
+	"golang.org/x/sys/windows"
 )
 
-//go:embed app.html.gz
+//go:embed app.html
 var page []byte
 
-const title = "SeisModel Studio"
-
-var (
-	user32     = syscall.NewLazyDLL("user32.dll")
-	messageBox = user32.NewProc("MessageBoxW")
-	showWindow = user32.NewProc("ShowWindow")
+const (
+	title  = "SeisModel Studio"
+	origin = "https://seismodel-studio.invalid/" // A reserved name that cannot exist on the internet.
+	policy = "default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; " +
+		"img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; " +
+		"object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+	headers = "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: " + policy
+	// Links go to the browser, and the program hears when the first model is ready.
+	script = `(()=>{if(window!==top)return;const send=s=>chrome.webview.postMessage(s);
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a&&/^https:/.test(a.href)&&!a.href.startsWith(location.origin)){e.preventDefault();send('open '+a.href)}},true);
+window.open=u=>{try{send('open '+new URL(u,location.href).href)}catch{}return null};
+const t=setInterval(()=>{const b=document.querySelector('meta[name=version]');if(b&&document.getElementById('status')?.textContent.startsWith('Complete')){clearInterval(t);send('ready '+b.content)}},300)})()`
 )
 
-func fail(text string) {
-	t, _ := syscall.UTF16PtrFromString(text)
-	c, _ := syscall.UTF16PtrFromString(title)
-	messageBox.Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x10)
+var (
+	user32           = windows.NewLazySystemDLL("user32.dll")
+	registerClass    = user32.NewProc("RegisterClassExW")
+	createWindow     = user32.NewProc("CreateWindowExW")
+	defWindowProc    = user32.NewProc("DefWindowProcW")
+	showWindow       = user32.NewProc("ShowWindow")
+	setWindowText    = user32.NewProc("SetWindowTextW")
+	getMessage       = user32.NewProc("GetMessageW")
+	translateMessage = user32.NewProc("TranslateMessage")
+	dispatchMessage  = user32.NewProc("DispatchMessageW")
+	postQuitMessage  = user32.NewProc("PostQuitMessage")
+	loadImage        = user32.NewProc("LoadImageW")
+	loadCursor       = user32.NewProc("LoadCursorW")
+	setWindowPos     = user32.NewProc("SetWindowPos")
+	setForeground    = user32.NewProc("SetForegroundWindow")
+
+	browser  *edge.Chromium
+	embedded bool
+)
+
+type windowClass struct {
+	size, style                        uint32
+	proc                               uintptr
+	clsExtra, wndExtra                 int32
+	instance, icon, cursor, background windows.Handle
+	menu, name                         *uint16
+	small                              windows.Handle
+}
+
+type message struct {
+	window         windows.Handle
+	code           uint32
+	wparam, lparam uintptr
+	time           uint32
+	x, y           int32
+	private        uint32
+}
+
+func text(s string) *uint16 { p, _ := windows.UTF16PtrFromString(s); return p }
+
+func fail(reason string) {
+	windows.MessageBox(0, text(reason), text(title), windows.MB_ICONERROR)
 	os.Exit(1)
 }
 
-func serve(w http.ResponseWriter, r *http.Request) {
-	host, _, _ := net.SplitHostPort(r.Host)
-	if host != "127.0.0.1" {
-		http.Error(w, "Not found", http.StatusNotFound)
-		return
+func procedure(hwnd windows.Handle, code uint32, wparam, lparam uintptr) uintptr {
+	switch code {
+	case 0x0002: // destroyed
+		postQuitMessage.Call(0)
+		return 0
+	case 0x0003: // moved
+		if embedded {
+			browser.NotifyParentWindowPositionChanged()
+		}
+	case 0x0005: // resized
+		if embedded {
+			browser.Resize()
+		}
+	case 0x0007: // focused
+		if embedded {
+			browser.Focus()
+		}
+	case 0x02E0: // moved to a screen with another scale: Windows suggests the new place
+		r := (*[4]int32)(*(*unsafe.Pointer)(unsafe.Pointer(&lparam)))
+		setWindowPos.Call(uintptr(hwnd), 0, uintptr(r[0]), uintptr(r[1]), uintptr(r[2]-r[0]), uintptr(r[3]-r[1]), 0x0014)
+		return 0
 	}
-	w.Header().Set("X-Studio", title)
-	if r.URL.Path != "/" && r.URL.Path != "/index.html" {
-		http.NotFound(w, r)
-		return
-	}
-	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "no-store")
-	if strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
-		w.Header().Set("Content-Encoding", "gzip")
-		w.Write(page)
-		return
-	}
-	z, err := gzip.NewReader(bytes.NewReader(page))
-	if err == nil {
-		io.Copy(w, z)
-	}
+	r, _, _ := defWindowProc.Call(uintptr(hwnd), uintptr(code), wparam, lparam)
+	return r
 }
 
-// The address stays the same between runs, because saved projects and settings belong to it.
-func address() string {
-	client := http.Client{Timeout: time.Second}
-	for port := 47113; port < 47133; port++ {
-		at := "127.0.0.1:" + strconv.Itoa(port)
-		if l, err := net.Listen("tcp", at); err == nil {
-			go http.Serve(l, http.HandlerFunc(serve))
-			return "http://" + at + "/"
-		}
-		// A second window uses the address of the first one.
-		if r, err := client.Head("http://" + at + "/"); err == nil {
-			r.Body.Close()
-			if r.Header.Get("X-Studio") == title {
-				return "http://" + at + "/"
-			}
-		}
+func openWindow() windows.Handle {
+	var instance windows.Handle
+	windows.GetModuleHandleEx(0, nil, &instance)
+	icon, _, _ := loadImage.Call(uintptr(instance), 1, 1, 0, 0, 0x8040)
+	cursor, _, _ := loadCursor.Call(0, 32512)
+	class := windowClass{proc: windows.NewCallback(procedure), instance: instance, icon: windows.Handle(icon), small: windows.Handle(icon), cursor: windows.Handle(cursor), name: text("SeisModelStudio")}
+	class.size = uint32(unsafe.Sizeof(class))
+	registerClass.Call(uintptr(unsafe.Pointer(&class)))
+	const any = 0x80000000
+	hwnd, _, _ := createWindow.Call(0, uintptr(unsafe.Pointer(class.name)), uintptr(unsafe.Pointer(text(title))), 0x00CF0000, any, any, 1500, 940, 0, 0, uintptr(instance), 0)
+	if hwnd == 0 {
+		fail("The window could not be opened.")
 	}
-	fail("No free local port between 47113 and 47132.")
-	return ""
+	return windows.Handle(hwnd)
 }
 
 // Projects and settings are kept beside the program, or in the user's folder if that place is read-only.
 func dataFolder() string {
 	if exe, err := os.Executable(); err == nil {
 		dir := filepath.Join(filepath.Dir(exe), "SeisModel Studio data")
-		if os.MkdirAll(dir, 0o755) == nil {
-			probe := filepath.Join(dir, "write-test")
-			if os.WriteFile(probe, nil, 0o644) == nil {
-				os.Remove(probe)
+		if os.MkdirAll(dir, 0o700) == nil {
+			if f, err := os.CreateTemp(dir, "write-test"); err == nil {
+				f.Close()
+				os.Remove(f.Name())
 				return dir
 			}
 		}
@@ -105,21 +143,81 @@ func dataFolder() string {
 	return filepath.Join(base, title)
 }
 
+// The page, and nothing else.
+func answer(request *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebView2WebResourceRequestedEventArgs) {
+	address, err := request.GetUri()
+	if err == nil && !strings.HasPrefix(address, "http:") && !strings.HasPrefix(address, "https:") {
+		return // Data and files that the page made itself.
+	}
+	body, status, reason, head := []byte("Refused"), 403, "Forbidden", "Content-Type: text/plain"
+	if err == nil && strings.SplitN(strings.SplitN(address, "#", 2)[0], "?", 2)[0] == origin {
+		body, status, reason, head = page, 200, "OK", headers
+	}
+	response, err := browser.Environment().CreateWebResourceResponse(body, status, reason, head)
+	if err != nil {
+		fail("The application page could not be loaded: " + err.Error())
+	}
+	defer response.Release()
+	args.PutResponse(response)
+}
+
+func heard(hwnd windows.Handle, said string) {
+	kind, value, _ := strings.Cut(said, " ")
+	switch kind {
+	case "open":
+		// Only web links, never files or programs.
+		if u, err := url.Parse(value); err == nil && u.Scheme == "https" && u.Host != "" && u.User == nil && len(value) < 2000 {
+			windows.ShellExecute(hwnd, text("open"), text(u.String()), nil, nil, windows.SW_SHOWNORMAL)
+		}
+	case "ready":
+		if len(value) < 20 {
+			setWindowText.Call(uintptr(hwnd), uintptr(unsafe.Pointer(text(title+" "+value))))
+		}
+	}
+}
+
 func main() {
-	if v, err := webviewloader.GetInstalledVersion(); err != nil || v == "" {
+	runtime.LockOSThread()
+	// Load system libraries only from Windows itself, not from the folder of the program.
+	windows.SetDefaultDllDirectories(windows.LOAD_LIBRARY_SEARCH_SYSTEM32)
+	windows.CoInitializeEx(0, windows.COINIT_APARTMENTTHREADED)
+	if v, err := webviewloader.GetAvailableCoreWebView2BrowserVersionString(""); err != nil || v == "" {
 		fail("This program needs the Microsoft Edge WebView2 Runtime, which is part of Windows 11 and of updated Windows 10.\n\nInstall it from:\nhttps://developer.microsoft.com/microsoft-edge/webview2/")
 	}
-	url := address()
-	w := webview2.NewWithOptions(webview2.WebViewOptions{
-		DataPath:      dataFolder(),
-		AutoFocus:     true,
-		WindowOptions: webview2.WindowOptions{Title: title, Width: 1500, Height: 940, IconId: 1, Center: true},
-	})
-	if w == nil {
-		fail("The window could not be opened.")
+	hwnd := openWindow()
+	browser = edge.NewChromium()
+	browser.SetErrorCallback(func(err error) { fail("The window could not be opened: " + err.Error()) })
+	browser.DataPath = dataFolder()
+	browser.AdditionalBrowserArgs = append([]string{"--disable-background-networking", "--disable-component-update", "--disable-domain-reliability", "--no-pings"}, extra...)
+	for kind := edge.CoreWebView2PermissionKind(1); kind <= 5; kind++ { // microphone, camera, location, notifications, sensors
+		browser.SetPermission(kind, edge.CoreWebView2PermissionStateDeny)
 	}
-	defer w.Destroy()
-	showWindow.Call(uintptr(w.Window()), 3) // maximised
-	w.Navigate(url)
-	w.Run()
+	browser.MessageCallback = func(said string, _ *edge.ICoreWebView2, _ *edge.ICoreWebView2WebMessageReceivedEventArgs) {
+		heard(hwnd, said)
+	}
+	browser.WebResourceRequestedCallback = answer
+	browser.Embed(uintptr(hwnd))
+	embedded = true
+	if s, err := browser.GetSettings(); err == nil {
+		s.PutAreDevToolsEnabled(len(extra) > 0)
+		s.PutAreHostObjectsAllowed(false)
+		s.PutIsStatusBarEnabled(false)
+	}
+	browser.PutIsPasswordAutosaveEnabled(false)
+	browser.PutIsGeneralAutofillEnabled(false)
+	browser.AddWebResourceRequestedFilter("*", edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)
+	browser.Init(script)
+	showWindow.Call(uintptr(hwnd), windows.SW_SHOWMAXIMIZED)
+	setForeground.Call(uintptr(hwnd))
+	browser.Resize()
+	browser.Navigate(origin)
+	browser.Focus()
+	var m message
+	for {
+		if r, _, _ := getMessage.Call(uintptr(unsafe.Pointer(&m)), 0, 0, 0); int32(r) <= 0 {
+			break
+		}
+		translateMessage.Call(uintptr(unsafe.Pointer(&m)))
+		dispatchMessage.Call(uintptr(unsafe.Pointer(&m)))
+	}
 }

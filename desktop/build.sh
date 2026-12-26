@@ -1,10 +1,14 @@
 #!/bin/sh
-# Builds desktop/SeisModel-Studio-<version>.exe on Linux, macOS or Windows (Git Bash). Needs Go 1.23 or newer.
+# Builds desktop/SeisModel-Studio.exe on Linux, macOS or Windows (Git Bash). Needs Go 1.26 or newer.
+# "sh build.sh inspect" builds the copy for the automatic test, which the test can look into.
 set -e
 cd "$(dirname "$0")"
 version=$(cat ../src/version.txt)
-gzip -9 -n -c ../index.html > app.html.gz
+# The desktop program has no visitor counter and loads nothing from the internet.
+sed 's/<!-- Cloudflare Web Analytics -->.*<!-- End Cloudflare Web Analytics -->//' ../index.html > app.html
+if grep -qiE "cloudflareinsights|<(script|iframe|img)[^>]* src=['\"]?https?:|<link[^>]* href=['\"]?https?:[^>]*stylesheet" app.html; then echo "The page still loads something from the internet."; exit 1; fi
 go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64 --file-version "$version.0" --product-version "$version.0"
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -ldflags "-s -w -H windowsgui" -o "SeisModel-Studio-$version.exe" .
-rm -f app.html.gz rsrc_windows_amd64.syso
-sha256sum "SeisModel-Studio-$version.exe"
+name=SeisModel-Studio.exe; [ "$1" = inspect ] && name=inspect.exe
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -buildvcs=false -tags "$1" -ldflags "-H windowsgui" -o "$name" .
+rm -f rsrc_windows_amd64.syso
+sha256sum "$name"

@@ -1,10 +1,10 @@
 module seismodel-desktop
 
-go 1.23
-
-require github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
+go 1.26.0
 
 require (
-	github.com/jchv/go-winloader v0.0.0-20250406163304-c1995be93bd1 // indirect
-	golang.org/x/sys v0.0.0-20210218145245-beda7e5e158e // indirect
+	github.com/wailsapp/go-webview2 v1.0.23
+	golang.org/x/sys v0.51.0
 )
+
+require github.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e // indirect

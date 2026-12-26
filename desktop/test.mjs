@@ -1,34 +1,42 @@
-// Starts the desktop program on Windows, generates a model, opens the regional map, and checks that settings survive a restart.
+// Windows only. First looks into the test copy of the program, then starts the real one and watches it from outside.
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
-import {existsSync,readdirSync,mkdirSync} from 'node:fs';
+import {existsSync,mkdirSync,readFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
-const here=dirname(fileURLToPath(import.meta.url)),exe=join(here,readdirSync(here).find(f=>f.endsWith('.exe'))),wait=ms=>new Promise(r=>setTimeout(r,ms));
-// A picture of the desktop and the processes, to see why a start failed.
-function look(){
- const run=c=>console.log(spawnSync('powershell',['-NoProfile','-Command',c],{encoding:'utf8',cwd:here}).stdout);
- run("Get-Process | Where-Object {$_.ProcessName -match 'webview|SeisModel'} | Format-Table ProcessName,Id,MainWindowTitle -AutoSize; Get-NetTCPConnection -State Listen | Where-Object {$_.LocalPort -in 9333,47113} | Format-Table LocalPort,OwningProcess");
- run("Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('shots/desktop.png')");
- run("Get-CimInstance Win32_Process -Filter \"Name='msedgewebview2.exe'\" | Select-Object -First 1 -ExpandProperty CommandLine; Get-ItemProperty 'HKLM:/SOFTWARE/WOW6432Node/Microsoft/EdgeUpdate/Clients/{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' | Select-Object pv");
-}
-async function start(){
- const child=spawn(exe,{env:{...process.env,WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS:'--remote-debugging-port=9333'}});let browser;
- for(let i=0;i<40&&!browser;i++){await wait(1000);if(child.exitCode!==null)throw Error('The program closed with code '+child.exitCode);browser=await chromium.connectOverCDP('http://127.0.0.1:9333').catch(()=>null)}
- if(!browser){look();throw Error('The window did not open')}const page=browser.contexts()[0].pages()[0];await page.waitForURL(/127\.0\.0\.1:47113/);await page.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty,null,{timeout:90000});
- return {page,stop:async()=>{const end=new Promise(r=>child.once('exit',r));await browser.close().catch(()=>{});child.kill();await end;await wait(3000)}};
-}
+const here=dirname(fileURLToPath(import.meta.url)),wait=ms=>new Promise(r=>setTimeout(r,ms)),version=readFileSync(join(here,'../src/version.txt'),'utf8').trim();
+const shell=c=>{const r=spawnSync('powershell',['-NoProfile','-Command',c],{encoding:'utf8',cwd:here});if(r.stderr)console.log(r.stderr.slice(0,600));return r.stdout.trim()};
+const picture=name=>shell(`Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object System.Drawing.Bitmap $b.Width,$b.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('shots/${name}.png')`);
+const quit=async child=>{const end=new Promise(r=>child.once('exit',r));spawnSync('taskkill',['/PID',String(child.pid)]);await Promise.race([end,wait(8000).then(()=>child.kill())]);await end;await wait(2500);return child.exitCode};
 mkdirSync(join(here,'shots'),{recursive:true});
-// Elevated programs take browser arguments only from this policy. Used on the test machine alone.
-if(process.env.CI)spawnSync('reg',['add','HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge\\WebView2\\AdditionalBrowserArguments','/v',exe.split(/[\\/]/).at(-1),'/t','REG_SZ','/d','--remote-debugging-port=9333','/f'],{stdio:'inherit'});
-let app=await start();const errors=[];app.page.on('pageerror',e=>errors.push(e.message));
-console.log(await app.page.evaluate(()=>[document.querySelector('meta[name=version]').content,D.c.nx+' traces',innerWidth+' × '+innerHeight,'secure '+isSecureContext].join(', ')));
-await app.page.screenshot({path:join(here,'shots/main.png')});
+async function look(){
+ const child=spawn(join(here,'inspect.exe'));let browser;
+ for(let i=0;i<40&&!browser;i++){await wait(1000);if(child.exitCode!==null)throw Error('The program closed with code '+child.exitCode);browser=await chromium.connectOverCDP('http://127.0.0.1:9333').catch(()=>null)}
+ if(!browser){picture('failed');throw Error('The window did not open')}
+ const page=browser.contexts()[0].pages()[0];await page.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty,null,{timeout:60000}).catch(async e=>{picture('failed');console.log(page.url(),await page.evaluate(()=>document.body?.innerText.slice(0,500)));throw e});
+ return {page,stop:async()=>{await browser.close().catch(()=>{});return quit(child)}};
+}
+let app=await look();const errors=[];app.page.on('pageerror',e=>errors.push(e.message));app.page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+console.log(await app.page.evaluate(()=>[location.href,document.querySelector('meta[name=version]').content,D.c.nx+' traces','secure '+isSecureContext,'webgpu '+!!navigator.gpu].join(', ')));
+// Storage, saving to a file, a page with every section, and the regional map work under the content policy.
 await app.page.evaluate(()=>localStorage.setItem('desktop-check','kept'));
-await app.page.evaluate(()=>document.getElementById('chooseRegional').click());await app.page.waitForFunction(()=>D?.c.regional&&!busy&&!liveDirty,null,{timeout:90000});
-await app.page.evaluate(()=>document.getElementById('regionalExpand').click());await wait(1500);await app.page.screenshot({path:join(here,'shots/regional.png')});
-assert.deepEqual(errors,[]);await wait(6000);await app.stop();
+assert.equal(await app.page.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('desktop-check',1);r.onsuccess=()=>{r.result.close();ok('open')};r.onerror=()=>no(r.error)})),'open');
+await app.page.evaluate(()=>document.getElementById('chooseRegional').click());await app.page.waitForFunction(()=>D?.c.regional&&!busy&&!liveDirty,null,{timeout:60000});
+await app.page.evaluate(()=>document.getElementById('regionalExpand').click());await wait(1500);await app.page.screenshot({path:join(here,'shots/regional.png')});await app.page.evaluate(()=>document.getElementById('regionalMapDialog').close());
+assert.deepEqual(errors,[]);
+// Nothing leaves the page.
+const reach=await app.page.evaluate(async()=>{const out={};out.fetch=await fetch('https://example.com/',{mode:'no-cors'}).then(()=>'sent',()=>'refused');out.image=await new Promise(r=>{const i=new Image();i.onload=()=>r('sent');i.onerror=()=>r('refused');i.src='https://example.com/x.png'});out.script=await new Promise(r=>{const s=document.createElement('script');s.onload=()=>r('sent');s.onerror=()=>r('refused');s.src='https://example.com/x.js';document.head.append(s)});out.other=await fetch('/other').then(r=>r.status,()=>'refused');out.beacon=document.documentElement.innerHTML.includes('cloudflareinsights');return out});
+assert.deepEqual(reach,{fetch:'refused',image:'refused',script:'refused',other:403,beacon:false});
+await wait(6000);await app.stop();
 assert(existsSync(join(here,'SeisModel Studio data')),'Settings are beside the program');
-app=await start();assert.equal(await app.page.evaluate(()=>localStorage.getItem('desktop-check')),'kept');await app.stop();
-console.log('Desktop program passed');process.exit(0);
+app=await look();assert.equal(await app.page.evaluate(()=>localStorage.getItem('desktop-check')),'kept');await app.stop();
+// The real program: finished first model, no open ports, and a normal end.
+const child=spawn(join(here,'SeisModel-Studio.exe'));let name='';
+for(let i=0;i<60&&name!=='SeisModel Studio '+version;i++){await wait(1000);name=shell(`(Get-Process -Id ${child.pid}).MainWindowTitle`)}
+picture('program');assert.equal(name,'SeisModel Studio '+version);
+const tree=`$all=Get-CimInstance Win32_Process; $ids=@(${child.pid}); for($i=0;$i -lt 5;$i++){$ids+=($all | Where-Object {$ids -contains $_.ParentProcessId}).ProcessId}; $ids=$ids | Sort-Object -Unique; `;
+assert.equal(shell(tree+`Get-NetTCPConnection -State Listen | Where-Object {$ids -contains $_.OwningProcess} | ForEach-Object {$_.LocalPort}`),'','No open ports');
+assert.equal(shell(`Get-NetTCPConnection | Where-Object {$_.OwningProcess -eq ${child.pid}} | ForEach-Object {$_.RemoteAddress}`),'','The program itself makes no connections');
+console.log('WebView2 runtime connections:',shell(tree+`Get-NetTCPConnection -State Established | Where-Object {$ids -contains $_.OwningProcess} | ForEach-Object {$_.RemoteAddress+':'+$_.RemotePort}`)||'none');
+assert.equal(await quit(child),0,'Closes normally');console.log('Desktop program passed');process.exit(0);
