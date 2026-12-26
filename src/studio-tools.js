@@ -232,7 +232,9 @@ function catalog(){
     if(regional()){
         for(const stage of stages)add(text(stage),'Regional modeling',by(stage.getAttribute('aria-controls')),{stage,workflow:true});
     }else{
-        for(const tab of tabs)add(text(tab.querySelector('span')||tab),'Workflow',by('step'+tab.dataset.step),{tab,workflow:true});
+        add('Method','Modelling',null,{run:()=>by('methodSetupOpen').click(),alias:'forward modelling sampling'});
+        add('Wavelet','Modelling',null,{run:()=>by('waveSetupOpen').click(),alias:'source signature pulse'});
+        for(const tab of tabs)if(tab.dataset.step!=='2')add(text(tab.querySelector('span')||tab),'Workflow',by('step'+tab.dataset.step),{tab,workflow:true});
     }
     add('Save project (.json)','Project',regional()?by('save'):save);
     add('Load project (.json)','Project',load,{alias:'open'});
@@ -271,6 +273,13 @@ function choose(entry){
     if(document.documentElement.dataset.focus==='1')by('bFocus').click();
     let node=entry.node;
     const stage=entry.stage||(regional()&&stageFor(node));
+    // Method and wavelet settings live in their own windows.
+    const own=!regional()&&node.closest('#step2');
+    if(own&&!window.studioShell?.docked()){
+        by(node.matches('#modelMethod,#domain,#dz,#ns,#dt,#seed,#enginePanel *,#rayInfo *')?'methodSetupOpen':'waveSetupOpen').click();
+        requestAnimationFrame(()=>{if(node.getClientRects().length){node.scrollIntoView({block:'nearest'});node.focus({preventScroll:true})}});
+        return;
+    }
     const page=node.closest('.workflow-page');
     const tab=entry.tab||(!regional()&&page?tabs[+page.id.slice(4)]:null);
     if(tab||stage){

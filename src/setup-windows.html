@@ -20,13 +20,14 @@
 .setupWindow dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;margin:6px 0}
 .setupWindow dd{margin:0;text-align:right}
 #methodSetupOpen,#waveSetupOpen{margin:6px 0 10px}
+#methodSetup #methodSetupOpen{display:none}#methodSetupBasic>.wide{grid-column:1/-1}#methodSetupBasic label:has(>input[type=checkbox]){display:flex;align-items:center;gap:6px}#methodSetupBasic label>input[type=checkbox]{width:auto;margin:0}
 .sourceChips{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
 .sourceChips label{display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
 .sourceChips input{width:auto;margin:0}
 @media(max-width:760px){.setupWindow .setupMain{display:block;overflow:auto}.setupWindow .setupMain>div{overflow:visible}.setupWindow .setupMain>div+div{border-left:0}}
 </style>
 <dialog class="setupWindow" id="waveSetup" aria-labelledby="waveSetupTitle"><form novalidate>
-<div class="setupBar"><strong id="waveSetupTitle">Advanced wavelet setup</strong><label>Start from <select id="waveSetupPreset"><option value="">Choose a setup…</option></select></label></div>
+<div class="setupBar"><strong id="waveSetupTitle">Wavelet</strong><label>Start from <select id="waveSetupPreset"><option value="">Choose a setup…</option></select></label></div>
 <div class="setupMain"><div>
 <fieldset><legend>Source pulse</legend><div class="setupGrid" id="waveSetupPulse"></div></fieldset>
 <fieldset data-group="srcGhost"><legend>Source ghost</legend><div class="setupGrid">
@@ -91,9 +92,9 @@
 <div class="setupBar"><button type="button" class="setupReset">Reset source effects</button><button type="button" class="setupCancel">Cancel</button><button type="submit" class="primary">Apply</button></div>
 </form></dialog>
 <dialog class="setupWindow" id="methodSetup" aria-labelledby="methodSetupTitle"><form novalidate>
-<div class="setupBar"><strong id="methodSetupTitle">Advanced method setup</strong></div>
+<div class="setupBar"><strong id="methodSetupTitle">Method</strong></div>
 <div class="setupMain"><div>
-<fieldset id="methodSetupBasicBox"><legend>Method settings</legend><div id="methodSetupBasic"></div></fieldset>
+<fieldset id="methodSetupBasicBox"><legend>Method and sampling</legend><div id="methodSetupBasic" class="setupGrid"></div></fieldset>
 <div id="engineAdvanced">
 <fieldset><legend>Frequency and grid</legend><div class="setupGrid">
 <div><label for="engineHigh">Highest frequency (Hz, 0 = automatic)</label><input id="engineHigh" type="number" min="0" max="500" value="0"/></div>

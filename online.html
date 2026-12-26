@@ -247,7 +247,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 <p class="note" id="engineInfo" aria-live="polite"></p>
 </div>
 
-<button type="button" id="methodSetupOpen">Advanced method setup…</button>
+<button type="button" id="methodSetupOpen">Method window…</button>
 <div id="rayInfo" hidden>
 <label><input id="rayVisible" type="checkbox" checked/> Show rays on inline section</label>
 <p class="note">Click the generated inline to pick a reflector. Orange = source, teal = receiver. The dot marks the image point.</p>
@@ -651,13 +651,14 @@ respective licenses and attribution requirements documented with those assets.</
 .setupWindow dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;margin:6px 0}
 .setupWindow dd{margin:0;text-align:right}
 #methodSetupOpen,#waveSetupOpen{margin:6px 0 10px}
+#methodSetup #methodSetupOpen{display:none}#methodSetupBasic>.wide{grid-column:1/-1}#methodSetupBasic label:has(>input[type=checkbox]){display:flex;align-items:center;gap:6px}#methodSetupBasic label>input[type=checkbox]{width:auto;margin:0}
 .sourceChips{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
 .sourceChips label{display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
 .sourceChips input{width:auto;margin:0}
 @media(max-width:760px){.setupWindow .setupMain{display:block;overflow:auto}.setupWindow .setupMain>div{overflow:visible}.setupWindow .setupMain>div+div{border-left:0}}
 </style>
 <dialog class="setupWindow" id="waveSetup" aria-labelledby="waveSetupTitle"><form novalidate>
-<div class="setupBar"><strong id="waveSetupTitle">Advanced wavelet setup</strong><label>Start from <select id="waveSetupPreset"><option value="">Choose a setup…</option></select></label></div>
+<div class="setupBar"><strong id="waveSetupTitle">Wavelet</strong><label>Start from <select id="waveSetupPreset"><option value="">Choose a setup…</option></select></label></div>
 <div class="setupMain"><div>
 <fieldset><legend>Source pulse</legend><div class="setupGrid" id="waveSetupPulse"></div></fieldset>
 <fieldset data-group="srcGhost"><legend>Source ghost</legend><div class="setupGrid">
@@ -722,9 +723,9 @@ respective licenses and attribution requirements documented with those assets.</
 <div class="setupBar"><button type="button" class="setupReset">Reset source effects</button><button type="button" class="setupCancel">Cancel</button><button type="submit" class="primary">Apply</button></div>
 </form></dialog>
 <dialog class="setupWindow" id="methodSetup" aria-labelledby="methodSetupTitle"><form novalidate>
-<div class="setupBar"><strong id="methodSetupTitle">Advanced method setup</strong></div>
+<div class="setupBar"><strong id="methodSetupTitle">Method</strong></div>
 <div class="setupMain"><div>
-<fieldset id="methodSetupBasicBox"><legend>Method settings</legend><div id="methodSetupBasic"></div></fieldset>
+<fieldset id="methodSetupBasicBox"><legend>Method and sampling</legend><div id="methodSetupBasic" class="setupGrid"></div></fieldset>
 <div id="engineAdvanced">
 <fieldset><legend>Frequency and grid</legend><div class="setupGrid">
 <div><label for="engineHigh">Highest frequency (Hz, 0 = automatic)</label><input id="engineHigh" type="number" min="0" max="500" value="0"/></div>
@@ -7052,7 +7053,7 @@ function setupWindow(id,{borrow=[],paint,check,reset}){
  box.addEventListener('cancel',()=>document.activeElement?.blur());box.addEventListener('keydown',e=>e.stopPropagation());
  box.addEventListener('close',()=>{
   const changed=before.filter(([n,v])=>n.value!==v);if(!applied)for(const [n,v] of changed)n.value=v;
-  for(const [n,mark] of marks)mark.replaceWith(n);marks=[];updateWave();engineUI();setupChips();
+  for(const [n,mark] of marks)mark.replaceWith(n);marks=[];updateDomain();updateWave();engineUI();setupChips();
   if(applied)for(const [n] of changed)setupChanged(n);
  });
  box.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const text=reason();if(text){error.textContent=text;wrong()?.focus();return;}applied=true;box.close();});
@@ -7118,8 +7119,8 @@ function paintWaveSetup(error){
 }
 const methodNames={convolution:'Conventional 1D convolution',ray:'Ray tracing',eikonal:'Eikonal / fast sweeping',fmm:'Eikonal / fast marching',dijkstra:'Dijkstra / shortest paths'};
 function paintMethodSetup(error){
- const m=val('modelMethod');$('methodSetupTitle').textContent='Advanced method setup — '+(engineNames[m]||methodNames[m]);$('engineAdvanced').hidden=!engineNames[m];$('methodSetupBasicBox').hidden=m==='convolution';$('methodSetup').querySelector('.setupReset').hidden=!engineNames[m];
- $('methodSetupText').textContent=engineNames[m]?'Estimates for the settings in this window.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Use Advanced wavelet setup for the signature and Effects & correction for ghosts, multiples and lateral smoothing. Choose another method for its numerical settings.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
+ const m=val('modelMethod');$('methodSetupTitle').textContent='Method — '+(engineNames[m]||methodNames[m]);$('engineAdvanced').hidden=!engineNames[m];$('methodSetup').querySelector('.setupReset').hidden=!engineNames[m];
+ $('methodSetupText').textContent=engineNames[m]?'Estimates for the settings in this window.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Use the Wavelet window for the signature and Effects for ghosts, multiples and lateral smoothing.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
  const rows=[];let note='';
  if(engineNames[m]&&!error)try{
   const c=engineTrial(),p=forwardEngines.enginePlan(c,undefined,cpuCount()),g=p.g,w=forwardEngines.engineWavelet(c,p.o.threshold,p.o.high);
@@ -7137,7 +7138,7 @@ function engineTrial(){const c=config(true);c.maxDepth=D?D.c.maxDepth:3000;if(c.
  const wrap=id=>$(id).parentElement,wave=setupWindow('waveSetup',{
   borrow:[[()=>[wrap('wave'),wrap('freq'),$('ormsbyControls'),$('klauderControls'),...document.querySelectorAll('#step2 [data-wave]'),wrap('wavePhaseType'),wrap('wavePhase')],'waveSetupPulse']],
   paint:paintWaveSetup,check:()=>signatureOf(setupReading()),reset:list=>defaults(list.filter(n=>n.id in sourceDefaults))}),
- method=setupWindow('methodSetup',{borrow:[[()=>[$('enginePanel'),$('rayInfo')],'methodSetupBasic']],
+ method=setupWindow('methodSetup',{borrow:[[()=>[wrap('modelMethod'),$('depthSampling'),$('timeSamples'),$('timeInterval'),wrap('seed')],'methodSetupBasic']],
   paint:paintMethodSetup,check:()=>{if(engineNames[val('modelMethod')])engineTrial();},reset:list=>{defaults(list.filter(n=>n.closest('#engineAdvanced')));engineUI();}});
  $('waveSetupOpen').onclick=()=>{$('waveSetupPreset').value='';wave.open();};$('methodSetupOpen').onclick=method.open;
  for(const name of Object.keys(sourcePresets))$('waveSetupPreset').add(new Option(name,name));
@@ -16991,7 +16992,9 @@ function catalog(){
     if(regional()){
         for(const stage of stages)add(text(stage),'Regional modeling',by(stage.getAttribute('aria-controls')),{stage,workflow:true});
     }else{
-        for(const tab of tabs)add(text(tab.querySelector('span')||tab),'Workflow',by('step'+tab.dataset.step),{tab,workflow:true});
+        add('Method','Modelling',null,{run:()=>by('methodSetupOpen').click(),alias:'forward modelling sampling'});
+        add('Wavelet','Modelling',null,{run:()=>by('waveSetupOpen').click(),alias:'source signature pulse'});
+        for(const tab of tabs)if(tab.dataset.step!=='2')add(text(tab.querySelector('span')||tab),'Workflow',by('step'+tab.dataset.step),{tab,workflow:true});
     }
     add('Save project (.json)','Project',regional()?by('save'):save);
     add('Load project (.json)','Project',load,{alias:'open'});
@@ -17030,6 +17033,13 @@ function choose(entry){
     if(document.documentElement.dataset.focus==='1')by('bFocus').click();
     let node=entry.node;
     const stage=entry.stage||(regional()&&stageFor(node));
+    // Method and wavelet settings live in their own windows.
+    const own=!regional()&&node.closest('#step2');
+    if(own&&!window.studioShell?.docked()){
+        by(node.matches('#modelMethod,#domain,#dz,#ns,#dt,#seed,#enginePanel *,#rayInfo *')?'methodSetupOpen':'waveSetupOpen').click();
+        requestAnimationFrame(()=>{if(node.getClientRects().length){node.scrollIntoView({block:'nearest'});node.focus({preventScroll:true})}});
+        return;
+    }
     const page=node.closest('.workflow-page');
     const tab=entry.tab||(!regional()&&page?tabs[+page.id.slice(4)]:null);
     if(tab||stage){
@@ -23068,14 +23078,14 @@ const importGrid=()=>openTool(1,()=>{by('earthGridTab').click();return by('rdImp
 const ribbon={
  Project:{Project:[['Open','open',press('workflowLoad')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')]],
   Data:[['Import grid','importing',()=>importGrid()],['Export','export',page(4)]],
-  Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',page(2)],['Effects','effects',page(3)]],
+  Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Effects','effects',page(3)]],
   Results:[['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
   Application:[['All commands','all',press('wsCommands')],['Preferences','gear',press('wsPreferences')],['Help','help',press('studioHelpTab')]]},
  Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',press('planOpen')]],
   Workflow:[['Inspired models','inspired',press('chooseInspired'),()=>!regional()],['Regional model','regional',press('chooseRegional'),regional]],'Regional steps':[]},
  Geology:{Model:[['Earth model','earth',page(1)],['Import grid','importing',()=>importGrid()]],Structure:[['Geology builder','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults, texture','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
   Well:[['Well tie','tie',()=>studioWellTie.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
- Modelling:{Method:[['Method','method',page(2)],['Method setup','gear',press('methodSetupOpen')],['Wavelet setup','wavelet',press('waveSetupOpen')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked]],
+ Modelling:{Method:[['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked]],
   Effects:[['Effects','effects',page(3)],['Ghosts','wave',part(3,'ghost','Ghosts')],['Multiples','flow',part(3,'multiples','Secondary events')],['Noise','trace',part(3,'noise','Noise')]],Advanced:[['Wave equation','seismic',press('wsWave')],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]]},
  Processing:{Workflow:[['Workflow','flow',page(6)],['Spectrum','spectrum',()=>studioSpectrum.open()],['Transform lab','display',lab()],['Corrections','effects',press('openFxLab')]],
   Transforms:[['F-K filter','fk',lab('tpFk')],['Tau-P filter','taup',lab('tpTaup')],['Curvelet','curvelet',lab('tpCurvelet')],['F-X prediction','fx',lab('tpFx')],['Cadzow','summary',lab('tpCadzow')],['Reconstruction','wiggle',lab('tpPocs')]],
@@ -23241,7 +23251,7 @@ function branch(){
   {name:'Earth model',icon:'earth',run:page(1),kids:[{name:'Layers',icon:'inspired',run:page(1),info:c&&!why(c)?'Vp, m/s':'',list:true},
    {name:'Geological events',icon:'geology',run:press('geologyOpen'),info:String((Array.isArray(events)?events:events.events||[]).length||'')},
    {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),kids:named2(c?.customBodies,'Body')}]},
-  {name:'Seismic modelling',icon:'method',run:page(2),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Effects and noise',icon:'effects',run:page(3)}]},
+  {name:'Seismic modelling',icon:'method',run:press('methodSetupOpen'),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Effects and noise',icon:'effects',run:page(3)}]},
   {name:'Seismic',icon:'seismic',run:()=>show('display'),kids:[{name:'Wiggle traces',check:{on:toggled('toggleWiggle'),set:press('toggleWiggle')}},{name:'Velocity overlay',check:flag('seisVpOverlay')},{name:'Ray paths',check:flag('rayVisible')},{name:'Reference grid',check:flag('surveyGrid')}]},
   {name:'Processing workflow',icon:'flow',run:page(6)},{name:'Interpretation',icon:'pick',run:page(9)}];
 }
@@ -23453,7 +23463,7 @@ const detail=(i,text)=>()=>[...by('step'+i).querySelectorAll('details')].find(d=
 const functions={
  Survey:[['Survey geometry','survey',page(0)],['Survey designer','designer',press('planOpen')],['Inspired models','inspired',press('chooseInspired')],['Regional model','regional',press('chooseRegional')]],
  Geology:[['Earth model','earth',page(1)],['Import grid','importing',importGrid],['Anisotropy','earth',part(1,'anisoPanel','Anisotropy')],['Geology builder','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults, texture','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
- Modelling:[['Method and wavelet','method',page(2)],['Method setup','gear',press('methodSetupOpen')],['Wavelet setup','wavelet',press('waveSetupOpen')],['Wave equation','seismic',press('wsWave')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]],
+ Modelling:[['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Wave equation','seismic',press('wsWave')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]],
  Effects:[['All effects','effects',page(3)],...[['Attenuation','wave'],['Ghosts','wave'],['Secondary events','flow'],['Noise','trace'],['Trace defects','wiggle'],['Amplitude','fx'],['Spatial effects','grains'],['Imaging artifacts','mig']].map(([t,ic])=>[t,ic,()=>openTool(3,effect(t),t,ic)])],
  Processing:[['Workflow','flow',page(6)],['Transform lab','display',lab()],['Corrections','effects',press('openFxLab')],...ribbon.Processing.Transforms,...ribbon.Processing.Imaging],
  Interpretation:[['Horizons','pick',page(9)],['Attributes','fx',page(10)],['RGB spectrum','display',()=>openTool(10,detail(10,'RGB spectrum'),'RGB spectrum','display')],['Rock physics','rock',page(7)],['Prestack, AVO','prestack',page(13)],['Tuning','wavelet',page(12)],['Time-lapse','time',()=>openTool(8,detail(8,'Time-lapse'),'Time-lapse seismic','time')],['Uncertainty','quality',()=>openTool(8,detail(8,'Uncertainty'),'Uncertainty','quality')],['Project lab','notes',page(11)],['Well tie','tie',()=>studioWellTie.open()]],

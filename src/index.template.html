@@ -95,7 +95,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 </section><section class="workflow-page" hidden="" id="step2"><h2>Method &amp; wavelet</h2><p class="intro">Choose the modelling method, vertical sampling and source signature.</p><div class="grid"><div class="wide"><label for="modelMethod">Forward modelling method</label>
 <select id="modelMethod"><optgroup label="Migrated section"><option value="convolution">Conventional 1D convolution</option><option value="psf">Adaptive 2D/3D PSF (recommended)</option><option value="ermmig">Exploding reflector + migration</option></optgroup><optgroup label="Unmigrated zero-offset section"><option value="kirchhoff">Eikonal / zero-offset Kirchhoff</option><option value="oneway">One-way wave equation</option><option value="erm">Acoustic exploding reflector</option></optgroup><optgroup label="Angle stacks at migrated positions"><option value="ray">Ray tracing</option><option value="eikonal">Eikonal / fast sweeping</option><option value="fmm">Eikonal / fast marching</option><option value="dijkstra">Dijkstra / shortest paths</option></optgroup></select>
 @@SEIS_INCLUDE:src/forward.html@@
-<button type="button" id="methodSetupOpen">Advanced method setup…</button>
+<button type="button" id="methodSetupOpen">Method window…</button>
 <div id="rayInfo" hidden>
 <label><input id="rayVisible" type="checkbox" checked/> Show rays on inline section</label>
 <p class="note">Click the generated inline to pick a reflector. Orange = source, teal = receiver. The dot marks the image point.</p>

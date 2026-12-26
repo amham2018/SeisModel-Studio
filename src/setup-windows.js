@@ -16,7 +16,7 @@ function setupWindow(id,{borrow=[],paint,check,reset}){
  box.addEventListener('cancel',()=>document.activeElement?.blur());box.addEventListener('keydown',e=>e.stopPropagation());
  box.addEventListener('close',()=>{
   const changed=before.filter(([n,v])=>n.value!==v);if(!applied)for(const [n,v] of changed)n.value=v;
-  for(const [n,mark] of marks)mark.replaceWith(n);marks=[];updateWave();engineUI();setupChips();
+  for(const [n,mark] of marks)mark.replaceWith(n);marks=[];updateDomain();updateWave();engineUI();setupChips();
   if(applied)for(const [n] of changed)setupChanged(n);
  });
  box.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const text=reason();if(text){error.textContent=text;wrong()?.focus();return;}applied=true;box.close();});
@@ -82,8 +82,8 @@ function paintWaveSetup(error){
 }
 const methodNames={convolution:'Conventional 1D convolution',ray:'Ray tracing',eikonal:'Eikonal / fast sweeping',fmm:'Eikonal / fast marching',dijkstra:'Dijkstra / shortest paths'};
 function paintMethodSetup(error){
- const m=val('modelMethod');$('methodSetupTitle').textContent='Advanced method setup — '+(engineNames[m]||methodNames[m]);$('engineAdvanced').hidden=!engineNames[m];$('methodSetupBasicBox').hidden=m==='convolution';$('methodSetup').querySelector('.setupReset').hidden=!engineNames[m];
- $('methodSetupText').textContent=engineNames[m]?'Estimates for the settings in this window.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Use Advanced wavelet setup for the signature and Effects & correction for ghosts, multiples and lateral smoothing. Choose another method for its numerical settings.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
+ const m=val('modelMethod');$('methodSetupTitle').textContent='Method — '+(engineNames[m]||methodNames[m]);$('engineAdvanced').hidden=!engineNames[m];$('methodSetup').querySelector('.setupReset').hidden=!engineNames[m];
+ $('methodSetupText').textContent=engineNames[m]?'Estimates for the settings in this window.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Use the Wavelet window for the signature and Effects for ghosts, multiples and lateral smoothing.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
  const rows=[];let note='';
  if(engineNames[m]&&!error)try{
   const c=engineTrial(),p=forwardEngines.enginePlan(c,undefined,cpuCount()),g=p.g,w=forwardEngines.engineWavelet(c,p.o.threshold,p.o.high);
@@ -101,7 +101,7 @@ function engineTrial(){const c=config(true);c.maxDepth=D?D.c.maxDepth:3000;if(c.
  const wrap=id=>$(id).parentElement,wave=setupWindow('waveSetup',{
   borrow:[[()=>[wrap('wave'),wrap('freq'),$('ormsbyControls'),$('klauderControls'),...document.querySelectorAll('#step2 [data-wave]'),wrap('wavePhaseType'),wrap('wavePhase')],'waveSetupPulse']],
   paint:paintWaveSetup,check:()=>signatureOf(setupReading()),reset:list=>defaults(list.filter(n=>n.id in sourceDefaults))}),
- method=setupWindow('methodSetup',{borrow:[[()=>[$('enginePanel'),$('rayInfo')],'methodSetupBasic']],
+ method=setupWindow('methodSetup',{borrow:[[()=>[wrap('modelMethod'),$('depthSampling'),$('timeSamples'),$('timeInterval'),wrap('seed')],'methodSetupBasic']],
   paint:paintMethodSetup,check:()=>{if(engineNames[val('modelMethod')])engineTrial();},reset:list=>{defaults(list.filter(n=>n.closest('#engineAdvanced')));engineUI();}});
  $('waveSetupOpen').onclick=()=>{$('waveSetupPreset').value='';wave.open();};$('methodSetupOpen').onclick=method.open;
  for(const name of Object.keys(sourcePresets))$('waveSetupPreset').add(new Option(name,name));
