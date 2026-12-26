@@ -563,6 +563,7 @@ try{
    const first=studioApplyProject(slow);
    const second=await studioApplyProject(text);
    const status=document.getElementById('status').textContent;
+   while(!finish)await new Promise(resolve=>setTimeout(resolve,5));
    finish('{');
    return {second,status,first:await first,intact:D===original};
  },saved);

@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
-for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(!/src\s*=/.test(m[1]))new vm.Script(m[2]);}
+for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(/type="application\/(ld\+)?json"/.test(m[1]))JSON.parse(m[2]);else if(!/src\s*=/.test(m[1]))new vm.Script(m[2]);}
 function extract(name,next){const start=html.indexOf('function '+name+'('),end=html.indexOf('function '+next+'(',start);assert(start>=0&&end>start);return html.slice(start,end).trim();}
 const slope=vm.runInNewContext('('+extract('labSlope','report').split('\n')[0]+')');
 assert.equal(slope(new Float32Array(20),new Float32Array(20),20,10,4,3),0);
