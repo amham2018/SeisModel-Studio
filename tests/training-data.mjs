@@ -15,6 +15,11 @@ const side=(c,x,z)=>{const s=new Int16Array(G.faults(c).length);G.label(c,x,0,z,
 {const c=conf([['fault',{x:30,dip:60,slip:200}]]),[f]=G.faults(c);assert.equal(f.type,'normal');assert(Math.abs(f.throw-200*Math.sin(60*rad))<1e-9);for(const z of [200,900,1700]){const edge=(1500+z/Math.tan(60*rad))/25;assert.deepEqual([side(c,Math.floor(edge),z)[0],side(c,Math.ceil(edge),z)[0]],[-1,1]);}}
 {const a=c=>G.faults(c).map(f=>f.type+' '+Math.round(f.az));assert.deepEqual(a(conf([['fault',{dip:60,slip:-90,az:180}]])),['reverse 180']);assert.deepEqual(a(conf([['fault',{dip:25,slip:-90}]])),['thrust 0']);assert.deepEqual(a(conf([['thrust']])),['thrust 180']);assert.deepEqual(a(conf([['fault',{slip:0}]])),['strike-slip 0']);
  assert.deepEqual(a(conf([['blocks',{count:3}]])),['normal 0','normal 180','normal 0']);assert.equal(G.faults(conf([['flower',{count:3,throw:80,lateral:0}]])).length,6);assert(G.faults(conf([['flower',{throw:-80}]])).every(f=>f.type==='negative flower'&&f.throw>0||f.type==='strike-slip'));}
+// Inversion: the deepest bed keeps extension minus inversion, the beds above the rift are lifted, and the beds above the tip are unbroken.
+{const S=Math.sin(60*rad),c=conf([['inversion',{x:10,dip:60,slip:300,back:120,top:1000,thick:480,tip:300,fold:200,reach:0}]]),[f]=G.faults(c);assert.equal(f.type,'inversion');assert(Math.abs(f.throw-180*S)<1e-9&&Math.abs(f.upper+120*S)<1e-9);
+ const left=G.column(c,0,0).bounds,right=G.column(c,190,0).bounds;assert(Math.abs(right[3]-left[3]-180*S)<.05,'Deep offset '+(right[3]-left[3]));assert(Math.abs(right[0]-left[0]+120*S)<.05,'Upper offset '+(right[0]-left[0]));
+ const s=new Int16Array(1);for(const z of [350,1500,2300]){const edge=(500+z/Math.tan(60*rad))/25;assert(G.label(c,Math.floor(edge),0,z,s)&&s[0]===-1&&G.label(c,Math.ceil(edge),0,z,s)&&s[0]===1);}G.label(c,30,0,200,s);assert.equal(s[0],0);
+ let jump=0,last=null;for(let x=0;x<201;x+=.1){const o=G.trace(G.model(c),x*25,0,150,{}),v=o.t;if(last!==null)jump=Math.max(jump,Math.abs(v-last));last=v;}assert(jump<6,'Fold above the tip jumps '+jump);}
 // Erosion ends an older fault. Fault 1 is the youngest.
 {const c=conf([['fault',{x:30,slip:100}],['unconformity',{depth:800,relief:0}],['listric',{x:60}]]);assert.deepEqual(G.faults(c).map(f=>f.type),['listric','normal']);const s=new Int16Array(2),l=G.label(c,10,0,500,s);assert.equal(l.layer,102);assert.equal(s[1],0);assert(G.label(c,10,0,1500,s).age>1&&s[1]===-1);}
 console.log('Label geometry passed');
@@ -33,18 +38,18 @@ const settle=p=>p.waitForFunction(()=>D&&!busy&&!liveDirty);
 async function varied(){
  const {p,errors}=await start();
  const r=await p.evaluate(async()=>{
-  put('rdGeology','varied');const files=await batch({rdCount:9}),names=Object.keys(files),at=k=>files['training_data_part_01.zip|'+k],csv=new TextDecoder().decode(at('index.csv')).trim().split('\n').map(l=>l.split(','));
+  put('rdGeology','varied');const files=await batch({rdCount:10}),names=Object.keys(files),at=k=>files['training_data_part_01.zip|'+k],csv=new TextDecoder().decode(at('index.csv')).trim().split('\n').map(l=>l.split(','));
   const models=csv.slice(1).map(([id])=>{const meta=JSON.parse(new TextDecoder().decode(at(id+'/metadata.json'))),f=npy(at(id+'/fault_id.npy')),l=npy(at(id+'/layer.npy')),a=npy(at(id+'/relative_age.npy')),s=npy(at(id+'/noisy.npy')),clean=npy(at(id+'/clean.npy')),v=npy(at(id+'/velocity.npy')),ns=D.c.ns;
    const seen=[...new Set(f.a)].filter(Boolean).sort((x,y)=>x-y);let bad=0,moved=0,n=0;
-   // Away from faults, layers get older downwards; across a fault, the age jumps between neighbours.
+   // Away from faults, layers get older downwards, except where a fold is overturned at a fault tip; across a fault, the age jumps between neighbours.
    for(let x=2;x<D.c.nx-2;x++)for(let j=60;j<ns-60;j++){const i=x*ns+j;if(f.a[i]){n++;if(Math.abs(a.a[i-2*ns]-a.a[i+2*ns])>.03)moved++;}else if(!f.a[i-1]&&!f.a[i+1]&&a.a[i+1]<a.a[i]-1e-6)bad++;}
    return {id,kind:meta.fault_class,types:meta.faults.map(q=>q.type),throws:meta.faults.map(q=>Math.abs(q.throw_m)),dips:meta.faults.map(q=>q.dip_deg),depth:meta.configuration.layers.at(-1)[0],seen,ids:meta.faults.map(q=>q.id),shapes:[f,l,a,s,clean].map(q=>q.shape.join()),same:v.shape.join(),dtype:f.type+l.type+a.type,bad,moved:n?moved/n:1,noise:meta.configuration.noise,water:l.a[0],layers:l.a.every(v=>v<100)||meta.configuration.geoHistory.includes('unconformity')}});
   return {models,names:names.length,survey:[D.c.nx,D.c.ns].join(),status:$('rdStatus').textContent};
  });
- assert.deepEqual(r.models.map(m=>m.kind).sort(),['horst and graben','listric','negative flower','normal','polygonal','positive flower','reverse','thrust','unfaulted']);assert.equal(r.names,9*11+1);
- const group={normal:'normal',reverse:'reverse',thrust:'thrust',listric:'listric','horst and graben':'normal',polygonal:'polygonal','positive flower':'positive flower','negative flower':'negative flower'};
+ assert.deepEqual(r.models.map(m=>m.kind).sort(),['horst and graben','listric','negative flower','normal','polygonal','positive flower','reverse','tectonic inversion','thrust','unfaulted']);assert.equal(r.names,10*11+1);
+ const group={normal:'normal',reverse:'reverse',thrust:'thrust',listric:'listric','horst and graben':'normal',polygonal:'polygonal','tectonic inversion':'inversion','positive flower':'positive flower','negative flower':'negative flower'};
  for(const m of r.models){assert(m.shapes.every(s=>s===r.survey)&&m.same===r.survey,m.shapes.join(' '));assert.equal(m.dtype,'i2i2f4');assert.deepEqual(m.seen,m.ids,m.kind);assert(m.types.every(t=>t===group[m.kind]),m.kind+' '+m.types);assert.equal(m.water,0);assert(m.layers);assert(m.noise>=2&&m.noise<=15);
-  if(!['thrust','reverse','unfaulted'].includes(m.kind))assert.equal(m.bad,0,m.kind+' ages');assert(m.kind==='unfaulted'?!m.ids.length:m.ids.length,m.kind);
+  if(!['thrust','reverse','unfaulted'].includes(m.kind))assert(m.bad<=(m.kind==='tectonic inversion'?40:0),m.kind+' ages '+m.bad);assert(m.kind==='unfaulted'?!m.ids.length:m.ids.length,m.kind);
   if(['normal','reverse','listric','horst and graben'].includes(m.kind)){assert(m.moved>.85,m.kind+' offset at '+m.moved);for(const t of m.throws)assert(t>=.018*m.depth&&t<=.0825*m.depth,m.kind+' throw '+t+' of '+m.depth);for(const d of m.dips)assert(d>=45&&d<=70);}}
  // Blind files hold nothing but amplitudes and the survey. The answer key matches by name.
  const b=await p.evaluate(async()=>{
@@ -60,6 +65,17 @@ async function varied(){
   put('rdBlind',false);put('rdCount',30);saved.length=0;const run=$('rdML').onclick();while(!/Generated 2/.test($('rdStatus').textContent))await new Promise(r=>setTimeout(r,5));$('rdCancel').onclick();await run;const csv=new TextDecoder().decode(unzip((await saved.at(-1))[1])['index.csv']).trim().split('\n').length-1;out.kept=csv;out.after=$('rdStatus').textContent;return out;
  });
  assert.match(q.note,/dip|no faults/);assert.equal(q.size,r.survey);assert.match(q.range,/range from/);assert.match(q.none,/at least one/);assert(q.kept>=2&&q.kept<30);assert.match(q.after,/cancel/i);assert.deepEqual(errors,[]);await p.close();
+}
+async function gallery(){
+ const {p,errors}=await start(),run=n=>p.evaluate(n=>studioMenu.functions.Geology.find(a=>a[0]===n)[2](),n),drawn=()=>p.waitForFunction(()=>!$('fgSave').disabled);await run('Fault gallery');await drawn();
+ const look=()=>p.evaluate(()=>[...document.querySelectorAll('.fgCard')].map(e=>({type:e.dataset.type,text:e.querySelector('p').textContent,views:[...e.querySelectorAll('canvas')].map(cv=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let red=0,sum=0;const tones=new Set();for(let i=0;i<d.length;i+=4){if(d[i]>170&&d[i+1]<110&&d[i+3])red++;tones.add(d[i]>>4);sum=(sum*31+d[i])|0}return {red,tones:tones.size,sum}})})));
+ const a=await look();assert.equal(a.length,9);for(const c of a){assert.match(c.text,/Dip \d+.*throw/,c.type);for(const v of c.views)assert(v.red>60&&v.tones>5,c.type+' '+JSON.stringify(c.views))}
+ await p.click('#fgRed');const b=await look();assert(b.every(c=>c.views.every(v=>v.red===0)));await p.click('#fgRed');assert.deepEqual(await look(),a);
+ await p.click('#fgNew');await p.waitForFunction(()=>$('fgSave').disabled);await drawn();const n=await look();assert(n.every((c,i)=>c.views[0].sum!==a[i].views[0].sum));
+ assert.deepEqual(await p.evaluate(async()=>{saved.length=0;$('fgSave').click();while(!saved.length)await new Promise(r=>setTimeout(r,20));const [name,b]=await saved[0];return [name,new Uint8Array(b)[1]]}),['fault_gallery.png',80]);
+ // The example becomes the geological history of the current model. An imported grid is kept.
+ await p.click('[data-type="tectonic inversion"] button');await p.waitForFunction(()=>D&&!busy&&!liveDirty&&/inversion/.test(D.c.geoHistory));assert.deepEqual(await p.evaluate(()=>[$('faultGallery').open,D.c.structure,geologyHistory.faults(D.c).map(f=>f.type).join()]),[false,'Flat layers','inversion']);
+ await run('Fault gallery');await p.evaluate(()=>{$('chooseRegional').click()});const before=await p.evaluate(()=>val('geoHistory'));await p.click('[data-type="normal"] button');assert.match(await p.textContent('#fgNote'),/Inspired models/);assert.equal(await p.evaluate(()=>val('geoHistory')),before);assert.deepEqual(errors,[]);await p.close();
 }
 async function current(){
  const {p,errors}=await start();
@@ -82,4 +98,4 @@ async function current(){
  const v=await p.evaluate(async()=>{put('rdGeology','varied');$('rdClasses').querySelectorAll('input').forEach(b=>b.checked=b.value==='normal');const files=await batch({rdCount:1}),a=npy(files['training_data_part_01.zip|model_0001/fault_id.npy']),c=D.c;const lines=[];for(let y=0;y<c.ny;y++)lines.push(a.a.subarray(y*c.nx*c.ns,(y+1)*c.nx*c.ns).some(Boolean));return {shape:a.shape,want:[c.ny,c.nx,c.ns],lines,status:$('rdStatus').textContent}});
  assert.deepEqual(v.shape,v.want,v.status);assert(v.want[0]>1&&v.lines.every(Boolean));assert.deepEqual(errors,[]);await p.close();
 }
-await Promise.all([varied(),current()]);await browser.close();console.log('Training data checks passed');
+await Promise.all([varied(),current(),gallery()]);await browser.close();console.log('Training data checks passed');

@@ -25,20 +25,21 @@ Open **Effects → Geology → Geological history → Open geology builder**. Th
 | Group | Events |
 |---|---|
 | Folds & relief | Fold train, Dome or basin, Regional tilt, Irregular relief, Monocline |
-| Faults | Fault with slip and drag, Listric growth fault, Fault blocks, Relay ramp, Ramp-flat thrust, Imbricate thrust stack, Fault-propagation fold, Strike-slip flower structure, Polygonal faults |
+| Faults | Fault with slip and drag, Listric growth fault, Fault blocks, Relay ramp, Ramp-flat thrust, Imbricate thrust stack, Fault-propagation fold, Strike-slip flower structure, Tectonic inversion, Polygonal faults |
 | Salt & mobile shale | Diapir or salt wall, Salt pillow, Salt minibasins, Allochthonous salt sheet |
 | Erosion & deposition | Unconformity with new cover, Incised valley, Channel belt, Turbidite lobes, Prograding clinoforms, Sediment waves or drift, Cross-bedded dunes, Mass-transport complex, Marker beds, Pinch-out wedge |
 | Carbonates & karst | Carbonate platform, Pinnacle reefs, Paleocave collapse, Fault-zone alteration |
 | Igneous & basement | Sill complex, Dyke swarm, Seaward-dipping lavas, Buried volcano, Hydrothermal vents, Crystalline basement |
 | Fluids & rock properties | Oil and gas with flat contacts, CO₂ plume, Gas chimney, Gas hydrate and BSR, Fine layering, Sand and shale facies, Rock heterogeneity, Overpressure |
 
-Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Rugged basement and buried hills.
+Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Inverted half-graben, Rugged basement and buried hills.
 
 ### How it works
 
 Each point is followed back through the events, youngest first. A deforming event moves the point to where it was before. A rock-forming event ends the search with its own rock. Points that pass every event take the original layer. Bodies from **Features** and the **Body editor** are added on top.
 
 - Fault slip is measured along the fault. Throw is slip × sin(dip). Negative slip is reverse.
+- Tectonic inversion uses one fault plane for both movements. Extension grows through the syn-rift beds. Inversion lifts the whole block, ends as a fold above the fault tip and fades away from the fault. It is geometric, not a mechanical restoration.
 - Fluid contacts are level depths below the seabed datum. Rock values follow Gassmann with quartz grains and a fixed shear modulus.
 - Positions are percentages of the survey. Depths are in metres below the seabed datum.
 - The same **Variation** number gives the same shapes.

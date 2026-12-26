@@ -84,6 +84,11 @@ function geologyHistoryLibrary(){
   if(p.throw)for(let i=n;i>0;i--)for(const s of [1,-1])list.push(cut(()=>{},type,round(atan2(p.base,p.width/2*i/n)/rad),-p.throw/n,(p.az||0)+(s>0?180:0),q=>{const w=half(q);return w>0?s*F.u(q)<w*i/n?1:-1:0;}));
   if(p.lateral)list.push(cut(()=>{},'strike-slip',90,0,p.az,q=>F.u(q)>0?1:-1));
   return steps([...list,q=>{const u=F.u(q),w=half(q),r=w>0?abs(u)/w:9;if(r<1)q.z+=p.throw*(1-floor(n*r)/n);if(u>0)F.move(q,0,-p.lateral);}],abs(p.throw));});
+ add('inversion',g,'Tectonic inversion','Normal fault with a syn-rift wedge that was later pushed back up. Deep beds keep a normal offset, young beds show a reverse one, and a fold covers the tip.',[X(40),Y,STRIKE,f('dip','Dip (°)',55,20,85),f('slip','Extension, dip slip (m)',e=>round(.12*e.H),0,10000),f('back','Inversion, dip slip (m)',e=>round(.07*e.H),0,10000),f('top','Top of syn-rift beds (m)',e=>round(.35*e.H),0,30000),f('thick','Thickness of syn-rift beds (m)',e=>round(.3*e.H),1,20000),f('tip','Fault tip depth (m)',e=>round(.18*e.H),0,30000),f('fold','Width of fold above the tip (m)',e=>round(.1*e.L),1,50000),f('reach','Width of inverted zone (m, 0 = endless)',e=>round(.35*e.L),0,2e5)],(p,e)=>{
+  const F=frame(p,e),C=cos(p.dip*rad),S=sin(p.dip*rad),G=max(p.thick,1.6*p.slip*S),drop=z=>ease((z-p.top)/G);
+  // Both movements follow one plane. The younger one is undone first. Above the tip it is a fold.
+  const move=cut(q=>{const d=F.u(q)-q.z*C/S,w=p.fold*max(0,1-q.z/max(1,p.tip)),a=w>0?ease((d+w)/(2*w)):d>0?1:0,b=p.back*a*(p.reach>0&&d>0?bell(d/p.reach):1);F.move(q,b*C,0);q.z+=b*S;if(d<=0)return;const s=p.slip*drop(q.z);F.move(q,-s*C,0);q.z-=s*S;},'inversion',p.dip,(p.slip-p.back)*S,p.az,q=>(q.z<p.tip||!p.back)&&p.slip*drop(q.z)<.05*max(1,p.slip)?0:F.u(q)-q.z*C/S>0?1:-1);
+  move.cut.upper=-p.back*S;return steps([move],max(0,p.slip*S));});
  add('polygonal',g,'Polygonal faults','Small faults in many directions inside one shaly interval.',[f('top','Top of tier (m)',e=>round(.25*e.H),0,30000),f('base','Base of tier (m)',e=>round(.45*e.H),1,30000),f('cell','Block size (m)',e=>round(.05*e.L),10,10000),f('throw','Throw (m)',e=>round(.012*e.H),0,500),SEED],(p,e)=>{
   const s=seedOf(p,e),mid=(p.top+p.base)/2,half=max(1,(p.base-p.top)/2);
   // Nearest cell centre: its random number and its index.
@@ -288,6 +293,7 @@ function geologyHistoryLibrary(){
   'Gas field with flat spot':[['layering',{noise:3,contrast:-6}],['dome',{height:H(.13),rx:S(.22)}],['fault',{x:66,slip:H(.03),dip:65}],['fluid',{layer:e=>pay(e,.45),last:e=>max(pay(e,.45),pay(e,.56)),contact:(e,top)=>round(top(pay(e,.45))+.17*e.H),radius:S(.2),phi:30}],['leak',{top:H(.1),base:(e,top)=>round(top(pay(e,.45))-.01*e.H)}]],
   'CO₂ storage site':[['layering',{noise:3}],['facies',{layer:0,sand:55,contrast:-5,dense:-2}],['dome',{height:H(.03),rx:S(.3)}],['plume',{thick:H(.016),radius:S(.17)}]],
   'Inverted basin with flower structure':[['layering',{}],['blocks',{count:4}],['flower',{}],['unconformity',{depth:H(.16),relief:H(.04),style:'Drape'}],['trishear',{x:72,slip:H(.08)}]],
+  'Inverted half-graben':[['layering',{}],['tilt',{dip:-2}],['inversion',{}],['unconformity',{depth:H(.08),relief:H(.015)}]],
   'Rugged basement and buried hills':[['layering',{}],['basement',{depth:H(.72),relief:H(.18)}],['dykes',{x:10,count:4,space:S(.2)}],['tilt',{dip:3}]]
  };
  // Later events can read the shape that earlier ones made: top(n) is the highest point of layer n near the middle.

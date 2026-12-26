@@ -1,4 +1,4 @@
-# SeisModel Studio 10.5.0
+# SeisModel Studio 10.6.0
 
 ![Two spectrum windows drawn on the seismic section, with their spectra](docs/v10/spectrum-windows.png)
 
@@ -81,7 +81,7 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Geological history
 
-**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 12 scenarios or add any of 46 events. See [events, order and limits](GEOLOGY.md#geological-history).
+**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 13 scenarios or add any of 47 events. See [events, order and limits](GEOLOGY.md#geological-history).
 
 ### Transform processing
 
@@ -417,6 +417,10 @@ Both relief views use the optional **Depth or time interval**. In **2D relief**,
 
 In **3D relief**, **Event height** sets the apparent height of reflector crests from 0× (flat) to 4×. At 1× the surface uses the reference height. The default is 2×. Drag or use the arrow keys to rotate. Scroll over a reflector to zoom around that point, or use + or − to zoom around the center. Double-click the surface to reset the camera. Under **Zoom**, turn off **Zoom at pointer with mouse wheel** to scroll the page over the display. The surface height represents the display attribute. **2D relief** provides labeled depth or time axes for interpretation. Section PNG export always captures the flat section. Browsers without WebGL2 automatically use 2D relief.
 
+### Fault gallery
+
+**Geology → Fault gallery** draws one random example of nine fault types as a section, a depth slice and a cube. **Faults in red** shows or hides the labels, **New examples** draws others, and **Save image** writes one picture. **Use in my model** puts the events on flat layers at the scale of the current survey, ready to edit in the geology builder. The pictures use normal-incidence reflectivity with a short wavelet.
+
 ### ML dataset generation
 
 Open **Project → Training data** and choose 1–1000 models. The files arrive as ZIP archives of about 130 MB each, with one folder per model and an `index.csv`.
@@ -434,7 +438,9 @@ Fault, layer and age labels have the same axes and samples as the seismic, in de
 
 **Current model** keeps the geology and changes the noise. Labels cover faults drawn by hand and faults of the geological history. Faults that are built into a preset are not labelled, and the metadata says so. Imported grids have no labels.
 
-**Random faulted models** draws new geology for every model: layers, folds, tilt and one of nine classes (normal, reverse, thrust, listric, positive and negative flower, horst and graben, polygonal, no faults). Classes appear in equal numbers and in random order. Set the range of throw, dip and noise. Every tenth model is marked for testing and the one before it for validation.
+**Random faulted models** draws new geology for every model: layers, folds, tilt and one of ten classes (normal, reverse, thrust, listric, positive and negative flower, horst and graben, tectonic inversion, polygonal, no faults). Classes appear in equal numbers and in random order. Set the range of throw, dip and noise. Every tenth model is marked for testing and the one before it for validation.
+
+For a fault of a **tectonic inversion**, `throw_m` is the normal throw below the rift beds and `upper_throw_m` the reverse throw above them.
 
 **Blind test** gives each model a random name. `blind_test` holds only the seismic and the survey. `answer_key` holds everything else.
 

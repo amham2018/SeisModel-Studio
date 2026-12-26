@@ -1,5 +1,11 @@
 # Changelog
 
+## v10.6.0 — Fault gallery and tectonic inversion
+
+- **Geology → Fault gallery** shows random examples of nine fault types as section, depth slice and cube, with faults in red. **Use in my model** adds an example to the current survey, and **Save image** writes one picture.
+- **Tectonic inversion** is a new geological event: a normal fault with syn-rift beds that is pushed back, with a reverse offset above and a fold over the tip. The new scenario **Inverted half-graben** starts from it.
+- Tectonic inversion is a tenth class in **Training data**.
+
 ## v10.5.0 — Labelled training data
 
 - **Training data** now writes fault, layer and relative-age labels on the same samples as the seismic, in depth or time. The metadata lists type, dip, dip direction and throw of every fault.
