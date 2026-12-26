@@ -10,7 +10,7 @@ let browser;
 try{
  browser=await chromium.launch({headless:true,args:hardware?['--enable-unsafe-webgpu']:['--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  const page=await browser.newPage();
- await page.goto('http://127.0.0.1:'+server.address().port);
+ await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>window.studioShell?.parameters(true));
  await page.addScriptTag({content:engine});
  const result=await page.evaluate(async hardware=>{
   const adapter=await navigator.gpu?.requestAdapter();

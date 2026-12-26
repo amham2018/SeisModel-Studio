@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 const only=process.argv[2],html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),shots=process.env.OUT;if(shots)await mkdir(shots,{recursive:true});
 const open=async()=>{
  const page=await browser.newPage({viewport:{width:1500,height:900}}),errors=[];page.setDefaultTimeout(60000);page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await page.goto('http://localhost/');const ready=()=>page.waitForFunction(()=>D&&!busy&&!liveDirty);await ready();
+ await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await page.goto('http://localhost/');await page.evaluate(()=>window.studioShell?.parameters(true));const ready=()=>page.waitForFunction(()=>D&&!busy&&!liveDirty);await ready();
  await page.evaluate(()=>{window.put=o=>{for(const [k,v] of Object.entries(o)){$(k).value=v;setupChanged($(k));}};window.off=(a,b)=>{let e=0,q=0;a.forEach((v,i)=>{e+=(v-b[i])**2;q+=b[i]**2;});return Math.sqrt(e/q);};window.go=async o=>{put(o);await generate();while(busy)await new Promise(r=>setTimeout(r,20));if(/^Error/.test($('status').textContent))throw Error($('status').textContent);return D.arr.slice();};});
  return {page,errors,ready};
 };

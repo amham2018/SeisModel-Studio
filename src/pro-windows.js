@@ -2,9 +2,9 @@
 const studioWindows=(()=>{
 'use strict';
 const icon=name=>'<svg class="pro-icon" viewBox="0 0 256 256" aria-hidden="true">'+studioIconSet[name]+'</svg>';
-const icons={traceInspector:'trace',surveyDesigner:'designer',fxLab:'effects',transformLab:'display',waveSetup:'wavelet',methodSetup:'method',geologyBuilder:'geology',waveLab:'seismic',scienceLab:'lab',quality:'quality',qStudy:'quality',qFlat:'quality',qOrbit:'cube',psLab:'quality',volumeView:'cube',studioHelp:'help',wsSettings:'gear',wsLog:'log',wsInfo:'summary',commandMenu:'all',runComparison:'compare',studioProjects:'projects',datasetLibrary:'library',linkedViewer:'link',tuneDialog:'effects',geoQC:'geology',regionalMapDialog:'regional',projectRelink:'importing',libraryPrompt:'library',wellTie:'tie',spectrumWindow:'spectrum'};
+const icons={traceInspector:'trace',surveyDesigner:'designer',fxLab:'effects',transformLab:'display',waveSetup:'wavelet',methodSetup:'method',geologyBuilder:'geology',waveLab:'seismic',scienceLab:'lab',quality:'quality',qStudy:'quality',qFlat:'quality',qOrbit:'cube',psLab:'quality',volumeView:'cube',studioHelp:'help',wsSettings:'gear',wsLog:'log',wsInfo:'summary',commandMenu:'all',runComparison:'compare',studioProjects:'projects',datasetLibrary:'library',linkedViewer:'link',tuneDialog:'effects',geoQC:'geology',regionalMapDialog:'regional',projectRelink:'importing',libraryPrompt:'library',wellTie:'tie',spectrumWindow:'spectrum',studioToolWindow:'gear'};
 const small=()=>innerWidth<700,redraw=()=>dispatchEvent(new Event('resize'));
-const place=(w,s)=>{for(const [k,v] of Object.entries(s))v===null?w.style.removeProperty(k):w.style.setProperty(k,v,'important')};
+const place=(w,s)=>{for(const [k,v] of Object.entries(s))v===null?w.style.removeProperty(k):w.style.setProperty(k,v,'important');w.studioMoved?.()};
 const fresh={position:null,left:null,top:null,right:null,bottom:null,margin:null,width:null,height:null};
 // Keep the window where it is before it is moved or resized, so that it no longer recentres itself.
 function pin(w){const r=w.getBoundingClientRect();place(w,{position:'fixed',left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',margin:'0'});return r}
@@ -47,5 +47,5 @@ function all(){
 }
 new MutationObserver(list=>{for(const {target:w} of list)if(w.localName==='dialog'&&w.open){edges(w);if(small())place(w,fresh);else inside(w)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('resize',()=>{for(const w of document.querySelectorAll('.pro-window')){if(w.localName==='dialog'&&w.open)edges(w);inside(w)}});
-return {frame,all,icon,pin,place,small};
+return {frame,all,icon,pin,place,small,inside,fresh};
 })();

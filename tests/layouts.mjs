@@ -16,7 +16,7 @@ try{
   await (dialog?p.locator('#wsSettings'):p).screenshot({path:process.env.SHOTS+'/'+name+'.png'});
  };
  const ready=()=>p.waitForFunction(()=>!busy&&D&&!liveDirty,null,{timeout:30000});
- await p.goto('http://localhost/');await ready();
+ await p.goto('http://localhost/');await p.evaluate(()=>window.studioShell?.parameters(true));await ready();
  await p.evaluate(()=>window.originalData=D);
  await p.dispatchEvent('#wsPreferences','click');
  const store=async name=>{await p.fill('#wsProfileName',name);await p.click('#wsProfileSave')};

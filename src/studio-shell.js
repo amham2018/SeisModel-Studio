@@ -239,29 +239,37 @@ function report(){
 new MutationObserver(report).observe(job,{subtree:true,childList:true,characterData:true});
 node('span','wsCoordinates',status);
 button(status,'wsActivity','Activity','clock',()=>log.showModal(),true);
-const railVisible=()=>!explorer.hidden,inspectorVisible=()=>!inspector.hidden;
+const railVisible=()=>!explorer.hidden,inspectorVisible=()=>!inspector.hidden&&!floating;let floating=false;
 function showRail(on){
  explorer.hidden=!on;left.setAttribute('aria-pressed',String(on));
  if(on&&narrow.matches)parameters(false);
  if(!narrow.matches){preferences.explorer=on;persist()}resize();
 }
+// The same settings, either docked beside the sections or in a window of their own.
+function float(on){
+ if(on===floating)return;floating=on;inspector.hidden=!on;root.toggleAttribute('data-tool-window',on);right.setAttribute('aria-pressed','false');
+ if(on){inspector.popover='manual';inspector.showPopover()}else inspector.removeAttribute('popover');
+ placementSettings();resize();
+}
+const reveal=()=>{if(floating||inspectorVisible())return;narrow.matches||!window.studioTool?parameters(true):window.studioTool.open()};
 function parameters(on){
+ if(floating)window.studioTool.leave();
  inspector.hidden=!on;right.setAttribute('aria-pressed',String(on));
  if(on&&narrow.matches)showRail(false);
- if(!narrow.matches){preferences.inspector=on;persist()}placementSettings();resize();
+ if(!narrow.matches){preferences.docked=on;persist()}placementSettings();resize();
 }
 function refreshPanels(){
  showRail(!narrow.matches&&preferences.explorer!==false);
- parameters(!narrow.matches&&preferences.inspector!==false);
+ parameters(!narrow.matches&&preferences.docked===true);
 }
-window.studioShell={parameters,showRail,layout,step};
+window.studioShell={parameters,showRail,layout,step,float,reveal,docked:inspectorVisible,narrow:()=>narrow.matches};
 function selections(){
  const i=steps.findIndex(b=>b.getAttribute('aria-selected')==='true');
  for(const [button,index] of toolActions)button.setAttribute('aria-current',String(i===index));
  steps.forEach((b,j)=>{b.tabIndex=j===(i<5?i:0)?0:-1;b.setAttribute('aria-controls','step'+j)});
 }
 for(const b of steps)b.addEventListener('click',()=>{
- parameters(true);selections();by('parameterScroll').scrollTop=0;
+ window.studioTool?.whole();reveal();selections();by('parameterScroll').scrollTop=0;
 });
 function roving(container,buttons,vertical){
  container.addEventListener('keydown',e=>{
@@ -357,7 +365,7 @@ function workflow(){
  for(const opt of preset.options)if(['rock','analysis'].includes(opt.value))opt.disabled=regional;
  for(const el of [run])el.hidden=regional;
  if(!regional)runbox.prepend(live);
- if(regional)parameters(true);
+ if(regional)reveal();
  selections();
 }
 new MutationObserver(workflow).observe(document.body,{attributes:true,attributeFilter:['data-modeling-workflow']});
@@ -365,7 +373,7 @@ const regionalSteps=by('regionalSteps');
 if(regionalSteps){
  const groupEl=group('Regional model','wsRegion');models.before(groupEl);
  const links=Array.from(regionalSteps.querySelectorAll('button'),(el,i)=>{
-  const link=button(groupEl,null,el.textContent,['cube','wave','layers','gear','qc'][i],()=>{parameters(true);el.click()},true);
+  const link=button(groupEl,null,el.textContent,['cube','wave','layers','gear','qc'][i],()=>{reveal();el.click()},true);
   return {el,link};
  });
  function syncRegion(){

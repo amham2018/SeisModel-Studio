@@ -12,7 +12,7 @@ try {
     await page.route('**/*', route => route.request().isNavigationRequest()
         ? route.fulfill({contentType:'text/html',body:html})
         : route.abort());
-    await page.goto('http://127.0.0.1/');
+    await page.goto('http://127.0.0.1/');await page.evaluate(()=>window.studioShell?.parameters(true));
     const idle = () => page.waitForFunction(() => D && !busy && !liveDirty, undefined, {timeout:90000});
     await idle();
     await page.locator('.step-button[data-step="1"]').dispatchEvent('click');

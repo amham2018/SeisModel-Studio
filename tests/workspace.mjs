@@ -9,7 +9,7 @@ try {
  p.on('pageerror',error=>errors.push(error.message));
  const html=await readFile(new URL('../index.html',import.meta.url));
  await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
- await p.goto('http://localhost/');
+ await p.goto('http://localhost/');await p.evaluate(()=>window.studioShell?.parameters(true));
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  await p.evaluate(()=>document.fonts.ready);
  p.setDefaultTimeout(6000);
@@ -321,6 +321,7 @@ try {
     await details.evaluate(n=>n.open=false);
    }
   }
+  await p.evaluate(()=>studioTool.leave());
   for(const mode of ['split','stack','earth','seismic']){
    const result=await p.evaluate(async mode=>{
     studioShell.layout(mode);

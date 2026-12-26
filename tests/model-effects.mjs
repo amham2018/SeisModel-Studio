@@ -7,7 +7,7 @@ try{
  p.on('pageerror',e=>errors.push(e.message));
  const html=await readFile(new URL('../index.html',import.meta.url));
  await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
- await p.goto('http://localhost/');
+ await p.goto('http://localhost/');await p.evaluate(()=>window.studioShell?.parameters(true));
  p.setDefaultTimeout(30000);
  const idle=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:60000});
  await idle();

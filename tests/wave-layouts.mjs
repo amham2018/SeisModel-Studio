@@ -7,7 +7,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(60000);
  const html=await readFile(new URL('../index.html',import.meta.url));
  await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
- await page.goto('http://localhost/');await page.waitForFunction(()=>D&&!busy&&!liveDirty);
+ await page.goto('http://localhost/');await page.evaluate(()=>window.studioShell?.parameters(true));await page.waitForFunction(()=>D&&!busy&&!liveDirty);
  await page.evaluate(()=>{for(const [id,v] of [['lx',1200],['dx',20]]){$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}});
  await page.waitForFunction(()=>D.c.nx===61&&!busy&&!liveDirty);
  await page.dispatchEvent('#wsWave','click');

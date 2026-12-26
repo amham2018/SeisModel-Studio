@@ -42,6 +42,7 @@ try{
             assert.ok(await page.evaluate(()=>overlayPaths.last.fronts.lines.length>0));
             await page.locator('#rayFronts').uncheck();
         }
+        await page.evaluate(()=>studioShell.parameters(true));
         const bounds=await view.boundingBox();
         await view.click({position:{x:bounds.width*(parseInt(key)<100?.72:.32),y:bounds.height*.46}});
         assert.notEqual((await overlay())[0],key);

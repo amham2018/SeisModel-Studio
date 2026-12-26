@@ -9,7 +9,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:ass
     if(path==='online.html'||/^src\/data\/[\w-]+\.js$/.test(path))return r.fulfill({path});
     return r.abort();
  });
- await page.goto('https://localhost/online.html');
+ await page.goto('https://localhost/online.html');await page.evaluate(()=>window.studioShell?.parameters(true));
  await page.waitForFunction(()=>D&&!busy);
  const result=await page.evaluate(async()=>{
     const a=await readBenchmarkGrid('marmousi2-vp-10m'),b=await readBenchmarkGrid('geofwi-942');

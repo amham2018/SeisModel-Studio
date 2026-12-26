@@ -15,9 +15,9 @@ await page.route('**/static.cloudflareinsights.com/**',r=>r.abort());
 const idle=()=>page.waitForFunction(()=>!busy&&!!D&&!liveDirty,undefined,{timeout:120000});
 const generate=async()=>{await page.evaluate(()=>{document.getElementById('run').click()});await idle();};
 try{
- await page.goto('http://127.0.0.1:'+server.address().port);
+ await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>window.studioShell?.parameters(true));
  await idle();
- { const comparePage=await browser.newPage(); await comparePage.goto(page.url()); await comparePage.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ { const comparePage=await browser.newPage(); await comparePage.goto(page.url());await comparePage.evaluate(()=>window.studioShell?.parameters(true)); await comparePage.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  await comparePage.evaluate(async()=>{
    const api=studioInterpretation;
    const points=Array.from({length:10},(_,x)=>({x,y:0,j:20,type:'horizon'}));
@@ -49,7 +49,7 @@ try{
  assert.match(storageChecks[1],/estimate unavailable/);
  assert.match(storageChecks[2],/^Estimated.*0 MiB used, 100 MiB remaining/);
  await comparePage.close(); }
- { const context=await browser.newContext(); const source=await context.newPage(); await source.goto(page.url()); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ { const context=await browser.newContext(); const source=await context.newPage(); await source.goto(page.url());await source.evaluate(()=>window.studioShell?.parameters(true)); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  const edit=async(p,name)=>{
    await p.evaluate(name=>{
      document.getElementById('studioPickName').value=name;
@@ -59,7 +59,7 @@ try{
  };
  await edit(source,'Initial draft');
  const viewer=await context.newPage();
- await viewer.goto(page.url());
+ await viewer.goto(page.url());await viewer.evaluate(()=>window.studioShell?.parameters(true));
  await viewer.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  await viewer.evaluate(()=>document.getElementById('wsName').click());
  const remove=viewer.getByRole('button',{name:'Remove',exact:true});
@@ -77,7 +77,7 @@ try{
  assert.equal(await viewer.evaluate(async()=>(await studioProjects.latestProjects()).size),0);
  await context.close();
  }
- { const context=await browser.newContext(); const url=page.url(); const source=await context.newPage(); await source.goto(url); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
+ { const context=await browser.newContext(); const url=page.url(); const source=await context.newPage(); await source.goto(url);await source.evaluate(()=>window.studioShell?.parameters(true)); await source.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  const edit=async(p,name)=>{
    await p.evaluate(name=>{
      document.getElementById('studioPickName').value=name;
@@ -88,7 +88,7 @@ try{
  await edit(source,'Original');
  const recover=async()=>{
    const p=await context.newPage();
-   await p.goto(url);
+   await p.goto(url);await p.evaluate(()=>window.studioShell?.parameters(true));
    await p.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
    await p.evaluate(()=>document.getElementById('wsName').click());
    await p.locator('#projectList button').filter({hasText:'Recover'}).first().click();
@@ -119,7 +119,7 @@ try{
      return open.call(this,name,...args);
    };
  });
- await recoveryPage.goto(page.url());
+ await recoveryPage.goto(page.url());await recoveryPage.evaluate(()=>window.studioShell?.parameters(true));
  await recoveryPage.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  await recoveryPage.evaluate(async()=>{
    const put=IDBObjectStore.prototype.put;
@@ -136,7 +136,7 @@ try{
  });
  await recoveryPage.waitForFunction(()=>document.getElementById('wsName').title.includes('Autosaved'));
  assert.equal(await recoveryPage.evaluate(()=>window.draftAttempts),2);
- const reopened=await recoveryPage.context().newPage(); await recoveryPage.close(); await reopened.goto(page.url());
+ const reopened=await recoveryPage.context().newPage(); await recoveryPage.close(); await reopened.goto(page.url());await reopened.evaluate(()=>window.studioShell?.parameters(true));
  await reopened.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  await reopened.evaluate(()=>document.getElementById('wsName').click());
  await reopened.locator('#projectList button').filter({hasText:'Recover'}).first().click();
@@ -145,7 +145,7 @@ try{
  await reopened.context().close(); }
  {
    const isolated=await browser.newPage();
-   await isolated.goto(page.url());
+   await isolated.goto(page.url());await isolated.evaluate(()=>window.studioShell?.parameters(true));
    await isolated.waitForFunction(()=>!!D&&!busy&&!liveDirty,undefined,{timeout:120000});
  const selections=await isolated.evaluate(async()=>{
    const el=id=>document.getElementById(id);
@@ -437,6 +437,7 @@ try{
  assert.notEqual(themeChecks.find(f=>f.theme==='light').background,themeChecks.find(f=>f.theme==='dark').background);
  assert.equal(await page.locator('#workspaceNavigation svg.workspace-icon').count(),5);
  assert.equal(await page.locator('.plot-actions button:not([aria-label])').count(),0);
+ await page.evaluate(()=>studioShell.parameters(true));
  await page.locator('[aria-label="Increase display gain"]').click();
  assert.equal(await page.inputValue('#gain'),'1.6');
  await page.locator('[aria-label="Decrease display gain"]').click();
@@ -468,7 +469,7 @@ try{
   }
  }
  await page.setViewportSize({width:1440,height:900});
- await page.reload();await idle();
+ await page.reload();await page.evaluate(()=>studioShell.parameters(true));await idle();
  for(const [density,minHeight] of [['comfortable',34],['standard',17],['compact',17]]){
   await page.evaluate(value=>{const e=document.getElementById('wsDensity');e.value=value;e.dispatchEvent(new Event('change'))},density);
   assert(await page.locator('#lx').evaluate((el,h)=>el.offsetHeight>=h&&el.clientHeight>=parseFloat(getComputedStyle(el).fontSize),minHeight),density+' survey input');
@@ -766,7 +767,7 @@ try{
  await page.locator('#dem48Transfer').click();await page.waitForFunction(()=>/^(Particle raster transferred|Error:)/.test(document.getElementById('dem48Status').textContent));assert.equal(await page.locator('#dem48Status').textContent(),'Particle raster transferred');assert(await page.locator('#sg47Results').isVisible());assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);assert.equal(await page.locator('[data-result="sg47Results"]').getAttribute('aria-selected'),'true');
  await page.locator('#workspaceTab').selectOption('16',{force:true});assert(await page.locator('#step16').isVisible());await page.locator('#cp81Cap').fill('1');assert.equal(await page.evaluate(()=>cpuCount()),1);await page.locator('#cp81Mode').selectOption('cpu');await page.locator('#cp81Bench').click();await page.waitForFunction(()=>document.getElementById('cp81Result').textContent.startsWith('CPU stencil'));assert.match(await page.locator('#cp81Estimate').textContent(),/65,536 cells/);assert.deepEqual(errors,[]);
  // A real application path exercises the bundled DTM, horizon units and seismic engine.
- await page.goto('http://127.0.0.1:'+server.address().port);
+ await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>window.studioShell?.parameters(true));
  await idle();
  const createRegional=async(beforeGenerate)=>{
   await page.locator('[data-regional-step="4"]').click();
@@ -923,7 +924,7 @@ try{
  assert(await page.locator('#liveUpdate').isChecked());
  assert.deepEqual(errors,[]);
  console.log('Dedicated regional workflow and inspired model switching passed');
- await page.reload();
+ await page.reload();await page.evaluate(()=>studioShell.parameters(true));
  await idle();
  // A cosine with eight samples per cycle crosses the phase wrap repeatedly.
  await mkdir('test-output',{recursive:true});

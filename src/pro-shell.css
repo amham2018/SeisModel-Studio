@@ -197,6 +197,48 @@ dialog.setupWindow[open]{display:flex!important;flex-direction:column!important;
 #spectrumWindow :is(select,input){font-weight:400!important}
 #studioProjects h3{margin:14px 0 4px!important;font-size:13px!important}
 .pro-window :is(.libCommands,#abPanels){margin-top:4px!important}
+.pro-win-show[aria-pressed=true]{background:#ffffff2b!important;color:#fff!important}
+.pro-window.has-preview{padding-right:calc(var(--preview) + 12px)!important;box-sizing:border-box!important;min-height:min(500px,88vh)!important}
+.pro-window.has-preview>.pro-win{margin-right:calc(-1*var(--preview) - 12px)!important}
+.pro-preview{position:fixed!important;z-index:15!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:4px!important;padding:8px 10px 6px!important;background:var(--panel)!important;border-left:1px solid var(--line2)!important;font:12px var(--font)!important;color:var(--text)!important;margin:0!important}
+.pro-preview[hidden],.pro-preview [hidden]{display:none!important}
+.pro-preview-head{display:flex!important;align-items:center!important;gap:6px!important;min-height:26px!important;flex:none!important}
+.pro-preview-head strong{font:650 13px var(--font)!important;margin-right:auto!important;white-space:nowrap!important}
+.pro-preview-head select{width:auto!important;height:26px!important;min-height:26px!important;margin:0!important}
+.pro-preview-head input{width:110px!important;min-width:40px!important;margin:0!important}
+.pro-preview-head button{all:unset!important;box-sizing:border-box!important;height:26px!important;padding:0 9px!important;border:1px solid var(--line2)!important;border-radius:4px!important;background:var(--bar)!important;color:var(--text)!important;font:12px/24px var(--font)!important;cursor:pointer!important;user-select:none!important}
+.pro-preview-head button:hover{border-color:var(--accent)!important;color:var(--accent)!important}
+.pro-preview-head button:focus-visible{outline:2px solid var(--accent)!important}
+.pro-preview-head button:disabled{opacity:.45!important;cursor:default!important}
+.pro-preview-name{flex:none!important;font:600 12px var(--font)!important;color:var(--muted)!important}
+.pro-preview-plot{flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--panel)!important;color:var(--text)!important;touch-action:none!important;cursor:crosshair!important}
+.pro-preview-foot{display:flex!important;justify-content:space-between!important;gap:8px!important;flex:none!important;height:16px!important;font:11px/16px var(--font)!important;color:var(--muted)!important;white-space:nowrap!important;overflow:hidden!important}
+.pro-preview-foot output{font:inherit!important;color:inherit!important;margin:0!important;padding:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#workspace>aside>.pro-win{margin:0!important;position:relative!important;top:0!important}
+#workspace>aside:not([popover])>.pro-win{display:none!important}
+.pro-aside-rest{display:none!important}
+#wsStage #workspace>aside[popover]{position:fixed!important;inset:auto!important;margin:0!important;padding:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;resize:both!important;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line2)!important;z-index:60!important;min-width:340px!important;min-height:260px!important;max-height:none!important}
+#wsStage #workspace>aside[popover].has-preview{padding-right:calc(var(--preview) + 2px)!important}
+#workspace>aside[popover].has-preview>.pro-win{margin-right:calc(-1*var(--preview) - 2px)!important}
+#wsStage #workspace>aside[popover]>:is(.pro-pane-head,#wsInspectorTools,#wsInspectorGrip,#wsCompute){display:none!important}
+#workspace>aside[popover] #parameterScroll{flex:1!important;min-height:0!important;padding:8px 14px 14px!important;overflow:auto!important}
+#workspace>aside[popover] .pro-only>summary{pointer-events:none!important}
+#workspace>aside[popover] .pro-only>summary :is(button,a){pointer-events:auto!important}
+#proMenu{position:fixed!important;inset:auto!important;margin:0!important;box-sizing:border-box!important;width:238px!important;max-height:calc(100vh - 8px)!important;overflow:auto!important;padding:6px!important;border:1px solid var(--line2)!important;border-radius:6px!important;background:var(--panel)!important;color:var(--text)!important;box-shadow:0 12px 36px #0005!important;font:12.5px var(--font)!important}
+#proMenu>strong{display:block!important;padding:3px 8px 6px!important;font:650 12px var(--font)!important;color:var(--muted)!important}
+#proMenu>input{width:100%!important;box-sizing:border-box!important;height:28px!important;min-height:28px!important;margin:0 0 5px!important;padding:0 8px!important;border:1px solid var(--line2)!important;border-radius:4px!important;background:var(--ws-input)!important;color:var(--text)!important;font:12.5px var(--font)!important}
+#proMenu button{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:9px!important;width:100%!important;height:27px!important;padding:0 8px!important;border-radius:4px!important;cursor:pointer!important;white-space:nowrap!important}
+#proMenu button .pro-icon{width:17px!important;height:17px!important;flex:none!important}
+#proMenu button:is(:hover,:focus-visible,[aria-expanded=true]){background:var(--ws-tint)!important;color:var(--accent)!important}
+#proMenu button[aria-checked=true]::after{content:"✓"!important;margin-left:auto!important}
+#proMenu .more::after{content:""!important;margin-left:auto!important;border:4px solid transparent!important;border-left-color:currentColor!important;margin-right:-3px!important}
+#proMenu hr{border:0!important;border-top:1px solid var(--line)!important;margin:5px 2px!important}
+#proMenu p{margin:4px 8px!important}
+#proMenuSub{position:fixed!important;box-sizing:border-box!important;width:212px!important;max-height:calc(100vh - 8px)!important;overflow:auto!important;padding:6px!important;border:1px solid var(--line2)!important;border-radius:6px!important;background:var(--panel)!important;box-shadow:0 12px 36px #0005!important}
+#proMenuSub[hidden]{display:none!important}
+.pro-panel>#proEdit{display:flex!important;align-items:center!important;gap:12px!important;padding:0 12px!important;border:0!important;background:none!important}
+.pro-panel>#proEdit[hidden],.pro-panel>#proEdit :is(strong,footer){display:none!important}
+.pro-panel>#proEdit input{width:86px!important}
 .pro-max{left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;resize:none!important}
 @media(max-width:699px){.pro-window{left:0!important;right:0!important;max-width:none!important;border-radius:0!important}#spectrumWindow{width:100vw!important}dialog.pro-window{width:100vw!important;max-height:100dvh!important;margin:auto 0 0!important;resize:none!important}.pro-win{cursor:default!important}.pro-win .pro-win-big{display:none!important}.pro-win-spectrum span{display:none!important}}
 .pro-no-left #proExplorer,[data-focus] :is(#proTop,#proExplorer){display:none!important}

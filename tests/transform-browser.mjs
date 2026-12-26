@@ -5,7 +5,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 const only=process.argv[2],html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),shots=process.env.OUT;if(shots)await mkdir(shots,{recursive:true});
 const open=async()=>{
  const page=await(await browser.newContext({viewport:{width:1500,height:900},acceptDownloads:true})).newPage(),errors=[];page.setDefaultTimeout(60000);page.on('pageerror',e=>errors.push(e.message));
- await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await page.goto('http://localhost/');await page.waitForFunction(()=>D&&!busy&&!liveDirty);
+ await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await page.goto('http://localhost/');await page.evaluate(()=>window.studioShell?.parameters(true));await page.waitForFunction(()=>D&&!busy&&!liveDirty);
  await page.evaluate(()=>{$('liveUpdate').click();window.put=o=>{for(const [k,v] of Object.entries(o)){$(k).value=v;setupChanged($(k));}};window.idle=async()=>{await new Promise(r=>setTimeout(r,30));while(busy||labJobActive)await new Promise(r=>setTimeout(r,20));};
   window.go=async o=>{put(o);await generate();await idle();if(/^Error/.test($('status').textContent))throw Error($('status').textContent);return D.arr.slice();};window.result=()=>studioLabSources.runs().find(r=>r.id==='processed')?.data.arr;
   window.apply=async(op,p={})=>{$('labOp').value=op;setupChanged($('labOp'));fxEditor.write(p);$('labProcess').click();await idle();const text=$('labResultText').textContent;if(/^Error/.test(text))throw Error(text);return result();};

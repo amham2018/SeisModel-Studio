@@ -274,7 +274,7 @@ function choose(entry){
     const page=node.closest('.workflow-page');
     const tab=entry.tab||(!regional()&&page?tabs[+page.id.slice(4)]:null);
     if(tab||stage){
-        window.studioShell?.parameters(true);
+        window.studioShell?.reveal();
         if(page?.id==='step3')allEffects();
         (stage||tab).click();
     }else if(node.closest('.seismic-section,.model-section')){

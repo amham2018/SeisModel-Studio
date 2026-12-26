@@ -23,7 +23,7 @@ try{
   const page=await (await browser.newContext()).newPage();page.setDefaultTimeout(40000);
   page.errors=[];page.on('pageerror',e=>page.errors.push(e.message));
   await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
-  await page.goto('http://localhost/');await page.waitForFunction(()=>D&&!busy&&!liveDirty);return page;
+  await page.goto('http://localhost/');await page.evaluate(()=>window.studioShell?.parameters(true));await page.waitForFunction(()=>D&&!busy&&!liveDirty);return page;
  };
  const page=await open();
  await page.evaluate(()=>{$('earthGridTab').click();$('rdImport').closest('details').open=true;});

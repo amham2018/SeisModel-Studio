@@ -9,7 +9,7 @@ function placementSettings(){
  side.value=['left','middle'].includes(preferences.side)?preferences.side:'right';
  root.dataset.plotOrder=plotOrder.value=preferences.plotOrder==='earth'?'earth':'seismic';
  // The middle column needs both plots side by side. Otherwise Properties sits beside the plot on view.
- const view=root.dataset.layout,main=article.querySelector('.seismic-section'),both=view==='split'&&!main.classList.contains('studio-result-inactive')&&!root.dataset.focus&&!narrow.matches&&!inspector.hidden;
+ const view=root.dataset.layout,main=article.querySelector('.seismic-section'),both=view==='split'&&!main.classList.contains('studio-result-inactive')&&!root.dataset.focus&&!narrow.matches&&inspectorVisible();
  const first=preferences.plotOrder==='earth'?'earth':'seismic';
  root.dataset.inspectorSide=side.value!=='middle'?side.value:both?'middle':['seismic','earth'].includes(view)&&view!==first&&!main.classList.contains('studio-result-inactive')?'left':'right';
 }
@@ -33,7 +33,7 @@ named.label='Saved layouts';
 const profilesList=Array.isArray(preferences.layouts)?preferences.layouts.filter(p=>p&&typeof p.name==='string'&&p.state&&Object.hasOwn(layoutButtons,p.state.layout)):[];
 function layoutState(){
  return {layout:preferences.layout,width:preferences.width||292,rail:preferences.rail||182,ratio:preferences.ratio||56,
-  explorer:preferences.explorer!==false,inspector:preferences.inspector!==false,side:side.value,plotOrder:plotOrder.value,
+  explorer:preferences.explorer!==false,inspector:preferences.docked===true,side:side.value,plotOrder:plotOrder.value,
   density:density.value,textSize:by('wstextSize').value,fieldHeight:by('wsfieldHeight').value,
   tabs:tv.map(t=>t.dataset.result),groups:[models,tools,data].map(el=>el.open)};
 }

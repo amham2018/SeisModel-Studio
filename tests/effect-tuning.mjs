@@ -8,7 +8,7 @@ try{
  p.on('pageerror',e=>errors.push(e.message));
  const html=await readFile(new URL('../index.html',import.meta.url));
  await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
- await p.goto('http://localhost/');
+ await p.goto('http://localhost/');await p.evaluate(()=>window.studioShell?.parameters(true));
  p.setDefaultTimeout(5000);
  await p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:25000});
  await p.dispatchEvent('[data-step="3"]','click');

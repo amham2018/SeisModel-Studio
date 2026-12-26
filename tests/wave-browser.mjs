@@ -7,7 +7,7 @@ try{
  page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(60000);
  const html=await readFile(new URL('../index.html',import.meta.url));
  await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
- await page.goto('http://localhost/');
+ await page.goto('http://localhost/');await page.evaluate(()=>window.studioShell?.parameters(true));
  const settled=()=>page.waitForFunction(()=>D&&!busy&&!liveDirty);
  await settled();
  // A small 3D survey keeps the runs short and exercises inline selection.

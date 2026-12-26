@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.3.0 — Every function in a window, and a right-click menu
+
+- Every function opens in its own window with its controls, the seismic and, if wanted, the velocity. Zoom, step through lines, hold **Before** to compare, or show a processed result.
+- **Right click** on the seismic, the earth model or a seismic preview for all functions, with a search box. At the point: trace QC, well, spectrum, layer, fault, body and zoom.
+- The wavelet and geology windows preview settings on the seismic before **Apply**.
+- The settings panel starts closed, so the sections are larger. **Dock** puts a window back beside them. Layer fields moved to the Layer commands.
+
 ## v10.2.0 — Spectrum windows
 
 - Drag up to four boxes on the seismic section and compare their spectra. Each window has its own colour, on the section and in the plots.

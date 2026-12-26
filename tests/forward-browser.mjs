@@ -12,7 +12,7 @@ if(!only){
 const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch({args:['--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
  const page=await browser.newPage({viewport:{width:1500,height:900}});page.setDefaultTimeout(90000);const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>m.text().startsWith('RUN')&&console.log(only,m.text()));
- await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await page.goto('http://localhost/');
+ await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await page.goto('http://localhost/');await page.evaluate(()=>window.studioShell?.parameters(true));
  await page.waitForFunction(()=>D&&!busy&&!liveDirty);
  await page.evaluate(()=>{$('liveUpdate').click();window.put=o=>{for(const [k,v] of Object.entries(o)){$(k).value=v;for(const e of ['input','change'])$(k).dispatchEvent(new Event(e,{bubbles:true}));}};
   window.go=async o=>{put(o);const t=performance.now();await generate();while(busy)await new Promise(r=>setTimeout(r,20));if(/^Error/.test($('status').textContent))throw Error($('status').textContent);console.log('RUN '+JSON.stringify(o)+' '+((performance.now()-t)/1000).toFixed(1)+' s');return D.arr.slice();};window.off=(a,b)=>{let e=0,q=0;a.forEach((v,i)=>{e+=(v-b[i])**2;q+=b[i]**2;});return Math.sqrt(e/q);};});

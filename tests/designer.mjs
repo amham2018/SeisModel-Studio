@@ -9,7 +9,7 @@ try {
  p.on('pageerror',error=>errors.push(error.message));
  const html=await readFile(new URL('../index.html',import.meta.url));
  await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
- await p.goto('http://localhost/');
+ await p.goto('http://localhost/');await p.evaluate(()=>window.studioShell?.parameters(true));
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  await p.evaluate(()=>document.fonts.ready);
 await p.click('#planOpen');

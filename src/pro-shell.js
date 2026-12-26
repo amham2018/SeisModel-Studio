@@ -4,7 +4,7 @@
 const root=document.documentElement,by=id=>document.getElementById(id),one=s=>document.querySelector(s);
 const make=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
 const press=id=>()=>by(id).click(),shell=window.studioShell;
-const page=i=>()=>{shell.step(i);show('settings')};
+const page=i=>()=>openTool(i);
 const named=(area,text)=>()=>[...document.querySelectorAll(area+' button')].find(b=>b.textContent.trim()===text)?.click();
 const toggled=id=>()=>by(id).getAttribute('aria-pressed')==='true';
 const regional=()=>document.body.dataset.modelingWorkflow==='regional';
@@ -18,21 +18,22 @@ const view=key=>[()=>shell.layout(key),()=>root.dataset.layout===key];
 const lab=op=>()=>window.openTransformLab(op);
 const aside=one('#workspace>aside');
 const treePane=()=>{root.classList.toggle('pro-no-left');redraw()},treeShown=()=>!root.classList.contains('pro-no-left');
-const settingsPane=()=>shell.parameters(aside.hidden),settingsShown=()=>!aside.hidden;
-const section=(i,id)=>()=>{page(i)();const d=by(id)?.closest('details');if(d){d.open=true;d.scrollIntoView({block:'start'})}};
+const settingsPane=()=>shell.parameters(!shell.docked()),settingsShown=()=>shell.docked();
+const part=(i,id,title,ic)=>()=>openTool(i,()=>by(id)?.closest('details'),title,ic||{labFaultList:'fault',rdBody:'body',geoMode:'inspired',anisoPanel:'earth',ghost:'wave',multiples:'flow',noise:'trace'}[id]);
 const dark=()=>{const t=by('bTheme');t.value=root.dataset.theme==='dark'?'studio-light':'graphite-pro';t.dispatchEvent(new Event('change',{bubbles:true}));redraw()};
+const importGrid=()=>openTool(1,()=>{by('earthGridTab').click();return by('rdImport').closest('details')},'Import grid','importing');
 const ribbon={
  Project:{Project:[['Open','open',press('workflowLoad')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')]],
-  Data:[['Import grid','importing',page(1)],['Export','export',page(4)]],
+  Data:[['Import grid','importing',()=>importGrid()],['Export','export',page(4)]],
   Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',page(2)],['Effects','effects',page(3)]],
   Results:[['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
   Application:[['All commands','all',press('wsCommands')],['Preferences','gear',press('wsPreferences')],['Help','help',press('studioHelpTab')]]},
  Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',press('planOpen')]],
   Workflow:[['Inspired models','inspired',press('chooseInspired'),()=>!regional()],['Regional model','regional',press('chooseRegional'),regional]],'Regional steps':[]},
- Geology:{Model:[['Earth model','earth',page(1)],['Import grid','importing',page(1)]],Structure:[['Geology builder','geology',press('geologyOpen')],['Features','inspired',section(3,'geoMode')],['Faults, texture','fault',section(3,'labFaultList')],['Bodies','body',section(3,'rdBody')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
+ Geology:{Model:[['Earth model','earth',page(1)],['Import grid','importing',()=>importGrid()]],Structure:[['Geology builder','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults, texture','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
   Well:[['Well tie','tie',()=>studioWellTie.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
  Modelling:{Method:[['Method','method',page(2)],['Method setup','gear',press('methodSetupOpen')],['Wavelet setup','wavelet',press('waveSetupOpen')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked]],
-  Effects:[['Effects','effects',page(3)],['Ghosts','wave',section(3,'ghost')],['Multiples','flow',section(3,'multiples')],['Noise','trace',section(3,'noise')]],Advanced:[['Wave equation','seismic',press('wsWave')],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]]},
+  Effects:[['Effects','effects',page(3)],['Ghosts','wave',part(3,'ghost','Ghosts')],['Multiples','flow',part(3,'multiples','Secondary events')],['Noise','trace',part(3,'noise','Noise')]],Advanced:[['Wave equation','seismic',press('wsWave')],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]]},
  Processing:{Workflow:[['Workflow','flow',page(6)],['Spectrum','spectrum',()=>studioSpectrum.open()],['Transform lab','display',lab()],['Corrections','effects',press('openFxLab')]],
   Transforms:[['F-K filter','fk',lab('tpFk')],['Tau-P filter','taup',lab('tpTaup')],['Curvelet','curvelet',lab('tpCurvelet')],['F-X prediction','fx',lab('tpFx')],['Cadzow','summary',lab('tpCadzow')],['Reconstruction','wiggle',lab('tpPocs')]],
   Imaging:[['Phase-shift migration','mig',lab('tpPhase')],['Stolt migration','mig',lab('tpStolt')],['Multiple prediction','flow',lab('tpSrme')],['Structure filter','pick',lab('tpStructure')]]},
@@ -41,7 +42,7 @@ const ribbon={
   Compare:[['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
  View:{Layout:[['Side by side','split',...view('split')],['Stacked','stack',...view('stack')],['Seismic only','seismic',...view('seismic')],['Earth only','earth',...view('earth')]],
   Display:[['Display settings','display',()=>show('display')],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Fit views','fit',fit],['Focus mode','focus',press('bFocus')]],
-  Panels:[['Model tree','pane',treePane,treeShown],['Settings','gear',settingsPane,settingsShown]],Application:[['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],['Preferences','gear',press('wsPreferences')],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]},
+  Panels:[['Model tree','pane',treePane,treeShown],['Dock settings','gear',settingsPane,settingsShown]],Application:[['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],['Preferences','gear',press('wsPreferences')],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]},
  Layer:{Selection:[['Previous','up',()=>pick(Math.max(0,selected-1))],['Next','down',()=>pick(Math.min(list.children.length-1,selected+1))]],Edit:[['Split layer','cut',press('proSplit')],['Delete layer','remove',press('proDelete')]],Finish:[['Clear selection','close',()=>pick(-1)]]},
 };
 const head=make('div',{id:'proTop'}),title=make('div',{className:'pro-title'}),tabRow=make('div',{className:'pro-tabs'}),body=make('div',{className:'pro-commands'});
@@ -80,7 +81,7 @@ const tools={select:['Select layer (V)','cursor'],measure:['Measure (M)','ruler'
 function choose(name){
  if(tool==='measure'&&name!=='measure'&&by('wsMeasure').getAttribute('aria-pressed')==='true')window.studioViews.measure();
  if(name==='measure'&&by('wsMeasure').getAttribute('aria-pressed')!=='true')window.studioViews.measure();
- if(name==='body'){page(3)();by('rdPick').closest('details').open=true;by('rdPick').click()}
+ if(name==='body'){part(3,'rdBody','Bodies')();by('rdPick').click()}
  const was=tool;tool=root.dataset.tool=name;if(name==='spectrum'){if(!studioSpectrum.windows.drawing)studioSpectrum.windows.start()}else if(was==='spectrum')studioSpectrum.windows.stop();
  for(const b of toolbar.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
 }
@@ -110,8 +111,9 @@ const settings=make('div',{className:'pro-pane-head'},make('strong'));
 const closer=make('button',{type:'button',innerHTML:icon('close'),title:'Close settings',onclick:()=>shell.parameters(false)});closer.setAttribute('aria-label','Close settings');settings.append(closer);
 const edit=make('form',{id:'proEdit',innerHTML:'<strong></strong><label>Top, m<input type="number" step="any" data-k="0"></label><label>Vp, m/s<input type="number" step="any" data-k="1"></label><label>Density, g/cm³<input type="number" step="any" data-k="2"></label><label>Vs, m/s<input type="number" step="any" data-k="3"></label><footer><button type="button" id="proSplit">Split layer</button><button type="button" id="proDelete">Delete</button></footer>'}),note=make('p');note.setAttribute('role','status');edit.append(note);
 const display=make('div',{id:'proDisplay'},by('advancedDisplay'),by('propertyDisplay'));
-aside.prepend(settings,edit);by('parameterScroll').after(display);by('advancedDisplay').open=true;by('propertyDisplay').open=true;
-function show(which){root.dataset.proPage=which;shell.parameters(true);mark()}
+aside.prepend(settings);ribbonTabs.Layer[1].append(edit);by('parameterScroll').after(display);by('advancedDisplay').open=true;by('propertyDisplay').open=true;
+function show(which){if(which==='display')return openTool('display');root.dataset.proPage=which;shell.reveal();mark()}
+@@SEIS_INCLUDE:src/pro-tools.js@@
 function mark(){const p=one('.step-button[aria-selected=true]');settings.querySelector('strong').textContent=(root.dataset.proPage==='display'?'Display':regional()?'Regional model':(p?.textContent||'Model').replace(/\?.*$/s,'').trim())}
 for(const b of document.querySelectorAll('.step-button'))b.addEventListener('click',()=>{root.dataset.proPage='settings';setTimeout(mark)});
 
@@ -126,12 +128,12 @@ grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);grip.onpointermove=m=
 const closed=new Set(),list=make('div',{id:'proLayers'});list.setAttribute('role','group');
 const flag=id=>({on:()=>by(id).checked,set:()=>by(id).click()});
 function branch(){
- const c=D?.c,named2=(a,n)=>a?.length?a.map((b,i)=>({name:b.name||b.label||n+' '+(i+1),run:section(3,n==='Fault'?'labFaultList':'rdBody'),icon:n==='Fault'?'fault':'body'})):[];
+ const c=D?.c,named2=(a,n)=>a?.length?a.map((b,i)=>({name:b.name||b.label||n+' '+(i+1),run:part(3,n==='Fault'?'labFaultList':'rdBody',n==='Fault'?'Faults and texture':'Bodies'),icon:n==='Fault'?'fault':'body'})):[];
  const events=(()=>{try{return JSON.parse(by('geoHistory').value||'[]')}catch{return []}})();
  return [{name:'Survey',icon:'survey',run:page(0),info:c?c.nx+' × '+c.ny:''},
   {name:'Earth model',icon:'earth',run:page(1),kids:[{name:'Layers',icon:'inspired',run:page(1),info:c&&!why(c)?'Vp, m/s':'',list:true},
    {name:'Geological events',icon:'geology',run:press('geologyOpen'),info:String((Array.isArray(events)?events:events.events||[]).length||'')},
-   {name:'Faults',icon:'fault',run:section(3,'labFaultList'),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:section(3,'rdBody'),kids:named2(c?.customBodies,'Body')}]},
+   {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),kids:named2(c?.customBodies,'Body')}]},
   {name:'Seismic modelling',icon:'method',run:page(2),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Effects and noise',icon:'effects',run:page(3)}]},
   {name:'Seismic',icon:'seismic',run:()=>show('display'),kids:[{name:'Wiggle traces',check:{on:toggled('toggleWiggle'),set:press('toggleWiggle')}},{name:'Velocity overlay',check:flag('seisVpOverlay')},{name:'Ray paths',check:flag('rayVisible')},{name:'Reference grid',check:flag('surveyGrid')}]},
   {name:'Processing workflow',icon:'flow',run:page(6)},{name:'Interpretation',icon:'pick',run:page(9)}];
@@ -338,6 +340,7 @@ window.studioFrame={
  new MutationObserver(paintBoxes).observe(area.querySelector('.studio-native-axes'),{childList:true});
  document.addEventListener('studio-spectrum-windows',()=>{if(tool!=='spectrum')seismic.style.removeProperty('cursor');paintBoxes()});
 }
+@@SEIS_INCLUDE:src/pro-menu.js@@
 function saveLog(){
  if(!D)return;const c=D.c,x=wellX(),y=clamp(num('iy'),c.ny-1),column=c.importGrid?{x,y}:earthColumn(c,x,y),step=c.dz>0?c.dz:5,n=Math.floor(c.maxDepth/step),f=(v,d)=>v.toFixed(d).padStart(12);
  const item=(a,unit,value,text)=>(a+'.'+unit).padEnd(12)+' '+String(value).padEnd(20)+': '+text;
