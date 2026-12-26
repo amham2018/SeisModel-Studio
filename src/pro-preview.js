@@ -11,17 +11,17 @@ const drafts=new Set(['waveSetup','geologyBuilder']),quick=c=>c.modelMethod==='c
 
 function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  const bar=w.querySelector(':scope>.pro-win'),tools=bar.querySelector('.pro-win-tools'),pane=make('div',{className:'pro-preview',hidden:true}),state={x:0,y:0,zx:1,zy:1};
- const title=make('strong'),from=make('select'),note=make('span'),kind=make('select'),pos=make('input',{type:'range',min:0,step:1}),before=make('button',{type:'button',textContent:'Before',title:'Hold to see the seismic as it was when this window opened'}),fit=make('button',{type:'button',textContent:'Fit',title:'Show the whole section'}),read=make('output');
- from.setAttribute('aria-label','Seismic result');from.add(new Option('Generated','original'));from.add(new Option('Processed','processed'));from.hidden=true;kind.setAttribute('aria-label','Section');pos.setAttribute('aria-label','Section position');for(const k of ['Inline','Crossline'])kind.add(new Option(k,k.toLowerCase()));
+ const title=make('strong'),from=make('select'),note=make('span'),kind=make('select'),pos=make('input',{type:'range',min:0,step:1}),before=make('button',{type:'button',textContent:'Before',title:'Hold to see the seismic as it was when this window opened'}),gain=make('input',{type:'range',className:'pro-preview-gain',title:'Display gain'}),fit=make('button',{type:'button',textContent:'Fit',title:'Show the whole section'}),read=make('output');
+ gain.setAttribute('aria-label','Display gain');for(const k of ['min','max','step'])gain[k]=document.getElementById('gain')[k];from.setAttribute('aria-label','Seismic result');from.add(new Option('Generated','original'));from.add(new Option('Processed','processed'));from.hidden=true;kind.setAttribute('aria-label','Section');pos.setAttribute('aria-label','Section position');for(const k of ['Inline','Crossline'])kind.add(new Option(k,k.toLowerCase()));
  const plots={seismic:make('canvas'),velocity:make('canvas')},labels={seismic:make('div',{className:'pro-preview-name'}),velocity:make('div',{className:'pro-preview-name'})};
  for(const [k,cv] of Object.entries(plots)){cv.className='pro-preview-plot';cv.dataset.plot=k;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label',k==='seismic'?'Seismic section':'Velocity section')}
- pane.append(make('div',{className:'pro-preview-head'},title,from,kind,pos,before,fit),labels.seismic,plots.seismic,labels.velocity,plots.velocity,make('div',{className:'pro-preview-foot'},read,note));w.append(pane);
+ pane.append(make('div',{className:'pro-preview-head'},title,from,kind,pos,make('span',{textContent:'Gain'}),gain,before,fit),labels.seismic,plots.seismic,labels.velocity,plots.velocity,make('div',{className:'pro-preview-foot'},read,note));w.append(pane);
  // The window must not take the panel's own controls for one of its settings.
  for(const type of ['input','change','submit','click','keydown'])pane.addEventListener(type,e=>{if(type!=='keydown'||e.key!=='Escape')e.stopPropagation()});
  const shown={seismic:on,velocity:false};Object.assign(shown,saved[name()]);
  const buttons=Object.fromEntries([['seismic','Seismic'],['velocity','Velocity']].map(([k,text])=>{const b=make('button',{type:'button',className:'pro-win-show',title:'Show or hide the '+text.toLowerCase()+' section',innerHTML:studioWindows.icon(k==='seismic'?'seismic':'earth')+'<span>'+text+'</span>'});b.onclick=()=>{shown[k]=!shown[k];saved[name()]={...shown};try{localStorage.setItem(key,JSON.stringify(saved))}catch{}layout(true)};return [k,b]}));
  tools.prepend(buttons.seismic,buttons.velocity);
- let queued=false,first=null,held=false,draft=null,run=0,base=0,wait=0,pads=0;
+ const fields={};let queued=false,first=null,held=false,draft=null,run=0,base=0,wait=0,pads=0;
  const open=()=>w.localName==='dialog'?w.open:w.matches(':popover-open'),active=()=>open()&&!pane.hidden;
  const processed=()=>studioLabSources.runs().find(r=>r.id==='processed')?.data;
  const line=()=>{
@@ -78,6 +78,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  function paint(){
   const p=current();title.textContent=p?p.plane:'No seismic yet';before.disabled=!p||!same(first,line())||first.arr===line().arr&&!draft?.a;
   note.textContent=!p?'Press Generate to model the section.':draft?.busy?'Updating…':busy||liveDirty&&canLiveUpdate()?'Updating…':draft?.error||(draft?.blocked?'This method previews after Apply.':p.label||(liveDirty?'Press Generate to update.':['methodSetup','fxLab','surveyDesigner','tuneDialog'].includes(w.id)?'Updates after Apply.':''));
+  if(document.activeElement!==gain)gain.value=val('gain');gain.title='Display gain '+val('gain')+'×';
   if(!p)return;labels.seismic.textContent='Seismic';labels.velocity.textContent='Vp, 1.5–5.5 km/s';
   for(const k of ['seismic','velocity'])if(shown[k])plot(plots[k],p,k);
  }
@@ -85,11 +86,11 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
   if(cv.clientWidth<80||cv.clientHeight<60)return;const {ctx,w:width,h}=studioPlotCanvas(cv),W=width-L-R,H=h-T-B,s=css(cv),ink=s.getPropertyValue('--text').trim()||'#222',line=s.getPropertyValue('--line2').trim()||'#aaa',nx=p.w/state.zx,ny=p.h/state.zy,x0=state.x*p.w,y0=state.y*p.h;
   ctx.clearRect(0,0,width,h);const {image,left,top}=studioRaster(ctx,L,T,W,H),rw=image.width,rh=image.height,out=image.data;out.fill(255);
   if(k==='seismic'){
-   const lut=paletteLUT(),gain=num('gain')*Number(val('polarity'))/(p.peak||1);
+   const lut=paletteLUT(),scale=num('gain')*Number(val('polarity'))/(p.peak||1);
    const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(p.w-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(p.h-1,y0+(j+.5)*ny/rh-.5)));
-   for(let i=0;i<rw;i++){const a=Math.floor(xs[i]),b=Math.min(p.w-1,a+1),f=xs[i]-a;for(let j=0;j<rh;j++){const m=Math.floor(ys[j]),n=Math.min(p.h-1,m+1),g=ys[j]-m,v=((1-f)*p.get(a,m)+f*p.get(b,m))*(1-g)+((1-f)*p.get(a,n)+f*p.get(b,n))*g,q=Math.round((Math.max(-1,Math.min(1,v*gain))+1)*127.5)*3,o=(j*rw+i)*4;out[o]=lut[q];out[o+1]=lut[q+1];out[o+2]=lut[q+2]}}
+   fields[k]=studioField(fields[k],[p.arr,p.label,draft,held,p.at,p.cross,x0,y0,nx,ny,rw,rh],()=>studioInterpolate(p.get,xs,ys,p.w,p.h));studioRecolor(image,fields[k].data,scale,lut);
   }else{
-   let last=-1,column=null;for(let i=0;i<rw;i++){const a=Math.min(p.w-1,Math.floor(x0+(i+.5)*nx/rw));if(a!==last){last=a;column=Array.from({length:rh},(_,j)=>{const v=p.vp(a,Math.min(p.h-1,y0+(j+.5)*ny/rh-.5));return Number.isFinite(v)?velocityColor(v):null})}for(let j=0;j<rh;j++){const q=column[j];if(!q)continue;const o=(j*rw+i)*4;out[o]=q[0];out[o+1]=q[1];out[o+2]=q[2]}}
+   fields[k]=studioField(fields[k],[p.arr,p.c,draft,p.at,p.cross,x0,y0,nx,ny,rw,rh],()=>{const rgb=new Uint8ClampedArray(out.length).fill(255);let last=-1,column=null;for(let i=0;i<rw;i++){const a=Math.min(p.w-1,Math.floor(x0+(i+.5)*nx/rw));if(a!==last){last=a;column=Array.from({length:rh},(_,j)=>{const v=p.vp(a,Math.min(p.h-1,y0+(j+.5)*ny/rh-.5));return Number.isFinite(v)?velocityColor(v):null})}for(let j=0;j<rh;j++){const q=column[j];if(!q)continue;const o=(j*rw+i)*4;rgb[o]=q[0];rgb[o+1]=q[1];rgb[o+2]=q[2]}}return rgb});out.set(fields[k].data);
   }
   ctx.putImageData(image,left,top);ctx.strokeStyle=line;ctx.lineWidth=1;ctx.strokeRect(L+.5,T+.5,W-1,H-1);ctx.fillStyle=ink;ctx.font='11px '+(s.getPropertyValue('--font').trim()||'sans-serif');
   const ticks=(from,to,n)=>{const step0=(to-from)/n,m=10**Math.floor(Math.log10(step0)),step=[1,2,5,10].map(v=>v*m).find(v=>v>=step0),a=[];for(let v=Math.ceil(from/step)*step;v<=to+1e-9*step;v+=step)a.push(Number(v.toPrecision(10)));return a};
@@ -107,11 +108,12 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  }
  fit.onclick=()=>{Object.assign(state,{x:0,y:0,zx:1,zy:1});queue()};
  before.onpointerdown=()=>{held=true;queue()};for(const t of ['pointerup','pointerleave','blur','keyup'])before.addEventListener(t,()=>{if(held){held=false;queue()}});before.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){held=true;queue()}});
+ gain.oninput=()=>{const n=document.getElementById('gain');n.value=gain.value;for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))};
  kind.onchange=()=>{sections();pos.value=num(kind.value==='crossline'?'ix':'iy')||0;draft=null;keep();queue();later()};pos.oninput=()=>{draft=null;keep();queue();later()};
- const view={name,layout,begin,place,queue,later,plots,spot,shown,get draft(){return draft},open(){Object.assign(shown,{seismic:on,velocity:false},saved[name()]);pane.hidden=true;begin();layout(!w.style.width);place()},close(){run++;pane.hidden=true;w.classList.remove('has-preview');w.style.removeProperty('--preview');base=0;first=draft=null}};
+ const view={fresh(){for(const k in fields)delete fields[k]},name,layout,begin,place,queue,later,plots,spot,shown,get draft(){return draft},open(){Object.assign(shown,{seismic:on,velocity:false},saved[name()]);pane.hidden=true;begin();layout(!w.style.width);place()},close(){run++;pane.hidden=true;w.classList.remove('has-preview');w.style.removeProperty('--preview');base=0;first=draft=null}};
  views.set(w,view);return view;
 }
 for(const type of ['studio-draw','seismodel-generated'])document.addEventListener(type,()=>{for(const v of views.values()){v.queue();v.later()}});
-const start=()=>{new MutationObserver(()=>{for(const v of views.values())v.queue()}).observe(document.getElementById('labHistory'),{childList:true,characterData:true,subtree:true});for(const id of Object.keys(windows)){const w=document.getElementById(id);if(w)attach(w)}};
+const start=()=>{document.addEventListener('seismodel-generated',()=>{for(const v of views.values())v.fresh()});new MutationObserver(()=>{for(const v of views.values())v.queue()}).observe(document.getElementById('labHistory'),{childList:true,characterData:true,subtree:true});for(const id of Object.keys(windows)){const w=document.getElementById(id);if(w)attach(w)}};
 return {attach,start,views};
 })();

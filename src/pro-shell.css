@@ -205,7 +205,7 @@ dialog.setupWindow[open]{display:flex!important;flex-direction:column!important;
 .pro-preview-head{display:flex!important;align-items:center!important;gap:6px!important;min-height:26px!important;flex:none!important}
 .pro-preview-head strong{font:650 13px var(--font)!important;margin-right:auto!important;white-space:nowrap!important}
 .pro-preview-head select{width:auto!important;height:26px!important;min-height:26px!important;margin:0!important}
-.pro-preview-head input{width:110px!important;min-width:40px!important;margin:0!important}
+.pro-preview-head input{width:90px!important;min-width:40px!important;margin:0!important}
 .pro-preview-head button{all:unset!important;box-sizing:border-box!important;height:26px!important;padding:0 9px!important;border:1px solid var(--line2)!important;border-radius:4px!important;background:var(--bar)!important;color:var(--text)!important;font:12px/24px var(--font)!important;cursor:pointer!important;user-select:none!important}
 .pro-preview-head button:hover{border-color:var(--accent)!important;color:var(--accent)!important}
 .pro-preview-head button:focus-visible{outline:2px solid var(--accent)!important}

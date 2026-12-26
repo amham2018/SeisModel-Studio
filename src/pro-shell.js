@@ -41,7 +41,7 @@ const ribbon={
   Wells:[['Well tie','tie',()=>studioWellTie.open()]],
   Compare:[['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
  View:{Layout:[['Side by side','split',...view('split')],['Stacked','stack',...view('stack')],['Seismic only','seismic',...view('seismic')],['Earth only','earth',...view('earth')]],
-  Display:[['Display settings','display',()=>show('display')],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Fit views','fit',fit],['Focus mode','focus',press('bFocus')]],
+  Display:[['Display settings','display',()=>displayPanel(),()=>displayShown()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Fit views','fit',fit],['Focus mode','focus',press('bFocus')]],
   Panels:[['Model tree','pane',treePane,treeShown],['Dock settings','gear',settingsPane,settingsShown]],Application:[['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],['Preferences','gear',press('wsPreferences')],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]},
  Layer:{Selection:[['Previous','up',()=>pick(Math.max(0,selected-1))],['Next','down',()=>pick(Math.min(list.children.length-1,selected+1))]],Edit:[['Split layer','cut',press('proSplit')],['Delete layer','remove',press('proDelete')]],Finish:[['Clear selection','close',()=>pick(-1)]]},
 };
@@ -91,7 +91,7 @@ for(const [name,[label,ic]] of Object.entries(tools))add(label,ic,()=>choose(nam
 const scale=z=>()=>{by(z>1?'zoomIn':'zoomOut').click();by(z>1?'vpPlus':'vpMinus').click()};
 add('Zoom in','zoomin',scale(2));add('Zoom out','zoomout',scale(.5));add('Fit views (F)','fit',fit);rule();
 const state=(b,id)=>{const sync=()=>{b.setAttribute('aria-pressed',by(id).getAttribute('aria-pressed')||'false');b.disabled=by(id).disabled};new MutationObserver(()=>{sync();states()}).observe(by(id),{attributes:true});sync()};
-state(add('Wiggle traces','wiggle',press('toggleWiggle')),'toggleWiggle');state(add('Link cursors (L)','link',press('wsLink')),'wsLink');add('Inspect trace','trace',press('traceQC'));{const b=add('Well log','well',()=>logging());toggles.push([b,()=>root.classList.contains('pro-log')])}add('Display settings','display',()=>show('display'));
+state(add('Wiggle traces','wiggle',press('toggleWiggle')),'toggleWiggle');state(add('Link cursors (L)','link',press('wsLink')),'wsLink');add('Inspect trace','trace',press('traceQC'));{const b=add('Well log','well',()=>logging());toggles.push([b,()=>root.classList.contains('pro-log')])}toggles.push([add('Display settings','display',()=>displayPanel()),()=>displayShown()]);
 toolbar.append(results,by('wsPreset'));by('wsPreset').title='Saved layouts';document.body.append(by('wsExit'));
 // Show the slider that moves the current section.
 for(const [id,key] of [['ix','C'],['iy','I'],['slice','T']])by(id).closest('.slice-dragger').dataset.for=key;
@@ -112,7 +112,16 @@ const closer=make('button',{type:'button',innerHTML:icon('close'),title:'Close s
 const edit=make('form',{id:'proEdit',innerHTML:'<strong></strong><label>Top, m<input type="number" step="any" data-k="0"></label><label>Vp, m/s<input type="number" step="any" data-k="1"></label><label>Density, g/cm³<input type="number" step="any" data-k="2"></label><label>Vs, m/s<input type="number" step="any" data-k="3"></label><footer><button type="button" id="proSplit">Split layer</button><button type="button" id="proDelete">Delete</button></footer>'}),note=make('p');note.setAttribute('role','status');edit.append(note);
 const display=make('div',{id:'proDisplay'},by('advancedDisplay'),by('propertyDisplay'));
 aside.prepend(settings);ribbonTabs.Layer[1].append(edit);by('parameterScroll').after(display);by('advancedDisplay').open=true;by('propertyDisplay').open=true;
-function show(which){if(which==='display')return openTool('display');root.dataset.proPage=which;shell.reveal();mark()}
+// Display settings belong to the sections on screen, so they open beside them and never over them.
+let displayOnly=false;
+function displayPanel(){
+ const open=shell.docked()&&root.dataset.proPage==='display';
+ if(open){if(displayOnly)shell.parameters(false,false);else root.dataset.proPage='settings';displayOnly=false}
+ else{leaveTool();displayOnly=!shell.docked();root.dataset.proPage='display';if(displayOnly)shell.parameters(true,false)}
+ mark();states();
+}
+const displayShown=()=>shell.docked()&&root.dataset.proPage==='display';
+function show(which){if(which==='display'){if(!displayShown())displayPanel();return}displayOnly=false;root.dataset.proPage=which;shell.reveal();mark()}
 @@SEIS_INCLUDE:src/pro-tools.js@@
 function mark(){const p=one('.step-button[aria-selected=true]');settings.querySelector('strong').textContent=(root.dataset.proPage==='display'?'Display':regional()?'Regional model':(p?.textContent||'Model').replace(/\?.*$/s,'').trim())}
 for(const b of document.querySelectorAll('.step-button'))b.addEventListener('click',()=>{root.dataset.proPage='settings';setTimeout(mark)});

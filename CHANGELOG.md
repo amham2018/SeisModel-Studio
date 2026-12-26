@@ -1,5 +1,11 @@
 # Changelog
 
+## v10.3.1 — Faster gain, and display settings in the main window
+
+- **Display settings** opens beside the sections in the main window, no longer in a pop-up. The same button closes it.
+- Gain and palette recolour the section without sampling the data again. In a 1920-pixel window a gain step takes 17 ms instead of 112 ms.
+- The seismic preview in every window has its own gain slider.
+
 ## v10.3.0 — Every function in a window, and a right-click menu
 
 - Every function opens in its own window with its controls, the seismic and, if wanted, the velocity. Zoom, step through lines, hold **Before** to compare, or show a processed result.

@@ -593,6 +593,25 @@ function studioEventPreview(c,mode,x,y,o,s,arr){
 @@SEIS_INCLUDE:src/relief-orbit.js@@
 @@SEIS_INCLUDE:src/seismic-display.js@@
 @@SEIS_INCLUDE:src/result-viewer.js@@
+// Interpolated samples of the section on display. Gain, polarity and palette only recolour them.
+let sectionField=null;
+function studioField(keep,key,make){if(keep&&keep.key.length===key.length&&keep.key.every((v,i)=>v===key[i]))return keep;return {key,data:make()}}
+function studioInterpolate(at,xs,ys,cols,rows){
+ const rw=xs.length,rh=ys.length,out=new Float32Array(rw*rh);
+ for(let i=0;i<rw;i++){
+  const i0=Math.floor(xs[i]),i1=Math.min(cols-1,i0+1),fx=xs[i]-i0;let j0=-1,j1=-1,a=0,b=0;
+  for(let j=0;j<rh;j++){
+   const m=Math.floor(ys[j]);if(m!==j0){a=m===j1?b:(1-fx)*at(i0,m)+fx*at(i1,m);j0=m;j1=Math.min(rows-1,m+1);b=j1===m?a:(1-fx)*at(i0,j1)+fx*at(i1,j1)}
+   const f=ys[j]-m;out[j*rw+i]=a*(1-f)+b*f;
+  }
+ }
+ return out;
+}
+function studioRecolor(image,field,scale,lut){
+ const steps=32,n=255*steps,half=n/2,table=new Uint32Array(n+1),bytes=new Uint8Array(table.buffer),out=new Uint32Array(image.data.buffer);
+ for(let i=0;i<=n;i++){const p=i/steps,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;for(let k=0;k<3;k++)bytes[i*4+k]=Math.round(lut[lo*3+k]*(1-f)+lut[hi*3+k]*f);bytes[i*4+3]=255}
+ for(let i=0;i<field.length;i++){const a=field[i]*scale;out[i]=table[a>=1?n:a<=-1?0:((a+1)*half+.5)|0]}
+}
 function draw(forceSection=false){
  document.dispatchEvent(new Event('studio-draw'));
 const style=val('renderStyle'),map=val('display')==='Time slice';
@@ -630,22 +649,29 @@ if(paper){
  // Evaluate the displayed amplitude directly at backing-pixel centers, not a scaled CSS bitmap.
  const {image,left,top}=studioRaster(ctx,STUDIO_PLOT_LEFT,STUDIO_PLOT_TOP,W,H),rw=image.width,rh=image.height,slopes=relief?.slopes,lut=paletteLUT();
  const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(cols-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(rows-1,y0+(j+.5)*ny/rh-.5)));
- for(let j=0;j<rh;j++){
+ // Relief also keeps its shading, which does not depend on the gain.
+ const light=slopes?[slopes,reliefSettings.strength,reliefSettings.top,reliefSettings.bottom]:[];
+ sectionField=studioField(recoloring&&!isolated?sectionField:null,[arr,mode,x,y,o,s,x0,y0,nx,ny,rw,rh,...light],()=>studioInterpolate(at,xs,ys,cols,rows));
+ const field=sectionField.data,shaded=sectionField.shades,shades=shaded||(slopes?new Float32Array(rw*rh):null);
+ if(!slopes)studioRecolor(image,field,gain*pol/norm,lut);
+ else for(let j=0;j<rh;j++){
   const v=ys[j],j0=Math.floor(v),j1=Math.min(rows-1,j0+1),fy=v-j0;
   const mix=slopes&&v*step>=reliefSettings.top&&v*step<=reliefSettings.bottom?reliefSettings.strength:0;
   const materialGain=mix?norm/((1-fy)*slopes.materialScale[j0]+fy*slopes.materialScale[j1]):0;
   for(let i=0;i<rw;i++){
    const u=xs[i],i0=Math.floor(u),i1=Math.min(cols-1,i0+1),fx=u-i0;
-   const a=((1-fx)*amp(i0,j0)+fx*amp(i1,j0))*(1-fy)+((1-fx)*amp(i0,j1)+fx*amp(i1,j1))*fy;
-   const k=(j*rw+i)*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;
+   const n=j*rw+i,a=field[n]*gain*pol/norm,k=n*4,p=(Math.max(-1,Math.min(1,a))+1)*127.5,lo=Math.floor(p),hi=Math.min(255,lo+1),f=p-lo;
    if(mix){
+    if(!shaded){
     const m0=i0*rows,m1=i1*rows, scale=5*mix;
     const sx=slopes.x, sy=slopes.y, shadows=slopes.horizon;
     const dx=((1-fx)*sx[m0+j0]+fx*sx[m1+j0])*(1-fy)+((1-fx)*sx[m0+j1]+fx*sx[m1+j1])*fy;
     const dy=((1-fx)*sy[m0+j0]+fx*sy[m1+j0])*(1-fy)+((1-fx)*sy[m0+j1]+fx*sy[m1+j1])*fy;
     const horizon=((1-fx)*shadows[m0+j0]+fx*shadows[m1+j0])*(1-fy)
         +((1-fx)*shadows[m0+j1]+fx*shadows[m1+j1])*fy;
-    const shade=studioReliefShade(scale*dx,scale*dy,horizon,mix);
+    shades[n]=studioReliefShade(scale*dx,scale*dy,horizon,mix);
+    }
+    const shade=shades[n];
     // The signed seismic amplitude supplies the surface color and luminance.
     // Light and shadow modulate that image, so the relief follows the reflectors.
     const material=Math.tanh(.80*a*materialGain);
@@ -666,6 +692,7 @@ if(paper){
    image.data[k+3]=255;
   }
  }
+ sectionField.shades=shades;if(isolated)sectionField=null;
  ctx.putImageData(image,left,top);
 }
 if(traces){
@@ -704,7 +731,11 @@ viewInfo={at,cols,rows,mode,W,H,xi,yi};
 }
 studioWatchPlots(['view','model'],()=>{draw();model();});
 for(let id of ['renderStyle','reliefTop','reliefBottom','reliefStrength','traceSkip','wigglePen','wiggleOpacity','wiggleWidth','positiveColor','negativeColor','traceColor','polarity'])$(id).addEventListener('input',draw);
-for(let id of ['display','gain','palette','io'])$(id).addEventListener('input',()=>{draw();model()});
+for(let id of ['display','io'])$(id).addEventListener('input',()=>{draw();model()});
+// A fast slider sends many events for each screen frame. Draw the first one and the last one.
+let recolorFrame=0,recolorAgain=false,recoloring=false;
+function recolor(){if(recolorFrame){recolorAgain=true;return}recoloring=true;try{draw()}finally{recoloring=false}recolorFrame=requestAnimationFrame(()=>{recolorFrame=0;if(recolorAgain){recolorAgain=false;recolor()}})}
+for(const id of ['gain','palette'])$(id).addEventListener('input',recolor);
 function cursorUV(e){const p=studioPlotPointer($('view'),e);return [p.x-STUDIO_PLOT_LEFT,p.y-STUDIO_PLOT_TOP];}
 
 $('zoomIn').onclick=()=>changeZoom(zoom.zx*1.25,zoom.zy*1.25);$('zoomOut').onclick=()=>changeZoom(zoom.zx/1.25,zoom.zy/1.25);$('zoomReset').onclick=()=>{resetZoom();draw()};$('zoomX').oninput=()=>changeZoom(num('zoomX'),zoom.zy);$('zoomY').oninput=()=>changeZoom(zoom.zx,num('zoomY'));$('view').ondblclick=$('zoomReset').onclick;

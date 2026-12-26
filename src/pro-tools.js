@@ -18,7 +18,7 @@ function floatTool(){
   aside.querySelector('.pro-win-tools').append(s,b);toolView=studioPreview.attach(aside,{name:()=>'tool',share:.62});if(!shell.docked())aside.removeAttribute('popover');
  }
  if(!root.hasAttribute('data-tool-window')){
-  wasDocked=shell.docked();shell.float(true);aside.classList.add('pro-window');
+  wasDocked=shell.docked()&&!displayOnly;displayOnly=false;shell.float(true);aside.classList.add('pro-window');
   if(!aside.style.left){const x=(treeShown()?by('proExplorer').offsetWidth:0)+22,y=head.offsetHeight+48;studioWindows.place(aside,{left:x+'px',top:y+'px',width:Math.min(innerWidth-x-20,1060)+'px',height:Math.min(innerHeight-y-46,660)+'px'})}
   clampTool();toolView.open();
  }
@@ -30,12 +30,13 @@ let toolPlace=null;
 function closeTool(){const dock=wasDocked;leaveTool();if(dock)shell.parameters(true)}
 const openFloat=()=>{if(!shell.narrow()&&toolPlace&&!aside.getAttribute('style'))aside.setAttribute('style',toolPlace);return floatTool()};
 function named3(title,ic){if(!root.hasAttribute('data-tool-window'))return;toolTitle.textContent=title;aside.querySelector('.pro-win-icon').innerHTML=icon(ic)}
-// i is a settings page or 'display'. find returns the part to show, or nothing for the whole page.
+// i is a settings page. Display settings open beside the sections. find returns the part to show, or nothing for the whole page.
 function openTool(i,find,title,ic){
- openFloat();root.dataset.proPage=i==='display'?'display':'settings';
- if(i!=='display')shell.step(i);const part=!regional()&&find?.();isolate(part);mark();
+ if(i==='display'){show('display');return}
+ openFloat();root.dataset.proPage='settings';
+ shell.step(i);const part=!regional()&&find?.();isolate(part);mark();
  if(part&&shell.docked())part.scrollIntoView({block:'start'});
- named3(regional()&&i!=='display'?'Regional model':title||(i==='display'?'Display settings':toolName()),ic||(i==='display'?'display':regional()?'regional':toolIcons[i]));
+ named3(regional()?'Regional model':title||toolName(),ic||(regional()?'regional':toolIcons[i]));
 }
 const toolName=()=>(one('.step-button[aria-selected=true]')?.textContent||'Settings').replace(/\?.*$/s,'').trim();
 window.studioTool={open(){openFloat();mark();named3(regional()?'Regional model':toolName(),'gear')},whole(){whole();named3(regional()?'Regional model':toolName(),toolIcons[[...document.querySelectorAll('.step-button')].findIndex(b=>b.getAttribute('aria-selected')==='true')]||'gear')},leave:leaveTool,close:closeTool,show:openTool};

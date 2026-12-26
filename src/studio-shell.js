@@ -252,11 +252,11 @@ function float(on){
  placementSettings();resize();
 }
 const reveal=()=>{if(floating||inspectorVisible())return;narrow.matches||!window.studioTool?parameters(true):window.studioTool.open()};
-function parameters(on){
+function parameters(on,remember=true){
  if(floating)window.studioTool.leave();
  inspector.hidden=!on;right.setAttribute('aria-pressed',String(on));
  if(on&&narrow.matches)showRail(false);
- if(!narrow.matches){preferences.docked=on;persist()}placementSettings();resize();
+ if(!narrow.matches&&remember){preferences.docked=on;persist()}placementSettings();resize();
 }
 function refreshPanels(){
  showRail(!narrow.matches&&preferences.explorer!==false);

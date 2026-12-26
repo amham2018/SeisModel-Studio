@@ -306,7 +306,7 @@ try {
   if([1366,1024,390].includes(width)){
    await p.evaluate(()=>studioShell.layout('split'));
    for(const [panel,key] of [['advancedDisplay','palette'],['propertyDisplay','vpPalette']]){
-    await p.dispatchEvent('#proTools [aria-label="Display settings"]','click');
+    await p.evaluate(()=>studioTool.show('display'));
     const details=p.locator('#'+panel);
     await details.evaluate(n=>n.open=true);
     await p.click('#'+key+'Trigger');
