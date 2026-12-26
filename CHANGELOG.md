@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.5.0 — Labelled training data
+
+- **Training data** now writes fault, layer and relative-age labels on the same samples as the seismic, in depth or time. The metadata lists type, dip, dip direction and throw of every fault.
+- **Random faulted models** draws new geology for each model, in nine classes with chosen ranges of throw, dip and noise. **Preview a random model** shows one with its faults in red.
+- **Blind test** writes shuffled names and only the seismic. The answers are in separate files.
+- **Training data** has its own window under **Project**.
+- Batches arrive as a few larger ZIP files with an index table instead of one ZIP per model. Cancel keeps the finished models.
+- Repeated or folded layers of a geological history are no longer marked as bodies in the body mask.
+
 ## v10.4.4 — Well tie trace position
 
 - In the well tie window, a new trace position entered while the previous SEG-Y trace was still loading could be ignored. The last position is now always shown.

@@ -1,4 +1,4 @@
-# SeisModel Studio 10.4.4
+# SeisModel Studio 10.5.0
 
 ![Two spectrum windows drawn on the seismic section, with their spectra](docs/v10/spectrum-windows.png)
 
@@ -419,9 +419,26 @@ In **3D relief**, **Event height** sets the apparent height of reflector crests 
 
 ### ML dataset generation
 
-Choose 1–1000 realizations. Each ZIP is intended to contain noisy.npy, clean.npy, velocity.npy, density.npy, impedance.npy, body_mask.npy and metadata.json. The mask is binary occupancy of modeled geological bodies, not a per-facies or per-fault label. The seed is incremented per realization; geometry and selected preset are otherwise held fixed, so models are not independently randomized in all parameters. The clean reference keeps body-mode material contrasts while removing modeled seismic effects; verify pairs and material alignment before research use. Current batch synthesis uses direct trace generation rather than the complete lateral-correction pipeline.
+Open **Project → Training data** and choose 1–1000 models. The files arrive as ZIP archives of about 130 MB each, with one folder per model and an `index.csv`.
 
-Split labels are assigned by realization index (every tenth realization test; preceding realization validation; others train). This is not a leakage-safe geological split, and small batches may contain only training examples. Cancel is checked between realizations. Browser multi-download permission and available RAM/disk space may limit batches.
+| File | Content |
+|---|---|
+| `noisy.npy`, `clean.npy` | Seismic with all effects, and the reference without them |
+| `fault_id.npy` | 0 away from faults, otherwise the number of the fault in `metadata.json` |
+| `layer.npy` | 0 water, 1 uppermost layer and so on. 101 and up is rock made by a geological event |
+| `relative_age.npy` | Layer number plus the fraction of its thickness. Larger is older |
+| `velocity`, `shear`, `density`, `impedance`, `body_mask` | Rock properties and bodies on the depth grid |
+| `metadata.json` | Type, dip, dip direction and throw of every fault, the split and all settings |
+
+Fault, layer and age labels have the same axes and samples as the seismic, in depth or in two-way time. A fault is one or two samples wide.
+
+**Current model** keeps the geology and changes the noise. Labels cover faults drawn by hand and faults of the geological history. Faults that are built into a preset are not labelled, and the metadata says so. Imported grids have no labels.
+
+**Random faulted models** draws new geology for every model: layers, folds, tilt and one of nine classes (normal, reverse, thrust, listric, positive and negative flower, horst and graben, polygonal, no faults). Classes appear in equal numbers and in random order. Set the range of throw, dip and noise. Every tenth model is marked for testing and the one before it for validation.
+
+**Blind test** gives each model a random name. `blind_test` holds only the seismic and the survey. `answer_key` holds everything else.
+
+The random models are geometric, not mechanical, simulations. Test on field data before drawing conclusions about field data.
 
 ### Performance and validation
 

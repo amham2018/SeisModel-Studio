@@ -3,7 +3,7 @@
 // Folds, faults, erosion, salt, intrusions and fluids therefore act on everything older than themselves.
 // Kept in one function because trace workers receive its source text.
 function geologyHistoryLibrary(){
- const rad=Math.PI/180,types={},{sin,cos,tan,abs,max,min,exp,floor,sqrt,hypot,round,sign}=Math,TAU=2*Math.PI;
+ const rad=Math.PI/180,types={},{sin,cos,tan,atan2,abs,max,min,exp,floor,sqrt,hypot,round,sign}=Math,TAU=2*Math.PI;
  const clamp=(v,a,b)=>max(a,min(b,v)),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);},bell=t=>exp(-t*t);
  const hash=(i,j,k,s)=>{let h=s^Math.imul(i,0x9e3779b1)^Math.imul(j,0x85ebca6b)^Math.imul(k,0xc2b2ae35);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return ((h^h>>>15)>>>0)/4294967296;};
  // Smooth random field in −1…1 with unit spacing, and its sum over octaves.
@@ -41,40 +41,54 @@ function geologyHistoryLibrary(){
  g='Faults';
  const STRIKE=AZ(0,'Direction the fault dips towards (°)');
  // Hanging wall u·sin(dip) above the plane moves by the slip along the plane.
- const slide=(F,p,G,offset=0,dip=p.dip,slip=p.slip,top=0)=>{const C=cos(dip*rad),S=sin(dip*rad),cot=C/S;return q=>{
+ // Steps move points one after another. A step with a cut is a fault: side() tells the blocks apart before the step, 0 where the fault has no offset.
+ const steps=(list,down)=>({down,steps:list,map(q){for(const s of list)s(q);}}),cut=(move,type,dip,throw_,az,side)=>Object.assign(move,{cut:{type,dip,throw:throw_,az:((az||0)%360+360)%360,side}});
+ const style=(slip,dip)=>slip>0?'normal':slip<0?dip<=30?'thrust':'reverse':'strike-slip';
+ const slide=(F,p,G,offset=0,dip=p.dip,slip=p.slip,top=0,az=p.az)=>{const C=cos(dip*rad),S=sin(dip*rad),cot=C/S;
+  const side=q=>{let a=growth(q.z,G);if(p.span>0){const v=F.v(q)/(p.span/2);a*=max(0,1-v*v);}if(p.deep>0){const w=(q.z-top-p.deep/2)/(p.deep/2);a*=max(0,1-w*w);}return a<.05||!slip&&!p.lateral?0:F.u(q)-offset-(q.z-top)*cot>0?1:-1;};
+  return cut(q=>{
   const u=F.u(q)-offset,d=u-(q.z-top)*cot;if(d<=0)return;let a=1;
   if(p.span>0){const v=F.v(q)/(p.span/2);a*=max(0,1-v*v);}
   if(p.deep>0){const w=(q.z-top-p.deep/2)/(p.deep/2);a*=max(0,1-w*w);}
   if(p.drag>0)a*=1-.6*exp(-d/p.drag);if(p.reach>0)a*=exp(-d/p.reach);a*=growth(q.z,G);
-  F.move(q,-slip*a*C,-(p.lateral||0)*a);q.z-=slip*a*S;};};
+  F.move(q,-slip*a*C,-(p.lateral||0)*a);q.z-=slip*a*S;},style(slip,dip),dip,slip*S,az,side);};
  add('fault',g,'Fault with slip and drag','Planar fault. Positive slip is normal, negative is reverse and repeats beds. Slip can die out at a tip line.',[X(),Y,STRIKE,f('dip','Dip (°)',60,10,89.5),f('slip','Dip slip (m)',e=>round(.06*e.H),-10000,10000),f('lateral','Strike slip (m)',0,-50000,50000),f('span','Length along strike (m, 0 = endless)',0,0,5e5),f('deep','Height of faulted zone (m, 0 = endless)',0,0,30000),f('drag','Drag zone width (m)',0,0,5000),f('reach','Hanging-wall reach (m, 0 = endless)',0,0,1e5),GROW],(p,e)=>{
-  const m=slide(frame(p,e),p,grown(p,abs(p.slip)));return {down:max(0,p.slip),map:m};});
+  const m=slide(frame(p,e),p,grown(p,abs(p.slip)));return steps([m],max(0,p.slip));});
  add('listric',g,'Listric growth fault','Fault that flattens into a detachment, with a rollover anticline and growth wedge.',[X(35),Y,STRIKE,f('dip','Dip at surface (°)',65,20,85),f('base','Detachment depth (m)',e=>round(.75*e.H),50,30000),f('slip','Extension (m)',e=>round(.12*e.H),0,30000),f('span','Length along strike (m, 0 = endless)',0,0,5e5)],(p,e)=>{
   const F=frame(p,e),t=tan(p.dip*rad),z=u=>u>0?p.base*(1-exp(-u*t/p.base)):0;
-  return {down:p.base,map(q){const u=F.u(q);if(u<=0||q.z>=z(u))return;const v=p.span>0?max(0,1-(F.v(q)/(p.span/2))**2):1,h=p.slip*v;F.move(q,-h,0);q.z-=z(u)-z(u-h);}};});
+  const V=q=>p.span>0?max(0,1-(F.v(q)/(p.span/2))**2):1;
+  return steps([cut(q=>{const u=F.u(q);if(u<=0||q.z>=z(u))return;const h=p.slip*V(q);F.move(q,-h,0);q.z-=z(u)-z(u-h);},'listric',p.dip,z(p.slip),p.az,q=>{if(V(q)<.05||!p.slip)return 0;const u=F.u(q);return u>0&&q.z<z(u)?1:-1;})],p.base);});
  add('blocks',g,'Fault blocks','Array of faults as tilted dominoes, horsts and grabens, or steps.',[X(15),Y,STRIKE,f('style','Pattern','Horst and graben',0,0,['Horst and graben','Domino','Steps']),f('count','Faults',5,1,40),f('space','Spacing (m)',e=>round(.15*e.L),20,1e5),f('dip','Dip (°)',60,20,85),f('slip','Dip slip (m)',e=>round(.05*e.H),0,5000),f('vary','Slip variation (%)',30,0,100),SEED,GROW],(p,e)=>{
   const F=frame(p,e),s=seedOf(p,e),list=[],horst=p.style==='Horst and graben',G=grown(p,p.slip),B=frame(p,e,(p.az||0)+180);
-  for(let i=0;i<round(p.count);i++){const slip=p.slip*(1+p.vary/100*(2*hash(i,3,4,s)-1)),at=p.space*(i+.25*(hash(i,1,2,s)-.5));list.push(horst&&i%2?slide(B,{},G,-at,p.dip,slip):slide(F,{},G,at,p.dip,slip));}
+  for(let i=0;i<round(p.count);i++){const slip=p.slip*(1+p.vary/100*(2*hash(i,3,4,s)-1)),at=p.space*(i+.25*(hash(i,1,2,s)-.5));list.unshift(horst&&i%2?slide(B,{},G,-at,p.dip,slip,0,(p.az||0)+180):slide(F,{},G,at,p.dip,slip,0,p.az));}
   const turn=p.style==='Domino'?p.slip*sin(p.dip*rad)/p.space:0,end=(round(p.count)-1)*p.space;
-  return {down:p.slip*(horst?1:p.style==='Domino'?2:round(p.count)),map(q){for(let i=list.length;i--;)list[i](q);if(turn)q.z+=clamp(F.u(q)+p.space/2,0,end+p.space)*turn;}};});
+  if(turn)list.push(q=>{q.z+=clamp(F.u(q)+p.space/2,0,end+p.space)*turn;});return steps(list,p.slip*(horst?1:p.style==='Domino'?2:round(p.count)));});
  add('relay',g,'Relay ramp','Two overlapping fault segments that hand slip from one to the other. Best seen in 3D.',[X(45),Y,STRIKE,f('dip','Dip (°)',60,20,85),f('slip','Dip slip (m)',e=>round(.06*e.H),0,5000),f('span','Segment length (m)',e=>round(.7*max(e.W,e.L/2)),50,2e5),f('gap','Distance between segments (m)',e=>round(.08*e.L),10,50000),f('over','Overlap (%)',30,0,90)],(p,e)=>{
-  const F=frame(p,e),half=p.span*(1-p.over/100)/2,part=(o,side)=>slide({u:F.u,v:q=>F.v(q)-side*half,move:F.move},p,0,o),a=part(0,-1),b=part(p.gap,1);return {down:2*p.slip,map(q){b(q);a(q);}};});
+  const F=frame(p,e),half=p.span*(1-p.over/100)/2,part=(o,side)=>slide({u:F.u,v:q=>F.v(q)-side*half,move:F.move},p,0,o);return steps([part(p.gap,1),part(0,-1)],2*p.slip);});
  // Displacement over a staircase thrust by vertical shear. Heights are kept relative to the thrust surface.
- const ramp=(F,at,low,high,dip,slip)=>{const w=(low-high)/tan(dip*rad),z=u=>low-(low-high)*clamp((u-at)/w,0,1);return q=>{const u=F.u(q),top=z(u);if(q.z>=top)return;const old=z(u-slip);F.move(q,-slip,0);q.z+=old-top;};};
+ const ramp=(F,at,low,high,dip,slip,az)=>{const w=(low-high)/tan(dip*rad),z=u=>low-(low-high)*clamp((u-at)/w,0,1);return cut(q=>{const u=F.u(q),top=z(u);if(q.z>=top)return;const old=z(u-slip);F.move(q,-slip,0);q.z+=old-top;},'thrust',dip,-min(low-high,slip*tan(dip*rad)),(az||0)+180,q=>slip?q.z<z(F.u(q))?1:-1:0);};
  const THRUST=AZ(0,'Transport direction (°)');
- add('thrust',g,'Ramp-flat thrust','Thrust that climbs from a lower to an upper detachment. It stacks beds and builds a ramp anticline.',[X(40),Y,THRUST,f('base','Lower detachment depth (m)',e=>round(.7*e.H),20,30000),f('top','Upper detachment depth (m)',e=>round(.3*e.H),0,30000),f('dip','Ramp dip (°)',28,8,60),f('slip','Displacement (m)',e=>round(.12*e.L),0,1e5)],(p,e)=>({down:0,map:ramp(frame(p,e),0,p.base,min(p.top,p.base-1),p.dip,p.slip)}));
+ add('thrust',g,'Ramp-flat thrust','Thrust that climbs from a lower to an upper detachment. It stacks beds and builds a ramp anticline.',[X(40),Y,THRUST,f('base','Lower detachment depth (m)',e=>round(.7*e.H),20,30000),f('top','Upper detachment depth (m)',e=>round(.3*e.H),0,30000),f('dip','Ramp dip (°)',28,8,60),f('slip','Displacement (m)',e=>round(.12*e.L),0,1e5)],(p,e)=>steps([ramp(frame(p,e),0,p.base,min(p.top,p.base-1),p.dip,p.slip,p.az)],0));
  add('imbricate',g,'Imbricate thrust stack','Series of thrusts from one detachment, as in fold belts and deepwater toe thrusts.',[X(25),Y,THRUST,f('count','Thrusts',4,1,20),f('space','Spacing (m)',e=>round(.15*e.L),20,1e5),f('base','Detachment depth (m)',e=>round(.7*e.H),20,30000),f('top','Upper level (m)',e=>round(.1*e.H),0,30000),f('dip','Ramp dip (°)',35,10,60),f('slip','Displacement of each (m)',(e,p)=>round(.3*p.space),0,50000)],(p,e)=>{
-  const F=frame(p,e),n=round(p.count),list=Array.from({length:n},(_,i)=>ramp(F,i*p.space,p.base,min(p.top,p.base-1),p.dip,p.slip));return {down:0,map(q){for(const m of list)m(q);}};});
+  const F=frame(p,e),n=round(p.count),list=Array.from({length:n},(_,i)=>ramp(F,i*p.space,p.base,min(p.top,p.base-1),p.dip,p.slip,p.az));return steps(list,0);});
  add('trishear',g,'Fault-propagation fold','Fold ahead of a growing thrust tip, from the trishear velocity field.',[X(45),Y,THRUST,f('tip','First tip depth (m)',e=>round(.75*e.H),10,30000),f('dip','Fault dip (°)',35,10,80),f('slip','Slip (m)',e=>round(.15*e.H),0,10000),f('ratio','Propagation / slip',2,0,8),f('apex','Triangle half-angle (°)',35,10,70)],(p,e)=>{
   const F=frame(p,e),C=cos(p.dip*rad),S=sin(p.dip*rad),m=tan(p.apex*rad),n=24,d=p.slip/n;
   // Tip coordinates: x up the fault, y above it. Steps run backwards in time.
-  return {down:0,map(q){const u=F.u(q);let x=u*C-(q.z-p.tip)*S,y=u*S+(q.z-p.tip)*C;y=-y;const x0=x,y0=y;
+  const end=p.ratio*p.slip;
+  return steps([cut(q=>{const u=F.u(q);let x=u*C-(q.z-p.tip)*S,y=u*S+(q.z-p.tip)*C;y=-y;const x0=x,y0=y;
    for(let i=n;i-->0;){const at=p.ratio*d*(i+.5),X=x-at,w=X*m;let a=0,b=0;if(X<=0)a=y>0?1:0;else if(y>=w)a=1;else if(y>-w){const r=y/w;a=(r+1)/2;b=m/4*(r*r-1);}x-=a*d;y-=b*d;}
-   const dx=x-x0,dy=y0-y;F.move(q,dx*C+dy*S,0);q.z+=-dx*S+dy*C;}};});
+   const dx=x-x0,dy=y0-y;F.move(q,dx*C+dy*S,0);q.z+=-dx*S+dy*C;},p.dip<=30?'thrust':'reverse',p.dip,-p.slip*S,(p.az||0)+180,q=>{const u=F.u(q);return !p.slip||u*C-(q.z-p.tip)*S>=end?0:u*S+(q.z-p.tip)*C<0?1:-1;})],0);});
  add('flower',g,'Strike-slip flower structure','Vertical wrench fault that splays upwards. Positive throw lifts the wedge, negative drops it.',[X(),Y,AZ(0,'Azimuth across the fault (°)'),f('throw','Uplift of the core (m)',e=>round(.07*e.H),-3000,3000),f('width','Width at surface (m)',e=>round(.25*e.L),20,50000),f('base','Depth where splays join (m)',e=>round(.85*e.H),50,30000),f('count','Splays on each side',3,1,8),f('lateral','Strike slip (m)',e=>round(.05*e.L),-1e5,1e5)],(p,e)=>{
-  const F=frame(p,e),n=round(p.count);return {down:abs(p.throw),map(q){const u=F.u(q),w=p.width/2*sqrt(max(0,1-q.z/p.base)),r=w>0?abs(u)/w:9;if(r<1)q.z+=p.throw*(1-floor(n*r)/n);if(u>0)F.move(q,0,-p.lateral);}};});
+  const F=frame(p,e),n=round(p.count),half=q=>p.width/2*sqrt(max(0,1-q.z/p.base)),type=p.throw>0?'positive flower':'negative flower',list=[];
+  // Splays from the outside in, right then left, and the trunk where the walls slide past each other.
+  if(p.throw)for(let i=n;i>0;i--)for(const s of [1,-1])list.push(cut(()=>{},type,round(atan2(p.base,p.width/2*i/n)/rad),-p.throw/n,(p.az||0)+(s>0?180:0),q=>{const w=half(q);return w>0?s*F.u(q)<w*i/n?1:-1:0;}));
+  if(p.lateral)list.push(cut(()=>{},'strike-slip',90,0,p.az,q=>F.u(q)>0?1:-1));
+  return steps([...list,q=>{const u=F.u(q),w=half(q),r=w>0?abs(u)/w:9;if(r<1)q.z+=p.throw*(1-floor(n*r)/n);if(u>0)F.move(q,0,-p.lateral);}],abs(p.throw));});
  add('polygonal',g,'Polygonal faults','Small faults in many directions inside one shaly interval.',[f('top','Top of tier (m)',e=>round(.25*e.H),0,30000),f('base','Base of tier (m)',e=>round(.45*e.H),1,30000),f('cell','Block size (m)',e=>round(.05*e.L),10,10000),f('throw','Throw (m)',e=>round(.012*e.H),0,500),SEED],(p,e)=>{
-  const s=seedOf(p,e),mid=(p.top+p.base)/2,half=max(1,(p.base-p.top)/2);return {down:p.throw,map(q){const t=(q.z-mid)/half;if(abs(t)>=1)return;const x=(q.x+(q.z-mid)*.45)/p.cell,y=q.y/p.cell,i=floor(x),j=floor(y);let best=9,a=0;for(let m=-1;m<2;m++)for(let n=-1;n<2;n++){const d=hypot(i+m+.15+.7*hash(i+m,j+n,1,s)-x,j+n+.15+.7*hash(i+m,j+n,2,s)-y);if(d<best){best=d;a=hash(i+m,j+n,3,s);}}q.z+=(2*a-1)*p.throw*(1-t*t);}};});
+  const s=seedOf(p,e),mid=(p.top+p.base)/2,half=max(1,(p.base-p.top)/2);
+  // Nearest cell centre: its random number and its index.
+  const cell=q=>{const x=(q.x+(q.z-mid)*.45)/p.cell,y=q.y/p.cell,i=floor(x),j=floor(y);let best=9,a=0,id=0;for(let m=-1;m<2;m++)for(let n=-1;n<2;n++){const d=hypot(i+m+.15+.7*hash(i+m,j+n,1,s)-x,j+n+.15+.7*hash(i+m,j+n,2,s)-y);if(d<best){best=d;a=hash(i+m,j+n,3,s);id=((i+m)*211+(j+n)*3)&16383;}}return [a,id+1];};
+  return steps([cut(q=>{const t=(q.z-mid)/half;if(abs(t)<1)q.z+=(2*cell(q)[0]-1)*p.throw*(1-t*t);},'polygonal',round(atan2(1,.45)/rad),2*p.throw,0,q=>{const t=(q.z-mid)/half;return t*t>.95||!p.throw?0:cell(q)[1];})],p.throw);});
 
  // ── Salt and mobile rock ──
  g='Salt & mobile shale';
@@ -210,7 +224,7 @@ function geologyHistoryLibrary(){
   // Between bins the beds are straight, except across a fault.
   const at=k=>!b2?b[k]:abs(b2[k]-b[k])>1.2*c.dx?(u<.5?b[k]:b2[k]):b[k]*(1-u)+b2[k]*u;
   let k=-1,l=layers.length;while(l-k>1){const m=(k+l)>>1;if(q.z<at(m))l=m;else k=m;}const top=k<0?0:at(k);
-  o.k=k;o.t=q.z-top;if(k<0){o.v=2000;o.r=2;}else{o.v=layers[k][1];o.r=layers[k][2];o.s=layers[k][3]||0;}
+  o.k=k;o.t=q.z-top;o.next=k<layers.length-1?at(k+1):0;if(k<0){o.v=2000;o.r=2;}else{o.v=layers[k][1];o.r=layers[k][2];o.s=layers[k][3]||0;}
  }
  function trace(m,x,y,z,o,home){
   const {events,q,saved}=m;q.x=x;q.y=y;q.z=z;let i=events.length-1;o.t=0;
@@ -218,6 +232,17 @@ function geologyHistoryLibrary(){
   if(i<0){original(m,q,o,home);o.name='';}
   for(let j=i+1;j<events.length;j++)events[j].tint?.(saved[j],o);
   o.v=clamp(o.v,340,9000);o.r=clamp(o.r,.5,5);if(o.s>=o.v*.86)o.s=o.v*.8;return o;
+ }
+ // Fault surfaces of a model, youngest first, and labels at one point: layer or event, relative age, and the side of every fault.
+ function faults(c){const out=[];for(const a of [...model(c).events].reverse())for(const s of a.steps||[])if(s.cut){const {side,...info}=s.cut;out.push({event:a.name,...info});}return out;}
+ // Rock made by event n (oldest first) has layer 100+n and an age between 0 and 1. Original layers have ages from 1, youngest first.
+ function label(c,x,y,z,sides,o={}){
+  const m=model(c),{events}=m,q=m.q,none={};q.x=x*c.dx;q.y=y*c.dy;q.z=z;sides.fill(0);let n=0,i=events.length-1;o.k=-1;
+  for(;i>=0;i--){const a=events[i];if(a.fill&&a.fill(q,none))break;if(a.steps)for(const s of a.steps){if(s.cut)sides[n++]=s.cut.side(q);s(q);}else a.map?.(q);}
+  o.n=n;o.x=q.x;o.y=q.y;o.z=q.z;
+  if(i>=0){o.k=-2;o.layer=100+i+1;o.age=(events.length-i)/(events.length+1);return o;}
+  original(m,q,o,{x:x*c.dx,y:y*c.dy,b:layersAt(m,x,y)});
+  const L=c.layers,k=o.k,thick=k<0?L[0][0]:k<L.length-1?L[k+1][0]-L[k][0]:L.at(-1)[0]/L.length;o.layer=k+2;o.age=k+2+clamp(o.t/max(1,o.next?o.next-(q.z-o.t):thick),0,.999);return o;
  }
  const same=(a,b)=>a.k===b.k&&abs(a.v-b.v)<.01&&abs(a.r-b.r)<1e-5,copy=o=>({k:o.k,v:o.v,r:o.r,s:o.s,q:o.q,name:o.name});
  // Vertical profile at a bin: interfaces, and intervals where the rock is not the layer that the interfaces imply.
@@ -271,6 +296,6 @@ function geologyHistoryLibrary(){
    for(const [k,v] of Object.entries(own))p[k]=typeof v==='function'?v(e,top):v;list.push(create(type,c,p));}
   return list;
  };
- return {types,rocks,scenarios,scenario,create,read,on,model,trace,column,material,bottom,slowest,scene};
+ return {types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,material,bottom,slowest,scene};
 }
 const geologyHistory=geologyHistoryLibrary();

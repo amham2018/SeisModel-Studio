@@ -25,7 +25,7 @@ const dark=()=>{const t=by('bTheme');t.value=root.dataset.theme==='dark'?'studio
 const importGrid=()=>openTool(1,()=>{by('earthGridTab').click();return by('rdImport').closest('details')},'Import grid','importing');
 const ribbon={
  Project:{Project:[['Open','open',press('workflowLoad')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')]],
-  Data:[['Import grid','importing',()=>importGrid()],['Export','export',page(4)]],
+  Data:[['Import grid','importing',()=>importGrid()],['Export','export',page(4)],['Training data','library',()=>studioMenu.functions.Project.find(a=>a[0]==='Training data')[2]()]],
   Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Effects','effects',page(3)]],
   Results:[['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
   Application:[['All commands','all',press('wsCommands')],['Preferences','gear',press('wsPreferences')],['Help','help',press('studioHelpTab')]]},
