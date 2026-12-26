@@ -1,5 +1,7 @@
 # SeisModel Studio 10.2.0
 
+![Two spectrum windows drawn on the seismic section, with their spectra](docs/v10/spectrum-windows.png)
+
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
 [7.1 features, screenshots and scientific limits](docs/v71/README.md)
@@ -20,6 +22,14 @@
 
 A loaded log is drawn in orange beside the model log. Exports: time–depth table, tie and wavelet as CSV. Limits: vertical wells and normal incidence. Logs stay in the open page and are not stored in the project. A least-squares wavelet can fit noise, so compare its length with the tie window.
 
+![Well tie window with logs, synthetic, seismic and correlation](docs/v10/well-tie.png)
+
+Earth layers built from the log, with the loaded log in orange beside the model log:
+
+![Earth model built from a well log](docs/v10/model-from-log.png)
+
+The well shown is made-up demonstration data.
+
 ### Spectrum
 
 **Spectrum** opens over the main window and over the wavelet, transform, effects, comparison, wave-equation, trace, 3D and well tie windows. It shows amplitude, amplitude in dB, power and phase of up to four curves at once, with peak, mean frequency, −6 and −20 dB bands, a common cursor, and CSV and PNG export. **Data** limits it to the visible area, one trace or chosen windows.
@@ -29,6 +39,14 @@ To compare windows, press **S** or the spectrum button above the section and dra
 - Amplitude is one-sided: a sine wave of amplitude A reads A. Power is a density that adds up to the mean square.
 - Depth sections are shown in cycles/km, or in Hz as f = v·k/2 with the stated velocity.
 - Phase is relative to time zero of a wavelet, and otherwise to the envelope peak or the window start. For several traces it is the phase of their average.
+
+![Spectrum window open over the well tie](docs/v10/well-tie-spectrum.png)
+
+### Windows
+
+All windows share one title bar. Drag it to move a window, pull the corner to resize it, or enlarge it with one click.
+
+![Effects, transform, trace, geology, source and laboratory windows](docs/v10/windows.png)
 
 ### Panels and viewing tools
 
