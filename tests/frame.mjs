@@ -42,7 +42,7 @@ async function commands(){
    await p.evaluate(()=>{if(document.documentElement.dataset.focus)$('wsExit').click();document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelectorAll(':popover-open').forEach(d=>d.hidePopover())});
   }
  }
- assert(count>60);assert.deepEqual([...seen].map(Number).sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i),'Every settings page has a command');assert.deepEqual(errors,[]);
+ assert(count>60);assert.deepEqual([...seen].map(Number).sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i).filter(i=>i!==2),'Every settings page has a command, and page 2 opens as the Method and Wavelet windows');assert.deepEqual(errors,[]);
 }
 async function small(){
  const {p,errors}=await open(390,844);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

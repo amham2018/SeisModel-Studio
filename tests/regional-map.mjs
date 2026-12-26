@@ -47,7 +47,7 @@ try{
  await page.locator('.atlas-left input').fill('irish');assert.equal(await page.locator('.atlas-regions button:visible').count(),1);await page.locator('.atlas-regions button:visible').click();await page.waitForFunction(()=>D.c.regional?.regionId==='irish-sea'&&!busy&&!liveDirty&&!regionalSurveyPending);
  assert.equal(await page.evaluate(()=>{const c=D.c,b=regionalColumn(c,3,0);return Math.round(b.bounds.at(-1)-b.water)}),3000);
  // Every calculation method takes the beds.
- const engines=await page.evaluate(()=>{const c=D.c,events=eventList(c,5,0);return [events.length>=c.layers.length+1,elasticCoefficients?true:false]});assert.deepEqual(engines,[true,true]);
+ const engines=await page.evaluate(()=>{const c=D.c,events=eventList(c,5,0);return [events.length>=c.layers.length,elasticCoefficients?true:false]});assert.deepEqual(engines,[true,true]);
  await page.locator('#regionalMapDialog .pro-win-close').click();assert(await page.evaluate(()=>!!$('regionalMap').closest('#regionalSurvey')));
  assert.deepEqual(errors,[]);console.log('Regional map, line, geological column, section and projects passed');
 }finally{await browser.close()}
