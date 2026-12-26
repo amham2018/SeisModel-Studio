@@ -11,10 +11,17 @@ async function studioApplyProject(source, options = {}) {
         const active = () => busy || labJobActive || traceExportBusy || largeProcessing;
         if (active()) throw Error('Finish active operations before loading a project');
         if (source instanceof File) {
-            if (source.size > 45*1048576) throw Error('Project file exceeds 45 MiB');
-            studioCheckAllocation(source.size*6,'Project import');
             options.filename=source.name;
-            source=await source.text();
+            const packed=new Uint8Array(await source.slice(0,2).arrayBuffer());
+            if (packed[0]===31 && packed[1]===139) {
+                const {text,grid}=await studioProjectPack.read(source);
+                source=text;
+                options.grid=grid;
+            } else {
+                if (source.size > 45*1048576) throw Error('Project file exceeds 45 MiB');
+                studioCheckAllocation(source.size*6,'Project import');
+                source=await source.text();
+            }
         }
         const {c,nextBodies,nextFaults} = normalizeProject(JSON.parse(source));
         const picks=window.studioInterpretation.validate(c.interpretation);
@@ -25,7 +32,7 @@ async function studioApplyProject(source, options = {}) {
             nextFaults.length = 0;
             c.geoHetero = c.geoCyclic = c.geoCompact = c.geoPressure = 0;
         }
-        const nextGrid = c.externalGrid ? await projects.relink(c.externalGrid) :
+        const nextGrid = c.externalGrid ? await projects.relink(c.externalGrid,options.grid) :
             c.benchmarkGrid === undefined ? null : await readBenchmarkGrid(c.benchmarkGrid);
         if (nextGrid && (nextRegional.enabled || c.dim !== (nextGrid.ny === 1 ? '2D' : '3D') ||
             (nextGrid.dx!==undefined && c.dx !== nextGrid.dx) || c.nx !== nextGrid.nx || c.ny !== nextGrid.ny ||

@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.7.0 — Share, cite and complete project files
+
+- **Project → Share and cite**: a link that opens the model, a picture with clean axes, a run report, and the citation as text or BibTeX.
+- Short links open the 13 geological scenarios, for example `online.html?example=salt-basin-with-diapirs`.
+- **Save** stores an imported grid inside the project file (`.seismodel`), with its density, shear and anisotropy. Settings-only JSON files still open.
+- The site has a description and a preview picture for search engines and social media, and the repository has a citation file.
+
 ## v10.6.1
 
 - Track titles in the well panel no longer overlap. A narrow track shows a short name: Rho, AI or Syn.

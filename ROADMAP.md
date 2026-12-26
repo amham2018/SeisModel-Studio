@@ -1,11 +1,11 @@
 # SeisModel Studio — development roadmap
 
-## After v10.6
+## After v10.7
 
 | Priority | Next development |
 |---|---|
 | 1 | Every model, body and anisotropy option in every method and the command line |
-| 2 | Projects that store imported grids, and a run report with versions, parameters and seeds |
+| 2 | Several wells with deviated paths, tops and checkshots, saved in the project |
 | 3 | 3D wave equation with GPU or desktop computation |
 
 The sections below are the history of earlier versions.

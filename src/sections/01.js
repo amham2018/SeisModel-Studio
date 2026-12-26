@@ -408,6 +408,7 @@ async function labJobTick(fraction,detail){labJobUpdate(fraction,detail);await l
 const STUDIO_PLOT_LEFT=58,STUDIO_PLOT_TOP=24,STUDIO_PLOT_BOTTOM=29,STUDIO_MODEL_RIGHT=65;
 function studioPlotDark(canvas){return document.documentElement.dataset.theme==='dark';}
 function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',selectedLabel='',selectedX=0,legend=null}){
+ cv.plotAxes={w,h,L,T,R,B,xlabel,ylabel,xTicks,yTicks,legend};
  const ns='http://www.w3.org/2000/svg',svg=cv.parentElement.querySelector('.studio-native-axes');
  if(!svg)return;
  const bg='var(--panel)',ink='var(--textStrong)';

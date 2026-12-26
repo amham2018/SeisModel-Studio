@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use SeisModel Studio in your work, please cite it as below.
+type: software
+title: SeisModel Studio
+version: 10.7.0
+date-released: 2026-12-26
+authors:
+  - family-names: Hamdane
+    given-names: Ameur
+url: https://amham2018.github.io/SeisModel-Studio/
+repository-code: https://github.com/amham2018/SeisModel-Studio
+abstract: Browser-based geological earth modelling and synthetic seismic.
+keywords:
+  - seismic modelling
+  - synthetic seismic
+  - structural geology
+  - wave equation
+  - geophysics

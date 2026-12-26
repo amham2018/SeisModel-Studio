@@ -14,12 +14,12 @@ ui.innerHTML=`
         <button type="button" id="projectSaveAs" class="primary">Save as…</button>
     </div>
     <div class="project-row">
-        <button type="button" id="projectLoad">Open JSON…</button>
+        <button type="button" id="projectLoad">Open file…</button>
         <button type="button" id="projectDownload">Save project JSON</button>
         <label><input id="projectAutosave" type="checkbox" checked> Autosave on this device</label>
     </div>
     <p>Includes settings, regional horizons, benchmark references bookmarks, processing steps and interpretation sets.
-    Keep imported velocity files for relinking. Export generated data and Lab results separately.</p>
+    Save and Save as put an imported grid into the project file (.seismodel). The JSON file holds settings only, so keep the grid file with it. Export generated data and Lab results separately.</p>
     <div id="projectMessage" role="status"></div>
     <div class="project-head"><h3>Local snapshots</h3></div>
     <div class="project-row">
@@ -36,7 +36,7 @@ document.body.append(ui);
 const id=()=>crypto.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 const cleanName=s=>typeof s==='string'?s.trim().slice(0,80):'';
 const note=s=>$('projectMessage').textContent=s;
-const filename=name=>(name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,'-').trim()||'seismodel_project')+'.json';
+const filename=(name,end='.json')=>(name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,'-').trim()||'seismodel_project')+end;
 const auto=$('projectAutosave');
 try{auto.checked=localStorage.getItem('seismodel.autosave')!=='off';}catch{}
 let libraryId=id();
@@ -148,7 +148,7 @@ async function travel(back){
         remember(to,previous);
     }finally{writing=false;paint();}
 }
-function save(asCopy=false){
+async function save(asCopy=false,withGrid=false){
     try{
         flush();
         const name=asCopy?cleanName($('projectName').value):projectName;
@@ -156,15 +156,19 @@ function save(asCopy=false){
         studioCheckAllocation(studioTrackedBytes([regionalState])*8,'Project export');
         const text=asCopy?JSON.stringify({...JSON.parse(capture(name)),libraryId:id()}):capture(name);
         if(new Blob([text]).size>45*1048576)throw Error('The project exceeds the 45 MiB import limit. Reduce regional grid size.');
-        download(filename(name),[text],'application/json');
+        const before=current,grid=withGrid&&researchGrid&&!researchGrid.benchmarkId?researchGrid:null,file=filename(name,grid?'.seismodel':'.json');
+        if(grid){studioCheckAllocation(grid.values.byteLength*2,'Project export');feedback('Packing the grid…');}
+        download(file,[grid?await studioProjectPack.write(text,grid):text],grid?'application/gzip':'application/json');
         if(asCopy){
             projectId=id();libraryId=JSON.parse(text).libraryId;
             projectName=name;
             history=[];future=[];
         }
-        saved=current=text;
+        // Edits made while a grid was packed stay unsaved.
+        saved=text;
+        if(current===before)current=text;
         persist('recent',text);
-        feedback('Downloaded '+filename(name)+(researchGrid&&!researchGrid.benchmarkId?' / Keep the original velocity file to reopen.':''));
+        feedback('Downloaded '+file+(grid?' / Includes the imported grid.':researchGrid&&!researchGrid.benchmarkId?' / Keep the original velocity file to reopen.':''));
         if(asCopy)ui.close();
     }catch(error){feedback('Project save error: '+error.message,true);}
 }
@@ -357,11 +361,12 @@ async function list(){
         }
     }catch{host.replaceChildren(node('p','This browser cannot access local project storage.'));}
 }
-async function relink(meta){
+async function relink(meta,stored){
     if(typeof meta.name!=='string'||![meta.nx,meta.ny,meta.nz,meta.size].every(v=>Number.isSafeInteger(v)&&v>0)||
        ![meta.dz,meta.rho].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid velocity file reference');
     const matches=g=>g&&['nx','ny','nz','size','dz','rho','units'].every(k=>meta[k]===g[k])&&
         (meta.sha256?meta.sha256===g.sha256:g.name===meta.name);
+    if(stored){if(!matches(stored))throw Error('The grid in the project file does not match its settings.');return stored;}
     if(matches(researchGrid))return researchGrid;
     const dialog=document.createElement('dialog');
     dialog.id='projectRelink';
@@ -412,7 +417,7 @@ $('projectRename').onclick=()=>{
     flush();projectName=name;changed(true);
     note('Project renamed');
 };
-$('projectSaveAs').onclick=()=>save(true);
+$('projectSaveAs').onclick=()=>save(true,true);
 $('projectSnapshot').onclick=()=>{
     try{
         const label=cleanName($('projectSnapshotName').value)||'Snapshot '+new Date().toLocaleTimeString();
@@ -425,7 +430,7 @@ auto.onchange=()=>{
     if(auto.checked){flush();if(current)persist('draft',current);}
     else note('Autosave paused. Existing local copies remain available.');
 };
-const commands={open:()=>open(),save:()=>save(),saveAs:()=>open(true),undo:()=>travel(true),redo:()=>travel(false)};
+const commands={open:()=>open(),save:()=>save(false,true),saveAs:()=>open(true),undo:()=>travel(true),redo:()=>travel(false)};
 async function latestProjects(){
     const entries=await database('list');
     const latest=new Map();

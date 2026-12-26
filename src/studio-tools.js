@@ -125,7 +125,7 @@ const save=button('Save project (.json)',()=>window.studioProjects?window.studio
 save.id='stSaveProject';
 const project=document.createElement('section');
 project.className='st-file-group wide';
-project.innerHTML='<strong>Project file</strong><p>Includes model settings, regional horizons, benchmark references and named picks. Reattach imported grids when reopening. Export generated data and lab results separately.</p>';
+project.innerHTML='<strong>Project file</strong><p>Includes model settings, regional horizons, benchmark references and named picks. An imported grid is saved inside the project file. Export generated data and lab results separately.</p>';
 const load=by('load');
 project.append(save,load);
 const files=document.createElement('strong');

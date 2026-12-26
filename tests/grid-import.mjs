@@ -39,7 +39,7 @@ try{
  assert.deepEqual([r.grid.nx,r.grid.ny,r.grid.nz,r.grid.dz,r.dx,r.dim],[30,1,60,12.5,12.5,'2D'],r.text);
  assert(Math.abs(r.first-1500)<.01&&Math.abs(r.second-1510)<.01&&Math.abs(r.last-2970)<.01,JSON.stringify(r));
  // Projects record the file and reject anything else on reopening.
- const pending=page.waitForEvent('download');await page.evaluate(()=>$('save').click());
+ const pending=page.waitForEvent('download');await page.evaluate(()=>$('projectDownload').click());
  const project=await readFile(await (await pending).path());
  assert.equal(JSON.parse(project).externalGrid.name,'line.sgy');
  const other=await open();
@@ -83,7 +83,7 @@ try{
  a=await attach('gridDip','dip.sgy',()=>30);assert.equal(a.mode,'TTI');assert(Math.abs(a.used[2]-Math.PI/6)<1e-6);assert.match(a.text,/ε, δ, dip/);
  a=await attach('gridEps','percent.sgy',()=>12);assert.match(a.text,/fractions/);a=await attach('gridEps','short.sgy',()=>.1,40);assert.match(a.text,/Expected 30 × 1 × 50/);assert(Math.abs(a.used[0]-.103)<1e-6);
  // Anisotropy files are not stored in projects. Reopening says so and accepts them again.
- const later=page.waitForEvent('download');await page.evaluate(()=>$('save').click());const tilted=await readFile(await (await later).path());
+ const later=page.waitForEvent('download');await page.evaluate(()=>$('projectDownload').click());const tilted=await readFile(await (await later).path());
  const third=await open();await third.locator('#file').setInputFiles({name:'t.json',mimeType:'application/json',buffer:tilted});
  await third.locator('#projectRelink input').setInputFiles({name:'aniso.sgy',mimeType:'application/octet-stream',buffer:segy({ns:50,step:10000,traces:line,value:(t,z)=>2000+20*z})});
  await third.waitForFunction(()=>/Import epsilon and delta grids/.test($('status').textContent));

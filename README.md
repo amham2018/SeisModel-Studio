@@ -1,4 +1,29 @@
-# SeisModel Studio 10.6.1
+# SeisModel Studio 10.7.0
+
+Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
+
+**[Open the app](https://amham2018.github.io/SeisModel-Studio/online.html)** · [Cite it](#share-and-cite) · [How it was checked](VALIDATION.md)
+
+### Try an example
+
+Click a picture to open the model, then change anything.
+
+| | |
+|---|---|
+| [![Salt basin with diapirs: seismic section and velocity model](docs/examples/salt-basin-with-diapirs.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=salt-basin-with-diapirs)<br>[Salt basin with diapirs](https://amham2018.github.io/SeisModel-Studio/online.html?example=salt-basin-with-diapirs) | [![Rift basin with growth faults: seismic section and velocity model](docs/examples/rift-basin-with-growth-faults.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=rift-basin-with-growth-faults)<br>[Rift basin with growth faults](https://amham2018.github.io/SeisModel-Studio/online.html?example=rift-basin-with-growth-faults) |
+| [![Deepwater channels and lobes: seismic section and velocity model](docs/examples/deepwater-channels-and-lobes.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=deepwater-channels-and-lobes)<br>[Deepwater channels and lobes](https://amham2018.github.io/SeisModel-Studio/online.html?example=deepwater-channels-and-lobes) | [![Fold and thrust belt: seismic section and velocity model](docs/examples/fold-and-thrust-belt.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=fold-and-thrust-belt)<br>[Fold and thrust belt](https://amham2018.github.io/SeisModel-Studio/online.html?example=fold-and-thrust-belt) |
+| [![Inverted half-graben: seismic section and velocity model](docs/examples/inverted-half-graben.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=inverted-half-graben)<br>[Inverted half-graben](https://amham2018.github.io/SeisModel-Studio/online.html?example=inverted-half-graben) | [![CO₂ storage site: seismic section and velocity model](docs/examples/co2-storage-site.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=co2-storage-site)<br>[CO₂ storage site](https://amham2018.github.io/SeisModel-Studio/online.html?example=co2-storage-site) |
+
+### Share and cite
+
+**Project → Share and cite** makes:
+
+- **A link** that opens your model with all its settings. They are inside the link and are not sent to a server.
+- **A picture** of the seismic and the earth model with clean axes, for papers, slides and posts.
+- **A run report**: version, geometry, layers, events, changed settings, seed and the SHA-256 of the seismic samples.
+- **The citation** as text or BibTeX. GitHub shows it under **Cite this repository**.
+
+Models with an imported grid do not fit in a link. **Save** puts the grid inside the project file (`.seismodel`), so the file opens anywhere without the original.
 
 ![Two spectrum windows drawn on the seismic section, with their spectra](docs/v10/spectrum-windows.png)
 

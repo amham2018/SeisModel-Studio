@@ -1,0 +1,34 @@
+<style>
+#shareWindow{width:min(880px,96vw);max-height:96dvh;padding:0;overflow:hidden}
+#shareWindow[open]{display:flex;flex-direction:column}
+.shBody{overflow:auto;padding:4px 16px 14px}
+.shBody h3{margin:14px 0 6px;font-size:14px;color:var(--textStrong)}
+.shRow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.shRow input[type=text]{flex:1;min-width:220px;margin:0}
+.shRow button{width:auto;margin:0}
+.shRow label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}
+.shRow label input{width:auto;margin:0}
+.shBody p{margin:6px 0;font-size:12px;color:var(--muted)}
+#shCite{color:var(--text);user-select:text}
+#shPicture{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;margin-bottom:8px}
+#shNote{min-height:1.4em;padding:8px 16px;margin:0;border-top:1px solid var(--line);font-size:12px}
+</style>
+<dialog id="shareWindow" aria-labelledby="shTitle"><strong id="shTitle">Share and cite</strong><button type="button" id="shClose">Close</button>
+<div class="shBody">
+<h3>Link to this model</h3>
+<div class="shRow"><input type="text" id="shLink" readonly aria-label="Link to this model"><button type="button" id="shCopyLink" class="primary">Copy link</button></div>
+<p id="shLinkNote"></p>
+<h3>Picture</h3>
+<canvas id="shPicture" role="img" aria-label="Preview of the picture"></canvas>
+<div class="shRow"><button type="button" id="shSavePicture">Save picture</button><button type="button" id="shCopyPicture">Copy picture</button><label><input type="checkbox" id="shCredit" checked> Name and address of the app</label></div>
+<h3>Run report</h3>
+<div class="shRow"><button type="button" id="shReport">Save run report</button></div>
+<p>One web page with the picture, version, geometry, layers, changed settings, seed and a fingerprint of the seismic samples.</p>
+<h3>Cite</h3>
+<p id="shCite"></p>
+<div class="shRow"><button type="button" id="shCopyCite">Copy citation</button><button type="button" id="shCopyBib">Copy BibTeX</button></div>
+</div>
+<p id="shNote" role="status"></p>
+</dialog>
+<script type="application/json" id="shareBase">@@SEIS_INCLUDE:src/share-base.json@@</script>
+<script>@@SEIS_INCLUDE:src/share.js@@</script>
