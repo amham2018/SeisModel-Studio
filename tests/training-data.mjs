@@ -66,13 +66,16 @@ async function current(){
  // A drawn fault on flat layers, in depth and in time.
  await p.evaluate(()=>{put('structure','Flat layers');put('noise',0);labFaults.push({x:3000,y:0,strike:270,dip:60,throw:160,width:0});requestLive()});await settle(p);
  const one=()=>p.evaluate(async()=>{const files=await batch({rdCount:1}),f=k=>npy(files['training_data_part_01.zip|realization_0001/'+k]),id=f('fault_id.npy'),l=f('layer.npy'),c=D.c,meta=JSON.parse(new TextDecoder().decode(files['training_data_part_01.zip|realization_0001/metadata.json']));const at=[];for(let j=0;j<c.ns;j++){const x=[...Array(c.nx).keys()].filter(x=>id.a[x*c.ns+j]);if(x.length)at.push([j,x[0]])}
-  return {at,faults:meta.faults,notes:meta.notes,dx:c.dx,dz:c.dz,dt:c.dt,water:c.water,columns:[20,c.nx-20].map(x=>{const col=earthColumn(c,x,0),out=[];for(let j=1;j<c.ns;j++)if(l.a[x*c.ns+j]!==l.a[x*c.ns+j-1])out.push(j);return {rows:out,bounds:col.bounds}})}});
- const d=await one();assert.equal(d.faults.length,1);assert.deepEqual([d.faults[0].type,d.faults[0].dip_direction_deg_from_inline,d.faults[0].throw_m],['normal',0,160]);assert.deepEqual(d.notes,[]);
+  return {at,split:meta.split,faults:meta.faults,notes:meta.notes,dx:c.dx,dz:c.dz,dt:c.dt,water:c.water,columns:[20,c.nx-20].map(x=>{const col=earthColumn(c,x,0),out=[];for(let j=1;j<c.ns;j++)if(l.a[x*c.ns+j]!==l.a[x*c.ns+j-1])out.push(j);return {rows:out,bounds:col.bounds}})}});
+ const d=await one();assert.equal(d.split,'train');assert.equal(d.faults.length,1);assert.deepEqual([d.faults[0].type,d.faults[0].dip_direction_deg_from_inline,d.faults[0].throw_m],['normal',0,160]);assert.deepEqual(d.notes,[]);
  for(const [j,x] of d.at.filter((_,i)=>i%25===0)){const z=j*d.dz-d.water-160,expect=(3000+z/Math.tan(60*rad))/d.dx;assert(z<-160||Math.abs(x-expect)<1.6,'Row '+j+': '+x+' instead of '+expect);}
  for(const c of d.columns)c.rows.slice(1).forEach((j,i)=>assert(c.bounds.some(b=>Math.abs(b-j*d.dz)<=d.dz),'Layer boundary '+j+' '+i));
  await p.evaluate(()=>{put('domain','Time')});await settle(p);const t=await one();assert.equal(t.faults.length,1);
  // Two-way time of the layer boundaries.
  const times=await p.evaluate(()=>[20,D.c.nx-20].map(x=>eventList(D.c,x,0).map(e=>e[0]*1000)));t.columns.forEach((c,i)=>c.rows.slice(1).forEach(j=>assert(times[i].some(v=>Math.abs(v-j*t.dt)<=2.5*t.dt),'Time boundary '+j*t.dt+' of '+times[i].map(Math.round))));
+ // The first model of a batch is the dataset on screen, lateral effects included.
+ await p.evaluate(()=>{put('noise',12);put('latSmooth',9);put('latStripe',4);put('gainJitter',8)});await settle(p);
+ const same=await p.evaluate(async()=>{const files=await batch({rdCount:2}),f=k=>npy(files['training_data_part_01.zip|'+k+'/noisy.npy']).a,a=f('realization_0001'),b=f('realization_0002');return [a.length===D.arr.length&&a.every((v,i)=>v===D.arr[i]),b.some((v,i)=>v!==a[i])]});assert.deepEqual(same,[true,true]);
  // A preset with faults of its own says so, and a 3D batch has all labels.
  await p.evaluate(()=>{labFaults.length=0;put('structure','Marmousi-inspired');});await settle(p);assert.match((await one()).notes[0],/built-in faults/);
  await p.evaluate(()=>{put('domain','Depth');put('structure','Flat layers');put('dim','3D');put('nx',40);put('ny',12);put('lx',3900);put('ly',1100)});await settle(p);
