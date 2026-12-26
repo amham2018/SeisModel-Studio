@@ -153,7 +153,10 @@ func answer(request *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebVi
 	if err == nil && strings.SplitN(strings.SplitN(address, "#", 2)[0], "?", 2)[0] == origin {
 		body, status, reason, head = page, 200, "OK", headers
 	}
-	response, err := browser.Environment().CreateWebResourceResponse(body, status, reason, head)
+	response, err := browser.Environment().CreateWebResourceResponse(nil, status, reason, head)
+	if err == nil {
+		err = response.PutByteContent(body)
+	}
 	if err != nil {
 		fail("The application page could not be loaded: " + err.Error())
 	}
