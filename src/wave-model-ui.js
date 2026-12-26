@@ -227,7 +227,7 @@
 const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  function frame(cv,ticks,yMax,xLabel,yLabel){
   const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,3);cv.width=w*d;cv.height=h*d;
-  const g=cv.getContext('2d'),L=46,T=10,R=w-10,B=h-32;g.scale(d,d);g.fillStyle='#ceddea';g.strokeStyle='#607387';g.font='10px monospace';
+  const g=cv.getContext('2d'),L=46,T=10,R=w-10,B=h-32;g.scale(d,d);const css=getComputedStyle(document.documentElement);g.fillStyle=css.getPropertyValue('--text').trim();g.strokeStyle=css.getPropertyValue('--line3').trim();g.font='11px '+css.getPropertyValue('--font');
   for(let k=0;k<=4;k++){const x=L+(R-L)*k/4,y=T+(B-T)*k/4;g.textAlign='right';g.fillText(String(fmt(yMax*k/4)),L-5,y+3);g.textAlign=k===4?'right':'center';g.fillText(String(fmt(ticks[k],4)),x,B+13);g.beginPath();g.moveTo(L-3,y);g.lineTo(L,y);g.moveTo(x,B);g.lineTo(x,B+3);g.stroke();}
   g.textAlign='center';g.fillText(xLabel,(L+R)/2,h-5);g.save();g.translate(9,(T+B)/2);g.rotate(-Math.PI/2);g.fillText(yLabel,0,0);g.restore();
   return {g,L,T,R,B,d};
@@ -237,8 +237,10 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   for(let x=0;x<w;x++)for(let y=0;y<h;y++)fn((x+.5)/w,(y+.5)/h,im.data,(y*w+x)*4);
   g.putImageData(im,Math.round(L*d),Math.round(T*d));
  }
+ studioSpectrum.register('waveLab',()=>{if(!result)return [];const list=gather(),ns=result.s.plan.ns,data=new Float32Array(list.length*ns);list.forEach((t,i)=>data.set(t.data,i*ns));return [{name:'Modelled gather',data,w:list.length,h:ns,step:result.s.plan.sample}]});
  let viewer=null,tint='';
  function paintGather(){
+  document.dispatchEvent(new Event('studio-spectrum'));
   const {s}=result,p=s.plan,list=gather(),count=list.length,power=Number($('waveTGain').value);
   const weight=Float64Array.from({length:p.ns},(_,j)=>((j+1)/p.ns)**power),pool=[],get=(i,j)=>list[i].data[j]*weight[j];
   for(let i=0;i<count;i+=Math.ceil(count/80))for(let j=0;j<p.ns;j+=3)pool.push(Math.abs(get(i,j)));
@@ -246,7 +248,7 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   const clip=(pool[Math.floor(pool.length*.98)]||1e-30)/10**(Number($('waveGain').value)-.6),lut=paletteLUT(),step=p.sample/1000;
   // Evenly spaced traces form a continuous picture. Others get one column each, labelled with their true X.
   const first=list[0].x,last=list[count-1].x,even=count>1&&last>first&&list.every((t,i)=>Math.abs(t.x-first-i*(last-first)/(count-1))<.02*(last-first)/(count-1)),smooth=even&&count>12;
-  viewer??=studioResultView({name:'Modelled gather',canvases:['waveGather'],dark:true,watch:false,onChange:v=>{if(v.palette!==tint){tint=v.palette;paintMovie();}},enlarge:()=>lab.querySelector('.wavePlots').classList.toggle('waveLarge')});
+  viewer??=studioResultView({name:'Modelled gather',canvases:['waveGather'],watch:false,onChange:v=>{if(v.palette!==tint){tint=v.palette;paintMovie();}},enlarge:()=>lab.querySelector('.wavePlots').classList.toggle('waveLarge')});
   const known=component(),names=byReceiver()?'Shot':'Receiver';
   viewer.show([[{w:count,h:p.ns,get,title:s.zero?'Zero-offset section':(p.elastic?components[known][0]+' / ':'')+count+(count===1?' trace':' traces'),lo:-clip,hi:clip,nearest:!smooth,unit:power?'with time gain':'relative amplitude',
    color:t=>{const q=Math.round(t*255)*3;return [lut[q],lut[q+1],lut[q+2]];},xlabel:(s.zero?'Distance':names+' X')+' (m)',ylabel:s.zero?'Two-way time (s)':'Time (s)',

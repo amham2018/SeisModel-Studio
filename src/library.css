@@ -24,7 +24,7 @@ dialog.studioLibrary{background:var(--panel);color:var(--text);width:min(94vw,74
 @media(min-width:651px){.libGrid.lineOnly{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}.libGrid.lineOnly canvas{height:58dvh}}
 #traceInspector input[type=number]{display:block;width:120px}
 #traceInspector #qcIndex{width:100%}
-#qcWave{width:100%;height:clamp(115px,26vh,250px);display:block;background:#101926;cursor:crosshair;border-radius:5px}
+#qcWave{width:100%;height:clamp(150px,30vh,340px);display:block;cursor:crosshair;border-radius:5px}
 #qcBounds{color:var(--muted);font:12px/1.6 var(--mono);margin:5px 0 12px}
 #qcMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:6px;margin-bottom:12px}
 #qcMetrics div{padding:8px;border:1px solid var(--line);border-radius:5px;color:var(--muted)}

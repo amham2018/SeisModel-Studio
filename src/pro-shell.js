@@ -25,19 +25,20 @@ const ribbon={
  Project:{Project:[['Open','open',press('workflowLoad')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')]],
   Data:[['Import grid','importing',page(1)],['Export','export',page(4)]],
   Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',page(2)],['Effects','effects',page(3)]],
-  Results:[['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Trace QC','trace',press('traceQC')]],
+  Results:[['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
   Application:[['All commands','all',press('wsCommands')],['Preferences','gear',press('wsPreferences')],['Help','help',press('studioHelpTab')]]},
  Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',press('planOpen')]],
   Workflow:[['Inspired models','inspired',press('chooseInspired'),()=>!regional()],['Regional model','regional',press('chooseRegional'),regional]],'Regional steps':[]},
  Geology:{Model:[['Earth model','earth',page(1)],['Import grid','importing',page(1)]],Structure:[['Geology builder','geology',press('geologyOpen')],['Features','inspired',section(3,'geoMode')],['Faults, texture','fault',section(3,'labFaultList')],['Bodies','body',section(3,'rdBody')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
-  Well:[['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
+  Well:[['Well tie','tie',()=>studioWellTie.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
  Modelling:{Method:[['Method','method',page(2)],['Method setup','gear',press('methodSetupOpen')],['Wavelet setup','wavelet',press('waveSetupOpen')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked]],
   Effects:[['Effects','effects',page(3)],['Ghosts','wave',section(3,'ghost')],['Multiples','flow',section(3,'multiples')],['Noise','trace',section(3,'noise')]],Advanced:[['Wave equation','seismic',press('wsWave')],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]]},
- Processing:{Workflow:[['Workflow','flow',page(6)],['Transform lab','display',lab()],['Corrections','effects',press('openFxLab')]],
+ Processing:{Workflow:[['Workflow','flow',page(6)],['Spectrum','spectrum',()=>studioSpectrum.open()],['Transform lab','display',lab()],['Corrections','effects',press('openFxLab')]],
   Transforms:[['F-K filter','fk',lab('tpFk')],['Tau-P filter','taup',lab('tpTaup')],['Curvelet','curvelet',lab('tpCurvelet')],['F-X prediction','fx',lab('tpFx')],['Cadzow','summary',lab('tpCadzow')],['Reconstruction','wiggle',lab('tpPocs')]],
   Imaging:[['Phase-shift migration','mig',lab('tpPhase')],['Stolt migration','mig',lab('tpStolt')],['Multiple prediction','flow',lab('tpSrme')],['Structure filter','pick',lab('tpStructure')]]},
  Interpretation:{Interpret:[['Horizons','pick',page(9)],['Rock physics','rock',page(7)],['Prestack, AVO','prestack',page(13)],['Attributes','fx',page(10)],['Tuning','wavelet',page(12)],['4D, uncertainty','time',page(8)],['Project lab','notes',page(11)]],
-  Compare:[['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
+  Wells:[['Well tie','tie',()=>studioWellTie.open()]],
+  Compare:[['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
  View:{Layout:[['Side by side','split',...view('split')],['Stacked','stack',...view('stack')],['Seismic only','seismic',...view('seismic')],['Earth only','earth',...view('earth')]],
   Display:[['Display settings','display',()=>show('display')],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Fit views','fit',fit],['Focus mode','focus',press('bFocus')]],
   Panels:[['Model tree','pane',treePane,treeShown],['Settings','gear',settingsPane,settingsShown]],Application:[['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],['Preferences','gear',press('wsPreferences')],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]},
@@ -272,7 +273,7 @@ function drawLog(){
  logCanvas.width=Math.round(w*ratio);logCanvas.height=Math.round(h*ratio);g.scale(ratio,ratio);
  const synth=c.domain==='Depth'&&D.arr?.length>=c.nx*c.ny*c.ns,keys=['velocity','density',...(w>200?['impedance','shear']:synth?[]:['impedance']),...(synth?['synthetic']:[])],gap=5,W=(w-gap*(keys.length+1))/keys.length;
  const column=c.importGrid?{x,y}:earthColumn(c,x,y),rows=Math.max(1,Math.round(H)),depths=Array.from({length:rows},(_,j)=>(vpZoom.y+(j+.5)/rows/vpZoom.zy)*c.maxDepth);
- logTitle.textContent='Well '+Math.round(x*c.dx)+' m';logCanvas.setAttribute('aria-label','Log at '+Math.round(x*c.dx)+' m along the line');
+ logTitle.textContent=(realLog?realLog.name+' at ':'Well ')+Math.round(x*c.dx)+' m';logTitle.title=realLog?'Black: earth model. Orange: loaded log.':'';logCanvas.setAttribute('aria-label','Log at '+Math.round(x*c.dx)+' m along the line');
  g.font='11px '+css.getPropertyValue('--font');g.textAlign='center';
  const bottom=column.bounds&&selected>=0&&!why(c)?[column.bounds[selected],column.bounds[selected+1]??c.maxDepth]:null,row=z=>T+Math.max(0,Math.min(1,(z/c.maxDepth-vpZoom.y)*vpZoom.zy))*H;
  keys.forEach((key,n)=>{
@@ -285,6 +286,7 @@ function drawLog(){
    const [label,lo,hi]=curves[key],values=depths.map(z=>earthProperty(key,c,column,z)),at=v=>L+Math.max(0,Math.min(1,(v-lo)/(hi-lo)))*W;
    if(key==='velocity')values.forEach((v,j)=>{g.fillStyle='rgb('+velocityColor(v).slice(0,3).map(Math.round).join()+')';g.fillRect(L,T+j,at(v)-L,1.3)});
    g.beginPath();values.forEach((v,j)=>g[j?'lineTo':'moveTo'](at(v),T+j+.5));g.strokeStyle=ink;g.lineWidth=1.2;g.stroke();
+   if(realLog){let on=false;g.beginPath();depths.forEach((z,j)=>{const v=z<realLog.z[0]||z>realLog.z.at(-1)?NaN:key==='impedance'?wellTie.lerp(realLog.z,realLog.vp,z)*wellTie.lerp(realLog.z,realLog.rho,z)/1000:wellTie.lerp(realLog.z,realLog[key==='velocity'?'vp':key==='density'?'rho':'vs'],z);if(Number.isFinite(v))g[on?'lineTo':'moveTo'](at(v),T+j+.5);on=Number.isFinite(v)});g.strokeStyle=studioSeries()[1];g.lineWidth=1.4;g.stroke()}
    g.fillStyle=soft;g.fillText(key==='velocity'||key==='shear'?lo/1000+'–'+hi/1000:lo+'–'+hi,L+W/2,T-4);
   }
   g.fillStyle=ink;g.fillText(key==='synthetic'?'Synthetic':curves[key][0],L+W/2,T-(key==='synthetic'?4:15));
@@ -292,6 +294,17 @@ function drawLog(){
  });
  if(bottom){g.strokeStyle=css.getPropertyValue('--accent').trim();g.lineWidth=1.5;for(const z of bottom){g.beginPath();g.moveTo(0,row(z));g.lineTo(w,row(z));g.stroke()}}
 }
+// The modelled log at the well, for the well tie and the spectrum window.
+function modelLog(){
+ if(!D)return null;const c=D.c,x=wellX(),y=clamp(num('iy'),c.ny-1),column=c.importGrid?{x,y}:earthColumn(c,x,y),step=Math.max(.5,Math.min(2,c.maxDepth/8000)),n=Math.floor(c.maxDepth/step)+1,z=Float64Array.from({length:n},(_,j)=>j*step),v=key=>z.map(q=>earthProperty(key,c,column,q));
+ return {x,y,name:'Model at '+Math.round(x*c.dx)+' m',z,vp:v('velocity'),rho:v('density'),vs:v('shear')};
+}
+let realLog=null;
+window.studioFrame={
+ fraction:()=>hover??wellAt,log:modelLog,
+ reflectivity(){const log=modelLog();if(!log)return null;const {t}=wellTie.timeDepth(log,0),n=Math.ceil(t.at(-1))+2,{rc}=wellTie.reflectivity(log,t,1,n);return {name:'Earth reflectivity at the well',data:rc,w:1,h:n,step:1}},
+ overlay(log){realLog=log;if(log&&!root.classList.contains('pro-log'))logging(true);else queueLog()},get overlaid(){return realLog}
+};
 function saveLog(){
  if(!D)return;const c=D.c,x=wellX(),y=clamp(num('iy'),c.ny-1),column=c.importGrid?{x,y}:earthColumn(c,x,y),step=c.dz>0?c.dz:5,n=Math.floor(c.maxDepth/step),f=(v,d)=>v.toFixed(d).padStart(12);
  const item=(a,unit,value,text)=>(a+'.'+unit).padEnd(12)+' '+String(value).padEnd(20)+': '+text;

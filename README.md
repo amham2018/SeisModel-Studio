@@ -1,4 +1,4 @@
-# SeisModel Studio 10.0.0
+# SeisModel Studio 10.1.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -7,6 +7,26 @@
 [Explore SEG-Y volumes and screenshots](docs/v7/README.md). Open **Analysis → Scientific labs → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
+
+### Well tie
+
+**Interpretation → Well tie** (also under **Geology**) compares a well with seismic.
+
+1. Load a LAS 1.2 or 2.0 file, or use the earth model at the well. Sonic in µs/ft or µs/m, velocity in m/s, km/s or ft/s, and density in g/cm³ or kg/m³ are converted. Missing density is estimated from velocity (Gardner) and counted in the note.
+2. Choose the generated section or a SEG-Y file. A depth section is converted to time with the model velocity.
+3. Choose the wavelet: the current settings, Ricker, statistical (zero phase) or least squares from the tie.
+4. Read the correlation, search for the best shift and phase, add checkshots, or stretch the tie with tie points.
+5. **Build layers from this log** writes up to 200 layers to the layer table. They keep the travel times of the log. Undo restores the earlier model.
+
+A loaded log is drawn in orange beside the model log. Exports: time–depth table, tie and wavelet as CSV. Limits: vertical wells and normal incidence. Logs stay in the open page and are not stored in the project. A least-squares wavelet can fit noise, so compare its length with the tie window.
+
+### Spectrum
+
+**Spectrum** opens over the main window and over the wavelet, transform, effects, comparison, wave-equation, trace, 3D and well tie windows. It shows amplitude, amplitude in dB, power and phase of up to four curves at once, with peak, mean frequency, −6 and −20 dB bands, a common cursor, and CSV and PNG export. **Data** limits it to the visible area, one trace or a chosen window.
+
+- Amplitude is one-sided: a sine wave of amplitude A reads A. Power is a density that adds up to the mean square.
+- Depth sections are shown in cycles/km, or in Hz as f = v·k/2 with the stated velocity.
+- Phase is relative to time zero of a wavelet, and otherwise to the envelope peak or the window start. For several traces it is the phase of their average.
 
 ### Panels and viewing tools
 

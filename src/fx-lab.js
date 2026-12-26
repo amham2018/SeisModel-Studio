@@ -16,25 +16,8 @@
   if(!src||busy||liveDirty||labJobActive)throw Error('Generate an up-to-date post-stack model and wait for processing to finish.');
   return src;
  }
- function draw(cv,series,xEnd,unit,low,high){
-  const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,3);
-  cv.width=w*d;cv.height=h*d;
-  const g=cv.getContext('2d'),left=55,right=w-14,top=14,bottom=h-27;
-  g.scale(d,d);g.font='10px monospace';g.fillStyle='#ceddea';g.strokeStyle='#35495c';
-  for(let k=0;k<=4;k++){
-   const y=top+k*(bottom-top)/4,x=left+k*(right-left)/4;
-   g.beginPath();g.moveTo(left,y);g.lineTo(right,y);g.moveTo(x,top);g.lineTo(x,bottom);g.stroke();
-   g.textAlign='right';g.fillText(String(Number((high+(low-high)*k/4).toPrecision(3))),left-5,y+3,46);
-   g.textAlign=k===0?'left':k===4?'right':'center';
-   if(w>400||k%2===0)g.fillText(fmt(xEnd*k/4)+(k===4?' '+unit:''),x,h-8,(right-left)/3);
-  }
-  g.beginPath();g.rect(left,top,right-left,bottom-top);g.clip();
-  series.forEach((a,j)=>{
-   g.strokeStyle=['#81c6ff','#ffc165','#ec89c7'][j];g.lineWidth=1.2;g.globalAlpha=.9;
-   g.beginPath();
-   for(let k=0;k<a.length;k++)g.lineTo(left+k*(right-left)/Math.max(1,a.length-1),bottom-(a[k]-low)/(high-low)*(bottom-top));
-   g.stroke();
-  });
+ function draw(cv,title,series,xEnd,unit,low,high){
+  const colors=studioSeries();studioLinePlot(cv,{title,xlabel:unit,x:[0,xEnd],y:[low,high],series:series.map((y,j)=>({y,x0:0,dx:xEnd/Math.max(1,y.length-1),color:colors[j],width:1.3}))});
  }
  function spectrum(a){
   const n=labFFTSize(a.length),r=new Float64Array(n),i=new Float64Array(n);
@@ -45,8 +28,8 @@
  function paint(){
   if(!preview||!lab.open)return;
   const {series,spectra,peak,c,maxDb}=preview,depth=c.domain==='Depth';
-  draw($('fxWave'),series,(c.ns-1)*verticalStep(c),depth?'m':'ms',-peak,peak);
-  draw($('fxSpectrum'),spectra,.5/fx.dt(c),depth?'cycles/m':'Hz',-80,maxDb);
+  draw($('fxWave'),'Trace',series,(c.ns-1)*verticalStep(c),depth?'Depth (m)':'Time (ms)',-peak*1.05,peak*1.05);
+  draw($('fxSpectrum'),'Amplitude spectrum (dB)',spectra,.5/fx.dt(c),depth?'Cycles per m':'Frequency (Hz)',-80,maxDb);const colors=studioSeries();lab.querySelectorAll('.fxLegend span').forEach((n,i)=>n.style.setProperty('--series',colors[i]));
  }
  function limits(op,p,c,x){
   const t=fx.seconds(c,p),notes=[];
@@ -93,10 +76,11 @@
    $('fxSource').textContent=src.label+' / '+c.ns+' samples / '+verticalStep(c)+(c.domain==='Depth'?' m':' ms')+' interval'+(ref?'':' / No input spectral energy, reference 1');
    limits(op,p,c,x);
    preview={series,spectra,peak,c,maxDb,op,p,x,y};
-   $('fxPlots').hidden=false;paint();
+   $('fxPlots').hidden=false;paint();document.dispatchEvent(new Event('studio-spectrum'));
    actions.forEach(b=>b.disabled=false);
   }catch(e){invalidate(e.message)}
  }
+ studioSpectrum.register('fxLab',()=>preview?['Before','After','Change'].map((name,i)=>({name,data:preview.series[i],w:1,h:preview.c.ns,step:verticalStep(preview.c),depth:preview.c.domain==='Depth',velocity:studioSpectrum.speed(preview.c)})):[]);
  function select(){
   const op=choice.value;
   editor.select(op);

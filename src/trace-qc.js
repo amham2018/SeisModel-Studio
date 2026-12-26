@@ -19,7 +19,7 @@
  <div class="libRow"><button id="qcPeak">Go to peak</button><button id="qcJump">Show in section</button><button id="qcCSV">Export trace CSV</button></div>
  </div>`;
  document.body.append(dialog);
- let data,x,y,z,peakIndex;
+ let data,x,y,z,peakIndex,scale;
  const cv=$('qcWave'),slider=$('qcIndex'),message=$('qcMessage');
  const valid=()=>data&&data===D&&!busy&&!liveDirty;
  function clear(){
@@ -42,15 +42,8 @@
   const peak=Math.abs(sample(peakIndex));
   $('qcSample').textContent='Sample '+z+' / '+location(z)+' / Amplitude '+sample(z).toPrecision(7);
   slider.setAttribute('aria-valuetext',$('qcSample').textContent);
-  const w=cv.clientWidth,h=cv.clientHeight,r=Math.min(devicePixelRatio||1,3);
-  cv.width=Math.round(w*r);cv.height=Math.round(h*r);
-  const g=cv.getContext('2d'),px=i=>i*(w-1)/Math.max(1,n-1);
-  g.scale(r,r);
-  g.strokeStyle='#42556d';g.beginPath();
-  for(let k=1;k<4;k++){g.moveTo(0,k*h/4);g.lineTo(w,k*h/4)}
-  g.stroke();g.strokeStyle='#8adde8';g.beginPath();
-  for(let i=0;i<n;i++)g.lineTo(px(i),h*(.5-.45*sample(i)/(peak||1)));
-  g.stroke();g.strokeStyle='#ffcc57';g.beginPath();g.moveTo(px(z),0);g.lineTo(px(z),h);g.stroke();
+  const step=verticalStep(data.c),depth=data.c.domain==='Depth';
+  scale=studioLinePlot(cv,{title:'Amplitude',xlabel:depth?'Depth (m)':'Two-way time (ms)',x:[0,(n-1)*step],y:[-1.05*(peak||1),1.05*(peak||1)],cursor:z*step,series:[{y:Float64Array.from({length:n},(_,i)=>sample(i)),x0:0,dx:step,color:studioSeries()[0],width:1.4}]});
  }
  function inspect(){
   if(!valid())return clear();
@@ -79,7 +72,7 @@
  $('qcLocate').onsubmit=e=>{e.preventDefault();inspect()};
  $('qcLocate').oninput=()=>{$('qcData').hidden=true;message.textContent='Select Inspect to load this bin.'};
  slider.oninput=paint;
- cv.onclick=e=>{slider.value=Math.round(e.offsetX/Math.max(1,cv.clientWidth-1)*Number(slider.max));paint()};
+ cv.onclick=e=>{if(!scale||!data)return;slider.value=Math.round(scale.value(studioPlotPointer(cv,e).x)/verticalStep(data.c));paint()};
  $('qcPeak').onclick=()=>{slider.value=peakIndex;paint()};
  $('qcDone').onclick=()=>dialog.close();
  $('qcJump').onclick=()=>{

@@ -166,6 +166,33 @@ input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--accent)!i
 #studioResourceMonitor .sr-metric:not(:has(#studioResourceMemory)){display:none!important}
 #studioResourceToggle .sr-sep~.sr-sep{display:none!important}
 dialog::backdrop{background:#07140d73!important}
+/* Windows: one frame, the same controls and spacing in all of them */
+.pro-window{border:1px solid var(--line2)!important;border-radius:6px!important;box-shadow:0 18px 60px #0006!important;font-family:var(--font)!important;max-width:98vw!important}
+dialog.pro-window{resize:both!important;box-sizing:border-box!important}
+.pro-win{position:sticky!important;top:calc(-1*var(--win-top,0px))!important;margin:calc(-1*var(--win-top,0px)) calc(-1*var(--win-right,0px)) var(--win-top,0px) calc(-1*var(--win-left,0px))!important;z-index:20!important;box-sizing:border-box!important;flex:none!important;display:flex!important;align-items:center!important;gap:8px!important;height:38px!important;min-height:38px!important;padding:0 4px 0 12px!important;background:var(--pro-head)!important;color:#fff!important;cursor:move!important;user-select:none!important;touch-action:none!important;outline:none!important;border-radius:0!important}
+.pro-win-icon{display:flex!important;color:#dcebe2!important}.pro-win-icon .t{fill:#7fe0ab55!important}
+.pro-win .pro-win-title{flex:1!important;min-width:0!important;margin:0!important;padding:0!important;font:600 14px/38px var(--font)!important;color:#fff!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;text-align:left!important;background:none!important;border:0!important;letter-spacing:0!important;text-transform:none!important}
+.pro-win-tools{display:flex!important;gap:2px!important}
+.pro-win button{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;height:30px!important;min-width:32px!important;padding:0 7px!important;border-radius:4px!important;color:#dcebe2!important;font:500 12px var(--font)!important;cursor:pointer!important}
+.pro-win button .t{fill:#7fe0ab55!important}
+.pro-win button:hover{background:#ffffff24!important;color:#fff!important}
+.pro-win button:focus-visible{outline:2px solid #fff!important;outline-offset:-2px!important}
+.pro-win .pro-win-close{font-size:0!important;gap:0!important;width:34px!important;padding:0!important}
+.pro-win .pro-win-close>*{display:none!important}
+.pro-win .pro-win-close::before{content:""!important;width:14px!important;height:14px!important;background:linear-gradient(45deg,transparent 46%,currentColor 46% 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,currentColor 46% 54%,transparent 54%)!important}
+.pro-win .pro-win-close:hover{background:#c0392b!important;color:#fff!important}
+.pro-win-gone,#scienceLab>header{display:none!important}
+dialog.setupWindow[open]{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+.setupWindow>form{flex:1!important;min-height:0!important;max-height:none!important}
+.setupWindow .setupMain{flex:1!important}
+#studioProjects label:has(input[type=checkbox]){display:inline-flex!important;align-items:center!important;gap:6px!important;width:auto!important}
+#studioProjects input[type=checkbox]{width:auto!important;margin:0!important}
+.wtSide details{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;margin:0!important}
+#spectrumWindow :is(select,input){font-weight:400!important}
+#studioProjects h3{margin:14px 0 4px!important;font-size:13px!important}
+.pro-window :is(.libCommands,#abPanels){margin-top:4px!important}
+.pro-max{left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;resize:none!important}
+@media(max-width:699px){.pro-window{left:0!important;right:0!important;max-width:none!important;border-radius:0!important}#spectrumWindow{width:100vw!important}dialog.pro-window{width:100vw!important;max-height:100dvh!important;margin:auto 0 0!important;resize:none!important}.pro-win{cursor:default!important}.pro-win .pro-win-big{display:none!important}.pro-win-spectrum span{display:none!important}}
 .pro-no-left #proExplorer,[data-focus] :is(#proTop,#proExplorer){display:none!important}
 @media(max-width:1400px){.pro-name{width:104px!important}.pro-title #bFind{width:32px!important;font-size:0!important}.pro-title #bFind kbd{display:none!important}.pro-tabs button{padding:0 10px!important}}
 @media(max-width:1180px){.pro-name{display:none!important}}
