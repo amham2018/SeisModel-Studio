@@ -1,0 +1,22 @@
+name: Diagnostic
+on:
+  push:
+    branches: [diag-well-tie]
+permissions:
+  contents: read
+jobs:
+  tie:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: ['.', 'old']
+        n: [1, 2]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.51.1 && npx playwright install --with-deps chromium
+      - run: for i in 1 2 3; do node ${{ matrix.dir }}/tests/windows.mjs 2>&1 | grep -E "STUCK|PAGEERROR|passed|Error" ; done

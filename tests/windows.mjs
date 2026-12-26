@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright'),browser=await chromium.launch(),html=await readFile(new URL('../index.html',import.meta.url));
-const start=async size=>{const p=await browser.newPage({viewport:size}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');await p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:60000});return {p,errors}};
+const start=async size=>{const p=await browser.newPage({viewport:size}),errors=[];p.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.message)});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');await p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:60000});return {p,errors}};
 const near=(a,b,e,m)=>assert(Math.abs(a-b)<=e,m+': '+a+' against '+b);
 const steady=p=>p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:60000});
 const frames=async()=>{
@@ -50,7 +50,7 @@ const tie=async()=>{
  await p.evaluate(()=>studioWellTie.open());near(await p.evaluate(()=>studioWellTie.state.out.r),.8,.2,'The model log ties the model seismic');assert.equal(await p.evaluate(()=>studioWellTie.state.out.best.lag),0);
  await p.setInputFiles('#wtFile',{name:'test7.las',mimeType:'text/plain',buffer:Buffer.from(made.las)});await p.waitForFunction(()=>/Test 7/.test($('wtLogNote').textContent));
  await p.setInputFiles('#wtSegy',{name:'line.sgy',mimeType:'application/octet-stream',buffer:Buffer.from(made.sgy,'base64')});await p.waitForFunction(()=>/line\.sgy/.test($('wtSeisNote').textContent));
- await p.fill('#wtIL','100');await p.fill('#wtXL','203');await p.fill('#wtStart','614');await p.selectOption('#wtWave','ricker');await p.fill('#wtFreq','28');await p.waitForFunction(()=>/trace 4 of 12/.test($('wtSeisNote').textContent)&&studioWellTie.state.wave?.key.startsWith('ricker')&&studioWellTie.state.out?.t[0]===614);
+ await p.fill('#wtIL','100');await p.fill('#wtXL','203');await p.fill('#wtStart','614');await p.selectOption('#wtWave','ricker');await p.fill('#wtFreq','28');await p.waitForFunction(()=>/trace 4 of 12/.test($('wtSeisNote').textContent)&&studioWellTie.state.wave?.key.startsWith('ricker')&&studioWellTie.state.out?.t[0]===614).catch(async e=>{const st=()=>p.evaluate(()=>JSON.stringify([$('wtSeisNote').textContent,$('wtStatus').textContent,$('wtLogNote').textContent,studioWellTie.state.wave?.key,studioWellTie.state.out?.t[0],['wtIL','wtXL','wtStart','wtWave','wtFreq','wtSource'].map(i=>$(i).value+($(i).disabled?' disabled':'')),busy,liveDirty,labJobActive,$('status').textContent]));console.log('STUCK',await st());throw e});
  await p.waitForTimeout(400);assert(await p.evaluate(()=>studioWellTie.state.out.r)<.6);await p.click('#wtFindPhase');await p.waitForTimeout(300);
  assert.deepEqual(await p.evaluate(()=>[Number($('wtShift').value),Number($('wtPhase').value)]),[14,60],'Planted shift and phase');assert(await p.evaluate(()=>studioWellTie.state.out.r)>.985);
  // Least squares finds the rotated wavelet by itself; the statistical one keeps the spectrum.
