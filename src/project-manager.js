@@ -68,7 +68,7 @@ function capture(name=projectName){
         externalGrid={name,size,nx,ny,nz,dz,rho,sha256,units};
     }
     return JSON.stringify({...c,projectSchema:1,applicationVersion:document.querySelector('meta[name="version"]').content,
-        objectCounts:{bodies:c.customBodies?.length||0,faults:c.customFaults?.length||0},importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
+        objectCounts:{layers:c.layers.length,bodies:c.customBodies?.length||0,faults:c.customFaults?.length||0},importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
         externalGrid,regionalProject:regionalProjectRecord(),projectName:name,libraryId,
         bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record()});
 }

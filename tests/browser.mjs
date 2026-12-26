@@ -908,6 +908,9 @@ try{
  assert.match(assigned.mask,/NOAA ETOPO/);
  await page.locator('#regionalOutput > summary').click();
  const [project]=await Promise.all([page.waitForEvent('download'),page.locator('#save').click()]);
+ const backup=JSON.parse(await readFile(await project.path(),"utf8"));
+ assert.equal(backup.objectCounts.layers,backup.layers.length);
+ assert.equal(backup.applicationVersion,await page.locator("meta[name=version]").getAttribute("content"));
  await page.locator('#file').setInputFiles(await project.path());
  await page.waitForFunction(()=>!D&&regionalState.seabed.depth===80);
  await page.locator('[data-regional-step="4"]').click();

@@ -1,5 +1,9 @@
 # Changelog
 
+## v10.1.1 — Layer count verification
+
+- Record the layer count in project backups and reject mismatches before applying settings. Older projects without a recorded layer count remain supported. This check cannot detect edits that preserve the count.
+
 ## v10.1.0 — Well tie, spectrum and new windows
 
 - **Well tie**: load a LAS file and tie it to the generated section or to a SEG-Y trace. Correlation, best shift and phase, checkshots, tie points, and a wavelet from the settings, Ricker, statistical or least squares.
