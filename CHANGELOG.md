@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.4.1 — Safer Windows program
+
+- The Windows program opens no network port and refuses every web request of the page. Links open in the default browser.
+- It has no visitor counter. The first Windows build still carried the one of the website.
+- No library is loaded from memory or from the folder of the program, microphone, camera and location are refused, and passwords are not stored.
+- Every build is checked for known vulnerabilities, scanned with Microsoft Defender and tested on Windows. Builds of the main branch have a signed record of their origin.
+- Projects kept inside the 10.4.0 Windows program do not carry over. Save them to files there first.
+- **View → Windows program** opens the download page.
+
 ## v10.4.0 — Regional map and geology
 
 - New window **Regional map and geology**: a world index, a large map with four layers (water depth, sediment thickness, depth to base of sediment, seabed slope), contours, relief, towns, scale, zoom, pan, measuring and a readout of position, depth and thickness.

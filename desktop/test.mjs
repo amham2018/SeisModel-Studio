@@ -14,7 +14,9 @@ async function look(){
  const child=spawn(join(here,'inspect.exe'));let browser;
  for(let i=0;i<40&&!browser;i++){await wait(1000);if(child.exitCode!==null)throw Error('The program closed with code '+child.exitCode);browser=await chromium.connectOverCDP('http://127.0.0.1:9333').catch(()=>null)}
  if(!browser){picture('failed');throw Error('The window did not open')}
- const page=browser.contexts()[0].pages()[0];await page.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty,null,{timeout:60000}).catch(async e=>{picture('failed');console.log(page.url(),await page.evaluate(()=>document.body?.innerText.slice(0,500)));throw e});
+ let page;for(let i=0;i<40&&!page;i++){page=browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().includes('seismodel-studio.invalid'));if(!page)await wait(500)}
+ if(!page){picture('failed');throw Error('No page: '+browser.contexts().flatMap(c=>c.pages()).map(p=>p.url()))}
+ await page.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty,null,{timeout:60000}).catch(async e=>{picture('failed');console.log(page.url(),await page.evaluate(()=>document.body?.innerText.slice(0,500)));throw e});
  return {page,stop:async()=>{await browser.close().catch(()=>{});return quit(child)}};
 }
 let app=await look();const errors=[];app.page.on('pageerror',e=>errors.push(e.message));app.page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});

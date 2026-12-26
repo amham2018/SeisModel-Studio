@@ -1,4 +1,4 @@
-# SeisModel Studio 10.4.0
+# SeisModel Studio 10.4.1
 
 ![Two spectrum windows drawn on the seismic section, with their spectra](docs/v10/spectrum-windows.png)
 
@@ -20,6 +20,8 @@ Seabed and base of sediment are published grids. The units between them are a si
 [7.1 features, screenshots and scientific limits](docs/v71/README.md)
 
 [Explore SEG-Y volumes and screenshots](docs/v7/README.md). Open **Analysis → Scientific labs → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
+
+**[Download for Windows](https://github.com/amham2018/SeisModel-Studio/releases/latest)**: one portable `.exe`, works offline. See [details and security](desktop/README.md).
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 
