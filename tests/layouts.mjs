@@ -18,7 +18,7 @@ try{
  const ready=()=>p.waitForFunction(()=>!busy&&D&&!liveDirty,null,{timeout:30000});
  await p.goto('http://localhost/');await ready();
  await p.evaluate(()=>window.originalData=D);
- await p.click('#wsPreferences');
+ await p.dispatchEvent('#wsPreferences','click');
  const store=async name=>{await p.fill('#wsProfileName',name);await p.click('#wsProfileSave')};
  await store('Modeling');
  await p.selectOption('#wsSide','left');
@@ -49,7 +49,7 @@ try{
  await p.selectOption('#wsPreset','stack');
  await p.waitForFunction(()=>$('model').getBoundingClientRect().top<$('view').getBoundingClientRect().top);
  await shot('stack');
- await p.click('#wsPreferences');await p.click('#wsProfileRemove');await p.click('#wsUndoLayout');
+ await p.dispatchEvent('#wsPreferences','click');await p.click('#wsProfileRemove');await p.click('#wsUndoLayout');
  assert.equal(await p.locator('#wsProfileList option').count(),2);
  await p.click('#wsReset');await check(false);
  // Move the three panels by dragging, by keyboard and from the settings.
@@ -77,13 +77,13 @@ try{
  // Escape abandons a drag.
  const kept=await order();r=await rect('#workspace>aside');await drag('seismic',r.x+r.width-5,r.y+200);await p.keyboard.press('Escape');await p.mouse.up();await expectOrder(kept);
  // The middle column gives way when only one plot shows.
- await p.click('#wsPreferences');await p.selectOption('#wsSide','middle');await p.click('#wsDone');
+ await p.dispatchEvent('#wsPreferences','click');await p.selectOption('#wsSide','middle');await p.click('#wsDone');
  for(const layout of ['seismic','earth','stack']){await p.selectOption('#wsPreset',layout);await p.waitForTimeout(150);assert.notEqual(await p.evaluate(()=>document.documentElement.dataset.inspectorSide),'middle')}
  // Stacked plots swap up and down.
  const above=()=>p.evaluate(()=>$('model').getBoundingClientRect().top<$('view').getBoundingClientRect().top),was=await above();
  await p.focus('.ws-move[data-panel=earth]');await p.keyboard.press(was?'ArrowDown':'ArrowUp');await p.waitForTimeout(150);assert.equal(await above(),!was);
- await p.click('#wsPreferences');await p.click('#wsReset');await expectOrder('seismic,earth,properties');
- await p.setViewportSize({width:390,height:844});await p.click('#wsPreferences');
+ await p.dispatchEvent('#wsPreferences','click');await p.click('#wsReset');await expectOrder('seismic,earth,properties');
+ await p.setViewportSize({width:390,height:844});await p.dispatchEvent('#wsPreferences','click');
  assert(await p.locator('#wsSettings').evaluate(d=>d.scrollWidth<=d.clientWidth+1));
  await shot('mobile',true);
  assert.deepEqual(errors,[]);

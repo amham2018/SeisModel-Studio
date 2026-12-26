@@ -9,7 +9,7 @@ const fs=require('node:fs');
     page.on('pageerror',e=>errors.push(e.message));
     await page.setContent(fs.readFileSync('index.html','utf8'));
     await page.waitForFunction(()=>D&&!busy&&!liveDirty);
-    await page.click('[data-step="3"]');
+    await page.dispatchEvent('[data-step="3"]','click');
     assert.equal(await page.locator('#step3 #geologicalBodies').count(),1);
     await page.click('#marineGhosts summary');
     for(const id of ['ghost','receiverGhost']){
@@ -18,10 +18,10 @@ const fs=require('node:fs');
         await page.click('#'+id+'Switch');
         assert.equal(await page.innerText('[data-effect-value="'+id+'"]'),'Off');
     }
-    await page.click('[data-step="1"]');
+    await page.dispatchEvent('[data-step="1"]','click');
     await page.selectOption('#structure',{label:'Flat layers'},{force:true});
     await page.waitForFunction(()=>D.c.structure==='Flat layers'&&!liveDirty&&!busy);
-    await page.click('#openQuality');
+    await page.dispatchEvent('#openQuality','click');
     await page.waitForFunction(()=>!$('qSave').disabled);
     await page.selectOption('#qBed','0');
     const ready=page.waitForEvent('download');

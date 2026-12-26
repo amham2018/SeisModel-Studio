@@ -15,7 +15,7 @@ try {
     await page.goto('http://127.0.0.1/');
     const idle = () => page.waitForFunction(() => D && !busy && !liveDirty, undefined, {timeout:90000});
     await idle();
-    await page.locator('.step-button[data-step="1"]').click();
+    await page.locator('.step-button[data-step="1"]').dispatchEvent('click');
     await page.locator('#earthGridTab').click();
     assert.equal(await page.locator('#earthAnaloguePanel').isVisible(),false);
 

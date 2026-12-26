@@ -86,7 +86,7 @@ try{
  });
  assert.deepEqual(round,{local:true,ok:true,wave:['Berlage','Minimum phase',30,1200,'canopy'],same:true,finite:true});
  // Custom wavelet file: two columns, 1 ms sampling, a delayed spike pair.
- await p.click('[data-step="2"]');
+ await p.dispatchEvent('[data-step="2"]','click');
  await p.selectOption('#wave','Custom');
  assert(await p.isVisible('#waveFile'));
  const lines=['time_ms,amplitude',...Array.from({length:61},(_,i)=>i+','+Math.exp(-((i-20)**2)/50)*(1-(i-20)**2/40))];

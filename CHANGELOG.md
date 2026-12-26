@@ -1,5 +1,15 @@
 # Changelog
 
+## v10.0.0 — New main window and live well log
+
+- New header with workspaces, a command bar for each one, a model tree and a settings panel. Every settings page has a command.
+- **Edit the model in the section**: select a layer, drag its top, split it or delete it. The seismic updates.
+- **Live well log** beside the earth model on the same depth axis: Vp, density, impedance, Vs and the synthetic trace. It follows the pointer, and a click keeps the well in place.
+- **Save log (LAS)** writes the values at the well as LAS 2.0.
+- New icon set with icons drawn for geology and seismic tools.
+- Light is the default theme. A theme chosen earlier is kept, and all 27 themes remain in Preferences.
+- Fixed: with the earth model first and the settings in the middle, the seismic section was hidden under the settings.
+
 ## v9.9.0 — Transform-domain processing
 
 - 16 new processing operators: F-K, Tau-P (high-resolution Radon), F-X prediction, Cadzow rank reduction, curvelets, Kx-Ky footprint, POCS reconstruction, trim statics, time-frequency noise rejection, structure-oriented filter, surface multiple prediction, time-variant whitening, spectral shaping, time-variant bandpass, Stolt and phase-shift migration.

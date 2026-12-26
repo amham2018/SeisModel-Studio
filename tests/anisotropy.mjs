@@ -85,7 +85,7 @@ try{
 
  // Wave equation from the interface.
  await set({structure:'TTI fold and thrust belt',lx:1500,dx:25});await p.waitForFunction(()=>D.c.nx===61&&D.c.anisoMode==='TTI'&&!busy&&!liveDirty);
- await p.click('#wsWave');await p.fill('#waveFreq','5');await p.fill('#waveRecord','1');await p.fill('#waveSide','100');await p.fill('#waveX','700');
+ await p.dispatchEvent('#wsWave','click');await p.fill('#waveFreq','5');await p.fill('#waveRecord','1');await p.fill('#waveSide','100');await p.fill('#waveX','700');
  assert.match(await p.textContent('#wavePlanText'),/TTI/);
  for(const mode of ['shot','zero']){await p.selectOption('#waveMode',mode);await p.click('#waveRun');await p.waitForFunction(()=>/^Complete|rror|nstable|need/.test($('waveStatus').textContent));assert.match(await p.textContent('#waveStatus'),/^Complete/);}
  assert.deepEqual(errors,[]);

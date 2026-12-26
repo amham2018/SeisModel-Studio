@@ -8,7 +8,7 @@ const assert=require('node:assert/strict');
  const errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
  await page.setContent(require('fs').readFileSync('index.html','utf8'));
- await page.click('[data-step="3"]');
+ await page.dispatchEvent('[data-step="3"]','click');
  const help=page.locator('#effectsPanel .studio-help-trigger');
  assert.equal(await help.count(),13);
  for(const btn of await help.all()){

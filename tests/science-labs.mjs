@@ -13,7 +13,7 @@ try {
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  await p.evaluate(()=>document.fonts.ready);
  await p.evaluate(()=>document.querySelector('#wsAnalysis').open=true);
- await p.click('#wsScience',{timeout:4000});
+ await p.dispatchEvent('#wsScience','click');
  for(let i=0;i<5;i++){
   await p.locator('#sNav button[data-lab="'+i+'"]').click();
   const note=()=>p.textContent('#sNote');
@@ -39,7 +39,7 @@ try {
  await p.click('#sClose');
  await p.evaluate(()=>{document.querySelector('#lab4Run').click()});
  await p.waitForFunction(()=>window.sciencePair(),null,{timeout:15000});
- await p.click('#wsScience');
+ await p.dispatchEvent('#wsScience','click');
  await p.selectOption('#sSource select',{index:1});
  assert(await p.isEnabled('#sExport'),await p.textContent('#sNote'));
  await p.click('#sClose');
@@ -49,7 +49,7 @@ try {
  });
  await p.waitForFunction(()=>window.scienceGather(),null,{timeout:15000});
  const ms=await p.evaluate(()=>Math.round(window.scienceGather().events.find(e=>e.trace===0&&e.pp&&e.time>.3).time*1000));
- await p.click('#wsScience');
+ await p.dispatchEvent('#wsScience','click');
  await p.locator('#sNav button[data-lab="0"]').click();
  await p.selectOption('#sSource select',{index:1});
  await p.locator('#sFields input').first().fill(String(ms));

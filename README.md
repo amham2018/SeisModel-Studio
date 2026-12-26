@@ -1,4 +1,4 @@
-# SeisModel Studio 9.9.0
+# SeisModel Studio 10.0.0
 
 [7.2 workspace layouts and screenshots](docs/v72/README.md)
 
@@ -385,15 +385,25 @@ Smile controls are saved with project/effect settings and disabled in clean refe
 
 ## License
 
-Copyright (c) 2026 Ameur Hamdane. The current application release is proprietary. See [LICENSE](LICENSE) for the hosted-use permission, earlier releases, and third-party materials.
+Copyright (c) 2026 Ameur Hamdane. The current application release is proprietary. See [LICENSE](LICENSE) for the hosted-use permission, earlier releases, and third-party materials. General interface icons are from [Phosphor Icons](https://phosphoricons.com) (MIT, notice in `src/icon-set.js`). The geoscience icons were drawn for this app.
 
 ## Surface-consistent amplitude compensation
 
 The two former SRAC/SCAD controls are replaced by a single **Surface-consistent amplitude compensation (%)** slider (0–100%, step 5%, default 0) under Effects & correction → Amplitude imbalance & compensation. The algorithm estimates per-trace log RMS, excludes zero-energy traces, robustly clips amplitude outliers using median absolute deviation, and smooths the log-RMS field using the existing lateral balancing radius. Correction factors are bounded by the maximum estimated correction in dB and normalized to zero mean log gain over valid traces (unit geometric mean). This is not a guarantee of unchanged arithmetic RMS or preservation of geological amplitude variations. Known synthetic gain removal remains a separate benchmark control. Older project files without the new setting inherit the maximum of the two former correction percentages, not their exact old processing behavior. The post-stack proxy cannot independently estimate source and receiver terms; true surface-consistent decomposition requires prestack redundancy. See Yilmaz, *Seismic Data Analysis* (2001), SEG, for general processing context.
 
-## Workstation interface
+## Main window · 10.0
 
-Compact 13 px base typography, aligned responsive control grids and grouped sliders, in Light and Dark themes selected from the header. Buttons are raised gradient controls with hover, pressed and disabled states: blue for primary actions including generation, a distinct purple for the selected property tab, neutral for tools, and amber or red for warning and destructive actions. Plots render at display resolution. Keyboard focus indicators, reduced-motion support and larger mobile controls remain available. The projected 3D orthogonal slice panel was removed at the user's request; standard 3D data generation and slices are unchanged.
+The header holds the workspaces: Project, Survey, Geology, Modelling, Processing, Interpretation and View. Each one shows its own command bar. A **Layer** workspace appears while a layer is selected.
+
+- **Model tree** (left): survey, layers with their Vp, geological events, faults, bodies, wavelet and seismic display switches.
+- **Edit layers in the section**: click a layer in the earth model, then drag its top up or down, or type its top, Vp, density and Vs in the settings panel. Split and Delete are beside the fields. Layers of imported grids, regional models and geological histories are edited in their own tools.
+- **Well log** (right of the earth model): Vp, density, impedance, Vs and the synthetic trace on the depth axis of the section. The log follows the pointer, and a click keeps the well in place. It hides when the earth model is narrower than 400 pixels; choose **Earth only** to give it room. The synthetic trace is scaled to its own peak and shows for depth sections. **Geology → Save log (LAS)** writes a LAS 2.0 file with depth, Vp, Vs, density and impedance. These are model values, not measured logs.
+- **Settings** (right): the parameters of the current step. Drag the header of a panel to move it. Press **P** to hide the tree and the settings.
+- Saved layouts are in the list at the right of the section toolbar. Themes, text size and control height are in **Project → Preferences**. Light is the default theme.
+
+## Interface controls
+
+Compact 13 px base typography, aligned responsive control grids and grouped sliders, in Light and Dark themes. Plots render at display resolution. Keyboard focus indicators, reduced-motion support and larger mobile controls remain available. The projected 3D orthogonal slice panel was removed at the user's request; standard 3D data generation and slices are unchanged.
 
 ## Velocity overlay on seismic
 
@@ -405,7 +415,7 @@ Advance the patch in `src/version.txt` for routine releases. A documented featur
 
 ### Workstation menu · 6.1.63
 
-Open ☰ in the header for projects, views and analysis. In **Dataset library**, store an up-to-date generated run with its settings and inspect, rename, compare or delete it. Runs are grouped by persistent project ID (older runs use the project name) and stored in this browser's IndexedDB, up to 256 MiB per run and subject to device quota. Choose **Back up project** to bundle all stored runs in a group, including their settings, processing recipes, bookmarks and samples. The active project’s latest settings are saved separately from each run’s original settings. Store any new sample data first. For inactive projects the library uses the latest available local project or stored run. Packages support up to 512 MiB of data and 48 MiB of metadata per run, subject to memory limits. **Import backup** verifies SHA-256 checksums and creates a separate project group. Use **Restore project** on the imported group to open the backed-up project, or **Restore settings** to revisit an individual run. Older SeisPack-1 backups remain readable and contain only run settings. **Unload comparison** releases the cached comparison without deleting the stored run. Raw sample order is crossline index, inline-direction bin, offset, vertical sample (fastest). Keep original imported grids for relinking.
+Open **Project → All commands** for projects, views and analysis. In **Dataset library**, store an up-to-date generated run with its settings and inspect, rename, compare or delete it. Runs are grouped by persistent project ID (older runs use the project name) and stored in this browser's IndexedDB, up to 256 MiB per run and subject to device quota. Choose **Back up project** to bundle all stored runs in a group, including their settings, processing recipes, bookmarks and samples. The active project’s latest settings are saved separately from each run’s original settings. Store any new sample data first. For inactive projects the library uses the latest available local project or stored run. Packages support up to 512 MiB of data and 48 MiB of metadata per run, subject to memory limits. **Import backup** verifies SHA-256 checksums and creates a separate project group. Use **Restore project** on the imported group to open the backed-up project, or **Restore settings** to revisit an individual run. Older SeisPack-1 backups remain readable and contain only run settings. **Unload comparison** releases the cached comparison without deleting the stored run. Raw sample order is crossline index, inline-direction bin, offset, vertical sample (fastest). Keep original imported grids for relinking.
 
 **Linked sections** shares one cursor across inline, crossline, horizontal slice and trace. Click a panel or use arrow keys. The viewer scales against the full absolute peak. In linked sections and run comparisons, each compressed image pixel shows its strongest signed sample. Pointing at a comparison or clicking a section selects that same sample. Use arrow keys to inspect neighboring samples. The trace draws every sample in the selected vertical window. A 2D line displays the section and trace only. Comparison and linked sections require one trace per bin.
 

@@ -286,11 +286,11 @@ for(const b of tv){
 }
 for(const id of Array.isArray(preferences.tabs)?preferences.tabs:[]){const tab=tv.find(b=>b.dataset.result===id);if(tab)tabs.append(tab)}
 tv.splice(0,tv.length,...tabs.querySelectorAll('[data-result]'));
-const share=()=>Math.min(Math.max(30,Number(preferences.ratio)||56),70)/100;
+const share=()=>Math.min(Math.max(30,Number(preferences.ratio)||50),70)/100;
 function sizes(){
  const width=Math.min(Math.max(238,Number(preferences.width)||292),Math.min(480,innerWidth*.4));
  const side=Math.min(Math.max(160,Number(preferences.rail)||182),310);
- const ratio=Math.min(Math.max(30,Number(preferences.ratio)||56),70);
+ const ratio=Math.min(Math.max(30,Number(preferences.ratio)||50),70);
  for(const [id,n] of [['wsInspectorGrip',width],['wsExplorerGrip',side],['wsSplitGrip',ratio]])by(id)?.setAttribute('aria-valuenow',Math.round(n));
  root.style.setProperty('--ws-width',width+'px');root.style.setProperty('--ws-rail',side+'px');
  root.style.setProperty('--ws-a',ratio+'fr');root.style.setProperty('--ws-b',(100-ratio)+'fr');root.style.setProperty('--ws-share',ratio/100);
@@ -310,7 +310,7 @@ function grip(parent,id,title,prop,measure){
   if(['Home','End'].includes(e.key)){e.preventDefault();move(e.key==='Home'?lo:hi);persist();resize();return}
   if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
   e.preventDefault();const sign=(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1)*(prop==='width'&&root.dataset.inspectorSide==='right'?-1:1);
-  move((preferences[prop]||{width:292,rail:182,ratio:56}[prop])+sign*(prop==='ratio'?3:10));persist();resize();
+  move((preferences[prop]||{width:292,rail:182,ratio:50}[prop])+sign*(prop==='ratio'?3:10));persist();resize();
  };
  g.ondblclick=()=>{delete preferences[prop];sizes();persist();resize()};
  return g;
@@ -319,11 +319,11 @@ grip(inspector,'wsInspectorGrip','Resize inspector','width',e=>{
  const r=main.getBoundingClientRect(),side=root.dataset.inspectorSide;
  if(side!=='middle')return side==='left'?e.clientX-r.left:r.right-e.clientX;
  // The left edge moves too, because both plots share what is left over.
- const a=share();return (e.clientX-r.left-13-(r.width-26)*a)/(1-a);
+ const a=share();return (e.clientX-r.left-6-(r.width-12)*a)/(1-a);
 });
 grip(explorer,'wsExplorerGrip','Resize explorer','rail',e=>e.clientX);
 const splitter=grip(article,'wsSplitGrip','Resize plots','ratio',e=>{
- const r=article.getBoundingClientRect();return 100*(root.dataset.inspectorSide==='middle'?(e.clientX-r.x-10)/(r.width-26-inspector.offsetWidth):root.dataset.layout==='stack'?(e.clientY-r.y-deck.offsetHeight)/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
+ const r=article.getBoundingClientRect();return 100*(root.dataset.inspectorSide==='middle'?(e.clientX-r.x-3)/(r.width-12-inspector.offsetWidth):root.dataset.layout==='stack'?(e.clientY-r.y-deck.offsetHeight)/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
 });
 function layout(value,activate=true){
  if(!Object.hasOwn(layoutButtons,value))value='split';

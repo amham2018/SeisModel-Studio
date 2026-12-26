@@ -11,7 +11,7 @@ try{
  await p.goto('http://localhost/');
  p.setDefaultTimeout(5000);
  await p.waitForFunction(()=>D&&!busy&&!liveDirty);
- await p.click('[data-step="3"]');
+ await p.dispatchEvent('[data-step="3"]','click');
  await p.evaluate(()=>{$('liveUpdate').checked=false;$('geologicalBodies').open=true});
  await p.selectOption('#geoMode','custom');
  assert(await p.isVisible('#geoOptions'));

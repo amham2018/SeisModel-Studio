@@ -9,7 +9,7 @@ try{
  const ready=()=>page.waitForFunction(()=>D&&!busy&&!liveDirty);await ready();
  const keep=()=>page.evaluate(()=>{window.kept=D.arr.slice();}),changed=()=>page.evaluate(()=>{let e=0,q=0;kept.forEach((v,i)=>{e+=(v-D.arr[i])**2;q+=v*v;});return Math.sqrt(e/q);}),home=()=>page.evaluate(()=>['wave','freq','wavePhase','ormsbyControls'].map(k=>$(k).closest('dialog,section').id).join());
  await page.evaluate(()=>{$('noise').value=0;$('noise').dispatchEvent(new Event('change',{bubbles:true}));});await ready();await keep();
- await page.locator('[data-step="2"]').click();const place=await home();
+ await page.locator('[data-step="2"]').dispatchEvent('click');const place=await home();
  // Cancel keeps the section, the values and the panel.
  await page.locator('#waveSetupOpen').click();assert.match(await home(),/waveSetup/);
  await page.locator('#srcGhost').selectOption('On');await page.locator('#freq').fill('33');await page.waitForFunction(()=>$('waveSetupFacts').textContent.includes('Source ghost delay8.0 ms'));

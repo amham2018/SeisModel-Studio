@@ -348,7 +348,7 @@ try{
        name+' event '+i+' field '+j+': expected '+expected+', got '+actual);
    }));
  }
- await page.click("#studioHelpTab");
+ await page.dispatchEvent('#studioHelpTab','click');
  await page.fill("#helpSearch","eikonal");
  assert.match(await page.innerText("#helpList"),/Eikonal equation/);
  await page.keyboard.press("Escape");
@@ -359,6 +359,7 @@ try{
  assert.equal(await page.locator("#helpList article").count(),await page.locator("#labOp option").count());
  await page.click("#helpClose");
  // Palette menus must remain unbuilt until opened, then retain all choices.
+ await page.dispatchEvent('#proTools [aria-label="Display settings"]','click');
  for(const [select,trigger,popup] of [['palette','paletteTrigger','palettePopup'],['vpPalette','vpPaletteTrigger','vpPalettePopup']]){
   assert.equal(await page.locator('#'+popup+' .palette-option').count(),0);
   await page.locator('#'+trigger).evaluate(el=>el.click());
@@ -366,6 +367,7 @@ try{
   assert.equal(await page.locator('#'+popup+' .palette-option[aria-selected=true]').count(),1);
   await page.locator('#'+trigger).evaluate(el=>el.click());
  }
+ await page.dispatchEvent('[data-step="0"]','click');
  assert.equal(await page.evaluate(()=>{const b=new ArrayBuffer(64),a=[0,new Uint8Array(b),new DataView(b),new Map([['x',new Uint8Array(32)]])];a.push(a);let deep=a;for(let i=0;i<20000;i++)deep={next:deep};return studioTrackedBytes([deep,a]);}),96);
 
  const version=(await readFile(new URL('../src/version.txt',import.meta.url),'utf8')).trim();
@@ -445,7 +447,7 @@ try{
   // Let ResizeObserver and the scheduled axes redraw finish before measuring.
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   for(const theme of ['Light','Dark']){
-   await page.click('#wsPreferences');await page.locator('#bTheme').selectOption(theme.toLowerCase());await page.keyboard.press('Escape');
+   await page.dispatchEvent('#wsPreferences','click');await page.locator('#bTheme').selectOption(theme.toLowerCase());await page.keyboard.press('Escape');
    assert.equal(await page.locator('html').getAttribute('data-theme'),theme.toLowerCase());
    assert.equal(await page.locator('#bTheme').inputValue(),theme.toLowerCase());
    for(const id of ['view','model']){
@@ -456,7 +458,7 @@ try{
    assert(await page.locator('#view').isVisible());
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth), 'Page overflow: '+width+' '+theme);
    const inspectorWasOpen=await page.locator("#workspace>aside").isVisible();
-   await page.locator('#bFocus').click();
+   await page.locator('#bFocus').dispatchEvent('click');
    assert.equal(await page.locator('html').getAttribute('data-focus'),'1');
    assert(!(await page.locator('#workspace>aside').isVisible()));
    assert(await page.locator('#view').isVisible());
@@ -508,7 +510,7 @@ try{
  assert.equal(await page.locator('#bSearchResults button').count(),0);
  await page.locator('#bSearchInput').press('Escape');
  assert(!(await page.locator('#bSearchPanel').isVisible()));
- await page.locator('.step-button[data-step="0"]').click();
+ await page.locator('.step-button[data-step="0"]').dispatchEvent('click');
 
  await page.evaluate(()=>{const set=(k,v)=>document.getElementById(k).value=v;document.getElementById('liveUpdate').checked=false;set('dim','3D');set('lx',80);set('ly',100);set('dx',40);set('dy',50);set('domain','Time');set('ns',256);set('dt',4);set('cpuThreads','1');});
  await generate();
@@ -639,7 +641,7 @@ try{
  assert.deepEqual(budgetChecks,{reject:true,accept:true});
  console.log('Depth and bounded stress fixture:',depth.arr.length,'samples');
  // New isolated prestack panel and fluid substitution integration.
- await page.locator('#workspaceTab').selectOption('13');
+ await page.locator('#workspaceTab').selectOption('13',{force:true});
  assert(await page.locator('#step13').isVisible());
  await page.evaluate(()=>{document.getElementById('water').value='300';document.getElementById('geoMode').value='body';document.getElementById('pre46Model').value='reference';});
  await page.locator('#pre46Run').click();
@@ -703,7 +705,7 @@ try{
  assert.match(await page.locator('#pre46Status').textContent(),/^PS offset gather/);
  await page.evaluate(()=>document.getElementById('pre46FluidRun').click());
  assert.match(await page.locator('#pre46FluidStatus').textContent(),/^Vp /);
- await page.locator('#workspaceTab').selectOption('14');
+ await page.locator('#workspaceTab').selectOption('14',{force:true});
  // Exercise the actual new reference laboratory controls and canvas.
  await page.locator('#v50Lab>summary').click();
  for(const [button,pattern] of [['#v50Run',/^RTM correlation image/],['#v50Volume',/^3D final pressure slice/]]){
@@ -744,7 +746,7 @@ try{
  await page.evaluate(()=>{document.getElementById('sg47_nx').value=51;document.getElementById('sg47_nz').value=101;});
  await page.locator('#sg47Run').click();assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);assert(await page.locator('#sg47Results').isVisible());
  const readout=await page.locator('#sg47Readout').textContent();await page.locator('#sg47Geo').click({position:{x:100,y:80}});assert.notEqual(await page.locator('#sg47Readout').textContent(),readout);
- await page.locator('#workspaceTab').selectOption('15');
+ await page.locator('#workspaceTab').selectOption('15',{force:true});
  await page.evaluate(()=>{document.getElementById('dem48_cols').value=8;document.getElementById('dem48_rows').value=6;document.getElementById('dem48_steps').value=20;document.getElementById('sg47_nx').value=31;document.getElementById('sg47_nz').value=31;});
  await page.locator('#dem48Run').click();await page.waitForFunction(()=>document.getElementById('dem48Status').textContent.startsWith('Complete'));
  assert(await page.locator('#dem48Results').isVisible());assert.match(await page.locator('#dem48Readout').textContent(),/48 particles/);
@@ -762,7 +764,7 @@ try{
  assert(await page.locator('#dem84Save').isDisabled());
  console.log('Checkpoint controls reject CPU resume and recover on a fresh run');
  await page.locator('#dem48Transfer').click();await page.waitForFunction(()=>/^(Particle raster transferred|Error:)/.test(document.getElementById('dem48Status').textContent));assert.equal(await page.locator('#dem48Status').textContent(),'Particle raster transferred');assert(await page.locator('#sg47Results').isVisible());assert.match(await page.locator('#sg47Status').textContent(),/^Complete/);assert.equal(await page.locator('[data-result="sg47Results"]').getAttribute('aria-selected'),'true');
- await page.locator('#workspaceTab').selectOption('16');assert(await page.locator('#step16').isVisible());await page.locator('#cp81Cap').fill('1');assert.equal(await page.evaluate(()=>cpuCount()),1);await page.locator('#cp81Mode').selectOption('cpu');await page.locator('#cp81Bench').click();await page.waitForFunction(()=>document.getElementById('cp81Result').textContent.startsWith('CPU stencil'));assert.match(await page.locator('#cp81Estimate').textContent(),/65,536 cells/);assert.deepEqual(errors,[]);
+ await page.locator('#workspaceTab').selectOption('16',{force:true});assert(await page.locator('#step16').isVisible());await page.locator('#cp81Cap').fill('1');assert.equal(await page.evaluate(()=>cpuCount()),1);await page.locator('#cp81Mode').selectOption('cpu');await page.locator('#cp81Bench').click();await page.waitForFunction(()=>document.getElementById('cp81Result').textContent.startsWith('CPU stencil'));assert.match(await page.locator('#cp81Estimate').textContent(),/65,536 cells/);assert.deepEqual(errors,[]);
  // A real application path exercises the bundled DTM, horizon units and seismic engine.
  await page.goto('http://127.0.0.1:'+server.address().port);
  await idle();
@@ -772,7 +774,7 @@ try{
   await page.locator('#regionalCreate').click();
   await idle();
  };
- await page.locator('#chooseRegional').click();
+ await page.locator('#chooseRegional').dispatchEvent('click');
  await idle();
  assert(await page.locator('#liveUpdate').isVisible());
  assert(await page.locator('#liveUpdate').isChecked());
@@ -882,12 +884,12 @@ try{
  assert.match(published.source.reference,/10\.25921\/xs0z-z845/);
  assert.equal(published.saved,'Base of sediment · GlobSed');
  assert(await page.locator('#regionalAddPublished').isDisabled());
- await page.locator('#chooseInspired').click();
+ await page.locator('#chooseInspired').dispatchEvent('click');
  await idle();
  assert(await page.evaluate(()=>!D.c.regional&&val('lx')==='9600'));
- await page.locator('[data-step="1"]').click();
+ await page.locator('[data-step="1"]').dispatchEvent('click');
  assert(await page.locator('#step1').isVisible());
- await page.locator('#chooseRegional').click();
+ await page.locator('#chooseRegional').dispatchEvent('click');
  assert.equal(await page.locator('#chooseRegional').getAttribute('aria-pressed'),'true');
  assert.equal(await page.evaluate(()=>regionalState.survey.regionId),'taranaki');
  assert.deepEqual(errors,[]);

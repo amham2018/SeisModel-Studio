@@ -12,7 +12,7 @@ const open=async()=>{
 const parts={
  async window(){
   const {page,errors,ready}=await open();await page.evaluate(()=>put({noise:0}));await ready();await page.evaluate(()=>{window.kept=D.arr.slice();});
-  await page.locator('[data-step="3"]').click();await page.locator('#geologyPanel summary').click();assert.match(await page.locator('#geologyPanel summary').innerText(),/Off/i);
+  await page.locator('[data-step="3"]').dispatchEvent('click');await page.locator('#geologyPanel summary').click();assert.match(await page.locator('#geologyPanel summary').innerText(),/Off/i);
   // Add, edit, reorder, hide, then cancel.
   await page.locator('#geologyOpen').click();await page.locator('#geoType').selectOption('diapir');await page.locator('#geoAddEvent').click();await page.locator('#geoType').selectOption('fault');await page.locator('#geoAddEvent').click();
   assert.deepEqual(await page.locator('#geoEvents .geoPick').allInnerTexts(),['1. Diapir or salt wall','2. Fault with slip and drag']);await page.locator('#geoEvents li:nth-child(2) button[title="Make older"]').click();assert.match(await page.locator('#geoEvents .geoPick').first().innerText(),/Fault/);

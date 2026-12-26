@@ -29,7 +29,7 @@ for(const [label,items] of [
 }
 
 const themeKey='seismodel.presentation.theme';
-let chosen='graphite-pro';
+let chosen='studio-light';
 try{
  const saved=localStorage.getItem(themeKey);
  if(byId.has(saved))chosen=saved;

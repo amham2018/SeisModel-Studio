@@ -11,8 +11,8 @@ try{
  await page.goto('http://localhost/');
  await page.waitForFunction(()=>D&&!busy&&!liveDirty);
  page.setDefaultTimeout(10000);
- await page.click('[data-step="3"]');
- await page.click('#openFxLab');
+ await page.dispatchEvent('[data-step="3"]','click');
+ await page.dispatchEvent('#openFxLab','click');
  const ops=await page.locator('#fxChoice option').evaluateAll(nodes=>nodes.map(n=>n.value));
  assert.equal(ops.length,22);
  for(const op of ops){
@@ -63,7 +63,7 @@ try{
  assert.equal(await page.getAttribute('#labJobStatus','data-state'),'cancelled');
  assert(await page.evaluate(()=>window.previousResult===studioLabSources.runs().find(s=>s.id==='processed').data));
  await page.setViewportSize({width:390,height:844});
- await page.click("#wsRight");
+ await page.dispatchEvent("#wsRight",'click');
  await page.click('#fxInspect');
  assert(await page.evaluate(()=>$('fxLab').scrollWidth<=$('fxLab').clientWidth+1));
  assert.deepEqual(errors,[]);

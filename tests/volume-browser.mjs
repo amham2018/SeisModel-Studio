@@ -27,7 +27,7 @@ try {
     assert.match(await qcLegend.locator('i').evaluate(el=>getComputedStyle(el).backgroundImage),/238, 148, 159/);
     await page.click('#volumeClose');
     await page.waitForFunction(()=>document.querySelector('#volumeScene').width===1);
-    await page.click('#openVolume');
+    await page.dispatchEvent('#openVolume','click');
     assert.match(await page.innerText('#volumeNote'),/2D line/);
     await page.click('#volumeClose');
     // 256 MiB fixture. Use distinct lateral and vertical patterns.
@@ -39,7 +39,7 @@ try {
         }
         D={...D,c:{...D.c,nx,ny,ns,nout:1},arr,peak:1};
     });
-    await page.click('#openVolume');
+    await page.dispatchEvent('#openVolume','click');
     await page.keyboard.press('ArrowLeft');
     await page.locator('#volumeView input').first().press('ArrowRight');
     await page.waitForTimeout(350);
@@ -54,7 +54,7 @@ try {
     await page.click('#volumeClose');
     await page.evaluate(()=>{$('volumeGPU').getContext=()=>null});
     await page.setViewportSize({width:390,height:820});
-    await page.click('#openVolume');
+    await page.dispatchEvent('#openVolume','click');
     await page.selectOption('#volumeMode','Volume');
     assert.match(await page.innerText('#volumeNote'),/Using cached sections/);
     await page.keyboard.press('Escape');

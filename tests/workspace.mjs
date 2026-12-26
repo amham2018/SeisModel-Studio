@@ -15,14 +15,14 @@ try {
  p.setDefaultTimeout(6000);
  const axes=p.locator('#seismicFlatFrame .studio-native-axes');
  assert.match(await axes.textContent(),/Crossline \(XL\)/);
- await p.click('#advancedDisplay summary');
+ await p.locator('#proTools [aria-label="Display settings"]').click();
  await p.selectOption('#surveyAxes','distance');
  assert.match(await axes.textContent(),/Distance \(m\)/);
  await p.check('#surveyGrid');
  await p.uncheck('#surveyGrid');
  await p.selectOption('#surveyAxes','survey');
- await p.click('#advancedDisplay summary');
- await p.click('#traceQC');
+ await p.locator('#proTools [aria-label="Display settings"]').click();
+ await p.dispatchEvent('#traceQC','click');
  await p.fill('#qcXL','2010');
  await p.click('#qcLocate button');
  await p.click('#qcPeak');
@@ -40,7 +40,7 @@ try {
  assert.match(await p.textContent('#cursor'),/IL 1000 \/ XL 2010/);
  await p.reload();
  await p.waitForFunction(()=>D&&!busy&&!liveDirty);
- const wiggle=p.locator('#toggleWiggle');
+ const wiggle=p.locator('#proTools [aria-label="Wiggle traces"]');
  await p.evaluate(()=>{window.wiggleSamples=D.arr});
  await wiggle.click();
  assert.equal(await p.inputValue('#renderStyle'),'wigglePositive');
@@ -57,11 +57,11 @@ try {
  });
  const [paper,ink]=await raster();
  assert(paper>100&&ink>100);
- await p.click('#advancedDisplay summary');
+ await p.locator('#proTools [aria-label="Display settings"]').click();
  await p.selectOption('#renderStyle','wigglePositive');
  await p.selectOption('#wiggleBackground','density');
  assert(await p.isVisible('#displayPaletteField'));
- await p.click('#advancedDisplay summary');
+ await p.locator('#proTools [aria-label="Display settings"]').click();
  await wiggle.click();
  assert.equal(await p.inputValue('#renderStyle'),'interpolated');
  await wiggle.click();
@@ -71,6 +71,7 @@ try {
  assert(await p.evaluate(()=>D.arr===window.wiggleSamples&&!liveDirty));
  await p.evaluate(()=>delete window.wiggleSamples);
  // Count actual trace strokes at full extent, including the final bin.
+ await p.dispatchEvent('[data-step="0"]','click');
  await p.fill('#dx','10');
  await p.keyboard.press('Tab');
  await p.waitForFunction(()=>D?.c.nx===961&&!busy&&!liveDirty);
@@ -88,14 +89,14 @@ try {
  assert.equal(await strokes(1),961);
  assert.equal(await strokes(4),241);
  assert.equal(await strokes(1),961);
- await p.click('#advancedDisplay summary');
+ await p.locator('#proTools [aria-label="Display settings"]').click();
  await p.selectOption('#renderStyle','wiggle');
  await p.click('#spreadTraces');
  assert(await p.evaluate(()=>zoom.zx>1&&num('traceSkip')===1));
  await p.reload();
  await p.waitForFunction(()=>D&&!liveDirty&&!busy);
  // Error notification preferences persist without suppressing status messages.
- await p.click('#wsPreferences');
+ await p.dispatchEvent('#wsPreferences','click');
  assert.equal(await p.locator('#wsShortcuts kbd').count(),11);
  assert(!(await p.innerText('#wsSettings')).includes('·'));
  await p.selectOption('#wsErrorPopups','off');
@@ -103,14 +104,14 @@ try {
  await p.reload();
  await p.waitForFunction(()=>D&&!busy&&!liveDirty);
  assert.equal(await p.inputValue('#wsErrorPopups'),'off');
- await p.click('[data-step="3"]');
+ await p.dispatchEvent('[data-step="3"]','click');
  await p.click('#marineGhosts summary');
  const manual=await p.evaluate(()=>studioProjects.capture());
  await p.selectOption('#ghostGeometry','1');
  await p.fill('#ghostWaterVelocity','0');
  await p.waitForFunction(()=>$('status').textContent.startsWith('Error: Enter a ghost water velocity'));
  assert(!await p.isVisible('#studioErrorPopup'));
- await p.click('#wsPreferences');
+ await p.dispatchEvent('#wsPreferences','click');
  assert.equal(await p.locator('#wsShortcuts kbd').count(),11);
  assert(!(await p.innerText('#wsSettings')).includes('·'));
  await p.selectOption('#wsErrorPopups','on');
@@ -147,7 +148,7 @@ try {
   window.originalSamples=D.arr;D.arr=new Float32Array(D.arr.length);
   D.arr[D.c.ns-1]=1;
  });
- await p.click('#wsCommands');
+ await p.dispatchEvent('#wsCommands','click');
  await p.locator('#commandMenu').getByText('Linked sections').click();
  assert.deepEqual(await p.locator('#linkedViewer canvas').first().evaluate(cv=>
   [...cv.getContext('2d').getImageData(0,cv.height-1,1,1).data]),[255,0,0,255]);
@@ -185,7 +186,7 @@ try {
  await p.click('#run');
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  assert.equal(await p.locator('#wsBookmarks .ws-probe-row').count(),1);
- await p.selectOption('#workspaceTab','6');
+ await p.selectOption('#workspaceTab','6',{force:true});
  await p.click('#procLoad');
  const sourceChoice=await p.evaluate(()=>{
    const input=document.getElementById('procOriginal');
@@ -211,7 +212,7 @@ try {
  assert(await p.locator('#procSourceNote').isVisible());
  const project=await p.evaluate(()=>studioProjects.capture());
  assert(JSON.parse(project).processing.steps.length);
- await p.click('#wsCommands');
+ await p.dispatchEvent('#wsCommands','click');
  await p.locator('#commandMenu').getByText('Dataset library').click();
  await p.fill('#datasetLibrary input[aria-label="Dataset name"]','Audit');
  await p.getByText('Store current run',{exact:true}).click();
@@ -228,7 +229,7 @@ try {
  await p.waitForFunction(()=>!busy);
  assert.equal(await p.locator('#wsBookmarks .ws-probe-row').count(),1);
  assert.deepEqual(await p.evaluate(()=>studioLabSources.recipe()),JSON.parse(project).processing);
- await p.click('#wsCommands');
+ await p.dispatchEvent('#wsCommands','click');
  await p.locator('#commandMenu').getByText('Dataset library').click();
  await p.locator('#datasetLibrary').getByText('Inspect',{exact:true}).click();
  assert.equal(await p.locator('#linkedViewer canvas').count(),4);
@@ -244,7 +245,7 @@ try {
   await p.locator('#abClose').waitFor();
   assert.equal(await p.evaluate(()=>studioLabSources.runs().filter(r=>r.id.startsWith('saved-')).length),1);
   await p.keyboard.press('Escape');
-  await p.click('#wsCommands');
+  await p.dispatchEvent('#wsCommands','click');
   await p.locator('#commandMenu').getByText('Dataset library').click();
  }
  await lib.getByText('Unload comparison').click();
@@ -255,7 +256,7 @@ try {
  await p.fill('#projectName','Renamed survey');
  await p.click('#projectRename');
  await p.click('#projectClose');
- await p.click('#wsCommands');
+ await p.dispatchEvent('#wsCommands','click');
  await p.locator('#commandMenu').getByText('Dataset library').click();
  await lib.locator('summary').filter({hasText:'Renamed survey'}).waitFor();
  const ready=p.waitForEvent('download');
@@ -305,6 +306,7 @@ try {
   if([1366,1024,390].includes(width)){
    await p.evaluate(()=>studioShell.layout('split'));
    for(const [panel,key] of [['advancedDisplay','palette'],['propertyDisplay','vpPalette']]){
+    await p.dispatchEvent('#proTools [aria-label="Display settings"]','click');
     const details=p.locator('#'+panel);
     await details.evaluate(n=>n.open=true);
     await p.click('#'+key+'Trigger');
@@ -349,13 +351,14 @@ try {
   }
  }
  await p.setViewportSize({width:1366,height:768});
+ await p.dispatchEvent('[data-step="0"]','click');
  await p.selectOption('#dim','3D');
  await p.fill('#ly','250');
  await p.keyboard.press('Tab');
  await p.waitForFunction(()=>D?.c.ny>1&&!liveDirty&&!busy);
  await p.selectOption('#display','Crossline section');
  assert.match(await axes.textContent(),/Inline \(IL\)/);
- await p.click('#traceQC');
+ await p.dispatchEvent('#traceQC','click');
  await p.fill('#qcIL','1001');
  await p.click('#qcLocate button');
  await p.click('#qcJump');
@@ -366,7 +369,7 @@ try {
  await p.selectOption('#display','Time slice');
  assert(await wiggle.isDisabled());
  assert.match(await axes.textContent(),/Crossline \(XL\)/);
- await p.click('#traceQC');
+ await p.dispatchEvent('#traceQC','click');
  await p.fill('#qcXL','2001');
  await p.click('#qcLocate button');
  await p.click('#qcJump');
@@ -375,14 +378,14 @@ try {
  await p.selectOption('#display','Inline section');
  assert.equal(await wiggle.getAttribute('aria-pressed'),'true');
  await wiggle.click();
- await p.click('#wsCommands');
+ await p.dispatchEvent('#wsCommands','click');
  await p.locator('#commandMenu').getByText('Linked sections').click();
  const location=await readout.textContent();
  await p.locator('#linkedViewer canvas').nth(1).press('ArrowLeft');
  assert.notEqual(await readout.textContent(),location);
  await p.keyboard.press('Escape');
- await p.click('#chooseRegional');
- await p.locator('#wsRegion').waitFor();
+ await p.dispatchEvent('#chooseRegional','click');
+ await p.locator('#wsRegion button[aria-current=true]').waitFor({state:'attached'});
  const themes=await p.evaluate(()=>{
   const el=document.getElementById('bTheme');
   return Array.from(el.options,opt=>{

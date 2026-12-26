@@ -426,7 +426,7 @@ function studioNativeAxes(cv,w,h,{L,T,R,B,xlabel,ylabel,xTicks,yTicks,title='',s
   text(labelX,labelY,ylabel,'middle',{transform:'rotate(-90 '+labelX+' '+labelY+')','dominant-baseline':'central','font-size':10,'font-weight':500,'class':'studio-native-y-label'});
  }
  if(xlabel)text((L+R)/2,B+23,xlabel,'middle',{'font-size':compact?10:11,'font-weight':500});
- if(legend){node('rect',{x:R+1,y:T-14,width:w-R-1,height:B-T+14,fill:bg});const x=R+5,bw=8;for(let j=0;j<128;j++){const c=velocityColor(5600-j/127*4100);node('rect',{x,y:T+j*(B-T)/128,width:bw,height:(B-T)/128+.3,fill:'rgb('+c.join(',')+')'});}node('rect',{x,y:T,width:bw,height:B-T,fill:'none',stroke:'#8a9ba8','stroke-width':.6});text(x,T-5,legend.unit,'start',{'font-size':9});for(let i=0;i<=4;i++){const y=T+i*(B-T)/4;node('path',{d:'M '+(x+bw)+' '+y+' h 3',stroke:'#8a9ba8','stroke-width':.7});text(x+bw+3,y,legend.labels[i],'start',{'font-size':9,'dominant-baseline':'middle'});}}
+ if(legend){node('rect',{x:R+1,y:T-14,width:w-R-1,height:B-T+14,fill:bg});const x=R+5,bw=8;for(let j=0;j<128;j++){const c=velocityColor(5600-j/127*4100);node('rect',{x,y:T+j*(B-T)/128,width:bw,height:(B-T)/128+.3,fill:'rgb('+c.join(',')+')'});}node('rect',{x,y:T,width:bw,height:B-T,fill:'none',stroke:'#8a9ba8','stroke-width':.6});text(x,T-10,legend.unit,'start',{'font-size':9});for(let i=0;i<=4;i++){const y=T+i*(B-T)/4;node('path',{d:'M '+(x+bw)+' '+y+' h 3',stroke:'#8a9ba8','stroke-width':.7});text(x+bw+3,y,legend.labels[i],'start',{'font-size':9,'dominant-baseline':'middle'});}}
 }
 function studioTickList(n,format){return Array.from({length:n+1},(_,i)=>({f:i/n,label:String(format(i/n))}));}
 const studioPlotSizes=new WeakMap();

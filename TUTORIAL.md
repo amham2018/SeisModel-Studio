@@ -45,7 +45,7 @@ flowchart TD
   I --> J
 ```
 
-On desktop, the left sidebar contains the Studio logo, all twelve workflow tabs and the selected model controls. The right workspace contains generated-data statistics, the seismic section above the earth model, and laboratory results. On smaller screens the navigation becomes a two-column grid and the viewers follow the controls. Green buttons run primary calculations; blue buttons export data; pale green buttons add or update items; amber buttons reset or cancel; pale red buttons delete items. **Live updates** are enabled by default. For a sequence of many edits, turn them off, enter all values, then press **Regenerate now**. Re-enable live updates when convenient.
+The header holds the workspaces, and the bar below it shows the commands of the current one. The model tree is on the left, the seismic section and earth model are in the centre, and the settings of the current step are on the right. **Live updates** are enabled by default. For a sequence of many edits, turn them off, enter all values, then press **Regenerate now**. Re-enable live updates when convenient.
 
 ### First model recipe
 

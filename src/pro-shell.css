@@ -1,0 +1,183 @@
+/* Main frame: header, command bar, model tree, section toolbar, section headers with the well log, and settings.
+   This layer is declared first, so its important rules win over the older shell. */
+@layer pro {
+:root[data-theme]{--typeface:var(--font)!important;--mono:var(--font)!important;--ws-shadow:0 6px 22px #0003!important;--pro-head:#0b3d28!important;--pro-head-text:#dcebe2!important;--ws-radius:4px!important}
+:root[data-theme=light]{--bg:var(--palette-bg,#e9eeea)!important;--bar:#fff!important;--panel:#fff!important;--seg:#fff!important;--line:#d9e0db!important;--line2:#c0cac3!important;--line3:#7d8a82!important;--text:#17211b!important;--text2:#26322b!important;--textStrong:#0b120e!important;--muted:#56645b!important;--accent:var(--palette-accent,#0a6b43)!important;--ws-primary:var(--accent)!important;--ws-primary-hover:color-mix(in srgb,var(--accent) 85%,#000)!important;--ws-input:#fff!important;--ws-hover:color-mix(in srgb,var(--accent) 8%,#fff)!important;--ws-tint:color-mix(in srgb,var(--accent) 16%,#fff)!important;--ws-edge:var(--accent)!important;--ws-success:#1d6b35!important;--ws-warning:#7c4c00!important;--ws-danger:#a1281c!important;--pro-icon:color-mix(in srgb,var(--accent) 38%,#fff)!important}
+:root[data-theme=dark]{--bg:var(--palette-bg,#121815)!important;--bar:#1c2420!important;--panel:#1a211d!important;--seg:#26302a!important;--line:#2d3832!important;--line2:#465349!important;--line3:#77867c!important;--text:#e1e8e3!important;--text2:#d0d9d3!important;--textStrong:#fff!important;--muted:#a5b3aa!important;--accent:var(--palette-accent,#6fcf9b)!important;--ws-primary:var(--accent)!important;--ws-primary-hover:color-mix(in srgb,var(--accent) 85%,#fff)!important;--ws-input:#131915!important;--ws-hover:color-mix(in srgb,var(--accent) 12%,#1c2420)!important;--ws-tint:color-mix(in srgb,var(--accent) 24%,#1c2420)!important;--ws-edge:var(--accent)!important;--ws-success:#8fd0a0!important;--ws-warning:#e5b25d!important;--ws-danger:#ef9a8c!important;--pro-head:#0a2a1c!important;--pro-icon:color-mix(in srgb,var(--accent) 45%,#1c2420)!important}
+body *{letter-spacing:0!important;text-transform:none!important}
+.topbar,#wsExplorer,#modelingWorkflow{display:none!important}
+.pro-icon{fill:currentColor!important;width:18px!important;height:18px!important;flex:none!important;display:block!important}
+.pro-icon .t{fill:var(--pro-icon)!important;stroke:none!important}
+.pro-icon .s{fill:none!important;stroke:currentColor!important;stroke-width:15!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+:is(#proTop,#wsDeck,#proExplorer,.pro-head,.pro-pane-head,#proEdit) :focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px!important}
+
+/* Header */
+#proTop{flex:none!important;background:var(--bar)!important;font:12px var(--font)!important;color:var(--text)!important;position:relative!important;z-index:40!important}
+.pro-title{display:flex!important;align-items:center!important;height:42px!important;padding:0 10px!important;gap:10px!important;background:var(--pro-head)!important;color:var(--pro-head-text)!important}
+.pro-title :focus-visible{outline-color:#fff!important}
+.pro-mark svg{display:block!important;width:28px!important;height:28px!important;fill:none!important;stroke:#fff!important;stroke-width:2!important;stroke-linecap:round!important}
+.pro-name{display:flex!important;flex-direction:column!important;width:132px!important;flex:none!important;line-height:15px!important}
+.pro-name small{font:11px/14px var(--font)!important;color:#a9c9b8!important}
+.pro-name #wsName{all:unset!important;cursor:pointer!important;font:600 13px/16px var(--font)!important;color:#fff!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+.pro-name #wsName:hover{text-decoration:underline!important}
+.pro-tabs{display:flex!important;align-self:stretch!important;flex:0 1 auto!important;min-width:0!important;overflow:auto hidden!important;scrollbar-width:none!important}
+.pro-tabs button{all:unset!important;box-sizing:border-box!important;flex:none!important;display:flex!important;align-items:center!important;gap:6px!important;padding:0 12px!important;color:var(--pro-head-text)!important;font:500 13px var(--font)!important;cursor:pointer!important;border-bottom:3px solid transparent!important;border-top:3px solid transparent!important}
+.pro-tabs button:hover{color:#fff!important;background:#ffffff14!important}
+.pro-tabs button[aria-selected=true]{color:#fff!important;border-bottom-color:#7fe0ab!important;font-weight:650!important}
+.pro-tabs button[hidden]{display:none!important}
+.pro-tabs i{width:11px!important;height:11px!important;border-radius:50%!important;box-shadow:0 0 0 1.5px #fff!important}
+.pro-title .b-search{margin:0 0 0 auto!important}
+.pro-title #bFind{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:7px!important;width:168px!important;height:28px!important;padding:0 9px!important;background:#ffffff1a!important;border-radius:4px!important;color:var(--pro-head-text)!important;font:12px var(--font)!important;cursor:pointer!important;white-space:nowrap!important;overflow:hidden!important}
+.pro-title #bFind:hover{background:#ffffff2b!important}
+.pro-title #bFind svg{width:14px!important;height:14px!important;flex:none!important}.pro-title #bFind kbd{margin-left:auto!important;border:0!important;padding:0!important;background:none!important;color:inherit!important;font:11px var(--font)!important}
+.pro-title .b-search .b-search-panel,#bSearchPanel{top:40px!important}
+.pro-quick{display:flex!important}
+.pro-quick button{all:unset!important;box-sizing:border-box!important;width:30px!important;height:30px!important;display:grid!important;place-items:center!important;border-radius:4px!important;color:#fff!important;--pro-icon:#ffffff4d!important;cursor:pointer!important}
+.pro-quick button:hover:enabled{background:#ffffff24!important}.pro-quick button:disabled{opacity:.38!important;cursor:default!important}
+.pro-title #wsExecution{display:flex!important;align-items:center!important;gap:8px!important;border:0!important;padding:0!important;margin:0!important;flex:none!important}
+.pro-title #wsExecution label{color:#fff!important;font:12px var(--font)!important;display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important}
+.pro-title #wsExecution #run{display:flex!important;align-items:center!important;gap:6px!important;height:29px!important;min-height:29px!important;padding:0 13px!important;border:0!important;border-radius:4px!important;background:#fff!important;color:#0b3d28!important;font:650 13px var(--font)!important;width:auto!important}
+.pro-title #wsExecution #run:hover{background:#d5f3e2!important}.pro-title #run svg{width:11px!important;height:11px!important;fill:currentColor!important;stroke:none!important}
+.pro-title #wsExecution #studioCancelModel{height:29px!important;min-height:29px!important;padding:0 9px!important;border:1px solid #ffffff59!important;border-radius:4px!important;background:none!important;color:#fff!important;font:12px var(--font)!important;width:auto!important}
+.pro-title #studioCancelModel:disabled{opacity:.45!important}
+/* Command bar */
+.pro-commands{border-bottom:1px solid var(--line2)!important}
+.pro-panel{display:flex!important;height:58px!important;padding:0 6px!important;overflow:auto hidden!important;scrollbar-width:none!important}
+.pro-panel[hidden],.pro-group[hidden]{display:none!important}
+.pro-group{display:flex!important;align-items:center!important;flex:none!important;gap:2px!important;padding:0 7px!important;position:relative!important}
+.pro-group+.pro-group::before{content:""!important;position:absolute!important;left:0!important;top:13px!important;bottom:13px!important;border-left:1px solid var(--line2)!important}
+.pro-group button{all:unset!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;min-width:62px!important;height:50px!important;padding:0 9px!important;border-radius:5px!important;color:var(--text)!important;font:12px/14px var(--font)!important;white-space:nowrap!important;cursor:pointer!important}
+.pro-group button .pro-icon{width:23px!important;height:23px!important}
+.pro-group button:hover{background:var(--ws-hover)!important}
+.pro-group button[aria-pressed=true]{background:var(--ws-tint)!important;color:var(--accent)!important;font-weight:600!important}
+
+/* Model tree and settings */
+.pro-pane-head{display:flex!important;align-items:center!important;flex:none!important;height:35px!important;padding:0 6px 0 12px!important;border-bottom:1px solid var(--line)!important;background:var(--bar)!important;font:13px var(--font)!important;color:var(--text)!important}
+.pro-pane-head strong{font-weight:650!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;margin-right:auto!important}
+.pro-pane-head button{all:unset!important;width:26px!important;height:26px!important;display:grid!important;place-items:center!important;border-radius:4px!important;cursor:pointer!important}.pro-pane-head button:hover{background:var(--ws-hover)!important}
+.pro-pane-head .pro-icon{width:14px!important;height:14px!important}
+#proExplorer{position:relative!important;display:flex!important;flex-direction:column!important;flex:none!important;width:206px!important;background:var(--panel)!important;border-right:1px solid var(--line2)!important}
+.pro-grip{position:absolute!important;top:0!important;bottom:0!important;right:-3px!important;width:6px!important;cursor:col-resize!important;z-index:5!important}.pro-grip:hover{background:var(--accent)!important}
+#proTree{flex:1!important;min-height:0!important;overflow:auto!important;padding:5px 5px!important;font:12px var(--font)!important;color:var(--text)!important}
+#proTree [role=treeitem]{display:flex!important;align-items:center!important;gap:6px!important;height:24px!important;border-radius:4px!important;padding-right:8px!important;padding-left:calc(2px + var(--level,2)*13px)!important;white-space:nowrap!important;cursor:pointer!important}
+#proTree [role=treeitem]:hover{background:var(--ws-hover)!important}
+#proTree [role=treeitem][aria-selected=true]{background:var(--ws-tint)!important;color:var(--accent)!important;font-weight:650!important}
+#proTree b{width:12px!important;flex:none!important;text-align:center!important;color:var(--muted)!important;font:10px var(--font)!important}
+#proTree .pro-icon{width:16px!important;height:16px!important}
+#proTree i{width:11px!important;height:11px!important;border-radius:50%!important;box-shadow:inset 0 0 0 1px #0004!important;flex:none!important}
+#proTree span{overflow:hidden!important;text-overflow:ellipsis!important}
+#proTree em{margin-left:auto!important;font-style:normal!important;font-weight:400!important;color:var(--muted)!important;font-variant-numeric:tabular-nums!important}
+#proTree input{width:14px!important;height:14px!important;min-height:0!important;margin:0 1px!important;flex:none!important}
+input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--accent)!important}
+#workspace>aside{background:var(--panel)!important;border-left:1px solid var(--line2)!important}
+#workspace>aside>.desktop-controls-label{display:none!important}
+#wsStage #wsInspectorTools{background:none!important;padding:7px 10px 3px!important}
+[data-pro-page=display] #wsInspectorTools{display:none!important}
+#proEdit{flex:none!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px 10px!important;padding:10px 12px 12px!important;border-bottom:1px solid var(--line2)!important;background:var(--ws-hover)!important;font:12px var(--font)!important;color:var(--text)!important}
+#proEdit[hidden]{display:none!important}
+#proEdit :is(strong,footer,p){grid-column:1/-1!important}
+#proEdit strong{font-weight:650!important;font-size:13px!important}
+#proEdit label{display:grid!important;gap:3px!important;color:var(--muted)!important}
+#proEdit input{width:100%!important;box-sizing:border-box!important;height:26px!important;min-height:26px!important;background:var(--ws-input)!important;border:1px solid var(--line2)!important;border-radius:4px!important;color:var(--text)!important;text-align:right!important;font:12px var(--font)!important;padding:0 7px!important}
+#proEdit footer{display:flex!important;gap:6px!important}
+#proEdit footer button{all:unset!important;box-sizing:border-box!important;flex:1!important;text-align:center!important;height:26px!important;border:1px solid var(--line2)!important;border-radius:4px!important;background:var(--bar)!important;font:12px/24px var(--font)!important;cursor:pointer!important}
+#proEdit footer button:hover{border-color:var(--accent)!important;color:var(--accent)!important}
+#proEdit p{margin:0!important;color:var(--text)!important;line-height:1.35!important}
+#proEdit.blocked :is(strong,label,footer){display:none!important}
+#proDisplay{flex:1!important;min-height:0!important;overflow:auto!important;padding:8px 12px!important}
+#proDisplay>details>summary{font:650 12px var(--font)!important;border:0!important;background:none!important;padding:6px 0!important}
+#proDisplay>details{border:0!important;background:none!important;margin:0!important;padding:0!important}
+#proDisplay .display-modes>div{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important}
+#proDisplay .display-modes span{font:12px var(--font)!important;padding:4px 2px!important;text-align:center!important}
+#proDisplay .display-tabs{gap:2px!important;flex-wrap:nowrap!important}#proDisplay .display-tabs button{padding:3px 5px!important;font:12px var(--font)!important}#proDisplay .display-tabs button svg{display:none!important}
+[data-pro-page=display] #parameterScroll,html:not([data-pro-page=display]) #proDisplay{display:none!important}
+#workspace #parameterScroll{padding:4px 12px 10px!important}
+#parameterScroll h2{font:650 13px var(--font)!important}#parameterScroll .group-heading{font:650 12px var(--font)!important;color:var(--text)!important}
+#wsStage #wsCompute{border-radius:0!important;border-top:1px solid var(--line2)!important;padding:6px 12px!important;font:12px var(--font)!important;background:var(--bar)!important}
+
+/* Section toolbar */
+#wsStage #workspace>article{padding:0!important;background:var(--bg)!important;grid-template-rows:35px minmax(0,1fr)!important;grid-template-columns:minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important;overflow:hidden!important}
+[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:35px minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important}
+#wsSplitGrip{background:var(--bg)!important;border-radius:0!important}#wsSplitGrip:is(:hover,:focus-visible){background:var(--accent)!important}
+#wsStage #wsDeck{display:block!important;padding:0!important;margin:0!important;height:35px!important;min-width:0!important;background:var(--bar)!important}
+#wsDeckActions{display:none!important}
+#proTools{display:flex!important;align-items:center!important;height:35px!important;box-sizing:border-box!important;gap:2px!important;padding:0 8px!important;border-bottom:1px solid var(--line)!important;overflow:auto hidden!important;scrollbar-width:none!important;font:12px var(--font)!important;color:var(--text)!important}
+#wsDeck #proTools>button{all:unset!important;box-sizing:border-box!important;flex:none!important;width:28px!important;height:27px!important;display:grid!important;place-items:center!important;border-radius:4px!important;cursor:pointer!important}
+#wsDeck #proTools>button:hover{background:var(--ws-hover)!important}
+#wsDeck #proTools>button[aria-pressed=true]{background:var(--ws-tint)!important;color:var(--accent)!important}
+#wsDeck #proTools>button:disabled{opacity:.38!important}
+#proTools hr[hidden]{display:none!important}
+#proTools hr{height:18px!important;border:0!important;border-left:1px solid var(--line2)!important;margin:0 6px!important;flex:none!important}
+#proTools #displayPosition{display:flex!important;align-items:center!important;gap:10px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;width:auto!important;flex:none!important}
+#proTools #displayPosition[hidden]{display:none!important}
+#proTools #displayPosition>div{display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;width:auto!important}
+#proTools:not([data-section=I]) #displayPosition>[data-for=I],#proTools:not([data-section=C]) #displayPosition>[data-for=C],#proTools:not([data-section=T]) #displayPosition>[data-for=T]{display:none!important}
+#proTools #displayPosition label{font:12px var(--font)!important;color:var(--text)!important;white-space:nowrap!important;margin:0!important}
+#proTools #displayPosition select{width:122px!important;height:26px!important;min-height:26px!important}#proTools #displayPosition input[type=range]{width:120px!important}
+#proTools #displayPosition output{order:3!important;min-width:34px!important;font:12px var(--font)!important;color:var(--text)!important}
+#wsDeck .studio-result-tabs{display:flex!important;gap:2px!important;margin:0 0 0 auto!important;overflow:visible!important;flex:none!important}
+#wsDeck .studio-result-tabs:not(:has(button:enabled:not([data-result=seismic]))){display:none!important}
+#wsDeck .studio-result-tabs button{height:27px!important;min-height:27px!important;padding:0 10px!important;border:0!important;border-radius:4px!important;background:none!important;color:var(--text)!important;font:12px var(--font)!important}
+#wsDeck .studio-result-tabs button:disabled{display:none!important}
+#wsDeck .studio-result-tabs button[aria-selected=true]{background:var(--ws-tint)!important;color:var(--accent)!important;font-weight:650!important}
+
+/* Sections: one header row with the title and its controls, then the plot */
+#workspace article>:is(.seismic-section,.model-section){background:var(--panel)!important;border:0!important;border-radius:0!important;padding:0!important;position:relative!important;box-sizing:border-box!important}
+#workspace article>section>h2{display:none!important}
+.pro-head{display:flex!important;align-items:center!important;gap:8px!important;flex:none!important;box-sizing:border-box!important;height:34px!important;padding:0 8px 0 12px!important;overflow:hidden!important;white-space:nowrap!important}
+.pro-head strong{font:650 13px var(--font)!important;color:var(--textStrong)!important;overflow:hidden!important;text-overflow:ellipsis!important;margin-right:auto!important;min-width:0!important}
+#workspace .ws-movable>.ws-move.ws-move{margin:0 0 0 -6px!important;width:18px!important;flex:none!important}
+.pro-head #sectionScale{flex:none!important;margin:0!important}
+#workspace article .pro-head :is(.property-tabs,.plot-actions){display:flex!important;flex:none!important;flex-wrap:nowrap!important;align-items:center!important;gap:1px!important;margin:0!important;padding:0!important;border:0!important;background:none!important;min-height:0!important;width:auto!important}
+#workspace article .pro-head button:not(.ws-move){height:26px!important;min-height:26px!important;border:0!important;background:none!important;border-radius:4px!important;color:var(--text)!important;font:12px var(--font)!important;padding:0 8px!important;width:auto!important;flex:none!important}
+#workspace article .pro-head button:hover{background:var(--ws-hover)!important}
+#workspace article .pro-head button[aria-pressed=true]{background:var(--ws-tint)!important;color:var(--accent)!important;font-weight:650!important}
+#workspace article .pro-head .plot-actions>:is(.plot-method,#openVolume,#openQuality,#wsLink,#wsInspect,#wsMeasure,button:has([data-icon=focus]),button:has([data-icon=fit]),button:has([data-icon=rays])){display:none!important}
+#workspace article .pro-head .plot-actions>button:not([aria-label*=gain]){display:none!important}
+#workspace article .pro-head output{font:12px var(--font)!important;min-width:58px!important;text-align:center!important;color:var(--muted)!important}
+#workspace article .studio-plot-frame{border:0!important;border-radius:0!important;margin:0!important;background:var(--panel)!important}
+#workspace article .studio-plot-frame canvas{border:0!important;border-radius:0!important}
+#workspace .studio-native-title{display:none!important}
+#sectionFooter,#modelnote{padding:0 12px!important;margin:0!important;height:22px!important;align-items:center!important;color:var(--muted)!important;background:none!important}#modelnote{line-height:22px!important}
+.pro-pick{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;pointer-events:none!important;overflow:hidden!important}
+.pro-pick path{fill:none!important;stroke:#fff!important;stroke-width:1.5!important;vector-effect:non-scaling-stroke!important}
+.pro-pick path.under{stroke:#000!important;stroke-width:3.6!important}
+.pro-pick path.moving{stroke:#000!important;stroke-width:2!important;stroke-dasharray:5 4!important}
+.pro-well{position:absolute!important;width:0!important;border-left:1.5px dashed #000!important;filter:drop-shadow(0 0 1px #fff)!important;pointer-events:none!important}
+.pro-well[hidden]{display:none!important}
+[data-tool=select] #model{cursor:default!important}
+#proLog{display:none!important}
+.pro-log:not(.pro-tight) #proLog{display:block!important;position:absolute!important;top:0!important;bottom:0!important;right:0!important;width:clamp(148px,31%,290px)!important;border-left:1px solid var(--line)!important;background:var(--panel)!important}
+.pro-log:not(.pro-tight) #workspace article>.model-section{padding-right:clamp(149px,31%,291px)!important}
+#proLog canvas{position:absolute!important;left:0!important;width:100%!important;background:none!important;border:0!important;border-radius:0!important;min-height:0!important}
+#proLog .pro-icon{width:15px!important;height:15px!important}
+
+[data-inspector-side=middle] #wsStage #workspace>article{grid-template-columns:minmax(0,var(--ws-a)) 6px var(--ws-width) 6px minmax(0,var(--ws-b))!important}
+[data-inspector-side=middle] #wsStage #workspace>aside{top:35px!important;bottom:0!important;left:calc(6px + (100% - 12px - var(--ws-width))*var(--ws-share))!important;border:0!important;border-inline:1px solid var(--line2)!important;border-radius:0!important}
+[data-inspector-side=middle][data-plot-order=earth] #wsStage #workspace article>.seismic-section{grid-column:5!important}
+[data-inspector-side=left] #workspace>aside{border-left:0!important;border-right:1px solid var(--line2)!important}
+#wsDeck #wsPreset{height:26px!important;min-height:26px!important;width:138px!important;margin-left:auto!important;flex:none!important;font:12px var(--font)!important}
+#wsDeck .studio-result-tabs:has(button:enabled:not([data-result=seismic]))+#wsPreset{margin-left:6px!important}
+#wsExit{position:fixed!important;top:8px!important;right:10px!important;z-index:50!important;padding:6px 10px!important;border:1px solid var(--line2)!important;border-radius:4px!important;background:var(--bar)!important;color:var(--text)!important;font:12px var(--font)!important}
+
+/* Status bar and windows */
+#wsStatus{background:var(--bar)!important;border:0!important;border-top:1px solid var(--line2)!important;font:11px var(--font)!important}
+#studioResourceMonitor .sr-metric:has(#studioResourceMemory){border-right:0!important}
+#studioResourceMonitor .sr-metric:not(:has(#studioResourceMemory)){display:none!important}
+#studioResourceToggle .sr-sep~.sr-sep{display:none!important}
+dialog::backdrop{background:#07140d73!important}
+.pro-no-left #proExplorer,[data-focus] :is(#proTop,#proExplorer){display:none!important}
+@media(max-width:1400px){.pro-name{width:104px!important}.pro-title #bFind{width:32px!important;font-size:0!important}.pro-title #bFind kbd{display:none!important}.pro-tabs button{padding:0 10px!important}}
+@media(max-width:1180px){.pro-name{display:none!important}}
+@media(max-width:950px){
+ #proExplorer{display:none!important}
+ .pro-title{height:auto!important;flex-wrap:wrap!important;gap:0 8px!important;padding:4px 8px 0!important}
+ .pro-tabs{order:9!important;flex:1 0 100%!important;height:34px!important}
+ #workspace>aside{top:var(--pro-top,142px)!important;bottom:32px!important}
+ #studioCancelModel:disabled{display:none!important}
+ .pro-mark svg{width:24px!important;height:24px!important}
+}
+@media(max-width:760px){
+ [data-layout=split]:not([data-focus]) #wsStage #workspace>article,[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:35px 460px 460px!important;overflow:auto!important}
+}
+}

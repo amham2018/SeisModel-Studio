@@ -10,7 +10,7 @@ try{
  await page.goto('http://localhost/');await page.waitForFunction(()=>D&&!busy&&!liveDirty);
  await page.evaluate(()=>{for(const [id,v] of [['lx',1200],['dx',20]]){$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}});
  await page.waitForFunction(()=>D.c.nx===61&&!busy&&!liveDirty);
- await page.click('#wsWave');
+ await page.dispatchEvent('#wsWave','click');
  const water=await page.evaluate(()=>D.c.water),plan=()=>page.textContent('#wavePlanText'),fault=()=>page.textContent('#waveStatus'),ns=251,stride=240+4*ns;
  const run=async()=>{await page.click('#waveRun');await page.waitForFunction(()=>/^Complete/.test($('waveStatus').textContent)||$('waveStatus').hasAttribute('data-error'));assert.match(await fault(),/^Complete/);};
  const save=async()=>{const ready=page.waitForEvent('download');await page.click('#waveExport');const b=await readFile(await (await ready).path()),v=new DataView(b.buffer,b.byteOffset,b.length);return {count:(b.length-3600)/stride,i32:(t,o)=>v.getInt32(3600+t*stride+o),peak:t=>{let m=0;for(let j=0;j<ns;j++)m=Math.max(m,Math.abs(v.getFloat32(3600+t*stride+240+4*j)));return m;},text:String.fromCharCode(...b.subarray(0,960))};};

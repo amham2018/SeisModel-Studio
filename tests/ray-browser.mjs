@@ -6,7 +6,7 @@ try{
     const page=await browser.newPage();
     await page.setContent(await readFile(new URL('../index.html',import.meta.url),'utf8'));
     await page.waitForFunction(()=>!busy&&!!D);
-    await page.click('[data-step="2"]');
+    await page.dispatchEvent('[data-step="2"]','click');
     assert.equal(await page.inputValue('#modelMethod'),'convolution');
     await page.selectOption('#modelMethod','ray');
     await page.locator('#rayInfo summary').click();

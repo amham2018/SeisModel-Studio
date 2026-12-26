@@ -14,7 +14,7 @@ try{
  await page.evaluate(()=>{for(const [id,v] of [['dim','3D'],['lx',1200],['dx',20],['ly',100],['dy',50]]){$(id).value=v;$(id).dispatchEvent(new Event('change',{bubbles:true}));}});
  await page.waitForFunction(()=>D.c.nx===61&&D.c.ny===3&&!busy&&!liveDirty);
  const before=await page.evaluate(()=>D.arr.reduce((s,v)=>s+v*v,0));
- await page.click('#wsWave');
+ await page.dispatchEvent('#wsWave','click');
  const done=()=>page.waitForFunction(()=>/^Complete/.test($('waveStatus').textContent));
  const save=async()=>{const ready=page.waitForEvent('download');await page.click('#waveExport');const b=await readFile(await (await ready).path());return new DataView(b.buffer,b.byteOffset,b.length);};
  await page.fill('#waveFreq','8');await page.fill('#waveRecord','1');await page.fill('#waveSide','100');

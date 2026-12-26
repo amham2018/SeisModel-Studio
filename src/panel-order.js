@@ -58,7 +58,7 @@ for(const [key,{el,head,name}] of Object.entries(movable)){
   const step={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!step||narrow.matches)return;
   e.preventDefault();shift(key,step);handle.focus();
  };
- head.addEventListener('pointerdown',e=>{
+ handle.grab=e=>{
   if(e.button!==0||narrow.matches||root.dataset.focus||e.target.closest('button,input,select,a,summary')&&!handle.contains(e.target))return;
   if(e.pointerType==='touch'&&!handle.contains(e.target))return;
   const from=[e.clientX,e.clientY];let place=null,active=false;
@@ -78,5 +78,6 @@ for(const [key,{el,head,name}] of Object.entries(movable)){
   };
   const up=()=>finish(true),cancel=()=>finish(false),escape=k=>{if(k.key==='Escape'){k.preventDefault();k.stopPropagation();finish(false)}};
   addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',cancel);addEventListener('keydown',escape,true);
- });
+ };
+ head.addEventListener('pointerdown',handle.grab);
 }
