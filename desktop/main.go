@@ -8,6 +8,7 @@ package main
 
 import (
 	_ "embed"
+	"math"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -118,7 +119,8 @@ func scale(hwnd windows.Handle) {
 	}
 	if dpi, _, _ := dpiForWindow.Call(uintptr(hwnd)); dpi > 0 {
 		if c := browser.GetController().GetICoreWebView2Controller3(); c != nil {
-			c.PutRasterizationScale(float64(dpi) / 96)
+			// The library passes the address of the number instead of the number.
+			c.Vtbl.PutRasterizationScale.Call(uintptr(unsafe.Pointer(c)), uintptr(math.Float64bits(float64(dpi)/96)))
 		}
 	}
 }
