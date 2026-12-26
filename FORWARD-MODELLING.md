@@ -1,6 +1,6 @@
 # Forward modelling methods
 
-**Method & wavelet → Forward modelling method.** The input is the earth model of the current survey. No shot geometry or gathers are needed.
+**Method → Forward modelling method.** The input is the earth model of the current survey. No shot geometry or gathers are needed.
 
 | Method | Output | Physics | Relative cost | Use it for |
 |---|---|---|---|---|

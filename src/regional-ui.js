@@ -19,7 +19,7 @@
     const selectedRegion = () => regionalGet(regionSelect.value);
     const catalogueRegion = () => regionalState.enabled ? regionalState.survey.regionId : regionSelect.value;
     const report = (id, message) => { $(id).textContent = message; };
-    let drag = null, image = null, importing = false, addingPublished = false;
+    let drag = null, autoLine = false, importing = false, addingPublished = false;
 
     const stages=['regionalSurvey','regionalSeabed','regionalCatalogue','regionalIntervalStage','regionalSyntheticStage'];
     const controls = ['dim','dx','dy','lx','ly','az','x0','y0','domain','dz','ns','dt','wave','freq',
@@ -214,31 +214,37 @@
     const mapButton=document.createElement('button'), largeMap=document.createElement('dialog');
     mapButton.type='button';
     mapButton.id='regionalExpand';
-    mapButton.textContent='Expand survey map';
+    mapButton.textContent='Open map and geology';
     map.after(mapButton);
     largeMap.id='regionalMapDialog';
     largeMap.setAttribute('aria-labelledby','regionalMapTitle');
-    largeMap.innerHTML='<div><strong id="regionalMapTitle"></strong><button type="button">Done</button></div><p></p><div class="map-frame"></div><output></output>';
+    largeMap.innerHTML='<div><strong id="regionalMapTitle"></strong><button type="button">Close</button></div><p></p><div class="map-frame"></div><output></output>';
     document.body.append(largeMap);
     mapButton.onclick=()=>{
-        $('regionalMapTitle').textContent=$('regionalSurveySummary').textContent;
+        $('regionalMapTitle').textContent='Regional map and geology';
         largeMap.querySelector('p').textContent=val('dim')==='2D'
-            ?'Drag from the first trace to the last to set the survey line. Changes apply immediately.'
-            :'Drag a rectangle to set the survey area. Changes apply immediately.';
+            ?'Drag a line on the map to set the survey. Changes apply at once. Use the wheel to zoom.'
+            :'Drag a rectangle on the map to set the survey. Changes apply at once. Use the wheel to zoom.';
         largeMap.querySelector('output').textContent=$('regionalSurveyStatus').textContent;
         largeMap.querySelector('.map-frame').append(map);
+        regionalAtlas.open(true);
         largeMap.showModal();
-        drawMap();
+        showMap().then(()=>regionalAtlas.refresh());
     };
     new MutationObserver(()=>{
         if(largeMap.open)largeMap.querySelector('output').textContent=$('regionalSurveyStatus').textContent;
     }).observe($('regionalSurveyStatus'),{childList:true});
     largeMap.querySelector('button').onclick=()=>largeMap.close();
     largeMap.onclose=()=>{
+        regionalAtlas.open(false);
         mapButton.before(map);
         drawMap();
         mapButton.focus();
     };
+    regionalAtlas.init({map,dialog:largeMap,draw:drawMap,at:geographic,id:()=>regionSelect.value,line:currentEndpoints,
+        changed:()=>{if(regionalState.enabled)changed();},
+        choose:id=>{regionSelect.value=id;regionSelect.dispatchEvent(new Event('change'));},
+        setLine:points=>{setEndpoints(points);drawMap();applySurvey();}});
     $('regionalSeabedMode').onchange=()=>{
         $('regionalSeabedDepthField').hidden=val('regionalSeabedMode')!=='constant';
     };
@@ -274,12 +280,12 @@
     }
 
     function coordinates(x,y) {
-        const [west,south,east,north] = selectedRegion().extent;
-        return [(x-west)/(east-west)*600, (north-y)/(north-south)*500];
+        const [west,south,east,north] = regionalAtlas.bounds(regionSelect.value), {w,h} = regionalAtlas.size;
+        return [(x-west)/(east-west)*w, (north-y)/(north-south)*h];
     }
 
     function geographic(ev) {
-        const [west,south,east,north] = selectedRegion().extent;
+        const [west,south,east,north] = regionalAtlas.bounds(regionSelect.value);
         const r = map.getBoundingClientRect();
         const f = t => Math.max(.001, Math.min(.999,t));
         return [west+(east-west)*f((ev.clientX-r.left)/r.width), north-(north-south)*f((ev.clientY-r.top)/r.height)];
@@ -292,46 +298,19 @@
             map.getContext('2d').clearRect(0,0,600,500);
             return;
         }
-        const [west,south,east,north] = selectedRegion().extent;
-        const {ctx,w,h} = studioFixedPlot(map,600,500);
-        ctx.imageSmoothingQuality='high';
-        if (image?.id !== id) {
-            const raster = document.createElement('canvas');
-            raster.width = g.nx;
-            raster.height = g.ny;
-            const rc = raster.getContext('2d'), pixels = rc.createImageData(g.nx,g.ny);
-            const depthScale = id === regionalDefaultId ? 95 : 4800;
-            for (let j=0;j<g.ny;j++) for (let i=0;i<g.nx;i++) {
-                const value=g.values[(g.ny-1-j)*g.nx+i], p=(j*g.nx+i)*4;
-                const f=Math.sqrt(Math.min(1,Math.max(0,-value/depthScale)));
-                const rgb=!Number.isFinite(value)?[132,142,149]
-                    : value>=0?[213,220,198]:[38-24*f,146-94*f,151-43*f];
-                pixels.data.set([...rgb,255],p);
-            }
-            rc.putImageData(pixels,0,0);
-            image={id,raster};
-        }
-        ctx.drawImage(image.raster,0,0,w,h);
-        ctx.font = '15px system-ui';
-        ctx.textBaseline = 'top';
-        ctx.lineWidth = 1;
-        ctx.strokeStyle = '#fff6';
-        ctx.fillStyle = 'white';
-        for (let x=Math.floor(west)+1;x<east;x++) {
-            const [p]=coordinates(x,north);
-            ctx.beginPath();ctx.moveTo(p,0);ctx.lineTo(p,h);ctx.stroke();
-            ctx.fillText(Math.abs(x)+'°'+(x<0?'W':'E'),p+4,4);
-        }
-        for (let y=Math.floor(south)+1;y<north;y++) {
-            const [,p]=coordinates(west,y);
-            ctx.beginPath();ctx.moveTo(0,p);ctx.lineTo(w,p);ctx.stroke();
-            ctx.fillText(Math.abs(y)+'°'+(y<0?'S':'N'),4,p+4);
-        }
+        const {ctx} = regionalAtlas.base(map,id);
+        drawSurvey(ctx,id);
+        regionalAtlas.after(ctx,id);
+    }
+
+    function drawSurvey(ctx,id) {
         const [westBound,southBound,eastBound,northBound] = currentBounds();
         if (val('dim')==='2D'||[westBound,southBound,eastBound,northBound].every(Number.isFinite)) {
             const [x,y] = coordinates(westBound,northBound), [xx,yy] = coordinates(eastBound,southBound);
             ctx.strokeStyle = '#ffd458';
             ctx.lineWidth = 3;
+            ctx.shadowColor = '#000c';
+            ctx.shadowBlur = 4;
             if (val('dim') === '2D') {
                 const survey=regionalState.survey;
                 const line=currentEndpoints();
@@ -360,7 +339,11 @@
                     ctx.lineTo(end[0]-11*Math.cos(bearing),end[1]-11*Math.sin(bearing));
                 }
                 ctx.closePath();ctx.fill();
+                ctx.font='700 14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
+                ctx.fillText('A',start[0]-16*Math.cos(angle),start[1]-16*Math.sin(angle));
+                ctx.fillText('A′',end[0]+17*Math.cos(angle),end[1]+17*Math.sin(angle));
             } else ctx.strokeRect(x,y,xx-x,yy-y);
+            ctx.shadowBlur=0;
         }
     }
 
@@ -369,7 +352,7 @@
     async function showMap() {
         const id = regionSelect.value;
         try {
-            await regionalLoadBathymetry(id);
+            await Promise.all([regionalLoadBathymetry(id),regionalAtlas.load(id)]);
             if (id === regionSelect.value) drawMap();
         } catch (error) {
             if (id === regionSelect.value) report('regionalSurveyStatus',error.message);
@@ -393,17 +376,20 @@
     regionSelect.addEventListener('change',()=>{
         setSurveyFields(selectedRegion().survey);
         drag=null;
+        autoLine=true;
         describeRegion();
+        if(largeMap.open)showMap();
         applySurvey();
     });
     $('regionalResetBounds').onclick=()=>{
         setSurveyFields(selectedRegion().survey);
+        autoLine=true;
         drawMap();
         applySurvey();
     };
     for (const id of [...fields,...endpointFields,'dim','dx']) $(id).addEventListener('input',drawMap);
     map.addEventListener('pointerdown', ev => {
-        if (!regionalBathymetryCache.has(regionSelect.value) || ev.button !== 0) return;
+        if (!regionalAtlas.drawing() || !regionalBathymetryCache.has(regionSelect.value) || ev.button !== 0) return;
         drag = geographic(ev);
         map.setPointerCapture(ev.pointerId);
     });
@@ -469,6 +455,7 @@
         setSurveyFields(selectedRegion().survey);
         describeRegion();
         report('regionalSurveyStatus','Loading the Santos Basin starter…');
+        autoLine=true;
         return applySurvey(true);
     }
 
@@ -482,6 +469,16 @@
             if(researchGrid)throw Error('Clear the imported Vp grid in Inspired models before using a regional survey.');
             if(largeProcessing||labJobActive||traceExportBusy)throw Error('Finish the active operation and try again.');
             const is2D=(starter?starterControls.dim:val('dim'))==='2D';
+            if(autoLine&&is2D){
+                const id=regionSelect.value;
+                await Promise.all([regionalLoadBathymetry(id),regionalAtlas.load(id)]);
+                if(revision!==surveyRevision||!regionalWorkspaceActive)return;
+                const line=regionalAtlas.line(id);
+                if(line)setEndpoints(line);
+                // The time window grows with the new region, so start again from four seconds.
+                if(val('domain')==='Time'&&num('dt')>0)$('ns').value=Math.min(num('ns'),Math.ceil(4000/num('dt'))+1);
+            }
+            autoLine=false;
             const survey=is2D?regionalLineSelection(currentEndpoints(),regionSelect.value)
                 :regionalSelection(currentBounds(),regionSelect.value);
             const [w,s,e,n]=survey.bounds;
@@ -533,6 +530,7 @@
                 .every(xy=>Number.isFinite(regionalSample(horizon.grid,...regionalLonLat(...xy,survey.zone,survey.south))));
             const horizons=covered&&!existing.some(h=>h.regionId===survey.regionId)&&existing.length<12
                 ?[...existing,horizon]:existing;
+            if(horizons!==existing&&regionalStrataOn(regionalState))horizon.below=regionalBasements[regionalStrataOf(regionalState,survey.regionId).basement].slice();
             regionalState = {...regionalState, enabled:true, survey, bathymetry, seabed,horizons};
             initializedRegions.add(survey.regionId);
             committedGeometry=snapshot().filter(([id])=>geometryIds.includes(id));
@@ -738,6 +736,7 @@
             list.append(entry);
         });
         if(regionalWorkspaceActive&&currentStep===0)drawMap();
+        regionalAtlas.refresh();
         resultState();
     }
 

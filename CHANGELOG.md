@@ -1,5 +1,16 @@
 # Changelog
 
+## v10.4.0 — Regional map and geology
+
+- New window **Regional map and geology**: a world index, a large map with four layers (water depth, sediment thickness, depth to base of sediment, seabed slope), contours, relief, towns, scale, zoom, pan, measuring and a readout of position, depth and thickness.
+- A geological column for each of the 98 regions, in 26 settings: units with age, rock, share, velocity and structure (layered, tilted blocks, salt domes, mounds). It fills the interval between the published seabed and base of sediment with beds, so the seismic shows more than two reflectors. All of it is editable, saved in the project and listed in the exported manifest as synthetic.
+- A section along the line, and facts about the region and the line.
+- New lines are 80 km long instead of 9 km. Set length and direction, or place the line down or along the slope.
+- Saved projects open as before, without the column.
+- **Method** and **Wavelet** are separate windows and commands. The combined page is gone from the menus.
+- Land outlines and towns are from Natural Earth, public domain.
+- Portable Windows program: one `.exe` with the whole application, for testing on the desktop. See `desktop/README.md`.
+
 ## v10.3.2 — Display settings above each section
 
 - Display settings sit in a strip directly above the seismic and above the velocity, Vs, density or impedance section. The strips are folded until a click on the strip or on **Display settings** opens them.

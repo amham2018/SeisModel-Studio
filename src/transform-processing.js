@@ -249,7 +249,7 @@ function transformProcessingLibrary(){
  function check(k,p,c){
   if(!has(k))throw Error('Unknown operator '+k);const o=ops[k];
   for(const f of Object.keys(o.fields)){const d=field(k,f,c),v=p[f];if(!Number.isFinite(v)||v<d.low||v>d.high||d.choices&&!Number.isInteger(v)||d.allowed&&!d.allowed.includes(v)||d.step===1&&!Number.isInteger(v))throw Error(d.title+' must be '+(d.allowed?d.allowed.join(', '):d.low+' to '+d.high)+'.');}
-  if(o.time&&c.domain!=='Time')throw Error(o.title+' needs a time section. Choose Time under Method & wavelet and generate again.');
+  if(o.time&&c.domain!=='Time')throw Error(o.title+' needs a time section. Choose Time under Method and generate again.');
   if(o.slices&&!(c.nx>=8&&c.ny>=8))throw Error(o.title+' needs a 3D survey with at least 8 × 8 bins.');
   if(!o.slices)for(const n of [p.along===1?0:c.nx,wide(c)&&p.along?c.ny:0])if(n&&n<o.min)throw Error(o.title+' needs at least '+o.min+' traces along the chosen direction.');
   if('dipLow' in p&&p.keep!==2&&!(p.dipHigh>p.dipLow))throw Error('The highest dip must exceed the lowest dip.');

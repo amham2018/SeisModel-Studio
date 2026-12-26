@@ -68,7 +68,7 @@ tabRow.onkeydown=e=>{const all=[...tabRow.children].filter(b=>!b.hidden),i=all.i
 function states(){
  for(const [b,on] of toggles)b.setAttribute('aria-pressed',String(!!on()));
  regionBox.hidden=!regional();
- if(regional())regionBox.replaceChildren(...[...document.querySelectorAll('#regionalSteps button')].map(r=>{const b=command([r.textContent.trim(),'regional',()=>{show('settings');r.click()}]);b.setAttribute('aria-pressed',String(r.getAttribute('aria-current')==='true'));return b}));
+ if(regional())regionBox.replaceChildren(command(['Map and geology','regional',press('regionalExpand')]),...[...document.querySelectorAll('#regionalSteps button')].map(r=>{const b=command([r.textContent.trim(),'regional',()=>{show('settings');r.click()}]);b.setAttribute('aria-pressed',String(r.getAttribute('aria-current')==='true'));return b}));
 }
 
 /* Toolbar of the sections: layout, tools, position, and tabs for finished results */

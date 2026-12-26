@@ -1,0 +1,7 @@
+app.html.gz
+*.syso
+*.exe
+node_modules
+shots
+SeisModel Studio data
+package*.json

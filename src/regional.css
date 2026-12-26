@@ -59,13 +59,57 @@ html[data-theme] #workspace #regionalSteps button[aria-current="true"] {
 #regionalWorkspace #regionalMap { display:block; width:100%; margin-block:8px; border-radius:4px }
 #regionalWorkspace #regionalExpand, #regionalSyntheticStage > button { margin-bottom:6px; width:100% }
 #regionalWorkspace #regionalQcDetails table { min-width:300px }
-#regionalMapDialog {
-  color:var(--text); background:var(--panel); border:1px solid var(--line);
-  width:min(94vw,1080px); max-height:94dvh; padding:16px; border-radius:10px;
+#regionalMapDialog { color:var(--text); background:var(--panel); border:1px solid var(--line); width:min(97vw,1720px); height:94dvh; max-width:none; max-height:none; padding:12px; border-radius:4px; overflow:hidden }
+#regionalMapDialog[open] { display:flex; flex-direction:column; gap:6px }
+#regionalMapDialog::backdrop { background:#0006 }
+#regionalMapDialog > p { margin:0; font-size:12px; color:var(--muted) }
+#regionalMapDialog > output { color:var(--muted); font-size:11px; white-space:normal }
+#regionalMapDialog button { width:auto; min-height:24px; padding:2px 8px; font-size:12px }
+#regionalMapDialog button[aria-pressed="true"] { border-color:var(--accent); background:var(--accent); color:var(--bg) }
+#regionalMapDialog :is(input:not([type=checkbox]),select) { min-height:24px; height:24px; padding:1px 4px; font-size:12px; margin:0 }
+#regionalMapDialog canvas { display:block; width:100%; margin:0 }
+.atlas { flex:1; min-height:0; display:grid; grid-template-columns:220px minmax(0,1fr) 480px; gap:10px }
+.atlas > * { min-width:0; min-height:0 }
+.atlas-left { display:flex; flex-direction:column; gap:6px }
+#regionalMapDialog .atlas-world { height:auto; aspect-ratio:360/164; flex:none; border:1px solid var(--line) }
+.atlas-regions { overflow:auto; flex:1; border:1px solid var(--line); display:flex; flex-direction:column; padding:4px }
+.atlas-regions strong { font-size:11px; padding:6px 4px 2px; color:var(--muted) }
+html[data-theme] body #regionalMapDialog#regionalMapDialog .atlas-regions button { text-align:left !important; border:0 !important; box-shadow:none !important; background:none; min-height:21px !important; padding:1px 6px !important; width:100%; flex:none; color:inherit; border-radius:0 !important; font-weight:400 !important }
+html[data-theme] body #regionalMapDialog#regionalMapDialog .atlas-regions button:hover { background:var(--line) }
+html[data-theme] body #regionalMapDialog#regionalMapDialog .atlas-regions button[aria-pressed="true"] { background:var(--accent) !important; color:var(--bg) !important }
+.atlas-main { display:flex; flex-direction:column; gap:5px }
+.atlas-bar, .atlas-row { display:flex; flex-wrap:wrap; gap:4px; align-items:center }
+.atlas-bar i { width:1px; height:18px; background:var(--line); margin:0 4px }
+#regionalMapDialog .atlas-bar select { width:auto }
+#regionalMapDialog .map-frame { flex:3; min-height:160px; border:1px solid var(--line); overflow:hidden; display:block }
+#regionalMapDialog #regionalMap { width:100% !important; height:100% !important; border-radius:0; max-height:none }
+#regionalMapDialog .atlas-section { flex:2; min-height:130px; height:0; border:1px solid var(--line); background:var(--bg); color:var(--text) }
+.atlas-main strong { font-size:12px }
+#regionalMapDialog .atlas-read { margin:0; min-height:16px; font-size:12px; font-variant-numeric:tabular-nums }
+.atlas-right { overflow:auto; padding-right:6px; display:flex; flex-direction:column; gap:8px }
+.atlas-right > * { flex:none }
+.atlas-right h3 { margin:0; font-size:13px }
+.atlas-right dl { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; margin:0; font-size:12px }
+.atlas-right dt { color:var(--muted) }
+.atlas-right dd { margin:0; text-align:right; font-variant-numeric:tabular-nums }
+.atlas-right dt.atlas-group { grid-column:1/-1; color:var(--text); font-weight:700; margin-top:5px }
+.atlas-right fieldset { display:grid; grid-template-columns:1fr 1fr; gap:6px; border:1px solid var(--line); padding:6px 8px; margin:0 }
+.atlas-right label { font-size:12px; margin:0 }
+.atlas-right :is(fieldset,.atlas-pair) :is(input,select) { width:100% }
+#regionalMapDialog .atlas-on { font-weight:700; font-size:13px; display:flex; gap:6px; align-items:center }
+#regionalMapDialog .atlas-on input { width:auto; margin:0 }
+.atlas-geology { display:flex; flex-direction:column; gap:7px }
+.atlas-off { opacity:.45; pointer-events:none }
+.atlas-pair { display:flex; gap:8px }
+.atlas-pair label { flex:1 }
+#regionalMapDialog .atlas-column { height:260px; color:var(--text) }
+.atlas-table table { width:100%; border-collapse:collapse; font-size:11px; table-layout:fixed }
+.atlas-table :is(th,td) { padding:1px; text-align:left }
+.atlas-table th:nth-child(1) { width:29% } .atlas-table th:nth-child(2) { width:20% } .atlas-table th:nth-child(3), .atlas-table th:nth-child(6) { width:10% } .atlas-table th:nth-child(4) { width:11% } .atlas-table th:nth-child(7) { width:6% }
+#regionalMapDialog .atlas-table :is(input,select) { width:100%; min-width:0; font-size:11px; padding:1px 2px }
+#regionalMapDialog .atlas-table button { padding:0 4px; min-height:20px }
+@media(max-width:1000px) {
+  #regionalMapDialog { overflow:auto }
+  .atlas { grid-template-columns:minmax(0,1fr); flex:none }
+  .atlas-left { height:300px } #regionalMapDialog .map-frame { height:340px; flex:none } #regionalMapDialog .atlas-section { height:200px; flex:none }
 }
-#regionalMapDialog::backdrop { background:#0008 }
-#regionalMapDialog > div:first-child { display:flex; align-items:center; justify-content:space-between; gap:12px }
-#regionalMapDialog button { width:auto; padding-inline:14px }
-#regionalMapDialog .map-frame { display:grid; place-items:center; background:var(--bg); border:1px solid var(--line); border-radius:6px; overflow:hidden }
-#regionalMapDialog #regionalMap { width:min(100%,78dvh) !important; height:auto !important; aspect-ratio:6/5; margin:0 }
-#regionalMapDialog output { display:block; margin-top:10px; color:var(--muted); white-space:normal }

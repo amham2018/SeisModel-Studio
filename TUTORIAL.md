@@ -58,11 +58,11 @@ Start small to make interactive changes inexpensive.
 | Survey geometry | Inline-direction bin size | 25 m |
 | Survey geometry | Water depth | 0 m |
 | Earth model | Structure preset | Anticline + fault |
-| Method & wavelet | Vertical domain | Time (legacy) |
-| Method & wavelet | Samples / trace | 1501 |
-| Method & wavelet | Sample interval | 2 ms |
-| Method & wavelet | Wavelet / dominant frequency | Ricker / 25 Hz |
-| Method & wavelet | Random seed | 12345 |
+| Method | Vertical domain | Time (legacy) |
+| Method | Samples / trace | 1501 |
+| Method | Sample interval | 2 ms |
+| Wavelet | Wavelet / dominant frequency | Ricker / 25 Hz |
+| Method | Random seed | 12345 |
 | Effects & correction | Clean / all off | Click |
 | Generation | CPU threads | Automatic |
 
@@ -117,7 +117,7 @@ Related sliders are grouped into Diffractors, Gas, Karst, Strong impedance and S
 3. Switch **View** to **F-K spectrum** to see which dips and frequencies changed.
 4. Press **Add to workflow**, add other operators, then **Run workflow**.
 
-To migrate your own section: choose Time and **Acoustic exploding reflector** under Method & wavelet, generate, then load the workflow **Post-stack time migration of an unmigrated section**.
+To migrate your own section: choose Time and **Acoustic exploding reflector** under Method, generate, then load the workflow **Post-stack time migration of an unmigrated section**.
 
 ### Geology builder
 
@@ -154,7 +154,7 @@ These are analytic displacement and deterministic spatial-variation proxies. Com
 
 ## 4. Method and wavelet
 
-Choose **Method & wavelet**.
+Choose **Method**, then **Wavelet**.
 
 | Control | Guidance |
 |---|---|

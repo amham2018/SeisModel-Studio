@@ -42,7 +42,7 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/wave-browser.mjs && node tests/wave-layouts.mjs
-      - run: node tests/frame.mjs && node tests/tools.mjs && node tests/windows.mjs && node tests/setup-windows.mjs && node tests/geology-builder.mjs && node tests/transform-browser.mjs && node tests/forward-browser.mjs
+      - run: node tests/frame.mjs && node tests/tools.mjs && node tests/windows.mjs && node tests/setup-windows.mjs && node tests/regional-map.mjs && node tests/geology-builder.mjs && node tests/transform-browser.mjs && node tests/forward-browser.mjs
       - run: node tests/grid-import.mjs
       - run: node tests/model-effects.mjs
       - run: node tests/anisotropy.mjs && node tests/analogues.mjs

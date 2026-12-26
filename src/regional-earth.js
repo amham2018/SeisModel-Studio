@@ -143,14 +143,22 @@ function regionalColumn(c, x, y) {
     const water=c.regional.seabed?.mode==='constant'?c.regional.seabed.depth:mapDepth;
     const bounds = [];
     let last = water, lastTime = 2*water/1500, interval = top;
-    for (const horizon of horizons) {
+    const measure = (horizon, last, lastTime, interval) => {
         const xy = horizon.crs === 'EPSG:4326' ? [lon,lat]
             : horizon.crs === regionalCrs(zone,south) ? [mx,my]
                 : regionalUtm(lon,lat,Number(horizon.crs.slice(-2)),horizon.crs.startsWith('EPSG:327'));
         const value = regionalSample(horizon.grid, ...xy);
         if (!Number.isFinite(value)) throw Error('Horizon "'+horizon.name+'" has no coverage at '+location()+'.');
-        const z = horizon.reference === 'below-seabed' ? water + value
+        return horizon.reference === 'below-seabed' ? water + value
             : horizon.reference.endsWith('-TWT') ? last + (value-lastTime)*interval[0]/2 : value;
+    };
+    // Beds of the geological column share the interval above the first real horizon.
+    const beds = c.regional.strata && horizons[0]?.virtual ? horizons.findIndex(h=>!h.virtual) : 0;
+    const base = beds ? measure(horizons[beds],last,lastTime,interval) : 0;
+    const shares = beds ? regionalStrataAt(c.regional.strata,mx,my) : null;
+    for (let k = 0; k < horizons.length; k++) {
+        const horizon = horizons[k];
+        const z = k < beds ? water + (base-water)*shares[k] : k === beds && beds ? base : measure(horizon,last,lastTime,interval);
         if (!(z > last + 1e-5)) throw Error('Horizon "'+horizon.name+'" meets or crosses the preceding surface at '+location()+'.');
         if (z > 30000) throw Error('Horizon "'+horizon.name+'" exceeds 30 km depth at '+location()+'.');
         lastTime += 2*(z-last)/interval[0];
@@ -169,7 +177,7 @@ async function regionalScan(c, isCurrent, onProgress) {
     const intervals=horizons.map(horizon=>{
         const upper=impedance(above), lower=impedance(horizon.below);
         above=horizon.below;
-        return {base:horizon.name,minThickness:Infinity,maxThickness:0,totalThickness:0,
+        return {base:horizon.name,bed:!!horizon.virtual&&!horizon.end,minThickness:Infinity,maxThickness:0,totalThickness:0,
             normalIncidenceRc:(lower-upper)/(lower+upper)};
     });
     const qc = {bins, minWater:Infinity, maxWater:0, maxPrimaryTwt:0, intervals};
@@ -185,6 +193,7 @@ async function regionalScan(c, isCurrent, onProgress) {
         let previous=column.water;
         for(let k=0;k<intervals.length;k++){
             const summary=intervals[k], depth=column.bounds[k], thickness=depth-previous;
+            if(summary.bed)continue;
             summary.minThickness=Math.min(summary.minThickness,thickness);
             summary.maxThickness=Math.max(summary.maxThickness,thickness);
             summary.totalThickness+=thickness;
@@ -197,7 +206,7 @@ async function regionalScan(c, isCurrent, onProgress) {
             stamp=performance.now();
         }
     }
-    qc.intervals=intervals.map(({totalThickness,...summary})=>({...summary,meanThickness:totalThickness/bins}));
+    qc.intervals=intervals.filter(q=>!q.bed).map(({totalThickness,bed,...summary})=>({...summary,meanThickness:totalThickness/bins}));
     c.regional.qc=qc;
     const dz=c.dz>0?c.dz:5;
     return Math.ceil((maxDepth+150)/dz)*dz;
@@ -372,7 +381,7 @@ function regionalProjectRecord(state = regionalState) {
     const {enabled,survey,horizons,top} = state;
     const seabed=regionalSeabed(state.seabed);
     const bathymetrySource = regionalSource(survey?.regionId ?? regionalDefaultId);
-    return {enabled,survey,top,seabed,version:2,bathymetryId:bathymetrySource.id,bathymetrySource:regionalSeabedSource(bathymetrySource,seabed),
+    return {enabled,survey,top,seabed,strata:{on:regionalStrataOn(state),regions:state.strata?.regions??{}},version:2,bathymetryId:bathymetrySource.id,bathymetrySource:regionalSeabedSource(bathymetrySource,seabed),
         horizons:horizons.map(h=>({...h,grid:{...h.grid,values:Array.from(h.grid.values,v=>Number.isFinite(v)?v:null)}}))};
 }
 
@@ -415,7 +424,7 @@ function regionalReadProject(record) {
         return {...regionalHorizon(h),regionId};
     });
     if (new Set(horizons.map(h=>h.regionId+'\n'+h.name)).size !== horizons.length) throw Error('Horizon names must be unique within a region.');
-    return {enabled:record.enabled,survey,horizons,top:regionalInterval(record.top),seabed:regionalSeabed(record.seabed),bathymetry:null};
+    return {enabled:record.enabled,survey,horizons,top:regionalInterval(record.top),seabed:regionalSeabed(record.seabed),strata:regionalStrataRead(record.strata),bathymetry:null};
 }
 
 function regionalSeabed(input) {
@@ -448,8 +457,8 @@ function regionalConfiguration(c) {
         }
     }
     const seabed=regionalSeabed(regionalState.seabed);
-    c.regional = {bathymetry,regionId,source:regionalSeabedSource(source,seabed),seabed,zone,south,horizons,top};
-    c.layers = horizons.map((h,i)=>[i+1,h.below[0],h.below[2],h.below[1]]);
+    c.regional = regionalStrataApply({bathymetry,regionId,source:regionalSeabedSource(source,seabed),seabed,zone,south,horizons,top},regionalState,survey);
+    c.layers = c.regional.horizons.map((h,i)=>[i+1,h.below[0],h.below[2],h.below[1]]);
     c.structure = regionalGet(regionId).name+' regional';
     c.overridePreset = false;
     c.water = 0;
@@ -460,7 +469,7 @@ function regionalConfiguration(c) {
 }
 
 function regionalManifest(c) {
-    const {zone,south,horizons,top,source,regionId} = c.regional;
+    const {zone,south,top,source,regionId,strata} = c.regional, horizons = c.regional.horizons.filter(h=>!h.virtual);
     const bounds = [[0,0],[c.nx-1,0],[c.nx-1,c.ny-1],[0,c.ny-1]].map(([x,y]) => {
         const g = geom(c,x,y,0);
         return regionalLonLat(g.mx,g.my,zone,south);
@@ -471,6 +480,8 @@ function regionalManifest(c) {
         bathymetry: source,
         ...(c.regional.qc ? {surveyQc:c.regional.qc} : {}),
         horizons: horizons.map(({grid, ...h}) => ({...h, grid: {...grid, values:undefined}, normalizedUnit:h.reference.endsWith('-TWT') ? 's' : 'm'})),
+        ...(strata ? {geologicalColumn:{kind:'Synthetic',note:'Simplified column for the setting. Not well data or a published interpretation.',thicknessAtCentre:strata.thickness,...strata.column,
+            beds:[{name:strata.column.units[0].name,properties:top},...c.regional.horizons.filter(h=>h.virtual).map(h=>({topOf:h.name,properties:h.below}))]}} : {}),
         intervals: {kind:'User-assigned model parameters', method:'Piecewise constant between gridded interfaces',
             units:['m/s','m/s','g/cm³'], order:['Vp','Vs','density'], belowSeabed:top,
             belowHorizons:horizons.map(h => ({name:h.name, properties:h.below}))},

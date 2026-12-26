@@ -769,6 +769,8 @@ try{
  // A real application path exercises the bundled DTM, horizon units and seismic engine.
  await page.goto('http://127.0.0.1:'+server.address().port);await page.evaluate(()=>window.studioShell?.parameters(true));
  await idle();
+ // Exact horizons and coordinates: no geological column and the short line of each region.
+ await page.evaluate(()=>{regionalPreferences.layers=false;regionalPreferences.line=0});
  const createRegional=async(beforeGenerate)=>{
   await page.locator('[data-regional-step="4"]').click();
   if(beforeGenerate)await beforeGenerate();

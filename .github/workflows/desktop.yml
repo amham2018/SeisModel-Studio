@@ -1,0 +1,31 @@
+name: Windows desktop program
+on:
+  push:
+    paths: ['desktop/**', '.github/workflows/desktop.yml', 'src/version.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.25'
+          cache: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - run: sh desktop/build.sh
+        shell: bash
+      - run: npm install --no-save --prefix desktop playwright-core@1.56.1 && node desktop/test.mjs
+        shell: bash
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SeisModel-Studio-Windows
+          path: |
+            desktop/*.exe
+            desktop/shots/*.png

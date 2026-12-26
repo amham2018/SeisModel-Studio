@@ -1,12 +1,27 @@
 # Regional Earth Modeling in SeisModel Studio
 
-Choose **Regional modeling** at the top of the app. The first visit opens a 2D Santos Basin starter with 100 m bins, published NOAA ETOPO bathymetry, a GlobSed base-of-sediment estimate, editable interval properties and a 30 Hz Ricker wavelet sampled at 2 ms. Live updates generate the starter and rerun the model after settings change. Choose another region or edit the survey and seabed to update the model. The panels can be used in any order. New regions use published bathymetry and a GlobSed horizon where its grid covers the survey; otherwise they start with the seabed alone. Turn off **Live updates** to run manually. **Inspired models** opens the procedural workflow and keeps the regional draft available when you return.
+Choose **Regional modeling** at the top of the app. The first visit opens a 2D Santos Basin starter with 100 m bins, published NOAA ETOPO bathymetry, a GlobSed base-of-sediment estimate, a geological column, editable interval properties and a 30 Hz Ricker wavelet sampled at 2 ms. Live updates generate the starter and rerun the model after settings change. Choose another region or edit the survey and seabed to update the model. The panels can be used in any order. New regions use published bathymetry and a GlobSed horizon where its grid covers the survey; otherwise they start with the seabed alone. Turn off **Live updates** to run manually. **Inspired models** opens the procedural workflow and keeps the regional draft available when you return.
 
 1. **Survey.** Pick an offshore region and use its default survey area or drag a new box. Open **Edit coordinates** to enter exact bounds. In 2D, drag from the start point to the end point in any direction, or enter their coordinates. The arrow shows the direction in which bins are numbered. In 3D, drag a box or enter its bounds. Set 2D or 3D and bin spacing. The model uses the WGS 84 UTM zone and hemisphere of the survey centre.
 2. **Seabed.** Apply published bathymetry for the selected region or assign a constant modeled depth in metres below its datum. The published map supplies the offshore coverage mask for both choices. A constant seabed is marked as user-assigned in provenance.
 3. **Horizons.** Add the estimated GlobSed base of sediment, import depth or two-way time grids, or continue with the seabed alone. Include and order horizons from shallow to deep. Other regions’ entries stay in the project catalogue.
 4. **Properties.** Set Vp, Vs and density below the seabed and each included horizon. The last interval extends to the bottom of the model.
 5. **Synthetics.** Select **Check model** to validate the current setup before generating traces. For each bounded interval, review the minimum, mean and maximum vertical thickness across active bins and the normal-incidence acoustic reflection coefficient at its base. This coefficient uses the assigned impedance contrast and is independent of wavelet shaping or elastic effects. With live updates on, trace generation runs automatically. Select **Create synthetics** for a manual run. Generation checks offshore coverage and horizon order at every active bin before allocating the seismic volume. The Synthetics step reports the sampled water-depth range and latest primary two-way time. Time output automatically extends when needed to include all primary arrivals and the nominal wavelet tail. Later events introduced by optional effects can require a longer window. **Export & project** contains seismic, interval-property, provenance and project exports. Regional projects reopen in the dedicated workflow for review.
+
+## Map and geology window
+
+Select **Open map and geology** under the survey map, or **Survey → Regional map and geology**. Drag on the map to set the survey, use the wheel to zoom, and point at the map or the section to read values.
+
+**Geological column.** Each region has one of 26 simplified columns for its setting. A unit has a name, age, rock, share of the total thickness, style and relief. The column fills the interval between the seabed and the first included horizon, normally the GlobSed base of sediment. Where a region has no horizon, the column has its own constant thickness.
+
+- Vp increases linearly with burial below the seabed up to a limit for each rock. Density follows Gardner's relation with an offset for mud and carbonate; salt and anhydrite are constant. Vs follows the mudrock line for clastic rocks and a constant Vp/Vs for carbonate, salt and anhydrite. Enter Vp to replace the trend.
+- Units are divided into beds of about 110 m, at most nine, with alternating velocity contrasts.
+- Relief, salt domes, mounds and tilted blocks are smooth random patterns fixed to the map and the pattern number. Bed thickness is always positive, so beds never cross. Faults in tilted units end at the top of those units.
+- The columns are general geological knowledge condensed for modelling. They are not well data, a published interpretation or a prediction for the location. Exports list them as synthetic.
+
+**Slope** is measured on the bathymetry grid (about 4.6 km cells, or 1 km in the Dutch North Sea), so local slopes are steeper.
+
+Land outlines and towns are from [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/), public domain. To rebuild them, run `python scripts/prepare-atlas.py <folder>`.
 
 ## Bathymetry
 
