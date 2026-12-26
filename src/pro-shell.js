@@ -279,6 +279,8 @@ const wells=[[earth,()=>STUDIO_MODEL_RIGHT,()=>vpZoom],[seismic,()=>20,()=>zoom]
 let wellAt=.5,hover=null,queued=false;
 const wellX=()=>{const c=D.c;return Math.round(Math.max(0,Math.min(1,hover??wellAt))*(c.nx-1))};
 const curves={velocity:['Vp',1500,5500,1000],density:['Density',1.5,3,1],impedance:['Impedance',2,15,1],shear:['Vs',0,3500,1000]};
+// A log title in full, or its short name where the track is too narrow for it.
+const trackName=(g,key,width)=>{const full=key==='synthetic'?'Synthetic':curves[key][0];return g.measureText(full).width<=width?full:{Density:'Rho',Impedance:'AI',Synthetic:'Syn'}[full]||full};
 function logging(on=!root.classList.contains('pro-log')){root.classList.toggle('pro-log',on);redraw();states();drawLog()}
 function queueLog(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;drawLog()})}}
 function drawLog(){
@@ -293,6 +295,7 @@ function drawLog(){
  const column=c.importGrid?{x,y}:earthColumn(c,x,y),rows=Math.max(1,Math.round(H)),depths=Array.from({length:rows},(_,j)=>(vpZoom.y+(j+.5)/rows/vpZoom.zy)*c.maxDepth);
  logTitle.textContent=(realLog?realLog.name+' at ':'Well ')+Math.round(x*c.dx)+' m';logTitle.title=realLog?'Black: earth model. Orange: loaded log.':'';logCanvas.setAttribute('aria-label','Log at '+Math.round(x*c.dx)+' m along the line');
  g.font='11px '+css.getPropertyValue('--font');g.textAlign='center';
+ logCanvas.title=keys.some(k=>['Rho','AI','Syn'].includes(trackName(g,k,W)))?'Rho: density. AI: acoustic impedance. Syn: synthetic.':'';
  const bottom=column.bounds&&selected>=0&&!why(c)?[column.bounds[selected],column.bounds[selected+1]??c.maxDepth]:null,row=z=>T+Math.max(0,Math.min(1,(z/c.maxDepth-vpZoom.y)*vpZoom.zy))*H;
  keys.forEach((key,n)=>{
   const L=gap+n*(W+gap);
@@ -307,7 +310,7 @@ function drawLog(){
    if(realLog){let on=false;g.beginPath();depths.forEach((z,j)=>{const v=z<realLog.z[0]||z>realLog.z.at(-1)?NaN:key==='impedance'?wellTie.lerp(realLog.z,realLog.vp,z)*wellTie.lerp(realLog.z,realLog.rho,z)/1000:wellTie.lerp(realLog.z,realLog[key==='velocity'?'vp':key==='density'?'rho':'vs'],z);if(Number.isFinite(v))g[on?'lineTo':'moveTo'](at(v),T+j+.5);on=Number.isFinite(v)});g.strokeStyle=studioSeries()[1];g.lineWidth=1.4;g.stroke()}
    g.fillStyle=soft;g.fillText(key==='velocity'||key==='shear'?lo/1000+'–'+hi/1000:lo+'–'+hi,L+W/2,T-4);
   }
-  g.fillStyle=ink;g.fillText(key==='synthetic'?'Synthetic':curves[key][0],L+W/2,T-(key==='synthetic'?4:15));
+  g.fillStyle=ink;g.fillText(trackName(g,key,W),L+W/2,T-(key==='synthetic'?4:15));
   g.strokeStyle=line;g.lineWidth=1;g.strokeRect(L+.5,T+.5,W-1,H-1);
  });
  if(bottom){g.strokeStyle=css.getPropertyValue('--accent').trim();g.lineWidth=1.5;for(const z of bottom){g.beginPath();g.moveTo(0,row(z));g.lineTo(w,row(z));g.stroke()}}

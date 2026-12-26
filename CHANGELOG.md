@@ -1,5 +1,9 @@
 # Changelog
 
+## v10.6.1
+
+- Track titles in the well panel no longer overlap. A narrow track shows a short name: Rho, AI or Syn.
+
 ## v10.6.0 — Fault gallery and tectonic inversion
 
 - **Geology → Fault gallery** shows random examples of nine fault types as section, depth slice and cube, with faults in red. **Use in my model** adds an example to the current survey, and **Save image** writes one picture.

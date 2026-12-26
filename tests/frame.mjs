@@ -44,9 +44,21 @@ async function commands(){
  }
  assert(count>60);assert.deepEqual([...seen].map(Number).sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i).filter(i=>i!==2),'Every settings page has a command, and page 2 opens as the Method and Wavelet windows');assert.deepEqual(errors,[]);
 }
+async function titles(){
+ // Titles and ranges above the log tracks stay inside the panel and never touch each other.
+ const {p,errors}=await open(1600,1000),names=new Set();
+ await p.evaluate(()=>{const f=CanvasRenderingContext2D.prototype.fillText;window.logTexts=[];CanvasRenderingContext2D.prototype.fillText=function(t,x,y,...a){if(this.canvas.parentElement?.id==='proLog'){const w=this.measureText(t).width;logTexts.push({t,l:x-w/2,r:x+w/2,y})}return f.call(this,t,x,y,...a)}});
+ for(const width of [1100,1280,1366,1440,1500,1520,1540,1600,1920,2560,3400]){
+  await p.setViewportSize({width,height:1000});await p.waitForTimeout(200);
+  const {W,texts}=await p.evaluate(async()=>{const frame=()=>new Promise(requestAnimationFrame);await frame();logTexts.length=0;studioFrame.overlay(null);await frame();await frame();return {W:document.querySelector('#proLog canvas').clientWidth,texts:logTexts.slice()}});
+  assert(texts.length>=5,'Log titles at '+width);
+  for(const a of texts){names.add(a.t);assert(a.l>=0&&a.r<=W,a.t+' is cut at '+width);for(const b of texts)if(b!==a&&b.y===a.y&&b.l>=a.l)assert(b.l>=a.r+1,a.t+' touches '+b.t+' at '+width)}
+ }
+ for(const n of ['Rho','AI','Density'])assert(names.has(n),n+' is never shown');assert.deepEqual(errors,[]);await p.close();
+}
 async function small(){
  const {p,errors}=await open(390,844);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await space(p,'Geology');await command(p,'Bodies');const aside=await p.locator('#workspace>aside').boundingBox(),head=await p.locator('#proTop').boundingBox();assert(aside.y>=head.y+head.height-1,'Settings open below the header');
  await p.locator('[aria-label="Close settings"]').click();assert(!await p.locator('#workspace>aside').isVisible());assert.deepEqual(errors,[]);
 }
-try{await Promise.all([layers(),commands(),small()]);console.log('Frame, layer dragging, well log and command checks passed')}finally{await browser.close()}
+try{await Promise.all([layers(),commands(),titles(),small()]);console.log('Frame, layer dragging, well log and command checks passed')}finally{await browser.close()}
