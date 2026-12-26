@@ -421,6 +421,12 @@ In **3D relief**, **Event height** sets the apparent height of reflector crests 
 
 **Geology → Fault gallery** draws one random example of nine fault types as a section, a depth slice and a cube. **Faults in red** shows or hides the labels, **New examples** draws others, and **Save image** writes one picture. **Use in my model** puts the events on flat layers at the scale of the current survey, ready to edit in the geology builder. The pictures use normal-incidence reflectivity with a short wavelet.
 
+![Fault gallery with nine fault types, each as a section, a depth slice and a cube with the faults in red](docs/v10/fault-gallery.png)
+
+The tectonic inversion example after **Use in my model**: the beds that filled the rift lie against the fault, and a fold sits over its tip.
+
+![Seismic section and velocity model of an inverted normal fault in the main window](docs/v10/tectonic-inversion.png)
+
 ### ML dataset generation
 
 Open **Project → Training data** and choose 1–1000 models. The files arrive as ZIP archives of about 130 MB each, with one folder per model and an `index.csv`.
