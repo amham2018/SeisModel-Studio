@@ -53,6 +53,8 @@ var (
 	setWindowPos     = user32.NewProc("SetWindowPos")
 	setForeground    = user32.NewProc("SetForegroundWindow")
 
+	dpiForWindow = user32.NewProc("GetDpiForWindow")
+
 	browser  *edge.Chromium
 	embedded bool
 )
@@ -102,10 +104,23 @@ func procedure(hwnd windows.Handle, code uint32, wparam, lparam uintptr) uintptr
 	case 0x02E0: // moved to a screen with another scale: Windows suggests the new place
 		r := (*[4]int32)(*(*unsafe.Pointer)(unsafe.Pointer(&lparam)))
 		setWindowPos.Call(uintptr(hwnd), 0, uintptr(r[0]), uintptr(r[1]), uintptr(r[2]-r[0]), uintptr(r[3]-r[1]), 0x0014)
+		scale(hwnd)
 		return 0
 	}
 	r, _, _ := defWindowProc.Call(uintptr(hwnd), uintptr(code), wparam, lparam)
 	return r
+}
+
+// The text size follows the display scale of the screen.
+func scale(hwnd windows.Handle) {
+	if !embedded {
+		return
+	}
+	if dpi, _, _ := dpiForWindow.Call(uintptr(hwnd)); dpi > 0 {
+		if c := browser.GetController().GetICoreWebView2Controller3(); c != nil {
+			c.PutRasterizationScale(float64(dpi) / 96)
+		}
+	}
 }
 
 func openWindow() windows.Handle {
@@ -188,6 +203,8 @@ func main() {
 		fail("This program needs the Microsoft Edge WebView2 Runtime, which is part of Windows 11 and of updated Windows 10.\n\nInstall it from:\nhttps://developer.microsoft.com/microsoft-edge/webview2/")
 	}
 	hwnd := openWindow()
+	showWindow.Call(uintptr(hwnd), windows.SW_SHOWMAXIMIZED)
+	setForeground.Call(uintptr(hwnd))
 	browser = edge.NewChromium()
 	browser.SetErrorCallback(func(err error) { fail("The window could not be opened: " + err.Error()) })
 	browser.DataPath = dataFolder()
@@ -210,8 +227,8 @@ func main() {
 	browser.PutIsGeneralAutofillEnabled(false)
 	browser.AddWebResourceRequestedFilter("*", edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)
 	browser.Init(script)
-	showWindow.Call(uintptr(hwnd), windows.SW_SHOWMAXIMIZED)
-	setForeground.Call(uintptr(hwnd))
+	scale(hwnd)
+	browser.Show()
 	browser.Resize()
 	browser.Navigate(origin)
 	browser.Focus()
