@@ -1,5 +1,15 @@
 # Changelog
 
+## v10.8.0 — Prestack gathers for every earth model
+
+- **Prestack & AVO/AVA** now works with water, salt and other bodies, geological history, heterogeneity, regional models and imported grids, with VTI. Before, it needed dry flat layers.
+- Gathers use the same reflectors as the main section and can include the seabed reflection.
+- **Export gathers SEG-Y** writes all gathers with offsets, coordinates and CDP numbers in the trace headers.
+- **Leave out angles above** removes the strong arrivals near the critical angle from offset gathers, and **Flatten the gather** corrects moveout without stretch.
+- The reflector chosen for the AVA fit is described by its depth and the rock on both sides. The strongest one is chosen first.
+- After a run, the settings move beside the gather instead of covering it.
+- Arrival times in a marine model agree with the elastic wave equation within 2.5 ms up to 1200 m offset.
+
 ## v10.7.0 — Share, cite and complete project files
 
 - **Project → Share and cite**: a link that opens the model, a picture with clean axes, a run report, and the citation as text or BibTeX.

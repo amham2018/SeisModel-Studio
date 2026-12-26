@@ -53,7 +53,7 @@ jobs:
       - run: node tests/frame.mjs && node tests/tools.mjs && node tests/windows.mjs && node tests/setup-windows.mjs && node tests/regional-map.mjs && node tests/regional-tools.mjs && node tests/geology-builder.mjs && node tests/training-data.mjs && node tests/share.mjs && node tests/transform-browser.mjs && node tests/forward-browser.mjs
       - run: node tests/grid-import.mjs
       - run: node tests/model-effects.mjs
-      - run: node tests/anisotropy.mjs && node tests/analogues.mjs
+      - run: node tests/anisotropy.mjs && node tests/analogues.mjs && node tests/prestack-models.mjs
       - run: node tests/science-labs.mjs && node tests/designer.mjs
       - run: node tests/layouts.mjs && node tests/result-viewer.mjs
       - run: node tests/science.cjs && node tests/connected.cjs && node tests/study.cjs && node tests/help.mjs && node tests/image-rays.mjs && node tests/eikonal.mjs

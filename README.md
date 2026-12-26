@@ -1,4 +1,4 @@
-# SeisModel Studio 10.7.0
+# SeisModel Studio 10.8.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -244,7 +244,7 @@ Open [SeisModel Studio](https://amham2018.github.io/SeisModel-Studio/) in a mode
 
 - Independent structural geology workspace: kinematic fault/fold proxies, grid import, linked well logs and depth convolution / lateral PSF approximation. See [structural methods and limitations](V4.7-STRUCTURAL.md).
 
-- Optional local-column prestack PP/PS angle and offset gathers, two-term PP AVA fitting and mixed-saturation fluid substitution; see [v4.6 scientific scope](V4.6-SCIENCE.md).
+- Prestack PP and PS angle and offset gathers for every earth model, with SEG-Y export, two-term PP AVA fitting and mixed-saturation fluid substitution; see [v4.6 scientific scope](V4.6-SCIENCE.md).
 
 - 88 geological presets and custom structural styles; editable properties and reference links.
 - Post-stack idealized seismic images in time or depth; physical survey geometry and rotated XY coordinates.
@@ -447,6 +447,8 @@ In **3D relief**, **Event height** sets the apparent height of reflector crests 
 **Geology → Fault gallery** draws one random example of nine fault types as a section, a depth slice and a cube. **Faults in red** shows or hides the labels, **New examples** draws others, and **Save image** writes one picture. **Use in my model** puts the events on flat layers at the scale of the current survey, ready to edit in the geology builder. The pictures use normal-incidence reflectivity with a short wavelet.
 
 ![Fault gallery with nine fault types, each as a section, a depth slice and a cube with the faults in red](docs/v10/fault-gallery.png)
+
+![Prestack offset gather beside a salt diapir, with its settings docked at the side](docs/v10/prestack-salt.png)
 
 The tectonic inversion example after **Use in my model**: the beds that filled the rift lie against the fault, and a fold sits over its tip.
 

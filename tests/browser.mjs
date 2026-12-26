@@ -692,7 +692,12 @@ try{
  await page.evaluate(()=>document.getElementById('pre46Model').value='current');
  await page.locator('#pre46Run').click();
  await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
- assert.match(await page.locator('#pre46Status').textContent(),/^Error: Prestack requires/);
+ // Water and bodies are modelled. A position outside the survey still stops with a reason.
+ assert.match(await page.locator('#pre46Status').textContent(),/^PP angle gather/);
+ const column=await page.evaluate(()=>{const e=document.getElementById('pre46X'),v=e.value;e.value='999999';document.getElementById('pre46Run').click();return v;});
+ await page.waitForFunction(()=>!document.getElementById('pre46Run').disabled,{},{timeout:120000});
+ assert.match(await page.locator('#pre46Status').textContent(),/^Error: Column index out of range/);
+ await page.evaluate(v=>{document.getElementById('pre46X').value=v;},column);
  assert(await page.locator('#pre46Status').isVisible());
  assert(!(await page.locator('#pre46Results').isVisible()));
  await page.evaluate(()=>{document.getElementById('water').value='0';document.getElementById('geoMode').value='seismic';document.getElementById('lx').value='80';document.getElementById('ly').value='100';});

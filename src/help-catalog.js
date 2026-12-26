@@ -118,7 +118,7 @@ const studioHelpEntries = [
   ["Elastic & prestack", "Shear velocity", "Vs = Vp/(Vp/Vs)", "Use the specified ratio when an explicit layer Vs is unavailable.", ""],
   ["Elastic & prestack", "Zoeppritz PP and PS", "M [Rpp, Rps, Tpp, Tps]ᵀ = b", "Solve continuity of two displacements and two tractions at a solid interface. Angles obey Snell’s law.", ""],
   ["Elastic & prestack", "Elastic solver", "rowᵢ ← rowᵢ − factor × pivot row", "Use pivoted elimination to recover reflection and transmission coefficients for subcritical angles.", ""],
-  ["Elastic & prestack", "Prestack PP and PS gathers", "T = Σ h/(V cos θ), X = Σ h tan θ", "Sum both legs in a local layered model. PS returns through solids at shear speed.", ""],
+  ["Elastic & prestack", "Prestack PP and PS gathers", "T = Σ h/(V cos θ), X = Σ h tan θ", "Sum both legs through the column below one surface point of any earth model. PS returns through rock at shear speed and through water at P speed.", ""],
   ["Elastic & prestack", "Offset inversion", "pnext = (plow + phigh)/2", "Bisect ray parameter until predicted horizontal distance matches requested offset.", ""],
   ["Elastic & prestack", "Angle sampling and AVA", "p = sin θ/Vp", "Convert the specified incident angle to conserved horizontal slowness.", ""],
   ["Elastic & prestack", "AVO intercept and gradient", "Rpp ≈ A + B sin²θ", "Fit B = cov(sin²θ,Rpp)/var(sin²θ) and A = mean(Rpp)−B mean(sin²θ).", ""],

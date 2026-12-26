@@ -18,3 +18,29 @@ for(const axis of ['angle','offset']){const dense=pre46Gather([{a,b,layers}],{mo
 assert.throws(()=>pre46Gather([{a,b,layers}],{mode:'PP',axis:'angle',max:35,count:222,ns:1500,dt:.002},wave));
 
 const opts={mode:'PP',axis:'angle',max:35,count:221,ns:1500,dt:.002};const full=pre46Gather([{a,b,layers}],opts,wave),part=pre46Gather([{a,b,layers}],opts,wave,17,21);assert.deepEqual(part.arr,full.arr.slice(17*opts.ns,21*opts.ns));assert.deepEqual(part.events,full.events.filter(e=>e.trace>=17&&e.trace<21));
+
+// Arrival times in a marine column against the full elastic wave equation: seabed at 200 m, reflector at 900 m.
+{
+ const {wave:w}=await import('../validation/compare.mjs');
+ const water=[1500,0,1000],top=[2100,950,2050],deep=[3100,1750,2350],shot=700,p=w.wavePlan({width:2600,depth:1500,dx:10,vmin:950,vmax:3100,freq:12,record:1.7,sample:2,side:900,free:false,elastic:true,seabed:200});
+ const run=cut=>w.waveSolveElastic(p,w.elasticModel(p,(i,z)=>w.elasticMaterial(...(z<200?water:z<cut?top:deep))),{shot:{x:p.pad+Math.round(shot/p.h),z:Math.round(20/p.hz),type:'explosion'},receivers:[200,700,1200].map(x=>({x:p.pad+Math.round((shot+x)/p.h),z:Math.round(20/p.hz)}))}).traces;
+ const a=run(900),b=run(1e9),rock=([vp,vs,rho])=>({vp,vs,rho:rho/1000}),depth=Math.round(20/p.hz)*p.hz,column=[{vp:1500,h:200-depth,fluid:true},{...rock(top),h:700}],worst=[];
+ [200,700,1200].forEach((x,i)=>{
+  const offset=Math.round((shot+x)/p.h)*p.h-Math.round(shot/p.h)*p.h,time=pre46OffsetRay(column,offset,'PP').t,d=Float64Array.from({length:p.ns},(_,j)=>a[i*p.ns+j]-b[i*p.ns+j]);
+  // The envelope ignores the constant phase of a line source. Quadrature by a direct Hilbert sum near the arrival.
+  const envelope=j=>{let q=0;for(let k=1;k<200;k+=2)q+=2/Math.PI/k*((d[j-k]||0)-(d[j+k]||0));return Math.hypot(d[j],q);},near=Math.round(time*500);
+  let best=near,top=0;for(let j=near-30;j<=near+30;j++){const v=envelope(j);if(v>top){top=v;best=j;}}
+  const [l,m,r]=[-1,0,1].map(k=>envelope(best+k)),found=(best+(l-r)/(2*(l-2*m+r)))/500;worst.push(Math.abs(found-time)*1000);
+ });
+ console.log('Marine PP times against the elastic wave equation: '+worst.map(v=>v.toFixed(2)+' ms').join(', '));assert(worst.every(v=>v<4),String(worst));
+ // Water carries no shear wave, so a seabed gives no conversion and the known fluid–solid coefficient.
+ const A=rock(water),B=rock(top),q=pre46Reflect(A,B,0);near(q.pp,(B.vp*B.rho-A.vp*A.rho)/(B.vp*B.rho+A.vp*A.rho));assert.equal(pre46Reflect(A,B,20).ps,0);
+}
+
+// Flattening moves every arrival to its zero-offset time, and the angle limit removes far arrivals only.
+{
+ const o={mode:'PP',axis:'offset',max:1500,count:11,ns:1000,dt:.002},e=[{a,b,layers}],flat=pre46Gather(e,{...o,flat:true},wave),cut=pre46Gather(e,{...o,mute:30},wave),raw=pre46Gather(e,o,wave);
+ for(let i=0;i<11;i++){const t=flat.arr.subarray(i*1000,(i+1)*1000);let k=0;for(let j=0;j<1000;j++)if(Math.abs(t[j])>Math.abs(t[k]))k=j;if(t.some(v=>v))assert.equal(k,250);}
+ assert.deepEqual(flat.events,raw.events);
+ for(const v of cut.events){const q=cut.arr.subarray(v.trace*1000,(v.trace+1)*1000);assert.equal(q.some(x=>x!==0),v.pp!==null&&v.angle<=30);}
+}

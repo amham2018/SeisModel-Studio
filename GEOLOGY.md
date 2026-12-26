@@ -49,7 +49,7 @@ Each point is followed back through the events, youngest first. A deforming even
 - Movements are geometric. They do not solve stress, compaction or salt flow, and some do not conserve area.
 - Beds thinner than a few metres may be missed in a column. The search step grows from 0.5 m to 5 m with model depth.
 - Built-in presets keep their own relief and faults. Choose **Flat layers** for a plain start.
-- An imported grid or the regional workspace replaces this history. The command-line engine and prestack gathers do not support it and say so.
+- An imported grid or the regional workspace replaces this history. The command-line engine does not support it and says so.
 
 ## Body editor
 
