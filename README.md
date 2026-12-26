@@ -1,4 +1,4 @@
-# SeisModel Studio 10.4.2
+# SeisModel Studio 10.4.3
 
 ![Two spectrum windows drawn on the seismic section, with their spectra](docs/v10/spectrum-windows.png)
 

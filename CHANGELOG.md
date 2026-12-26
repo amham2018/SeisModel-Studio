@@ -1,5 +1,9 @@
 # Changelog
 
+## v10.4.3 — Windows link hidden
+
+- **View → Windows program** is hidden until the next Windows version.
+
 ## v10.4.2 — All functions with regional models
 
 - With a regional model, about 30 functions opened the regional panel instead of their own window. Effects, noise, processing, interpretation, rock physics, prestack, geology and the other tools now open and work there.
