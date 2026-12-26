@@ -142,6 +142,7 @@ function inspect(){
     point.textContent='IL '+pos.il+' / XL '+pos.xl+' / '+z+(c.domain==='Depth'?' m':' ms')+'   A '+x[i].toPrecision(4)+'   B '+y[i].toPrecision(4)+'   Δ '+(y[i]-x[i]).toPrecision(4);
 }
 function schedulePaint(){
+    document.dispatchEvent(new Event('studio-spectrum'));
     cancelAnimationFrame(animation);
     animation=requestAnimationFrame(()=>{
         if(!active||!dialog.open)return;
@@ -170,6 +171,7 @@ function schedulePaint(){
     });
 }
 new ResizeObserver(schedulePaint).observe(panels);
+studioSpectrum.register('runComparison',()=>{if(!active)return [];const {x,y,c}=active,difference=Float32Array.from(x,(v,i)=>y[i]-v);return [['Reference A',x],['Monitor B',y],['Difference',difference]].map(([name,data])=>({name,data,w:c.nx,h:c.ns,step:verticalStep(c),depth:c.domain==='Depth',velocity:studioSpectrum.speed(c)}))});
 for(const select of [ref,mon,layout])select.onchange=refresh;
 line.oninput=refresh;
 by('abSwap').onclick=()=>{

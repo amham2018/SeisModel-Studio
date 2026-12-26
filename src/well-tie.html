@@ -1,0 +1,61 @@
+<style>
+#wellTie{width:min(1400px,98vw);height:min(900px,96dvh);max-width:none;max-height:none;padding:0;overflow:hidden}
+#wellTie[open]{display:flex;flex-direction:column}
+.wtMain{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.wtSide{overflow:auto;border-right:1px solid var(--line);padding:0 0 12px}
+.wtSide details{border-bottom:1px solid var(--line);padding:0 14px}
+.wtSide summary{cursor:pointer;font-weight:650;font-size:13px;padding:9px 0;color:var(--textStrong)}
+.wtSide details[open]{padding-bottom:12px}
+.wtGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end}
+.wtGrid>.wide{grid-column:1/-1}
+.wtSide label{display:flex;flex-direction:column;gap:3px;font-size:12px;margin:0;color:var(--text)}
+.wtSide label.wtTick{flex-direction:row;align-items:center;gap:7px}
+.wtSide :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;margin:0}
+.wtSide input[type=checkbox]{width:auto;margin:0}
+.wtSide textarea{height:58px;font:12px var(--font);resize:vertical}
+.wtSide button{width:100%;margin:0}
+.wtSide p{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.wtView{display:flex;flex-direction:column;min-width:0;min-height:0}
+#wtFacts{display:flex;flex-wrap:wrap;gap:4px 26px;padding:9px 14px;border-bottom:1px solid var(--line)}
+#wtFacts div{display:flex;flex-direction:column;font-size:11px;color:var(--muted)}
+#wtFacts b{font-size:17px;font-weight:650;color:var(--textStrong);font-variant-numeric:tabular-nums}
+#wtTracks{flex:1;min-height:200px;width:100%;display:block;cursor:crosshair;background:none;border:0}
+.wtLower{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:clamp(130px,22%,190px);border-top:1px solid var(--line);padding:4px 10px}
+.wtLower canvas{width:100%;height:100%;min-height:0;display:block;background:none;border:0}
+#wtRead{min-height:18px;padding:2px 14px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wtFoot{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 14px;border-top:1px solid var(--line)}
+.wtFoot button{width:auto;margin:0}
+#wtStatus{flex:1;min-width:160px;font-size:12px}
+#wtStatus.wtBad{color:#c0392b;font-weight:600}
+[data-theme=dark] #wtStatus.wtBad{color:#ff9b8c}
+@media(max-width:760px){.wtMain{display:block;overflow:auto}.wtSide{border:0;overflow:visible}.wtView{height:620px}}
+</style>
+<dialog id="wellTie" aria-labelledby="wtTitle"><strong id="wtTitle">Well tie</strong><button type="button" id="wtClose">Close</button>
+<div class="wtMain"><div class="wtSide">
+<details open><summary>1. Well log</summary><div class="wtGrid">
+<button type="button" id="wtLoad" class="wide primary">Load LAS file…</button><input type="file" id="wtFile" accept=".las,.LAS,.txt" hidden aria-label="LAS file"><button type="button" id="wtModel" class="wide">Use the earth model at the well</button>
+<label>Velocity or sonic<select id="wtVelocity"></select></label><label>Density<select id="wtDensity"></select></label>
+<label>Shear<select id="wtShear"></select></label><label>Gamma ray<select id="wtGamma"></select></label>
+<label title="Subtracted from measured depth">KB above datum (m)<input type="number" id="wtKB" value="0" step="any"></label><label title="Samples further than this from the local median are replaced. 0 turns it off.">Remove spikes over (%)<input type="number" id="wtSpike" value="0" min="0" max="200" step="5"></label>
+<label class="wide">Checkshots: depth m, two-way time ms<textarea id="wtShots" placeholder="1000 950&#10;2000 1720"></textarea></label>
+<label title="Two-way time at the first log sample. Blank uses the earth model.">Time at log top (ms)<input type="number" id="wtStart" min="0" step="any" placeholder="From model"></label><label class="wtTick"><input type="checkbox" id="wtOverlay" checked>Show beside model</label></div><p id="wtLogNote"></p></details>
+<details open><summary>2. Seismic</summary><div class="wtGrid">
+<label class="wide">Source<select id="wtSource"><option value="none">Synthetic only</option><option value="segy">SEG-Y file…</option></select></label><input type="file" id="wtSegy" accept=".sgy,.segy" hidden aria-label="SEG-Y file">
+<label><span id="wtILName">Inline</span><input type="number" id="wtIL" step="1"></label><label><span id="wtXLName">Crossline</span><input type="number" id="wtXL" step="1"></label>
+<label>Average traces<select id="wtAverage"><option value="0">1</option><option value="1">3</option><option value="2">5</option><option value="4">9</option></select></label><label>Polarity<select id="wtPolarity"><option value="1">Normal</option><option value="-1">Reversed</option></select></label></div><p id="wtSeisNote"></p></details>
+<details open><summary>3. Wavelet</summary><div class="wtGrid">
+<label class="wide">Type<select id="wtWave"><option value="settings">From wavelet settings</option><option value="ricker">Ricker</option><option value="statistical">Statistical, zero phase</option><option value="least">Least squares from the tie</option></select></label>
+<label>Ricker (Hz)<input type="number" id="wtFreq" value="25" min="2" max="250" step="1"></label><label>Length (ms)<input type="number" id="wtLength" value="160" min="20" max="600" step="10"></label>
+<label>Phase rotation (°)<input type="number" id="wtPhase" value="0" min="-360" max="360" step="5"></label><button type="button" id="wtExtract">Estimate again</button></div></details>
+<details open><summary>4. Tie</summary><div class="wtGrid">
+<label>Window from (ms)<input type="number" id="wtFrom" step="any" placeholder="Log top"></label><label>to (ms)<input type="number" id="wtTo" step="any" placeholder="Log base"></label>
+<label>Shift (ms)<input type="number" id="wtShift" value="0" step="any"></label><label>Search range (ms)<input type="number" id="wtRange" value="60" min="4" max="400" step="4"></label>
+<button type="button" id="wtFind">Find shift</button><button type="button" id="wtFindPhase">Find shift, phase</button>
+<button type="button" id="wtTiePoint" aria-pressed="false">Add tie point</button><button type="button" id="wtClear">Clear tie points</button></div><p id="wtTieNote"></p></details>
+<details><summary>5. Build earth layers</summary><div class="wtGrid">
+<label>Layers<input type="number" id="wtLayers" value="25" min="2" max="200"></label><label>Thinnest (m)<input type="number" id="wtThin" value="10" min="1" max="500"></label>
+<label class="wtTick wide"><input type="checkbox" id="wtFlat" checked>Flat layers, no relief or fault</label><button type="button" id="wtBuild" class="wide primary">Build layers from this log</button></div><p>Layers are cut at the largest impedance changes and keep the travel times of the log. This replaces the layer table. Undo restores it.</p></details>
+</div><div class="wtView"><div id="wtFacts"></div><canvas id="wtTracks" role="img" aria-label="Log, reflectivity, synthetic and seismic tracks against two-way time"></canvas><div id="wtRead"></div><div class="wtLower"><canvas id="wtWavePlot" role="img" aria-label="Wavelet"></canvas><canvas id="wtLagPlot" role="img" aria-label="Correlation against time shift"></canvas></div></div></div>
+<div class="wtFoot"><span id="wtStatus" role="status"></span><button type="button" id="wtSaveTD">Save time–depth</button><button type="button" id="wtSaveCSV">Save tie CSV</button><button type="button" id="wtSaveWave">Save wavelet</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/well-tie-ui.js@@</script>

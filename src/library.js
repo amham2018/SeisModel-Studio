@@ -356,8 +356,8 @@ function drawViews(){
    'Slice '+coord(z)+unit+' / '+xs+' / '+ys,'Trace / '+range+' / ±'+peak.toPrecision(4)
   ][i];
   if(i===3){
-   g.fillStyle='#101926';g.fillRect(0,0,w,h);
-   g.strokeStyle='#84cdff';g.lineWidth=dpr;g.beginPath();
+   const css=getComputedStyle(document.documentElement);g.fillStyle=css.getPropertyValue('--panel').trim();g.fillRect(0,0,w,h);
+   g.strokeStyle=studioSeries()[0];g.lineWidth=dpr;g.beginPath();
    // Draw every sample, including extrema sharing a pixel row.
    for(let j=0;j<count;j++)g.lineTo(w*(.5+.46*sample(x,y,start+j)/peak),(j+.5)*h/count);
    g.stroke();

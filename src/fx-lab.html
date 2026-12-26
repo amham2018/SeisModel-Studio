@@ -9,7 +9,7 @@
 #fxFields,#workspace #fxStage,.fxBins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 #fxFields p,#workspace #fxStage p{grid-column:1/-1}
 #fxLab p{font-size:12px;line-height:1.5;margin:7px 0}
-#fxLab canvas{display:block;width:100%;height:clamp(135px,21vh,230px);border-radius:5px;background:#101926}
+#fxLab canvas{display:block;width:100%;height:clamp(150px,24vh,300px)}
 #fxLab .fxLegend{display:flex;flex-wrap:wrap;gap:12px;font:12px var(--mono);margin-bottom:6px}
 .fxLegend span:before{display:inline-block;content:"";width:16px;height:3px;vertical-align:middle;margin-right:5px;background:var(--series)}
 #fxLab #fxStatus{color:var(--ws-danger);white-space:normal}
@@ -38,7 +38,7 @@
 <p id="fxSource"></p>
 <output id="fxStatus" role="alert"></output>
 <div id="fxPlots">
-<div class="fxLegend"><span style="--series:#81c6ff">Input</span><span style="--series:#ffc165">Output</span><span style="--series:#ec89c7">Output − input</span></div>
+<div class="fxLegend"><span>Input</span><span>Output</span><span>Output − input</span></div>
 <canvas id="fxWave" aria-label="Input, output and change on a shared amplitude scale"></canvas>
 <output id="fxNumbers"></output>
 <canvas id="fxSpectrum" aria-label="Hann-windowed spectra in decibels relative to the input peak"></canvas>

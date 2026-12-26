@@ -1,8 +1,15 @@
 # Changelog
 
-## v10.0.1 — Layer count verification
+## v10.1.1 — Layer count verification
 
 - Record the layer count in project backups and reject mismatches before applying settings. Older projects without a recorded layer count remain supported. This check cannot detect edits that preserve the count.
+
+## v10.1.0 — Well tie, spectrum and new windows
+
+- **Well tie**: load a LAS file and tie it to the generated section or to a SEG-Y trace. Correlation, best shift and phase, checkshots, tie points, and a wavelet from the settings, Ricker, statistical or least squares.
+- **Build layers from this log** turns a well into earth layers that keep its travel times. The loaded log is drawn beside the model log.
+- **Spectrum** window: amplitude, amplitude in dB, power and phase of up to four curves, over the main window and over eight other windows. It follows zoom, wavelet and processing changes.
+- **All windows redesigned** with one title bar. Drag to move, pull the corner to resize, enlarge with one click. Plots in the effects, trace and wave-equation windows follow the light or dark theme.
 
 ## v10.0.0 — New main window and live well log
 

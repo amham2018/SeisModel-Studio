@@ -40,7 +40,7 @@
   const text={section:[slices?'Crossline bin':'Trace',slices?'Inline bin':vertical],fk:['k (cycles/trace)',freq],fx:['Trace',freq],taup:['Dip ('+(depth?'m':'ms')+'/trace)',vertical],curvelet:['Dip angle (°)','Scale, coarse to fine']}[kind];
   const v=all[0],marks='dipLow' in p&&p.keep!==2?kind==='fk'?[p.dipLow,p.dipHigh].map(d=>{const f=v.y1*m.dt;return [0,0,d/m.step*f,v.y1];}):kind==='taup'?[p.dipLow,p.dipHigh].map(d=>[d,v.y0,d,v.y1]):null:null;
   names.forEach((n,i)=>draw(n,all[i],peak,text[0],text[1],marks));
-  $('tlViewNote').textContent={section:'One amplitude scale for the three plots.',fk:'Amplitude over 48 dB. Positive dip, deeper with trace number, is on the right. Energy that wraps from one side to the other is spatially aliased.',fx:'Amplitude over 48 dB for each trace.',taup:'Slant stack of traces '+(all[0].traces?.map(t=>t+1).join('–')||'')+' around the centre of the line.',curvelet:'Root-mean-square coefficient over 48 dB. Zero degrees is flat bedding, 45° is one sample per trace.'}[kind]+(marks?' Dashed lines mark the dip range.':'');
+  document.dispatchEvent(new Event('studio-spectrum'));$('tlViewNote').textContent={section:'One amplitude scale for the three plots.',fk:'Amplitude over 48 dB. Positive dip, deeper with trace number, is on the right. Energy that wraps from one side to the other is spatially aliased.',fx:'Amplitude over 48 dB for each trace.',taup:'Slant stack of traces '+(all[0].traces?.map(t=>t+1).join('–')||'')+' around the centre of the line.',curvelet:'Root-mean-square coefficient over 48 dB. Zero degrees is flat bedding, 45° is one sample per trace.'}[kind]+(marks?' Dashed lines mark the dip range.':'');
  }
  function select(){const op=choice.value;editor.select(op);$('tlNote').textContent=panelFx.ops[op].note;}
  window.openTransformLab=(op,params)=>{lab.showModal();if(op)choice.value=op;select();if(params)editor.write(params);refresh();};
@@ -53,4 +53,5 @@
  function transfer(run){try{const op=choice.value,p=editor.read();if(source().data.c!==shown?.c)throw Error('Model changed. Reopen the lab.');if(run&&val('tlSource')==='original')$('labReset').click();if(!run)studioLabSources.addEffect(op,p);lab.close();studioShell.step(6);$('labOp').value=op;$('labOp').dispatchEvent(new Event('change'));fxEditor.write(p);if(run)$('labProcess').click();}catch(e){$('tlStatus').textContent=e.message;}}
  $('tlAppend').onclick=()=>transfer(false);$('tlRun').onclick=()=>transfer(true);
  new ResizeObserver(paint).observe($('tlInput'));
+ studioSpectrum.register('transformLab',()=>shown&&!shown.slices?[['Lab input',shown.a],['Lab output',shown.b],['Removed',shown.r]].map(([name,data])=>({name,data,w:shown.w,h:shown.h,step:verticalStep(shown.c),depth:shown.c.domain==='Depth',velocity:studioSpectrum.speed(shown.c)})):[]);
 })();
