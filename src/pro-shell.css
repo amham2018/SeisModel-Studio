@@ -16,8 +16,8 @@ body *{letter-spacing:0!important;text-transform:none!important}
 .pro-title{display:flex!important;align-items:center!important;height:42px!important;padding:0 10px!important;gap:10px!important;background:var(--pro-head)!important;color:var(--pro-head-text)!important}
 .pro-title :focus-visible{outline-color:#fff!important}
 .pro-mark svg{display:block!important;width:28px!important;height:28px!important;fill:none!important;stroke:#fff!important;stroke-width:2!important;stroke-linecap:round!important}
-.pro-name{display:flex!important;flex-direction:column!important;width:132px!important;flex:none!important;line-height:15px!important}
-.pro-name small{font:11px/14px var(--font)!important;color:#a9c9b8!important}
+.pro-name{display:flex!important;flex-direction:column!important;width:202px!important;flex:none!important;line-height:15px!important}
+.pro-name small{font:12px/14px var(--font)!important;color:#dcebe2!important;white-space:nowrap!important}.pro-name small i{font:10px/14px var(--font)!important;color:#a9c9b8!important;margin-left:3px!important}
 .pro-name #wsName{all:unset!important;cursor:pointer!important;font:600 13px/16px var(--font)!important;color:#fff!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
 .pro-name #wsName:hover{text-decoration:underline!important}
 .pro-tabs{display:flex!important;align-self:stretch!important;flex:0 1 auto!important;min-width:0!important;overflow:auto hidden!important;scrollbar-width:none!important}
@@ -72,7 +72,6 @@ input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--accent)!i
 #workspace>aside{background:var(--panel)!important;border-left:1px solid var(--line2)!important}
 #workspace>aside>.desktop-controls-label{display:none!important}
 #wsStage #wsInspectorTools{background:none!important;padding:7px 10px 3px!important}
-[data-pro-page=display] #wsInspectorTools{display:none!important}
 #proEdit{flex:none!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:7px 10px!important;padding:10px 12px 12px!important;border-bottom:1px solid var(--line2)!important;background:var(--ws-hover)!important;font:12px var(--font)!important;color:var(--text)!important}
 #proEdit[hidden]{display:none!important}
 #proEdit :is(strong,footer,p){grid-column:1/-1!important}
@@ -84,13 +83,25 @@ input:is([type=checkbox],[type=radio],[type=range]){accent-color:var(--accent)!i
 #proEdit footer button:hover{border-color:var(--accent)!important;color:var(--accent)!important}
 #proEdit p{margin:0!important;color:var(--text)!important;line-height:1.35!important}
 #proEdit.blocked :is(strong,label,footer){display:none!important}
-#proDisplay{flex:1!important;min-height:0!important;overflow:auto!important;padding:8px 12px!important}
-#proDisplay>details>summary{font:650 12px var(--font)!important;border:0!important;background:none!important;padding:6px 0!important}
-#proDisplay>details{border:0!important;background:none!important;margin:0!important;padding:0!important}
-#proDisplay .display-modes>div{display:grid!important;grid-template-columns:1fr 1fr!important;gap:3px!important}
-#proDisplay .display-modes span{font:12px var(--font)!important;padding:4px 2px!important;text-align:center!important}
-#proDisplay .display-tabs{gap:2px!important;flex-wrap:nowrap!important}#proDisplay .display-tabs button{padding:3px 5px!important;font:12px var(--font)!important}#proDisplay .display-tabs button svg{display:none!important}
-[data-pro-page=display] #parameterScroll,html:not([data-pro-page=display]) #proDisplay{display:none!important}
+html[data-theme] #workspace article .pro-strip{flex:none!important;box-sizing:border-box!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;background:var(--panel)!important;margin:0!important;padding:0!important;max-height:55%!important;overflow:auto!important;min-width:0!important}
+html[data-theme] #workspace article .pro-strip>summary{position:sticky!important;top:0!important;z-index:2!important;display:flex!important;align-items:center!important;gap:8px!important;box-sizing:border-box!important;height:24px!important;min-height:24px!important;margin:0!important;padding:0 12px!important;border:0!important;border-radius:0!important;background:var(--bar)!important;color:var(--text)!important;font:12px var(--font)!important;cursor:pointer!important}
+html[data-theme] #workspace article .pro-strip>summary:hover{background:var(--ws-hover)!important;border-radius:0!important}
+#workspace article .pro-strip>summary>:is(small,#displayModeSummary){margin-left:auto!important;font:12px var(--font)!important;color:var(--muted)!important}
+#workspace #advancedDisplay .display-tabs{gap:2px!important;flex-wrap:nowrap!important;padding:0 8px!important;border:0!important}
+html[data-theme] body #workspace #advancedDisplay .display-tabs button[role=tab]:enabled{flex:none!important;height:28px!important;min-height:28px!important;padding:0 8px!important;font:12px var(--font)!important}#workspace #advancedDisplay .display-tabs button svg{display:none!important}
+#workspace #advancedDisplay>[role=tabpanel]{padding:6px 12px 10px!important}
+#workspace #advancedDisplay .display-modes legend{display:none!important}
+#workspace #advancedDisplay .display-modes>div{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(74px,1fr))!important;gap:4px!important}
+#workspace #advancedDisplay .display-modes span{font:12px var(--font)!important;min-height:26px!important;padding:3px 4px!important;text-align:center!important}
+#workspace #advancedDisplay .display-fields{grid-template-columns:repeat(auto-fit,minmax(106px,1fr))!important;max-width:1000px!important;gap:6px 12px!important;margin:8px 0 0!important}
+#workspace #propertyDisplay .velocity-tools{display:flex!important;flex-wrap:wrap!important;align-items:flex-end!important;gap:6px 12px!important;padding:8px 12px 10px!important;border:0!important}
+#workspace #propertyDisplay .velocity-tools>div{flex:1 1 88px!important;min-width:0!important;max-width:210px!important;margin:0!important}
+#workspace #propertyDisplay .velocity-tools>div:has(#earthRangeReset){flex:none!important;gap:6px!important}#workspace #propertyDisplay .velocity-tools>.vp-buttons{flex:none!important;max-width:none!important;display:flex!important;gap:4px!important}
+#workspace #propertyDisplay .velocity-tools button:not(.palette-trigger){height:26px!important;min-height:26px!important;padding:0 8px!important}
+#workspace article .pro-strip>summary::before{box-sizing:content-box!important;flex:none!important;width:5px!important;height:5px!important}
+.pro-strip .surveyGridLabel{margin-top:18px!important}
+.pro-strip :is(select,input[type=number],.palette-trigger){height:28px!important;min-height:28px!important}
+.pro-strip label{white-space:nowrap!important}
 #workspace #parameterScroll{padding:4px 12px 10px!important}
 #parameterScroll h2{font:650 13px var(--font)!important}#parameterScroll .group-heading{font:650 12px var(--font)!important;color:var(--text)!important}
 #wsStage #wsCompute{border-radius:0!important;border-top:1px solid var(--line2)!important;padding:6px 12px!important;font:12px var(--font)!important;background:var(--bar)!important}
@@ -242,7 +253,7 @@ dialog.setupWindow[open]{display:flex!important;flex-direction:column!important;
 .pro-max{left:0!important;top:0!important;right:0!important;bottom:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;resize:none!important}
 @media(max-width:699px){.pro-window{left:0!important;right:0!important;max-width:none!important;border-radius:0!important}#spectrumWindow{width:100vw!important}dialog.pro-window{width:100vw!important;max-height:100dvh!important;margin:auto 0 0!important;resize:none!important}.pro-win{cursor:default!important}.pro-win .pro-win-big{display:none!important}.pro-win-spectrum span{display:none!important}}
 .pro-no-left #proExplorer,[data-focus] :is(#proTop,#proExplorer){display:none!important}
-@media(max-width:1400px){.pro-name{width:104px!important}.pro-title #bFind{width:32px!important;font-size:0!important}.pro-title #bFind kbd{display:none!important}.pro-tabs button{padding:0 10px!important}}
+@media(max-width:1400px){.pro-title #bFind{width:32px!important;font-size:0!important}.pro-title #bFind kbd{display:none!important}.pro-tabs button{padding:0 10px!important}}
 @media(max-width:1180px){.pro-name{display:none!important}}
 @media(max-width:950px){
  #proExplorer{display:none!important}

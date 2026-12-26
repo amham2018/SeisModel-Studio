@@ -1,5 +1,11 @@
 # Changelog
 
+## v10.3.2 — Display settings above each section
+
+- Display settings sit in a strip directly above the seismic and above the velocity, Vs, density or impedance section. The strips are folded until a click on the strip or on **Display settings** opens them.
+- Side by side, both strips open together at one height, so the two sections keep the same depth scale.
+- The author's name is beside the app name.
+
 ## v10.3.1 — Faster gain, and display settings in the main window
 
 - **Display settings** opens beside the sections in the main window, no longer in a pop-up. The same button closes it.

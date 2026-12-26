@@ -48,7 +48,7 @@ const ribbon={
 const head=make('div',{id:'proTop'}),title=make('div',{className:'pro-title'}),tabRow=make('div',{className:'pro-tabs'}),body=make('div',{className:'pro-commands'});
 const quick=make('div',{className:'pro-quick'});for(const [label,ic,id] of [['Undo','undo','wsUndo'],['Redo','redo','wsRedo'],['Save','save','wsSave']]){const b=make('button',{type:'button',title:label,innerHTML:icon(ic),onclick:press(id)});b.setAttribute('aria-label',label);quick.append(b);if(id!=='wsSave'){const sync=()=>{b.disabled=by(id).disabled};new MutationObserver(sync).observe(by(id),{attributes:true});sync()}}
 const logo=make('span',{className:'pro-mark',innerHTML:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9c9-6 13 6 26 0M3 14c9-6 13 6 26 0M3 19c9-6 13 6 26 0M3 24c9-6 13 6 26 0"/></svg>'});
-title.append(logo,make('span',{className:'pro-name'},make('small',{textContent:'SeisModel Studio'}),by('wsName')),tabRow,one('.b-search'),quick,by('wsExecution'));
+title.append(logo,make('span',{className:'pro-name'},make('small',{innerHTML:'SeisModel Studio <i>by Ameur Hamdane</i>'}),by('wsName')),tabRow,one('.b-search'),quick,by('wsExecution'));
 tabRow.setAttribute('role','tablist');tabRow.setAttribute('aria-label','Workspaces');head.append(title,body);one('.topbar').before(head);
 for(const n of by('bFind').childNodes)if(n.nodeType===3&&n.textContent.trim())n.textContent='Find a tool';
 const toggles=[],ribbonTabs={};
@@ -110,20 +110,25 @@ document.addEventListener('studio-draw',()=>{
 const settings=make('div',{className:'pro-pane-head'},make('strong'));
 const closer=make('button',{type:'button',innerHTML:icon('close'),title:'Close settings',onclick:()=>shell.parameters(false)});closer.setAttribute('aria-label','Close settings');settings.append(closer);
 const edit=make('form',{id:'proEdit',innerHTML:'<strong></strong><label>Top, m<input type="number" step="any" data-k="0"></label><label>Vp, m/s<input type="number" step="any" data-k="1"></label><label>Density, g/cm³<input type="number" step="any" data-k="2"></label><label>Vs, m/s<input type="number" step="any" data-k="3"></label><footer><button type="button" id="proSplit">Split layer</button><button type="button" id="proDelete">Delete</button></footer>'}),note=make('p');note.setAttribute('role','status');edit.append(note);
-const display=make('div',{id:'proDisplay'},by('advancedDisplay'),by('propertyDisplay'));
-aside.prepend(settings);ribbonTabs.Layer[1].append(edit);by('parameterScroll').after(display);by('advancedDisplay').open=true;by('propertyDisplay').open=true;
-// Display settings belong to the sections on screen, so they open beside them and never over them.
-let displayOnly=false;
-function displayPanel(){
- const open=shell.docked()&&root.dataset.proPage==='display';
- if(open){if(displayOnly)shell.parameters(false,false);else root.dataset.proPage='settings';displayOnly=false}
- else{leaveTool();displayOnly=!shell.docked();root.dataset.proPage='display';if(displayOnly)shell.parameters(true,false)}
- mark();states();
+aside.prepend(settings);ribbonTabs.Layer[1].append(edit);
+// Display settings are a strip above their own section, folded until needed.
+const strips=[by('advancedDisplay'),by('propertyDisplay')],stripShown=n=>n.getClientRects().length>0;
+for(const n of strips){n.classList.add('pro-strip');n.open=false}
+one('.seismic-section>.pro-head').after(strips[0]);one('.model-section>.pro-head').after(strips[1]);
+// Side by side, both strips open together at one height, so both sections keep the same depth scale.
+const paired=()=>root.dataset.layout==='split'&&strips.every(stripShown);
+function levelStrips(){for(const n of strips)n.style.removeProperty('min-height');if(paired()&&strips.every(n=>n.open)){const h=Math.max(...strips.map(n=>n.offsetHeight));for(const n of strips)n.style.setProperty('min-height',h+'px','important')}}
+const displayShown=()=>strips.some(n=>n.open&&stripShown(n));
+function foldDisplay(on){for(const n of strips)if(stripShown(n))n.open=on;levelStrips();states()}
+function displayPanel(){const on=!displayShown();if(on)leaveTool();foldDisplay(on)}
+for(const n of strips){
+ n.querySelector('summary').addEventListener('click',e=>{if(e.target.closest('.studio-help'))return;e.preventDefault();const on=!n.open;if(paired())foldDisplay(on);else{n.open=on;states()}});
+ n.addEventListener('toggle',()=>{if(paired())for(const m of strips)m.open=n.open;levelStrips();states()});
 }
-const displayShown=()=>shell.docked()&&root.dataset.proPage==='display';
-function show(which){if(which==='display'){if(!displayShown())displayPanel();return}displayOnly=false;root.dataset.proPage=which;shell.reveal();mark()}
+{const watch=new ResizeObserver(levelStrips);for(const n of strips)for(const c of n.children)watch.observe(c);watch.observe(one('.seismic-section'));watch.observe(one('.model-section'))}
+function show(which){if(which==='display'){leaveTool();foldDisplay(true);return}root.dataset.proPage=which;shell.reveal();mark()}
 @@SEIS_INCLUDE:src/pro-tools.js@@
-function mark(){const p=one('.step-button[aria-selected=true]');settings.querySelector('strong').textContent=(root.dataset.proPage==='display'?'Display':regional()?'Regional model':(p?.textContent||'Model').replace(/\?.*$/s,'').trim())}
+function mark(){const p=one('.step-button[aria-selected=true]');settings.querySelector('strong').textContent=(regional()?'Regional model':(p?.textContent||'Model').replace(/\?.*$/s,'').trim())}
 for(const b of document.querySelectorAll('.step-button'))b.addEventListener('click',()=>{root.dataset.proPage='settings';setTimeout(mark)});
 
 /* Panels move by their header, as before */

@@ -1,4 +1,4 @@
-# SeisModel Studio 10.3.1
+# SeisModel Studio 10.3.2
 
 ![Two spectrum windows drawn on the seismic section, with their spectra](docs/v10/spectrum-windows.png)
 
@@ -44,7 +44,7 @@ To compare windows, press **S** or the spectrum button above the section and dra
 
 ### Windows
 
-Every function opens in a window with its controls on the left and the seismic on the right. **Seismic** and **Velocity** in the title bar show or hide the sections. In a preview, scroll to zoom, drag to move, double-click to fit, and hold **Before** to see the seismic from when the window opened. Surveys with several lines have a line slider. After processing, choose the generated or the processed section. **Dock** places the settings beside the main sections instead. **Display settings** always opens beside the main sections, and each preview has its own gain slider.
+Every function opens in a window with its controls on the left and the seismic on the right. **Seismic** and **Velocity** in the title bar show or hide the sections. In a preview, scroll to zoom, drag to move, double-click to fit, and hold **Before** to see the seismic from when the window opened. Surveys with several lines have a line slider. After processing, choose the generated or the processed section. **Dock** places the settings beside the main sections instead. **Display settings** are in a folded strip above each main section, and each preview has its own gain slider.
 
 The wavelet window and the geology builder model their unapplied settings on the displayed line. This needs the 1D convolution method, and leaves out the lateral amplitude corrections. Other methods and windows update after Apply.
 

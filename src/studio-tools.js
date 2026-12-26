@@ -239,7 +239,7 @@ function catalog(){
     if(window.studioProjects)add('Projects and recovery','Project',null,{run:()=>window.studioProjects.open(),alias:'recent revisions history'});
     add('Advanced QC','Seismic section',null,{run:()=>qc(),alias:'quality control'});
     for(const command of qcButtons())add(text(command),'Advanced QC',null,{run:()=>qc(command),alias:command.title});
-    add('Advanced display','Seismic section',by('advancedDisplay').querySelector('summary'),{display:true});
+    add('Seismic display','Seismic section',by('advancedDisplay').querySelector('summary'),{display:true});
     for(const option of file.options)add(option.textContent,'Data export',go,{kind:option.value});
     if(!regional())for(const group of groups)add(group.name,'Effects',group.panel.querySelector('summary'),{effect:true});
     const regions=regional()?['#regionalWorkspace']:['#parameterScroll > .workflow-page'];

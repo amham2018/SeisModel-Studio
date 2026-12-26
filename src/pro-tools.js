@@ -18,7 +18,7 @@ function floatTool(){
   aside.querySelector('.pro-win-tools').append(s,b);toolView=studioPreview.attach(aside,{name:()=>'tool',share:.62});if(!shell.docked())aside.removeAttribute('popover');
  }
  if(!root.hasAttribute('data-tool-window')){
-  wasDocked=shell.docked()&&!displayOnly;displayOnly=false;shell.float(true);aside.classList.add('pro-window');
+  wasDocked=shell.docked();shell.float(true);aside.classList.add('pro-window');
   if(!aside.style.left){const x=(treeShown()?by('proExplorer').offsetWidth:0)+22,y=head.offsetHeight+48;studioWindows.place(aside,{left:x+'px',top:y+'px',width:Math.min(innerWidth-x-20,1060)+'px',height:Math.min(innerHeight-y-46,660)+'px'})}
   clampTool();toolView.open();
  }
