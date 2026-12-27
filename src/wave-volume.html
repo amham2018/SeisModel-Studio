@@ -13,7 +13,8 @@
 </style>
 <dialog id="waveVolume" aria-labelledby="w3Title"><strong id="w3Title">3D wave equation</strong><button type="button" id="w3Close">Close</button>
 <div class="rsMain"><div class="rsSide"><form id="w3Form"><fieldset id="w3Fields">
-<div class="rsGrid"><label class="wide">Experiment<select id="w3Mode"><option value="shot">3D shot</option><option value="zero">Zero-offset volume (exploding reflectors)</option></select></label></div>
+<div class="rsGrid"><label class="wide">Experiment<select id="w3Mode"><option value="shot">3D shot</option><option value="zero">Zero-offset volume (exploding reflectors)</option></select></label>
+<label class="w3Waves">Waves<select id="w3Physics"><option value="acoustic">Acoustic (P only)</option><option value="elastic">Elastic (P, S, surface)</option></select></label><label class="w3Waves w3Solid">Source<select id="w3Source"><option value="explosion">Explosion</option><option value="force">Vertical force</option></select></label></div>
 <div id="w3Shot"><h3>Source and receivers</h3><div class="rsGrid">
 <label>Shot X (m)<input type="number" id="w3X" min="0" step="any" required></label><label>Shot Y (m)<input type="number" id="w3Y" min="0" step="any" required></label>
 <label>Shot depth (m)<input type="number" id="w3SZ" min="0" step="any" value="10" required></label><label>Receiver depth (m)<input type="number" id="w3RZ" min="0" step="any" value="10" required></label>
@@ -38,7 +39,7 @@
 <div class="rsView"><select id="w3Mode2" aria-label="View" hidden><option value="wave">Wavefield</option><option value="image">3D image</option></select><button type="button" id="w3Play" disabled>Play</button><input type="range" id="w3Frame" min="0" max="0" value="0" aria-label="Time" disabled><output id="w3Time"></output></div>
 <canvas id="w3Cube" role="img" aria-label="Wavefield on three planes through the 3D model"></canvas>
 <div class="rsView"><label>Wave<input type="range" id="w3Gain" min="-20" max="30" value="0"></label><label><input type="checkbox" id="w3Earth" checked> Velocity</label><button type="button" id="w3Home">Reset view</button></div></div>
-<div><div class="rsView" id="w3Choice" hidden><label>Show<select id="w3Sort"><option value="shot">Shot record</option><option value="receiver">Receiver gather</option></select></label><label>Shot<select id="w3Which"></select></label><label>Map<select id="w3Map"><option value="slice">Time slice</option><option value="fold">Fold</option></select></label></div><div class="rsView"><label>Gain<input type="range" id="w3Level" min="-20" max="50" value="6"></label><label>Time gain<select id="w3Power"><option value="0">None</option><option value="1" selected>t</option><option value="2">t²</option></select></label><span id="w3Palette"></span></div>
+<div><div class="rsView" id="w3Choice" hidden><label>Show<select id="w3Sort"><option value="shot">Shot record</option><option value="receiver">Receiver gather</option></select></label><label>Shot<select id="w3Which"></select></label><label>Map<select id="w3Map"><option value="slice">Time slice</option><option value="fold">Fold</option></select></label></div><div class="rsView"><label id="w3PartBox" hidden>Component<select id="w3Part"><option value="0">Pressure</option><option value="1">Vertical</option><option value="2">Along X</option><option value="3">Along Y</option></select></label><label>Gain<input type="range" id="w3Level" min="-20" max="50" value="6"></label><label>Time gain<select id="w3Power"><option value="0">None</option><option value="1" selected>t</option><option value="2">t²</option></select></label><span id="w3Palette"></span></div>
 <canvas id="w3InX" role="img" aria-label="Record along X"></canvas><canvas id="w3InY" role="img" aria-label="Record along Y"></canvas><canvas id="w3Slice" role="img" aria-label="Time slice of the record"></canvas></div></div>
 <div id="w3Read" class="note"></div></div></div>
 <div class="rsFoot"><span id="w3Status" role="status" style="flex:1;min-width:200px;font-size:12px"></span><button type="button" id="w3Segy" disabled>Save record (SEG-Y)</button><button type="button" id="w3Movie" disabled>Save movie (WebM)</button><button type="button" id="w3Png" disabled>Save image (PNG)</button></div>
@@ -46,4 +47,5 @@
 <script>@@SEIS_INCLUDE:src/volume-kernel.js@@
 @@SEIS_INCLUDE:src/wave-volume.js@@
 @@SEIS_INCLUDE:src/wave-volume-gpu.js@@
+@@SEIS_INCLUDE:src/wave-volume-elastic.js@@
 @@SEIS_INCLUDE:src/wave-volume-ui.js@@</script>

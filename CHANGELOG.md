@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.18.0 — 3D elastic waves
+
+- **3D wave equation** has a new choice, **Waves: Elastic**: P waves, S waves, conversions and surface waves through the 3D model, with the model's own S-wave velocity and density.
+- Sources: an explosion or a vertical force, also on the free surface.
+- Every receiver records pressure and the vertical, X and Y velocity. **Component** picks the one shown and saved as SEG-Y. The movie shows vertical velocity.
+- It runs on the GPU only, for isotropic models. The 3D image is made from acoustic shots.
+
 ## v10.17.0 — 2D waves on the GPU
 
 - The **Wave equation** window runs shot gathers and zero-offset sections on the GPU through WebGPU: acoustic, VTI, TTI and elastic, with attenuation, surface waves and ocean-bottom receivers. **Run on** offers Automatic, GPU and CPU.

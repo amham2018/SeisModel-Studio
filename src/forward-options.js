@@ -53,6 +53,14 @@ function engineMigrationLine(line,g,o){
 // Velocity and density of columns from..to−1 on the grid of the 3D wave equation. Where the two ends of a cell differ, the cell
 // takes the harmonic mean modulus and the mean density, so thin beds keep their time and strength.
 function engineGridJob(c,p,from,to){
+ if(p.elastic){
+  const m=Object.fromEntries(['c11','c13','c33','c66','c55','rho','rhoz'].map(k=>[k,new Float32Array((to-from)*p.rows*p.nz)])),fit=(v,n)=>Math.max(0,Math.min(n-1,v)),grid=c.importGrid;let o=0;
+  for(let i=from;i<to;i++)for(let j=0;j<p.rows;j++,o+=p.nz){
+   const x=fit((p.x0+i*p.hx)/c.dx,c.nx),y=c.ny>1?fit((p.y0+j*p.hy)/c.dy,c.ny):0,col=grid?{x,y}:earthColumn(c,x,y);
+   volumeElasticColumn(m,o,p.nz,p.hz,z=>{const q=Math.min(p.depth,z),[v,r]=earthMaterial(c,col,q);return [v,grid&&!grid.vsValues&&Math.abs(v-1500)<30?0:earthShear(c,col,q,v),1000*r]});
+  }
+  return m;
+ }
  const vp=new Float32Array((to-from)*p.rows*p.nz),rho=new Float32Array(vp.length),fit=(v,n)=>Math.max(0,Math.min(n-1,v));let o=0;
  for(let i=from;i<to;i++)for(let j=0;j<p.rows;j++){
   const x=fit((p.x0+i*p.hx)/c.dx,c.nx),y=c.ny>1?fit((p.y0+j*p.hy)/c.dy,c.ny):0,col=c.importGrid?{x,y}:earthColumn(c,x,y),at=z=>earthMaterial(c,col,Math.max(0,Math.min(p.depth,z)));let a=at(-.5*p.hz);

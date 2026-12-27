@@ -2,7 +2,7 @@
 const studioWaveVolume=(()=>{
 'use strict';
 const box=$('waveVolume'),HOME={az:.6,el:.5,zoom:1},FRAMES=60;
-let job=0,workers=[],scan=null,result=null,live=null,timer=0,rate=80,seen=null,view={...HOME},line={x:0,y:0},palette='',fields={},boxes={},recording=false,shown=0,chosen=false,pick={x:0,y:0},map=null,image=null,spot={x:0,y:0},gpu=null,gpuReady=false,gpuRate=1500,places={wave:0,image:0};
+let job=0,workers=[],scan=null,result=null,live=null,timer=0,rate=80,seen=null,view={...HOME},line={x:0,y:0},palette='',fields={},boxes={},recording=false,shown=0,chosen=false,pick={x:0,y:0},map=null,image=null,spot={x:0,y:0},gpu=null,gpuReady=false,gpuRate=1500,solidRate=400,places={wave:0,image:0};
 const say=(t,bad)=>{$('w3Status').textContent=t;$('w3Status').classList.toggle('rsBad',!!bad)},fmt=(v,d=3)=>String(Number(v.toPrecision(d))),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),running=()=>!$('w3Stop').hidden;
 const n=id=>{const e=$(id);if(!e.value||!e.checkValidity())throw Error('Check '+e.labels[0].firstChild.textContent.trim().replace(/ \(.*/,'').toLowerCase()+'.');return Number(e.value)};
 const imaging=()=>!!image&&$('w3Mode2').value==='image';
@@ -10,42 +10,43 @@ const extent=c=>({width:(c.nx-1)*c.dx,length:c.ny>1?(c.ny-1)*c.dy:0,depth:c.impo
 const column=(c,x,y)=>{const i=clip(x/c.dx,0,c.nx-1),j=c.ny>1?clip(y/c.dy,0,c.ny-1):0;return c.importGrid?{x:i,y:j}:earthColumn(c,i,j)};
 // Velocity range and mean time to the base, from a coarse scan.
 function range(c){
- if(scan?.c===c)return scan;const {width,length,depth}=extent(c),mx=Math.min(c.nx,24),my=Math.min(c.ny,16);let vmin=Infinity,vmax=0,slow=0,count=0;
- for(let i=0;i<mx;i++)for(let j=0;j<my;j++){const col=column(c,i*width/Math.max(1,mx-1),j*length/Math.max(1,my-1));for(let k=0;k<200;k++){const v=earthMaterial(c,col,(k+.5)*depth/200)[0];vmin=Math.min(vmin,v);vmax=Math.max(vmax,v);slow+=1/v;count++}}
- return scan={c,vmin,vmax,slow:slow/count};
+ if(scan?.c===c)return scan;const {width,length,depth}=extent(c),mx=Math.min(c.nx,24),my=Math.min(c.ny,16);let vmin=Infinity,vmax=0,slow=0,count=0,smin=Infinity,bed=Infinity,low=0;const wet=c.importGrid&&!c.importGrid.vsValues;
+ for(let i=0;i<mx;i++)for(let j=0;j<my;j++){const col=column(c,i*width/Math.max(1,mx-1),j*length/Math.max(1,my-1));if(!c.importGrid){bed=Math.min(bed,col.water);low=Math.max(low,col.water)}for(let k=0;k<200;k++){const z=(k+.5)*depth/200,v=earthMaterial(c,col,z)[0],w=wet&&Math.abs(v-1500)<30?0:earthShear(c,col,z,v);if(w>0)smin=Math.min(smin,w);vmin=Math.min(vmin,v);vmax=Math.max(vmax,v);slow+=1/v;count++}}
+ return scan={c,vmin,vmax,smin:Math.min(smin,vmin),seabed:low-bed<.5&&low>0?low:0,slow:slow/count};
 }
 // The GPU is opened once and kept. Automatic leaves software adapters alone, because the CPU engine is faster.
-const onGPU=()=>val('w3Device')==='GPU'||val('w3Device')==='Automatic'&&gpuReady,gpuLimits=()=>({cells:gpu?volumeGPUCells(gpu):volumeGPULimits.cells,work:volumeGPULimits.work});
+const onGPU=()=>val('w3Device')==='GPU'||val('w3Device')==='Automatic'&&gpuReady,gpuLimits=()=>({cells:gpu?volumeGPUCells(gpu):volumeGPULimits.cells,work:volumeGPULimits.work}),solidLimits=()=>({cells:gpu?volumeElasticCells(gpu):volumeElasticLimits.cells,work:volumeElasticLimits.work,edge:volumeElasticLimits.edge}),solid=()=>$('w3Mode').value==='shot'&&$('w3Physics').value==='elastic';
 async function openGPU(){if(gpu?.lost)gpu=null;return gpu||=await volumeGPUOpen()}
 async function probe(){try{if(!gpuReady&&await engineRealGPU()){await openGPU();gpuReady=true;if(D&&!busy&&!liveDirty&&!running()&&!live)reset();describe()}}catch{gpuReady=false}}
 // One session per run. Without a working GPU the run moves to the CPU, on the same grid.
-async function session(p,model,options){try{return await volumeGPUSession(await openGPU(),p,model,options)}catch(e){if(/Invalid velocity/.test(e.message))throw e;return {failed:e.message}}}
+async function session(p,model,options){try{const g=await openGPU();return model.c33?await volumeElasticSession(g,p,model):await volumeGPUSession(g,p,model,options)}catch(e){if(/Invalid (velocity|elastic)/.test(e.message))throw e;return {failed:e.message}}}
 const onCPU=(p,q)=>{const c=volumePlan({...q,limits:null,threads:cpuCount(),grid:p});c.vmax=p.vmax;return c};
 function settings(){
  if(!D||busy||liveDirty)throw Error('Generate an up-to-date model first.');const c=D.c;if(anisotropic(c))throw Error('3D waves are isotropic. Turn anisotropy off first.');if(c.nx<2)throw Error('The survey needs at least two traces along X.');
- const e=extent(c),{vmin,vmax}=range(c),zero=$('w3Mode').value==='zero',flat=c.ny<2,k=zero?.5:1,x0=n('w3X0'),x1=n('w3X1'),width=x1-x0,y0=flat?0:n('w3Y0'),length=flat?n('w3Width'):n('w3Y1')-y0,depth=n('w3Depth');
+ const elastic=solid();if(elastic&&!onGPU())throw Error(navigator.gpu?'3D elastic waves run on the GPU only. '+(val('w3Device')==='CPU'?'Set Run on to Automatic or GPU.':'No fast GPU was found. Set Run on to GPU to try the one here.'):'3D elastic waves need a browser with WebGPU, such as Chrome or Edge.');
+ const e=extent(c),{vmin:slowest,vmax,smin,seabed}=range(c),vmin=elastic?smin:slowest,zero=$('w3Mode').value==='zero',flat=c.ny<2,k=zero?.5:1,x0=n('w3X0'),x1=n('w3X1'),width=x1-x0,y0=flat?0:n('w3Y0'),length=flat?n('w3Width'):n('w3Y1')-y0,depth=n('w3Depth');
  if(!(width>0&&x1<=e.width+1e-6))throw Error('X must run from 0 to '+fmt(e.width,6)+' m.');if(!flat&&!(length>0&&y0+length<=e.length+1e-6))throw Error('Y must run from 0 to '+fmt(e.length,6)+' m.');if(depth>e.depth+1e-6)throw Error('The model ends at '+fmt(e.depth,6)+' m depth.');
- const dy=flat?Math.min(c.dx,length/16):c.dy,s={c,zero,flat,x0,y0,depth,free:!zero&&$('w3Free').checked,freq:n('w3Freq')};
+ const dy=flat?Math.min(c.dx,length/16):c.dy,s={c,zero,flat,elastic,parts:elastic?4:1,x0,y0,depth,free:!zero&&$('w3Free').checked,freq:n('w3Freq')};
  const nsx=zero?1:n('w3NX'),nsy=zero?1:n('w3NY'),shots=nsx*nsy;if(shots>400)throw Error(shots+' shots are too many. The limit is 400.');
- const request={width,length,depth,dx:c.dx,dy,vmin:vmin*k*.99,vmax:vmax*k*1.05,freq:s.freq,record:n('w3Record'),sample:Number(val('w3Sample')),accuracy:val('w3Accuracy'),free:s.free},all=cpuCount();
- s.request=request;s.gpu=onGPU();if(s.gpu)request.limits=gpuLimits();s.plan=volumePlan({...request,threads:s.gpu?1:all});
- const p=s.plan,low=s.free?1:0,node=(v,h,m,what)=>{const i=Math.round(v/h);if(i<0||i>=m)throw Error(what+' lies outside the model area.');return i};
+ const request={width,length,depth,dx:c.dx,dy,vmin:vmin*k*.99,vmax:vmax*k*1.05,freq:s.freq,record:n('w3Record'),sample:Number(val('w3Sample')),accuracy:val('w3Accuracy'),free:s.free,...(elastic&&seabed<depth?{seabed}:{})},all=cpuCount();
+ s.request=request;s.gpu=onGPU();if(s.gpu)request.limits=elastic?solidLimits():gpuLimits();s.plan=volumePlan({...request,threads:s.gpu?1:all});
+ const p=s.plan,low=s.free&&!elastic?1:0,node=(v,h,m,what)=>{const i=Math.round(v/h);if(i<0||i>=m)throw Error(what+' lies outside the model area.');return i};
  const line1=(at,count,id,h,m)=>{const gap=count>1?n(id):0,q=Array.from({length:count},(_,i)=>node(at+(i-(count-1)/2)*gap,h,m,count>1?'A shot':'The shot'));if(new Set(q).size<count)throw Error('Shots fall on the same grid node. Use a wider shot spacing.');return q};
- s.sx=zero?[]:line1(n('w3X')-x0,nsx,'w3DX',p.hx,p.nx);s.sy=zero?[]:line1(n('w3Y')-y0,nsy,'w3DY',p.hy,p.ny);const sz=zero?0:Math.max(low,node(n('w3SZ'),p.hz,p.nz,'The shot'));s.shots=zero?[null]:s.sx.flatMap(x=>s.sy.map(y=>({x,y,z:sz})));
+ s.sx=zero?[]:line1(n('w3X')-x0,nsx,'w3DX',p.hx,p.nx);s.sy=zero?[]:line1(n('w3Y')-y0,nsy,'w3DY',p.hy,p.ny);const sz=zero?0:Math.max(s.free&&!(elastic&&$('w3Source').value==='force')?1:low,node(n('w3SZ'),p.hz,p.nz,'The shot'));s.shots=zero?[null]:s.sx.flatMap(x=>s.sy.map(y=>({x,y,z:sz,...(elastic?{type:$('w3Source').value}:{})})));
  // The movie follows the shot in the middle.
  s.filmed=(nsx>>1)*nsy+(nsy>>1);s.shot=s.shots[s.filmed];s.far=!zero&&$('w3Far').value?n('w3Far'):Infinity;s.receiverZ=zero?0:Math.max(low,node(n('w3RZ'),p.hz,p.nz,'The receivers'));
  const gx=Math.max(1,Math.round(n('w3GX')/p.hx)),gy=Math.max(1,Math.round(n('w3GY')/p.hy)),ox=s.shot?s.shot.x%gx:0,oy=s.shot?s.shot.y%gy:0;s.rx=[];s.ry=[];for(let i=ox;i<p.nx;i+=gx)s.rx.push(i);for(let j=oy;j<p.ny;j+=gy)s.ry.push(j);
  const stations=s.rx.length*s.ry.length;if(stations>60000)throw Error(stations+' receivers are too many. Use a wider trace spacing (limit 60000).');
  s.live=s.shots.map(q=>{const a=[];s.rx.forEach((i,b)=>s.ry.forEach((j,d)=>{if(!q||Math.hypot((i-q.x)*p.hx,(j-q.y)*p.hy)<=s.far+1e-6)a.push(b*s.ry.length+d)}));return Int32Array.from(a)});if(s.live.some(a=>!a.length))throw Error('A shot has no receiver within the largest offset.');
- const traces=s.traces=s.live.reduce((a,q)=>a+q.length,0);if(traces*p.ns*4>1.5e9)throw Error('The records need '+(traces*p.ns*4/1e9).toFixed(1)+' GB. Use fewer shots, a wider trace spacing or a smaller largest offset.');
+ const traces=s.traces=s.live.reduce((a,q)=>a+q.length,0);if(traces*p.ns*4*s.parts>1.5e9)throw Error('The records need '+(traces*p.ns*4*s.parts/1e9).toFixed(1)+' GB. Use fewer shots, a wider trace spacing or a smaller largest offset.');
  s.slices=s.shot?{x:s.shot.x,y:s.shot.y,z:p.nz>>1}:{x:p.nx>>1,y:p.ny>>1,z:p.nz>>1};// Shots run side by side where memory allows. Every team of workers takes one shot at a time.
- const budget=Number($('studioMemoryBudget').value)*1073741824*.7,store=traces*p.ns*4+p.nx*p.ny*p.nz*8+FRAMES*4*3*65536;s.teams=1;s.bytes=(s.gpu?0:p.bytes)+store+s.live[0].length*p.ns*4;
+ const budget=Number($('studioMemoryBudget').value)*1073741824*.7,store=traces*p.ns*4*s.parts+p.nx*p.ny*p.nz*(elastic?32:8)+FRAMES*4*3*65536;s.teams=1;s.bytes=(s.gpu?0:p.bytes)+store+s.live[0].length*p.ns*4;
  if(!s.gpu)for(let t=Math.min(shots,all);t>1;t--){const q=volumePlan({...request,threads:Math.floor(all/t)}),bytes=q.bytes*t+store+t*s.live[0].length*p.ns*4;if(bytes<budget){s.teams=t;s.plan=q;s.bytes=bytes;break}}
  return s;
 }
-const seconds=s=>{const p=s.plan;return Math.ceil(s.shots.length/s.teams)*(p.work/((s.gpu?gpuRate:rate*p.slabs)*1e6)+p.nx*p.ny*p.nz*3e-7)+p.nx*p.ny*p.nz*1.2e-6},lasts=t=>t<90?Math.max(1,Math.round(t))+' s':t<5400?Math.round(t/60)+' min':fmt(t/3600,2)+' h';
+const seconds=s=>{const p=s.plan;return Math.ceil(s.shots.length/s.teams)*(p.work/((s.elastic?solidRate:s.gpu?gpuRate:rate*p.slabs)*1e6)+p.nx*p.ny*p.nz*3e-7)+p.nx*p.ny*p.nz*1.2e-6},lasts=t=>t<90?Math.max(1,Math.round(t))+' s':t<5400?Math.round(t/60)+' min':fmt(t/3600,2)+' h';
 function describe(){
- const c=D?.c;$('w3Shot').hidden=$('w3Mode').value==='zero';for(const [e,id] of [[box.querySelectorAll('.w3Many')[0],'w3NX'],[box.querySelectorAll('.w3Many')[1],'w3NY']])e.hidden=!(Number($(id).value)>1);$('w3WidthRow').hidden=!c||c.ny>1;for(const e of box.querySelectorAll('.w3Line'))e.hidden=!!c&&c.ny<2;if(running())return;
+ const c=D?.c;$('w3Shot').hidden=$('w3Mode').value==='zero';for(const e of box.querySelectorAll('.w3Waves'))e.hidden=$('w3Mode').value==='zero'||e.classList.contains('w3Solid')&&!solid();for(const [e,id] of [[box.querySelectorAll('.w3Many')[0],'w3NX'],[box.querySelectorAll('.w3Many')[1],'w3NY']])e.hidden=!(Number($(id).value)>1);$('w3WidthRow').hidden=!c||c.ny>1;for(const e of box.querySelectorAll('.w3Line'))e.hidden=!!c&&c.ny<2;if(running())return;
  try{const s=settings(),p=s.plan,t=seconds(s);$('w3Plan').textContent=p.nx+' × '+p.ny+' × '+p.nz+' nodes of '+[p.hx,p.hy,p.hz].map(v=>fmt(v)).join(' × ')+' m, '+fmt(p.cells/1e6)+' million cells with edges, '+p.nt+' steps, '+(s.shots.length>1?s.shots.length+' shots, ':'')+s.traces+' traces. About '+lasts(t)+(s.gpu?' on the GPU.':' on '+p.slabs*s.teams+' threads.');$('w3Run').disabled=false;if($('w3Status').classList.contains('rsBad'))say('')}
  catch(e){$('w3Plan').textContent='';$('w3Run').disabled=true;say(e.message,true)}
 }
@@ -60,16 +61,16 @@ function reset(){
 }
 /* Model on the grid. Every node takes the average over its cell where the two ends of the cell differ. */
 async function build(s,stopped){
- const {c,plan:p}=s,threads=cpuCount(),run=++enginePool.run,rows=s.flat?1:p.ny,plane=p.ny*p.nz,vp=new Float32Array(p.nx*plane),rho=new Float32Array(vp.length),block=Math.max(1,Math.ceil(p.nx/threads/6));let done=0;
+ const {c,plan:p}=s,threads=cpuCount(),run=++enginePool.run,rows=s.flat?1:p.ny,plane=p.ny*p.nz,all=s.elastic?volumeElasticModel(p.nx*plane):{vp:new Float32Array(p.nx*plane),rho:new Float32Array(p.nx*plane)},block=Math.max(1,Math.ceil(p.nx/threads/6));let done=0;
  const watch=setInterval(()=>{if(stopped())enginePool.fail(Error(engineCancelled))},60);
  try{
   enginePool.start(threads);await Promise.all(Array.from({length:Math.ceil(p.nx/block)},async(_,k)=>{
-   const from=k*block,to=Math.min(p.nx,from+block),q=await enginePool.call('grid',{c,p:{nz:p.nz,hx:p.hx,hy:p.hy,hz:p.hz,x0:s.x0,y0:s.y0,rows,depth:s.depth},from,to},k,()=>{},run);
-   for(const [all,part] of [[vp,q.vp],[rho,q.rho]])if(rows===p.ny)all.set(part,from*plane);else for(let i=from;i<to;i++){const a=part.subarray((i-from)*p.nz,(i-from+1)*p.nz);for(let j=0;j<p.ny;j++)all.set(a,(i*p.ny+j)*p.nz)}
+   const from=k*block,to=Math.min(p.nx,from+block),q=await enginePool.call('grid',{c,p:{nz:p.nz,hx:p.hx,hy:p.hy,hz:p.hz,x0:s.x0,y0:s.y0,rows,depth:s.depth,elastic:s.elastic},from,to},k,()=>{},run);
+   for(const k in all){const whole=all[k],part=q[k];if(rows===p.ny)whole.set(part,from*plane);else for(let i=from;i<to;i++){const a=part.subarray((i-from)*p.nz,(i-from+1)*p.nz);for(let j=0;j<p.ny;j++)whole.set(a,(i*p.ny+j)*p.nz)}}
    done+=to-from;if(!stopped()){$('w3Progress').value=.1*done/p.nx;say('Building the 3D model…')}
   }));
  }finally{clearInterval(watch)}
- return {vp,rho};
+ return all;
 }
 // Velocity on the three planes, thinned like the film.
 function planes(s,vp,slices=s.slices){
@@ -79,12 +80,12 @@ function planes(s,vp,slices=s.slices){
 async function go(){
  let s;try{s=settings();studioCheckAllocation(s.bytes,'3D wave modelling')}catch(e){say(e.message,true);return}
  play(false);const id=++job,d=D,stopped=()=>id!==job||busy||D!==d,p=s.plan,started=performance.now();$('w3Fields').disabled=true;$('w3Run').hidden=true;$('w3Stop').hidden=$('w3Progress').hidden=false;$('w3Progress').value=0;let url='',on=null,note='';
- const away=why=>{on?.close?.();on=null;note=' GPU not used: '+why+'.';s.gpu=false;s.plan=onCPU(p,s.request)};
+ const away=why=>{on?.close?.();on=null;if(s.elastic)throw Error('The GPU stopped: '+why+'. 3D elastic waves have no CPU version.');note=' GPU not used: '+why+'.';s.gpu=false;s.plan=onCPU(p,s.request)};
  try{
-  const model=await build(s,stopped);if(stopped())throw Error(engineCancelled);
-  let top=0,low=Infinity;for(const v of model.vp){if(v>top)top=v;if(v<low)low=v}if(!(low>0))throw Error('The model holds an invalid velocity.');p.vmax=top*(s.zero?.5:1);if(p.vmax*p.dt*1.2863*Math.hypot(1/p.hx,1/p.hy,1/p.hz)>=.99)throw Error('The fastest layer was missed by the plan. Choose a higher accuracy.');
-  const base=planes(s,model.vp);
-  live={s,base,vp:model.vp,frames:[],parts:new Map()};result=null;image=null;views();fields={};map=null;line={x:s.shot?nearest(s.rx,s.shot.x):s.rx.length>>1,y:s.shot?nearest(s.ry,s.shot.y):s.ry.length>>1};$('w3Sort').value='shot';$('w3Map').value='slice';shown=s.filmed;choices();buttons();draw();
+  const model=await build(s,stopped);if(stopped())throw Error(engineCancelled);const speeds=s.elastic?model.c33.map((v,i)=>Math.sqrt(v/model.rho[i])):model.vp;
+  let top=0,low=Infinity;for(const v of speeds){if(v>top)top=v;if(v<low)low=v}if(!(low>0))throw Error('The model holds an invalid velocity.');p.vmax=top*(s.zero?.5:1);if(p.vmax*p.dt*1.2863*Math.hypot(1/p.hx,1/p.hy,1/p.hz)>=.99)throw Error('The fastest layer was missed by the plan. Choose a higher accuracy.');
+  const base=planes(s,speeds);
+  live={s,base,vp:speeds,frames:[],parts:new Map()};result=null;image=null;views();fields={};map=null;line={x:s.shot?nearest(s.rx,s.shot.x):s.rx.length>>1,y:s.shot?nearest(s.ry,s.shot.y):s.ry.length>>1};$('w3Sort').value='shot';$('w3Map').value='slice';shown=s.filmed;choices();buttons();draw();
   url=URL.createObjectURL(new Blob([volumeWorkerSource()],{type:'text/javascript'}));
   if(s.gpu){on=await session(p,model,{zero:s.zero});if(stopped())throw Error(engineCancelled);if(on.failed)away(on.failed)}
   const order=[s.filmed,...s.shots.keys()].filter((k,i)=>!i||k!==s.filmed),part=new Float64Array(s.shots.length),begun=performance.now(),records=s.shots.map(()=>null);let next=0,done=0;
@@ -93,7 +94,7 @@ async function go(){
    const k=order[next++],tell=f=>{part[k]=f;tick()};let traces=null;if(on)try{traces=await onGPUShot(on,s,k,stopped,tell)}catch(e){if(stopped())throw Error(engineCancelled);if(/unstable/.test(e.message))throw e;away(e.message)}traces||=await propagate(s,k,model,url,stopped,tell);if(stopped())throw Error(engineCancelled);
    records[k]=traces;part[k]=1;done++;if(!result){result=Object.assign(live,{records,done,run:id});scale();shown=k;chosen=false}else if(k===s.filmed&&!chosen)shown=k;result.done=done;choices();draw();tick();
   }}));
-  const speed=p.work*s.shots.length/(performance.now()-begun)/1000;if(s.gpu)gpuRate=clip(speed,5,1e5);else if(!note)rate=clip(speed/(p.slabs*s.teams),5,2000);finish();say((s.zero?'Zero-offset volume':s.shots.length>1?'3D survey of '+s.shots.length+' shots':'3D shot')+' with '+s.traces+' traces in '+lasts2((performance.now()-started)/1000)+(s.gpu?' on the GPU.':'.')+note);
+  const speed=p.work*s.shots.length/(performance.now()-begun)/1000;if(s.elastic)solidRate=clip(speed,.5,1e5);else if(s.gpu)gpuRate=clip(speed,5,1e5);else if(!note)rate=clip(speed/(p.slabs*s.teams),5,2000);finish();say((s.zero?'Zero-offset volume':s.elastic?'Elastic 3D '+(s.shots.length>1?'survey of '+s.shots.length+' shots':'shot'):s.shots.length>1?'3D survey of '+s.shots.length+' shots':'3D shot')+' with '+s.traces+' traces in '+lasts2((performance.now()-started)/1000)+(s.gpu?' on the GPU.':'.')+note);
  }catch(e){if(id===job){finish();if(!result)live=live?.frames.length?live:null;say(e.message===engineCancelled?'Stopped, because the model changed.'+kept(id):e.message+kept(id),e.message!==engineCancelled)}}
  finally{on?.close?.();if(url)URL.revokeObjectURL(url)}
 }
@@ -131,7 +132,7 @@ function smoothed(vp,p,width,factor){
 }
 function imagePlan(s,vmin,vmax,fast){return volumePlan({...s.request,vmin,vmax,free:false,threads:fast?1:Math.max(1,Math.floor(cpuCount()/s.teams)),limits:fast?gpuLimits():null,grid:s.plan})}
 function imageNote(){
- const s=result?.s,show=!!s&&!s.zero;$('w3Image').hidden=!show;if(!show||running())return;$('w3Migrate').disabled=false;
+ const s=result?.s,show=!!s&&!s.zero&&!s.elastic;$('w3Image').hidden=!show;if(!show||running())return;$('w3Migrate').disabled=false;
  const p=s.plan,t=(onGPU()?result.done*1.3*p.work/gpuRate:Math.ceil(result.done/s.teams)*1.3*p.work/(rate*p.slabs))/1e6;$('w3ImageNote').textContent='Reverse time migration of '+result.done+(result.done>1?' shots':' shot')+'. About '+lasts(t)+'.'+(s.free?' With the free surface on, surface multiples appear as extra layers. Run without it for a clean image.':'')+(s.shots.length<4?' More shots give a cleaner image.':'');
 }
 async function migrate(){
@@ -164,11 +165,11 @@ function views(){const e=$('w3Mode2');e.hidden=!image;if(!image)e.value='wave'}
 function turn(){play(false);const f=$('w3Frame'),on=imaging();f.max=on?result.s.plan.nz-1:Math.max(0,live.frames.length-1);f.value=on?places.image:places.wave;f.setAttribute('aria-label',on?'Depth':'Time');$('w3Power').disabled=on;choices();buttons();draw()}
 // Traces on a regular grid of positions: the receivers of one shot, or the shots into one receiver.
 function gather(){
- const {s,records}=result,ns=s.plan.ns,ny=s.ry.length;
+ const {s,records}=result,ns=s.plan.ns,ny=s.ry.length,part=s.elastic?Number($('w3Part').value):0,offset=k=>part*s.live[k].length*ns;
  if(imaging()){const {nx,ny,nz,hz}=s.plan,all=n=>Array.from({length:n},(_,i)=>i);return {key:'i'+image.stamp,xs:all(nx),ys:all(ny),at:(i,j)=>(i*ny+j)*nz,from:()=>image.data,line:spot,rows:nz,step:hz,image:true}}
- if($('w3Sort').value==='receiver'&&s.shots.length>1){const r=line.x*ny+line.y,m=s.sy.length;return {key:'r'+r+'/'+result.done,xs:s.sx,ys:s.sy,at:(i,j)=>{const k=i*m+j,a=records[k];if(!a)return -1;const q=find(s.live[k],r);return q<0?-1:q*ns},from:(i,j)=>records[i*m+j],line:pick}}
+ if($('w3Sort').value==='receiver'&&s.shots.length>1){const r=line.x*ny+line.y,m=s.sy.length;return {key:'r'+part+'/'+r+'/'+result.done,xs:s.sx,ys:s.sy,at:(i,j)=>{const k=i*m+j,a=records[k];if(!a)return -1;const q=find(s.live[k],r);return q<0?-1:q*ns+offset(k)},from:(i,j)=>records[i*m+j],line:pick}}
  const a=records[shown],ids=s.live[shown],full=ids.length===s.rx.length*ny;let slots=null;if(a&&!full){slots=new Int32Array(s.rx.length*ny).fill(-1);ids.forEach((r,i)=>{slots[r]=i*ns})}
- return {key:'s'+shown,xs:s.rx,ys:s.ry,at:(i,j)=>!a?-1:full?(i*ny+j)*ns:slots[i*ny+j],from:()=>a,line};
+ return {key:'s'+part+'/'+shown,xs:s.rx,ys:s.ry,at:(i,j)=>{if(!a)return -1;const o=full?(i*ny+j)*ns:slots[i*ny+j];return o<0?-1:o+offset(shown)},from:()=>a,line};
 }
 function find(a,v){let lo=0,hi=a.length-1;while(lo<=hi){const m=lo+hi>>1;if(a[m]===v)return m;if(a[m]<v)lo=m+1;else hi=m-1}return -1}
 // Midpoints per bin of half the trace spacing, over the finished shots.
@@ -178,7 +179,7 @@ function foldMap(){
  return map={done,nx,ny,a,top,bin:[gx*s.plan.hx/2,gy*s.plan.hy/2]};
 }
 function choices(){
- const s=live?.s,many=!!result&&s.shots.length>1;$('w3Choice').hidden=!many||imaging();if(!many)return;const receiver=$('w3Sort').value==='receiver',sel=$('w3Which');sel.closest('label').hidden=receiver;
+ const s=live?.s,many=!!result&&s.shots.length>1;$('w3PartBox').hidden=!result?.s.elastic||imaging();$('w3Choice').hidden=!many||imaging();if(!many)return;const receiver=$('w3Sort').value==='receiver',sel=$('w3Which');sel.closest('label').hidden=receiver;
  if(sel.options.length!==s.shots.length||sel.owner!==s){sel.owner=s;sel.replaceChildren(...s.shots.map((q,k)=>new Option((k+1)+': '+Math.round(s.x0+q.x*s.plan.hx)+', '+Math.round(s.y0+q.y*s.plan.hy)+' m',k)))}
  [...sel.options].forEach((o,k)=>{o.disabled=!result.records[k]});sel.value=shown;
 }
@@ -226,7 +227,7 @@ function cube(target){
  $('w3Time').textContent=deep?Math.round(Z)+' m':f?Math.round(f.time)+' ms':'';
 }
 /* Record: two sections and a slice at the time of the film */
-function scale(){const {s}=result,traces=result.records[shown]||result.records.find(Boolean),ns=s.plan.ns,a=[],step=Math.max(1,Math.floor(traces.length/60000))|1,power=num('w3Power');for(let i=0;i<traces.length;i+=step){const q=Math.abs(traces[i])*((i%ns)*s.plan.sample/1000)**power;if(q)a.push(q)}a.sort((x,y)=>x-y);result.level=a[Math.floor(a.length*.98)]||1}
+function scale(){const {s}=result,all=result.records[shown]||result.records.find(Boolean),size=all.length/s.parts,part=s.elastic?Number($('w3Part').value):0,traces=all.subarray(part*size,(part+1)*size),ns=s.plan.ns,a=[],step=Math.max(1,Math.floor(traces.length/60000))|1,power=num('w3Power');for(let i=0;i<traces.length;i+=step){const q=Math.abs(traces[i])*((i%ns)*s.plan.sample/1000)**power;if(q)a.push(q)}a.sort((x,y)=>x-y);result.level=a[Math.floor(a.length*.98)]||1}
 const slot=()=>{if(imaging())return Number($('w3Frame').value);const {s,frames}=live,f=frames[Number($('w3Frame').value)];return f?clip(Math.round(f.time/s.plan.sample),0,s.plan.ns-1):0};
 function records(){
  const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim(),t0=result&&gather();
@@ -257,7 +258,7 @@ for(const id of ['w3InX','w3InY','w3Slice']){
   const {xs,ys,at,from,line:l,image:deep,step}=gather(),i=id==='w3InY'?l.x:q.i,j=id==='w3InX'?l.y:id==='w3InY'?q.i:q.j,t=id==='w3Slice'?slot():q.j,shots=xs===s.sx,o=at(i,j),other=deep?null:shots?{x:s.rx[line.x],y:s.ry[line.y]}:s.shots[shown];
   out.textContent=(shots?'Shot at ':'')+'X '+Math.round(s.x0+xs[i]*p.hx)+' m, Y '+Math.round(s.y0+ys[j]*p.hy)+' m'+(other?', offset '+Math.round(Math.hypot((xs[i]-other.x)*p.hx,(ys[j]-other.y)*p.hy))+' m':'')+', '+(deep?Math.round(t*step)+' m deep, ':Math.round(t*p.sample)+' ms, ')+(o<0?'not recorded':(deep?'image ':'amplitude ')+from(i,j)[o+t].toPrecision(3))});
 }
-$('w3Sort').onchange=()=>{const s=result?.s;if(!s)return;pick={x:Math.floor(shown/s.sy.length),y:shown%s.sy.length};choices();records()};$('w3Which').onchange=()=>{chosen=true;shown=Number($('w3Which').value);const {s}=result,q=s.shots[shown];line={x:nearest(s.rx,q.x),y:nearest(s.ry,q.y)};records()};$('w3Map').onchange=records;
+$('w3Sort').onchange=()=>{const s=result?.s;if(!s)return;pick={x:Math.floor(shown/s.sy.length),y:shown%s.sy.length};choices();records()};$('w3Which').onchange=()=>{chosen=true;shown=Number($('w3Which').value);const {s}=result,q=s.shots[shown];line={x:nearest(s.rx,q.x),y:nearest(s.ry,q.y)};records()};$('w3Map').onchange=records;$('w3Part').onchange=()=>{if(result){scale();records()}};
 {const cv=$('w3Cube');let grab=null;cv.addEventListener('pointerdown',e=>{if(e.button||!live)return;grab={x:e.clientX,y:e.clientY,...view};cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!grab)return;view.az=grab.az-(e.clientX-grab.x)*.008;view.el=clip(grab.el+(e.clientY-grab.y)*.006,.02,1.5);cube()});for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,()=>{grab=null});cv.addEventListener('wheel',e=>{if(!live)return;e.preventDefault();view.zoom=clip(view.zoom*(e.deltaY<0?1.12:.89),.4,6);cube()},{passive:false});cv.addEventListener('dblclick',()=>$('w3Home').click())}
 function play(on){clearInterval(timer);timer=0;$('w3Play').textContent=on?'Pause':'Play';if(on)timer=setInterval(()=>{const f=$('w3Frame');f.value=(Number(f.value)+1)%(Number(f.max)+1);draw()},90)}
 // Records the picture while it plays once.
@@ -268,16 +269,16 @@ function movie(){
  let k=0;$('w3Frame').value=0;cube();copy();rec.start();say('Recording the movie…');const tick=setInterval(()=>{if(!box.open||running()){clearInterval(tick);bits.length=0;rec.ondataavailable=null;rec.stop();return}if(++k>Number($('w3Frame').max)){clearInterval(tick);setTimeout(()=>rec.stop(),250);return}$('w3Frame').value=k;cube();copy()},1000/12);
 }
 function segy(){
- const {s,records,done}=result,{c,plan:p}=s,ns=p.ns,at=(x,y)=>{const q=geom(c,x/c.dx,s.flat?(y-(p.ny-1)*p.hy/2)/(c.dy||1):y/c.dy,0);return [q.mx,q.my]},X=i=>s.x0+i*p.hx,Y=i=>s.y0+i*p.hy,many=s.shots.length>1,ny=s.ry.length,gx=(s.rx[1]??s.rx[0]+2)-s.rx[0],gy=(s.ry[1]??s.ry[0]+2)-s.ry[0],place=s.rx.flatMap(i=>s.ry.map(j=>at(X(i),Y(j)))),parts=[];let count=0;
- const text=[s.zero?'3D ZERO-OFFSET VOLUME, EXPLODING REFLECTORS, UNMIGRATED':many?'3D SHOT RECORDS, '+done+' SHOTS':'3D SHOT RECORD','SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'3D VARIABLE-DENSITY ACOUSTIC FINITE DIFFERENCE, 8TH ORDER IN SPACE','RICKER '+s.freq+' HZ, ZERO TIME AT WAVELET PEAK, RELATIVE PRESSURE','GRID '+[p.hx,p.hy,p.hz].map(v=>fmt(v,6)).join(' X ')+' M, STEP '+fmt(p.dt*1000,5)+' MS',s.free?'FREE SURFACE':'ABSORBING SURFACE',...(s.flat?['2D MODEL, UNCHANGED ACROSS THE LINE']:[]),...(many?['BYTES 189, 193 = MIDPOINT BIN ALONG Y AND X, BINS OF '+fmt(gx*p.hx/2,6)+' X '+fmt(gy*p.hy/2,6)+' M']:['INLINE BYTE 189 = RECEIVER LINE ALONG X, CROSSLINE BYTE 193 = STATION'])];
+ const {s,records,done}=result,part=s.elastic?Number($('w3Part').value):0,unit=['PRESSURE','VERTICAL VELOCITY, POSITIVE DOWN','VELOCITY ALONG X','VELOCITY ALONG Y'][part],{c,plan:p}=s,ns=p.ns,at=(x,y)=>{const q=geom(c,x/c.dx,s.flat?(y-(p.ny-1)*p.hy/2)/(c.dy||1):y/c.dy,0);return [q.mx,q.my]},X=i=>s.x0+i*p.hx,Y=i=>s.y0+i*p.hy,many=s.shots.length>1,ny=s.ry.length,gx=(s.rx[1]??s.rx[0]+2)-s.rx[0],gy=(s.ry[1]??s.ry[0]+2)-s.ry[0],place=s.rx.flatMap(i=>s.ry.map(j=>at(X(i),Y(j)))),parts=[];let count=0;
+ const text=[s.zero?'3D ZERO-OFFSET VOLUME, EXPLODING REFLECTORS, UNMIGRATED':many?'3D SHOT RECORDS, '+done+' SHOTS':'3D SHOT RECORD','SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,s.elastic?'3D ISOTROPIC ELASTIC FINITE DIFFERENCE, 8TH ORDER IN SPACE':'3D VARIABLE-DENSITY ACOUSTIC FINITE DIFFERENCE, 8TH ORDER IN SPACE','RICKER '+s.freq+' HZ, ZERO TIME AT WAVELET PEAK, RELATIVE '+unit,...(s.elastic?['SOURCE: '+s.shots[0].type.toUpperCase()]:[]),'GRID '+[p.hx,p.hy,p.hz].map(v=>fmt(v,6)).join(' X ')+' M, STEP '+fmt(p.dt*1000,5)+' MS',s.free?'FREE SURFACE':'ABSORBING SURFACE',...(s.flat?['2D MODEL, UNCHANGED ACROSS THE LINE']:[]),...(many?['BYTES 189, 193 = MIDPOINT BIN ALONG Y AND X, BINS OF '+fmt(gx*p.hx/2,6)+' X '+fmt(gy*p.hy/2,6)+' M']:['INLINE BYTE 189 = RECEIVER LINE ALONG X, CROSSLINE BYTE 193 = STATION'])];
  s.shots.forEach((q,k)=>{
-  const data=records[k];if(!data)return;const [sx,sy]=q?at(X(q.x),Y(q.y)):[0,0],out=[];
+  const data=records[k]?.subarray(part*s.live[k].length*ns);if(!data)return;const [sx,sy]=q?at(X(q.x),Y(q.y)):[0,0],out=[];
   // One shot is written line by line along X.
   const order=Array.from(s.live[k],(r,n)=>[r%ny,Math.floor(r/ny),n,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
   for(const [b,a,n,r] of order){const i=s.rx[a],j=s.ry[b],[rx,ry]=place[r];out.push({data:data.subarray(n*ns,(n+1)*ns),ffid:k+1,channel:out.length+1,offset:q?Math.hypot((i-q.x)*p.hx,(j-q.y)*p.hy):0,sx:q?sx:rx,sy:q?sy:ry,gx:rx,gy:ry,sourceDepth:q?q.z*p.hz:0,receiverDepth:s.receiverZ*p.hz,cdp:many?Math.round((q.x+i-2*s.rx[0])/gx)+1:a+1,il:many?Math.round((q.y+j-2*s.ry[0])/gy)+1:b+1})}
   const file=waveSegy(out,ns,p.sample,text),v=new DataView(file);for(let n=0;n<out.length;n++)v.setInt32(3600+n*(240+4*ns),++count);parts.push(parts.length?new Uint8Array(file,3600):file);
  });
- download(s.zero?'wave3d_zero_offset.sgy':many?'wave3d_shots.sgy':'wave3d_shot.sgy',parts);
+ download(s.zero?'wave3d_zero_offset.sgy':(many?'wave3d_shots':'wave3d_shot')+(s.elastic?['_pressure','_vertical','_x','_y'][part]:'')+'.sgy',parts);
 }
 // The image as a depth volume: one inline per node along Y, one crossline per node along X.
 function segyImage(){
@@ -286,7 +287,7 @@ function segyImage(){
 }
 $('w3Form').onsubmit=e=>{e.preventDefault();go()};$('w3Stop').onclick=stop;$('w3Close').onclick=()=>box.close();$('w3Play').onclick=()=>play(!timer);$('w3Frame').oninput=()=>{play(false);places[imaging()?'image':'wave']=Number($('w3Frame').value);draw()};$('w3Mode2').onchange=()=>{places[imaging()?'wave':'image']=Number($('w3Frame').value);turn()};$('w3Migrate').onclick=migrate;
 for(const id of ['w3Gain','w3Earth'])$(id).oninput=()=>cube();$('w3Level').oninput=records;$('w3Power').oninput=()=>{if(result){scale();records()}};$('w3Home').onclick=()=>{view={...HOME};cube()};$('w3Palette').append(studioPaletteSelect(v=>{palette=v;records()}));
-$('w3Mode').addEventListener('input',()=>{if(D&&!busy&&!liveDirty&&!running()){const keep=$('w3Freq').value;if($('w3Mode').value==='zero')for(const q of [20,15,12,10,8,6,5,4,3]){if(q>Number(keep))continue;$('w3Freq').value=q;try{if(seconds(settings())<60)break}catch{}}}});
+for(const id of ['w3Mode','w3Physics','w3Device'])$(id).addEventListener('input',()=>{if(D&&!busy&&!liveDirty&&!running()){const keep=$('w3Freq').value;if($('w3Mode').value==='zero'||solid())for(const q of [20,15,12,10,8,6,5,4,3]){if(q>Number(keep))continue;$('w3Freq').value=q;try{if(seconds(settings())<60)break}catch{}}}});
 $('w3Form').addEventListener('input',describe);for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 $('w3Segy').onclick=()=>imaging()?segyImage():segy();$('w3Movie').onclick=movie;$('w3Png').onclick=()=>$('w3Cube').toBlob(b=>download(imaging()?'image-3d.png':'wavefield-3d.png',[b],'image/png'));
 box.addEventListener('close',()=>{play(false);if(running())stop()});new ResizeObserver(()=>draw()).observe(box);

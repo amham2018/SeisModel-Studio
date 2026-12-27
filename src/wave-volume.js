@@ -4,12 +4,14 @@
 const volumeLimits={halo:4,edge:10,cells:4e7,work:6e11,band:2.5,points:{Fast:3.3,Balanced:4.2,Accurate:5.2}};
 
 // Lengths in metres, velocities in m/s, sample in ms, record in s. Survey bins stay on grid nodes in x and y.
-function volumePlan({width,length,depth,dx,dy,vmin,vmax,freq,record,sample,accuracy='Balanced',free=true,threads=1,grid=null,limits=null}){
+// Number of levels, at most 30 % above the least, that puts a flat seabed near the middle between two of them. Elastic waves need that.
+function halfway(part,least){let best=least,cost=Infinity;for(let n=least;n<=Math.ceil(1.3*least);n++){const x=part*(n-1),e=Math.abs(x-Math.floor(x)-.5)+.2*(n/least-1);if(e<cost-1e-9){cost=e;best=n}}return best}
+function volumePlan({width,length,depth,dx,dy,vmin,vmax,freq,record,sample,accuracy='Balanced',free=true,threads=1,grid=null,limits=null,seabed=0}){
  if(![width,length,depth,dx,dy,vmin,vmax,freq,record,sample].every(v=>Number.isFinite(v)&&v>0))throw Error('Check the 3D wave equation settings.');
  const L={...volumeLimits,...limits};if(freq*L.band>=500/sample)throw Error('The output interval is too long for '+freq+' Hz.');
  // grid: nodes of an earlier plan, kept for imaging.
  const h=vmin/(freq*L.band*L.points[accuracy]),fit=d=>h>=d?d*Math.floor(h/d+1e-9):d/Math.ceil(d/h-1e-9),hx=grid?.hx||fit(dx),hy=grid?.hy||fit(dy);
- const nx=Math.floor(width/hx+1e-9)+1,ny=Math.floor(length/hy+1e-9)+1,nz=grid?.nz||Math.ceil(depth/h-1e-9)+1,hz=depth/(nz-1);
+ const nx=Math.floor(width/hx+1e-9)+1,ny=Math.floor(length/hy+1e-9)+1,least=Math.ceil(depth/h-1e-9)+1,nz=grid?.nz||(seabed>0?halfway(seabed/depth,least):least),hz=depth/(nz-1);
  if(nx<8||ny<8||nz<8)throw Error('The 3D grid is too small. Raise the frequency or enlarge the area.');
  const stable=.9/(vmax*1.2863*Math.hypot(1/hx,1/hy,1/hz)),every=Math.ceil(sample/1000/stable),dt=sample/1000/every,lead=Math.ceil(1.5/freq/dt),ns=Math.floor(record*1000/sample+1e-9)+1,nt=lead+(ns-1)*every;
  const e=L.edge,X=nx+2*e,Y=ny+2*e,Z=nz+(free?1:2)*e,cells=X*Y*Z,work=cells*nt;

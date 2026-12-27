@@ -162,6 +162,21 @@ The model is cut into slabs along X, one per processor core. Each slab trades fo
 
 The 2D solvers for acoustic, VTI, TTI and elastic waves run on the GPU too, up to 64 shots at a time, and so does reverse time migration of zero-offset sections. The CPU solver prepares the medium, edges, source and receivers for both engines. `node tests/wave-gpu.mjs` finds records equal within 0.001% in all of these media, with and without a free surface. Elastic runs keep the energy check: a shot that becomes unstable runs again with firmer edges. Ray-based gathers, one-way and Kirchhoff methods stay on the CPU.
 
+### 3D elastic waves
+
+**Waves: Elastic** solves for velocity and stress on the standard staggered grid, eighth order in space and second in time. Layers inside a cell are averaged after Backus (1962), so a seabed keeps its depth, and water carries no shear. The free surface uses the one-sided differences of Kristek et al. (2002), as in 2D. The slowest S wave sets the grid, so elastic runs need lower frequencies or smaller areas than acoustic ones. A vertical force has a 1 N Ricker pulse, positive down. Vertical velocity is positive down.
+
+If the energy grows after the source has stopped, the shot runs again with firmer edges, as in 2D.
+
+| Check (`node tests/wave-volume-elastic.mjs` and `wave-volume-elastic-layers.mjs`) | Difference |
+|---|---|
+| Water, pressure against the acoustic 3D engine | Below 1% |
+| Solid, three components of a force against the exact solution (Stokes, 1849) | Below 1% |
+| Solid, false S-wave motion from an explosion | Below 1% |
+| Layers with a free surface or seabed, records summed across the line against the 2D elastic engine | 4 to 6% |
+
+In the last check the two grids differ. At a seabed the 2D engine changes by 3 to 5% between the same two spacings. A flat seabed is placed between two grid levels. A sloping one crosses them, so choose **Accurate** where shallow-water records matter. These checks use a software adapter, and speed on graphics cards has not been measured.
+
 ### Limits of 3D
 
-Isotropic and acoustic, without attenuation or shear waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows, and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.
+Isotropic, without attenuation. Elastic waves need the GPU, up to 40 million cells and 4 trillion updates. The rest of this section is about acoustic waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows, and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.
