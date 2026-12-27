@@ -141,4 +141,25 @@ The model is cut into slabs along X, one per processor core. Each slab trades fo
 | Three slabs against one | Below 0.0001% |
 | Source and receiver swapped, layered dome | 0.0002% |
 
-Limits: isotropic and acoustic, without attenuation or shear waves. Up to 40 million cells and 600 billion cell updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.
+### 3D image from the shots
+
+**Image the shots** runs reverse time migration on the recorded shots. The source wave of each shot travels through a smoothed velocity model, and every node keeps its strongest pressure and the time of it. The records then run backwards, and each node is read at that time. The image is the sum over all shots divided by the source energy, so it approximates reflectivity at the angles that were recorded.
+
+- The direct wave is muted. The free-surface ghosts of source and receiver are removed for vertical paths.
+- Surface multiples stay in the data and appear as extra layers. Run the shots without the free surface for a clean image.
+- Sparse shots leave arcs above the first few hundred metres, where the mute removes most of the data.
+- The SEG-Y volume stores the depth interval in metres × 1000 in the sample interval field.
+
+| Check (`node tests/volume-imaging.mjs`, one shot, uniform velocity) | Result |
+|---|---|
+| Depth of a flat reflector | Within one cell |
+| Strength of a flat reflector of 0.200, without / with free surface | 0.19 to 0.21 / 0.14 to 0.16 |
+| Position of a point diffractor, 12 Hz | Within 30 m |
+
+### GPU
+
+**Run on: Automatic** uses WebGPU when the browser offers a hardware adapter, and the CPU otherwise. Both engines share the grid, stencils, absorbing edges and imaging. `node tests/wave-volume-gpu.mjs` finds records and images equal within 0.0001% and movie frames within 0.002%. These checks use a software adapter. Speed on graphics cards has not been measured, and the first time estimate is a guess that the first run corrects.
+
+### Limits of 3D
+
+Isotropic and acoustic, without attenuation or shear waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows, and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.

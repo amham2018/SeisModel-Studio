@@ -55,3 +55,12 @@ __attribute__((export_name("freePressure3")))
 void freePressure3(int S,int Y,int i0,int i1,int j0,int j1,int k,F P){for(int i=i0;i<i1;i++)for(int j=j0;j<j1;j++){F p=P+(long)i*S+(long)j*Y+k;p[0]=0;for(int e=1;e<5;e++)p[-e]=-p[e];}}
 __attribute__((export_name("freeVelocity3")))
 void freeVelocity3(int S,int Y,int i0,int i1,int j0,int j1,int k,F V){for(int i=i0;i<i1;i++)for(int j=j0;j<j1;j++){F v=V+(long)i*S+(long)j*Y+k;for(int e=1;e<5;e++)v[-e]=v[e-1];}}
+// Keeps the strongest pressure of every sample and the step at which it came.
+__attribute__((export_name("strongest3")))
+void strongest3(int S,int Y,int i0,int i1,int j0,int j1,int k0,int k1,R P,F top,F when,float step){
+ for(int i=i0;i<i1;i++)for(int j=j0;j<j1;j++){
+  const long o=(long)i*S+(long)j*Y;R p=P+o;F a=top+o;F t=when+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int k=k0;k<k1;k++){const int more=p[k]*p[k]>a[k]*a[k];a[k]=more?p[k]:a[k];t[k]=more?step:t[k];}
+ }
+}

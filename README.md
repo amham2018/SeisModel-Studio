@@ -1,4 +1,4 @@
-# SeisModel Studio 10.15.0
+# SeisModel Studio 10.16.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -197,9 +197,11 @@ Models can be isotropic, VTI or TTI. See [VTI and TTI models](ANISOTROPY.md).
 
 ### 3D wave equation
 
-**Modelling → 3D wave equation** (also in the right-click menu) runs 3D acoustic shots, one or a whole grid, or an unmigrated zero-offset volume, through the generated model. Watch the wavefield inside the model, pick record sections, receiver gathers, time slices and fold, and save SEG-Y, WebM and PNG. See [accuracy and limits](WAVE-MODELLING.md#3d-wave-equation).
+**Modelling → 3D wave equation** (also in the right-click menu) runs 3D acoustic shots, one or a whole grid, or an unmigrated zero-offset volume, through the generated model. Watch the wavefield inside the model, pick record sections, receiver gathers, time slices and fold, and save SEG-Y, WebM and PNG. **Image the shots** migrates them into a 3D depth image. The GPU does the work where the browser offers one. See [accuracy and limits](WAVE-MODELLING.md#3d-wave-equation).
 
 ![Wavefield of a 3D shot over a dome on three planes through the model, with record sections and a time slice](docs/v10/wave-3d.png)
+
+![3D reverse time migration of twelve shots over a dome, with depth sections and a depth slice](docs/v10/image-3d.png)
 
 ### QC guide
 

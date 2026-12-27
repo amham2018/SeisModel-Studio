@@ -24,15 +24,18 @@
 <h3>Wave and record</h3><div class="rsGrid">
 <label title="Ricker wavelet. Energy reaches 2.5 times this frequency.">Peak frequency (Hz)<input type="number" id="w3Freq" min="1" max="80" step="any" required></label><label>Record (s)<input type="number" id="w3Record" min="0.1" max="12" step="any" required></label>
 <label>Interval (ms)<select id="w3Sample"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label><label>Accuracy<select id="w3Accuracy"><option>Fast</option><option selected>Balanced</option><option>Accurate</option></select></label>
+<label class="wide" title="Automatic uses the GPU when the browser offers one">Run on<select id="w3Device"><option>Automatic</option><option>GPU</option><option>CPU</option></select></label>
 <label title="Distance between receivers, rounded to the grid">Trace spacing X (m)<input type="number" id="w3GX" min="1" step="any" required></label><label title="Distance between receivers, rounded to the grid">Trace spacing Y (m)<input type="number" id="w3GY" min="1" step="any" required></label></div>
 <h3>Model area</h3><div class="rsGrid">
 <label>X from (m)<input type="number" id="w3X0" min="0" step="any" required></label><label>X to (m)<input type="number" id="w3X1" min="0" step="any" required></label>
 <label class="w3Line">Y from (m)<input type="number" id="w3Y0" min="0" step="any" required></label><label class="w3Line">Y to (m)<input type="number" id="w3Y1" min="0" step="any" required></label>
 <label class="wide" id="w3WidthRow" title="The 2D model continues unchanged across the line">Width across the line (m)<input type="number" id="w3Width" min="50" step="any" required></label>
 <label class="wide">Depth to (m)<input type="number" id="w3Depth" min="50" step="any" required></label></div></fieldset>
-<button type="submit" id="w3Run" class="primary">Run</button><button type="button" id="w3Stop" hidden>Stop</button><progress id="w3Progress" max="1" value="0" hidden></progress><p id="w3Plan"></p></form></div>
+<button type="submit" id="w3Run" class="primary">Run</button><button type="button" id="w3Stop" hidden>Stop</button><progress id="w3Progress" max="1" value="0" hidden></progress><p id="w3Plan"></p></form>
+<div id="w3Image" hidden><h3>3D image from the shots</h3><div class="rsGrid"><label title="Velocity of the imaging, as a share of the true one">Velocity (%)<input type="number" id="w3Scale" min="85" max="115" step="any" value="100" required></label><label title="The true velocity is smoothed over this length, as in a real velocity model">Smoothing (m)<input type="number" id="w3Smooth" min="0" max="5000" step="any" value="100" required></label>
+<label class="wide" title="Time added to the mute of the direct wave">Longer mute (ms)<input type="number" id="w3Mute" min="0" max="5000" step="any" value="0" required></label></div><button type="button" id="w3Migrate" class="primary">Image the shots</button><p id="w3ImageNote"></p></div></div>
 <div class="rsPlots"><div class="w3Views"><div>
-<div class="rsView"><button type="button" id="w3Play" disabled>Play</button><input type="range" id="w3Frame" min="0" max="0" value="0" aria-label="Time" disabled><output id="w3Time"></output></div>
+<div class="rsView"><select id="w3Mode2" aria-label="View" hidden><option value="wave">Wavefield</option><option value="image">3D image</option></select><button type="button" id="w3Play" disabled>Play</button><input type="range" id="w3Frame" min="0" max="0" value="0" aria-label="Time" disabled><output id="w3Time"></output></div>
 <canvas id="w3Cube" role="img" aria-label="Wavefield on three planes through the 3D model"></canvas>
 <div class="rsView"><label>Wave<input type="range" id="w3Gain" min="-20" max="30" value="0"></label><label><input type="checkbox" id="w3Earth" checked> Velocity</label><button type="button" id="w3Home">Reset view</button></div></div>
 <div><div class="rsView" id="w3Choice" hidden><label>Show<select id="w3Sort"><option value="shot">Shot record</option><option value="receiver">Receiver gather</option></select></label><label>Shot<select id="w3Which"></select></label><label>Map<select id="w3Map"><option value="slice">Time slice</option><option value="fold">Fold</option></select></label></div><div class="rsView"><label>Gain<input type="range" id="w3Level" min="-20" max="50" value="6"></label><label>Time gain<select id="w3Power"><option value="0">None</option><option value="1" selected>t</option><option value="2">t²</option></select></label><span id="w3Palette"></span></div>
@@ -42,4 +45,5 @@
 </dialog>
 <script>@@SEIS_INCLUDE:src/volume-kernel.js@@
 @@SEIS_INCLUDE:src/wave-volume.js@@
+@@SEIS_INCLUDE:src/wave-volume-gpu.js@@
 @@SEIS_INCLUDE:src/wave-volume-ui.js@@</script>

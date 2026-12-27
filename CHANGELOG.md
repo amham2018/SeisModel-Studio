@@ -1,5 +1,13 @@
 # Changelog
 
+## v10.16.0 — 3D imaging and 3D waves on the GPU
+
+- **Image the shots** in the 3D wave equation window turns the recorded shots into a 3D depth image by reverse time migration. The image grows as shots are added.
+- Set the imaging velocity from 85 to 115% of the true one, its smoothing and the mute.
+- View the image on three planes through the model and on depth sections, and save it as a SEG-Y depth volume.
+- 3D shots, zero-offset volumes and imaging run on the GPU through WebGPU. **Run on** offers Automatic, GPU and CPU. A GPU that fails hands the run to the CPU.
+- The GPU allows larger 3D runs: up to 100 million cells, as far as the graphics card has room.
+
 ## v10.15.0 — 3D surveys with several shots
 
 - The **3D wave equation** window fires a grid of shots in one run. Shots run side by side on the processor cores, as memory allows.
