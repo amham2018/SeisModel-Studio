@@ -1,4 +1,4 @@
-# SeisModel Studio 10.13.0
+# SeisModel Studio 10.14.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -194,6 +194,12 @@ The **Method window** also sets angle stacks, a migration velocity that differs 
 Generate a model, then open **Modeling → Wave equation**. Run acoustic or elastic shot gathers, with optional attenuation, and with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Record on fixed receivers, a moving streamer or land spread, ocean-bottom nodes, or a layout from a table or SPS files. Ray-based gathers give primaries, converted waves and diffractions without the multiples. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](WAVE-MODELLING.md) and [validation against SPECFEM2D and Devito](VALIDATION.md).
 
 Models can be isotropic, VTI or TTI. See [VTI and TTI models](ANISOTROPY.md).
+
+### 3D wave equation
+
+**Modelling → 3D wave equation** (also in the right-click menu) runs a 3D acoustic shot, or an unmigrated zero-offset volume, through the generated model. Watch the wavefield inside the model, pick record sections and time slices, and save SEG-Y, WebM and PNG. See [accuracy and limits](WAVE-MODELLING.md#3d-wave-equation).
+
+![Wavefield of a 3D shot over a dome on three planes through the model, with record sections and a time slice](docs/v10/wave-3d.png)
 
 ### QC guide
 

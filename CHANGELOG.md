@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.14.0 — 3D wave equation
+
+- **3D wave equation** sends a shot through the 3D earth model. Variable density, eighth order in space, free or absorbing surface, on all processor cores. A 2D model continues across the line, so its amplitudes spread in three dimensions.
+- **Zero-offset volume** models a full unmigrated 3D cube in one run, with diffractions and bow ties from every direction.
+- The wavefield plays on three planes inside the model while the run goes on. Turn it with the mouse.
+- The record shows sections along X and Y and a time slice that follows the movie. Click to choose the lines.
+- Saves the record as SEG-Y, the movie as WebM and the picture as PNG.
+- Starting values suit the model and the computer, and the window shows the run time before you start.
+
 ## v10.13.0 — More modelling methods and options
 
 - **Full 1D reflectivity** is a new method. It gives the exact response of the layers below every trace: primaries, all internal multiples and transmission losses, with optional free-surface multiples and seabed reflection. Time or depth, with Q.

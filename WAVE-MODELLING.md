@@ -107,3 +107,34 @@ These cover simple media. Amplitudes are relative pressure for a line source, so
 VTI and TTI runs use at least six points per shortest wavelength. Up to 6 million cells and 60 billion cell updates per run. The time estimate improves after the first run. Closing the panel keeps a run going. The wavefield animation is stored for the first shot only. Results stay in memory until the next run or reload, so export what you need.
 
 The compiled kernel is generated from `src/wave-kernel.c` with `node scripts/build-wave-kernel.mjs`, which requires clang and wasm-ld. Browsers without WebAssembly vector support use slower JavaScript loops.
+
+## 3D wave equation
+
+**3D wave equation** solves the variable-density acoustic equations for pressure and particle velocity in three dimensions. The scheme is staggered, eighth order in space and second order in time. The known time dispersion is removed from the record. Convolutional absorbing layers of ten nodes surround the model. The top is a free surface or absorbing.
+
+The model is cut into slabs along X, one per processor core. Each slab trades four planes with its neighbours twice per step, so the result does not depend on the number of cores.
+
+- **3D shot**: a point source with a Ricker wavelet that peaks at time zero. Pressure in a uniform medium is *w(t − r/v) / (4πr)*.
+- **Zero-offset volume**: reflectors radiate at time zero in a medium of half velocity and constant impedance. The result is an unmigrated 3D stack with primaries and diffractions. It has no multiples, and amplitudes are those of vertical incidence.
+- A 2D model continues unchanged across the line, over the width you choose.
+- Sources and receivers move to the nearest grid node.
+
+| Accuracy | Points per shortest wavelength |
+|---|---|
+| Fast | 3.3 |
+| Balanced | 4.2 |
+| Accurate | 5.2 |
+
+`node tests/wave-volume.mjs` compares the solver with exact solutions:
+
+| Check | RMS misfit |
+|---|---|
+| Direct wave in three directions, Balanced / Fast | 0.6% / up to 1.8% |
+| Free-surface ghost | 0.6% |
+| Reflection from a density contrast, Accurate, zero offset / oblique | 3.3% / 2.7% |
+| The same reflection at zero offset, Balanced / Fast | 4.8% / 7.7% |
+| Zero-offset volume over a flat reflector, Fast | 3.9% |
+| Largest echo from the absorbing edges | 0.01% of the direct wave |
+| Three slabs against one | Below 0.0001% |
+
+Limits: isotropic and acoustic, without attenuation or shear waves. One shot per run. Up to 40 million cells and 600 billion cell updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.

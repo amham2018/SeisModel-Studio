@@ -51,6 +51,7 @@ const studioHelpEntries = [
   ["Wavelets & synthetics", "Surface multiples", "tₙ = (n+1)t₀, Aₙ = R(−m)ⁿ", "Repeat a primary at integer travel times with multiple strength m.", ""],
   ["Wavelets & synthetics", "Wave-equation shot gathers", "∂p/∂t = −ρv² ∇·u, ∂u/∂t = −∇p/ρ", "Acoustic finite differences on the selected inline. Eighth order in space with absorbing layers and an optional free surface.", ""],
   ["Wavelets & synthetics", "Full 1D reflectivity", "U = E²(r + U′) / (1 + r U′), E² = exp(−iωτ)", "Upgoing response of a layer stack, from the deepest interface up. It holds all internal multiples and transmission losses. A free surface of strength s adds U / (1 + sU).", ""],
+  ["Wavelets & synthetics", "3D wave equation", "p = w(t − r/v) / (4πr)", "Pressure of a 3D shot in a uniform medium. The solver steps pressure and particle velocity on a staggered grid, so layers, ghosts, multiples and diffractions follow from the model.", ""],
   ["Wavelets & synthetics", "Exploding-reflector section", "v′ = v/2, p(x, z, 0) ∝ R(x, z)", "Unmigrated zero-offset section from one simulation. Vertical reflectivity radiates at time zero.", ""],
   ["Wavelets & synthetics", "Internal multiples", "t = 2tₖ−tₖ₋₁, A = −mRₖ²Rₖ₋₁", "Add the first-order multiple between consecutive reflectors. 100% keeps the reflection-coefficient product and omits transmission loss.", ""],
   ["Wavelets & synthetics", "Water reverberations", "tₙ = (n+1)tw, Aₙ = m Rw(−Rw)ⁿ", "Rw is seabed reflectivity. The free surface reverses polarity.", ""],

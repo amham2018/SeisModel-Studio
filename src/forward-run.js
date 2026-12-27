@@ -257,6 +257,7 @@ function engineJob(kind,a,progress=()=>{}){
  if(kind==='calibrate')return engineCalibrate(a.c,a.p,0,progress);
  if(kind==='model')return engineModelJob(a.c,a.p,a.y,a.part,progress);
  if(kind==='migrate')return engineMigrateJob(a.c,a.p,a.y,a.part,a.data,progress);
+ if(kind==='grid')return engineGridJob(a.c,a.p,a.from,a.to);
  if(kind==='effects')return {data:engineEffects(a.c,a.data,a.start)};
  throw Error('Unknown engine job.');
 }

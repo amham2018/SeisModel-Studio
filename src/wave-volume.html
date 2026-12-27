@@ -1,0 +1,42 @@
+<style>
+#waveVolume{width:min(1500px,98vw);height:min(900px,96dvh);max-width:none;max-height:none;padding:0;overflow:hidden}
+#waveVolume[open]{display:flex;flex-direction:column}
+#w3Form fieldset{border:0;padding:0;margin:0;min-width:0}
+.w3Views{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
+.w3Views>div{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
+.w3Views canvas{flex:1;min-height:120px;touch-action:none}
+#w3Cube{cursor:grab}
+#w3Slice{cursor:crosshair}
+#waveVolume progress{width:100%}
+#w3Frame{flex:1;min-width:80px}
+#w3Time{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<dialog id="waveVolume" aria-labelledby="w3Title"><strong id="w3Title">3D wave equation</strong><button type="button" id="w3Close">Close</button>
+<div class="rsMain"><div class="rsSide"><form id="w3Form"><fieldset id="w3Fields">
+<div class="rsGrid"><label class="wide">Experiment<select id="w3Mode"><option value="shot">3D shot</option><option value="zero">Zero-offset volume (exploding reflectors)</option></select></label></div>
+<div id="w3Shot"><h3>Source and receivers</h3><div class="rsGrid">
+<label>Shot X (m)<input type="number" id="w3X" min="0" step="any" required></label><label>Shot Y (m)<input type="number" id="w3Y" min="0" step="any" required></label>
+<label>Shot depth (m)<input type="number" id="w3SZ" min="0" step="any" value="10" required></label><label>Receiver depth (m)<input type="number" id="w3RZ" min="0" step="any" value="10" required></label>
+<label class="wide rsTick"><input type="checkbox" id="w3Free" checked> Free surface (ghosts and surface multiples)</label></div></div>
+<h3>Wave and record</h3><div class="rsGrid">
+<label title="Ricker wavelet. Energy reaches 2.5 times this frequency.">Peak frequency (Hz)<input type="number" id="w3Freq" min="1" max="80" step="any" required></label><label>Record (s)<input type="number" id="w3Record" min="0.1" max="12" step="any" required></label>
+<label>Interval (ms)<select id="w3Sample"><option>1</option><option>2</option><option selected>4</option><option>8</option></select></label><label>Accuracy<select id="w3Accuracy"><option>Fast</option><option selected>Balanced</option><option>Accurate</option></select></label>
+<label title="Distance between receivers, rounded to the grid">Trace spacing X (m)<input type="number" id="w3GX" min="1" step="any" required></label><label title="Distance between receivers, rounded to the grid">Trace spacing Y (m)<input type="number" id="w3GY" min="1" step="any" required></label></div>
+<h3>Model area</h3><div class="rsGrid">
+<label>X from (m)<input type="number" id="w3X0" min="0" step="any" required></label><label>X to (m)<input type="number" id="w3X1" min="0" step="any" required></label>
+<label class="w3Line">Y from (m)<input type="number" id="w3Y0" min="0" step="any" required></label><label class="w3Line">Y to (m)<input type="number" id="w3Y1" min="0" step="any" required></label>
+<label class="wide" id="w3WidthRow" title="The 2D model continues unchanged across the line">Width across the line (m)<input type="number" id="w3Width" min="50" step="any" required></label>
+<label class="wide">Depth to (m)<input type="number" id="w3Depth" min="50" step="any" required></label></div></fieldset>
+<button type="submit" id="w3Run" class="primary">Run</button><button type="button" id="w3Stop" hidden>Stop</button><progress id="w3Progress" max="1" value="0" hidden></progress><p id="w3Plan"></p></form></div>
+<div class="rsPlots"><div class="w3Views"><div>
+<div class="rsView"><button type="button" id="w3Play" disabled>Play</button><input type="range" id="w3Frame" min="0" max="0" value="0" aria-label="Time" disabled><output id="w3Time"></output></div>
+<canvas id="w3Cube" role="img" aria-label="Wavefield on three planes through the 3D model"></canvas>
+<div class="rsView"><label>Wave<input type="range" id="w3Gain" min="-20" max="30" value="0"></label><label><input type="checkbox" id="w3Earth" checked> Velocity</label><button type="button" id="w3Home">Reset view</button></div></div>
+<div><div class="rsView"><label>Gain<input type="range" id="w3Level" min="-20" max="50" value="6"></label><label>Time gain<select id="w3Power"><option value="0">None</option><option value="1" selected>t</option><option value="2">t²</option></select></label><span id="w3Palette"></span></div>
+<canvas id="w3InX" role="img" aria-label="Record along X"></canvas><canvas id="w3InY" role="img" aria-label="Record along Y"></canvas><canvas id="w3Slice" role="img" aria-label="Time slice of the record"></canvas></div></div>
+<div id="w3Read" class="note"></div></div></div>
+<div class="rsFoot"><span id="w3Status" role="status" style="flex:1;min-width:200px;font-size:12px"></span><button type="button" id="w3Segy" disabled>Save record (SEG-Y)</button><button type="button" id="w3Movie" disabled>Save movie (WebM)</button><button type="button" id="w3Png" disabled>Save image (PNG)</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/volume-kernel.js@@
+@@SEIS_INCLUDE:src/wave-volume.js@@
+@@SEIS_INCLUDE:src/wave-volume-ui.js@@</script>

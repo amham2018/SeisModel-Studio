@@ -5,7 +5,7 @@ const make=(tag,props={},...kids)=>{const n=Object.assign(document.createElement
 let saved={};try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
 const views=new Map(),css=n=>getComputedStyle(n);
 // Windows that draw the seismic themselves start with the panel closed. The others start with it open.
-const windows={waveSetup:1,methodSetup:1,geologyBuilder:1,fxLab:1,traceInspector:1,surveyDesigner:1,tuneDialog:1,transformLab:0,waveLab:0,scienceLab:0,wellTie:0,quality:0,qStudy:0,runComparison:0,geoQC:0,regionalMapDialog:0,volumeView:0};
+const windows={waveSetup:1,methodSetup:1,geologyBuilder:1,fxLab:1,traceInspector:1,surveyDesigner:1,tuneDialog:1,transformLab:0,waveLab:0,waveVolume:0,scienceLab:0,wellTie:0,quality:0,qStudy:0,runComparison:0,geoQC:0,regionalMapDialog:0,volumeView:0};
 // Settings that a window has not applied yet. They are modelled on the displayed line only.
 const drafts=new Set(['waveSetup','geologyBuilder']),quick=c=>c.modelMethod==='convolution';
 

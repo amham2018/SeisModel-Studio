@@ -50,6 +50,19 @@ function engineMigrationLine(line,g,o){
  if(!engineOtherVelocity(o))return line;
  return line.migration??=(()=>{const n=g.nx*g.nz,out=new Float32Array(line.slow.length);for(let k=0;k<g.ny;k++){const a=line.slow.subarray(k*n,(k+1)*n).map(v=>v/o.migScale);out.set(o.migSmooth>0?engineSmooth(a,g.nx,g.nz,o.migSmooth/g.hx,o.migSmooth/g.dz):a,k*n);}return {...line,slow:out,hash:undefined,migration:undefined};})();
 }
+// Velocity and density of columns from..to−1 on the grid of the 3D wave equation. Where the two ends of a cell differ, the cell
+// takes the harmonic mean modulus and the mean density, so thin beds keep their time and strength.
+function engineGridJob(c,p,from,to){
+ const vp=new Float32Array((to-from)*p.rows*p.nz),rho=new Float32Array(vp.length),fit=(v,n)=>Math.max(0,Math.min(n-1,v));let o=0;
+ for(let i=from;i<to;i++)for(let j=0;j<p.rows;j++){
+  const x=fit((p.x0+i*p.hx)/c.dx,c.nx),y=c.ny>1?fit((p.y0+j*p.hy)/c.dy,c.ny):0,col=c.importGrid?{x,y}:earthColumn(c,x,y),at=z=>earthMaterial(c,col,Math.max(0,Math.min(p.depth,z)));let a=at(-.5*p.hz);
+  for(let k=0;k<p.nz;k++,o++){
+   const b=at((k+.5)*p.hz),same=a[0]===b[0]&&a[1]===b[1],n=same?1:6;let soft=0,mass=0;for(let q=0;q<n;q++){const [v,r]=at((k+(q+.5)/n-.5)*p.hz);soft+=1/(r*v*v);mass+=r}
+   rho[o]=mass/n;vp[o]=n/Math.sqrt(soft*mass);a=b;
+  }
+ }
+ return {vp,rho};
+}
 // Depth that the latest reflections reach with the migration velocity. A higher velocity carries them into deeper, faster layers.
 function engineReach(c,o,s){
  if(!engineOtherVelocity(o))return s.depth;let depth=s.depth;const nx=Math.min(c.nx,49),ny=Math.min(c.ny,5);
