@@ -12,7 +12,7 @@ const cite={
 };
 function difference(){
  const now=JSON.parse(studioProjects.capture()),out={};
- for(const [k,v] of Object.entries(now))if(!own.includes(k)&&!same(v,base[k])&&!(k==='projectName'&&v==='Untitled model'))out[k]=v;
+ for(const [k,v] of Object.entries(now))if(!own.includes(k)&&!same(v,k in base?base[k]:effectDefaults[k])&&!(k==='projectName'&&v==='Untitled model'))out[k]=v;
  return out;
 }
 const pack=async bytes=>{const a=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let s='';for(const v of a)s+=String.fromCharCode(v);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};

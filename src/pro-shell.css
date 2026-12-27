@@ -107,10 +107,11 @@ html[data-theme] body #workspace #advancedDisplay .display-tabs button[role=tab]
 #wsStage #wsCompute{border-radius:0!important;border-top:1px solid var(--line2)!important;padding:6px 12px!important;font:12px var(--font)!important;background:var(--bar)!important}
 
 /* Section toolbar */
-#wsStage #workspace>article{padding:0!important;background:var(--bg)!important;grid-template-rows:35px minmax(0,1fr)!important;grid-template-columns:minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important;overflow:hidden!important}
-[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:35px minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important}
+#wsStage #workspace>article{padding:0!important;background:var(--bg)!important;grid-template-rows:var(--deck,35px) minmax(0,1fr)!important;grid-template-columns:minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important;overflow:hidden!important}
+[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:var(--deck,35px) minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important}
 #wsSplitGrip{background:var(--bg)!important;border-radius:0!important}#wsSplitGrip:is(:hover,:focus-visible){background:var(--accent)!important}
-#wsStage #wsDeck{display:block!important;padding:0!important;margin:0!important;height:35px!important;min-width:0!important;background:var(--bar)!important}
+#wsStage #wsDeck{display:block!important;padding:0!important;margin:0!important;height:var(--deck,35px)!important;min-width:0!important;background:var(--bar)!important}
+html[data-tool=move]{--deck:68px}
 #wsDeckActions{display:none!important}
 #proTools{display:flex!important;align-items:center!important;height:35px!important;box-sizing:border-box!important;gap:2px!important;padding:0 8px!important;border-bottom:1px solid var(--line)!important;overflow:auto hidden!important;scrollbar-width:none!important;font:12px var(--font)!important;color:var(--text)!important}
 #wsDeck #proTools>button{all:unset!important;box-sizing:border-box!important;flex:none!important;width:28px!important;height:27px!important;display:grid!important;place-items:center!important;border-radius:4px!important;cursor:pointer!important}
@@ -154,6 +155,25 @@ html[data-theme] body #workspace #advancedDisplay .display-tabs button[role=tab]
 .pro-pick path{fill:none!important;stroke:#fff!important;stroke-width:1.5!important;vector-effect:non-scaling-stroke!important}
 .pro-pick path.under{stroke:#000!important;stroke-width:3.6!important}
 .pro-pick path.moving{stroke:#000!important;stroke-width:2!important;stroke-dasharray:5 4!important}
+.pro-move path.geology{stroke:#ffd23f!important;stroke-width:2!important}
+.pro-move path.noise{stroke:#5fd3ff!important;stroke-width:2!important}
+.pro-move path.on{stroke-width:3!important}
+.pro-move path.far{stroke-dasharray:5 4!important}
+.pro-move path.under{stroke:#000!important;stroke-width:4.5!important;opacity:.75!important}
+.pro-move circle,.pro-move rect[data-part]{stroke:#000!important;stroke-width:1.5!important;vector-effect:non-scaling-stroke!important}
+.pro-move .geology:not(path){fill:#ffd23f!important}
+.pro-move .noise:not(path){fill:#5fd3ff!important}
+.pro-move circle.on{stroke-width:3!important}
+.pro-move circle.far{fill-opacity:.45!important}
+.pro-move text{font:600 12px var(--font)!important;fill:#fff!important}
+.pro-move text.under{fill:#000!important;stroke:#000!important;stroke-width:3.5!important;stroke-linejoin:round!important}
+#moveBar{display:flex!important;align-items:center!important;gap:10px!important;min-height:33px!important;box-sizing:border-box!important;padding:2px 10px!important;border-bottom:1px solid var(--line)!important;font:12px var(--font)!important;color:var(--text)!important;background:var(--ws-tint)!important;overflow:hidden!important}
+#moveBar[hidden],#moveBar label[hidden]{display:none!important}
+#moveBar strong{font-weight:600!important;white-space:nowrap!important}
+#moveBar label{display:flex!important;align-items:center!important;gap:5px!important;margin:0!important;white-space:nowrap!important;font:inherit!important;color:inherit!important}
+#moveBar select{width:230px!important;height:25px!important;min-height:0!important;margin:0!important;padding:0 6px!important;font:inherit!important}
+#moveBar input{width:76px!important;height:25px!important;min-height:0!important;margin:0!important;padding:0 6px!important;font:inherit!important}
+#moveBar>span{color:var(--muted)!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
 .pro-spec rect:not(.tag){fill:none!important;stroke-width:2!important;vector-effect:non-scaling-stroke!important}
 .pro-spec rect.on{stroke-width:3!important}
 .pro-spec rect.under{stroke:#fff!important;stroke-width:5!important}
@@ -170,7 +190,7 @@ html[data-theme] body #workspace #advancedDisplay .display-tabs button[role=tab]
 #proLog .pro-icon{width:15px!important;height:15px!important}
 
 [data-inspector-side=middle] #wsStage #workspace>article{grid-template-columns:minmax(0,var(--ws-a)) 6px var(--ws-width) 6px minmax(0,var(--ws-b))!important}
-[data-inspector-side=middle] #wsStage #workspace>aside{top:35px!important;bottom:0!important;left:calc(6px + (100% - 12px - var(--ws-width))*var(--ws-share))!important;border:0!important;border-inline:1px solid var(--line2)!important;border-radius:0!important}
+[data-inspector-side=middle] #wsStage #workspace>aside{top:var(--deck,35px)!important;bottom:0!important;left:calc(6px + (100% - 12px - var(--ws-width))*var(--ws-share))!important;border:0!important;border-inline:1px solid var(--line2)!important;border-radius:0!important}
 [data-inspector-side=middle][data-plot-order=earth] #wsStage #workspace article>.seismic-section{grid-column:5!important}
 [data-inspector-side=left] #workspace>aside{border-left:0!important;border-right:1px solid var(--line2)!important}
 #wsDeck #wsPreset{height:26px!important;min-height:26px!important;width:138px!important;margin-left:auto!important;flex:none!important;font:12px var(--font)!important}
@@ -264,6 +284,6 @@ dialog.setupWindow[open]{display:flex!important;flex-direction:column!important;
  .pro-mark svg{width:24px!important;height:24px!important}
 }
 @media(max-width:760px){
- [data-layout=split]:not([data-focus]) #wsStage #workspace>article,[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:35px 460px 460px!important;overflow:auto!important}
+ [data-layout=split]:not([data-focus]) #wsStage #workspace>article,[data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:var(--deck,35px) 460px 460px!important;overflow:auto!important}
 }
 }

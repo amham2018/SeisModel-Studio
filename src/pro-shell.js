@@ -78,12 +78,13 @@ deck.prepend(toolbar);toolbar.setAttribute('role','toolbar');toolbar.setAttribut
 new MutationObserver(states).observe(root,{attributes:true,attributeFilter:['data-layout','data-theme']});
 new MutationObserver(states).observe(aside,{attributes:true,attributeFilter:['hidden']});
 let tool='select';
-const tools={select:['Select layer (V)','cursor'],measure:['Measure (M)','ruler'],body:['Place body','body'],spectrum:['Spectrum windows: drag boxes on the seismic (S)','spectrum']};
+const tools={select:['Select layer (V)','cursor'],move:['Move features: drag bodies, faults, geology and noise (G)','move'],measure:['Measure (M)','ruler'],body:['Place body','body'],spectrum:['Spectrum windows: drag boxes on the seismic (S)','spectrum']};
 function choose(name){
  if(tool==='measure'&&name!=='measure'&&by('wsMeasure').getAttribute('aria-pressed')==='true')window.studioViews.measure();
  if(name==='measure'&&by('wsMeasure').getAttribute('aria-pressed')!=='true')window.studioViews.measure();
  if(name==='body'){part(3,'rdBody','Bodies')();by('rdPick').click()}
  const was=tool;tool=root.dataset.tool=name;if(name==='spectrum'){if(!studioSpectrum.windows.drawing)studioSpectrum.windows.start()}else if(was==='spectrum')studioSpectrum.windows.stop();
+ if((name==='move')!==(was==='move')){earth.style.cursor='';seismic.style.removeProperty('cursor');if(name==='move')queueMicrotask(()=>moving.paint());else moving.paint();redraw()}
  for(const b of toolbar.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
 }
 const add=(label,ic,run,name)=>{const b=make('button',{type:'button',title:label,innerHTML:icon(ic),onclick:run});b.setAttribute('aria-label',label);if(name)b.dataset.tool=name;toolbar.append(b);return b},rule=()=>toolbar.append(make('hr'));
@@ -361,6 +362,7 @@ window.studioFrame={
  new MutationObserver(paintBoxes).observe(area.querySelector('.studio-native-axes'),{childList:true});
  document.addEventListener('studio-spectrum-windows',()=>{if(tool!=='spectrum')seismic.style.removeProperty('cursor');paintBoxes()});
 }
+@@SEIS_INCLUDE:src/pro-move.js@@
 @@SEIS_INCLUDE:src/pro-menu.js@@
 function saveLog(){
  if(!D)return;const c=D.c,x=wellX(),y=clamp(num('iy'),c.ny-1),column=c.importGrid?{x,y}:earthColumn(c,x,y),step=c.dz>0?c.dz:5,n=Math.floor(c.maxDepth/step),f=(v,d)=>v.toFixed(d).padStart(12);
@@ -381,7 +383,7 @@ new ResizeObserver(()=>root.style.setProperty('--pro-top',head.offsetHeight+'px'
 new ResizeObserver(()=>{root.classList.toggle('pro-tight',modelBox.clientWidth<400);queueLog()}).observe(modelBox);
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||document.querySelector('dialog[open]')||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
- if(e.key==='v')choose('select');else if(e.key==='s')choose(tool==='spectrum'?'select':'spectrum');else if((e.key==='Delete'||e.key==='Backspace')&&tool==='spectrum'&&studioSpectrum.windows.current>=0)studioSpectrum.windows.remove(studioSpectrum.windows.current);else if(e.key==='p'){const hide=settingsShown()||treeShown();root.classList.toggle('pro-no-left',hide);shell.parameters(!hide);redraw();states()}
+ if(e.key==='v')choose('select');else if(e.key==='g')choose(tool==='move'?'select':'move');else if(e.key==='s')choose(tool==='spectrum'?'select':'spectrum');else if((e.key==='Delete'||e.key==='Backspace')&&tool==='spectrum'&&studioSpectrum.windows.current>=0)studioSpectrum.windows.remove(studioSpectrum.windows.current);else if(e.key==='p'){const hide=settingsShown()||treeShown();root.classList.toggle('pro-no-left',hide);shell.parameters(!hide);redraw();states()}
 });
 new MutationObserver(()=>{const on=by('wsMeasure').getAttribute('aria-pressed')==='true';if(on&&tool!=='measure')choose('measure');else if(!on&&tool==='measure')choose('select')}).observe(by('wsMeasure'),{attributes:true,attributeFilter:['aria-pressed']});
 root.dataset.proPage='settings';ribbonTab('Project');root.classList.add('pro-log');choose('select');fill();grow();mark();states();redraw();

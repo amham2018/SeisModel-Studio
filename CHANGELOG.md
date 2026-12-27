@@ -1,5 +1,13 @@
 # Changelog
 
+## v10.11.0 — Move features on the sections
+
+- **Move features** (toolbar, View menu or **G**) shows a handle on everything that has a position. Drag it on the seismic or on the earth model, in depth or time, on an inline, a crossline or a slice.
+- Geology moves on both sections: bodies, faults, events of the geological history, gas, impedance body, karst and diffractors. Extra handles change the width and height of a body or gas pocket and the dip of a fault.
+- Noise moves on the seismic only: sources of ground roll, machine noise and surface noise, the first linear arrival, the start of the noise, fault-edge diffractions and the depth window of migration smiles.
+- The outline follows the pointer and the model updates on release. **Esc** cancels, arrow keys move by one trace (ten with Shift), Undo restores. A strip lists the features and takes typed positions.
+- Gas, impedance body, karst and diffractors shared one position. Each now keeps its own shift from it. Models without shifts are unchanged.
+
 ## v10.10.0 — Real sections in the project
 
 - **Real sections** imports stacked or migrated SEG-Y and keeps the traces you choose in the project: a 2D line, or one inline or crossline of a volume, with a time range and trace decimation.

@@ -1,4 +1,4 @@
-# SeisModel Studio 10.10.0
+# SeisModel Studio 10.11.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -80,6 +80,26 @@ Depths on sections are vertical depths below the datum of the model. Times come 
 ![Two wells on a time section and on the earth model, with tops and a velocity log along the path](docs/v10/wells-sections.png)
 
 ![Wells window with the well list, deviation, tops and a map of the survey](docs/v10/wells-window.png)
+
+### Move features
+
+Press **G**, or choose the four-way arrow above the sections, and drag what you see. The outline follows the pointer, and the model and the seismic update when you release it.
+
+| Feature | Seismic | Earth model | Extra handles |
+|---|---|---|---|
+| Bodies, gas, impedance body | yes | yes | width, height |
+| Faults | yes | yes | dip |
+| Events of the geological history | yes | yes | dip of a single fault |
+| Karst, diffractors (each as a group) | yes | yes | |
+| Ground roll, machine and surface noise sources | yes | no | |
+| Linear noise, noise start, fault-edge diffractions, migration smiles | yes | no | |
+
+- It works in depth and time, on inlines, crosslines and slices. On a time section the depth comes from the velocity model.
+- **Esc** cancels a drag, arrow keys move by one trace, and Undo restores. The strip above the sections lists the features and takes typed positions.
+- Features set to **Seismic effects only** have no handle on the earth model.
+- Layers are dragged with the **Select layer** tool. Noise without a position, such as random noise or swell, is changed with its seed.
+
+![Moving a salt body on the seismic and the earth model, with handles on a fault, a gas pocket and noise sources](docs/v10/move-features.png)
 
 ### Well tie
 
