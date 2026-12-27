@@ -1,8 +1,8 @@
-// Window for 3D acoustic shots and zero-offset volumes on the generated model.
+// Window for 3D acoustic shots, small 3D surveys and zero-offset volumes on the generated model.
 const studioWaveVolume=(()=>{
 'use strict';
 const box=$('waveVolume'),HOME={az:.6,el:.5,zoom:1},FRAMES=60;
-let job=0,workers=[],scan=null,result=null,live=null,timer=0,rate=80,seen=null,view={...HOME},line={x:0,y:0},palette='',fields={},boxes={},recording=false;
+let job=0,workers=[],scan=null,result=null,live=null,timer=0,rate=80,seen=null,view={...HOME},line={x:0,y:0},palette='',fields={},boxes={},recording=false,shown=0,chosen=false,pick={x:0,y:0},map=null;
 const say=(t,bad)=>{$('w3Status').textContent=t;$('w3Status').classList.toggle('rsBad',!!bad)},fmt=(v,d=3)=>String(Number(v.toPrecision(d))),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),running=()=>!$('w3Stop').hidden;
 const n=id=>{const e=$(id);if(!e.value||!e.checkValidity())throw Error('Check '+e.labels[0].firstChild.textContent.trim().replace(/ \(.*/,'').toLowerCase()+'.');return Number(e.value)};
 const extent=c=>({width:(c.nx-1)*c.dx,length:c.ny>1?(c.ny-1)*c.dy:0,depth:c.importGrid?(c.importGrid.nz-1)*c.importGrid.dz:c.maxDepth});
@@ -18,26 +18,36 @@ function settings(){
  const e=extent(c),{vmin,vmax}=range(c),zero=$('w3Mode').value==='zero',flat=c.ny<2,k=zero?.5:1,x0=n('w3X0'),x1=n('w3X1'),width=x1-x0,y0=flat?0:n('w3Y0'),length=flat?n('w3Width'):n('w3Y1')-y0,depth=n('w3Depth');
  if(!(width>0&&x1<=e.width+1e-6))throw Error('X must run from 0 to '+fmt(e.width,6)+' m.');if(!flat&&!(length>0&&y0+length<=e.length+1e-6))throw Error('Y must run from 0 to '+fmt(e.length,6)+' m.');if(depth>e.depth+1e-6)throw Error('The model ends at '+fmt(e.depth,6)+' m depth.');
  const dy=flat?Math.min(c.dx,length/16):c.dy,s={c,zero,flat,x0,y0,depth,free:!zero&&$('w3Free').checked,freq:n('w3Freq')};
- s.plan=volumePlan({width,length,depth,dx:c.dx,dy,vmin:vmin*k*.99,vmax:vmax*k*1.05,freq:s.freq,record:n('w3Record'),sample:Number(val('w3Sample')),accuracy:val('w3Accuracy'),free:s.free,threads:cpuCount()});
+ const nsx=zero?1:n('w3NX'),nsy=zero?1:n('w3NY'),shots=nsx*nsy;if(shots>400)throw Error(shots+' shots are too many. The limit is 400.');
+ const request={width,length,depth,dx:c.dx,dy,vmin:vmin*k*.99,vmax:vmax*k*1.05,freq:s.freq,record:n('w3Record'),sample:Number(val('w3Sample')),accuracy:val('w3Accuracy'),free:s.free},all=cpuCount();
+ s.plan=volumePlan({...request,threads:all});
  const p=s.plan,low=s.free?1:0,node=(v,h,m,what)=>{const i=Math.round(v/h);if(i<0||i>=m)throw Error(what+' lies outside the model area.');return i};
- s.shot=zero?null:{x:node(n('w3X')-x0,p.hx,p.nx,'The shot'),y:node(n('w3Y')-y0,p.hy,p.ny,'The shot'),z:Math.max(low,node(n('w3SZ'),p.hz,p.nz,'The shot'))};s.receiverZ=zero?0:Math.max(low,node(n('w3RZ'),p.hz,p.nz,'The receivers'));
+ const line1=(at,count,id,h,m)=>{const gap=count>1?n(id):0,q=Array.from({length:count},(_,i)=>node(at+(i-(count-1)/2)*gap,h,m,count>1?'A shot':'The shot'));if(new Set(q).size<count)throw Error('Shots fall on the same grid node. Use a wider shot spacing.');return q};
+ s.sx=zero?[]:line1(n('w3X')-x0,nsx,'w3DX',p.hx,p.nx);s.sy=zero?[]:line1(n('w3Y')-y0,nsy,'w3DY',p.hy,p.ny);const sz=zero?0:Math.max(low,node(n('w3SZ'),p.hz,p.nz,'The shot'));s.shots=zero?[null]:s.sx.flatMap(x=>s.sy.map(y=>({x,y,z:sz})));
+ // The movie follows the shot in the middle.
+ s.filmed=(nsx>>1)*nsy+(nsy>>1);s.shot=s.shots[s.filmed];s.far=!zero&&$('w3Far').value?n('w3Far'):Infinity;s.receiverZ=zero?0:Math.max(low,node(n('w3RZ'),p.hz,p.nz,'The receivers'));
  const gx=Math.max(1,Math.round(n('w3GX')/p.hx)),gy=Math.max(1,Math.round(n('w3GY')/p.hy)),ox=s.shot?s.shot.x%gx:0,oy=s.shot?s.shot.y%gy:0;s.rx=[];s.ry=[];for(let i=ox;i<p.nx;i+=gx)s.rx.push(i);for(let j=oy;j<p.ny;j+=gy)s.ry.push(j);
- const traces=s.rx.length*s.ry.length;if(traces>60000)throw Error(traces+' traces are too many. Use a wider trace spacing (limit 60000).');
- s.slices=s.shot?{x:s.shot.x,y:s.shot.y,z:p.nz>>1}:{x:p.nx>>1,y:p.ny>>1,z:p.nz>>1};s.bytes=p.bytes+traces*p.ns*8+FRAMES*4*3*65536;return s;
+ const stations=s.rx.length*s.ry.length;if(stations>60000)throw Error(stations+' receivers are too many. Use a wider trace spacing (limit 60000).');
+ s.live=s.shots.map(q=>{const a=[];s.rx.forEach((i,b)=>s.ry.forEach((j,d)=>{if(!q||Math.hypot((i-q.x)*p.hx,(j-q.y)*p.hy)<=s.far+1e-6)a.push(b*s.ry.length+d)}));return Int32Array.from(a)});if(s.live.some(a=>!a.length))throw Error('A shot has no receiver within the largest offset.');
+ const traces=s.traces=s.live.reduce((a,q)=>a+q.length,0);if(traces*p.ns*4>1.5e9)throw Error('The records need '+(traces*p.ns*4/1e9).toFixed(1)+' GB. Use fewer shots, a wider trace spacing or a smaller largest offset.');
+ s.slices=s.shot?{x:s.shot.x,y:s.shot.y,z:p.nz>>1}:{x:p.nx>>1,y:p.ny>>1,z:p.nz>>1};// Shots run side by side where memory allows. Every team of workers takes one shot at a time.
+ const budget=Number($('studioMemoryBudget').value)*1073741824*.7,store=traces*p.ns*4+p.nx*p.ny*p.nz*8+FRAMES*4*3*65536;s.teams=1;s.bytes=p.bytes+store+s.live[0].length*p.ns*4;
+ for(let t=Math.min(shots,all);t>1;t--){const q=volumePlan({...request,threads:Math.floor(all/t)}),bytes=q.bytes*t+store+t*s.live[0].length*p.ns*4;if(bytes<budget){s.teams=t;s.plan=q;s.bytes=bytes;break}}
+ return s;
 }
-const seconds=p=>p.work/(rate*1e6*p.slabs)+p.nx*p.ny*p.nz*1.2e-6;
+const seconds=s=>{const p=s.plan;return Math.ceil(s.shots.length/s.teams)*(p.work/(rate*1e6*p.slabs)+p.nx*p.ny*p.nz*3e-7)+p.nx*p.ny*p.nz*1.2e-6},lasts=t=>t<90?Math.max(1,Math.round(t))+' s':t<5400?Math.round(t/60)+' min':fmt(t/3600,2)+' h';
 function describe(){
- const c=D?.c;$('w3Shot').hidden=$('w3Mode').value==='zero';$('w3WidthRow').hidden=!c||c.ny>1;for(const e of box.querySelectorAll('.w3Line'))e.hidden=!!c&&c.ny<2;if(running())return;
- try{const s=settings(),p=s.plan,t=seconds(p);$('w3Plan').textContent=p.nx+' × '+p.ny+' × '+p.nz+' nodes of '+[p.hx,p.hy,p.hz].map(v=>fmt(v)).join(' × ')+' m, '+fmt(p.cells/1e6)+' million cells with edges, '+p.nt+' steps, '+s.rx.length*s.ry.length+' traces. About '+(t<90?Math.max(1,Math.round(t))+' s':Math.round(t/60)+' min')+' on '+p.slabs+' threads.';$('w3Run').disabled=false;if($('w3Status').classList.contains('rsBad'))say('')}
+ const c=D?.c;$('w3Shot').hidden=$('w3Mode').value==='zero';for(const [e,id] of [[box.querySelectorAll('.w3Many')[0],'w3NX'],[box.querySelectorAll('.w3Many')[1],'w3NY']])e.hidden=!(Number($(id).value)>1);$('w3WidthRow').hidden=!c||c.ny>1;for(const e of box.querySelectorAll('.w3Line'))e.hidden=!!c&&c.ny<2;if(running())return;
+ try{const s=settings(),p=s.plan,t=seconds(s);$('w3Plan').textContent=p.nx+' × '+p.ny+' × '+p.nz+' nodes of '+[p.hx,p.hy,p.hz].map(v=>fmt(v)).join(' × ')+' m, '+fmt(p.cells/1e6)+' million cells with edges, '+p.nt+' steps, '+(s.shots.length>1?s.shots.length+' shots, ':'')+s.traces+' traces. About '+lasts(t)+' on '+p.slabs*s.teams+' threads.';$('w3Run').disabled=false;if($('w3Status').classList.contains('rsBad'))say('')}
  catch(e){$('w3Plan').textContent='';$('w3Run').disabled=true;say(e.message,true)}
 }
 // Values that suit the model and finish in well under a minute on this computer.
 function reset(){
  const c=D.c,e=extent(c),{vmin,slow}=range(c),put=(id,v)=>{$(id).value=v},round=(v,d)=>Math.round(v/d)*d,flat=c.ny<2,across=flat?Math.min(800,e.width/2):e.length;
- const deep=Math.min(e.depth,5000);put('w3Depth',fmt(deep,6));put('w3Record',clip(Math.ceil(2.3*slow*deep*10)/10,.5,6));put('w3Sample',4);
- const place=(f,freq)=>{const w=round(Math.max(8*c.dx,e.width*f),c.dx),l=flat?across:round(Math.max(8*c.dy,across*f),c.dy),x0=Math.max(0,round((e.width-w)/2,c.dx)),y0=flat?0:Math.max(0,round((e.length-l)/2,c.dy));put('w3X0',x0);put('w3X1',Math.min(e.width,x0+w));put('w3Y0',y0);put('w3Y1',flat?0:Math.min(e.length,y0+l));put('w3Width',Math.round(l));put('w3X',round(x0+w/2,c.dx));put('w3Y',flat?Math.round(l/2):round(y0+l/2,c.dy));put('w3Freq',freq);const g=Math.max(c.dx,w/100);put('w3GX',fmt(g,4));put('w3GY',fmt(Math.max(flat?c.dx:c.dy,l/100),4))};
+ const deep=Math.min(e.depth,5000);put('w3Depth',fmt(deep,6));put('w3NX',1);put('w3NY',1);put('w3Far','');put('w3Record',clip(Math.ceil(2.3*slow*deep*10)/10,.5,6));put('w3Sample',4);
+ const place=(f,freq)=>{const w=round(Math.max(8*c.dx,e.width*f),c.dx),l=flat?across:round(Math.max(8*c.dy,across*f),c.dy),x0=Math.max(0,round((e.width-w)/2,c.dx)),y0=flat?0:Math.max(0,round((e.length-l)/2,c.dy));put('w3X0',x0);put('w3X1',Math.min(e.width,x0+w));put('w3Y0',y0);put('w3Y1',flat?0:Math.min(e.length,y0+l));put('w3Width',Math.round(l));put('w3X',round(x0+w/2,c.dx));put('w3Y',flat?Math.round(l/2):round(y0+l/2,c.dy));put('w3Freq',freq);const g=Math.max(c.dx,w/100);put('w3DX',fmt(Math.max(c.dx,round(w/8,c.dx)),6));put('w3DY',fmt(Math.max(flat?c.dx:c.dy,round(l/8,flat?c.dx:c.dy)),6));put('w3GX',fmt(g,4));put('w3GY',fmt(Math.max(flat?c.dx:c.dy,l/100),4))};
  let done=false;// The widest area that allows a useful frequency.
- for(const [f,list] of [[1,[25,20,15,12,10]],[.7,[15,12,10]],[1,[8]],[.5,[10,8]],[.7,[8]],[1,[6]],[.5,[6]],[.35,[8,6]],[.2,[8,6,5]],[.1,[8,6,5]],[.05,[8,5]],[.02,[8,5,3]]]){for(const q of list)try{place(f,q);if(seconds(settings().plan)<40){done=true;break}}catch{}if(done)break}
+ for(const [f,list] of [[1,[25,20,15,12,10]],[.7,[15,12,10]],[1,[8]],[.5,[10,8]],[.7,[8]],[1,[6]],[.5,[6]],[.35,[8,6]],[.2,[8,6,5]],[.1,[8,6,5]],[.05,[8,5]],[.02,[8,5,3]]]){for(const q of list)try{place(f,q);if(seconds(settings())<40){done=true;break}}catch{}if(done)break}
  if(!done)place(1,8);
 }
 /* Model on the grid. Every node takes the average over its cell where the two ends of the cell differ. */
@@ -64,33 +74,63 @@ async function go(){
  try{
   const model=await build(s,stopped);if(stopped())throw Error(engineCancelled);
   let top=0,low=Infinity;for(const v of model.vp){if(v>top)top=v;if(v<low)low=v}if(!(low>0))throw Error('The model holds an invalid velocity.');p.vmax=top*(s.zero?.5:1);if(p.vmax*p.dt*1.2863*Math.hypot(1/p.hx,1/p.hy,1/p.hz)>=.99)throw Error('The fastest layer was missed by the plan. Choose a higher accuracy.');
-  const base=planes(s,model.vp),plane=p.ny*p.nz,edge=volumeLimits.edge,receivers=s.rx.flatMap(i=>s.ry.map(j=>[i,j])),traces=new Float32Array(receivers.length*p.ns);
-  live={s,base,frames:[],parts:new Map()};result=null;fields={};line={x:s.shot?s.rx.indexOf(s.shot.x):s.rx.length>>1,y:s.shot?s.ry.indexOf(s.shot.y):s.ry.length>>1};buttons();draw();
-  url=URL.createObjectURL(new Blob([volumeWorkerSource()],{type:'text/javascript'}));const links=Array.from({length:p.slabs-1},()=>new MessageChannel()),part=new Float64Array(p.slabs),begun=performance.now();
-  await Promise.all(Array.from({length:p.slabs},(_,k)=>new Promise((ok,no)=>{
-   const w=new Worker(url);workers.push(w);w.onerror=e=>no(Error(e.message||'The 3D run failed.'));
-   w.onmessage=({data:m})=>{
-    if(stopped()){no(Error(engineCancelled));return}if(m.error){no(Error(m.error));return}
-    if(m.progress!==undefined){part[k]=m.progress;if(k)return;const f=Math.min(...part),left=(performance.now()-begun)/1000*(1/Math.max(f,.01)-1);$('w3Progress').value=.1+.9*f;say('Propagating waves '+Math.round(100*f)+' %'+(f>.1&&left>2?', about '+Math.round(left)+' s left':''));return}
-    if(m.frame!==undefined){film(m);return}
-    m.done.ids.forEach((r,i)=>traces.set(m.done.traces.subarray(i*p.ns,(i+1)*p.ns),r*p.ns));w.terminate();ok();
-   };
-   const clamp=v=>clip(v,0,p.nx-1),a=clamp(p.cuts[k]-volumeLimits.halo-edge-1),b=clamp(p.cuts[k+1]-edge+volumeLimits.halo)+1,own=x=>x.slice(a*plane,b*plane),m={vp:own(model.vp),rho:own(model.rho),first:a},q={left:links[k-1]?.port2||null,right:links[k]?.port1||null};
-   w.postMessage({plan:p,part:k,model:m,options:{shot:s.shot,receivers,receiverZ:s.receiverZ,frames:FRAMES,slices:s.slices},links:q},[m.vp.buffer,m.rho.buffer,...Object.values(q).filter(Boolean)]);
-  })));
-  if(stopped())throw Error(engineCancelled);rate=clip(p.work/(performance.now()-begun)/1000/p.slabs,5,2000);result={...live,traces};scale();finish();say((s.zero?'Zero-offset volume':'3D shot')+' with '+receivers.length+' traces in '+fmt((performance.now()-started)/1000)+' s.');
- }catch(e){if(id===job){finish();if(!result)live=live?.frames.length?live:null;say(e.message===engineCancelled?'Stopped, because the model changed.':e.message,e.message!==engineCancelled)}}
+  const base=planes(s,model.vp);
+  live={s,base,frames:[],parts:new Map()};result=null;fields={};map=null;line={x:s.shot?nearest(s.rx,s.shot.x):s.rx.length>>1,y:s.shot?nearest(s.ry,s.shot.y):s.ry.length>>1};$('w3Sort').value='shot';$('w3Map').value='slice';shown=s.filmed;choices();buttons();draw();
+  url=URL.createObjectURL(new Blob([volumeWorkerSource()],{type:'text/javascript'}));
+  const order=[s.filmed,...s.shots.keys()].filter((k,i)=>!i||k!==s.filmed),part=new Float64Array(s.shots.length),begun=performance.now(),records=s.shots.map(()=>null);let next=0,done=0;
+  const tick=()=>{const f=part.reduce((x,v)=>x+v,0)/part.length,left=(performance.now()-begun)/1000*(1/Math.max(f,.001)-1);$('w3Progress').value=.1+.9*f;say('Propagating waves '+Math.round(100*f)+' %'+(s.shots.length>1?', '+done+' of '+s.shots.length+' shots':'')+(f>.05&&left>2?', about '+lasts(left)+' left':''))};
+  await Promise.all(Array.from({length:s.teams},async()=>{while(next<order.length){
+   const k=order[next++],traces=await propagate(s,k,model,url,stopped,f=>{part[k]=f;tick()});if(stopped())throw Error(engineCancelled);
+   records[k]=traces;part[k]=1;done++;if(!result){result=Object.assign(live,{records,done,run:id});scale();shown=k;chosen=false}else if(k===s.filmed&&!chosen)shown=k;result.done=done;choices();draw();tick();
+  }}));
+  rate=clip(p.work*s.shots.length/(performance.now()-begun)/1000/(p.slabs*s.teams),5,2000);finish();say((s.zero?'Zero-offset volume':s.shots.length>1?'3D survey of '+s.shots.length+' shots':'3D shot')+' with '+s.traces+' traces in '+lasts2((performance.now()-started)/1000)+'.');
+ }catch(e){if(id===job){finish();if(!result)live=live?.frames.length?live:null;say(e.message===engineCancelled?'Stopped, because the model changed.'+kept(id):e.message+kept(id),e.message!==engineCancelled)}}
  finally{if(url)URL.revokeObjectURL(url)}
 }
+const lasts2=t=>t<90?fmt(t)+' s':lasts(t),kept=run=>result&&result.run===run&&result.done<result.s.shots.length?' '+result.done+' of '+result.s.shots.length+' shots are kept.':'',nearest=(list,v)=>list.reduce((a,q,i)=>Math.abs(q-v)<Math.abs(list[a]-v)?i:a,0);
+// One shot on a team of workers. The filmed one also sends its wavefield.
+async function propagate(s,k,model,url,stopped,progress){
+ const p=s.plan,plane=p.ny*p.nz,edge=volumeLimits.edge,ids=s.live[k],receivers=Array.from(ids,r=>[s.rx[Math.floor(r/s.ry.length)],s.ry[r%s.ry.length]]),traces=new Float32Array(ids.length*p.ns),links=Array.from({length:p.slabs-1},()=>new MessageChannel()),filmed=k===s.filmed;
+ await Promise.all(Array.from({length:p.slabs},(_,n)=>new Promise((ok,no)=>{
+  const w=new Worker(url);workers.push(w);w.onerror=e=>no(Error(e.message||'The 3D run failed.'));
+  w.onmessage=({data:m})=>{
+   if(stopped()){no(Error(engineCancelled));return}if(m.error){no(Error(m.error));return}
+   if(m.progress!==undefined){if(!n)progress(m.progress);return}if(m.frame!==undefined){film(m);return}
+   m.done.ids.forEach((r,i)=>traces.set(m.done.traces.subarray(i*p.ns,(i+1)*p.ns),r*p.ns));w.terminate();workers=workers.filter(q=>q!==w);ok();
+  };
+  const clamp=v=>clip(v,0,p.nx-1),a=clamp(p.cuts[n]-volumeLimits.halo-edge-1),b=clamp(p.cuts[n+1]-edge+volumeLimits.halo)+1,own=x=>x.slice(a*plane,b*plane),m={vp:own(model.vp),rho:own(model.rho),first:a},q={left:links[n-1]?.port2||null,right:links[n]?.port1||null};
+  w.postMessage({plan:p,part:n,model:m,options:{shot:s.shots[k],receivers,receiverZ:s.receiverZ,frames:filmed?FRAMES:0,slices:filmed?s.slices:null},links:q},[m.vp.buffer,m.rho.buffer,...Object.values(q).filter(Boolean)]);
+ })));
+ return traces;
+}
+// Traces on a regular grid of positions: the receivers of one shot, or the shots into one receiver.
+function gather(){
+ const {s,records}=result,ns=s.plan.ns,ny=s.ry.length;
+ if($('w3Sort').value==='receiver'&&s.shots.length>1){const r=line.x*ny+line.y,m=s.sy.length;return {key:'r'+r+'/'+result.done,xs:s.sx,ys:s.sy,at:(i,j)=>{const k=i*m+j,a=records[k];if(!a)return -1;const q=find(s.live[k],r);return q<0?-1:q*ns},from:(i,j)=>records[i*m+j],line:pick}}
+ const a=records[shown],ids=s.live[shown],full=ids.length===s.rx.length*ny;let slots=null;if(a&&!full){slots=new Int32Array(s.rx.length*ny).fill(-1);ids.forEach((r,i)=>{slots[r]=i*ns})}
+ return {key:'s'+shown,xs:s.rx,ys:s.ry,at:(i,j)=>!a?-1:full?(i*ny+j)*ns:slots[i*ny+j],from:()=>a,line};
+}
+function find(a,v){let lo=0,hi=a.length-1;while(lo<=hi){const m=lo+hi>>1;if(a[m]===v)return m;if(a[m]<v)lo=m+1;else hi=m-1}return -1}
+// Midpoints per bin of half the trace spacing, over the finished shots.
+function foldMap(){
+ const {s,records,done}=result;if(map?.done===done)return map;const gx=(s.rx[1]??s.rx[0]+2)-s.rx[0],gy=(s.ry[1]??s.ry[0]+2)-s.ry[0],nx=2*s.rx.length-1,ny=2*s.ry.length-1,a=new Float32Array(nx*ny);let top=0;
+ s.shots.forEach((q,k)=>{if(!records[k])return;for(const r of s.live[k]){const i=Math.round((q.x+s.rx[Math.floor(r/s.ry.length)]-2*s.rx[0])/gx),j=Math.round((q.y+s.ry[r%s.ry.length]-2*s.ry[0])/gy);if(i>=0&&j>=0&&i<nx&&j<ny)top=Math.max(top,++a[i*ny+j])}});
+ return map={done,nx,ny,a,top,bin:[gx*s.plan.hx/2,gy*s.plan.hy/2]};
+}
+function choices(){
+ const s=live?.s,many=!!result&&s.shots.length>1;$('w3Choice').hidden=!many;if(!many)return;const receiver=$('w3Sort').value==='receiver',sel=$('w3Which');sel.closest('label').hidden=receiver;
+ if(sel.options.length!==s.shots.length||sel.owner!==s){sel.owner=s;sel.replaceChildren(...s.shots.map((q,k)=>new Option((k+1)+': '+Math.round(s.x0+q.x*s.plan.hx)+', '+Math.round(s.y0+q.y*s.plan.hy)+' m',k)))}
+ [...sel.options].forEach((o,k)=>{o.disabled=!result.records[k]});sel.value=shown;
+}
 function finish(){job++;workers.forEach(w=>w.terminate());workers=[];$('w3Fields').disabled=false;$('w3Run').hidden=false;$('w3Stop').hidden=$('w3Progress').hidden=true;buttons();const t=$('w3Status').textContent;describe();if(!$('w3Status').classList.contains('rsBad'))say(t);draw()}
-function stop(){if(!running())return;finish();say('Stopped.')}
+function stop(){if(!running())return;const id=job;finish();if(!result&&live&&!live.frames.length)live=null;say('Stopped.'+kept(id));choices();draw()}
 // Joins the parts of a film frame. The newest one is shown while the run goes on.
 function film(m){
  const {base:b,parts,frames}=live;let q=parts.get(m.frame);if(!q)parts.set(m.frame,q={time:m.time,xz:new Float32Array(b.mx*b.mz),xy:new Float32Array(b.mx*b.my),yz:null,got:0});q.xz.set(m.xz,m.from*b.mz);q.xy.set(m.xy,m.from*b.my);if(m.yz)q.yz=m.yz;
  if(++q.got===live.s.plan.slabs){parts.delete(m.frame);q.peak=peak([q.xz,q.xy,q.yz]);frames[m.frame]=q;$('w3Frame').max=frames.length-1;$('w3Frame').value=m.frame;cube();buttons()}
 }
 function peak(list){const a=[];for(const q of list){const step=Math.max(1,Math.floor(q.length/4000));for(let i=0;i<q.length;i+=step)if(q[i])a.push(Math.abs(q[i]))}if(!a.length)return 1;a.sort((x,y)=>x-y);return a[Math.floor(a.length*.985)]||a.at(-1)||1}
-function buttons(){$('w3Play').disabled=$('w3Frame').disabled=!live?.frames.length;$('w3Segy').disabled=!result;$('w3Png').disabled=!live?.frames.length;$('w3Movie').disabled=!live?.frames.length||running()||recording||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream}
+function buttons(){$('w3Play').disabled=$('w3Frame').disabled=!live?.frames.length;$('w3Segy').disabled=!result||running();$('w3Png').disabled=!live?.frames.length;$('w3Movie').disabled=!live?.frames.length||running()||recording||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream}
 function draw(){if(!box.open)return;cube();records()}
 
 /* Three planes in space, drawn from back to front */
@@ -118,6 +158,7 @@ function cube(target){
  const edge=(a,c)=>{const q=at(...a),r=at(...c);g.beginPath();g.moveTo(...q);g.lineTo(...r);g.stroke()},edges=front=>{g.strokeStyle=v(front?'--text':'--muted');g.globalAlpha=front?.75:.4;g.lineWidth=1;const bx=fx?lx:0,by=fy?ly:0,ox=lx-bx,oy=ly-by;
   if(front){edge([ox,oy,0],[ox,oy,lz]);edge([0,oy,0],[lx,oy,0]);edge([ox,0,0],[ox,ly,0])}else{edge([bx,by,0],[bx,by,lz]);edge([0,by,lz],[lx,by,lz]);edge([bx,0,lz],[bx,ly,lz]);edge([bx,oy,0],[bx,oy,lz]);edge([ox,by,0],[ox,by,lz]);edge([0,oy,lz],[lx,oy,lz]);edge([ox,0,lz],[ox,ly,lz]);edge([0,by,0],[lx,by,0]);edge([bx,0,0],[bx,ly,0])}g.globalAlpha=1};
  edges(false);half(fy?back:near);xz();half(fy?near:back);edges(true);
+ if(s.shots.length>1)for(const q of s.shots){const [a,c]=at(q.x*p.hx,q.y*p.hy,q.z*p.hz);g.beginPath();g.arc(a,c,2.6,0,7);g.fillStyle='#ffd23f';g.strokeStyle='#222';g.lineWidth=1;g.fill();g.stroke()}
  if(s.shot){const [a,c]=at(X,Y,s.shot.z*p.hz);g.beginPath();for(let i=0;i<10;i++){const r=i%2?3:7,t=-Math.PI/2+i*Math.PI/5;g.lineTo(a+r*Math.cos(t),c+r*Math.sin(t))}g.closePath();g.fillStyle='#ffd23f';g.strokeStyle='#222';g.lineWidth=1.2;g.fill();g.stroke()}
  // Names and ends of the axes on the near edges.
  g.fillStyle=v('--text');g.font='12px '+font;const ox=fx?0:lx,oy=fy?0:ly,mid=at(lx/2,ly/2,lz/2),label=(q,text)=>{const d=[q[0]-mid[0],q[1]-mid[1]],r=Math.hypot(...d)||1,a=q[0]+14*d[0]/r,c=q[1]+14*d[1]/r+4;g.textAlign=d[0]>20?'left':d[0]<-20?'right':'center';g.fillText(text,a,c)},km=q=>fmt(q/1000,4);
@@ -125,27 +166,38 @@ function cube(target){
  $('w3Time').textContent=f?Math.round(f.time)+' ms':'';
 }
 /* Record: two sections and a slice at the time of the film */
-function scale(){const {traces,s}=result,ns=s.plan.ns,a=[],step=Math.max(1,Math.floor(traces.length/60000))|1,power=num('w3Power');for(let i=0;i<traces.length;i+=step){const q=Math.abs(traces[i])*((i%ns)*s.plan.sample/1000)**power;if(q)a.push(q)}a.sort((x,y)=>x-y);result.level=a[Math.floor(a.length*.98)]||1}
+function scale(){const {s}=result,traces=result.records[shown]||result.records.find(Boolean),ns=s.plan.ns,a=[],step=Math.max(1,Math.floor(traces.length/60000))|1,power=num('w3Power');for(let i=0;i<traces.length;i+=step){const q=Math.abs(traces[i])*((i%ns)*s.plan.sample/1000)**power;if(q)a.push(q)}a.sort((x,y)=>x-y);result.level=a[Math.floor(a.length*.98)]||1}
 const slot=()=>{const {s,frames}=live,f=frames[Number($('w3Frame').value)];return f?clip(Math.round(f.time/s.plan.sample),0,s.plan.ns-1):0};
 function records(){
- const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim();
+ const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim(),t0=result&&gather();
  for(const id of ['w3InX','w3InY','w3Slice']){
-  const {ctx:g,w:W0,h:H0}=studioPlotCanvas($(id));g.clearRect(0,0,W0,H0);g.font='11px '+v('--font');g.fillStyle=v('--muted');if(!result){if(id==='w3InY'){g.textAlign='center';g.fillText(running()?'The record appears when the run ends.':'The record appears here.',W0/2,H0/2)}continue}
-  const {s,traces,level}=result,p=s.plan,ns=p.ns,ry=s.ry.length,rx=s.rx.length,power=num('w3Power'),slice=id==='w3Slice',alongX=id!=='w3InY',j=slot(),L=50,T=17,B=28,W=W0-L-10,H=H0-T-B,cols=alongX?rx:ry,rows=slice?ry:ns,amp=t=>(t*p.sample/1000)**power,get=slice?(i,q)=>traces[(i*ry+q)*ns+j]*amp(j):alongX?(i,t)=>traces[(i*ry+line.y)*ns+t]*amp(t):(i,t)=>traces[(line.x*ry+i)*ns+t]*amp(t);
-  const {image,left,top}=studioRaster(g,L,T,W,H),rw=image.width,rh=image.height;fields[id]=studioField(fields[id],[traces,slice?j:alongX?line.y:line.x,power,rw,rh],()=>studioInterpolate(get,Array.from({length:rw},(_,i)=>clip((i+.5)*cols/rw-.5,0,cols-1)),Array.from({length:rh},(_,i)=>clip((i+.5)*rows/rh-.5,0,rows-1)),cols,rows));
-  let own=level;if(slice){own=Math.max(peak([fields[id].data]),.02*level)}studioRecolor(image,fields[id].data,10**(num('w3Level')/20)/own/2*Number(val('polarity')),paletteLUT(palette||undefined));g.putImageData(image,left,top);boxes[id]={L,T,W,H,cols,rows};
-  const X=i=>s.x0+s.rx[i]*p.hx,Y=i=>s.y0+s.ry[i]*p.hy,first=alongX?X(0):Y(0),last=alongX?X(rx-1):Y(ry-1),line2=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()};
-  g.strokeStyle=v('--line2')||v('--line');g.strokeRect(L+.5,T+.5,W-1,H-1);g.fillStyle=v('--text');g.textAlign='left';g.font='600 12px '+v('--font');g.fillText(slice?'Time slice at '+Math.round(j*p.sample)+' ms':alongX?'Along X at Y '+fmt(Y(line.y)/1000,4)+' km':'Along Y at X '+fmt(X(line.x)/1000,4)+' km',L,12);
-  g.font='11px '+v('--font');g.fillStyle=v('--muted');g.textAlign='center';for(const t of studioTicks(first/1000,last/1000,Math.max(2,W/80))){const x=L+(t*1000-first)/Math.max(1e-9,last-first)*W*(cols-1)/cols+W/cols/2;g.fillRect(x,T+H,1,4);g.fillText(t,x,T+H+14)}g.fillText(alongX?'X (km)':'Y (km)',L+W/2,T+H+25);
-  g.textAlign='right';const a=slice?Y(0)/1000:0,b=slice?Y(ry-1)/1000:(ns-1)*p.sample;for(const t of studioTicks(a,b,Math.max(2,H/32))){const y=T+(t-a)/Math.max(1e-9,b-a)*H*(rows-1)/rows+H/rows/2;g.fillRect(L-4,y,4,1);g.fillText(t,L-7,y+4)}g.save();g.translate(11,T+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(slice?'Y (km)':s.zero?'TWT (ms)':'Time (ms)',0,0);g.restore();
-  g.strokeStyle='#0009';g.setLineDash([5,4]);const cx=L+(line.x+.5)/rx*W;if(slice){line2(cx,T,cx,T+H);const y=T+(line.y+.5)/ry*H;line2(L,y,L+W,y)}else{const y=T+(j+.5)/ns*H,x=alongX?cx:L+(line.y+.5)/ry*W;line2(L,y,L+W,y);line2(x,T,x,T+H)}g.setLineDash([]);
+  const {ctx:g,w:W0,h:H0}=studioPlotCanvas($(id));g.clearRect(0,0,W0,H0);g.font='11px '+v('--font');g.fillStyle=v('--muted');if(!result){if(id==='w3InY'){g.textAlign='center';g.fillText(running()?'The record appears when the first shot ends.':'The record appears here.',W0/2,H0/2)}continue}
+  const {s,level}=result,p=s.plan,ns=p.ns,{xs,ys,at,from,line:l,key}=t0,power=num('w3Power'),slice=id==='w3Slice',fold=slice&&s.shots.length>1&&$('w3Map').value==='fold'?foldMap():null,alongX=id!=='w3InY',j=slot(),L=50,T=17,B=28,W=W0-L-10,H=H0-T-B,cols=fold?fold.nx:alongX?xs.length:ys.length,rows=fold?fold.ny:slice?ys.length:ns,amp=t=>(t*p.sample/1000)**power,one=(i,q,t)=>{const o=at(i,q);return o<0?0:from(i,q)[o+t]*amp(t)},get=slice?(i,q)=>one(i,q,j):alongX?(i,t)=>one(i,l.y,t):(i,t)=>one(l.x,i,t);
+  const {image,left,top}=studioRaster(g,L,T,W,H),rw=image.width,rh=image.height;boxes[id]={L,T,W,H,cols,rows,fold};
+  if(fold){for(let i=0;i<rw;i++)for(let q=0;q<rh;q++){const u=fold.a[Math.floor((i+.5)*cols/rw)*fold.ny+Math.floor((q+.5)*rows/rh)]/Math.max(1,fold.top),k=4*(q*rw+i);for(let c=0;c<3;c++)image.data[k+c]=[244-226*u,247-155*u,244-187*u][c];image.data[k+3]=255}}
+  else{fields[id]=studioField(fields[id],[s,key,slice?j:alongX?l.y:l.x,power,rw,rh],()=>studioInterpolate(get,Array.from({length:rw},(_,i)=>clip((i+.5)*cols/rw-.5,0,cols-1)),Array.from({length:rh},(_,i)=>clip((i+.5)*rows/rh-.5,0,rows-1)),cols,rows));studioRecolor(image,fields[id].data,10**(num('w3Level')/20)/(slice?Math.max(peak([fields[id].data]),.02*level):level)/2*Number(val('polarity')),paletteLUT(palette||undefined))}
+  g.putImageData(image,left,top);
+  const X=i=>s.x0+xs[i]*p.hx,Y=i=>s.y0+ys[i]*p.hy,ax=fold?s.x0+s.rx[0]*p.hx:X(0),ay=fold?s.y0+s.ry[0]*p.hy:Y(0),bx=fold?s.x0+s.rx.at(-1)*p.hx:X(xs.length-1),by=fold?s.y0+s.ry.at(-1)*p.hy:Y(ys.length-1),first=alongX?ax:ay,last=alongX?bx:by,line2=(a,b,c,d)=>{g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.stroke()},shots=t0.xs===s.sx,what=shots?'Shots a':'A',into=shots?', receiver at '+[s.x0+s.rx[line.x]*p.hx,s.y0+s.ry[line.y]*p.hy].map(q=>fmt(q/1000,4)).join(', ')+' km':'';
+  g.strokeStyle=v('--line2')||v('--line');g.strokeRect(L+.5,T+.5,W-1,H-1);g.fillStyle=v('--text');g.textAlign='left';g.font='600 12px '+v('--font');g.fillText(fold?'Fold up to '+fold.top+' in bins of '+fold.bin.map(q=>fmt(q)).join(' × ')+' m':slice?'Time slice at '+Math.round(j*p.sample)+' ms':alongX?what+'long X at Y '+fmt(Y(l.y)/1000,4)+' km'+into:what+'long Y at X '+fmt(X(l.x)/1000,4)+' km'+into,L,12);
+  g.font='11px '+v('--font');g.fillStyle=v('--muted');g.textAlign='center';for(const t of studioTicks(first/1000,last/1000+1e-9,Math.max(2,W/80))){const x=L+(t*1000-first)/Math.max(1e-9,last-first)*W*(cols-1)/cols+W/cols/2;g.fillRect(x,T+H,1,4);g.fillText(t,x,T+H+14)}g.fillText(alongX?'X (km)':'Y (km)',L+W/2,T+H+25);
+  g.textAlign='right';const a=slice?ay/1000:0,b=slice?by/1000:(ns-1)*p.sample;for(const t of studioTicks(a,b+1e-9,Math.max(2,H/32))){const y=T+(t-a)/Math.max(1e-9,b-a)*H*(rows-1)/rows+H/rows/2;g.fillRect(L-4,y,4,1);g.fillText(t,L-7,y+4)}g.save();g.translate(11,T+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(slice?'Y (km)':s.zero?'TWT (ms)':'Time (ms)',0,0);g.restore();
+  const cx=L+(l.x+.5)/xs.length*W;
+  if(slice){
+   // Shots on the map. The one on view is filled, and in a receiver gather the ring marks the receiver.
+   if(s.shots.length>1&&t0.xs!==s.sx||fold){const px=x=>L+((s.x0+x*p.hx-ax)/Math.max(1e-9,bx-ax)*(cols-1)+.5)/cols*W,py=y=>T+((s.y0+y*p.hy-ay)/Math.max(1e-9,by-ay)*(rows-1)+.5)/rows*H;g.save();g.beginPath();g.rect(L,T,W,H);g.clip();s.shots.forEach((q,k)=>{g.beginPath();g.arc(px(q.x),py(q.y),k===shown?4.5:2.6,0,7);g.fillStyle=k===shown?'#ffd23f':'#fffc';g.strokeStyle='#222';g.lineWidth=1.2;g.fill();g.stroke()});g.restore()}
+   if(!fold){g.strokeStyle='#0009';g.lineWidth=1;g.setLineDash([5,4]);line2(cx,T,cx,T+H);const y=T+(l.y+.5)/ys.length*H;line2(L,y,L+W,y)}
+  }else{g.strokeStyle='#0009';g.lineWidth=1;g.setLineDash([5,4]);const y=T+(j+.5)/ns*H,x=alongX?cx:L+(l.y+.5)/ys.length*W;line2(L,y,L+W,y);line2(x,T,x,T+H)}g.setLineDash([]);
  }
 }
-const point=(id,e)=>{const b=boxes[id];if(!result||!b)return null;const q=studioPlotPointer($(id),e),u=(q.x-b.L)/b.W,w=(q.y-b.T)/b.H;return u>=0&&u<1&&w>=0&&w<1?{i:Math.floor(u*b.cols),j:Math.floor(w*b.rows)}:null};
+const point=(id,e)=>{const b=boxes[id];if(!result||!b)return null;const q=studioPlotPointer($(id),e),u=(q.x-b.L)/b.W,w=(q.y-b.T)/b.H;return u>=0&&u<1&&w>=0&&w<1?{i:Math.floor(u*b.cols),j:Math.floor(w*b.rows),b}:null};
 for(const id of ['w3InX','w3InY','w3Slice']){
- const cv=$(id),pick=e=>{const q=point(id,e);if(!q)return;if(id==='w3InX')line.x=q.i;else if(id==='w3InY')line.y=q.i;else line={x:q.i,y:q.j};records()};
- cv.addEventListener('pointerdown',e=>{if(e.button||!result)return;cv.setPointerCapture(e.pointerId);pick(e)});cv.addEventListener('pointermove',e=>{if(e.buttons&1)pick(e);const q=point(id,e);if(!q){$('w3Read').textContent='';return}const {s,traces}=result,p=s.plan,i=id==='w3InY'?line.x:q.i,j=id==='w3InX'?line.y:id==='w3InY'?q.i:q.j,t=id==='w3Slice'?slot():q.j,dx=s.shot?Math.hypot((s.rx[i]-s.shot.x)*p.hx,(s.ry[j]-s.shot.y)*p.hy):0;$('w3Read').textContent='X '+Math.round(s.x0+s.rx[i]*p.hx)+' m, Y '+Math.round(s.y0+s.ry[j]*p.hy)+' m'+(s.shot?', offset '+Math.round(dx)+' m':'')+', '+Math.round(t*p.sample)+' ms, amplitude '+traces[(i*s.ry.length+j)*p.ns+t].toPrecision(3)});
+ const cv=$(id),choose=e=>{const q=point(id,e);if(!q||q.b.fold)return;const l=gather().line;if(id==='w3InX')l.x=q.i;else if(id==='w3InY')l.y=q.i;else{l.x=q.i;l.y=q.j}records()};
+ cv.addEventListener('pointerdown',e=>{if(e.button||!result)return;cv.setPointerCapture(e.pointerId);choose(e)});cv.addEventListener('pointermove',e=>{if(e.buttons&1)choose(e);const q=point(id,e);if(!q){$('w3Read').textContent='';return}const {s}=result,p=s.plan,out=$('w3Read');
+  if(q.b.fold){const f=q.b.fold;out.textContent='Bin at X '+Math.round(s.x0+s.rx[0]*p.hx+q.i*f.bin[0])+' m, Y '+Math.round(s.y0+s.ry[0]*p.hy+q.j*f.bin[1])+' m, fold '+f.a[q.i*f.ny+q.j];return}
+  const {xs,ys,at,from,line:l}=gather(),i=id==='w3InY'?l.x:q.i,j=id==='w3InX'?l.y:id==='w3InY'?q.i:q.j,t=id==='w3Slice'?slot():q.j,shots=xs===s.sx,o=at(i,j),other=shots?{x:s.rx[line.x],y:s.ry[line.y]}:s.shots[shown];
+  out.textContent=(shots?'Shot at ':'')+'X '+Math.round(s.x0+xs[i]*p.hx)+' m, Y '+Math.round(s.y0+ys[j]*p.hy)+' m'+(other?', offset '+Math.round(Math.hypot((xs[i]-other.x)*p.hx,(ys[j]-other.y)*p.hy))+' m':'')+', '+Math.round(t*p.sample)+' ms, '+(o<0?'not recorded':'amplitude '+from(i,j)[o+t].toPrecision(3))});
 }
+$('w3Sort').onchange=()=>{const s=result?.s;if(!s)return;pick={x:Math.floor(shown/s.sy.length),y:shown%s.sy.length};choices();records()};$('w3Which').onchange=()=>{chosen=true;shown=Number($('w3Which').value);const {s}=result,q=s.shots[shown];line={x:nearest(s.rx,q.x),y:nearest(s.ry,q.y)};records()};$('w3Map').onchange=records;
 {const cv=$('w3Cube');let grab=null;cv.addEventListener('pointerdown',e=>{if(e.button||!live)return;grab={x:e.clientX,y:e.clientY,...view};cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!grab)return;view.az=grab.az-(e.clientX-grab.x)*.008;view.el=clip(grab.el+(e.clientY-grab.y)*.006,.02,1.5);cube()});for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,()=>{grab=null});cv.addEventListener('wheel',e=>{if(!live)return;e.preventDefault();view.zoom=clip(view.zoom*(e.deltaY<0?1.12:.89),.4,6);cube()},{passive:false});cv.addEventListener('dblclick',()=>$('w3Home').click())}
 function play(on){clearInterval(timer);timer=0;$('w3Play').textContent=on?'Pause':'Play';if(on)timer=setInterval(()=>{const f=$('w3Frame');f.value=(Number(f.value)+1)%(Number(f.max)+1);draw()},90)}
 // Records the picture while it plays once.
@@ -156,16 +208,23 @@ function movie(){
  let k=0;$('w3Frame').value=0;cube();copy();rec.start();say('Recording the movie…');const tick=setInterval(()=>{if(!box.open||running()){clearInterval(tick);bits.length=0;rec.ondataavailable=null;rec.stop();return}if(++k>=live.frames.length){clearInterval(tick);setTimeout(()=>rec.stop(),250);return}$('w3Frame').value=k;cube();copy()},1000/12);
 }
 function segy(){
- const {s,traces}=result,{c,plan:p}=s,ns=p.ns,at=(x,y)=>{const q=geom(c,x/c.dx,s.flat?(y-(p.ny-1)*p.hy/2)/(c.dy||1):y/c.dy,0);return [q.mx,q.my]},X=i=>s.x0+i*p.hx,Y=i=>s.y0+i*p.hy,out=[],shot=s.shot&&at(X(s.shot.x),Y(s.shot.y));
- s.ry.forEach((j,b)=>s.rx.forEach((i,a)=>{const [gx,gy]=at(X(i),Y(j)),k=a*s.ry.length+b;out.push({data:traces.subarray(k*ns,(k+1)*ns),ffid:1,channel:out.length+1,offset:s.shot?Math.hypot((i-s.shot.x)*p.hx,(j-s.shot.y)*p.hy):0,sx:s.shot?shot[0]:gx,sy:s.shot?shot[1]:gy,gx,gy,sourceDepth:s.shot?s.shot.z*p.hz:0,receiverDepth:s.receiverZ*p.hz,cdp:a+1,il:b+1})}));
- download(s.zero?'wave3d_zero_offset.sgy':'wave3d_shot.sgy',[waveSegy(out,ns,p.sample,[s.zero?'3D ZERO-OFFSET VOLUME, EXPLODING REFLECTORS, UNMIGRATED':'3D SHOT RECORD','SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'3D VARIABLE-DENSITY ACOUSTIC FINITE DIFFERENCE, 8TH ORDER IN SPACE','RICKER '+s.freq+' HZ, ZERO TIME AT WAVELET PEAK, RELATIVE PRESSURE','GRID '+[p.hx,p.hy,p.hz].map(v=>fmt(v,6)).join(' X ')+' M, STEP '+fmt(p.dt*1000,5)+' MS',s.free?'FREE SURFACE':'ABSORBING SURFACE',...(s.flat?['2D MODEL, UNCHANGED ACROSS THE LINE']:[]),'INLINE BYTE 189 = RECEIVER LINE ALONG X, CROSSLINE BYTE 193 = STATION'])]);
+ const {s,records,done}=result,{c,plan:p}=s,ns=p.ns,at=(x,y)=>{const q=geom(c,x/c.dx,s.flat?(y-(p.ny-1)*p.hy/2)/(c.dy||1):y/c.dy,0);return [q.mx,q.my]},X=i=>s.x0+i*p.hx,Y=i=>s.y0+i*p.hy,many=s.shots.length>1,ny=s.ry.length,gx=(s.rx[1]??s.rx[0]+2)-s.rx[0],gy=(s.ry[1]??s.ry[0]+2)-s.ry[0],place=s.rx.flatMap(i=>s.ry.map(j=>at(X(i),Y(j)))),parts=[];let count=0;
+ const text=[s.zero?'3D ZERO-OFFSET VOLUME, EXPLODING REFLECTORS, UNMIGRATED':many?'3D SHOT RECORDS, '+done+' SHOTS':'3D SHOT RECORD','SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'3D VARIABLE-DENSITY ACOUSTIC FINITE DIFFERENCE, 8TH ORDER IN SPACE','RICKER '+s.freq+' HZ, ZERO TIME AT WAVELET PEAK, RELATIVE PRESSURE','GRID '+[p.hx,p.hy,p.hz].map(v=>fmt(v,6)).join(' X ')+' M, STEP '+fmt(p.dt*1000,5)+' MS',s.free?'FREE SURFACE':'ABSORBING SURFACE',...(s.flat?['2D MODEL, UNCHANGED ACROSS THE LINE']:[]),...(many?['BYTES 189, 193 = MIDPOINT BIN ALONG Y AND X, BINS OF '+fmt(gx*p.hx/2,6)+' X '+fmt(gy*p.hy/2,6)+' M']:['INLINE BYTE 189 = RECEIVER LINE ALONG X, CROSSLINE BYTE 193 = STATION'])];
+ s.shots.forEach((q,k)=>{
+  const data=records[k];if(!data)return;const [sx,sy]=q?at(X(q.x),Y(q.y)):[0,0],out=[];
+  // One shot is written line by line along X.
+  const order=Array.from(s.live[k],(r,n)=>[r%ny,Math.floor(r/ny),n,r]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  for(const [b,a,n,r] of order){const i=s.rx[a],j=s.ry[b],[rx,ry]=place[r];out.push({data:data.subarray(n*ns,(n+1)*ns),ffid:k+1,channel:out.length+1,offset:q?Math.hypot((i-q.x)*p.hx,(j-q.y)*p.hy):0,sx:q?sx:rx,sy:q?sy:ry,gx:rx,gy:ry,sourceDepth:q?q.z*p.hz:0,receiverDepth:s.receiverZ*p.hz,cdp:many?Math.round((q.x+i-2*s.rx[0])/gx)+1:a+1,il:many?Math.round((q.y+j-2*s.ry[0])/gy)+1:b+1})}
+  const file=waveSegy(out,ns,p.sample,text),v=new DataView(file);for(let n=0;n<out.length;n++)v.setInt32(3600+n*(240+4*ns),++count);parts.push(parts.length?new Uint8Array(file,3600):file);
+ });
+ download(s.zero?'wave3d_zero_offset.sgy':many?'wave3d_shots.sgy':'wave3d_shot.sgy',parts);
 }
 $('w3Form').onsubmit=e=>{e.preventDefault();go()};$('w3Stop').onclick=stop;$('w3Close').onclick=()=>box.close();$('w3Play').onclick=()=>play(!timer);$('w3Frame').oninput=()=>{play(false);draw()};
 for(const id of ['w3Gain','w3Earth'])$(id).oninput=()=>cube();$('w3Level').oninput=records;$('w3Power').oninput=()=>{if(result){scale();records()}};$('w3Home').onclick=()=>{view={...HOME};cube()};$('w3Palette').append(studioPaletteSelect(v=>{palette=v;records()}));
-$('w3Mode').addEventListener('input',()=>{if(D&&!busy&&!liveDirty&&!running()){const keep=$('w3Freq').value;if($('w3Mode').value==='zero')for(const q of [20,15,12,10,8,6,5,4,3]){if(q>Number(keep))continue;$('w3Freq').value=q;try{if(seconds(settings().plan)<60)break}catch{}}}});
+$('w3Mode').addEventListener('input',()=>{if(D&&!busy&&!liveDirty&&!running()){const keep=$('w3Freq').value;if($('w3Mode').value==='zero')for(const q of [20,15,12,10,8,6,5,4,3]){if(q>Number(keep))continue;$('w3Freq').value=q;try{if(seconds(settings())<60)break}catch{}}}});
 $('w3Form').addEventListener('input',describe);for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 $('w3Segy').onclick=segy;$('w3Movie').onclick=movie;$('w3Png').onclick=()=>$('w3Cube').toBlob(b=>download('wavefield-3d.png',[b],'image/png'));
 box.addEventListener('close',()=>{play(false);if(running())stop()});new ResizeObserver(()=>draw()).observe(box);
-return {open(){if(!box.open)box.showModal();if(D&&!busy&&!liveDirty&&seen!==D.c){seen=D.c;if(live&&live.s.c!==D.c){live=result=null}reset()}say('');buttons();describe();draw()},get result(){return result},get live(){return live}};
+return {open(){if(!box.open)box.showModal();if(D&&!busy&&!liveDirty&&seen!==D.c){seen=D.c;if(live&&live.s.c!==D.c){live=result=null}reset()}say('');choices();buttons();describe();draw()},get result(){return result},get live(){return live}};
 })();
 window.studioWaveVolume=studioWaveVolume;

@@ -118,6 +118,9 @@ The model is cut into slabs along X, one per processor core. Each slab trades fo
 - **Zero-offset volume**: reflectors radiate at time zero in a medium of half velocity and constant impedance. The result is an unmigrated 3D stack with primaries and diffractions. It has no multiples, and amplitudes are those of vertical incidence.
 - A 2D model continues unchanged across the line, over the width you choose.
 - Sources and receivers move to the nearest grid node.
+- **Several shots** lie on a regular grid around the shot position, up to 400 per run. Every shot is computed on its own. The movie follows the one in the middle.
+- **Largest offset** drops receivers farther from a shot. **Fold** counts midpoints in bins of half the trace spacing.
+- In a file with several shots, bytes 189 and 193 hold the midpoint bin along Y and X. With one shot they hold the receiver line and station.
 
 | Accuracy | Points per shortest wavelength |
 |---|---|
@@ -125,7 +128,7 @@ The model is cut into slabs along X, one per processor core. Each slab trades fo
 | Balanced | 4.2 |
 | Accurate | 5.2 |
 
-`node tests/wave-volume.mjs` compares the solver with exact solutions:
+`node tests/wave-volume.mjs` compares the solver with exact solutions. `node tests/wave-volume-shots.mjs` checks several shots:
 
 | Check | RMS misfit |
 |---|---|
@@ -136,5 +139,6 @@ The model is cut into slabs along X, one per processor core. Each slab trades fo
 | Zero-offset volume over a flat reflector, Fast | 3.9% |
 | Largest echo from the absorbing edges | 0.01% of the direct wave |
 | Three slabs against one | Below 0.0001% |
+| Source and receiver swapped, layered dome | 0.0002% |
 
-Limits: isotropic and acoustic, without attenuation or shear waves. One shot per run. Up to 40 million cells and 600 billion cell updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.
+Limits: isotropic and acoustic, without attenuation or shear waves. Up to 40 million cells and 600 billion cell updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.

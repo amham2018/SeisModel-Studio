@@ -1,5 +1,13 @@
 # Changelog
 
+## v10.15.0 — 3D surveys with several shots
+
+- The **3D wave equation** window fires a grid of shots in one run. Shots run side by side on the processor cores, as memory allows.
+- **Largest offset** limits the receivers that record each shot.
+- **Receiver gather** shows every shot recorded by one receiver. **Fold** maps the midpoints of the survey.
+- Finished shots can be viewed while the rest are running, and stopping a run keeps them.
+- SEG-Y holds all shots, with source, receiver, offset and midpoint bin in the headers.
+
 ## v10.14.0 — 3D wave equation
 
 - **3D wave equation** sends a shot through the 3D earth model. Variable density, eighth order in space, free or absorbing surface, on all processor cores. A 2D model continues across the line, so its amplitudes spread in three dimensions.

@@ -4,7 +4,7 @@
 #w3Form fieldset{border:0;padding:0;margin:0;min-width:0}
 .w3Views{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px}
 .w3Views>div{display:flex;flex-direction:column;gap:6px;min-height:0;min-width:0}
-.w3Views canvas{flex:1;min-height:120px;touch-action:none}
+.w3Views canvas{flex:1 1 0;height:0;min-height:120px;touch-action:none}
 #w3Cube{cursor:grab}
 #w3Slice{cursor:crosshair}
 #waveVolume progress{width:100%}
@@ -17,6 +17,9 @@
 <div id="w3Shot"><h3>Source and receivers</h3><div class="rsGrid">
 <label>Shot X (m)<input type="number" id="w3X" min="0" step="any" required></label><label>Shot Y (m)<input type="number" id="w3Y" min="0" step="any" required></label>
 <label>Shot depth (m)<input type="number" id="w3SZ" min="0" step="any" value="10" required></label><label>Receiver depth (m)<input type="number" id="w3RZ" min="0" step="any" value="10" required></label>
+<label>Shots along X<input type="number" id="w3NX" min="1" max="100" step="1" value="1" required></label><label>Shots along Y<input type="number" id="w3NY" min="1" max="100" step="1" value="1" required></label>
+<label class="w3Many" title="The shots lie around the position above">Shot spacing X (m)<input type="number" id="w3DX" min="1" step="any" value="200" required></label><label class="w3Many">Shot spacing Y (m)<input type="number" id="w3DY" min="1" step="any" value="200" required></label>
+<label class="wide" title="Receivers farther from a shot do not record it. Empty: all receivers record every shot.">Largest offset (m)<input type="number" id="w3Far" min="1" step="any" placeholder="All receivers"></label>
 <label class="wide rsTick"><input type="checkbox" id="w3Free" checked> Free surface (ghosts and surface multiples)</label></div></div>
 <h3>Wave and record</h3><div class="rsGrid">
 <label title="Ricker wavelet. Energy reaches 2.5 times this frequency.">Peak frequency (Hz)<input type="number" id="w3Freq" min="1" max="80" step="any" required></label><label>Record (s)<input type="number" id="w3Record" min="0.1" max="12" step="any" required></label>
@@ -32,7 +35,7 @@
 <div class="rsView"><button type="button" id="w3Play" disabled>Play</button><input type="range" id="w3Frame" min="0" max="0" value="0" aria-label="Time" disabled><output id="w3Time"></output></div>
 <canvas id="w3Cube" role="img" aria-label="Wavefield on three planes through the 3D model"></canvas>
 <div class="rsView"><label>Wave<input type="range" id="w3Gain" min="-20" max="30" value="0"></label><label><input type="checkbox" id="w3Earth" checked> Velocity</label><button type="button" id="w3Home">Reset view</button></div></div>
-<div><div class="rsView"><label>Gain<input type="range" id="w3Level" min="-20" max="50" value="6"></label><label>Time gain<select id="w3Power"><option value="0">None</option><option value="1" selected>t</option><option value="2">t²</option></select></label><span id="w3Palette"></span></div>
+<div><div class="rsView" id="w3Choice" hidden><label>Show<select id="w3Sort"><option value="shot">Shot record</option><option value="receiver">Receiver gather</option></select></label><label>Shot<select id="w3Which"></select></label><label>Map<select id="w3Map"><option value="slice">Time slice</option><option value="fold">Fold</option></select></label></div><div class="rsView"><label>Gain<input type="range" id="w3Level" min="-20" max="50" value="6"></label><label>Time gain<select id="w3Power"><option value="0">None</option><option value="1" selected>t</option><option value="2">t²</option></select></label><span id="w3Palette"></span></div>
 <canvas id="w3InX" role="img" aria-label="Record along X"></canvas><canvas id="w3InY" role="img" aria-label="Record along Y"></canvas><canvas id="w3Slice" role="img" aria-label="Time slice of the record"></canvas></div></div>
 <div id="w3Read" class="note"></div></div></div>
 <div class="rsFoot"><span id="w3Status" role="status" style="flex:1;min-width:200px;font-size:12px"></span><button type="button" id="w3Segy" disabled>Save record (SEG-Y)</button><button type="button" id="w3Movie" disabled>Save movie (WebM)</button><button type="button" id="w3Png" disabled>Save image (PNG)</button></div>
