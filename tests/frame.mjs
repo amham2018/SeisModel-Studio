@@ -38,7 +38,8 @@ async function commands(){
   await space(p,name);assert(await p.evaluate(()=>[...document.querySelectorAll('.pro-panel:not([hidden]) .pro-icon')].every(i=>i.childElementCount)),'Icons: '+name);
   for(const b of await p.locator('.pro-panel:not([hidden]) button').all()){
    if(/^(Open|Save|Regional|Save log)/.test(await b.textContent()))continue;
-   await b.click();count++;await p.waitForTimeout(40);seen.add(await p.evaluate(()=>document.querySelector('.step-button[aria-selected=true]').dataset.step));
+   // The survey designer measures the model before it opens.
+   const designer=await b.textContent()==='Survey designer';await b.click();count++;if(designer)await p.waitForFunction(()=>$('surveyDesigner').open);await p.waitForTimeout(40);seen.add(await p.evaluate(()=>document.querySelector('.step-button[aria-selected=true]').dataset.step));
    await p.evaluate(()=>{if(document.documentElement.dataset.focus)$('wsExit').click();document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelectorAll(':popover-open').forEach(d=>d.hidePopover())});
   }
  }
