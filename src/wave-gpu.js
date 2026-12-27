@@ -43,6 +43,9 @@ ${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}${slots}let x=${
   const strain=`let surfaceX=bw(&U+z,S);let added=t.change*$pushed[i];let top=added/@stiff[i]-@surface[i]*surfaceX;var ex=bw(&U+k,S);var ez=bw(&W+k,1);var eg=fw(&W+k,S);
  ${free?`if(j<4){eg+=nearN(b,z,j);ez=nearW(b,z,j);if(j==0){ez=${general?'top':'0.'};}if(j==1){ez-=${point?'(top-@across[i]*$EY[z])':'top'}/22.;}}else{eg+=fw(&U+k,1);}`:'eg+=fw(&U+k,1);'}`;
   const push=free?'if(j==0){B+=added;A+=@surface[i]*added;}':'';
+  // Attenuation: r is the loss times the strain of this step. The stress s loses what its past brings.
+  const relax=(s,r,name)=>[0,1,2].map(l=>`{let o=$${name(l)}[k];let v=${f(q.decay[l])}*o+${f(q.gain[l])}*${r};$${name(l)}[k]=v;${s}-=.5*(o+v);}`).join('');
+  const recall=m=>'.5*('+[0,1,2].map(l=>`${f(1+q.decay[l])}*$${m}${l}[k]`).join('+')+')',keep=list=>list.map((s,n)=>relax(s,'r'+s.toLowerCase(),l=>'m'+(3*n+l))).join('');
   body=(point?near('nearD','D',rowsT)+near('nearV','V',rowsN):'')+near('nearT','T',rowsT)+near('nearB','B',rowsN)+near('nearN','U',rowsN)+near('nearW','W',rowsW)+(tilt&&free?near('Y2rows','Y1',mirror[0])+near('Q2rows','Q1',mirror[1])+(lossy?near('Y4rows','Y3',mirror[0])+near('Q4rows','Q3',mirror[1]):''):'')+`
 ${grid}fn velocity(@builtin(global_invocation_id)g:vec3u){${start}${slots}let ax=fw(&A+k,S);let tx=bw(&T+k,S);var tz=0.;var bz=0.;${at}tz=nearT(b,z,j);bz=nearB(b,z,j);}else{tz=bw(&T+k,1);bz=fw(&B+k,1);}
  let mu=@bx[k];let mw=@bz[k];var u=$U[k]+mu*(ax+tz);var w=$W[k]+mw*(tx+bz);
@@ -57,19 +60,19 @@ ${point?`
 ${grid}fn before(@builtin(global_invocation_id)g:vec3u){${start}$V[k]+=@push2[k]*($Q[k]+$Y[k]);$U[k]*=1.-$fade[0]*@mx2[k];$W[k]*=1.-$fade[0]*@mz2[k];}
 ${grid}fn after(@builtin(global_invocation_id)g:vec3u){${start}${slots}var x=fw(&V+k,S);var v=0.;${at}v=nearV(b,z,j);}else{v=fw(&V+k,1);}
  if(sx<NONE){${edge('e8','mx','x',1,'i','fw(&V+k,S)')}x+=y;}if(sz<NONE){${edge('e9','mz','z',1,'j','fw(&V+k,1)')}v+=y;}
- let p=$fade[0]*@mx2[k];let u=($U[k]-p*(x+$XO[k]))/(1.+p);$U[k]=u;$XO[k]=x;$C[k]+=@Kx[k]*(x+u);
- let q=$fade[0]*@mz2[k];let w=($W[k]-q*(v+$ZO[k]))/(1.+q);$W[k]=w;$ZO[k]=v;$D[k]+=@Kz[k]*(v+w);}`:''}
-${tilt?`${grid}fn turn(@builtin(global_invocation_id)g:vec3u){${start}${level('Y1','Y2',false)}${point?'':level('Q1','Q2',true)}${lossy?level('Y3','Y4',false)+level('Q3','Q4',true):''}}`:''}
+ let p=$fade[0]*@mx2[k];let u=($U[k]${lossy?`+$fade[0]*${f(q.past)}*@bx[k]*${recall('mC')}`:''}-p*(x+$XO[k]))/(1.+p);$U[k]=u;$XO[k]=x;var C=$C[k]+@Kx[k]*(x+u);${lossy?`let rc=@Lx[k]*(x+u);${relax('C','rc',l=>'mC'+l)}`:''}$C[k]=C;
+ let q=$fade[0]*@mz2[k];let w=($W[k]${lossy?`+$fade[0]*${f(q.past)}*@bz[k]*${recall('mD')}`:''}-q*(v+$ZO[k]))/(1.+q);$W[k]=w;$ZO[k]=v;var D=$D[k]+@Kz[k]*(v+w);${lossy?`let rd=@Lz[k]*(v+w);${relax('D','rd',l=>'mD'+l)}`:''}$D[k]=D;}`:''}
+${tilt?`${grid}fn turn(@builtin(global_invocation_id)g:vec3u){${start}${level('Y1','Y2',false)}${point?'':level('Q1','Q2',true)}${lossy?level('Y3','Y4',false)+(point?'':level('Q3','Q4',true)):''}}`:''}
 ${tilt&&point?`// The strain across the line bends the shear stress once it is known.
-${grid}fn lean(@builtin(global_invocation_id)g:vec3u){${start}${level('Q1','Q2',true)}}
-${grid}fn shear(@builtin(global_invocation_id)g:vec3u){${start}$T[k]+=@xc1[i]*@zc1[j]*@s55[k]*${between('Q2',1,'S')};}`:''}
+${grid}fn lean(@builtin(global_invocation_id)g:vec3u){${start}${level('Q1','Q2',true)}${lossy?level('Q3','Q4',true):''}}
+${grid}fn shear(@builtin(global_invocation_id)g:vec3u){${start}var T=@s55[k]*${between('Q2',1,'S')};${lossy?`let rt=@L55[k]*$EG[k]+@t55[k]*${between('Q4',1,'S')};${relax('T','rt',l=>'m'+(6+l))}`:''}$T[k]+=@xc1[i]*@zc1[j]*T;}`:''}
 ${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}${point?slots:''}let ex=$EX[k];let ez=$EZ[k];let eg=$EG[k];var A=$A[k];var B=$B[k];var T=$T[k];let added=t.change*$pushed[i];${push}
  A+=@K11[k]*ex+@K13[k]*ez;B+=@K13[k]*ex+@K33[k]*ez;T+=@K55[k]*eg;${tilt?`let n=${between('Y2',0,'S')};A+=@k15[k]*n;B+=@k35[k]*n;${point?'':`T+=@s55[k]*${between('Q2',1,'S')};`}`:''}
- ${lossy?`var ra=@L11[k]*ex+@L13[k]*ez;var rb=@L13[k]*ex+@L33[k]*ez;var rt=@L55[k]*eg;${tilt?`let l=${between('Y4',0,'S')};ra+=@j15[k]*l;rb+=@j35[k]*l;rt+=@t55[k]*${between('Q4',1,'S')};`:''}
- ${['A','B','T'].map((s,n)=>[0,1,2].map(l=>`{let o=$m${3*n+l}[k];let v=${f(q.decay[l])}*o+${f(q.gain[l])}*r${s.toLowerCase()};$m${3*n+l}[k]=v;${s}-=.5*(o+v);}`).join('')).join('')}`:''}
- let c=@xc0[i]*@zc0[j];${point?`${tilt?'let bend=@k25[k]*n;':'let bend=0.;'}var d=bw(&C+k,S);${at}d+=nearD(b,z,j);}else{d+=bw(&D+k,1);}
+ ${lossy?`var ra=@L11[k]*ex+@L13[k]*ez;var rb=@L13[k]*ex+@L33[k]*ez;var rt=@L55[k]*eg;${tilt?`let l=${between('Y4',0,'S')};ra+=@j15[k]*l;rb+=@j35[k]*l;${point?'':`rt+=@t55[k]*${between('Q4',1,'S')};`}`:''}
+ ${point?'':keep(['A','B','T'])}`:''}
+ let c=@xc0[i]*@zc0[j];${point?`${tilt?'var bend=@k25[k]*n;':'var bend=0.;'}${lossy?`${tilt?`bend-=${f(q.half)}*@j25[k]*l;`:''}bend-=${recall('mY')};`:''}var d=bw(&C+k,S);${at}d+=nearD(b,z,j);}else{d+=bw(&D+k,1);}
  if(sx<NONE){${edge('e10','mx','x',0,'i','bw(&C+k,S)')}d+=y;}if(sz<NONE){${edge('e11','mz','z',0,'j','bw(&D+k,1)')}d+=y;}
- let f=$fade[0]*@half2[k];let s=$Q[k]+$Y[k]+d;let v=($Y[k]+@k12[k]*ex+@k13[k]*ez+bend-@s22[k]*f*s)/(1.+@s22[k]*f);let e=-f*(s+v);$EY[k]=e;$Y[k]=c*v;A+=@s12[k]*e;B+=@${tilt?'s13':'K13'}[k]*e;$Q[k]=d;${tilt?'$Q1[k]+=@k25[k]*e;':''}`:''}$A[k]=c*A;$B[k]=c*B;$T[k]=@xc1[i]*@zc1[j]*T;}`:`
+ let f=$fade[0]*@half2[k];let s=$Q[k]+$Y[k]+d;let v=($Y[k]+@k12[k]*ex+@k13[k]*ez+bend-@s22[k]*f*s)/(1.+@s22[k]*f);let e=-f*(s+v);$EY[k]=e;$Y[k]=c*v;A+=@s12[k]*e;B+=@${tilt?'s13':'K13'}[k]*e;$Q[k]=d;${tilt?'$Q1[k]+=@k25[k]*e;':''}${lossy?`ra+=@l12[k]*e;rb+=@l23[k]*e;let ry=@l12[k]*ex+@l23[k]*ez+@l22[k]*e${tilt?'+@j25[k]*l':''};var idle=0.;${relax('idle','ry',l=>'mY'+l)}${tilt?'$Q3[k]+=@j25[k]*e;':''}${keep(tilt?['A','B']:['A','B','T'])}`:''}`:''}$A[k]=c*A;$B[k]=c*B;$T[k]=@xc1[i]*@zc1[j]*T;}`:`
 ${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}${slots}${strain}var A=$A[k];var B=$B[k];var T=$T[k];${push}A+=@K11[k]*ex+@K13[k]*ez;B+=@K13[k]*ex+@K33[k]*ez;T+=@K55[k]*eg;
  if(sx<NONE){{${edge('e4','mx','x',0,'i','bw(&U+k,S)')}A=@xc0[i]*(A+@K11[k]*y);B=@xc0[i]*(B+@K13[k]*y);}{${edge('e5','mx','x',1,'i','fw(&W+k,S)')}T=@xc1[i]*(T+@K55[k]*y);}}
  if(sz<NONE){{${edge('e6','mz','z',0,'j','bw(&W+k,1)')}A=@zc0[j]*(A+@K13[k]*y);B=@zc0[j]*(B+@K33[k]*y);}{${edge('e7','mz','z',1,'j','fw(&U+k,1)')}T=@zc1[j]*(T+@K55[k]*y);}}$A[k]=A;$B[k]=B;$T[k]=T;}`)+`

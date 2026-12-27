@@ -1,6 +1,6 @@
 (()=>{
  const lab=$('waveLab'),fields=['waveLine','waveFreq','waveRecord','waveSide'],shotFields=['waveX','waveSZ','waveShots','waveStep','waveRZ'];
- let result=null,job=0,workers=[],timer=0,known=null,gpuReady=false,gpuSpeed=3e9;const rate={acoustic:5,anisotropic:12,elastic:14,elasticTilt:45,elasticLossy:45,elasticTiltLossy:85,elasticPoint:60},kind=p=>p.elastic?'elastic'+(p.tilt?'Tilt':'')+(p.lossy?'Lossy':'')+(p.point?'Point':''):p.aniso?'anisotropic':'acoustic';
+ let result=null,job=0,workers=[],timer=0,known=null,gpuReady=false,gpuSpeed=3e9;const rate={acoustic:5,anisotropic:12,elastic:14,elasticTilt:45,elasticLossy:45,elasticTiltLossy:85,elasticPoint:60,elasticTiltPoint:90,elasticLossyPoint:120,elasticTiltLossyPoint:180},kind=p=>p.elastic?'elastic'+(p.tilt?'Tilt':'')+(p.lossy?'Lossy':'')+(p.point?'Point':''):p.aniso?'anisotropic':'acoustic';
  const elasticOn=()=>$('waveMode').value!=='zero'&&$('wavePhysics').value==='elastic';
  const components=[['Pressure','pressure',11],['Vertical velocity','vertical',12],['Horizontal velocity','horizontal',14]];
  const n=id=>{const el=$(id);if(!el.value||!el.checkValidity())throw Error('Check '+el.labels[0].firstChild.textContent.trim().toLowerCase()+'.');return Number(el.value);};
@@ -97,7 +97,7 @@
  // Automatic leaves software adapters alone, because the CPU engine is faster.
  const onGPU=()=>$('waveDevice').value==='GPU'||$('waveDevice').value==='Automatic'&&gpuReady;
  async function probe(){if(!gpuReady&&await engineRealGPU().catch(()=>false)){gpuReady=true;describe();}}
- const threads=s=>Math.max(1,Math.min(s.runs,cpuCount())),canPoint=()=>$('waveMode').value==='shot'&&!(elasticOn()&&$('waveQ').value!=='off'),pointed=()=>!!D&&canPoint()&&$('waveShape').value==='point';
+ const threads=s=>Math.max(1,Math.min(s.runs,cpuCount())),canPoint=()=>$('waveMode').value==='shot',pointed=()=>!!D&&canPoint()&&$('waveShape').value==='point';
  function describe(){
   if(workers.length)return;
   try{
@@ -112,7 +112,7 @@
  // harmonic bulk modulus and mean density, so thin beds keep correct timing.
  async function build(s,id){
   const {plan:p,c,y}=s,vp=new Float32Array(p.nx*p.nz),rho=new Float32Array(vp.length),extra=p.aniso?Array.from({length:3},()=>new Float32Array(vp.length)):null;let raised=0;
-  studioCheckAllocation(vp.length*(p.aniso?20:8)+(p.elastic?p.cells*4*(6+(p.tilt?4:0)+(p.lossy?4:0)+(p.tilt&&p.lossy?3:0)+(13+(p.tilt||p.lossy||p.point?4:0)+(p.point?23:0)+(p.tilt?6:0)+(p.lossy?16:0)+(p.tilt&&p.lossy?3:0))*threads(s))+s.traces*p.ns*12:p.cells*4*(p.aniso?17:11)+s.traces*p.ns*4*(s.point&&onGPU()?s.point.fades.length+1:1))+48*1048576,'Wave-equation modelling',[]);
+  studioCheckAllocation(vp.length*(p.aniso?20:8)+(p.elastic?p.cells*4*(6+(p.tilt?4:0)+(p.lossy?4:0)+(p.tilt&&p.lossy?3:0)+(13+(p.tilt||p.lossy||p.point?4:0)+(p.point?25+(p.lossy?18:0):0)+(p.tilt?6:0)+(p.lossy?16:0)+(p.tilt&&p.lossy?3:0))*threads(s))+s.traces*p.ns*12:p.cells*4*(p.aniso?17:11)+s.traces*p.ns*4*(s.point&&onGPU()?s.point.fades.length+1:1))+48*1048576,'Wave-equation modelling',[]);
   let stamp=performance.now();const staggered=p.elastic?elasticModel(p,(i,z)=>{const col=columnAt,q=Math.min(s.depth,z),[v,r]=earthMaterial(c,col,q),a=anisotropic(c)?anisoValues(c,col,q):[0,0],vs=shearAt(c,col,q,v),[qp,qs]=p.lossy&&vs?quality(s,col,q,v):[0,0];return elasticMaterial(v,vs,r*1000,{eps:a[0],delta:a[1],dip:vs?a[2]:0,qp,qs,relaxation:s.relaxation});},4,true):null;let columnAt;
   for(let i=0;i<p.nx;i++){
    const col=column(c,(i-p.pad)*p.h,y);

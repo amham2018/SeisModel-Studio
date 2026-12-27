@@ -16,8 +16,12 @@ const a=traces(line),b=traces(point);assert.equal(a.length,b.length);for(const f
 const after=await film();assert(after.some((v,i)=>Math.abs(v-before[i])>20),'film');
 // Elastic waves: the same choice, a force in newtons, and three components.
 await set({wavePhysics:'elastic',waveSource:'force',waveFreq:3,waveRecord:.6,waveShots:1,waveSide:100});assert.match(await p.textContent('#wavePlanText'),/ [5-9] runs per shot for the point source/);assert.match(await p.textContent('#waveNote'),/spread in 3D/);const force=await run();assert.match(text(force),/RUNS IN 2D \/ VERTICAL FORCE 1 N /);assert.match(text(force),/POINT SOURCE WITH 3D SPREADING/);assert(traces(force).every(q=>q.peak>0));
-// Attenuation, zero offset and rays do not offer it.
-await set({waveQ:'velocity'});assert(!await p.isVisible('#waveShape'));assert.doesNotMatch(await p.textContent('#wavePlanText'),/point source/);await set({waveQ:'off'});await set({wavePhysics:'acoustic',waveMode:'zero'});assert(!await p.isVisible('#waveShape'));await set({waveMode:'rays'});assert(!await p.isVisible('#waveShape'));await set({waveMode:'shot'});assert(await p.isVisible('#waveShape'));
+// Attenuation weakens the point source records and stays in the header.
+await set({waveQ:'uniform',waveQp:20,waveQs:10});assert(await p.isVisible('#waveShape'));assert.match(await p.textContent('#wavePlanText'),/Attenuation .* runs per shot for the point source/);const lossy=await run();assert.match(text(lossy),/POINT SOURCE WITH 3D SPREADING/);assert.match(text(lossy),/ATTENUATION QP 20 QS 10/);
+{const A=traces(lossy),B=traces(force),ratio=[200,400,600].map(x=>{const k=A.reduce((m,q,i)=>Math.abs(q.offset-x)<Math.abs(A[m].offset-x)?i:m,0);return A[k].peak/B[k].peak});console.log('Attenuation leaves '+ratio.map(v=>v.toFixed(2))+' of the peaks');assert(ratio.every(v=>v>.2&&v<.95));}
+await set({waveQ:'off'});
+// Zero offset and rays do not offer it.
+await set({wavePhysics:'acoustic',waveMode:'zero'});assert(!await p.isVisible('#waveShape'));await set({waveMode:'rays'});assert(!await p.isVisible('#waveShape'));await set({waveMode:'shot'});assert(await p.isVisible('#waveShape'));
 // VTI and TTI models, acoustic and elastic. Where shear wave fronts fold the window says so.
 for(const [mode,form] of [['VTI',{wavePhysics:'acoustic'}],['TTI',{wavePhysics:'elastic'}],['TTI',{wavePhysics:'acoustic'}]]){
  await set({anisoMode:mode,anisoSource:'Uniform',anisoEps:.2,anisoDelta:.1});await idle();await set({...form,waveShape:'point',waveFreq:3,waveRecord:.5,waveShots:1});assert(await p.isVisible('#waveShape'));assert.match(await p.textContent('#wavePlanText'),new RegExp(mode+'.* runs per shot for the point source'));const r=await run();assert.match(text(r),/POINT SOURCE WITH 3D SPREADING/);assert(traces(r).every(q=>q.peak>0));console.log(mode+' '+form.wavePhysics+' passed');

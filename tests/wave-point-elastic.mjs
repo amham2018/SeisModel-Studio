@@ -17,13 +17,12 @@ const ricker=(f,t)=>{const y=(Math.PI*f*t)**2;return (1-2*y)*Math.exp(-y)},freq=
  }
 }
 {
- // Compiled engine and plain JavaScript on land and in water, and the models that are not covered.
+ // Compiled engine and plain JavaScript on land and in water.
  const q={width:300,depth:200,dx:20,vmin:800,vmax:2700,freq:8,record:.3,sample:2,free:true,elastic:true,side:0},p={...F.wavePlan(q),point:true};
  for(const type of ['force','explosion']){
   const model=F.elasticModel(p,(i,z)=>z>80+i*p.h*.1?F.elasticMaterial(2600,1400,2300):type==='force'?F.elasticMaterial(1600,800,1900):F.elasticMaterial(1500,0,1000)),o={shot:{x:p.pad+4,z:type==='force'?0:2,type},receivers:[{x:p.pad+3,z:1},{x:p.nx-p.pad-2.5,z:2}],signature:F.wavePointSource(p,type==='force'),frames:3};
   for(const fade of [2e-7,1e-5]){const a=F.waveSolveElastic({...p,fade},model,o),b=F.waveSolveElastic({...p,fade},model,{...o,compiled:false});check('Compiled engine, '+type+', fade '+fade,misfit(a.traces,b.traces),.02);check('  its film',misfit(a.movie.at(-1).data,b.movie.at(-1).data),.02);}
  }
- const plain=F.elasticModel(p,()=>F.elasticMaterial(2600,1400,2300));assert.throws(()=>F.waveSolveElastic({...p,lossy:true},{...plain,l11:plain.c11,l13:plain.c11,l33:plain.c11,l55:plain.c11},{shot:{x:9,z:2,type:'force'},receivers:[{x:9,z:1}]}),/without attenuation/);
 }
 {
  // Rock that changes from cell to cell lets ripples grow in some of the runs. The filter brings them to an end, with every record finite.

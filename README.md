@@ -1,4 +1,4 @@
-# SeisModel Studio 10.21.0
+# SeisModel Studio 10.22.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -193,7 +193,7 @@ The **Method window** also sets angle stacks, a migration velocity that differs 
 
 Generate a model, then open **Modeling → Wave equation**. Run acoustic or elastic shot gathers, with optional attenuation, and with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Record on fixed receivers, a moving streamer or land spread, ocean-bottom nodes, or a layout from a table or SPS files. Ray-based gathers give primaries, converted waves and diffractions without the multiples. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](WAVE-MODELLING.md) and [validation against SPECFEM2D and Devito](VALIDATION.md).
 
-**Spreading → 3D, point source** gives the section the amplitudes and wave shapes of a real 3D shot. It adds up a few 2D runs, each with a little uniform fading, and needs no 3D grid. It works for acoustic and elastic waves, in isotropic, VTI and TTI models. [How it works](WAVE-MODELLING.md#point-source-from-2d-runs).
+**Spreading → 3D, point source** gives the section the amplitudes and wave shapes of a real 3D shot. It adds up a few 2D runs, each with a little uniform fading, and needs no 3D grid. It works for acoustic and elastic waves, in isotropic, VTI and TTI models, with or without attenuation. [How it works](WAVE-MODELLING.md#point-source-from-2d-runs).
 
 ![Traces over a layered dome at three offsets: a point source from six 2D runs lies on the full 3D result, a 2D line source does not](docs/v10/point-source.png)
 

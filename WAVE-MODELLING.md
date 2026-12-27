@@ -104,7 +104,7 @@ These cover simple media. Amplitudes are relative pressure for a line source, so
 
 ## Point source from 2D runs
 
-**Spreading → 3D, point source** is offered for acoustic and elastic shot gathers in models without attenuation. The section continues unchanged across the line. The source is a point and the receivers lie on the line, so amplitudes, wave shapes, multiples and ghosts are those of a 3D shot.
+**Spreading → 3D, point source** is offered for acoustic and elastic shot gathers, in isotropic and anisotropic models. The section continues unchanged across the line. The source is a point and the receivers lie on the line, so amplitudes, wave shapes, multiples and ghosts are those of a 3D shot.
 
 The 3D pressure on the line is an integral of 2D pressures over the wavenumber *k* across the line:
 
@@ -170,7 +170,22 @@ The method needs waves that spread outwards across the line in every direction. 
 
 The acoustic check of TTI ends before the slow artefact of these equations arrives. It is present in line source runs as well.
 
-Receivers off the line and attenuation are not covered. The 3D window runs acoustic and elastic waves on a full grid.
+### Attenuation
+
+With attenuation every stress change has a part that acts at once and a part that comes from earlier strain. The stresses across the section get the same three relaxation mechanisms as those in it. The first part joins the implicit fade and the second is known before the step, so no smaller time step is needed.
+
+`node tests/wave-point-attenuation.mjs` compares uniform rock with exact 3D waves, and flat layers with line source records. Such records add up those of point sources along the line, so an inverse Abel transform over distance gives the point source back:
+
+| Check | RMS misfit |
+|---|---|
+| Qp 30 and Qs 20, isotropic, 250 to 1000 m away | 0.2 to 0.7% |
+| Q 20, VTI and TTI, vertical force | 0.2 to 0.8% |
+| Q 20, VTI and TTI, explosion | 0.5 to 3.7% |
+| Force on flat lossy layers, isotropic and VTI, against the inverse Abel transform of line source records | 0.1 to 0.5% |
+
+Without attenuation in the exact solution the isotropic records differ by 24% for the explosion and 96% for the force.
+
+Receivers off the line are not covered. The 3D window runs acoustic and elastic waves on a full grid.
 
 Integrating 2D runs over *k* is known as 2.5D modelling, for example Song and Williamson (1995, Geophysics 60, 784–795). A related [damping method](https://academic.oup.com/gji/article/133/1/111/590457) (Geophysical Journal International 133, 111) damps time in the frequency domain and still sums over *k*. Here the fade takes the place of *k²*, and the runs are ordinary 2D runs in time.
 

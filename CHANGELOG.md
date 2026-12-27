@@ -1,5 +1,11 @@
 # Changelog
 
+## v10.22.0 — Point sources with attenuation
+
+- **Spreading: 3D, point source** now works together with **Attenuation** in elastic shot gathers, in isotropic, VTI and TTI models, on the CPU and the GPU.
+- Against exact 3D solutions of uniform rock with Q of 20 to 30 the misfit is 0.2 to 0.8% for a vertical force and 0.2 to 3.7% for an explosion.
+- In lossy layers with a free surface it agrees within 0.5% with an exact transform of line source records.
+
 ## v10.21.0 — Point sources for elastic waves and anisotropic models
 
 - **Spreading: 3D, point source** now works for **elastic** shot gathers. P, S, converted and surface waves get the amplitudes and shapes of a real 3D shot over the section, for pressure, vertical and horizontal velocity. The source is an explosion or a vertical force in newtons.

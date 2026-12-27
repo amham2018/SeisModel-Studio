@@ -294,3 +294,13 @@ void lessen(int S,int i0,int i1,int j0,int j1,F O,R A,float s){
   for(int j=j0;j<j1;j++)f[j]-=s*a[j];
  }
 }
+// Adds c·B times the part of a stress change that comes from its own past.
+__attribute__((export_name("elasticRecall")))
+void elasticRecall(int S,int i0,int i1,int j0,int j1,F O,R B,R M1,R M2,R M3,float a1,float a2,float a3,float c){
+ const float p=c*.5f*(1+a1),q=c*.5f*(1+a2),r=c*.5f*(1+a3);
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;F t=O+o;R b=B+o;R x=M1+o;R y=M2+o;R z=M3+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++)t[j]+=b[j]*(p*x[j]+q*y[j]+r*z[j]);
+ }
+}
