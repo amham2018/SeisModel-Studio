@@ -104,7 +104,7 @@ These cover simple media. Amplitudes are relative pressure for a line source, so
 
 ## Point source from 2D runs
 
-**Spreading → 3D, point source** is offered for acoustic shot gathers in isotropic models. The section continues unchanged across the line. The source is a point and the receivers lie on the line, so amplitudes, wave shapes, multiples and ghosts are those of a 3D shot.
+**Spreading → 3D, point source** is offered for acoustic and elastic shot gathers in isotropic models without attenuation. The section continues unchanged across the line. The source is a point and the receivers lie on the line, so amplitudes, wave shapes, multiples and ghosts are those of a 3D shot.
 
 The 3D pressure on the line is an integral of 2D pressures over the wavenumber *k* across the line:
 
@@ -125,7 +125,30 @@ Along a path of travel time *t* the integrand now falls smoothly, close to *exp(
 
 The picture in the README uses a larger dome with 6 runs. The misfit is 0.3%. A line source misses by 73% after the best single gain, and by 6.7% after the usual correction with a half derivative and the square root of time. On one processor core the 3D grid took about 6 s and the 2D runs 0.4 s. The 3D grid needs 86 times more cells.
 
-Receivers off the line, elastic waves and anisotropic models are not covered. The 3D window runs acoustic and elastic waves on a full grid.
+### Elastic waves
+
+The elastic equations contain *k* both squared and to the first power. Write the velocity across the line as *v_y = −k·w* and the two shear stresses across it as *σ_xy = −k·a* and *σ_yz = −k·b*. Then only *k²* is left, and it becomes *β ∂/∂t* as above:
+
+    ρ ∂t w  = ∂x a + ∂z b + σ_yy
+    ρ ∂t vx = ∂x σ_xx + ∂z σ_xz − βμ (∂x w + vx)
+    ρ ∂t vz = ∂x σ_xz + ∂z σ_zz − βμ (∂z w + vz)
+    ∂t a = μ (∂x w + vx),   ∂t b = μ (∂z w + vz)
+
+The normal stresses take the strain rate *−β ∂t w* across the line. At a free surface *b* is zero. The explosion acts on all three normal stresses, and pressure is minus their mean. A vertical force is a point force in newtons, instead of newtons per metre along the line. Velocities close to the shot depend on short travel times, so the weights cover a wider range and a shot takes 5 to 14 runs.
+
+`node tests/wave-point-elastic.mjs` and `node tests/wave-volume-elastic-layers.mjs` check the result:
+
+| Check | RMS misfit |
+|---|---|
+| Explosion in uniform rock against the exact solution, 400 and 1100 m away | 0.2 to 0.6% |
+| The same, 100 m away | 0.9% pressure, 1.9% velocity |
+| Vertical force in uniform rock against the exact solution of Stokes | 0.5 to 0.9% |
+| Force on layered land with a free surface, against the 3D elastic engine on the same grid, 7 runs | 0.3% |
+| Explosion in water over layered rock, receivers above the seabed, the same comparison | 0.6 to 1.5% |
+
+A source or receiver within a cell or two of the surface or the seabed depends on the grid spacing, in 2D as in 3D. On different grids the seabed records differ by about 4 to 8%.
+
+Receivers off the line, attenuation and anisotropic models are not covered. The 3D window runs acoustic and elastic waves on a full grid.
 
 Integrating 2D runs over *k* is known as 2.5D modelling, for example Song and Williamson (1995, Geophysics 60, 784–795). A related [damping method](https://academic.oup.com/gji/article/133/1/111/590457) (Geophysical Journal International 133, 111) damps time in the frequency domain and still sums over *k*. Here the fade takes the place of *k²*, and the runs are ordinary 2D runs in time.
 

@@ -37,13 +37,13 @@ ${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}${slots}let x=${
  if(sx<NONE){${edge('e2','mx','x',0,'i',d('U','S'))}p-=K*E*y;r-=K*G*y;}if(sz<NONE){${edge('e3','mz','z',0,'j',d('W',1))}p-=K*G*y;r-=K*y;}$P[k]=p;$R[k]=r;}`;
  }
  if(kind==='elastic'){
-  const {tilt,lossy,rowsT,rowsW,rowsN,mirror}=q,general=tilt||lossy,at=free?'if(j<4){':'if(false){',v=[1225,-245,49,-5].map(w=>f(w/2048)),between=(name,o,s)=>'('+v.map((w,n)=>`${w}*($${name}[k+${o}*${s}+${n}*${s}]+$${name}[k+${o}*${s}-${n+1}*${s}])`).join('+')+')';
+  const {tilt,lossy,point,rowsT,rowsW,rowsN,mirror}=q,general=tilt||lossy||point,at=free?'if(j<4){':'if(false){',v=[1225,-245,49,-5].map(w=>f(w/2048)),between=(name,o,s)=>'('+v.map((w,n)=>`${w}*($${name}[k+${o}*${s}+${n}*${s}]+$${name}[k+${o}*${s}-${n+1}*${s}])`).join('+')+')';
   // Half-node sums along z, with their mirrored rows below a free surface.
   const level=(name,into,forward)=>free?`if(j<4){$${into}[k]=${into}rows(b,z,j);}else{$${into}[k]=${between(name,forward?1:0,1)};}`:`$${into}[k]=${between(name,forward?1:0,1)};`;
   const strain=`let surfaceX=bw(&U+z,S);let added=t.change*$pushed[i];let top=added/@stiff[i]-@surface[i]*surfaceX;var ex=bw(&U+k,S);var ez=bw(&W+k,1);var eg=fw(&W+k,S);
- ${free?`if(j<4){eg+=nearN(b,z,j);ez=nearW(b,z,j);if(j==0){ez=${general?'top':'0.'};}if(j==1){ez-=top/22.;}}else{eg+=fw(&U+k,1);}`:'eg+=fw(&U+k,1);'}`;
+ ${free?`if(j<4){eg+=nearN(b,z,j);ez=nearW(b,z,j);if(j==0){ez=${general?'top':'0.'};}if(j==1){ez-=${point?'(top-@surface[i]*$EY[z])':'top'}/22.;}}else{eg+=fw(&U+k,1);}`:'eg+=fw(&U+k,1);'}`;
   const push=free?'if(j==0){B+=added;A+=@surface[i]*added;}':'';
-  body=near('nearT','T',rowsT)+near('nearB','B',rowsN)+near('nearN','U',rowsN)+near('nearW','W',rowsW)+(tilt&&free?near('Y2rows','Y1',mirror[0])+near('Q2rows','Q1',mirror[1])+(lossy?near('Y4rows','Y3',mirror[0])+near('Q4rows','Q3',mirror[1]):''):'')+`
+  body=(point?near('nearD','D',rowsT)+near('nearV','V',rowsN):'')+near('nearT','T',rowsT)+near('nearB','B',rowsN)+near('nearN','U',rowsN)+near('nearW','W',rowsW)+(tilt&&free?near('Y2rows','Y1',mirror[0])+near('Q2rows','Q1',mirror[1])+(lossy?near('Y4rows','Y3',mirror[0])+near('Q4rows','Q3',mirror[1]):''):'')+`
 ${grid}fn velocity(@builtin(global_invocation_id)g:vec3u){${start}${slots}let ax=fw(&A+k,S);let tx=bw(&T+k,S);var tz=0.;var bz=0.;${at}tz=nearT(b,z,j);bz=nearB(b,z,j);}else{tz=bw(&T+k,1);bz=fw(&B+k,1);}
  let mu=@bx[k];let mw=@bz[k];var u=$U[k]+mu*(ax+tz);var w=$W[k]+mw*(tx+bz);
  if(sx<NONE){{${edge('e0','mx','x',1,'i','ax')}u=@xc1[i]*(u+mu*y);}{${edge('e1','mx','x',0,'i','tx')}w=@xc0[i]*(w+mw*y);}}
@@ -52,12 +52,21 @@ ${grid}fn strain(@builtin(global_invocation_id)g:vec3u){${start}${slots}${strain
  if(sx<NONE){{${edge('e4','mx','x',0,'i','bw(&U+k,S)')}ex+=y;}{${edge('e5','mx','x',1,'i','fw(&W+k,S)')}eg+=y;}}
  if(sz<NONE){{${edge('e6','mz','z',0,'j','bw(&W+k,1)')}ez+=y;}{${edge('e7','mz','z',1,'j','fw(&U+k,1)')}eg+=y;}}$EX[k]=ex;$EZ[k]=ez;$EG[k]=eg;
  ${tilt?`$Y1[k]=@s55[k]*eg;var c=@k15[k]*ex+@k35[k]*ez;${free?'if(j==0){c+=added*@pull[i];}':''}$Q1[k]=c;`:''}${tilt&&lossy?'$Y3[k]=@t55[k]*eg;$Q3[k]=@j15[k]*ex+@j35[k]*ez;':''}}
+${point?`
+// Point source: the wave across the line and half of the fade, then the other half and the shear stresses across the line.
+${grid}fn before(@builtin(global_invocation_id)g:vec3u){${start}$V[k]+=@push2[k]*($Q[k]+$Y[k]);$U[k]*=1.-$fade[0]*@mx2[k];$W[k]*=1.-$fade[0]*@mz2[k];}
+${grid}fn after(@builtin(global_invocation_id)g:vec3u){${start}${slots}var x=fw(&V+k,S);var v=0.;${at}v=nearV(b,z,j);}else{v=fw(&V+k,1);}
+ if(sx<NONE){${edge('e8','mx','x',1,'i','fw(&V+k,S)')}x+=y;}if(sz<NONE){${edge('e9','mz','z',1,'j','fw(&V+k,1)')}v+=y;}
+ let p=$fade[0]*@mx2[k];let u=($U[k]-p*(x+$XO[k]))/(1.+p);$U[k]=u;$XO[k]=x;$C[k]+=@Kx[k]*(x+u);
+ let q=$fade[0]*@mz2[k];let w=($W[k]-q*(v+$ZO[k]))/(1.+q);$W[k]=w;$ZO[k]=v;$D[k]+=@Kz[k]*(v+w);}`:''}
 ${tilt?`${grid}fn turn(@builtin(global_invocation_id)g:vec3u){${start}${level('Y1','Y2',false)}${level('Q1','Q2',true)}${lossy?level('Y3','Y4',false)+level('Q3','Q4',true):''}}`:''}
-${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}let ex=$EX[k];let ez=$EZ[k];let eg=$EG[k];var A=$A[k];var B=$B[k];var T=$T[k];let added=t.change*$pushed[i];${push}
+${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}${point?slots:''}let ex=$EX[k];let ez=$EZ[k];let eg=$EG[k];var A=$A[k];var B=$B[k];var T=$T[k];let added=t.change*$pushed[i];${push}
  A+=@K11[k]*ex+@K13[k]*ez;B+=@K13[k]*ex+@K33[k]*ez;T+=@K55[k]*eg;${tilt?`let n=${between('Y2',0,'S')};A+=@k15[k]*n;B+=@k35[k]*n;T+=@s55[k]*${between('Q2',1,'S')};`:''}
  ${lossy?`var ra=@L11[k]*ex+@L13[k]*ez;var rb=@L13[k]*ex+@L33[k]*ez;var rt=@L55[k]*eg;${tilt?`let l=${between('Y4',0,'S')};ra+=@j15[k]*l;rb+=@j35[k]*l;rt+=@t55[k]*${between('Q4',1,'S')};`:''}
  ${['A','B','T'].map((s,n)=>[0,1,2].map(l=>`{let o=$m${3*n+l}[k];let v=${f(q.decay[l])}*o+${f(q.gain[l])}*r${s.toLowerCase()};$m${3*n+l}[k]=v;${s}-=.5*(o+v);}`).join('')).join('')}`:''}
- let c=@xc0[i]*@zc0[j];$A[k]=c*A;$B[k]=c*B;$T[k]=@xc1[i]*@zc1[j]*T;}`:`
+ let c=@xc0[i]*@zc0[j];${point?`var n=bw(&C+k,S);${at}n+=nearD(b,z,j);}else{n+=bw(&D+k,1);}
+ if(sx<NONE){${edge('e10','mx','x',0,'i','bw(&C+k,S)')}n+=y;}if(sz<NONE){${edge('e11','mz','z',0,'j','bw(&D+k,1)')}n+=y;}
+ let f=$fade[0]*@half2[k];let s=$Q[k]+$Y[k]+n;let v=($Y[k]+@k12[k]*ex+@k13[k]*ez-@s22[k]*f*s)/(1.+@s22[k]*f);let e=-f*(s+v);$EY[k]=e;$Y[k]=c*v;A+=@s12[k]*e;B+=@K13[k]*e;$Q[k]=n;`:''}$A[k]=c*A;$B[k]=c*B;$T[k]=@xc1[i]*@zc1[j]*T;}`:`
 ${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}${slots}${strain}var A=$A[k];var B=$B[k];var T=$T[k];${push}A+=@K11[k]*ex+@K13[k]*ez;B+=@K13[k]*ex+@K33[k]*ez;T+=@K55[k]*eg;
  if(sx<NONE){{${edge('e4','mx','x',0,'i','bw(&U+k,S)')}A=@xc0[i]*(A+@K11[k]*y);B=@xc0[i]*(B+@K13[k]*y);}{${edge('e5','mx','x',1,'i','fw(&W+k,S)')}T=@xc1[i]*(T+@K55[k]*y);}}
  if(sz<NONE){{${edge('e6','mz','z',0,'j','bw(&W+k,1)')}A=@zc0[j]*(A+@K13[k]*y);B=@zc0[j]*(B+@K33[k]*y);}{${edge('e7','mz','z',1,'j','fw(&U+k,1)')}T=@zc1[j]*(T+@K55[k]*y);}}$A[k]=A;$B[k]=B;$T[k]=T;}`)+`
@@ -83,7 +92,7 @@ ${columns} source(@builtin(global_invocation_id)g:vec3u){let q=g.x+g.y*4194240;i
 // Traces played backwards, between their samples.
 ${columns} inject(@builtin(global_invocation_id)g:vec3u){let q=g.x+g.y*4194240;if(q>=t.sources){return;}let s=src[q];let o=s.z+t.sample;let u=t.frac;let a=series[o-1];let b=series[o];let c=series[o+1];let d=series[o+2];
  let v=bitcast<f32>(s.y)*(b+.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a))));${feed}}
-${grid}fn film(@builtin(global_invocation_id)g:vec3u){if(g.x>=${q.mz}u||g.y>=${q.mx}u){return;}let k=(g.y*${q.step}u+${q.n+4}u)*S+4+g.x*${q.step}u+${q.top}u;${q.blend?`var v=0.;for(var s=0u;s<${q.blend}u;s++){let b=s*STRIDE;v+=en[s]*${picture};}`:`let b=0u;let v=${picture};`}movie[t.frame*${q.mx*q.mz}u+g.y*${q.mz}u+g.x]=v;}
+${grid}fn film(@builtin(global_invocation_id)g:vec3u){if(g.x>=${q.mz}u||g.y>=${q.mx}u){return;}let k=(g.y*${q.step}u+${q.n+4}u)*S+4+g.x*${q.step}u+${q.top}u;${q.blend?`var v=0.;for(var s=0u;s<${q.blend}u;s++){let b=s*STRIDE;v+=en[${q.weights}u+s]*${picture};}`:`let b=0u;let v=${picture};`}movie[t.frame*${q.mx*q.mz}u+g.y*${q.mz}u+g.x]=v;}
 `+body).replace(/\$(\w+)\[/g,(_,k)=>{if(!(k in own))throw Error('No array '+k);return 'F[b+'+own[k]+'u+'}).replace(/&(?!&)(\w+)\b/g,(_,k)=>{if(!(k in own))throw Error('No array '+k);return 'b+'+own[k]+'u'}).replace(/@(?!compute|workgroup|builtin|group|binding)(\w+)\[/g,(_,k)=>{if(!(k in shared))throw Error('No array '+k);return 'F['+shared[k]+'u+'});
 }
 /* Runs shots that share a plan. kind: acoustic, aniso or elastic. solve(shot, receivers, extra) calls the CPU solver with prepare.
@@ -96,7 +105,8 @@ async function waveGPURun(kind,p,solve,shots,progress=()=>{},check=()=>{}){
   const part=shots.slice(from,from+size),r=await waveGPUBatch(gpu,kind,p,part,part.map((s,i)=>from+i?solve(s,kind==='aniso'?null:first):first),f=>progress((from+f*part.length)/shots.length),check);r.results.forEach((q,i)=>out[from+i]=q);bytes=Math.max(bytes,r.bytes);
  }
  // An elastic shot whose energy grew runs again with firmer edges, like on the CPU.
- for(let firm=1;firm<3;firm++){const again=out.flatMap((q,i)=>q.grew?[i]:[]);if(!again.length)break;const r=await waveGPURun(kind,p,s=>solve({...s,firm}),again.map(i=>({...shots[i],firm})),()=>{},check);if(firm===2&&r.results.some(q=>q.grew))throw Error('The wavefield became unstable. Raise the slowest velocity or reduce contrasts.');again.forEach((i,n)=>out[i]={...r.results[n],firm})}
+ for(let firm=1;firm<3;firm++){let again=out.flatMap((q,i)=>q.grew?[i]:[]);if(!again.length)break;// Runs that add up in one film repeat together.
+  if(shots[0].weight)again=[...shots.keys()];const r=await waveGPURun(kind,p,s=>solve({...s,firm}),again.map(i=>({...shots[i],firm})),()=>{},check);if(firm===2&&r.results.some(q=>q.grew))throw Error('The wavefield became unstable. Raise the slowest velocity or reduce contrasts.');again.forEach((i,n)=>out[i]={...r.results[n],firm})}
  return {results:out,bytes};
 }
 async function waveGPUBatch(gpu,kind,p,shots,made,progress,check){
@@ -112,14 +122,15 @@ async function waveGPUBatch(gpu,kind,p,shots,made,progress,check){
  const gap=a.gap,frames=gap?Math.min(shots[0].frames+1,Math.floor((ns-1)/gap)+1):0,watch=a.watch||0,looks=watch?Math.floor(nt/watch)+1:0;
  // Runs with a weight add up in the film.
  const blend=shots[0].weight?shots.filter(s=>s.frames).length:0;
- const code=waveGPUCode(kind,{...a,blend,shared,own,stride,shots:count}),names=['readA','source',...(inject?['inject']:[]),...(frames?['film']:[]),'velocity','stress',...(kind!=='elastic'&&p.free?['mirrorA','mirrorB']:[]),...(kind==='elastic'?['readB','readC','energyA','energyB',...(p.tilt||p.lossy?['strain']:[]),...(p.tilt?['turn']:[])]:[])];
+ const code=waveGPUCode(kind,{...a,blend,weights:(looks+X)*count,shared,own,stride,shots:count}),names=['readA','source',...(inject?['inject']:[]),...(frames?['film']:[]),'velocity','stress',...(kind!=='elastic'&&p.free?['mirrorA','mirrorB']:[]),...(kind==='elastic'?['readB','readC','energyA','energyB',...(p.tilt||p.lossy||p.point?['strain']:[]),...(p.point?['before','after']:[]),...(p.tilt?['turn']:[])]:[])];
  device.pushErrorScope('validation');device.pushErrorScope('out-of-memory');let result;
  try{
   let stages=gpu.compiled.get(names+code);
   if(!stages){const module=device.createShaderModule({code}),layout=device.createPipelineLayout({bindGroupLayouts:[gpu.layout,gpu.step]});stages=Object.fromEntries(await Promise.all(names.map(async name=>[name,await device.createComputePipelineAsync({layout,compute:{module,entryPoint:name}})])));if(gpu.compiled.size>12)gpu.compiled.clear();gpu.compiled.set(names+code,stages)}
   const make=(size,usage=B.STORAGE|B.COPY_DST|B.COPY_SRC)=>{const b=device.createBuffer({size:Math.max(16,Math.ceil(size/4)*4),usage});all.push(b);return b},put=(b,v,at=0)=>{for(let o=0;o<v.byteLength;o+=67108864)device.queue.writeBuffer(b,at+o,v.buffer,v.byteOffset+o,Math.min(67108864,v.byteLength-o))},filled=v=>{const b=make(v.byteLength);put(b,v);return b};
   if(Math.max(place,traces)*4>gpu.most)throw Error('This grid is too large for the GPU');
-  const F=make(place*4),tr=make(traces*4),movie=make(frames*a.mx*a.mz*4),en=blend?filled(Float32Array.from(shots,s=>s.weight)):make((looks+X)*count*4),buffers=[F,filled(Uint32Array.from(taps)),filled(Uint32Array.from([...plain,...moving])),tr,movie,filled(src),filled(a.series||new Float32Array(4)),en],steps=make(65536,B.UNIFORM|B.COPY_DST);
+  const F=make(place*4),tr=make(traces*4),movie=make(frames*a.mx*a.mz*4),en=make((looks+X)*count*4+(blend?count*4:0)),buffers=[F,filled(Uint32Array.from(taps)),filled(Uint32Array.from([...plain,...moving])),tr,movie,filled(src),filled(a.series||new Float32Array(4)),en],steps=make(65536,B.UNIFORM|B.COPY_DST);
+  if(blend)put(en,Float32Array.from(shots,s=>s.weight),(looks+X)*count*4);
   for(const [k,v] of Object.entries(a.shared))put(F,v,shared[k]*4);made.forEach((m,s)=>{for(const [k,v] of Object.entries(m.start||{}))put(F,v,(s*stride+own[k])*4)});
   const group=device.createBindGroup({layout:gpu.layout,entries:buffers.map((buffer,binding)=>({binding,resource:{buffer}}))}),stepGroup=device.createBindGroup({layout:gpu.step,entries:[{binding:0,resource:{buffer:steps,size:48}}]});
   const data=new ArrayBuffer(65536),ints=new Uint32Array(data),floats=new Float32Array(data),line=n=>[Math.min(65535,Math.ceil(n/64)),Math.ceil(n/4194240)],whole=[Math.ceil(Z/16),Math.ceil(X/8),count],cols=[Math.ceil(X/64),count],np=plain.length/4,nm=moving.length/4,elastic=kind==='elastic',film=[Math.ceil(a.mz/16),Math.ceil(a.mx/8)];
@@ -133,8 +144,8 @@ async function waveGPUBatch(gpu,kind,p,shots,made,progress,check){
     const looking=watch&&t>2*lead&&t%watch===0;floats.set([amp,frac,change],e);ints.set([sample,shown?j/gap:0,looking?t/watch:0,np,nm,active],e+3);pass.setBindGroup(1,stepGroup,[q*256]);
     if(shown)run('film',film);if(read){run('readA',line(np));if(elastic)run('readB',line(nm))}
     if(t===nt&&!elastic)continue;
-    if(!elastic&&p.free)run('mirrorA',cols);run('velocity',whole);
-    if(elastic){if(a.force&&amp&&active)run('source',line(active));if(read)run('readC',line(nm));if(looking){run('energyA',[Math.ceil(X/48),count]);run('energyB',[count])}if(t===nt)continue;if(p.tilt||p.lossy)run('strain',whole);if(p.tilt)run('turn',whole)}
+    if(!elastic&&p.free)run('mirrorA',cols);if(p.point&&elastic)run('before',whole);run('velocity',whole);
+    if(elastic){if(a.force&&amp&&active)run('source',line(active));if(p.point)run('after',whole);if(read)run('readC',line(nm));if(looking){run('energyA',[Math.ceil(X/48),count]);run('energyB',[count])}if(t===nt)continue;if(p.tilt||p.lossy||p.point)run('strain',whole);if(p.tilt)run('turn',whole)}
     else if(p.free)run('mirrorB',cols);
     run('stress',whole);if(amp&&!a.force&&active)run(inject?'inject':'source',line(active));
    }

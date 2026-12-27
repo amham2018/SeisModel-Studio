@@ -2,7 +2,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const read=n=>readFile(new URL('../src/'+n,import.meta.url),'utf8'),code=(await Promise.all(['wave-kernel.js','wave-model.js','wave-elastic.js','wave-gpu.js'].map(read))).join('\n');
+const read=n=>readFile(new URL('../src/'+n,import.meta.url),'utf8'),code=(await Promise.all(['wave-kernel.js','wave-model.js','wave-point.js','wave-elastic.js','wave-gpu.js'].map(read))).join('\n');
 const browser=await chromium.launch({args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan']}),p=await browser.newPage();p.on('pageerror',e=>console.log(e.message));if(process.env.TIMES)p.on('console',m=>console.log(m.text()));
 await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));await p.goto('http://localhost/');
 if(!await p.evaluate(async()=>!!await navigator.gpu?.requestAdapter())){assert(!process.env.REQUIRE_WEBGPU,'WebGPU is required');console.log('No WebGPU adapter, GPU test skipped');await browser.close();process.exit(0)}
@@ -20,6 +20,11 @@ const out=await p.evaluate(async()=>{
   for(const tilt of [false,true]){
    const q=wavePlan({...base,vmax:3200,free,aniso:true}),vp=fill(q,(x,z)=>deep(x,z)?2600:1500),rho=fill(q,(x,z)=>deep(x,z)?2.3:1),aniso={eps:fill(q,(x,z)=>deep(x,z)?.2:0),delta:fill(q,(x,z)=>deep(x,z)?.08:0),dip:tilt?fill(q,(x,z)=>deep(x,z)?.4:0):null};
    if(free||tilt)await compare((tilt?'TTI':'VTI')+', '+(free?'free surface':'absorbing top'),'aniso',q,o=>waveSolveAniso(q,vp,rho,{...aniso,...o}),[{shot:{x:q.nx>>1,z:3},receivers:spread(q,4),frames:12},{shot:{x:20.5,z:4},receivers:spread(q,4)}]);
+  }
+  for(const [name,type,z] of [['Elastic point source','explosion',3],['Elastic point source, force on top','force',0]]){
+   if(!free&&type==='force')continue;const q={...wavePlan({...base,width:300,depth:220,vmin:800,vmax:2700,freq:6,record:.36,free,elastic:true}),point:true},wet=type==='explosion'&&free,signature=wavePointSource(q,type==='force'),mid=q.nx>>1;
+   const model=elasticModel(q,(i,z)=>{const d=z>90+i*q.h*.1;return wet&&!d?elasticMaterial(1500,0,1000):elasticMaterial(d?2600:1600,d?1400:800,d?2300:1900)});
+   await compare(name+', '+(free?'free surface':'absorbing top'),'elastic',q,o=>waveSolveElastic({...q,fade:o.fade},model,o),[{shot:{x:mid,z,type},receivers:spread(q,1),frames:8,fade:1e-6,signature},{shot:{x:mid/2+.4,z,type},receivers:spread(q,z?0:2),fade:2e-5,signature}]);
   }
   for(const [name,tilt,lossy,type,z] of [['Elastic',false,false,'explosion',3],['Elastic, force on top',false,false,'force',0],['Elastic TTI',true,false,'explosion',4],['Elastic with attenuation',false,true,'force',2],['Elastic TTI with attenuation, force on top',true,true,'force',0]]){
    if(!free&&!tilt&&type==='force')continue;

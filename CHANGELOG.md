@@ -1,5 +1,13 @@
 # Changelog
 
+## v10.21.0 — Point sources for elastic waves
+
+- **Spreading: 3D, point source** now works for **elastic** shot gathers. P, S, converted and surface waves get the amplitudes and shapes of a real 3D shot over the section, for pressure, vertical and horizontal velocity.
+- The source is an explosion or a vertical force in newtons. It takes 5 to 14 runs in 2D per shot, on the CPU or the GPU.
+- On the same grid it differs from the full 3D elastic engine by 0.3% on land and by 0.6 to 1.5% at a seabed.
+- SEG-Y text headers of elastic shots now name the source. Before, the line was cut off.
+- It is not offered with attenuation or in anisotropic models.
+
 ## v10.20.0 — 3D waves from a few 2D runs
 
 - **Wave equation** has a new choice, **Spreading: 3D, point source**. The shot gather then has the amplitudes and wave shapes of a real 3D shot over the section, instead of those of a 2D line source.

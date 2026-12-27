@@ -51,7 +51,7 @@ function waveCompiled(floats){
   const bytes=Uint8Array.from(atob(waveKernel),c=>c.charCodeAt(0));
   const kernels=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env:{memory}}).exports;
   let next=start;
-  return {velocity:kernels.velocity,fading:kernels.fading,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,absorb:kernels.absorb,elasticVelocity:kernels.elasticVelocity,elasticStress:kernels.elasticStress,elasticAbsorb:kernels.elasticAbsorb,...Object.fromEntries(['Strain','Hooke','Times','Between','Memory'].map(k=>['elastic'+k,kernels['elastic'+k]])),array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
+  return {velocity:kernels.velocity,fading:kernels.fading,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,absorb:kernels.absorb,elasticDiff:kernels.elasticDiff,sideWave:kernels.sideWave,sideShear:kernels.sideShear,sideStress:kernels.sideStress,elasticVelocity:kernels.elasticVelocity,elasticStress:kernels.elasticStress,elasticAbsorb:kernels.elasticAbsorb,...Object.fromEntries(['Strain','Hooke','Times','Between','Memory'].map(k=>['elastic'+k,kernels['elastic'+k]])),array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
  }catch{return null;}
 }
 

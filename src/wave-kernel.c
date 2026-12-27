@@ -228,3 +228,43 @@ void elasticMemory(int S,int i0,int i1,int j0,int j1,F T,R R0,F M1,F M2,F M3,flo
   }
  }
 }
+// Terms of a point source, see src/wave-point.js. Difference of F along D into O, or added to it. half = 1 for half nodes.
+__attribute__((export_name("elasticDiff")))
+void elasticDiff(int S,int i0,int i1,int j0,int j1,R F0,F O,int D,int half,int add){
+ const float s=add?1:0;
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;R f=F0+o+(half?D:0);F t=O+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++)t[j]=s*t[j]+BW(f,D);
+ }
+}
+// Before the velocity step: the wave across the line, and the first half of the fade.
+__attribute__((export_name("sideWave")))
+void sideWave(int S,int i0,int i1,int j0,int j1,F V,R Q,R Y,R G,F U,F W,R mx,R mz,float f){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;F v=V+o;R q=Q+o;R y=Y+o;R g=G+o;F u=U+o;F w=W+o;R a=mx+o;R b=mz+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){const float n=v[j]+g[j]*(q[j]+y[j]);v[j]=CLEAN(n);u[j]*=1-f*a[j];w[j]*=1-f*b[j];}
+ }
+}
+// After it: the second half, and one shear stress across the line. X and P: difference of the wave now and a step ago.
+__attribute__((export_name("sideShear")))
+void sideShear(int S,int i0,int i1,int j0,int j1,F U,F C,R X,R P,R K,R M,float f){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;F u=U+o;F c=C+o;R x=X+o;R p=P+o;R k=K+o;R m=M+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){const float s=f*m[j],n=(u[j]-s*(x[j]+p[j]))/(1+s),t=c[j]+k[j]*(x[j]+n);u[j]=CLEAN(n);c[j]=CLEAN(t);}
+ }
+}
+// Strain E and stress Y across the line, and what they add to the stresses in the plane. Q turns from the old sum into N.
+__attribute__((export_name("sideStress")))
+void sideStress(int S,int i0,int i1,int j0,int j1,F A,F B,F Y,F Q,F E,R N,R X,R Z,R k12,R k13,R s12,R s13,R s22,R r,float f){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;F a=A+o;F b=B+o;F y=Y+o;F q=Q+o;F e=E+o;R n=N+o;R x=X+o;R z=Z+o;R c=k12+o;R d=k13+o;R l=s12+o;R m=s13+o;R h=s22+o;R g=r+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const float w=f*g[j],s=q[j]+y[j]+n[j],v=(y[j]+c[j]*x[j]+d[j]*z[j]-h[j]*w*s)/(1+h[j]*w),t=-w*(s+v);
+   e[j]=t;y[j]=CLEAN(v);a[j]+=l[j]*t;b[j]+=m[j]*t;q[j]=CLEAN(n[j]);
+  }
+ }
+}

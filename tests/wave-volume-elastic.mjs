@@ -3,7 +3,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const read=n=>readFile(new URL('../src/'+n,import.meta.url),'utf8'),code=(await Promise.all(['wave-kernel.js','volume-kernel.js','wave-model.js','wave-elastic.js','wave-volume.js','wave-volume-gpu.js','wave-volume-elastic.js'].map(read))).join('\n');
+const read=n=>readFile(new URL('../src/'+n,import.meta.url),'utf8'),code=(await Promise.all(['wave-kernel.js','volume-kernel.js','wave-model.js','wave-point.js','wave-elastic.js','wave-volume.js','wave-volume-gpu.js','wave-volume-elastic.js'].map(read))).join('\n');
 const names=process.env.ONLY?.split(',')||['water','stokes'],browser=await chromium.launch({args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan']});
 const cases={
  async water(){
@@ -43,6 +43,11 @@ const cases={
   const place=i=>w.pad+i*q.hx/w.h,flat=elasticModel(w,(i,z)=>elasticMaterial(...at(z))),two=waveSolveElastic(w,flat,{shot:{x:place(shot.x),z:sz*k,type},receivers:xs.map(i=>({x:place(i),z:rz*k}))});
   const ends=j=>Math.sin(Math.PI/2*Math.min(1,(Math.min(j,q.ny-1-j)+.5)/(q.ny/5)))**2,rows=[],sum=new Float32Array(xs.length*q.ns);
   ['Pressure','Vertical','Along X'].forEach((name,c)=>{if(name==='Pressure'&&!rz)return;sum.fill(0);xs.forEach((_,a)=>{for(let j=0;j<q.ny;j++){const o=(c*receivers.length+a*q.ny+j)*q.ns;for(let t=0;t<q.ns;t++)sum[a*q.ns+t]+=r.traces[o+t]*q.hy*ends(j)}});rows.push([name+(sea?', seabed':', free surface'),far(sum,two.traces.subarray(c*xs.length*q.ns,(c+1)*xs.length*q.ns)),.06])});
+  // Point sources from 2D runs give the 3D record on the line itself. Source and receivers lie a cell or two from the surface and
+  // the seabed, where both engines depend on the spacing, so these runs use the spacing of the 3D grid.
+  {const pp={...w,point:true,h:q.hx,hz:q.hz,nx:2*w.pad+q.nx,nz:q.nz};pp.cells=pp.nx*pp.nz;const place=i=>w.pad+i,k=1,c0=wavePointPlan({elastic:true,vmin:slow,vmax:2850,freq,record}),model=elasticModel(pp,(i,z)=>elasticMaterial(...at(z))),signature=wavePointSource(pp,type==='force'),n=xs.length,ns=q.ns,on=new Float32Array(3*n*ns),mine=new Float32Array(n*ns);
+   c0.fades.forEach((fade,i)=>waveSolveElastic({...pp,fade},model,{shot:{x:place(shot.x),z:sz*k,type},receivers:xs.map(i=>({x:place(i),z:rz*k})),signature}).traces.forEach((v,j)=>{on[j]+=c0.weights[i]*v}));
+   ['Pressure','Vertical','Along X'].forEach((name,c)=>{if(name==='Pressure'&&!rz)return;xs.forEach((_,a)=>mine.set(r.traces.subarray((c*receivers.length+a*q.ny+shot.y)*ns,(c*receivers.length+a*q.ny+shot.y+1)*ns),a*ns));rows.push([name+', '+c0.fades.length+' runs in 2D',far(on.subarray(c*n*ns,(c+1)*n*ns),mine),sea?.03:.01])});}
   const across=r.traces.subarray(3*receivers.length*q.ns);sum.fill(0);let most=0;xs.forEach((_,a)=>{for(let j=0;j<q.ny;j++)for(let t=0;t<q.ns;t++){const v=across[(a*q.ny+j)*q.ns+t];sum[a*q.ns+t]+=v;most=Math.max(most,Math.abs(v))}});rows.push(['Across the line it cancels',Math.max(...sum.map(Math.abs))/most,.01],['Edges stay at level',r.level,.5]);return rows;
  }};
 const go=async name=>{
