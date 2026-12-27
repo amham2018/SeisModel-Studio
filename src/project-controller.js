@@ -25,6 +25,7 @@ async function studioApplyProject(source, options = {}) {
         }
         const {c,nextBodies,nextFaults} = normalizeProject(JSON.parse(source));
         const picks=window.studioInterpretation.validate(c.interpretation);
+        const wells=window.studioWells.validate(c.wells);
         if (c.externalGrid && c.benchmarkGrid!==undefined) throw Error('Project contains conflicting grid sources');
         const nextRegional = regionalReadProject(c.regionalProject);
         // Before 10.4.2 a regional model ignored these settings. Older projects keep the result they had.
@@ -70,6 +71,7 @@ async function studioApplyProject(source, options = {}) {
         $('status').textContent = regionalWorkspaceActive ? ($('liveUpdate').checked?'Regional project loaded. Automatic generation queued.':'Regional project loaded. Create synthetics to apply.')
             : $('liveUpdate').checked ? 'Project loaded. Automatic generation queued.' : 'Project loaded. Generate to apply.';
         window.studioInterpretation.restore(picks, !!options.history);
+        window.studioWells.restore(wells);
         window.studioViews?.restore(c.bookmarks);
         window.studioLabSources.restoreRecipe(c.processing);
         projects.loaded(c,options);

@@ -31,7 +31,7 @@ async function studioLoadGrid(value){
     }
     return (await gridFiles.get(hash)).slice(+start,+start+Number(length));
 }
-</script><meta charset="utf-8"/><style>@layer pro,shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="10.8.0"/><title>SeisModel Studio: seismic modelling in the browser</title><meta name="description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><link rel="canonical" href="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:type" content="website"/><meta property="og:site_name" content="SeisModel Studio"/><meta property="og:title" content="SeisModel Studio: seismic modelling in the browser"/><meta property="og:description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><meta property="og:url" content="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:image" content="https://amham2018.github.io/SeisModel-Studio/docs/social.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Synthetic seismic section beside its earth model"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SeisModel Studio","softwareVersion":"10.8.0","applicationCategory":"Science","operatingSystem":"Any modern browser, Windows","url":"https://amham2018.github.io/SeisModel-Studio/","image":"https://amham2018.github.io/SeisModel-Studio/docs/social.png","description":"Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install.","author":{"@type":"Person","name":"Ameur Hamdane"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>
+</script><meta charset="utf-8"/><style>@layer pro,shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="10.9.0"/><title>SeisModel Studio: seismic modelling in the browser</title><meta name="description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><link rel="canonical" href="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:type" content="website"/><meta property="og:site_name" content="SeisModel Studio"/><meta property="og:title" content="SeisModel Studio: seismic modelling in the browser"/><meta property="og:description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><meta property="og:url" content="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:image" content="https://amham2018.github.io/SeisModel-Studio/docs/social.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Synthetic seismic section beside its earth model"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SeisModel Studio","softwareVersion":"10.9.0","applicationCategory":"Science","operatingSystem":"Any modern browser, Windows","url":"https://amham2018.github.io/SeisModel-Studio/","image":"https://amham2018.github.io/SeisModel-Studio/docs/social.png","description":"Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install.","author":{"@type":"Person","name":"Ameur Hamdane"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55}
 
@@ -84,7 +84,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation / <strong id="studioBuildVersion">v10.8.0</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation / <strong id="studioBuildVersion">v10.9.0</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -616,7 +616,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 <div id="sectionFooter"><p class="note" id="cursor">Hover to inspect / M to measure</p>
 <span id="sectionScale" hidden><canvas id="sectionBar" width="256" height="12" aria-label="Amplitude colors, negative to positive"></canvas><span id="scaleValue"></span></span></div>
 </section>
-<section class="model-section"><h2>Earth model / material properties</h2><div class="property-tabs" role="group" aria-label="Earth model property"><button type="button" data-property="velocity" aria-pressed="true">Vp</button><button type="button" data-property="shear" aria-pressed="false">Vs</button><button type="button" data-property="density" aria-pressed="false">Density</button><button type="button" data-property="impedance" aria-pressed="false">Impedance</button><button type="button" class="anisoProperty" data-property="epsilon" aria-pressed="false" title="Epsilon" hidden>ε</button><button type="button" class="anisoProperty" data-property="delta" aria-pressed="false" title="Delta" hidden>δ</button><button type="button" class="anisoProperty" data-property="dip" aria-pressed="false" hidden>Dip</button></div><details id="propertyDisplay"><summary>Property display<small>Palette &amp; zoom</small></summary><div class="toolbar velocity-tools"><div><label for="earthProperty">Display property</label><select id="earthProperty"><option value="velocity">Interval Vp (m/s)</option><option value="shear">S-wave velocity (m/s)</option><option value="density">Density (g/cm³)</option><option value="impedance">Acoustic impedance (MRayl)</option><option value="epsilon">Epsilon</option><option value="delta">Delta</option><option value="dip">Bed dip (°)</option></select></div><div><label for="vpPalette">Property palette</label><select id="vpPalette"><option value="original">Original velocity</option></select></div><div><label for="earthMin">Color minimum</label><input id="earthMin" type="number" step="any" value="1500"></div><div><label for="earthMax">Color maximum</label><input id="earthMax" type="number" step="any" value="5500"></div><div><button id="earthRangeReset" type="button" data-ui-role="tool">Reset color limits</button><small id="earthRangeInfo" aria-live="polite"></small></div><div><label for="vpZoomX">Horizontal zoom <output id="vpXValue">1×</output></label><input id="vpZoomX" type="range" min="1" max="20" step="0.25" value="1"></div><div><label for="vpZoomY">Vertical zoom <output id="vpYValue">1×</output></label><input id="vpZoomY" type="range" min="1" max="20" step="0.25" value="1"></div><div class="vp-buttons"><button id="vpPlus" type="button" data-ui-role="tool">Zoom +</button><button id="vpMinus" type="button" data-ui-role="tool">Zoom −</button><button id="vpReset" type="button" data-ui-role="tool">Fit / reset</button></div></div><p class="note">Scroll to zoom / drag to pan / double-click to reset. Shift / Alt + scroll: horizontal / vertical.</p></details><div class="studio-plot-frame"><canvas height="520" id="model" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p class="note" id="modelnote">Physical interval velocity palette and depth section.</p></section><section id="rdOutput" hidden><h2>Research results</h2><canvas id="rdPlot" width="1000" height="450"></canvas><pre id="rdReport" style="white-space:pre-wrap;font:inherit;font-size:.8rem"></pre></section><section id="dem48Results" hidden><h2>Particle mechanics simulation</h2><p class="note">Color: original lithology; darkening: fraction of broken incident bonds; red segments: broken bond endpoints. No stress tensor interpretation.</p><canvas id="dem48Canvas" width="1050" height="500" aria-label="Particle model with broken bonds"></canvas><p id="dem48Readout" class="note"></p></section><section id="sg47Results" hidden><h2>Structural model &amp; seismic tie</h2><p class="note">Click any section to synchronize distance and depth. Local depth convolution, optionally with lateral PSF proxy; not migrated shot data. Vertical axes: depth (m).</p><h3>Lithology / stratigraphy</h3><canvas id="sg47Geo" width="1050" height="390" aria-label="Structural lithology section"></canvas><h3>Synthetic seismic depth image</h3><canvas id="sg47Seis" width="1050" height="390" aria-label="Synthetic depth seismic"></canvas><details><summary>Velocity damage proxy</summary><canvas id="sg47Damage" width="1050" height="390" aria-label="Prescribed damage proxy"></canvas></details><h3>Linked well logs</h3><p id="sg47Readout" class="note"></p><canvas id="sg47Logs" width="1050" height="460" aria-label="Linked stratigraphy, elastic properties, damage and seismic"></canvas></section><section id="pre46Results" hidden><h2>Prestack gather results</h2><p id="pre46ResultSummary" class="note"></p><p class="note">Multiple gathers use consecutive inline bins starting at the selected inline bin, at the same crossline. The SEG-Y file holds every gather. The other exports and the AVA fit use the displayed one.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end"><label>Display<select id="pre46Display"><option selected value="color">Color amplitude</option><option value="gray">Grayscale amplitude</option><option value="wiggle">Wiggle (positive fill)</option><option value="wiggleNeg">Wiggle (negative fill)</option></select></label><label>Traces per gather<input id="pre46ToolbarTraces" type="number" min="2" max="221" step="1" value="21"></label><label>Number of gathers<input id="pre46GatherCount" type="number" min="1" max="16" step="1" value="1"></label><button id="pre46ApplySampling" type="button">Update gathers</button><label>View gather<select id="pre46GatherSelect" aria-label="Select generated gather"></select></label><label>Amplitude gain<input id="pre46Gain" type="range" min=".25" max="20" step=".25" value="1"></label><label><input id="pre46Boost" type="checkbox"> Enhance weak arrivals</label><label>Horizontal zoom<input id="pre46ZoomX" type="range" min="1" max="10" step=".25" value="1"></label><label>Time zoom<input id="pre46ZoomT" type="range" min="1" max="10" step=".25" value="1"></label><button id="pre46ResetView" type="button">Reset view</button></div><div class="studio-plot-frame"><canvas id="pre46Canvas" width="1050" height="650" style="touch-action:none;cursor:crosshair" aria-label="Interactive prestack gather, time increasing downwards"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><div style="display:flex;align-items:center;gap:8px"><span>−</span><span id="pre46Legend" style="width:140px;height:10px;border:1px solid #b8cad6"></span><span>+</span></div><p class="note" id="pre46DisplayInfo"></p><p class="note">Click a trace to select it; drag to pan when zoomed. Display controls never modify exported amplitudes.</p><h3>Selected trace</h3><label for="pre46Pick">Trace index</label><input id="pre46Pick" type="range" min="0" max="20" step="1" value="0"><p id="pre46Selected" class="note"></p><canvas id="pre46Trace" width="1050" height="210" aria-label="Selected prestack trace"></canvas><details id="pre46EventDetails"><summary>Event reference table</summary><div style="overflow:auto;max-height:320px"><table><thead><tr><th>Interface</th><th>Time (s)</th><th>Angle (°)</th><th>Offset (m)</th><th>PP</th><th>PS</th></tr></thead><tbody id="pre46EventRows"></tbody></table></div></details></section><section id="labResults" hidden><h2>Laboratory results</h2><div class="studio-plot-frame studio-lab-frame"><canvas id="labCanvas" width="1050" height="520" hidden></canvas><svg id="studioLabAxes" class="studio-native-axes" aria-hidden="true" focusable="false" style="display:none"></svg></div><pre id="labResultText" style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere"></pre></section><section id="studioRGBResults" hidden><h2 title="RGB spectral decomposition">RGB spectrum</h2><div class="studio-rgb-tools studio-rgb-navigation"><label>Display <select id="studioRGBSlice"><option value="inline">Inline</option><option value="crossline">Crossline</option><option value="horizontal">Depth slice</option></select></label><label><span id="studioRGBIndexLabel">Inline</span> <input id="studioRGBIndex" type="range" min="0" max="0" step="1" value="0"><output id="studioRGBIndexValue">—</output></label><button id="studioRGBRefresh" type="button">Refresh slice</button><button id="studioRGBExport" type="button">Export PNG</button></div><div class="studio-rgb-tools"><label>Red gain <input id="studioRGBGainR" type="range" min="0" max="2" step=".05" value="1"></label><label>Green gain <input id="studioRGBGainG" type="range" min="0" max="2" step=".05" value="1"></label><label>Blue gain <input id="studioRGBGainB" type="range" min="0" max="2" step=".05" value="1"></label><label><input id="studioRGBSeis" type="checkbox">Seismic overlay</label><label>Opacity <input id="studioRGBSeisOpacity" type="range" min="0" max="100" value="35"></label><label><input id="studioRGBVp" type="checkbox">Velocity overlay</label><label>Opacity <input id="studioRGBVpOpacity" type="range" min="0" max="100" value="30"></label></div><div class="studio-plot-frame"><canvas id="studioRGBCanvas" width="1050" height="520" aria-label="RGB spectral decomposition section"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p id="studioRGBReport" class="note"></p></section><section id="tunResults" hidden><h2>Resolution &amp; tuning results</h2><canvas id="tunSection" width="1000" height="420" aria-label="Synthetic wedge section"></canvas><canvas id="tunFigure" width="1200" height="780" style="width:100%;height:auto;background:#fff"></canvas><div id="tunTable" style="overflow:auto"></div><p class="note">Quarter wavelength is a conventional reference, not a universal resolution threshold. Peak-to-peak tuning depends on the chosen amplitude metric, wavelet and sampling. No noise, transmission losses, multiples or angle dependence are modeled.</p></section><footer class="app-footer studio-footer"><div class="footer-identity"><span>SeisModel Studio v10.8.0 / Experimental seismic modeling</span><strong>Created by Ameur Hamdane</strong><a href="#license">License</a></div><details id="references"><summary>References, documentation &amp; license</summary><div class="footer-docs"><p class="note">All 50 geological choices are custom structural styles or locally generated analogues, not original grids. Regional Angola, North Sea and Brazil presets are illustrative regional styles, not named benchmark datasets.</p><p><a href="https://wiki.seg.org/wiki/Open_data" rel="noopener" style="color:var(--accent)" target="_blank">Marmousi / Marmousi2, BP 2004 / 2007, Hess VTI, Sigsbee 2A, SEG/EAGE Salt &amp; Overthrust, F3 Netherlands</a></p><p><a href="https://seg.org/seam/open-data/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Phase I and Gulf deepwater benchmark context</a></p><p><a href="https://openfwi-lanl.github.io/docs/data.html" rel="noopener" style="color:var(--accent)" target="_blank">OpenFWI FlatVel, CurveVel, FlatFault, CurveFault, Kimberlina-CO2 and 3D Kimberlina</a></p><p><a href="https://seg.org/seam/foothills-model/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Foothills model</a></p><h3>Additional geological context</h3><p class="note">The 24 new structural, depositional, overburden and regional models are original procedural interpretations, not reproductions of published velocity grids. The following institutional resources provide general geological context, not numerical source data.</p><p><a href="https://www.usgs.gov/programs/energy-resources-program" rel="noopener" target="_blank">USGS Energy Resources Program — regional basin and petroleum geology context</a></p><p><a href="https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program" rel="noopener" target="_blank">USGS Coastal and Marine Hazards and Resources Program — marine geology and sedimentary processes</a></p><p><a href="https://www.usgs.gov/programs/volcano-hazards-program" rel="noopener" target="_blank">USGS Volcano Hazards Program — volcanic geology context</a></p><p><a href="https://www.usgs.gov/mission-areas/water-resources" rel="noopener" target="_blank">USGS Water Resources — karst and subsurface hydrology context</a></p><h3 title="Technical references">References</h3><p class="note">Format specifications and general scientific background; these links do not establish validation of the experimental implementation.</p><p><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html" target="_blank" rel="noopener">NumPy NPY file format</a></p><p><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a></p><p><a href="https://seg.org/technical-standards/" target="_blank" rel="noopener">SEG technical standards</a></p><p><a href="https://wiki.seg.org/wiki/Seismic_Data_Analysis" target="_blank" rel="noopener">SEG Wiki — Seismic Data Analysis</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener">MDN Web Workers</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank" rel="noopener">MDN File System API</a></p><h3>Seismic attribute methods</h3><p class="note">References provide methodological background for independent implementations and simplified proxies.</p><p><a href="https://doi.org/10.1190/1.1440994" target="_blank" rel="noopener">Taner, Koehler &amp; Sheriff (1979), Complex seismic trace analysis</a></p><p><a href="https://doi.org/10.1190/1.1444415" target="_blank" rel="noopener">Marfurt et al. (1998), 3-D seismic attributes using a semblance-based coherency algorithm</a></p><p><a href="https://doi.org/10.1190/1.1438295" target="_blank" rel="noopener">Partyka, Gridley &amp; Lopez (1999), Interpretational applications of spectral decomposition in reservoir characterization</a></p><p><a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick, Shanmugam &amp; Dinstein (1973), Textural features for image classification</a></p><h3>Project documentation</h3><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Practical tutorial and user guide — all workflow tabs</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ATTRIBUTES.md" target="_blank" rel="noopener">Advanced attribute methods</a></p><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/README.md" target="_blank" rel="noopener">User guide / README</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TEST-RESULTS.md" target="_blank" rel="noopener">Validation history</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ROADMAP.md" target="_blank" rel="noopener">Development roadmap</a></p><details id="license"><summary>Proprietary software / Copyright (c) 2026 Ameur Hamdane</summary><pre>SeisModel Studio — Proprietary Software
+<section class="model-section"><h2>Earth model / material properties</h2><div class="property-tabs" role="group" aria-label="Earth model property"><button type="button" data-property="velocity" aria-pressed="true">Vp</button><button type="button" data-property="shear" aria-pressed="false">Vs</button><button type="button" data-property="density" aria-pressed="false">Density</button><button type="button" data-property="impedance" aria-pressed="false">Impedance</button><button type="button" class="anisoProperty" data-property="epsilon" aria-pressed="false" title="Epsilon" hidden>ε</button><button type="button" class="anisoProperty" data-property="delta" aria-pressed="false" title="Delta" hidden>δ</button><button type="button" class="anisoProperty" data-property="dip" aria-pressed="false" hidden>Dip</button></div><details id="propertyDisplay"><summary>Property display<small>Palette &amp; zoom</small></summary><div class="toolbar velocity-tools"><div><label for="earthProperty">Display property</label><select id="earthProperty"><option value="velocity">Interval Vp (m/s)</option><option value="shear">S-wave velocity (m/s)</option><option value="density">Density (g/cm³)</option><option value="impedance">Acoustic impedance (MRayl)</option><option value="epsilon">Epsilon</option><option value="delta">Delta</option><option value="dip">Bed dip (°)</option></select></div><div><label for="vpPalette">Property palette</label><select id="vpPalette"><option value="original">Original velocity</option></select></div><div><label for="earthMin">Color minimum</label><input id="earthMin" type="number" step="any" value="1500"></div><div><label for="earthMax">Color maximum</label><input id="earthMax" type="number" step="any" value="5500"></div><div><button id="earthRangeReset" type="button" data-ui-role="tool">Reset color limits</button><small id="earthRangeInfo" aria-live="polite"></small></div><div><label for="vpZoomX">Horizontal zoom <output id="vpXValue">1×</output></label><input id="vpZoomX" type="range" min="1" max="20" step="0.25" value="1"></div><div><label for="vpZoomY">Vertical zoom <output id="vpYValue">1×</output></label><input id="vpZoomY" type="range" min="1" max="20" step="0.25" value="1"></div><div class="vp-buttons"><button id="vpPlus" type="button" data-ui-role="tool">Zoom +</button><button id="vpMinus" type="button" data-ui-role="tool">Zoom −</button><button id="vpReset" type="button" data-ui-role="tool">Fit / reset</button></div></div><p class="note">Scroll to zoom / drag to pan / double-click to reset. Shift / Alt + scroll: horizontal / vertical.</p></details><div class="studio-plot-frame"><canvas height="520" id="model" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p class="note" id="modelnote">Physical interval velocity palette and depth section.</p></section><section id="rdOutput" hidden><h2>Research results</h2><canvas id="rdPlot" width="1000" height="450"></canvas><pre id="rdReport" style="white-space:pre-wrap;font:inherit;font-size:.8rem"></pre></section><section id="dem48Results" hidden><h2>Particle mechanics simulation</h2><p class="note">Color: original lithology; darkening: fraction of broken incident bonds; red segments: broken bond endpoints. No stress tensor interpretation.</p><canvas id="dem48Canvas" width="1050" height="500" aria-label="Particle model with broken bonds"></canvas><p id="dem48Readout" class="note"></p></section><section id="sg47Results" hidden><h2>Structural model &amp; seismic tie</h2><p class="note">Click any section to synchronize distance and depth. Local depth convolution, optionally with lateral PSF proxy; not migrated shot data. Vertical axes: depth (m).</p><h3>Lithology / stratigraphy</h3><canvas id="sg47Geo" width="1050" height="390" aria-label="Structural lithology section"></canvas><h3>Synthetic seismic depth image</h3><canvas id="sg47Seis" width="1050" height="390" aria-label="Synthetic depth seismic"></canvas><details><summary>Velocity damage proxy</summary><canvas id="sg47Damage" width="1050" height="390" aria-label="Prescribed damage proxy"></canvas></details><h3>Linked well logs</h3><p id="sg47Readout" class="note"></p><canvas id="sg47Logs" width="1050" height="460" aria-label="Linked stratigraphy, elastic properties, damage and seismic"></canvas></section><section id="pre46Results" hidden><h2>Prestack gather results</h2><p id="pre46ResultSummary" class="note"></p><p class="note">Multiple gathers use consecutive inline bins starting at the selected inline bin, at the same crossline. The SEG-Y file holds every gather. The other exports and the AVA fit use the displayed one.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end"><label>Display<select id="pre46Display"><option selected value="color">Color amplitude</option><option value="gray">Grayscale amplitude</option><option value="wiggle">Wiggle (positive fill)</option><option value="wiggleNeg">Wiggle (negative fill)</option></select></label><label>Traces per gather<input id="pre46ToolbarTraces" type="number" min="2" max="221" step="1" value="21"></label><label>Number of gathers<input id="pre46GatherCount" type="number" min="1" max="16" step="1" value="1"></label><button id="pre46ApplySampling" type="button">Update gathers</button><label>View gather<select id="pre46GatherSelect" aria-label="Select generated gather"></select></label><label>Amplitude gain<input id="pre46Gain" type="range" min=".25" max="20" step=".25" value="1"></label><label><input id="pre46Boost" type="checkbox"> Enhance weak arrivals</label><label>Horizontal zoom<input id="pre46ZoomX" type="range" min="1" max="10" step=".25" value="1"></label><label>Time zoom<input id="pre46ZoomT" type="range" min="1" max="10" step=".25" value="1"></label><button id="pre46ResetView" type="button">Reset view</button></div><div class="studio-plot-frame"><canvas id="pre46Canvas" width="1050" height="650" style="touch-action:none;cursor:crosshair" aria-label="Interactive prestack gather, time increasing downwards"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><div style="display:flex;align-items:center;gap:8px"><span>−</span><span id="pre46Legend" style="width:140px;height:10px;border:1px solid #b8cad6"></span><span>+</span></div><p class="note" id="pre46DisplayInfo"></p><p class="note">Click a trace to select it; drag to pan when zoomed. Display controls never modify exported amplitudes.</p><h3>Selected trace</h3><label for="pre46Pick">Trace index</label><input id="pre46Pick" type="range" min="0" max="20" step="1" value="0"><p id="pre46Selected" class="note"></p><canvas id="pre46Trace" width="1050" height="210" aria-label="Selected prestack trace"></canvas><details id="pre46EventDetails"><summary>Event reference table</summary><div style="overflow:auto;max-height:320px"><table><thead><tr><th>Interface</th><th>Time (s)</th><th>Angle (°)</th><th>Offset (m)</th><th>PP</th><th>PS</th></tr></thead><tbody id="pre46EventRows"></tbody></table></div></details></section><section id="labResults" hidden><h2>Laboratory results</h2><div class="studio-plot-frame studio-lab-frame"><canvas id="labCanvas" width="1050" height="520" hidden></canvas><svg id="studioLabAxes" class="studio-native-axes" aria-hidden="true" focusable="false" style="display:none"></svg></div><pre id="labResultText" style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere"></pre></section><section id="studioRGBResults" hidden><h2 title="RGB spectral decomposition">RGB spectrum</h2><div class="studio-rgb-tools studio-rgb-navigation"><label>Display <select id="studioRGBSlice"><option value="inline">Inline</option><option value="crossline">Crossline</option><option value="horizontal">Depth slice</option></select></label><label><span id="studioRGBIndexLabel">Inline</span> <input id="studioRGBIndex" type="range" min="0" max="0" step="1" value="0"><output id="studioRGBIndexValue">—</output></label><button id="studioRGBRefresh" type="button">Refresh slice</button><button id="studioRGBExport" type="button">Export PNG</button></div><div class="studio-rgb-tools"><label>Red gain <input id="studioRGBGainR" type="range" min="0" max="2" step=".05" value="1"></label><label>Green gain <input id="studioRGBGainG" type="range" min="0" max="2" step=".05" value="1"></label><label>Blue gain <input id="studioRGBGainB" type="range" min="0" max="2" step=".05" value="1"></label><label><input id="studioRGBSeis" type="checkbox">Seismic overlay</label><label>Opacity <input id="studioRGBSeisOpacity" type="range" min="0" max="100" value="35"></label><label><input id="studioRGBVp" type="checkbox">Velocity overlay</label><label>Opacity <input id="studioRGBVpOpacity" type="range" min="0" max="100" value="30"></label></div><div class="studio-plot-frame"><canvas id="studioRGBCanvas" width="1050" height="520" aria-label="RGB spectral decomposition section"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p id="studioRGBReport" class="note"></p></section><section id="tunResults" hidden><h2>Resolution &amp; tuning results</h2><canvas id="tunSection" width="1000" height="420" aria-label="Synthetic wedge section"></canvas><canvas id="tunFigure" width="1200" height="780" style="width:100%;height:auto;background:#fff"></canvas><div id="tunTable" style="overflow:auto"></div><p class="note">Quarter wavelength is a conventional reference, not a universal resolution threshold. Peak-to-peak tuning depends on the chosen amplitude metric, wavelet and sampling. No noise, transmission losses, multiples or angle dependence are modeled.</p></section><footer class="app-footer studio-footer"><div class="footer-identity"><span>SeisModel Studio v10.9.0 / Experimental seismic modeling</span><strong>Created by Ameur Hamdane</strong><a href="#license">License</a></div><details id="references"><summary>References, documentation &amp; license</summary><div class="footer-docs"><p class="note">All 50 geological choices are custom structural styles or locally generated analogues, not original grids. Regional Angola, North Sea and Brazil presets are illustrative regional styles, not named benchmark datasets.</p><p><a href="https://wiki.seg.org/wiki/Open_data" rel="noopener" style="color:var(--accent)" target="_blank">Marmousi / Marmousi2, BP 2004 / 2007, Hess VTI, Sigsbee 2A, SEG/EAGE Salt &amp; Overthrust, F3 Netherlands</a></p><p><a href="https://seg.org/seam/open-data/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Phase I and Gulf deepwater benchmark context</a></p><p><a href="https://openfwi-lanl.github.io/docs/data.html" rel="noopener" style="color:var(--accent)" target="_blank">OpenFWI FlatVel, CurveVel, FlatFault, CurveFault, Kimberlina-CO2 and 3D Kimberlina</a></p><p><a href="https://seg.org/seam/foothills-model/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Foothills model</a></p><h3>Additional geological context</h3><p class="note">The 24 new structural, depositional, overburden and regional models are original procedural interpretations, not reproductions of published velocity grids. The following institutional resources provide general geological context, not numerical source data.</p><p><a href="https://www.usgs.gov/programs/energy-resources-program" rel="noopener" target="_blank">USGS Energy Resources Program — regional basin and petroleum geology context</a></p><p><a href="https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program" rel="noopener" target="_blank">USGS Coastal and Marine Hazards and Resources Program — marine geology and sedimentary processes</a></p><p><a href="https://www.usgs.gov/programs/volcano-hazards-program" rel="noopener" target="_blank">USGS Volcano Hazards Program — volcanic geology context</a></p><p><a href="https://www.usgs.gov/mission-areas/water-resources" rel="noopener" target="_blank">USGS Water Resources — karst and subsurface hydrology context</a></p><h3 title="Technical references">References</h3><p class="note">Format specifications and general scientific background; these links do not establish validation of the experimental implementation.</p><p><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html" target="_blank" rel="noopener">NumPy NPY file format</a></p><p><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a></p><p><a href="https://seg.org/technical-standards/" target="_blank" rel="noopener">SEG technical standards</a></p><p><a href="https://wiki.seg.org/wiki/Seismic_Data_Analysis" target="_blank" rel="noopener">SEG Wiki — Seismic Data Analysis</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener">MDN Web Workers</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank" rel="noopener">MDN File System API</a></p><h3>Seismic attribute methods</h3><p class="note">References provide methodological background for independent implementations and simplified proxies.</p><p><a href="https://doi.org/10.1190/1.1440994" target="_blank" rel="noopener">Taner, Koehler &amp; Sheriff (1979), Complex seismic trace analysis</a></p><p><a href="https://doi.org/10.1190/1.1444415" target="_blank" rel="noopener">Marfurt et al. (1998), 3-D seismic attributes using a semblance-based coherency algorithm</a></p><p><a href="https://doi.org/10.1190/1.1438295" target="_blank" rel="noopener">Partyka, Gridley &amp; Lopez (1999), Interpretational applications of spectral decomposition in reservoir characterization</a></p><p><a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick, Shanmugam &amp; Dinstein (1973), Textural features for image classification</a></p><h3>Project documentation</h3><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TUTORIAL.md" target="_blank" rel="noopener">Practical tutorial and user guide — all workflow tabs</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ATTRIBUTES.md" target="_blank" rel="noopener">Advanced attribute methods</a></p><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/README.md" target="_blank" rel="noopener">User guide / README</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/TEST-RESULTS.md" target="_blank" rel="noopener">Validation history</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/ROADMAP.md" target="_blank" rel="noopener">Development roadmap</a></p><details id="license"><summary>Proprietary software / Copyright (c) 2026 Ameur Hamdane</summary><pre>SeisModel Studio — Proprietary Software
 
 Copyright (c) 2026 Ameur Hamdane. All rights reserved.
 
@@ -6546,7 +6546,7 @@ function parquetParts(d,kind){
   groups.push([field(1,A,list(T,chunks)),field(2,L,total),field(3,L,count),field(5,L,groupOffset),field(6,L,total)]);
  }
  const metadata={dataset:d.attribute||kind,domain:c.domain,shape:[c.ny,c.nx,c.ns],dimension:c.dim,axis_order:'inline,crossline,sample',sample_interval:c.domain==='Depth'?c.dz:c.dt/1000,vertical_unit:c.domain==='Depth'?'m':'s',value_unit:d.attributeUnit|| (kind==='velocity'||kind==='shear'?'m/s':kind==='density'?'g/cm3':kind==='impedance'?'MRayl':kind==='dip'?'degrees':anisoKinds.includes(kind)?'dimensionless':'relative amplitude'),first_inline:c.il,first_crossline:c.xl,line_step:c.step,dx:c.dx,dy:c.dy,origin_x:c.x0,origin_y:c.y0,azimuth:c.az,structure:c.structure};
- metadata.exporter_version='10.8.0';
+ metadata.exporter_version='10.9.0';
  if(kind==='seismic'&&!d.attribute){
   metadata.model_method=c.modelMethod;
   metadata.section_type=c.stage;
@@ -6555,13 +6555,13 @@ function parquetParts(d,kind){
   metadata.configured_frequency_hz=c.freq;
  }
  const kv=Object.entries(metadata).map(([k,v])=>[field(1,S,k),field(2,S,typeof v==='string'?v:JSON.stringify(v))]);
- const footer=compact([field(1,I,1),field(2,A,list(T,schema)),field(3,L,n),field(4,A,list(T,groups)),field(5,A,list(T,kv)),field(6,S,'SeisModel Studio 10.8.0')]);
+ const footer=compact([field(1,I,1),field(2,A,list(T,schema)),field(3,L,n),field(4,A,list(T,groups)),field(5,A,list(T,kv)),field(6,S,'SeisModel Studio 10.9.0')]);
  const length=new Uint8Array(4);new DataView(length.buffer).setUint32(0,footer.length,true);parts.push(footer,length,magic);return parts;
 }
 function exportArray(d,kind,format){const data=kind==='seismic'?d:velocityData(d.c,kind),name=(kind==='seismic'?'synthetic':kind==='velocity'?'interval_velocity':kind==='impedance'?'acoustic_impedance':kind==='shear'?'shear_velocity':kind)+'_'+data.c.domain.toLowerCase();if(format==='npy')download(name+'.npy',numpyParts(data));else download(name+'.parquet',parquetParts(data,kind));}
 
 for(const [id,format] of [['exportNpy','npy'],['exportParquet','parquet']])$(id).onclick=()=>{const kind=$('arrayDataset').value;return (kind==='seismic'?requireSeismicExport(d=>exportArray(d,kind,format)):requireData(d=>exportArray(d,kind,format)))();};
-function traceHeader(d,su,kind){const c=d.c,le=su,b=new ArrayBuffer(su?0:3600),v=new DataView(b),bytes=new Uint8Array(b),i16=(p,x)=>v.setInt16(p,x,le),u16=(p,x)=>v.setUint16(p,x,le);if(!su){let lines=[d.attribute?'SEISMIC ATTRIBUTE '+d.attribute.toUpperCase():kind==='density'?'DENSITY (G/CM3) - SEISMODEL STUDIO':kind==='impedance'?'ACOUSTIC IMPEDANCE (MRAYL) - SEISMODEL STUDIO':kind==='shear'?'S-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':anisoKinds.includes(kind)?'THOMSEN '+kind.toUpperCase()+' - SEISMODEL STUDIO':kind==='velocity'?'INTERVAL P-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':'SYNTHETIC SEISMIC - SEISMODEL STUDIO','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN','MODE: '+c.dim+' '+c.stack+' '+c.stage,kind==='density'?'DENSITY IN G/CM3':kind==='impedance'?'ACOUSTIC IMPEDANCE IN MRAYL':kind==='dip'?'BED DIP IN DEGREES; POSITIVE DEEPENS WITH X; AXIS IS NORMAL TO BEDS':anisoKinds.includes(kind)?'DIMENSIONLESS; VP IS THE VELOCITY ALONG THE SYMMETRY AXIS':kind==='shear'?'VS IN M/S; ZERO IN WATER; '+(c.importGrid?.vsValues?'PUBLISHED GRID':'LAYER VS OR VP/VS RATIO'):kind==='velocity'?'INTERVAL VP IN M/S; NOT RMS OR STACKING VELOCITY':'CMP-CENTERED APPROXIMATE REFLECTIVITY MODEL','INLINE BYTE 189; CROSSLINE BYTE 193; XY METRES; SCALAR -100','SAMPLE INTERVAL '+(c.domain==='Depth'?'MM (DEPTH CONVENTION) ':'US ')+headerStep(c)+'; SAMPLES '+c.ns,'SYNTHETIC DATA ONLY - NOT FIELD ACQUISITION',`ORIGIN X ${c.x0} Y ${c.y0}; AZIMUTH ${c.az} DEG CLOCKWISE FROM NORTH`,`BIN SIZE ALONG IL ${c.dx} M; ALONG XL ${c.dy} M`,c.domain==='Depth'?'DEPTH METRES FROM MODEL DATUM; SET DEPTH DOMAIN ON IMPORT':'TIME SECONDS FROM DATUM'];if(c.regional)lines.splice(5,0,'REGIONAL / '+(c.regional.seabed?.mode==='constant'?'ASSIGNED SEABED':c.regional.regionId===regionalDefaultId?'EMODNET DTM 2024':'NOAA ETOPO 2022')+' / '+c.regional.source.datum+' / '+regionalCrs(c.regional.zone,c.regional.south),'ASSIGNED INTERVAL PROPERTIES; SEE REGIONAL MODEL PROVENANCE');if(d.attributeUnit)lines.splice(4,0,'ATTRIBUTE UNITS: '+d.attributeUnit);lines.push('EXPORTED BY SEISMODEL STUDIO 10.8.0');
+function traceHeader(d,su,kind){const c=d.c,le=su,b=new ArrayBuffer(su?0:3600),v=new DataView(b),bytes=new Uint8Array(b),i16=(p,x)=>v.setInt16(p,x,le),u16=(p,x)=>v.setUint16(p,x,le);if(!su){let lines=[d.attribute?'SEISMIC ATTRIBUTE '+d.attribute.toUpperCase():kind==='density'?'DENSITY (G/CM3) - SEISMODEL STUDIO':kind==='impedance'?'ACOUSTIC IMPEDANCE (MRAYL) - SEISMODEL STUDIO':kind==='shear'?'S-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':anisoKinds.includes(kind)?'THOMSEN '+kind.toUpperCase()+' - SEISMODEL STUDIO':kind==='velocity'?'INTERVAL P-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':'SYNTHETIC SEISMIC - SEISMODEL STUDIO','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN','MODE: '+c.dim+' '+c.stack+' '+c.stage,kind==='density'?'DENSITY IN G/CM3':kind==='impedance'?'ACOUSTIC IMPEDANCE IN MRAYL':kind==='dip'?'BED DIP IN DEGREES; POSITIVE DEEPENS WITH X; AXIS IS NORMAL TO BEDS':anisoKinds.includes(kind)?'DIMENSIONLESS; VP IS THE VELOCITY ALONG THE SYMMETRY AXIS':kind==='shear'?'VS IN M/S; ZERO IN WATER; '+(c.importGrid?.vsValues?'PUBLISHED GRID':'LAYER VS OR VP/VS RATIO'):kind==='velocity'?'INTERVAL VP IN M/S; NOT RMS OR STACKING VELOCITY':'CMP-CENTERED APPROXIMATE REFLECTIVITY MODEL','INLINE BYTE 189; CROSSLINE BYTE 193; XY METRES; SCALAR -100','SAMPLE INTERVAL '+(c.domain==='Depth'?'MM (DEPTH CONVENTION) ':'US ')+headerStep(c)+'; SAMPLES '+c.ns,'SYNTHETIC DATA ONLY - NOT FIELD ACQUISITION',`ORIGIN X ${c.x0} Y ${c.y0}; AZIMUTH ${c.az} DEG CLOCKWISE FROM NORTH`,`BIN SIZE ALONG IL ${c.dx} M; ALONG XL ${c.dy} M`,c.domain==='Depth'?'DEPTH METRES FROM MODEL DATUM; SET DEPTH DOMAIN ON IMPORT':'TIME SECONDS FROM DATUM'];if(c.regional)lines.splice(5,0,'REGIONAL / '+(c.regional.seabed?.mode==='constant'?'ASSIGNED SEABED':c.regional.regionId===regionalDefaultId?'EMODNET DTM 2024':'NOAA ETOPO 2022')+' / '+c.regional.source.datum+' / '+regionalCrs(c.regional.zone,c.regional.south),'ASSIGNED INTERVAL PROPERTIES; SEE REGIONAL MODEL PROVENANCE');if(d.attributeUnit)lines.splice(4,0,'ATTRIBUTE UNITS: '+d.attributeUnit);lines.push('EXPORTED BY SEISMODEL STUDIO 10.9.0');
 if(kind==='seismic'&&!d.attribute){
  lines.push('MODEL METHOD '+c.modelMethod+' / SEED '+c.seed,
             'WAVELET '+c.wave.replace('ü','u')+' / CONFIGURED FREQUENCY '+c.freq+' HZ');
@@ -6752,6 +6752,7 @@ async function studioApplyProject(source, options = {}) {
         }
         const {c,nextBodies,nextFaults} = normalizeProject(JSON.parse(source));
         const picks=window.studioInterpretation.validate(c.interpretation);
+        const wells=window.studioWells.validate(c.wells);
         if (c.externalGrid && c.benchmarkGrid!==undefined) throw Error('Project contains conflicting grid sources');
         const nextRegional = regionalReadProject(c.regionalProject);
         // Before 10.4.2 a regional model ignored these settings. Older projects keep the result they had.
@@ -6797,6 +6798,7 @@ async function studioApplyProject(source, options = {}) {
         $('status').textContent = regionalWorkspaceActive ? ($('liveUpdate').checked?'Regional project loaded. Automatic generation queued.':'Regional project loaded. Create synthetics to apply.')
             : $('liveUpdate').checked ? 'Project loaded. Automatic generation queued.' : 'Project loaded. Generate to apply.';
         window.studioInterpretation.restore(picks, !!options.history);
+        window.studioWells.restore(wells);
         window.studioViews?.restore(c.bookmarks);
         window.studioLabSources.restoreRecipe(c.processing);
         projects.loaded(c,options);
@@ -9035,7 +9037,7 @@ function procMove(delta){const i=procSelected(),j=i+delta;if(i<0||j<0||j>=procSt
 e('procUp').onclick=procEdit(()=>procMove(-1));e('procDown').onclick=procEdit(()=>procMove(1));
 e('procClear').onclick=procEdit(()=>{procStages=[];procRefresh();});
 e('procOriginal').onchange=procEdit(()=>{e('procSourceNote').hidden=e('procOriginal').checked;});
-e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'10.8.0',
+e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'10.9.0',
  domain:procDomain,sampling:procSampling,samplingUnit:procDomain==='Depth'?'m':'s',
  startFromOriginal:e('procOriginal').checked,stages:procStages},null,2)],'application/json');});
 e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.filter(s=>!s.bypass).map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Enable a stage before running.');for(const s of stages){const p=s.params;stageFx(s.op)?.check(s.op,p,original.c);if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
@@ -9970,7 +9972,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed / v10.8.0',
+            passed+'/'+rows.length+' passed / v10.9.0',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -9978,8 +9980,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' / limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['10.8.0',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-10.8.0.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['10.9.0',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-10.9.0.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted / '+e.message}
 };
@@ -13080,6 +13082,7 @@ const studioHelpEntries = [
   ["Attributes / Spectral", "Amplitude spectrum", "A(f) = 2 |Σ w x e^(−2πift)| / Σw", "One-sided, averaged as RMS over traces. A sine wave of amplitude A reads A. The dB scale is 20 log₁₀ A.", ""],
   ["Attributes / Spectral", "Power spectral density", "P(f) = 2 Δt |Σ w x e^(−2πift)|² / Σw²", "The integral over frequency is the mean square amplitude. The dB scale is 10 log₁₀ P.", ""],
   ["Attributes / Spectral", "Phase spectrum", "φ(f) = arg[X(f) e^(2πift₀)]", "t₀ is time zero of a wavelet, the envelope peak or the window start. Depth sections use f = v k / 2.", ""],
+  ["Interpretation", "Well path, minimum curvature", "Δ = ½ ΔMD (t₁ + t₂) · (2/β) tan(β/2)", "t₁ and t₂ are the unit directions of the well at two survey stations and β is the angle between them.", ""],
   ["Interpretation", "Well tie correlation", "r(τ) = Σ s(t−τ) d(t) / √(Σs² Σd²)", "s is the synthetic and d the seismic, both with the mean of the tie window removed.", ""],
   ["Interpretation", "Least-squares tie wavelet", "w = (RᵀR + εI)⁻¹ Rᵀ d", "R holds the well reflectivity and d the seismic in the tie window. ε is 1% of the mean diagonal.", ""],
   ["Compute & export", "SEG-Y size", "bytes = 3600 + Ntr (240 + 4 Ns)", "Include textual and binary headers, then a header and float samples per trace.", ""],
@@ -15436,7 +15439,7 @@ $('qSummaryJSON').onclick=()=>{
     }
     const requested=targets*expected;
     const report={
-        schema:'seismodel.inline-qc/1',applicationVersion:'10.8.0',
+        schema:'seismodel.inline-qc/1',applicationVersion:'10.9.0',
         model:{method:source.modelMethod,structure:c.structure,seed:c.seed,domain:c.domain,
             sampleInterval:state.time?c.dt:c.dz,sampleUnit:state.time?'ms':'m',
             wavelet:c.wave,frequencyHz:state.f},
@@ -17058,7 +17061,7 @@ ui.innerHTML=`
         <button type="button" id="projectDownload">Save project JSON</button>
         <label><input id="projectAutosave" type="checkbox" checked> Autosave on this device</label>
     </div>
-    <p>Includes settings, regional horizons, benchmark references bookmarks, processing steps and interpretation sets.
+    <p>Includes settings, regional horizons, benchmark references bookmarks, processing steps, interpretation sets and wells with their logs.
     Save and Save as put an imported grid into the project file (.seismodel). The JSON file holds settings only, so keep the grid file with it. Export generated data and Lab results separately.</p>
     <div id="projectMessage" role="status"></div>
     <div class="project-head"><h3>Local snapshots</h3></div>
@@ -17110,7 +17113,7 @@ function capture(name=projectName){
     return JSON.stringify({...c,projectSchema:1,applicationVersion:document.querySelector('meta[name="version"]').content,
         objectCounts:{layers:c.layers.length,bodies:c.customBodies?.length||0,faults:c.customFaults?.length||0},importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
         externalGrid,regionalProject:regionalProjectRecord(),projectName:name,libraryId,
-        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record()});
+        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record(),wells:window.studioWells?.record()});
 }
 // Keep history bounded. No generated trace volume is retained by the project journal.
 function remember(stack,record){
@@ -17174,10 +17177,11 @@ async function travel(back){
     try{
         // Picking and renaming do not invalidate the generated traces.
         const a=JSON.parse(previous),b=JSON.parse(text);
-        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,projectName:undefined});
+        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,wells:undefined,projectName:undefined});
         if(model(a)===model(b)){
             if(JSON.stringify(a.interpretation)!==JSON.stringify(b.interpretation))
                 window.studioInterpretation.restore(window.studioInterpretation.validate(b.interpretation),true);
+            if(JSON.stringify(a.wells)!==JSON.stringify(b.wells))window.studioWells.restore(window.studioWells.validate(b.wells));
             window.studioViews.restore(b.bookmarks);
             window.studioLabSources.restoreRecipe(b.processing);
             projectName=b.projectName;
@@ -17194,11 +17198,11 @@ async function save(asCopy=false,withGrid=false){
         const name=asCopy?cleanName($('projectName').value):projectName;
         if(!name)throw Error('Enter a project name.');
         studioCheckAllocation(studioTrackedBytes([regionalState])*8,'Project export');
-        const text=asCopy?JSON.stringify({...JSON.parse(capture(name)),libraryId:id()}):capture(name);
-        if(new Blob([text]).size>45*1048576)throw Error('The project exceeds the 45 MiB import limit. Reduce regional grid size.');
+        const text=asCopy?JSON.stringify({...JSON.parse(capture(name)),libraryId:id()}):capture(name),content=studioWells.full(text);
+        if(new Blob([content]).size>45*1048576)throw Error('The project exceeds the 45 MiB import limit. Reduce the regional grid size or the number of well logs.');
         const before=current,grid=withGrid&&researchGrid&&!researchGrid.benchmarkId?researchGrid:null,file=filename(name,grid?'.seismodel':'.json');
         if(grid){studioCheckAllocation(grid.values.byteLength*2,'Project export');feedback('Packing the grid…');}
-        download(file,[grid?await studioProjectPack.write(text,grid):text],grid?'application/gzip':'application/json');
+        download(file,[grid?await studioProjectPack.write(content,grid):content],grid?'application/gzip':'application/json');
         if(asCopy){
             projectId=id();libraryId=JSON.parse(text).libraryId;
             projectName=name;
@@ -17267,15 +17271,16 @@ let projectWrite=0;
 async function persist(kind,text,label=''){
     const key=kind==='snapshot'?id():projectId;
     const revision=kind==='snapshot'?null:++projectWrite;
+    const content=window.studioWells?studioWells.full(text):text;
     const entry={key,versionId:id(),kind,libraryId,name:projectName,label,date:Date.now()};
     try{
         try{
-            await database('put',key,entry,text);
+            await database('put',key,entry,content);
         }catch(error){
             // Retry once only while this draft is still the latest project write.
             if(kind!=='draft'||!['AbortError','UnknownError','InvalidStateError'].includes(error?.name))throw error;
             if(revision!==projectWrite||key!==projectId||current!==text||!auto.checked)return;
-            await database('put',key,entry,text);
+            await database('put',key,entry,content);
         }
         if(kind==='draft'&&revision===projectWrite&&current===text&&key===projectId)feedback('Autosaved on this device');
         if(kind==='snapshot')feedback('Snapshot saved on this device');
@@ -17296,7 +17301,7 @@ function action(label,fn){
     return b;
 }
 function compare(record,title){
-    const a=JSON.parse(record),b=JSON.parse(capture());
+    const a=JSON.parse(studioWells.light(record)),b=JSON.parse(capture());
     const panel=$('projectComparison');
     const table=node('table',''),head=table.createTHead().insertRow();
     head.append(node('th','Parameter'),node('th','Selected'),node('th','Current'));
@@ -18580,11 +18585,85 @@ const wellTie=(()=>{
  return {kinds,las,guess,convert,condition,checkshots,timeDepth,warp,reflectivity,ricker,rotate,quadrature,statistical,deterministic,convolve,correlate,search,predictability,blocks,lerp};
 })();
 
+// Well geometry and records. Depths in m, times in ms two way, angles in degrees, azimuth clockwise from north.
+const wellRecords=(()=>{
+ const need=(ok,text)=>{if(!ok)throw Error(text)},rad=Math.PI/180,curves=['depth','velocity','density','shear','gamma'];
+ const direction=(inc,azi)=>[Math.sin(inc*rad)*Math.cos(azi*rad),Math.sin(inc*rad)*Math.sin(azi*rad),Math.cos(inc*rad)];
+ // Minimum curvature: each step between stations is an arc of a circle. a and b are unit tangents as north, east, down.
+ function arc(a,b,length){const angle=2*Math.asin(Math.min(1,Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])/2)),k=length/2*(angle<1e-6?1:2/angle*Math.tan(angle/2));return a.map((v,i)=>(v+b[i])*k)}
+ // Stations with position below the reference elevation. The first station continues straight up to the surface.
+ function trajectory(survey=[]){
+  const rows=survey.length?survey:[[0,0,0]],list=[];
+  need(rows.every((r,i)=>r.length===3&&r.every(Number.isFinite)&&r[0]>=0&&r[1]>=0&&r[1]<=180&&(!i||r[0]>rows[i-1][0])),'Enter measured depth, inclination and azimuth per line, with depth increasing and inclination from 0 to 180.');
+  if(rows[0][0]>0)list.push({md:0,t:[0,0,1],p:[0,0,0]});
+  for(const [md,inc,azi] of rows){const t=direction(inc,azi),q=list.at(-1);if(!q){list.push({md,t,p:[0,0,0]});continue}const s=arc(q.t,t,md-q.md);list.push({md,t,p:q.p.map((v,i)=>v+s[i])})}
+  return list;
+ }
+ // Position at any measured depth, on the arc between two stations. Below the last station the well keeps its direction.
+ function at(path,md){
+  let a=0,b=path.length-1;if(md>=path[b].md){const q=path[b],d=md-q.md;return {north:q.p[0]+q.t[0]*d,east:q.p[1]+q.t[1]*d,tvd:q.p[2]+q.t[2]*d}}
+  while(b-a>1){const m=a+b>>1;if(path[m].md<=md)a=m;else b=m}
+  const q=path[a],r=path[b],f=Math.max(0,(md-q.md)/(r.md-q.md)),angle=2*Math.asin(Math.min(1,Math.hypot(...q.t.map((v,i)=>v-r.t[i]))/2)),
+   t=angle<1e-6?q.t:q.t.map((v,i)=>(Math.sin((1-f)*angle)*v+Math.sin(f*angle)*r.t[i])/Math.sin(angle)),s=arc(q.t,t,f*(r.md-q.md));
+  return {north:q.p[0]+s[0],east:q.p[1]+s[1],tvd:q.p[2]+s[2]};
+ }
+ const lines=text=>text.split(/\r\n|\r|\n/).map(l=>l.trim()).filter(l=>l&&!/^[#!~]/.test(l));
+ const numbers=l=>l.split(/[,;\s]+/).filter(Boolean).map(Number);
+ // Tables may start with lines of titles.
+ function table(text,width,what){const all=lines(text);let k=0;while(k<all.length&&!Number.isFinite(numbers(all[k])[0]))k++;const rows=all.slice(k).map(numbers);need(rows.every(r=>r.length>=width&&r.slice(0,width).every(Number.isFinite)),what);need(!all.length||rows.length,what);return rows.map(r=>r.slice(0,width))}
+ const survey=text=>{const rows=table(text,3,'Enter measured depth, inclination and azimuth per line.');need(rows.length<=5000,'Use 5,000 survey stations or fewer.');if(rows.length)trajectory(rows);return rows};
+ const shots=text=>{const rows=table(text,2,'Enter measured depth and two-way time per line.');need(rows.length<=2000,'Use 2,000 checkshots or fewer.');need(rows.every(([z,t],i)=>z>=0&&t>=0&&(!i||z>rows[i-1][0]&&t>rows[i-1][1])),'Checkshot depth and time must both increase.');return rows};
+ // One top per line: its name, then its measured depth.
+ function tops(text){
+  const rows=lines(text).map(l=>{const m=l.match(/^(.*?)[,;\s]+(-?[\d.]+(?:e[+-]?\d+)?)$/i);need(m&&m[1].trim()&&Number.isFinite(Number(m[2])),'Enter a name and its measured depth on each line, for example: Top reservoir 2310.');return [m[1].trim().slice(0,60),Number(m[2])]});
+  need(rows.length<=500,'Use 500 tops or fewer.');need(rows.every(r=>r[1]>=0),'Depths of tops must not be negative.');return rows.sort((a,b)=>a[1]-b[1]);
+ }
+ function deepest(w,depth){return Math.max(w.td||0,w.survey.at(-1)?.[0]||0,w.tops.at(-1)?.[1]||0,w.shots.at(-1)?.[0]||0,depth?.at(-1)||0)}
+ // Curves travel as text of 32-bit floats, which keeps project files small and exact.
+ const encode=a=>{const b=new Uint8Array(Float32Array.from(a).buffer);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+ function decode(text,n){need(typeof text==='string'&&text.length===4*Math.ceil(4*n/3),'A well log in this project is damaged.');let s;try{s=atob(text)}catch{throw Error('A well log in this project is damaged.')}return new Float32Array(Uint8Array.from(s,c=>c.charCodeAt(0)).buffer)}
+ function packLog(raw,source){
+  const n=raw.depth.length,at=Array.from({length:n},(_,i)=>i).filter(i=>Number.isFinite(raw.depth[i])).sort((a,b)=>raw.depth[a]-raw.depth[b]).filter((v,i,a)=>!i||raw.depth[v]>raw.depth[a[i-1]]);
+  need(at.length>=8,'The log has fewer than 8 depth samples.');need(at.length<=200000,'Use a log of 200,000 samples or fewer.');
+  const log={id:crypto.randomUUID(),source:String(source||'').slice(0,120),n:at.length};
+  for(const k of curves){const a=raw[k];if(a&&(k==='depth'||at.some(i=>Number.isFinite(a[i]))))log[k]=encode(at.map(i=>a[i]))}
+  return log;
+ }
+ function readLog(log){const out={};for(const k of curves)out[k]=log[k]?decode(log[k],log.n):null;return out}
+ const text=(v,max,fallback='')=>typeof v==='string'?v.slice(0,max):fallback;
+ const pairs=(a,max)=>{need(Array.isArray(a)&&a.length<=max&&a.every(r=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)),'Invalid well tie in this project.');return a.map(r=>[...r])};
+ // Everything read from a file is checked before use. known(id) returns a log that is already open.
+ function validate(data,known){
+  if(data===undefined||data===null)return {list:[],reach:500,curve:'none'};
+  need(typeof data==='object'&&Array.isArray(data.list)&&data.list.length<=200,'Invalid wells in this project.');
+  const list=data.list.map((w,i)=>{
+   const fail=' Check well '+(i+1)+' in this project.';
+   try{
+    need(w&&typeof w==='object'&&[w.x,w.y,w.kb].every(Number.isFinite)&&Math.abs(w.kb)<=9000,'Position or elevation is missing.');need(!w.td||w.td>0&&w.td<=20000,'Invalid total depth.');
+    const rows=(a,width)=>{need(Array.isArray(a)&&a.every(r=>Array.isArray(r)&&r.length===width),'Invalid table.');return a.map(r=>[...r])};
+    const s=rows(w.survey||[],3),c=rows(w.shots||[],2),t=rows(w.tops||[],2);need(s.length<=5000&&c.length<=2000&&t.length<=500,'Table is too long.');if(s.length)trajectory(s);
+    need(c.every((r,k)=>r.every(Number.isFinite)&&(!k||r[0]>c[k-1][0]&&r[1]>c[k-1][1])),'Checkshots must increase.');need(t.every(r=>typeof r[0]==='string'&&Number.isFinite(r[1])&&r[1]>=0),'Invalid tops.');
+    let log=null;
+    if(w.log){
+     const {id,n}=w.log;need(typeof id==='string'&&/^[\w-]{8,64}$/.test(id),'Invalid log.');
+     if(w.log.depth===undefined){log=known(id);need(log,'Its log is not in the file.')}
+     else{need(Number.isSafeInteger(n)&&n>=8&&n<=200000,'Invalid log.');log={id,source:text(w.log.source,120),n};for(const k of curves)if(w.log[k]!==undefined){decode(w.log[k],n);log[k]=w.log[k]}const z=decode(log.depth,n);need(z.every((v,k)=>Number.isFinite(v)&&(!k||v>=z[k-1])),'Invalid log depths.');const open=known(id);if(open&&open.depth===log.depth&&curves.every(k=>open[k]===log[k]))log=open;else if(open)log.id=crypto.randomUUID()}
+    }
+    let tie=null;if(w.tie){const q=w.tie;need([q.shift,q.phase].every(Number.isFinite)&&(q.start===null||Number.isFinite(q.start)),'Invalid well tie.');const td=pairs(q.td,600);need(td.length>1&&td.every((r,k)=>!k||r[0]>td[k-1][0]&&r[1]>=td[k-1][1]),'Invalid well tie.');tie={shift:q.shift,phase:q.phase,start:q.start,pairs:pairs(q.pairs,200),td,r:Number.isFinite(q.r)?q.r:null}}
+    return {id:typeof w.id==='string'&&/^[\w-]{1,64}$/.test(w.id)?w.id:crypto.randomUUID(),name:text(w.name,60).trim()||'Well '+(i+1),x:w.x,y:w.y,kb:w.kb,td:w.td||0,survey:s,tops:t.map(r=>[r[0].slice(0,60),r[1]]),shots:c,log,tie,show:w.show!==false};
+   }catch(e){throw Error(e.message+fail)}
+  });
+  need(new Set(list.map(w=>w.id)).size===list.length,'Two wells in this project share one identity.');
+  return {list,reach:Number.isFinite(data.reach)&&data.reach>=0&&data.reach<=1e5?data.reach:500,curve:['none','velocity','gamma','impedance'].includes(data.curve)?data.curve:'none'};
+ }
+ return {trajectory,at,survey,shots,tops,deepest,packLog,readLog,validate,curves};
+})();
+
 // One frame for every window: icon, title, tools, enlarge and close. The title and the close button are the ones the window already has.
 const studioWindows=(()=>{
 'use strict';
 const icon=name=>'<svg class="pro-icon" viewBox="0 0 256 256" aria-hidden="true">'+studioIconSet[name]+'</svg>';
-const icons={traceInspector:'trace',surveyDesigner:'designer',fxLab:'effects',transformLab:'display',waveSetup:'wavelet',methodSetup:'method',geologyBuilder:'geology',faultGallery:'inspired',shareWindow:'export',waveLab:'seismic',scienceLab:'lab',quality:'quality',qStudy:'quality',qFlat:'quality',qOrbit:'cube',psLab:'quality',volumeView:'cube',studioHelp:'help',wsSettings:'gear',wsLog:'log',wsInfo:'summary',commandMenu:'all',runComparison:'compare',studioProjects:'projects',datasetLibrary:'library',linkedViewer:'link',tuneDialog:'effects',geoQC:'geology',regionalMapDialog:'regional',projectRelink:'importing',libraryPrompt:'library',wellTie:'tie',spectrumWindow:'spectrum',studioToolWindow:'gear'};
+const icons={traceInspector:'trace',surveyDesigner:'designer',fxLab:'effects',transformLab:'display',waveSetup:'wavelet',methodSetup:'method',geologyBuilder:'geology',faultGallery:'inspired',shareWindow:'export',wellsWindow:'well',waveLab:'seismic',scienceLab:'lab',quality:'quality',qStudy:'quality',qFlat:'quality',qOrbit:'cube',psLab:'quality',volumeView:'cube',studioHelp:'help',wsSettings:'gear',wsLog:'log',wsInfo:'summary',commandMenu:'all',runComparison:'compare',studioProjects:'projects',datasetLibrary:'library',linkedViewer:'link',tuneDialog:'effects',geoQC:'geology',regionalMapDialog:'regional',projectRelink:'importing',libraryPrompt:'library',wellTie:'tie',spectrumWindow:'spectrum',studioToolWindow:'gear'};
 const small=()=>innerWidth<700,redraw=()=>dispatchEvent(new Event('resize'));
 const place=(w,s)=>{for(const [k,v] of Object.entries(s))v===null?w.style.removeProperty(k):w.style.setProperty(k,v,'important');w.studioMoved?.()};
 const fresh={position:null,left:null,top:null,right:null,bottom:null,margin:null,width:null,height:null};
@@ -22379,7 +22458,7 @@ const studioShare=(()=>{
 const site='https://amham2018.github.io/SeisModel-Studio/',page=site+'online.html',version=document.querySelector('meta[name="version"]').content;
 // The settings of version 10.7.0. A link stores what differs from them, so this file must never change.
 const base=JSON.parse($('shareBase').textContent),box=$('shareWindow'),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const own=['interpretation','bookmarks','libraryId','applicationVersion','objectCounts'],longest=30000;
+const own=['wells','interpretation','bookmarks','libraryId','applicationVersion','objectCounts'],longest=30000;
 const slug=s=>s.toLowerCase().replace(/₂/g,'2').replace(/[^a-z0-9]+/g,'-'),examples=new Map(Object.keys(geologyHistory.scenarios).map(n=>[slug(n),n]));
 const cite={
  text:`Hamdane, A. (2026). SeisModel Studio (Version ${version}) [Computer software]. ${site}`,
@@ -22478,7 +22557,7 @@ const copy=(text,done)=>guard(async()=>{const t=text();if(!t)return;await naviga
 const paint=()=>{if(D)picture($('shPicture'),$('shCredit').checked)};
 async function open(){
  if(!box.open)box.showModal();say('');$('shCite').textContent=cite.text;$('shLink').value='';paint();
- try{const url=await link();$('shLink').value=url;$('shLinkNote').textContent='Opens this model with all its settings. The settings are inside the link and are not sent to a server.'+(url.length>4000?' At '+url.length+' characters, some apps may cut it.':'')+' Picks and bookmarks are not included.'}
+ try{const url=await link();$('shLink').value=url;$('shLinkNote').textContent='Opens this model with all its settings. The settings are inside the link and are not sent to a server.'+(url.length>4000?' At '+url.length+' characters, some apps may cut it.':'')+' Picks, bookmarks and wells are not included.'}
  catch(e){$('shLinkNote').textContent=e.message}
  $('shCopyLink').disabled=!$('shLink').value;
 }
@@ -24086,14 +24165,14 @@ const ribbon={
  Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',designer]],
   Workflow:[['Inspired models','inspired',press('chooseInspired'),()=>!regional()],['Regional model','regional',press('chooseRegional'),regional]],'Regional steps':[]},
  Geology:{Model:[['Earth model','earth',page(1)],['Import grid','importing',()=>importGrid()]],Structure:[['Geology builder','geology',press('geologyOpen')],['Fault gallery','inspired',()=>studioFaultGallery.open()],['Features','inspired',part(3,'geoMode','Features')],['Faults, texture','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
-  Well:[['Well tie','tie',()=>studioWellTie.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
+  Well:[['Wells','well',()=>studioWells.open()],['Well tie','tie',()=>studioWellTie.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
  Modelling:{Method:[['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked]],
   Effects:[['Effects','effects',page(3)],['Ghosts','wave',part(3,'ghost','Ghosts')],['Multiples','flow',part(3,'multiples','Secondary events')],['Noise','trace',part(3,'noise','Noise')]],Advanced:[['Wave equation','seismic',press('wsWave')],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]]},
  Processing:{Workflow:[['Workflow','flow',page(6)],['Spectrum','spectrum',()=>studioSpectrum.open()],['Transform lab','display',lab()],['Corrections','effects',press('openFxLab')]],
   Transforms:[['F-K filter','fk',lab('tpFk')],['Tau-P filter','taup',lab('tpTaup')],['Curvelet','curvelet',lab('tpCurvelet')],['F-X prediction','fx',lab('tpFx')],['Cadzow','summary',lab('tpCadzow')],['Reconstruction','wiggle',lab('tpPocs')]],
   Imaging:[['Phase-shift migration','mig',lab('tpPhase')],['Stolt migration','mig',lab('tpStolt')],['Multiple prediction','flow',lab('tpSrme')],['Structure filter','pick',lab('tpStructure')]]},
  Interpretation:{Interpret:[['Horizons','pick',page(9)],['Rock physics','rock',page(7)],['Prestack, AVO','prestack',page(13)],['Attributes','fx',page(10)],['Tuning','wavelet',page(12)],['4D, uncertainty','time',page(8)],['Project lab','notes',page(11)]],
-  Wells:[['Well tie','tie',()=>studioWellTie.open()]],
+  Wells:[['Wells','well',()=>studioWells.open()],['Well tie','tie',()=>studioWellTie.open()]],
   Compare:[['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
  View:{Layout:[['Side by side','split',...view('split')],['Stacked','stack',...view('stack')],['Seismic only','seismic',...view('seismic')],['Earth only','earth',...view('earth')]],
   Display:[['Display settings','display',()=>displayPanel(),()=>displayShown()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Fit views','fit',fit],['Focus mode','focus',press('bFocus')]],
@@ -24257,6 +24336,7 @@ function branch(){
    {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),kids:named2(c?.customBodies,'Body')}]},
   {name:'Seismic modelling',icon:'method',run:press('methodSetupOpen'),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Effects and noise',icon:'effects',run:page(3)}]},
   {name:'Seismic',icon:'seismic',run:()=>show('display'),kids:[{name:'Wiggle traces',check:{on:toggled('toggleWiggle'),set:press('toggleWiggle')}},{name:'Velocity overlay',check:flag('seisVpOverlay')},{name:'Ray paths',check:flag('rayVisible')},{name:'Reference grid',check:flag('surveyGrid')}]},
+  {name:'Wells',icon:'well',run:()=>studioWells.open(),info:String(window.studioWells?.list.length||''),kids:(window.studioWells?.list||[]).map(w=>({name:w.name,check:{on:()=>w.show,set:()=>studioWells.toggle(w.id)}}))},
   {name:'Processing workflow',icon:'flow',run:page(6)},{name:'Interpretation',icon:'pick',run:page(9)}];
 }
 function grow(){
@@ -24382,7 +24462,7 @@ const logBox=make('div',{id:'proLog'}),logTitle=make('strong'),logCanvas=make('c
 logSave.setAttribute('aria-label','Save log as LAS');logCanvas.setAttribute('role','img');logBox.append(make('div',{className:'pro-head'},logTitle,logSave),logCanvas);
 const modelBox=one('.model-section');modelBox.append(logBox);
 const wells=[[earth,()=>STUDIO_MODEL_RIGHT,()=>vpZoom],[seismic,()=>20,()=>zoom]].map(([cv,right,z])=>{const n=make('i',{className:'pro-well'});cv.parentElement.append(n);return {cv,right,z,n}});
-let wellAt=.5,hover=null,queued=false;
+const clamp01=f=>Math.max(0,Math.min(1,f));let wellAt=.5,hover=null,queued=false;
 const wellX=()=>{const c=D.c;return Math.round(Math.max(0,Math.min(1,hover??wellAt))*(c.nx-1))};
 const curves={velocity:['Vp',1500,5500,1000],density:['Density',1.5,3,1],impedance:['Impedance',2,15,1],shear:['Vs',0,3500,1000]};
 // A log title in full, or its short name where the track is too narrow for it.
@@ -24431,7 +24511,8 @@ window.studioFrame={
  tool:name=>{if(tool!==name&&(name==='spectrum'||tool==='spectrum'))choose(name)},
  fraction:()=>hover??wellAt,log:modelLog,
  reflectivity(){const log=modelLog();if(!log)return null;const {t}=wellTie.timeDepth(log,0),n=Math.ceil(t.at(-1))+2,{rc}=wellTie.reflectivity(log,t,1,n);return {name:'Earth reflectivity at the well',data:rc,w:1,h:n,step:1}},
- overlay(log){realLog=log;if(log&&!root.classList.contains('pro-log'))logging(true);else queueLog()},get overlaid(){return realLog}
+ overlay(log){realLog=log;if(log&&!root.classList.contains('pro-log'))logging(true);else queueLog()},get overlaid(){return realLog},
+ place(f){wellAt=clamp01(f);hover=null;queueLog()}
 };
 /* Spectrum windows on the seismic section: draw a box, move it, or pull an edge. */
 {
@@ -24473,7 +24554,7 @@ const functions={
  Modelling:[['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Wave equation','seismic',press('wsWave')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]],
  Effects:[['All effects','effects',page(3)],...[['Attenuation','wave'],['Ghosts','wave'],['Secondary events','flow'],['Noise','trace'],['Trace defects','wiggle'],['Amplitude','fx'],['Spatial effects','grains'],['Imaging artifacts','mig']].map(([t,ic])=>[t,ic,()=>openTool(3,effect(t),t,ic)])],
  Processing:[['Workflow','flow',page(6)],['Transform lab','display',lab()],['Corrections','effects',press('openFxLab')],...ribbon.Processing.Transforms,...ribbon.Processing.Imaging],
- Interpretation:[['Horizons','pick',page(9)],['Attributes','fx',page(10)],['RGB spectrum','display',()=>openTool(10,detail(10,'RGB spectrum'),'RGB spectrum','display')],['Rock physics','rock',page(7)],['Prestack, AVO','prestack',page(13)],['Tuning','wavelet',page(12)],['Time-lapse','time',()=>openTool(8,detail(8,'Time-lapse'),'Time-lapse seismic','time')],['Uncertainty','quality',()=>openTool(8,detail(8,'Uncertainty'),'Uncertainty','quality')],['Project lab','notes',page(11)],['Well tie','tie',()=>studioWellTie.open()]],
+ Interpretation:[['Wells','well',()=>studioWells.open()],['Horizons','pick',page(9)],['Attributes','fx',page(10)],['RGB spectrum','display',()=>openTool(10,detail(10,'RGB spectrum'),'RGB spectrum','display')],['Rock physics','rock',page(7)],['Prestack, AVO','prestack',page(13)],['Tuning','wavelet',page(12)],['Time-lapse','time',()=>openTool(8,detail(8,'Time-lapse'),'Time-lapse seismic','time')],['Uncertainty','quality',()=>openTool(8,detail(8,'Uncertainty'),'Uncertainty','quality')],['Project lab','notes',page(11)],['Well tie','tie',()=>studioWellTie.open()]],
  'Quality and compare':[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Attribute QC','fx',()=>openTool(5,detail(5,'Attribute QC'),'Attribute QC','fx')],['Image quality','quality',press('openQuality')],['Benchmarks','check',page(5)],['Compare runs','compare',press('wsCompare')],['Capture baseline','camera',press('wsBaseline')],['Linked sections','link',named('#wsResults','Linked sections')],['3D volume','cube',press('openVolume')]],
  View:[['Display settings','display',()=>displayPanel(),()=>displayShown()],['Fit views','fit',fit],['Wiggle traces','wiggle',press('toggleWiggle'),toggled('toggleWiggle')],['Velocity overlay','earth',press('seisVpOverlay'),()=>by('seisVpOverlay').checked],['Reference grid','all',press('surveyGrid'),()=>by('surveyGrid').checked],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],...ribbon.View.Layout,['Dark colours','theme',dark,()=>root.dataset.theme==='dark']],
  Project:[['Share and cite','export',()=>studioShare.open()],['Export','export',page(4)],['Training data','library',()=>openTool(5,detail(5,'Training data'),'Training data','library')],['Save','save',press('wsSave')],['Open','open',press('workflowLoad')],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')],['All commands','all',press('wsCommands')],['Help','help',press('studioHelpTab')]],
@@ -24514,6 +24595,7 @@ function openMenu(e,at){
   if(!why(c)&&z!==null){const b=earthColumn(c,x,y).bounds;let k=-1;while(k+1<b.length&&z>=b[k+1])k++;if(k>=0)menuItems.push(['Edit layer '+(k+1),'inspired',()=>pick(k)])}
   menuItems.push(['Trace QC here','trace',()=>{by('traceQC').click();if(!by('qcData').hidden){by('qcIL').value=c.il+y*c.step;by('qcXL').value=c.xl+x*c.step;by('qcLocate').requestSubmit()}}]);
   if(!cross)menuItems.push(['Place well here','well',()=>{wellAt=x/Math.max(1,c.nx-1);hover=null;if(!root.classList.contains('pro-log'))logging(true);queueLog()}]);
+  menuItems.push(['Add well here…','well',()=>{const q=geom(c,x,y,0);studioWells.add({x:Math.round(q.mx*100)/100,y:Math.round(q.my*100)/100});studioWells.open()}]);
   if(j!==undefined)menuItems.push(['Spectrum around here','spectrum',()=>{const w=studioSpectrum.windows,q=w.extent(),i=cross?y:x,half=Math.max(4,Math.round(q.w*.08)),span=Math.max(16,Math.round(q.h*.08))*q.step;w.start();if(w.add({from:pos-span,to:pos+span,first:i-half,last:i+half})<0)by('spNote').textContent='Four windows at most. Remove one first.';choose('select')}]);
   if(!c.importGrid){
    const set=(id,v)=>{by(id).value=Math.round(v)};
@@ -24552,7 +24634,7 @@ for(const m of wells){
  m.cv.addEventListener('click',e=>{const q=u(e);if(q!==null&&tool==='select'){wellAt=q;queueLog()}});
  new MutationObserver(queueLog).observe(m.cv.parentElement.querySelector('.studio-native-axes'),{childList:true});
 }
-document.addEventListener('studio-draw',queueLog);
+document.addEventListener('studio-draw',queueLog);document.addEventListener('studio-wells',()=>grow());
 new ResizeObserver(()=>root.style.setProperty('--pro-top',head.offsetHeight+'px')).observe(head);
 new ResizeObserver(()=>{root.classList.toggle('pro-tight',modelBox.clientWidth<400);queueLog()}).observe(modelBox);
 document.addEventListener('keydown',e=>{
@@ -24600,7 +24682,8 @@ new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{att
 <dialog id="wellTie" aria-labelledby="wtTitle"><strong id="wtTitle">Well tie</strong><button type="button" id="wtClose">Close</button>
 <div class="wtMain"><div class="wtSide">
 <details open><summary>1. Well log</summary><div class="wtGrid">
-<button type="button" id="wtLoad" class="wide primary">Load LAS file…</button><input type="file" id="wtFile" accept=".las,.LAS,.txt" hidden aria-label="LAS file"><button type="button" id="wtModel" class="wide">Use the earth model at the well</button>
+<label class="wide">Well in this project<select id="wtWell"><option value="">None</option></select></label>
+<button type="button" id="wtLoad" class="wide primary">Load LAS file…</button><input type="file" id="wtFile" accept=".las,.LAS,.txt" hidden aria-label="LAS file"><button type="button" id="wtModel" class="wide">Use the earth model at the well</button><button type="button" id="wtKeep" class="wide" disabled title="Stores the loaded log as a well of the project">Add this log to the project wells</button>
 <label>Velocity or sonic<select id="wtVelocity"></select></label><label>Density<select id="wtDensity"></select></label>
 <label>Shear<select id="wtShear"></select></label><label>Gamma ray<select id="wtGamma"></select></label>
 <label title="Subtracted from measured depth">KB above datum (m)<input type="number" id="wtKB" value="0" step="any"></label><label title="Samples further than this from the local median are replaced. 0 turns it off.">Remove spikes over (%)<input type="number" id="wtSpike" value="0" min="0" max="200" step="5"></label>
@@ -24618,7 +24701,7 @@ new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{att
 <label>Window from (ms)<input type="number" id="wtFrom" step="any" placeholder="Log top"></label><label>to (ms)<input type="number" id="wtTo" step="any" placeholder="Log base"></label>
 <label>Shift (ms)<input type="number" id="wtShift" value="0" step="any"></label><label>Search range (ms)<input type="number" id="wtRange" value="60" min="4" max="400" step="4"></label>
 <button type="button" id="wtFind">Find shift</button><button type="button" id="wtFindPhase">Find shift, phase</button>
-<button type="button" id="wtTiePoint" aria-pressed="false">Add tie point</button><button type="button" id="wtClear">Clear tie points</button></div><p id="wtTieNote"></p></details>
+<button type="button" id="wtTiePoint" aria-pressed="false">Add tie point</button><button type="button" id="wtClear">Clear tie points</button><button type="button" id="wtStore" class="wide primary" disabled title="Keeps the shift, phase, tie points and time–depth relation with the well">Save tie to the well</button></div><p id="wtTieNote"></p></details>
 <details><summary>5. Build earth layers</summary><div class="wtGrid">
 <label>Layers<input type="number" id="wtLayers" value="25" min="2" max="200"></label><label>Thinnest (m)<input type="number" id="wtThin" value="10" min="1" max="500"></label>
 <label class="wtTick wide"><input type="checkbox" id="wtFlat" checked>Flat layers, no relief or fault</label><button type="button" id="wtBuild" class="wide primary">Build layers from this log</button></div><p>Layers are cut at the largest impedance changes and keep the travel times of the log. This replaces the layer table. Undo restores it.</p></details>
@@ -24629,7 +24712,7 @@ new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{att
 const studioWellTie=(()=>{
 'use strict';
 const box=$('wellTie'),fields={wtVelocity:'velocity',wtDensity:'density',wtShear:'shear',wtGamma:'gamma'};
-let chosen=false,stale=true,file=null,raw=null,log=null,name='',segy=null,trace=null,wave=null,out=null,pairs=[],pending=null,picking=false,view=null,cursor=null,timer=0,job=0;
+let chosen=false,stale=true,file=null,raw=null,log=null,name='',segy=null,trace=null,wave=null,out=null,pairs=[],pending=null,picking=false,active=null,record=null,view=null,cursor=null,timer=0,job=0;
 const say=(text,bad=false)=>{$('wtStatus').textContent=text;$('wtStatus').classList.toggle('wtBad',bad)},blank=id=>$(id).value.trim()==='',fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'–';
 const model=()=>D&&!busy&&!liveDirty?D:null;
 
@@ -24637,21 +24720,44 @@ const model=()=>D&&!busy&&!liveDirty?D:null;
 async function loadLAS(f){
  if(f.size>60e6)throw Error('Use a LAS file under 60 MB.');file=wellTie.las(await f.text());
  for(const [id,kind] of Object.entries(fields)){const s=$(id);s.replaceChildren(...(kind==='velocity'?[]:[new Option('None','-1')]),...file.curves.map((c,i)=>new Option(c.name+(c.unit?' ('+c.unit+')':''),i)).slice(1));s.value=wellTie.guess(file.curves,kind);if(s.selectedIndex<0)s.selectedIndex=0;s.disabled=false}
- name=(file.well.WELL?.value||f.name.replace(/\.[^.]*$/,'')).slice(0,40);pairs=[];$('wtShift').value=0;read();
+ name=(file.well.WELL?.value||f.name.replace(/\.[^.]*$/,'')).slice(0,40);pairs=[];$('wtShift').value=0;release();read();
 }
 function read(){
  const at=id=>{const i=Number($(id).value);return i>=0?wellTie.convert(file.curves[i],fields[id]):null},velocity=at('wtVelocity');
  raw={depth:wellTie.convert(file.curves[wellTie.guess(file.curves,'depth')],'depth'),velocity,density:at('wtDensity'),shear:at('wtShear'),gamma:at('wtGamma')};
 }
 function useModel(){
- const m=window.studioFrame.log();if(!m)throw Error('Generate a model first.');file=null;name=m.name;pairs=[];$('wtShift').value=0;
+ const m=window.studioFrame.log();if(!m)throw Error('Generate a model first.');release();file=null;name=m.name;pairs=[];$('wtShift').value=0;
  const water=m.vp.findIndex(v=>v>1500.5),k=Math.max(0,water);raw={depth:m.z.slice(k),velocity:m.vp.slice(k),density:m.rho.slice(k),shear:m.vs.slice(k)};
  for(const id of Object.keys(fields)){$(id).replaceChildren(new Option(id==='wtGamma'?'None':'Earth model','0'));$(id).disabled=true}
+}
+// A well of the project brings its log on the vertical depth scale, its checkshots, its position and its last tie.
+function release(){if(!active)return;active=null;$('wtWell').value='';for(const id of ['wtKB','wtShots'])$(id).disabled=false;$('wtKB').value=0;$('wtShots').value='';$('wtStart').value='';$('wtPhase').value=0}
+function listWells(){$('wtWell').replaceChildren(new Option('None',''),...studioWells.list.filter(w=>w.log?.velocity).map(w=>new Option(w.name,w.id)));$('wtWell').value=active||''}
+function useWell(id){
+ const w=studioWells.find(id);if(!w?.log?.velocity)throw Error('This well has no velocity log.');file=null;active=id;record=w;name=w.name;raw=studioWells.vertical(w);
+ const k=studioWells.relation({...w,tie:null});$('wtKB').value=w.kb;$('wtShots').value=k.z.map((z,i)=>z.toFixed(3)+' '+k.t[i]).join('\n');for(const n of ['wtKB','wtShots'])$(n).disabled=true;
+ pairs=(w.tie?.pairs||[]).map(p=>[...p]);$('wtShift').value=w.tie?.shift??0;$('wtPhase').value=w.tie?.phase??0;$('wtStart').value=w.tie?.start??'';
+ for(const n of Object.keys(fields)){$(n).replaceChildren(new Option(w.log[fields[n]]?'Well log':'None','0'));$(n).disabled=true}
+ if(D&&$('wtSource').value!=='file')centre();$('wtWell').value=id;
+}
+// Middle of the logged interval, as inline and crossline.
+function centre(){const c=D.c,w=studioWells.find(active),z=studioWells.curves(w).depth,b=studioWells.bin(studioWells.spot(w,(z[0]+z.at(-1))/2,c),c);$('wtIL').value=c.il+b.y*c.step;$('wtXL').value=c.xl+b.x*c.step}
+// Trace position against time, relative to the middle of the log, so that a deviated well reads the traces it passes.
+function track(c){
+ const w=active&&studioWells.find(active);if(!w||!w.survey.length)return null;const z=studioWells.curves(w).depth,mid=studioWells.spot(w,(z[0]+z.at(-1))/2,c),o=studioWells.bin(mid,c),plain={...w,tie:null},rows=[];
+ for(let i=0;i<=240;i++){const p=studioWells.spot(w,z[0]+(z.at(-1)-z[0])*i/240,c),t=studioWells.twt(plain,p,c);if(!rows.length||t>rows.at(-1).t)rows.push({t,x:p.u/c.dx-o.x,y:p.v/c.dy-o.y})}
+ const t=rows.map(r=>r.t),x=rows.map(r=>r.x),y=rows.map(r=>r.y);return rows.length<2||Math.max(...x.map(Math.abs),...(c.ny>1?y.map(Math.abs):[0]))<.5?null:{at:q=>[wellTie.lerp(t,x,q),wellTie.lerp(t,y,q)]};
+}
+// Beds that dip give every point of a deviated well its own vertical time. Without checkshots the earth model supplies it.
+function pathTimes(c){
+ const w=active&&studioWells.find(active);if(!w||!w.survey.length||w.shots.length)return [];const a=studioWells.curves(w).depth,plain={...w,tie:null},rows=[];
+ for(let i=0;i<=80;i++){const p=studioWells.spot(w,a[0]+(a.at(-1)-a[0])*i/80,c),t=studioWells.twt(plain,p,c),q=rows.at(-1);if(!q||p.z>q[0]+.01&&t>q[1]+.01)rows.push([p.z,t])}return rows;
 }
 function condition(){
  log=raw?wellTie.condition(raw,{elevation:num('wtKB')||0,spike:num('wtSpike')||0}):null;if(!log){$('wtLogNote').textContent='';return}
  $('wtLogNote').textContent=name+', '+fmt(log.z[0],0)+'–'+fmt(log.z.at(-1),0)+' m, '+log.z.length+' samples.'+(log.estimated?' Density estimated from velocity (Gardner) at '+log.estimated+' samples.':'')+(log.spikes?' '+log.spikes+' spikes replaced.':'')+(log.dropped?' '+log.dropped+' samples without usable velocity left out.':'');
- window.studioFrame.overlay(file&&$('wtOverlay').checked?{...log,name}:null);
+ window.studioFrame.overlay((file||active)&&$('wtOverlay').checked?{...log,name}:null);
 }
 
 /* Two-way time of the earth model, used for depth seismic and for the time at the log top. */
@@ -24661,9 +24767,17 @@ const DT=2;
 function position(){const c=D.c,clampTo=(v,n)=>Math.max(0,Math.min(n-1,v));return {x:clampTo(Math.round((num('wtXL')-c.xl)/c.step),c.nx),y:clampTo(Math.round((num('wtIL')-c.il)/c.step),c.ny)}}
 function modelTrace(run){
  const {c,arr}=run.data,{x,y}=position(),k=c.nout||1,near=[];
- for(let i=x-4;i<=x+4;i++){if(i<0||i>=c.nx)continue;const o=(y*c.nx+i)*k*c.ns;if(c.domain==='Time'){near.push({at:i-x,a:Float64Array.from(arr.subarray(o,o+c.ns))});continue}
-  const m=modelTime(c,i,y),n=Math.floor(m.t.at(-1)/DT)+1;let p=0;near.push({at:i-x,a:Float64Array.from({length:n},(_,j)=>{while(p<m.t.length-2&&m.t[p+1]<j*DT)p++;const z=m.z[p]+(m.z[p+1]-m.z[p])*(j*DT-m.t[p])/(m.t[p+1]-m.t[p]);return cubic(arr,o,c.ns,z/c.dz)})})}
- return {near,dt:c.domain==='Time'?c.dt:DT,note:run.label+' at '+Math.round(x*c.dx)+' m along the line.'+(c.domain==='Depth'?' Depth converted to time with the model velocity.':'')};
+ const path=track(c),column=(i,y)=>{const o=(y*c.nx+i)*k*c.ns;if(c.domain==='Time')return Float64Array.from(arr.subarray(o,o+c.ns));
+  const m=modelTime(c,i,y),n=Math.floor(m.t.at(-1)/DT)+1;let p=0;return Float64Array.from({length:n},(_,j)=>{while(p<m.t.length-2&&m.t[p+1]<j*DT)p++;const z=m.z[p]+(m.z[p+1]-m.z[p])*(j*DT-m.t[p])/(m.t[p+1]-m.t[p]);return cubic(arr,o,c.ns,z/c.dz)})};
+ if(!path)for(let i=x-4;i<=x+4;i++){if(i>=0&&i<c.nx)near.push({at:i-x,a:column(i,y)})}
+ else{
+  // Each sample comes from the trace the well passes at that time.
+  const step=c.domain==='Time'?c.dt:DT,held=new Map(),get=(i,j)=>{const k=j*c.nx+i;let a=held.get(k);if(!a)held.set(k,a=column(i,j));return a},limit=(v,n)=>Math.max(0,Math.min(n-1,Math.round(v)));
+  const places=Array.from({length:Math.max(...[0,1].map(k=>get(limit(x+path.at(k*1e9)[0],c.nx),limit(y+path.at(k*1e9)[1],c.ny)).length))},(_,j)=>path.at(j*step)),size=new Set(places.map(([a,b])=>limit(y+b,c.ny)*c.nx+limit(x+a,c.nx)));
+  if((size.size+9)*c.ns*8>4e8)throw Error('The well passes too many traces for this memory. Use a coarser survey.');
+  for(let i=-4;i<=4;i++){const a=Float64Array.from(places,([u,v],j)=>get(limit(x+u+i,c.nx),limit(y+v,c.ny))[j]??0);near.push({at:i,a})}
+ }
+ return {near,dt:c.domain==='Time'?c.dt:DT,note:run.label+' at '+Math.round(x*c.dx)+' m along the line.'+(path?' The trace follows the deviated path.':'')+(c.domain==='Depth'?' Depth converted to time with the model velocity.':'')};
 }
 async function fileTrace(){
  const {survey,layout}=segy;let index=Math.max(0,Math.min(layout.count-1,(num('wtXL')||1)-1)),order;
@@ -24701,8 +24815,9 @@ function wavelet(dt,again){
 }
 function compute(again=false){
  if(!log){out=null;return}
- const dt=trace?.dt||DT,shots=wellTie.checkshots($('wtShots').value),top=log.z[0];let start=num('wtStart'),guess='';
- if(blank('wtStart')){if(shots.length)start=shots.length>1&&top>=shots[0][0]?wellTie.lerp(shots.map(s=>s[0]),shots.map(s=>s[1]),top):shots[0][1]-2000*(shots[0][0]-top)/log.vp[0];else if(D){const p=$('wtSource').value==='file'||$('wtSource').value==='none'?{x:Math.round(window.studioFrame.fraction()*(D.c.nx-1)),y:0}:position(),m=modelTime(D.c,p.x,p.y);start=top<=m.z.at(-1)?wellTie.lerp(m.z,m.t,top):m.t.at(-1)+2000*(top-m.z.at(-1))/log.vp[0];guess=' Time at the log top comes from the earth model.'}else start=2000*top/2000}
+ const dt=trace?.dt||DT,top=log.z[0];let shots=wellTie.checkshots($('wtShots').value),start=num('wtStart'),guess='';
+ if(!shots.length&&D&&blank('wtStart')&&!['file','none'].includes($('wtSource').value)){shots=pathTimes(D.c).filter(r=>r[0]>=log.z[0]-.02&&r[0]<=log.z.at(-1));if(shots.length)guess=' Times follow the earth model along the deviated path. Checkshots replace them.'}
+ if(blank('wtStart')){if(shots.length)start=shots.length>1&&top>=shots[0][0]?wellTie.lerp(shots.map(s=>s[0]),shots.map(s=>s[1]),top):shots[0][1]-2000*(shots[0][0]-top)/log.vp[0];else if(D){const w=active&&studioWells.find(active);const p=w?studioWells.bin(studioWells.spot(w,studioWells.curves(w).depth[0]),D.c):$('wtSource').value==='file'||$('wtSource').value==='none'?{x:Math.round(window.studioFrame.fraction()*(D.c.nx-1)),y:0}:position(),m=modelTime(D.c,p.x,p.y);start=top<=m.z.at(-1)?wellTie.lerp(m.z,m.t,top):m.t.at(-1)+2000*(top-m.z.at(-1))/log.vp[0];guess=' Time at the log top comes from the earth model.'}else start=2000*top/2000}
  const {t:sonic,drift}=wellTie.timeDepth(log,Math.max(0,start),shots),tied=wellTie.warp(sonic,pairs),shift=num('wtShift')||0,t=tied.map(v=>v+shift);if(t[0]<0)throw Error('The shift moves the log above time zero.');
  const n=trace?trace.a.length:Math.ceil(t.at(-1)/dt)+Math.ceil(200/dt),r=wellTie.reflectivity(log,t,dt,n),pick=(id,d)=>blank(id)?d:Math.max(0,Math.min(n-1,Math.round(num(id)/dt))),window_={from:pick('wtFrom',r.from),to:pick('wtTo',r.to)};
  if(window_.to-window_.from<16)throw Error(r.to-r.from<16?'The log does not overlap the seismic in time. Check the time at the log top.':'Choose a longer tie window.');
@@ -24716,7 +24831,7 @@ function facts(){
  const list=[];if(out){if(trace)list.push(['Correlation',fmt(out.r,3)],['Best at shift',(out.best.lag>0?'+':'')+fmt(out.best.lag,out.dt<1?2:0)+' ms, '+fmt(out.best.r,3)],['Energy explained',fmt(100*out.match.share,0)+'%']);list.push(['Shift',fmt(num('wtShift')||0,1)+' ms'],['Phase',fmt(num('wtPhase')||0,0)+'°'],['Window',Math.round(out.window.from*out.dt)+'–'+Math.round(out.window.to*out.dt)+' ms'])}
  $('wtFacts').replaceChildren(...list.map(([a,b])=>{const d=document.createElement('div'),v=document.createElement('b');v.textContent=b;d.append(a,v);return d}));
  $('wtTieNote').textContent=(picking?pending===null?'Click an event on the synthetic.':'Now click the same event on the seismic.':pairs.length?pairs.length+(pairs.length===1?' tie point.':' tie points.'):'')+(out?.drift.length?' Largest checkshot drift '+fmt(Math.max(...out.drift.map(d=>Math.abs(d[1]))),1)+' ms.':'');
- for(const id of ['wtFind','wtFindPhase','wtTiePoint','wtSaveCSV'])$(id).disabled=!out||!trace;for(const id of ['wtBuild','wtSaveTD','wtSaveWave'])$(id).disabled=!out;$('wtClear').disabled=!pairs.length;$('wtFreq').disabled=$('wtWave').value!=='ricker';$('wtExtract').disabled=!['least','statistical'].includes($('wtWave').value);
+ for(const id of ['wtFind','wtFindPhase','wtTiePoint','wtSaveCSV'])$(id).disabled=!out||!trace;for(const id of ['wtBuild','wtSaveTD','wtSaveWave'])$(id).disabled=!out;$('wtClear').disabled=!pairs.length;$('wtStore').disabled=!out||!active;$('wtKeep').disabled=!file||!raw;$('wtFreq').disabled=$('wtWave').value!=='ricker';$('wtExtract').disabled=!['least','statistical'].includes($('wtWave').value);
 }
 // Several edits can share one update, so a needed trace reload is remembered. An edit made while a trace is read asks for the next one.
 async function update({seismic=false,again=false}={}){
@@ -24795,6 +24910,12 @@ $('wtLoad').onclick=()=>$('wtFile').click();$('wtFile').onchange=guard(async()=>
 $('wtModel').onclick=guard(async()=>{coordinates($('wtSource').value!=='file');useModel();view=null;await update({seismic:true})});
 $('wtSegy').onchange=guard(async()=>{const f=$('wtSegy').files[0];$('wtSegy').value='';if(!f)return;say('Reading '+f.name+'…');const h=await fieldData.segy(f,0,false),count=Number(h.summary.split(' ')[0]);let survey=null;try{survey=await fieldData.survey(f)}catch{}segy={file:f,layout:{count},survey};chosen=true;pickSources();$('wtSource').value='file';coordinates(true);view=null;await update({seismic:true})});
 $('wtSource').onchange=()=>{chosen=true;const v=$('wtSource').value;if(v==='segy'){$('wtSource').value=segy?'file':trace?'original':'none';$('wtSegy').click();return}coordinates(true);view=null;update({seismic:true})};
+$('wtWell').onchange=guard(async()=>{const id=$('wtWell').value;if(id)useWell(id);else{release();raw=null;log=null;pairs=[];$('wtShift').value=0;for(const n of Object.keys(fields)){$(n).replaceChildren();$(n).disabled=false}window.studioFrame.overlay(null)}view=null;await update({seismic:true})});
+$('wtKeep').onclick=guard(async()=>{const c=D?.c,source=$('wtSource').value,p=c&&source!=='file'&&source!=='none'?position():null,q=p&&geom(c,p.x,p.y,0),shots=wellTie.checkshots($('wtShots').value),kb=num('wtKB')||0,w=studioWells.add({name,kb,shots:shots.map(([z,t])=>[z+kb,t]).filter(r=>r[0]>=0),log:wellRecords.packLog(raw,name),...(q?{x:q.mx,y:q.my}:{})}),kept=[pairs,num('wtShift')||0,num('wtPhase')||0,$('wtStart').value];listWells();useWell(w.id);[pairs]=kept;$('wtShift').value=kept[1];$('wtPhase').value=kept[2];$('wtStart').value=kept[3];await update({seismic:true});say(w.name+' added to the project. Save the project to keep it.')});
+$('wtStore').onclick=guard(()=>{
+ const w=studioWells.find(active);if(!w)throw Error('This well is no longer in the project.');const n=log.z.length,k=Math.max(1,Math.ceil(n/500)),td=[];for(let i=0;i<n;i+=k)td.push([Number(log.z[i].toFixed(3)),Number(out.t[i].toFixed(4))]);if((n-1)%k)td.push([Number(log.z[n-1].toFixed(3)),Number(out.t[n-1].toFixed(4))]);
+ studioWells.replace(w,{tie:{shift:num('wtShift')||0,phase:num('wtPhase')||0,start:blank('wtStart')?null:num('wtStart'),pairs:pairs.map(p=>[...p]),td,r:trace?Number(out.r.toFixed(4)):null}});say('Tie saved to '+w.name+'. Its path and tops on time sections now use it.');
+});
 $('wtFind').onclick=guard(()=>find(false));$('wtFindPhase').onclick=guard(()=>find(true));$('wtExtract').onclick=()=>update({again:true});$('wtBuild').onclick=guard(build);
 $('wtTiePoint').onclick=()=>{pick(!picking);facts();draw()};$('wtClear').onclick=()=>{pairs=[];update()};$('wtClose').onclick=()=>box.close();
 $('wtSaveTD').onclick=()=>download('time-depth.csv',[['depth_m,twt_ms',...Array.from(log.z,(z,i)=>z.toFixed(3)+','+out.t[i].toFixed(3))].join('\n')+'\n'],'text/csv');
@@ -24802,7 +24923,7 @@ $('wtSaveWave').onclick=()=>download('wavelet.csv',[['time_ms,amplitude',...Arra
 $('wtSaveCSV').onclick=()=>{const lines=['twt_ms,depth_m,impedance_mrayl,reflectivity,synthetic,synthetic_scaled,seismic'];for(let j=out.window.from;j<=out.window.to;j++){const t=j*out.dt;lines.push([t,t>=out.t[0]&&t<=out.t.at(-1)?wellTie.lerp(out.t,log.z,t).toFixed(2):'',Number.isFinite(out.ai[j])?out.ai[j].toFixed(4):'',out.rc[j].toPrecision(6),out.synthetic[j].toPrecision(6),(out.synthetic[j]*out.match.scale).toPrecision(6),trace.a[j].toPrecision(6)].join(','))}download('well-tie.csv',[lines.join('\n')+'\n'],'text/csv')};
 box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'&&picking){e.preventDefault();pick(false);facts();draw()}});
 for(const type of ['input','change'])box.addEventListener(type,e=>{
- e.stopPropagation();const id=e.target.id;if(e.target.type==='file'||id==='wtSource'||id==='wtLayers'||id==='wtThin'||id==='wtFlat')return;clearTimeout(timer);
+ e.stopPropagation();const id=e.target.id;if(e.target.type==='file'||id==='wtSource'||id==='wtWell'||id==='wtLayers'||id==='wtThin'||id==='wtFlat')return;clearTimeout(timer);
  if(id in fields&&file&&type==='change')try{read()}catch(error){say(error.message,true);return}
  if(['wtIL','wtXL','wtAverage','wtPolarity'].includes(id))stale=true;timer=setTimeout(()=>update(),type==='input'&&e.target.type!=='checkbox'?300:0);
 });
@@ -24811,14 +24932,239 @@ new ResizeObserver(()=>{if(box.open)draw()}).observe(cv);
 document.addEventListener('seismodel-generated',()=>{if(!box.open)return;pickSources();if($('wtSource').value!=='file')update({seismic:true})});
 new MutationObserver(()=>{if(box.open)draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 studioSpectrum.register('wellTie',()=>{if(!out)return [];const {from,to}=out.window,cut=a=>a.slice(from,to+1),one=(name,data,more={})=>({name,data,w:1,h:data.length,step:out.dt,...more});return [...(trace?[one('Seismic at the well',cut(trace.a))]:[]),one('Tie synthetic',cut(out.synthetic)),one('Tie wavelet',out.w,{zero:wave.half*out.dt}),one('Well reflectivity',cut(out.rc))]});
-function open(){
- if(!box.open)box.showModal();pickSources();coordinates(blank('wtXL'));
+function open(well){
+ if(!box.open)box.showModal();pickSources();coordinates(blank('wtXL'));if(active&&!studioWells.find(active)?.log?.velocity){release();raw=null;pairs=[]}
+ const id=typeof well==='string'?well:active;listWells();const now=id&&studioWells.find(id),kept=now&&id===active&&record&&['log','survey','kb','shots'].every(k=>record[k]===now[k]);if(id&&!kept)try{useWell(id);view=null}catch(e){say(e.message,true)}
  if(!raw&&model())try{useModel()}catch{}
  return update({seismic:true});
 }
-return {open,get state(){return {out,log,trace,pairs,wave}}};
+document.addEventListener('studio-wells',()=>{if(box.open)listWells()});
+return {open,modelTime,get state(){return {out,log,trace,pairs,wave,active}}};
 })();
 window.studioWellTie=studioWellTie;
+</script>
+
+<style>
+#wellsWindow{width:min(1320px,97vw);height:min(860px,95dvh);max-width:none;max-height:none;padding:0;overflow:hidden}
+#wellsWindow[open]{display:flex;flex-direction:column}
+.wlMain{flex:1;min-height:0;display:grid;grid-template-columns:210px 330px minmax(0,1fr)}
+.wlMain>div{min-width:0;min-height:0;overflow:auto;padding:10px 12px;border-right:1px solid var(--line)}
+.wlMain>div:last-child{border:0;display:flex;flex-direction:column;gap:8px}
+.wlMain button{width:100%;margin:0 0 6px}
+#wlList{margin:6px 0 10px;display:flex;flex-direction:column;gap:2px}
+#wlList div{display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:5px;cursor:pointer;font-size:13px;color:var(--text)}
+#wlList div[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:650}
+#wlList input{width:auto;margin:0}
+#wlList i{width:10px;height:10px;border-radius:50%;flex:none}
+#wlList span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#wlList em{font-style:normal;font-size:11px;color:var(--muted)}
+.wlGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;margin-bottom:10px}
+.wlGrid .wide{grid-column:1/-1}
+.wlMain label{display:flex;flex-direction:column;gap:3px;font-size:12px;margin:0;color:var(--text)}
+.wlMain :is(input:not([type=checkbox]),select,textarea){width:100%;min-width:0;margin:0}
+.wlMain textarea{height:86px;font:12px var(--font);resize:vertical}
+.wlMain p{margin:4px 0 10px;font-size:12px;color:var(--muted)}
+#wlMap{flex:1;min-height:200px;width:100%;display:block;background:none;border:0;cursor:pointer}
+.wlTops{flex:0 1 auto;max-height:42%;overflow:auto}
+.wlTops table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.wlTops :is(th,td){text-align:right;padding:3px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.wlTops :is(th,td):first-child{text-align:left}
+.wlTops th{position:sticky;top:0;background:var(--panel);color:var(--muted);font-weight:600}
+.wlFoot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 14px;border-top:1px solid var(--line)}
+.wlFoot button{width:auto;margin:0}
+.wlFoot label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}
+.wlFoot :is(input,select){width:auto;margin:0}
+.wlFoot input{width:90px}
+#wlStatus{flex:1;min-width:200px;font-size:12px}
+#wlStatus.wlBad{color:#c0392b;font-weight:600}
+[data-theme=dark] #wlStatus.wlBad{color:#ff9b8c}
+svg.wlLayer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+svg.wlLayer path{fill:none;stroke-linejoin:round}
+svg.wlLayer text{font:600 11px var(--font);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;fill:#111}
+</style>
+<dialog id="wellsWindow" aria-labelledby="wlTitle"><strong id="wlTitle">Wells</strong><button type="button" id="wlClose">Close</button>
+<div class="wlMain"><div>
+<button type="button" id="wlImport" class="primary">Import LAS files…</button><input type="file" id="wlFiles" accept=".las,.LAS,.txt" multiple hidden aria-label="LAS files">
+<button type="button" id="wlNew">New well</button><div id="wlList" role="listbox" aria-label="Wells"></div><button type="button" id="wlRemove">Remove well</button></div>
+<div id="wlForm"><div class="wlGrid">
+<label class="wide">Name<input type="text" id="wlName" maxlength="60"></label>
+<label>X, map (m)<input type="number" id="wlX" step="any"></label><label>Y, map (m)<input type="number" id="wlY" step="any"></label>
+<button type="button" id="wlHere" class="wide">Place at the current section position</button>
+<label title="Elevation of the depth reference, such as the kelly bushing, above the zero depth of the model">Reference above datum (m)<input type="number" id="wlKB" step="any"></label><label title="Measured depth. Blank uses the deepest survey, top or log sample.">Total depth, MD (m)<input type="number" id="wlTD" min="0" step="any" placeholder="From data"></label>
+<label class="wide">Deviation: MD m, inclination °, azimuth °<textarea id="wlSurvey" spellcheck="false" placeholder="Blank for a vertical well&#10;0 0 0&#10;1200 0 0&#10;2000 35 90"></textarea></label>
+<button type="button" id="wlSurveyFile" class="wide">Load deviation file…</button><input type="file" id="wlSurveyInput" accept=".txt,.csv,.dev,.asc" hidden aria-label="Deviation file">
+<label class="wide">Tops: name, MD m<textarea id="wlTopsText" spellcheck="false" placeholder="Top reservoir 2310"></textarea></label>
+<label class="wide">Checkshots: MD m, two-way time ms<textarea id="wlShots" spellcheck="false" placeholder="1000 950&#10;2000 1720"></textarea></label></div>
+<p id="wlLogNote"></p><div class="wlGrid"><button type="button" id="wlLoadLog">Load log (LAS)…</button><button type="button" id="wlModelLog" title="Reads the earth model along the well path">Log from earth model</button><button type="button" id="wlSaveLog">Save log (LAS)</button><button type="button" id="wlCompare" title="Draws this log over the earth model log in the well panel">Compare with model</button><button type="button" id="wlTie" class="primary wide">Tie to seismic</button></div><input type="file" id="wlLogInput" accept=".las,.LAS,.txt" hidden aria-label="LAS file for this well"></div>
+<div><canvas id="wlMap" role="img" aria-label="Map of the survey and the wells"></canvas><div class="wlTops"><table><thead><tr><th>Top</th><th>MD (m)</th><th>TVDSS (m)</th><th>X (m)</th><th>Y (m)</th><th>TWT (ms)</th><th>Nearest layer</th></tr></thead><tbody id="wlRows"></tbody></table></div></div></div>
+<div class="wlFoot"><label title="Wells further from the section than this are hidden">Show within (m)<input type="number" id="wlReach" min="0" max="100000" step="50"></label><label>Log on sections<select id="wlCurve"><option value="none">None</option><option value="velocity">Velocity</option><option value="impedance">Impedance</option><option value="gamma">Gamma ray</option></select></label><button type="button" id="wlExport">Save tops (CSV)</button><span id="wlStatus" role="status"></span></div>
+</dialog>
+<script>// Wells of the project: positions, paths, tops, checkshots, logs and ties, drawn on the sections.
+const studioWells=(()=>{
+'use strict';
+const R=wellRecords,box=$('wellsWindow'),pool=new Map(),paths=new WeakMap(),logs=new WeakMap(),frames=new WeakMap(),clampTo=(v,n)=>Math.max(0,Math.min(n-1,v)),fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'–';
+let set={list:[],reach:500,curve:'none'},picked=null;
+const find=id=>set.list.find(w=>w.id===id),current=()=>find(picked)||null,color=w=>studioSeries()[set.list.indexOf(w)%studioSeries().length];
+const say=(text,bad=false)=>{$('wlStatus').textContent=text;$('wlStatus').classList.toggle('wlBad',bad)};
+
+/* A well is replaced, never changed, so everything derived from it can be kept beside it. */
+const curvesOf=w=>{if(!w.log)return null;let a=logs.get(w.log);if(!a)logs.set(w.log,a=R.readLog(w.log));return a};
+function pathOf(w){let p=paths.get(w);if(!p){const depth=w.log?curvesOf(w).depth:null;paths.set(w,p={stations:R.trajectory(w.survey),end:R.deepest(w,depth)})}return p}
+const endOf=w=>pathOf(w).end||(D?.c.maxDepth||3000)+w.kb;
+// Position at a measured depth: map coordinates, metres along (u) and across (v) the survey, and depth below datum.
+function spot(w,md,c=D?.c){
+ const q=R.at(pathOf(w).stations,md),X=w.x+q.east,Y=w.y+q.north,out={md,X,Y,z:q.tvd-w.kb};
+ if(c){const a=c.az*Math.PI/180,dx=X-c.x0,dy=Y-c.y0;out.u=dx*Math.sin(a)+dy*Math.cos(a);out.v=dx*Math.cos(a)-dy*Math.sin(a)}
+ return out;
+}
+const mapAt=(c,u,v)=>{const q=geom(c,u/c.dx,v/c.dy,0);return [q.mx,q.my]};
+const inside=(p,c)=>p.u>=-c.dx/2&&p.u<=(c.nx-.5)*c.dx&&(c.ny<2||p.v>=-c.dy/2&&p.v<=(c.ny-.5)*c.dy);
+const bin=(p,c)=>({x:clampTo(Math.round(p.u/c.dx),c.nx),y:clampTo(Math.round(p.v/c.dy),c.ny)});
+// Two-way time of the earth model in the column below a point.
+function modelTwt(c,p,z){
+ let f=frames.get(c);if(!f)frames.set(c,f=new Map());const {x,y}=bin(p,c),key=y*c.nx+x;let m=f.get(key);if(!m)f.set(key,m=studioWellTie.modelTime(c,x,y));
+ const last=m.z.length-1;return z<=0?0:z>m.z[last]?m.t[last]+(z-m.z[last])*(m.t[last]-m.t[last-1])/(m.z[last]-m.z[last-1]):wellTie.lerp(m.z,m.t,z);
+}
+const known=new WeakMap();
+function relation(w){let a=known.get(w);if(!a){a=(w.tie?w.tie.td:w.shots.map(([md,t])=>[spot(w,md,null).z,t])).filter((r,i,all)=>!i||r[0]>all[i-1][0]);known.set(w,a=a.length?{z:a.map(r=>r[0]),t:a.map(r=>r[1])}:{z:[]})}return a}
+// The tie comes first, then checkshots, then the model. Above and below the measured range the model is moved to meet it.
+function twt(w,p,c=D.c){
+ const k=relation(w),n=k.z.length;if(!n)return modelTwt(c,p,p.z);
+ if(p.z>=k.z[0]&&p.z<=k.z[n-1])return n===1?k.t[0]:wellTie.lerp(k.z,k.t,p.z);
+ const e=p.z<k.z[0]?0:n-1;if(!e&&k.z[0]>0){const top=modelTwt(c,p,k.z[0]);return top?modelTwt(c,p,p.z)*k.t[0]/top:k.t[0]}return modelTwt(c,p,p.z)+k.t[e]-modelTwt(c,p,k.z[e]);
+}
+
+/* Drawing on the sections */
+const NS='http://www.w3.org/2000/svg',layers=[$('model'),$('view')].map(cv=>{const s=document.createElementNS(NS,'svg');s.setAttribute('class','wlLayer');s.setAttribute('preserveAspectRatio','none');s.setAttribute('aria-hidden','true');cv.parentElement.append(s);return {cv,s}});
+const tidy=s=>s.replace(/[&<>"]/g,k=>'&#'+k.charCodeAt(0)+';');
+function paintLayer({cv,s}){
+ s.replaceChildren();const c=D?.c,{w:W0,h:H0}=studioPlotSizes.get(cv)||{},earth=cv.id==='model';if(!c||!W0||!set.list.some(w=>w.show)||!earth&&!$('reliefOrbit').hidden)return;
+ const mode=earth?'Inline section':val('display'),cross=mode==='Crossline section',slice=mode==='Time slice',time=!earth&&c.domain==='Time',z=earth?vpZoom:zoom;
+ const L=STUDIO_PLOT_LEFT,T=STUDIO_PLOT_TOP,W=W0-L-(earth?STUDIO_MODEL_RIGHT:20),H=H0-T-STUDIO_PLOT_BOTTOM,line=clamp(num('iy'),c.ny-1)*c.dy,col=clamp(num('ix'),c.nx-1)*c.dx;
+ const wide=(cross?(c.ny-1)*c.dy:(c.nx-1)*c.dx)||1,deep=earth?c.maxDepth:time?(c.ns-1)*c.dt:(c.ns-1)*c.dz,px=a=>L+(a/wide-z.x)*z.zx*W,py=b=>T+(b/(slice?(c.ny-1)*c.dy||1:deep)-z.y)*z.zy*H;
+ s.setAttribute('viewBox','0 0 '+W0+' '+H0);const id=cv.id+'Wells',f=v=>v.toFixed(1);let out='<clipPath id="'+id+'"><rect x="'+L+'" y="'+T+'" width="'+W+'" height="'+H+'"/></clipPath><g clip-path="url(#'+id+')">';
+ const text=(x,y,t,size)=>'<text x="'+f(x)+'" y="'+f(y)+'"'+(size?' font-size="'+size+'"':'')+'>'+tidy(t)+'</text>',stroke=(d,w,colour,more='')=>'<path d="'+d+'" stroke="#fff" stroke-width="'+(w+2)+'" opacity=".85"/><path d="'+d+'" stroke="'+colour+'" stroke-width="'+w+'"'+more+'/>';
+ let named=0;for(const w of set.list){
+  if(!w.show)continue;const end=endOf(w),n=w.survey.length?180:60,colour=color(w);
+  const project=md=>{const p=spot(w,md,c),level=time||slice&&c.domain==='Time'?twt(w,p,c):p.z;return {p,level,x:px(cross?p.v:p.u),y:slice?py(p.v):py(level),near:slice||Math.abs(cross?p.u-col:p.v-line)<=set.reach}};
+  const pts=Array.from({length:n+1},(_,i)=>project(end*i/n)).filter(q=>q.level>=0||slice);let d='',on=false,first=null;
+  for(const q of pts){if(q.near){d+=(on?'L':'M')+f(q.x)+' '+f(q.y);if(!first&&q.x>=L-1&&q.x<=L+W+1&&q.y>=T-1&&q.y<=T+H)first=q}on=q.near}
+  if(!d)continue;
+  if(slice){
+   const level=num('slice');out+=stroke(d,1.2,colour,' stroke-dasharray="4 3"');let hit=null;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if((a.level-level)*(b.level-level)<=0&&a.level!==b.level){const k=(level-a.level)/(b.level-a.level);hit=[a.x+k*(b.x-a.x),a.y+k*(b.y-a.y)];break}}
+   if(hit)out+='<circle cx="'+f(hit[0])+'" cy="'+f(hit[1])+'" r="5" fill="'+colour+'" stroke="#fff" stroke-width="2"/>'+text(hit[0]+8,hit[1]+4,w.name);continue;
+  }
+  out+=stroke(d,2.2,colour);
+  if(set.curve!=='none'&&w.log){
+   const a=curvesOf(w),v=set.curve==='gamma'?a.gamma:set.curve==='velocity'?a.velocity:a.velocity&&a.density?a.velocity.map((q,i)=>q*a.density[i]):null;
+   if(v){const step=Math.max(1,Math.floor(v.length/500)),at=[],vals=[];for(let i=0;i<v.length;i+=step){let q=0,m=0;for(let j=i;j<Math.min(v.length,i+step);j++)if(Number.isFinite(v[j])){q+=v[j];m++}at.push(a.depth[i]);vals.push(m?q/m:NaN)}
+    const good=vals.filter(Number.isFinite).sort((x,y)=>x-y),lo=good[Math.floor(good.length*.03)],hi=good[Math.floor(good.length*.97)];let e='',go=false;
+    if(hi>lo)at.forEach((md,i)=>{const q=project(md),fine=q.near&&Number.isFinite(vals[i])&&q.level>=0;if(fine)e+=(go?'L':'M')+f(q.x+5+32*Math.max(0,Math.min(1,(vals[i]-lo)/(hi-lo))))+' '+f(q.y);go=fine});if(e)out+=stroke(e,1.1,colour)}
+  }
+  let last=-99;for(const [name,md] of w.tops){const q=project(md);if(!q.near||q.level<0)continue;out+='<path d="M'+f(q.x-7)+' '+f(q.y)+'h14" stroke="#fff" stroke-width="4"/><path d="M'+f(q.x-7)+' '+f(q.y)+'h14" stroke="#111" stroke-width="2"/>';if(q.y-last>11){out+=text(q.x-10,q.y+4,name).replace('<text','<text text-anchor="end"');last=q.y}}
+  if(first)out+=text(first.x+6,Math.max(T+13,first.y+4)+13*(named++%3),w.name);
+ }
+ s.innerHTML=out+'</g>';
+}
+let queued=false;const repaint=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;for(const l of layers)try{paintLayer(l)}catch(e){l.s.replaceChildren();console.warn('Wells not drawn. '+e.message)}if(box.open)paintMap()})}};
+for(const {cv} of layers)new MutationObserver(repaint).observe(cv.parentElement.querySelector('.studio-native-axes'),{childList:true});
+document.addEventListener('studio-draw',repaint);
+
+/* Changes */
+function told(edited=true){if(edited)window.studioProjects?.changed();document.dispatchEvent(new Event('studio-wells'));repaint();if(box.open)paint()}
+function replace(w,patch){const i=set.list.findIndex(q=>q.id===w.id),next={...w,...patch};if(['survey','kb','log'].some(k=>k in patch&&patch[k]!==w[k]))next.tie=null;if(next.log)pool.set(next.log.id,next.log);set={...set,list:set.list.map((q,k)=>k===i?next:q)};told();return next}
+function add(w){
+ if(set.list.length>=200)throw Error('Use 200 wells or fewer.');const c=D?.c||config(true),names=new Set(set.list.map(q=>q.name));let name=(w.name||'Well '+(set.list.length+1)).slice(0,60),k=2;while(names.has(name))name=(w.name||'Well').slice(0,55)+' '+k++;
+ const [x,y]=Number.isFinite(w.x)&&Number.isFinite(w.y)?[w.x,w.y]:here(c),well={kb:0,td:0,survey:[],tops:[],shots:[],log:null,tie:null,show:true,...w,id:crypto.randomUUID(),name,x,y};
+ if(well.log)pool.set(well.log.id,well.log);set={...set,list:[...set.list,well]};picked=well.id;told();return well;
+}
+const round2=v=>Math.round(v*100)/100,here=c=>mapAt(c,Math.round(window.studioFrame.fraction()*(c.nx-1))*c.dx,clamp(num('iy'),c.ny-1)*c.dy).map(round2);
+function lasLog(file){const get=k=>{const i=wellTie.guess(file.curves,k);return i<0?null:wellTie.convert(file.curves[i],k)};const velocity=get('velocity');if(!velocity)throw Error('No sonic or velocity curve was found.');return {depth:get('depth'),velocity,density:get('density'),shear:get('shear'),gamma:get('gamma')}}
+async function readLas(f){
+ if(f.size>60e6)throw Error('Use a LAS file under 60 MB.');const file=wellTie.las(await f.text()),head=(names,units)=>{for(const n of names){const q=file.well[n],v=Number(q?.value);if(q?.value&&Number.isFinite(v)&&q.unit in units)return v*units[q.unit]}return NaN},m={'':1,M:1},ft={...m,F:.3048,FT:.3048};
+ const kb=head(['EKB','KB','EREF','ELEV'],ft);return {name:(file.well.WELL?.value||f.name.replace(/\.[^.]*$/,'')).slice(0,60),x:head(['XCOORD','X','XWELL','EASTING','XUTM'],m),y:head(['YCOORD','Y','YWELL','NORTHING','YUTM'],m),kb:Number.isFinite(kb)?kb:0,log:R.packLog(lasLog(file),f.name)};
+}
+async function importFiles(files){
+ const failed=[];let n=0;for(const f of files){try{say('Reading '+f.name+'…');const w=await readLas(f);if(!Number.isFinite(w.x)||!Number.isFinite(w.y))delete w.x,delete w.y;add(w);n++}catch(e){failed.push(f.name+': '+e.message)}}
+ const out=D?set.list.slice(-n||set.list.length).filter(w=>!inside(spot(w,0),D.c)).length:0;
+ say((n?n+(n===1?' well':' wells')+' imported.'+(out?' '+out+' outside the survey.':'')+' Check the position and reference elevation.':'')+(failed.length?' Not read: '+failed.slice(0,3).join(' '):''),!!failed.length);
+}
+// The log a tool would record along the path through the earth model.
+function modelLog(w){
+ if(!D)throw Error('Generate a model first.');const c=D.c,end=endOf(w),step=Math.max(.5,Math.min(5,end/5000)),raw={depth:[],velocity:[],density:[],shear:[],gamma:null},columns=new Map();
+ for(let md=0;md<=end+1e-6;md+=step){const p=spot(w,md,c);if(p.z<0||p.z>c.maxDepth||!inside(p,c))continue;const {x,y}=bin(p,c),key=y*c.nx+x;let k=columns.get(key);if(!k)columns.set(key,k=c.importGrid?{x,y}:earthColumn(c,x,y));if(!c.importGrid&&p.z<k.water)continue;
+  const q=n=>earthProperty(n,c,k,p.z);raw.depth.push(md);raw.velocity.push(q('velocity'));raw.density.push(q('density'));raw.shear.push(q('shear'))}
+ if(raw.depth.length<8)throw Error('The path does not pass through the earth model. Check the position and depth.');return R.packLog(raw,'Earth model');
+}
+function saveLas(w){
+ const a=curvesOf(w),miss=-999.25,item=(k,unit,value,text)=>(k+'.'+unit).padEnd(12)+' '+String(value).padEnd(24)+': '+text,cell=(v,d)=>(Number.isFinite(v)?v:miss).toFixed(d).padStart(12);
+ const text=['~Version',item('VERS','','2.0','CWLS LAS version 2.0'),item('WRAP','','NO','One line per depth'),'~Well',item('STRT','M',a.depth[0].toFixed(3),'Start depth'),item('STOP','M',a.depth.at(-1).toFixed(3),'Stop depth'),item('STEP','M',0,'Step, 0 for irregular'),item('NULL','',miss,'Null value'),item('WELL','',w.name,'Well name'),item('XCOORD','M',w.x,'Surface X'),item('YCOORD','M',w.y,'Surface Y'),item('EKB','M',w.kb,'Reference above datum'),
+  '~Curve',item('DEPT','M','','Measured depth'),item('TVDSS','M','','Vertical depth below datum'),item('VP','M/S','','P-wave velocity'),item('VS','M/S','','S-wave velocity'),item('RHOB','G/C3','','Density'),item('GR','GAPI','','Gamma ray'),'~A',...Array.from(a.depth,(z,i)=>cell(z,3)+cell(spot(w,z,null).z,3)+cell(a.velocity?.[i],2)+cell(a.shear?.[i],2)+cell(a.density?.[i],4)+cell(a.gamma?.[i],2))].join('\n')+'\n';
+ download(w.name.replace(/[^\w-]+/g,'_')+'.las',[text],'text/plain');
+}
+
+/* Window */
+function topRows(w){
+ return w.tops.map(([name,md])=>{const p=spot(w,md),out={name,md,...p,t:NaN,layer:''};if(!D)return out;const c=D.c;if(!inside(p,c))return {...out,layer:'Outside survey'};out.t=twt(w,p);
+  if(!c.importGrid){const {x,y}=bin(p,c),b=earthColumn(c,x,y).bounds;if(b.length){let k=0;b.forEach((q,i)=>{if(Math.abs(q-p.z)<Math.abs(b[k]-p.z))k=i});const d=p.z-b[k];out.layer='Layer '+(k+1)+', '+(d>0?'+':'')+fmt(d,0)+' m'}}return out});
+}
+function paint(){
+ const w=current(),c=D?.c;
+ $('wlList').replaceChildren(...set.list.map(q=>{const row=document.createElement('div'),tick=Object.assign(document.createElement('input'),{type:'checkbox',checked:q.show,title:'Show on sections'}),dot=document.createElement('i'),name=document.createElement('span'),info=document.createElement('em');row.setAttribute('role','option');row.setAttribute('aria-selected',String(q===w));row.tabIndex=0;dot.style.background=color(q);name.textContent=q.name;info.textContent=q.tie?'tied':q.log?'log':'';tick.setAttribute('aria-label','Show '+q.name);
+  tick.onclick=e=>{e.stopPropagation();replace(find(q.id),{show:!q.show})};row.onclick=()=>{picked=q.id;paint();paintMap()};row.onkeydown=e=>{if(e.target===row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();row.click()}};row.append(tick,dot,name,info);return row}));
+ $('wlForm').style.visibility=w?'':'hidden';$('wlRemove').disabled=!w;$('wlReach').value=set.reach;$('wlCurve').value=set.curve;$('wlExport').disabled=!set.list.some(q=>q.tops.length);
+ const rows=w?topRows(w):[];$('wlRows').replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');for(const v of [r.name,fmt(r.md),fmt(r.z),fmt(r.X,0),fmt(r.Y,0),fmt(r.t,0),r.layer])tr.insertCell().textContent=v;return tr}));
+ if(!w)return;const fill=(id,v)=>{if($(id)!==document.activeElement||!box.contains(document.activeElement)||$(id).dataset.well!==w.id)$(id).value=v;$(id).dataset.well=w.id};
+ fill('wlName',w.name);fill('wlX',w.x);fill('wlY',w.y);fill('wlKB',w.kb);fill('wlTD',w.td||'');fill('wlSurvey',w.survey.map(r=>r.join(' ')).join('\n'));fill('wlTopsText',w.tops.map(r=>r.join(' ')).join('\n'));fill('wlShots',w.shots.map(r=>r.join(' ')).join('\n'));
+ const a=curvesOf(w),foot=spot(w,endOf(w)),head=spot(w,0),drift=Math.hypot(foot.X-head.X,foot.Y-head.Y);
+ $('wlLogNote').textContent=(a?w.log.source+': '+fmt(a.depth[0],0)+'–'+fmt(a.depth.at(-1),0)+' m MD, '+a.depth.length+' samples, '+['velocity','density','shear','gamma'].filter(k=>a[k]).join(', ')+'. ':'No log. ')+'Bottom at '+fmt(foot.z,0)+' m TVDSS'+(drift>1?', '+fmt(drift,0)+' m from the wellhead':'')+'.'+(c&&!inside(head,c)?' The wellhead is outside the survey.':c?' Wellhead at '+(c.ny>1?'inline '+(c.il+bin(head,c).y*c.step)+', ':'')+'crossline '+(c.xl+bin(head,c).x*c.step)+(c.ny<2&&Math.abs(head.v)>1?', '+fmt(Math.abs(head.v),0)+' m off the line':'')+'.':'')+(w.tie?' Tied'+(w.tie.r===null?'':', correlation '+fmt(w.tie.r,2))+'.':'');
+ for(const id of ['wlSaveLog','wlCompare','wlTie'])$(id).disabled=!w.log?.velocity;$('wlModelLog').disabled=!D;
+}
+let marks=[];
+function paintMap(){
+ const {ctx:g,w:W,h:H}=studioPlotCanvas($('wlMap')),css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim(),c=D?.c;g.clearRect(0,0,W,H);marks=[];if(!c)return;
+ const corners=[[0,0],[c.nx-1,0],[c.nx-1,c.ny-1],[0,c.ny-1]].map(([i,j])=>mapAt(c,i*c.dx,j*c.dy)),tracks=set.list.map(w=>{const end=endOf(w),n=w.survey.length?80:1;return Array.from({length:n+1},(_,i)=>{const p=spot(w,end*i/n);return [p.X,p.Y]})}),all=[...corners,...tracks.flat()];
+ let [x0,x1,y0,y1]=[Infinity,-Infinity,Infinity,-Infinity];for(const [x,y] of all){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const k=Math.min((W-120)/Math.max(1,x1-x0),(H-70)/Math.max(1,y1-y0)),px=x=>W/2+(x-(x0+x1)/2)*k,py=y=>H/2-(y-(y0+y1)/2)*k,draw=a=>{g.beginPath();a.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](px(x),py(y)));g.stroke()};
+ g.font='11px '+v('--font');g.strokeStyle=v('--muted');g.lineWidth=1.5;draw([...corners,corners[0]]);
+ const y=clamp(num('iy'),c.ny-1)*c.dy;if(c.ny>1){g.setLineDash([5,4]);draw([mapAt(c,0,y),mapAt(c,(c.nx-1)*c.dx,y)]);g.setLineDash([])}
+ set.list.forEach((w,i)=>{const [a]=tracks[i],on=w.id===picked;g.strokeStyle=color(w);g.lineWidth=on?3.5:2;draw(tracks[i]);g.fillStyle=color(w);g.beginPath();g.arc(px(a[0]),py(a[1]),on?6:4.5,0,7);g.fill();g.strokeStyle=v('--panel');g.lineWidth=1.5;g.stroke();g.fillStyle=v('--text');g.textAlign='left';g.fillText(w.name,px(a[0])+9,py(a[1])+4);marks.push({id:w.id,x:px(a[0]),y:py(a[1])})});
+ const bar=[1,2,5].flatMap(m=>[1,10,100,1e3,1e4,1e5].map(e=>m*e)).sort((a,b)=>a-b).filter(m=>m*k<W*.25).at(-1);if(bar){g.strokeStyle=g.fillStyle=v('--text');g.lineWidth=2;g.beginPath();g.moveTo(12,H-12);g.lineTo(12+bar*k,H-12);g.stroke();g.fillText(bar>=1000?bar/1000+' km':bar+' m',12,H-19)}
+ g.fillStyle=v('--text');g.textAlign='center';g.fillText('N',W-20,14);g.beginPath();g.moveTo(W-20,18);g.lineTo(W-25,32);g.lineTo(W-15,32);g.fill();
+}
+const guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){say(e.message,true)}};
+const edit=(id,read)=>{$(id).addEventListener('change',guard(()=>{const w=find($(id).dataset.well);if(!w)return;replace(w,read($(id).value));say('')}))},number=(v,what)=>{const n=Number(v);if(v.trim()===''||!Number.isFinite(n))throw Error('Enter '+what+'.');return n};
+edit('wlName',v=>{if(!v.trim())throw Error('Enter a name.');return {name:v.trim().slice(0,60)}});edit('wlX',v=>({x:number(v,'the X coordinate')}));edit('wlY',v=>({y:number(v,'the Y coordinate')}));edit('wlKB',v=>{const kb=number(v,'the reference elevation');if(Math.abs(kb)>9000)throw Error('Enter a reference elevation within 9,000 m.');return {kb}});edit('wlTD',v=>{const td=v.trim()===''?0:number(v,'the total depth');if(td<0||td>20000)throw Error('Enter a total depth up to 20,000 m.');return {td}});
+edit('wlSurvey',v=>({survey:R.survey(v)}));edit('wlTopsText',v=>({tops:R.tops(v)}));edit('wlShots',v=>({shots:R.shots(v),tie:null}));
+const file=(button,input,fn)=>{$(button).onclick=()=>$(input).click();$(input).onchange=guard(async()=>{const f=[...$(input).files];$(input).value='';if(f.length)await fn(f)})};
+file('wlImport','wlFiles',importFiles);
+file('wlSurveyFile','wlSurveyInput',async([f])=>{const id=picked;if(f.size>5e6)throw Error('Use a deviation file under 5 MB.');const survey=R.survey(await f.text()),w=find(id);if(w){replace(w,{survey});say(survey.length+' stations read.')}});
+file('wlLoadLog','wlLogInput',async([f])=>{const id=picked,{log}=await readLas(f),w=find(id);if(w){replace(w,{log});say(f.name+' loaded.')}});
+$('wlNew').onclick=guard(()=>{add({});say('Enter its position, or keep it at the current section position.')});
+$('wlRemove').onclick=()=>{const i=set.list.findIndex(w=>w.id===picked),name=set.list[i].name;set={...set,list:set.list.filter(w=>w.id!==picked)};picked=set.list[Math.min(i,set.list.length-1)]?.id??null;told();say(name+' removed. Undo restores it.')};
+$('wlHere').onclick=guard(()=>{if(!D)throw Error('Generate a model first.');const [x,y]=here(D.c);replace(current(),{x,y})});
+$('wlModelLog').onclick=guard(()=>{replace(current(),{log:modelLog(current())});say('Log read from the earth model along the path.')});$('wlSaveLog').onclick=guard(()=>saveLas(current()));
+const vertical=w=>{const a=curvesOf(w);return {depth:Float64Array.from(a.depth,md=>spot(w,md,null).z+w.kb),velocity:a.velocity,density:a.density,shear:a.shear,gamma:a.gamma}};
+$('wlCompare').onclick=guard(()=>{const w=current(),log=wellTie.condition(vertical(w),{elevation:w.kb});window.studioFrame.overlay({...log,name:w.name});if(D){const p=spot(w,curvesOf(w).depth[0]);window.studioFrame.place(p.u/((D.c.nx-1)*D.c.dx||1))}box.close()});
+$('wlTie').onclick=()=>{const id=picked;box.close();studioWellTie.open(id)};
+$('wlReach').onchange=guard(()=>{const v=number($('wlReach').value,'a distance');if(v<0||v>1e5)throw Error('Enter a distance up to 100,000 m.');set={...set,reach:v};told();say('')});$('wlCurve').onchange=()=>{set={...set,curve:$('wlCurve').value};told()};
+$('wlExport').onclick=()=>{const cell=s=>/^[=+@-]/.test(s)?'"\''+s.replace(/"/g,'""')+'"':'"'+s.replace(/"/g,'""')+'"';download('well-tops.csv',[['well,top,md_m,tvdss_m,x_m,y_m,twt_ms',...set.list.flatMap(w=>topRows(w).map(r=>[cell(w.name),cell(r.name),r.md,r.z.toFixed(3),r.X.toFixed(2),r.Y.toFixed(2),Number.isFinite(r.t)?r.t.toFixed(2):''].join(',')))].join('\n')+'\n'],'text/csv')};
+$('wlMap').onclick=e=>{const p=studioPlotPointer($('wlMap'),e),q=marks.map(m=>({...m,d:Math.hypot(m.x-p.x,m.y-p.y)})).sort((a,b)=>a.d-b.d)[0];if(q&&q.d<24){picked=q.id;paint();paintMap()}};
+$('wlClose').onclick=()=>box.close();box.addEventListener('keydown',e=>e.stopPropagation());for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
+new ResizeObserver(()=>{if(box.open)paintMap()}).observe($('wlMap'));document.addEventListener('seismodel-generated',()=>{repaint();if(box.open)paint()});new MutationObserver(repaint).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+function open(id){if(id&&find(id))picked=id;if(!current())picked=set.list[0]?.id??null;if(!box.open)box.showModal();say(set.list.length?'':'Import LAS files, or add a well and read its log from the earth model.');paint();paintMap()}
+
+/* Project: the running journal holds a reference to each log, files hold the log itself. */
+const swap=(text,log)=>{if(!text||!text.includes('"wells":'))return text;const o=JSON.parse(text);if(o.wells)o.wells.list=o.wells.list.map(w=>w.log?{...w,log:log(w.log)}:w);return JSON.stringify(o)};
+return {
+ open,add,replace,spot,twt,curves:curvesOf,vertical,relation,modelTwt,bin,pathOf,endOf,get list(){return set.list},get reach(){return set.reach},find,
+ toggle:id=>replace(find(id),{show:!find(id).show}),
+ record:()=>set.list.length?{...set,list:set.list.map(w=>w.log?{...w,log:{id:w.log.id}}:w)}:undefined,
+ validate:data=>R.validate(data,id=>pool.get(id)),
+ restore(next){set=next;for(const w of set.list)if(w.log)pool.set(w.log.id,w.log);if(!find(picked))picked=null;told(false)},
+ full:text=>swap(text,l=>pool.get(l.id)||l),light:text=>swap(text,l=>({id:l.id}))
+};
+})();
+window.studioWells=studioWells;
 </script>
 
 <script>studioWindows.all();studioPreview.start();studioShare.arrive();</script>

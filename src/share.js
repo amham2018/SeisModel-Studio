@@ -4,7 +4,7 @@ const studioShare=(()=>{
 const site='https://amham2018.github.io/SeisModel-Studio/',page=site+'online.html',version=document.querySelector('meta[name="version"]').content;
 // The settings of version 10.7.0. A link stores what differs from them, so this file must never change.
 const base=JSON.parse($('shareBase').textContent),box=$('shareWindow'),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const own=['interpretation','bookmarks','libraryId','applicationVersion','objectCounts'],longest=30000;
+const own=['wells','interpretation','bookmarks','libraryId','applicationVersion','objectCounts'],longest=30000;
 const slug=s=>s.toLowerCase().replace(/₂/g,'2').replace(/[^a-z0-9]+/g,'-'),examples=new Map(Object.keys(geologyHistory.scenarios).map(n=>[slug(n),n]));
 const cite={
  text:`Hamdane, A. (2026). SeisModel Studio (Version ${version}) [Computer software]. ${site}`,
@@ -103,7 +103,7 @@ const copy=(text,done)=>guard(async()=>{const t=text();if(!t)return;await naviga
 const paint=()=>{if(D)picture($('shPicture'),$('shCredit').checked)};
 async function open(){
  if(!box.open)box.showModal();say('');$('shCite').textContent=cite.text;$('shLink').value='';paint();
- try{const url=await link();$('shLink').value=url;$('shLinkNote').textContent='Opens this model with all its settings. The settings are inside the link and are not sent to a server.'+(url.length>4000?' At '+url.length+' characters, some apps may cut it.':'')+' Picks and bookmarks are not included.'}
+ try{const url=await link();$('shLink').value=url;$('shLinkNote').textContent='Opens this model with all its settings. The settings are inside the link and are not sent to a server.'+(url.length>4000?' At '+url.length+' characters, some apps may cut it.':'')+' Picks, bookmarks and wells are not included.'}
  catch(e){$('shLinkNote').textContent=e.message}
  $('shCopyLink').disabled=!$('shLink').value;
 }

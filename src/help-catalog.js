@@ -180,6 +180,7 @@ const studioHelpEntries = [
   ["Attributes / Spectral", "Amplitude spectrum", "A(f) = 2 |Σ w x e^(−2πift)| / Σw", "One-sided, averaged as RMS over traces. A sine wave of amplitude A reads A. The dB scale is 20 log₁₀ A.", ""],
   ["Attributes / Spectral", "Power spectral density", "P(f) = 2 Δt |Σ w x e^(−2πift)|² / Σw²", "The integral over frequency is the mean square amplitude. The dB scale is 10 log₁₀ P.", ""],
   ["Attributes / Spectral", "Phase spectrum", "φ(f) = arg[X(f) e^(2πift₀)]", "t₀ is time zero of a wavelet, the envelope peak or the window start. Depth sections use f = v k / 2.", ""],
+  ["Interpretation", "Well path, minimum curvature", "Δ = ½ ΔMD (t₁ + t₂) · (2/β) tan(β/2)", "t₁ and t₂ are the unit directions of the well at two survey stations and β is the angle between them.", ""],
   ["Interpretation", "Well tie correlation", "r(τ) = Σ s(t−τ) d(t) / √(Σs² Σd²)", "s is the synthetic and d the seismic, both with the mean of the tie window removed.", ""],
   ["Interpretation", "Least-squares tie wavelet", "w = (RᵀR + εI)⁻¹ Rᵀ d", "R holds the well reflectivity and d the seismic in the tie window. ε is 1% of the mean diagonal.", ""],
   ["Compute & export", "SEG-Y size", "bytes = 3600 + Ntr (240 + 4 Ns)", "Include textual and binary headers, then a header and float samples per trace.", ""],

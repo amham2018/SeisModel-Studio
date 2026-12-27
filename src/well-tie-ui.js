@@ -2,7 +2,7 @@
 const studioWellTie=(()=>{
 'use strict';
 const box=$('wellTie'),fields={wtVelocity:'velocity',wtDensity:'density',wtShear:'shear',wtGamma:'gamma'};
-let chosen=false,stale=true,file=null,raw=null,log=null,name='',segy=null,trace=null,wave=null,out=null,pairs=[],pending=null,picking=false,view=null,cursor=null,timer=0,job=0;
+let chosen=false,stale=true,file=null,raw=null,log=null,name='',segy=null,trace=null,wave=null,out=null,pairs=[],pending=null,picking=false,active=null,record=null,view=null,cursor=null,timer=0,job=0;
 const say=(text,bad=false)=>{$('wtStatus').textContent=text;$('wtStatus').classList.toggle('wtBad',bad)},blank=id=>$(id).value.trim()==='',fmt=(v,d=1)=>Number.isFinite(v)?v.toFixed(d):'–';
 const model=()=>D&&!busy&&!liveDirty?D:null;
 
@@ -10,21 +10,44 @@ const model=()=>D&&!busy&&!liveDirty?D:null;
 async function loadLAS(f){
  if(f.size>60e6)throw Error('Use a LAS file under 60 MB.');file=wellTie.las(await f.text());
  for(const [id,kind] of Object.entries(fields)){const s=$(id);s.replaceChildren(...(kind==='velocity'?[]:[new Option('None','-1')]),...file.curves.map((c,i)=>new Option(c.name+(c.unit?' ('+c.unit+')':''),i)).slice(1));s.value=wellTie.guess(file.curves,kind);if(s.selectedIndex<0)s.selectedIndex=0;s.disabled=false}
- name=(file.well.WELL?.value||f.name.replace(/\.[^.]*$/,'')).slice(0,40);pairs=[];$('wtShift').value=0;read();
+ name=(file.well.WELL?.value||f.name.replace(/\.[^.]*$/,'')).slice(0,40);pairs=[];$('wtShift').value=0;release();read();
 }
 function read(){
  const at=id=>{const i=Number($(id).value);return i>=0?wellTie.convert(file.curves[i],fields[id]):null},velocity=at('wtVelocity');
  raw={depth:wellTie.convert(file.curves[wellTie.guess(file.curves,'depth')],'depth'),velocity,density:at('wtDensity'),shear:at('wtShear'),gamma:at('wtGamma')};
 }
 function useModel(){
- const m=window.studioFrame.log();if(!m)throw Error('Generate a model first.');file=null;name=m.name;pairs=[];$('wtShift').value=0;
+ const m=window.studioFrame.log();if(!m)throw Error('Generate a model first.');release();file=null;name=m.name;pairs=[];$('wtShift').value=0;
  const water=m.vp.findIndex(v=>v>1500.5),k=Math.max(0,water);raw={depth:m.z.slice(k),velocity:m.vp.slice(k),density:m.rho.slice(k),shear:m.vs.slice(k)};
  for(const id of Object.keys(fields)){$(id).replaceChildren(new Option(id==='wtGamma'?'None':'Earth model','0'));$(id).disabled=true}
+}
+// A well of the project brings its log on the vertical depth scale, its checkshots, its position and its last tie.
+function release(){if(!active)return;active=null;$('wtWell').value='';for(const id of ['wtKB','wtShots'])$(id).disabled=false;$('wtKB').value=0;$('wtShots').value='';$('wtStart').value='';$('wtPhase').value=0}
+function listWells(){$('wtWell').replaceChildren(new Option('None',''),...studioWells.list.filter(w=>w.log?.velocity).map(w=>new Option(w.name,w.id)));$('wtWell').value=active||''}
+function useWell(id){
+ const w=studioWells.find(id);if(!w?.log?.velocity)throw Error('This well has no velocity log.');file=null;active=id;record=w;name=w.name;raw=studioWells.vertical(w);
+ const k=studioWells.relation({...w,tie:null});$('wtKB').value=w.kb;$('wtShots').value=k.z.map((z,i)=>z.toFixed(3)+' '+k.t[i]).join('\n');for(const n of ['wtKB','wtShots'])$(n).disabled=true;
+ pairs=(w.tie?.pairs||[]).map(p=>[...p]);$('wtShift').value=w.tie?.shift??0;$('wtPhase').value=w.tie?.phase??0;$('wtStart').value=w.tie?.start??'';
+ for(const n of Object.keys(fields)){$(n).replaceChildren(new Option(w.log[fields[n]]?'Well log':'None','0'));$(n).disabled=true}
+ if(D&&$('wtSource').value!=='file')centre();$('wtWell').value=id;
+}
+// Middle of the logged interval, as inline and crossline.
+function centre(){const c=D.c,w=studioWells.find(active),z=studioWells.curves(w).depth,b=studioWells.bin(studioWells.spot(w,(z[0]+z.at(-1))/2,c),c);$('wtIL').value=c.il+b.y*c.step;$('wtXL').value=c.xl+b.x*c.step}
+// Trace position against time, relative to the middle of the log, so that a deviated well reads the traces it passes.
+function track(c){
+ const w=active&&studioWells.find(active);if(!w||!w.survey.length)return null;const z=studioWells.curves(w).depth,mid=studioWells.spot(w,(z[0]+z.at(-1))/2,c),o=studioWells.bin(mid,c),plain={...w,tie:null},rows=[];
+ for(let i=0;i<=240;i++){const p=studioWells.spot(w,z[0]+(z.at(-1)-z[0])*i/240,c),t=studioWells.twt(plain,p,c);if(!rows.length||t>rows.at(-1).t)rows.push({t,x:p.u/c.dx-o.x,y:p.v/c.dy-o.y})}
+ const t=rows.map(r=>r.t),x=rows.map(r=>r.x),y=rows.map(r=>r.y);return rows.length<2||Math.max(...x.map(Math.abs),...(c.ny>1?y.map(Math.abs):[0]))<.5?null:{at:q=>[wellTie.lerp(t,x,q),wellTie.lerp(t,y,q)]};
+}
+// Beds that dip give every point of a deviated well its own vertical time. Without checkshots the earth model supplies it.
+function pathTimes(c){
+ const w=active&&studioWells.find(active);if(!w||!w.survey.length||w.shots.length)return [];const a=studioWells.curves(w).depth,plain={...w,tie:null},rows=[];
+ for(let i=0;i<=80;i++){const p=studioWells.spot(w,a[0]+(a.at(-1)-a[0])*i/80,c),t=studioWells.twt(plain,p,c),q=rows.at(-1);if(!q||p.z>q[0]+.01&&t>q[1]+.01)rows.push([p.z,t])}return rows;
 }
 function condition(){
  log=raw?wellTie.condition(raw,{elevation:num('wtKB')||0,spike:num('wtSpike')||0}):null;if(!log){$('wtLogNote').textContent='';return}
  $('wtLogNote').textContent=name+', '+fmt(log.z[0],0)+'–'+fmt(log.z.at(-1),0)+' m, '+log.z.length+' samples.'+(log.estimated?' Density estimated from velocity (Gardner) at '+log.estimated+' samples.':'')+(log.spikes?' '+log.spikes+' spikes replaced.':'')+(log.dropped?' '+log.dropped+' samples without usable velocity left out.':'');
- window.studioFrame.overlay(file&&$('wtOverlay').checked?{...log,name}:null);
+ window.studioFrame.overlay((file||active)&&$('wtOverlay').checked?{...log,name}:null);
 }
 
 /* Two-way time of the earth model, used for depth seismic and for the time at the log top. */
@@ -34,9 +57,17 @@ const DT=2;
 function position(){const c=D.c,clampTo=(v,n)=>Math.max(0,Math.min(n-1,v));return {x:clampTo(Math.round((num('wtXL')-c.xl)/c.step),c.nx),y:clampTo(Math.round((num('wtIL')-c.il)/c.step),c.ny)}}
 function modelTrace(run){
  const {c,arr}=run.data,{x,y}=position(),k=c.nout||1,near=[];
- for(let i=x-4;i<=x+4;i++){if(i<0||i>=c.nx)continue;const o=(y*c.nx+i)*k*c.ns;if(c.domain==='Time'){near.push({at:i-x,a:Float64Array.from(arr.subarray(o,o+c.ns))});continue}
-  const m=modelTime(c,i,y),n=Math.floor(m.t.at(-1)/DT)+1;let p=0;near.push({at:i-x,a:Float64Array.from({length:n},(_,j)=>{while(p<m.t.length-2&&m.t[p+1]<j*DT)p++;const z=m.z[p]+(m.z[p+1]-m.z[p])*(j*DT-m.t[p])/(m.t[p+1]-m.t[p]);return cubic(arr,o,c.ns,z/c.dz)})})}
- return {near,dt:c.domain==='Time'?c.dt:DT,note:run.label+' at '+Math.round(x*c.dx)+' m along the line.'+(c.domain==='Depth'?' Depth converted to time with the model velocity.':'')};
+ const path=track(c),column=(i,y)=>{const o=(y*c.nx+i)*k*c.ns;if(c.domain==='Time')return Float64Array.from(arr.subarray(o,o+c.ns));
+  const m=modelTime(c,i,y),n=Math.floor(m.t.at(-1)/DT)+1;let p=0;return Float64Array.from({length:n},(_,j)=>{while(p<m.t.length-2&&m.t[p+1]<j*DT)p++;const z=m.z[p]+(m.z[p+1]-m.z[p])*(j*DT-m.t[p])/(m.t[p+1]-m.t[p]);return cubic(arr,o,c.ns,z/c.dz)})};
+ if(!path)for(let i=x-4;i<=x+4;i++){if(i>=0&&i<c.nx)near.push({at:i-x,a:column(i,y)})}
+ else{
+  // Each sample comes from the trace the well passes at that time.
+  const step=c.domain==='Time'?c.dt:DT,held=new Map(),get=(i,j)=>{const k=j*c.nx+i;let a=held.get(k);if(!a)held.set(k,a=column(i,j));return a},limit=(v,n)=>Math.max(0,Math.min(n-1,Math.round(v)));
+  const places=Array.from({length:Math.max(...[0,1].map(k=>get(limit(x+path.at(k*1e9)[0],c.nx),limit(y+path.at(k*1e9)[1],c.ny)).length))},(_,j)=>path.at(j*step)),size=new Set(places.map(([a,b])=>limit(y+b,c.ny)*c.nx+limit(x+a,c.nx)));
+  if((size.size+9)*c.ns*8>4e8)throw Error('The well passes too many traces for this memory. Use a coarser survey.');
+  for(let i=-4;i<=4;i++){const a=Float64Array.from(places,([u,v],j)=>get(limit(x+u+i,c.nx),limit(y+v,c.ny))[j]??0);near.push({at:i,a})}
+ }
+ return {near,dt:c.domain==='Time'?c.dt:DT,note:run.label+' at '+Math.round(x*c.dx)+' m along the line.'+(path?' The trace follows the deviated path.':'')+(c.domain==='Depth'?' Depth converted to time with the model velocity.':'')};
 }
 async function fileTrace(){
  const {survey,layout}=segy;let index=Math.max(0,Math.min(layout.count-1,(num('wtXL')||1)-1)),order;
@@ -74,8 +105,9 @@ function wavelet(dt,again){
 }
 function compute(again=false){
  if(!log){out=null;return}
- const dt=trace?.dt||DT,shots=wellTie.checkshots($('wtShots').value),top=log.z[0];let start=num('wtStart'),guess='';
- if(blank('wtStart')){if(shots.length)start=shots.length>1&&top>=shots[0][0]?wellTie.lerp(shots.map(s=>s[0]),shots.map(s=>s[1]),top):shots[0][1]-2000*(shots[0][0]-top)/log.vp[0];else if(D){const p=$('wtSource').value==='file'||$('wtSource').value==='none'?{x:Math.round(window.studioFrame.fraction()*(D.c.nx-1)),y:0}:position(),m=modelTime(D.c,p.x,p.y);start=top<=m.z.at(-1)?wellTie.lerp(m.z,m.t,top):m.t.at(-1)+2000*(top-m.z.at(-1))/log.vp[0];guess=' Time at the log top comes from the earth model.'}else start=2000*top/2000}
+ const dt=trace?.dt||DT,top=log.z[0];let shots=wellTie.checkshots($('wtShots').value),start=num('wtStart'),guess='';
+ if(!shots.length&&D&&blank('wtStart')&&!['file','none'].includes($('wtSource').value)){shots=pathTimes(D.c).filter(r=>r[0]>=log.z[0]-.02&&r[0]<=log.z.at(-1));if(shots.length)guess=' Times follow the earth model along the deviated path. Checkshots replace them.'}
+ if(blank('wtStart')){if(shots.length)start=shots.length>1&&top>=shots[0][0]?wellTie.lerp(shots.map(s=>s[0]),shots.map(s=>s[1]),top):shots[0][1]-2000*(shots[0][0]-top)/log.vp[0];else if(D){const w=active&&studioWells.find(active);const p=w?studioWells.bin(studioWells.spot(w,studioWells.curves(w).depth[0]),D.c):$('wtSource').value==='file'||$('wtSource').value==='none'?{x:Math.round(window.studioFrame.fraction()*(D.c.nx-1)),y:0}:position(),m=modelTime(D.c,p.x,p.y);start=top<=m.z.at(-1)?wellTie.lerp(m.z,m.t,top):m.t.at(-1)+2000*(top-m.z.at(-1))/log.vp[0];guess=' Time at the log top comes from the earth model.'}else start=2000*top/2000}
  const {t:sonic,drift}=wellTie.timeDepth(log,Math.max(0,start),shots),tied=wellTie.warp(sonic,pairs),shift=num('wtShift')||0,t=tied.map(v=>v+shift);if(t[0]<0)throw Error('The shift moves the log above time zero.');
  const n=trace?trace.a.length:Math.ceil(t.at(-1)/dt)+Math.ceil(200/dt),r=wellTie.reflectivity(log,t,dt,n),pick=(id,d)=>blank(id)?d:Math.max(0,Math.min(n-1,Math.round(num(id)/dt))),window_={from:pick('wtFrom',r.from),to:pick('wtTo',r.to)};
  if(window_.to-window_.from<16)throw Error(r.to-r.from<16?'The log does not overlap the seismic in time. Check the time at the log top.':'Choose a longer tie window.');
@@ -89,7 +121,7 @@ function facts(){
  const list=[];if(out){if(trace)list.push(['Correlation',fmt(out.r,3)],['Best at shift',(out.best.lag>0?'+':'')+fmt(out.best.lag,out.dt<1?2:0)+' ms, '+fmt(out.best.r,3)],['Energy explained',fmt(100*out.match.share,0)+'%']);list.push(['Shift',fmt(num('wtShift')||0,1)+' ms'],['Phase',fmt(num('wtPhase')||0,0)+'°'],['Window',Math.round(out.window.from*out.dt)+'–'+Math.round(out.window.to*out.dt)+' ms'])}
  $('wtFacts').replaceChildren(...list.map(([a,b])=>{const d=document.createElement('div'),v=document.createElement('b');v.textContent=b;d.append(a,v);return d}));
  $('wtTieNote').textContent=(picking?pending===null?'Click an event on the synthetic.':'Now click the same event on the seismic.':pairs.length?pairs.length+(pairs.length===1?' tie point.':' tie points.'):'')+(out?.drift.length?' Largest checkshot drift '+fmt(Math.max(...out.drift.map(d=>Math.abs(d[1]))),1)+' ms.':'');
- for(const id of ['wtFind','wtFindPhase','wtTiePoint','wtSaveCSV'])$(id).disabled=!out||!trace;for(const id of ['wtBuild','wtSaveTD','wtSaveWave'])$(id).disabled=!out;$('wtClear').disabled=!pairs.length;$('wtFreq').disabled=$('wtWave').value!=='ricker';$('wtExtract').disabled=!['least','statistical'].includes($('wtWave').value);
+ for(const id of ['wtFind','wtFindPhase','wtTiePoint','wtSaveCSV'])$(id).disabled=!out||!trace;for(const id of ['wtBuild','wtSaveTD','wtSaveWave'])$(id).disabled=!out;$('wtClear').disabled=!pairs.length;$('wtStore').disabled=!out||!active;$('wtKeep').disabled=!file||!raw;$('wtFreq').disabled=$('wtWave').value!=='ricker';$('wtExtract').disabled=!['least','statistical'].includes($('wtWave').value);
 }
 // Several edits can share one update, so a needed trace reload is remembered. An edit made while a trace is read asks for the next one.
 async function update({seismic=false,again=false}={}){
@@ -168,6 +200,12 @@ $('wtLoad').onclick=()=>$('wtFile').click();$('wtFile').onchange=guard(async()=>
 $('wtModel').onclick=guard(async()=>{coordinates($('wtSource').value!=='file');useModel();view=null;await update({seismic:true})});
 $('wtSegy').onchange=guard(async()=>{const f=$('wtSegy').files[0];$('wtSegy').value='';if(!f)return;say('Reading '+f.name+'…');const h=await fieldData.segy(f,0,false),count=Number(h.summary.split(' ')[0]);let survey=null;try{survey=await fieldData.survey(f)}catch{}segy={file:f,layout:{count},survey};chosen=true;pickSources();$('wtSource').value='file';coordinates(true);view=null;await update({seismic:true})});
 $('wtSource').onchange=()=>{chosen=true;const v=$('wtSource').value;if(v==='segy'){$('wtSource').value=segy?'file':trace?'original':'none';$('wtSegy').click();return}coordinates(true);view=null;update({seismic:true})};
+$('wtWell').onchange=guard(async()=>{const id=$('wtWell').value;if(id)useWell(id);else{release();raw=null;log=null;pairs=[];$('wtShift').value=0;for(const n of Object.keys(fields)){$(n).replaceChildren();$(n).disabled=false}window.studioFrame.overlay(null)}view=null;await update({seismic:true})});
+$('wtKeep').onclick=guard(async()=>{const c=D?.c,source=$('wtSource').value,p=c&&source!=='file'&&source!=='none'?position():null,q=p&&geom(c,p.x,p.y,0),shots=wellTie.checkshots($('wtShots').value),kb=num('wtKB')||0,w=studioWells.add({name,kb,shots:shots.map(([z,t])=>[z+kb,t]).filter(r=>r[0]>=0),log:wellRecords.packLog(raw,name),...(q?{x:q.mx,y:q.my}:{})}),kept=[pairs,num('wtShift')||0,num('wtPhase')||0,$('wtStart').value];listWells();useWell(w.id);[pairs]=kept;$('wtShift').value=kept[1];$('wtPhase').value=kept[2];$('wtStart').value=kept[3];await update({seismic:true});say(w.name+' added to the project. Save the project to keep it.')});
+$('wtStore').onclick=guard(()=>{
+ const w=studioWells.find(active);if(!w)throw Error('This well is no longer in the project.');const n=log.z.length,k=Math.max(1,Math.ceil(n/500)),td=[];for(let i=0;i<n;i+=k)td.push([Number(log.z[i].toFixed(3)),Number(out.t[i].toFixed(4))]);if((n-1)%k)td.push([Number(log.z[n-1].toFixed(3)),Number(out.t[n-1].toFixed(4))]);
+ studioWells.replace(w,{tie:{shift:num('wtShift')||0,phase:num('wtPhase')||0,start:blank('wtStart')?null:num('wtStart'),pairs:pairs.map(p=>[...p]),td,r:trace?Number(out.r.toFixed(4)):null}});say('Tie saved to '+w.name+'. Its path and tops on time sections now use it.');
+});
 $('wtFind').onclick=guard(()=>find(false));$('wtFindPhase').onclick=guard(()=>find(true));$('wtExtract').onclick=()=>update({again:true});$('wtBuild').onclick=guard(build);
 $('wtTiePoint').onclick=()=>{pick(!picking);facts();draw()};$('wtClear').onclick=()=>{pairs=[];update()};$('wtClose').onclick=()=>box.close();
 $('wtSaveTD').onclick=()=>download('time-depth.csv',[['depth_m,twt_ms',...Array.from(log.z,(z,i)=>z.toFixed(3)+','+out.t[i].toFixed(3))].join('\n')+'\n'],'text/csv');
@@ -175,7 +213,7 @@ $('wtSaveWave').onclick=()=>download('wavelet.csv',[['time_ms,amplitude',...Arra
 $('wtSaveCSV').onclick=()=>{const lines=['twt_ms,depth_m,impedance_mrayl,reflectivity,synthetic,synthetic_scaled,seismic'];for(let j=out.window.from;j<=out.window.to;j++){const t=j*out.dt;lines.push([t,t>=out.t[0]&&t<=out.t.at(-1)?wellTie.lerp(out.t,log.z,t).toFixed(2):'',Number.isFinite(out.ai[j])?out.ai[j].toFixed(4):'',out.rc[j].toPrecision(6),out.synthetic[j].toPrecision(6),(out.synthetic[j]*out.match.scale).toPrecision(6),trace.a[j].toPrecision(6)].join(','))}download('well-tie.csv',[lines.join('\n')+'\n'],'text/csv')};
 box.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'&&picking){e.preventDefault();pick(false);facts();draw()}});
 for(const type of ['input','change'])box.addEventListener(type,e=>{
- e.stopPropagation();const id=e.target.id;if(e.target.type==='file'||id==='wtSource'||id==='wtLayers'||id==='wtThin'||id==='wtFlat')return;clearTimeout(timer);
+ e.stopPropagation();const id=e.target.id;if(e.target.type==='file'||id==='wtSource'||id==='wtWell'||id==='wtLayers'||id==='wtThin'||id==='wtFlat')return;clearTimeout(timer);
  if(id in fields&&file&&type==='change')try{read()}catch(error){say(error.message,true);return}
  if(['wtIL','wtXL','wtAverage','wtPolarity'].includes(id))stale=true;timer=setTimeout(()=>update(),type==='input'&&e.target.type!=='checkbox'?300:0);
 });
@@ -184,11 +222,13 @@ new ResizeObserver(()=>{if(box.open)draw()}).observe(cv);
 document.addEventListener('seismodel-generated',()=>{if(!box.open)return;pickSources();if($('wtSource').value!=='file')update({seismic:true})});
 new MutationObserver(()=>{if(box.open)draw()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 studioSpectrum.register('wellTie',()=>{if(!out)return [];const {from,to}=out.window,cut=a=>a.slice(from,to+1),one=(name,data,more={})=>({name,data,w:1,h:data.length,step:out.dt,...more});return [...(trace?[one('Seismic at the well',cut(trace.a))]:[]),one('Tie synthetic',cut(out.synthetic)),one('Tie wavelet',out.w,{zero:wave.half*out.dt}),one('Well reflectivity',cut(out.rc))]});
-function open(){
- if(!box.open)box.showModal();pickSources();coordinates(blank('wtXL'));
+function open(well){
+ if(!box.open)box.showModal();pickSources();coordinates(blank('wtXL'));if(active&&!studioWells.find(active)?.log?.velocity){release();raw=null;pairs=[]}
+ const id=typeof well==='string'?well:active;listWells();const now=id&&studioWells.find(id),kept=now&&id===active&&record&&['log','survey','kb','shots'].every(k=>record[k]===now[k]);if(id&&!kept)try{useWell(id);view=null}catch(e){say(e.message,true)}
  if(!raw&&model())try{useModel()}catch{}
  return update({seismic:true});
 }
-return {open,get state(){return {out,log,trace,pairs,wave}}};
+document.addEventListener('studio-wells',()=>{if(box.open)listWells()});
+return {open,modelTime,get state(){return {out,log,trace,pairs,wave,active}}};
 })();
 window.studioWellTie=studioWellTie;

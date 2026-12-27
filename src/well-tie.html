@@ -33,7 +33,8 @@
 <dialog id="wellTie" aria-labelledby="wtTitle"><strong id="wtTitle">Well tie</strong><button type="button" id="wtClose">Close</button>
 <div class="wtMain"><div class="wtSide">
 <details open><summary>1. Well log</summary><div class="wtGrid">
-<button type="button" id="wtLoad" class="wide primary">Load LAS file…</button><input type="file" id="wtFile" accept=".las,.LAS,.txt" hidden aria-label="LAS file"><button type="button" id="wtModel" class="wide">Use the earth model at the well</button>
+<label class="wide">Well in this project<select id="wtWell"><option value="">None</option></select></label>
+<button type="button" id="wtLoad" class="wide primary">Load LAS file…</button><input type="file" id="wtFile" accept=".las,.LAS,.txt" hidden aria-label="LAS file"><button type="button" id="wtModel" class="wide">Use the earth model at the well</button><button type="button" id="wtKeep" class="wide" disabled title="Stores the loaded log as a well of the project">Add this log to the project wells</button>
 <label>Velocity or sonic<select id="wtVelocity"></select></label><label>Density<select id="wtDensity"></select></label>
 <label>Shear<select id="wtShear"></select></label><label>Gamma ray<select id="wtGamma"></select></label>
 <label title="Subtracted from measured depth">KB above datum (m)<input type="number" id="wtKB" value="0" step="any"></label><label title="Samples further than this from the local median are replaced. 0 turns it off.">Remove spikes over (%)<input type="number" id="wtSpike" value="0" min="0" max="200" step="5"></label>
@@ -51,7 +52,7 @@
 <label>Window from (ms)<input type="number" id="wtFrom" step="any" placeholder="Log top"></label><label>to (ms)<input type="number" id="wtTo" step="any" placeholder="Log base"></label>
 <label>Shift (ms)<input type="number" id="wtShift" value="0" step="any"></label><label>Search range (ms)<input type="number" id="wtRange" value="60" min="4" max="400" step="4"></label>
 <button type="button" id="wtFind">Find shift</button><button type="button" id="wtFindPhase">Find shift, phase</button>
-<button type="button" id="wtTiePoint" aria-pressed="false">Add tie point</button><button type="button" id="wtClear">Clear tie points</button></div><p id="wtTieNote"></p></details>
+<button type="button" id="wtTiePoint" aria-pressed="false">Add tie point</button><button type="button" id="wtClear">Clear tie points</button><button type="button" id="wtStore" class="wide primary" disabled title="Keeps the shift, phase, tie points and time–depth relation with the well">Save tie to the well</button></div><p id="wtTieNote"></p></details>
 <details><summary>5. Build earth layers</summary><div class="wtGrid">
 <label>Layers<input type="number" id="wtLayers" value="25" min="2" max="200"></label><label>Thinnest (m)<input type="number" id="wtThin" value="10" min="1" max="500"></label>
 <label class="wtTick wide"><input type="checkbox" id="wtFlat" checked>Flat layers, no relief or fault</label><button type="button" id="wtBuild" class="wide primary">Build layers from this log</button></div><p>Layers are cut at the largest impedance changes and keep the travel times of the log. This replaces the layer table. Undo restores it.</p></details>

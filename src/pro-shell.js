@@ -32,14 +32,14 @@ const ribbon={
  Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',designer]],
   Workflow:[['Inspired models','inspired',press('chooseInspired'),()=>!regional()],['Regional model','regional',press('chooseRegional'),regional]],'Regional steps':[]},
  Geology:{Model:[['Earth model','earth',page(1)],['Import grid','importing',()=>importGrid()]],Structure:[['Geology builder','geology',press('geologyOpen')],['Fault gallery','inspired',()=>studioFaultGallery.open()],['Features','inspired',part(3,'geoMode','Features')],['Faults, texture','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Structural geology','rock',page(14)],['Geomechanics','grains',page(15)]],
-  Well:[['Well tie','tie',()=>studioWellTie.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
+  Well:[['Wells','well',()=>studioWells.open()],['Well tie','tie',()=>studioWellTie.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]]},
  Modelling:{Method:[['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked]],
   Effects:[['Effects','effects',page(3)],['Ghosts','wave',part(3,'ghost','Ghosts')],['Multiples','flow',part(3,'multiples','Secondary events')],['Noise','trace',part(3,'noise','Noise')]],Advanced:[['Wave equation','seismic',press('wsWave')],['Scientific labs','lab',press('wsScience')],['Compute','compute',page(16)]]},
  Processing:{Workflow:[['Workflow','flow',page(6)],['Spectrum','spectrum',()=>studioSpectrum.open()],['Transform lab','display',lab()],['Corrections','effects',press('openFxLab')]],
   Transforms:[['F-K filter','fk',lab('tpFk')],['Tau-P filter','taup',lab('tpTaup')],['Curvelet','curvelet',lab('tpCurvelet')],['F-X prediction','fx',lab('tpFx')],['Cadzow','summary',lab('tpCadzow')],['Reconstruction','wiggle',lab('tpPocs')]],
   Imaging:[['Phase-shift migration','mig',lab('tpPhase')],['Stolt migration','mig',lab('tpStolt')],['Multiple prediction','flow',lab('tpSrme')],['Structure filter','pick',lab('tpStructure')]]},
  Interpretation:{Interpret:[['Horizons','pick',page(9)],['Rock physics','rock',page(7)],['Prestack, AVO','prestack',page(13)],['Attributes','fx',page(10)],['Tuning','wavelet',page(12)],['4D, uncertainty','time',page(8)],['Project lab','notes',page(11)]],
-  Wells:[['Well tie','tie',()=>studioWellTie.open()]],
+  Wells:[['Wells','well',()=>studioWells.open()],['Well tie','tie',()=>studioWellTie.open()]],
   Compare:[['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
  View:{Layout:[['Side by side','split',...view('split')],['Stacked','stack',...view('stack')],['Seismic only','seismic',...view('seismic')],['Earth only','earth',...view('earth')]],
   Display:[['Display settings','display',()=>displayPanel(),()=>displayShown()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Fit views','fit',fit],['Focus mode','focus',press('bFocus')]],
@@ -151,6 +151,7 @@ function branch(){
    {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),kids:named2(c?.customBodies,'Body')}]},
   {name:'Seismic modelling',icon:'method',run:press('methodSetupOpen'),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Effects and noise',icon:'effects',run:page(3)}]},
   {name:'Seismic',icon:'seismic',run:()=>show('display'),kids:[{name:'Wiggle traces',check:{on:toggled('toggleWiggle'),set:press('toggleWiggle')}},{name:'Velocity overlay',check:flag('seisVpOverlay')},{name:'Ray paths',check:flag('rayVisible')},{name:'Reference grid',check:flag('surveyGrid')}]},
+  {name:'Wells',icon:'well',run:()=>studioWells.open(),info:String(window.studioWells?.list.length||''),kids:(window.studioWells?.list||[]).map(w=>({name:w.name,check:{on:()=>w.show,set:()=>studioWells.toggle(w.id)}}))},
   {name:'Processing workflow',icon:'flow',run:page(6)},{name:'Interpretation',icon:'pick',run:page(9)}];
 }
 function grow(){
@@ -276,7 +277,7 @@ const logBox=make('div',{id:'proLog'}),logTitle=make('strong'),logCanvas=make('c
 logSave.setAttribute('aria-label','Save log as LAS');logCanvas.setAttribute('role','img');logBox.append(make('div',{className:'pro-head'},logTitle,logSave),logCanvas);
 const modelBox=one('.model-section');modelBox.append(logBox);
 const wells=[[earth,()=>STUDIO_MODEL_RIGHT,()=>vpZoom],[seismic,()=>20,()=>zoom]].map(([cv,right,z])=>{const n=make('i',{className:'pro-well'});cv.parentElement.append(n);return {cv,right,z,n}});
-let wellAt=.5,hover=null,queued=false;
+const clamp01=f=>Math.max(0,Math.min(1,f));let wellAt=.5,hover=null,queued=false;
 const wellX=()=>{const c=D.c;return Math.round(Math.max(0,Math.min(1,hover??wellAt))*(c.nx-1))};
 const curves={velocity:['Vp',1500,5500,1000],density:['Density',1.5,3,1],impedance:['Impedance',2,15,1],shear:['Vs',0,3500,1000]};
 // A log title in full, or its short name where the track is too narrow for it.
@@ -325,7 +326,8 @@ window.studioFrame={
  tool:name=>{if(tool!==name&&(name==='spectrum'||tool==='spectrum'))choose(name)},
  fraction:()=>hover??wellAt,log:modelLog,
  reflectivity(){const log=modelLog();if(!log)return null;const {t}=wellTie.timeDepth(log,0),n=Math.ceil(t.at(-1))+2,{rc}=wellTie.reflectivity(log,t,1,n);return {name:'Earth reflectivity at the well',data:rc,w:1,h:n,step:1}},
- overlay(log){realLog=log;if(log&&!root.classList.contains('pro-log'))logging(true);else queueLog()},get overlaid(){return realLog}
+ overlay(log){realLog=log;if(log&&!root.classList.contains('pro-log'))logging(true);else queueLog()},get overlaid(){return realLog},
+ place(f){wellAt=clamp01(f);hover=null;queueLog()}
 };
 /* Spectrum windows on the seismic section: draw a box, move it, or pull an edge. */
 {
@@ -373,7 +375,7 @@ for(const m of wells){
  m.cv.addEventListener('click',e=>{const q=u(e);if(q!==null&&tool==='select'){wellAt=q;queueLog()}});
  new MutationObserver(queueLog).observe(m.cv.parentElement.querySelector('.studio-native-axes'),{childList:true});
 }
-document.addEventListener('studio-draw',queueLog);
+document.addEventListener('studio-draw',queueLog);document.addEventListener('studio-wells',()=>grow());
 new ResizeObserver(()=>root.style.setProperty('--pro-top',head.offsetHeight+'px')).observe(head);
 new ResizeObserver(()=>{root.classList.toggle('pro-tight',modelBox.clientWidth<400);queueLog()}).observe(modelBox);
 document.addEventListener('keydown',e=>{

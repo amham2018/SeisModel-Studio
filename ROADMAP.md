@@ -1,11 +1,11 @@
 # SeisModel Studio — development roadmap
 
-## After v10.8
+## After v10.9
 
 | Priority | Next development |
 |---|---|
 | 1 | Anisotropy in the ray and eikonal methods, TTI in prestack gathers, and every model in the command line |
-| 2 | Several wells with deviated paths, tops and checkshots, saved in the project |
+| 2 | Real SEG-Y sections saved in the project beside the synthetic, with their difference |
 | 3 | 3D wave equation with GPU or desktop computation |
 
 The sections below are the history of earlier versions.

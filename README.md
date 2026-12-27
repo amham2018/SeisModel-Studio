@@ -1,4 +1,4 @@
-# SeisModel Studio 10.8.0
+# SeisModel Studio 10.9.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -50,6 +50,22 @@ Seabed and base of sediment are published grids. The units between them are a si
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 
+### Wells
+
+**Interpretation → Wells** keeps the wells of the project.
+
+1. **Import LAS files** reads one or many logs, with coordinates and reference elevation when the header has them. **New well**, or a right click on a section, adds a well without a log.
+2. Paste or load the deviation survey as measured depth, inclination and azimuth. Paths use minimum curvature. Azimuth is measured from the Y axis of the map, which is grid north. Leave it blank for a vertical well.
+3. Enter tops and checkshots against measured depth in metres.
+4. **Log from earth model** records velocity, density and shear along the path. **Save log** writes it as LAS.
+5. **Tie to seismic** opens the well tie. **Save tie to the well** keeps the result.
+
+Depths on sections are vertical depths below the datum of the model. Times come from the saved tie, then the checkshots, then the earth model. Save the project to keep the wells. Shared links do not include them.
+
+![Two wells on a time section and on the earth model, with tops and a velocity log along the path](docs/v10/wells-sections.png)
+
+![Wells window with the well list, deviation, tops and a map of the survey](docs/v10/wells-window.png)
+
 ### Well tie
 
 **Interpretation → Well tie** (also under **Geology**) compares a well with seismic.
@@ -60,7 +76,7 @@ Seabed and base of sediment are published grids. The units between them are a si
 4. Read the correlation, search for the best shift and phase, add checkshots, or stretch the tie with tie points.
 5. **Build layers from this log** writes up to 200 layers to the layer table. They keep the travel times of the log. Undo restores the earlier model.
 
-A loaded log is drawn in orange beside the model log. Exports: time–depth table, tie and wavelet as CSV. Limits: vertical wells and normal incidence. Logs stay in the open page and are not stored in the project. A least-squares wavelet can fit noise, so compare its length with the tie window.
+A loaded log is drawn in orange beside the model log. Exports: time–depth table, tie and wavelet as CSV. A deviated well of the project reads the traces it passes, and without checkshots its times come from the earth model along the path. Limits: normal incidence, and a SEG-Y file is read at one trace only. **Add this log to the project wells** keeps a loaded log. A least-squares wavelet can fit noise, so compare its length with the tie window.
 
 ![Well tie window with logs, synthetic, seismic and correlation](docs/v10/well-tie.png)
 

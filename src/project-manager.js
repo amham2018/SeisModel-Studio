@@ -18,7 +18,7 @@ ui.innerHTML=`
         <button type="button" id="projectDownload">Save project JSON</button>
         <label><input id="projectAutosave" type="checkbox" checked> Autosave on this device</label>
     </div>
-    <p>Includes settings, regional horizons, benchmark references bookmarks, processing steps and interpretation sets.
+    <p>Includes settings, regional horizons, benchmark references bookmarks, processing steps, interpretation sets and wells with their logs.
     Save and Save as put an imported grid into the project file (.seismodel). The JSON file holds settings only, so keep the grid file with it. Export generated data and Lab results separately.</p>
     <div id="projectMessage" role="status"></div>
     <div class="project-head"><h3>Local snapshots</h3></div>
@@ -70,7 +70,7 @@ function capture(name=projectName){
     return JSON.stringify({...c,projectSchema:1,applicationVersion:document.querySelector('meta[name="version"]').content,
         objectCounts:{layers:c.layers.length,bodies:c.customBodies?.length||0,faults:c.customFaults?.length||0},importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
         externalGrid,regionalProject:regionalProjectRecord(),projectName:name,libraryId,
-        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record()});
+        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record(),wells:window.studioWells?.record()});
 }
 // Keep history bounded. No generated trace volume is retained by the project journal.
 function remember(stack,record){
@@ -134,10 +134,11 @@ async function travel(back){
     try{
         // Picking and renaming do not invalidate the generated traces.
         const a=JSON.parse(previous),b=JSON.parse(text);
-        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,projectName:undefined});
+        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,wells:undefined,projectName:undefined});
         if(model(a)===model(b)){
             if(JSON.stringify(a.interpretation)!==JSON.stringify(b.interpretation))
                 window.studioInterpretation.restore(window.studioInterpretation.validate(b.interpretation),true);
+            if(JSON.stringify(a.wells)!==JSON.stringify(b.wells))window.studioWells.restore(window.studioWells.validate(b.wells));
             window.studioViews.restore(b.bookmarks);
             window.studioLabSources.restoreRecipe(b.processing);
             projectName=b.projectName;
@@ -154,11 +155,11 @@ async function save(asCopy=false,withGrid=false){
         const name=asCopy?cleanName($('projectName').value):projectName;
         if(!name)throw Error('Enter a project name.');
         studioCheckAllocation(studioTrackedBytes([regionalState])*8,'Project export');
-        const text=asCopy?JSON.stringify({...JSON.parse(capture(name)),libraryId:id()}):capture(name);
-        if(new Blob([text]).size>45*1048576)throw Error('The project exceeds the 45 MiB import limit. Reduce regional grid size.');
+        const text=asCopy?JSON.stringify({...JSON.parse(capture(name)),libraryId:id()}):capture(name),content=studioWells.full(text);
+        if(new Blob([content]).size>45*1048576)throw Error('The project exceeds the 45 MiB import limit. Reduce the regional grid size or the number of well logs.');
         const before=current,grid=withGrid&&researchGrid&&!researchGrid.benchmarkId?researchGrid:null,file=filename(name,grid?'.seismodel':'.json');
         if(grid){studioCheckAllocation(grid.values.byteLength*2,'Project export');feedback('Packing the grid…');}
-        download(file,[grid?await studioProjectPack.write(text,grid):text],grid?'application/gzip':'application/json');
+        download(file,[grid?await studioProjectPack.write(content,grid):content],grid?'application/gzip':'application/json');
         if(asCopy){
             projectId=id();libraryId=JSON.parse(text).libraryId;
             projectName=name;
@@ -227,15 +228,16 @@ let projectWrite=0;
 async function persist(kind,text,label=''){
     const key=kind==='snapshot'?id():projectId;
     const revision=kind==='snapshot'?null:++projectWrite;
+    const content=window.studioWells?studioWells.full(text):text;
     const entry={key,versionId:id(),kind,libraryId,name:projectName,label,date:Date.now()};
     try{
         try{
-            await database('put',key,entry,text);
+            await database('put',key,entry,content);
         }catch(error){
             // Retry once only while this draft is still the latest project write.
             if(kind!=='draft'||!['AbortError','UnknownError','InvalidStateError'].includes(error?.name))throw error;
             if(revision!==projectWrite||key!==projectId||current!==text||!auto.checked)return;
-            await database('put',key,entry,text);
+            await database('put',key,entry,content);
         }
         if(kind==='draft'&&revision===projectWrite&&current===text&&key===projectId)feedback('Autosaved on this device');
         if(kind==='snapshot')feedback('Snapshot saved on this device');
@@ -256,7 +258,7 @@ function action(label,fn){
     return b;
 }
 function compare(record,title){
-    const a=JSON.parse(record),b=JSON.parse(capture());
+    const a=JSON.parse(studioWells.light(record)),b=JSON.parse(capture());
     const panel=$('projectComparison');
     const table=node('table',''),head=table.createTHead().insertRow();
     head.append(node('th','Parameter'),node('th','Selected'),node('th','Current'));

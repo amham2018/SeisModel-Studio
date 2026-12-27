@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.9.0 — Several wells in the project
+
+- **Interpretation → Wells** keeps up to 200 wells in the project: map position, reference elevation, deviation survey, tops, checkshots and logs. Import several LAS files at once, or add a well by right click on a section.
+- Well paths use minimum curvature. They are drawn with their tops on inline and crossline sections, time and depth slices and the earth model, within a distance you choose. Velocity, impedance or gamma ray can be drawn along the path.
+- **Log from earth model** records the model along any path, including a deviated one, and saves it as LAS.
+- **Well tie** opens any well of the project. For a deviated well the seismic trace follows the path. **Save tie to the well** keeps the shift, phase, tie points and time–depth relation, and the sections then use it.
+- Wells and logs are saved in the project file and in local recovery copies. Undo works on them. A shared link leaves them out.
+- A table lists each top with its true vertical depth, coordinates, time and distance to the nearest layer, and saves as CSV.
+
 ## v10.8.0 — Prestack gathers for every earth model
 
 - **Prestack & AVO/AVA** now works with water, salt and other bodies, geological history, heterogeneity, regional models and imported grids, with VTI. Before, it needed dry flat layers.
