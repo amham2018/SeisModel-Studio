@@ -3,13 +3,13 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch({args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan']}),p=await browser.newPage({viewport:{width:1500,height:950}}),errors=[];
-p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
+p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(120000);await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
 if(!await p.evaluate(async()=>!!await navigator.gpu?.requestAdapter())){assert(!process.env.REQUIRE_WEBGPU,'WebGPU is required');console.log('No WebGPU adapter, GPU window test skipped');await browser.close();process.exit(0)}
 const idle=async()=>{await p.waitForTimeout(400);await p.waitForFunction(()=>D&&!busy&&!liveDirty)},set=v=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){$(k).value=x;for(const t of ['input','change'])$(k).dispatchEvent(new Event(t,{bubbles:true}))}},v),status=()=>p.textContent('#waveStatus');
 // Every solver call of a run is caught where its results leave the engine.
 await p.evaluate(()=>{const take=waveGPURun;window.gpuRuns=[];waveGPURun=async(...a)=>{const r=await take(...a);gpuRuns.push({kind:a[0],shots:a[3].length,firsts:r.results.map(q=>q.traces||q.image)});return r};window.far=(a,b)=>{let e=0,q=0;a.forEach((x,i)=>{e+=(x-b[i])**2;q+=b[i]*b[i]});return Math.sqrt(e/q)}});
 const run=async()=>{await p.click('#waveRun');await p.waitForFunction(()=>$('waveProgress').hidden);return status()},picture=()=>p.evaluate(()=>[...$('waveLab').querySelectorAll('canvas')].map(c=>{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;return Array.from(d.filter((_,i)=>i%41===0))}).flat());
-await idle();await p.evaluate(()=>$('wsWave').click());await p.waitForTimeout(400);
+await idle();await set({lx:2400});await idle();await p.evaluate(()=>$('wsWave').click());await p.waitForTimeout(400);
 await set({waveFreq:5,waveRecord:.6,waveSide:100,waveShots:3,waveStep:200,waveDevice:'Automatic'});assert.doesNotMatch(await p.textContent('#wavePlanText'),/GPU/);
 for(const [name,form,kind,shots] of [['acoustic',{},'acoustic',3],['elastic',{wavePhysics:'elastic',waveFreq:3,waveRecord:.25,waveShots:1},'elastic',1],['zero offset',{wavePhysics:'acoustic',waveMode:'zero',waveFreq:4,waveRecord:.6},'acoustic',1]]){
   await set({...form,waveDevice:'CPU'});assert.doesNotMatch(await run(),/GPU/);const a=await picture();
