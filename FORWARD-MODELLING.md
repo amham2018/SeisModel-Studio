@@ -112,7 +112,7 @@ With default settings, modelling and migration use the same velocity, so errors 
 | Recorded traces: Survey only | No recording beyond the line ends, which gives edge effects |
 | Noise before migration | Random noise in the band of the wavelet. RMS as a share of the largest amplitude |
 
-The recorded trace interval is rounded to the modelling nodes and applies along the inline.
+The recorded trace interval is rounded to the modelling nodes and applies along the inline. A higher migration velocity uses a wider surface aperture. Raise **Edge padding** if the line ends lose amplitude.
 
 ## Advanced method setup
 
@@ -176,7 +176,7 @@ Diffraction arrival times are within 2.2 ms of the exact hyperbola. The adjoint 
 | Reflectivity, five strong interfaces, against the exact series: all internal multiples / with a free surface / primaries | 0.1% / 0.1% / 0.1% |
 | Reflectivity with Q = 60 against the one-way method | 2.5% |
 | Flat bed at 900 m, migration velocity 92% and 108% | 2 m from the expected depth, 0 ms in time |
-| Four flat layers in time, migration velocity 80%, 115% and 130% | 1–6% waveform change |
+| Four flat layers in time, migration velocity 80%, 115% and 130%, 2 km edge padding | At most 0.6% change |
 | Point diffractor, migration velocity 90% and 110% | Peak falls to 41% and 39% |
 | Angle stack 20–30°, PSF and migrated, against Zoeppritz | Within 0.2% |
 
