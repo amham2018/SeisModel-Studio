@@ -5,6 +5,7 @@
 | Method | Output | Physics | Relative cost | Use it for |
 |---|---|---|---|---|
 | Conventional 1D convolution | Migrated, time or depth | Vertical traces, no lateral resolution limit | 1 | Quick checks, thin beds, flat geology. The default, unchanged |
+| Full 1D reflectivity | Migrated positions, time or depth | Exact layered response of every trace: internal multiples, transmission losses, optional free surface | Low | Multiples, thin-layer tuning, well-tie studies |
 | Adaptive 2D/3D PSF | Migrated, time or depth | Local point response that follows velocity, dip limit, frequency and Q | Low | **Recommended** fast migrated section |
 | Exploding reflector + migration | Time or depth migrated | Zero-offset modelling, then PSPI, phase-shift, Kirchhoff or reverse-time migration | Medium to high | Migration effects, aperture, salt flanks, reference images |
 | Eikonal / zero-offset Kirchhoff | Unmigrated, time | First-arrival rays and single scattering | Medium | Diffractions and bow ties, ray-based studies |
@@ -22,6 +23,24 @@ The earlier ray, eikonal and Dijkstra methods remain. They compute angle stacks 
 - *R* = (*Z₂ − Z₁*)/(*Z₂ + Z₁*). With **Constant** density, *Z* is velocity. Choose **Earth model** to include density.
 - As in convolution, the seabed reflection is left out.
 - Gridded models are interpolated along beds between survey bins. An interface lies on a grid sample, so its position is known to half a grid step.
+
+## Full 1D reflectivity
+
+Every trace is the normal-incidence response of the layers below it. For each frequency the upgoing response follows from the deepest interface to the surface:
+
+*U = E² (r + U′) / (1 + r U′)*,  E² = exp(−iωτ)
+
+with *τ* the two-way time of the layer and *U′* the response from below. This recursion holds all orders of internal multiples and all transmission losses. Frequencies are slightly complex, so late multiples do not wrap around.
+
+- **Internal multiples: None** gives *U = E² (r + (1 − r²) U′)*, or without the loss factor.
+- **Free-surface multiples** of strength *s* give *U / (1 + s U)*. **Seabed reflection** adds the seabed, which the other methods leave out. Use both for marine water-layer multiples.
+- Q acts inside every layer, on primaries and multiples.
+- Paths are vertical. There are no diffractions, and dipping beds sit at their true positions.
+- The depth section is the time trace stretched with the true velocity, so multiples appear at false depths.
+
+## Angle stacks
+
+Convolution, PSF and exploding reflector + migration can replace the normal-incidence coefficient of each interface with the mean Zoeppritz PP coefficient of five incidence angles between **From** and **To**. Angles beyond the critical angle are left out. The Vs of the model is used. Angles are those at the interface. Offset-dependent stretch, traveltime and spreading are not modelled. Prestack gathers cover those.
 
 ## Adaptive PSF
 
@@ -82,7 +101,18 @@ The zero-offset section is modelled on a padded surface and migrated with the sa
 | Kirchhoff | Time: rms velocity. Depth: eikonal times | Time or depth |
 | Reverse time | Full acoustic | Depth or stretched time |
 
-Modelling and migration use the same velocity, so errors common to both can cancel. The section shows an ideal velocity model.
+With default settings, modelling and migration use the same velocity, so errors common to both can cancel. The section then shows an ideal velocity model. These settings move away from it:
+
+| Setting | Effect |
+|---|---|
+| Migration velocity | Scales the velocity used by the migration. Low values leave diffraction tails, high values make smiles. Depth images move, time images keep flat beds in place |
+| Migration velocity smoothing | Migrates with a smoothed slowness field, as a real velocity model |
+| Migration aperture | Dip limit of the migration alone |
+| Recorded trace interval | Traces in between are not recorded. Steep dips and shallow parts alias |
+| Recorded traces: Survey only | No recording beyond the line ends, which gives edge effects |
+| Noise before migration | Random noise in the band of the wavelet. RMS as a share of the largest amplitude |
+
+The recorded trace interval is rounded to the modelling nodes and applies along the inline.
 
 ## Advanced method setup
 
@@ -107,6 +137,10 @@ The window shows the resulting grid, time step, memory and time before you apply
 - Ghosts, multiples, converted waves and the event-based geological effects are not added. Noise, statics, gain and phase effects are.
 - Q and spreading are applied to unmigrated sections as functions of time.
 - Event isolation, direct-to-disk export and other trace-by-trace tools need convolution. They say so.
+
+## Compare methods
+
+**Compare methods** in the Method section runs the selected methods on one inline with the settings of the generated section. The first method, or the chosen reference, is compared with the others of the same kind: correlation, misfit (RMS difference over RMS of the reference) and amplitude ratio. Migrated and unmigrated sections are different data and get no numbers. Modelled and loaded PSFs are replaced by the analytical one.
 
 ## Operators and gradients
 
@@ -134,6 +168,17 @@ The adjoints are exact transposes of the discrete forward operators. The finite-
 With both ghosts and a strong 130 ms bubble the flat-bed misfit is 0.4–0.8% for the PSF, Kirchhoff and one-way methods and 1.6–2.7% for the exploding reflector.
 
 Diffraction arrival times are within 2.2 ms of the exact hyperbola. The adjoint identity holds to 2 parts in 10⁶, and the reflectivity gradient matches finite differences to 6 parts in 10⁶. Second-order finite differences differ from eighth order by 16%, fourth order by 1.3%.
+
+`node tests/method-options.mjs` checks the options of v10.13:
+
+| Check | Result |
+|---|---|
+| Reflectivity, five strong interfaces, against the exact series: all internal multiples / with a free surface / primaries | 0.1% / 0.1% / 0.1% |
+| Reflectivity with Q = 60 against the one-way method | 2.5% |
+| Flat bed at 900 m, migration velocity 92% and 108% | 2 m from the expected depth, 0 ms in time |
+| Four flat layers in time, migration velocity 80%, 115% and 130% | 1–6% waveform change |
+| Point diffractor, migration velocity 90% and 110% | Peak falls to 41% and 39% |
+| Angle stack 20–30°, PSF and migrated, against Zoeppritz | Within 0.2% |
 
 ### Nine models
 

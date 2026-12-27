@@ -72,6 +72,7 @@ function engineWavelet(c,threshold=.01,limit=0,eps=0){
 // Layer boundaries, interval velocities and reflection coefficients at any position, x and y in bins.
 // They are those of the convolutional method. Grids are interpolated linearly between bins.
 function engineColumn(c,x,y,constant=false){
+ const angles=c.angleStack==='On'&&(c.modelMethod==='psf'||c.modelMethod==='ermmig'),pp=(v1,s1,r1,v2,s2,r2)=>angleStackMean(c,a=>elasticCoefficients(v1,s1,r1,v2,s2,r2,a)).pp;
  const z=[],v=[],r=[],push=(depth,above,coefficient)=>{z.push(depth);v.push(above);r.push(coefficient);};
  x=Math.max(0,Math.min(c.nx-1,x));y=Math.max(0,Math.min(c.ny-1,y));
  if(c.importGrid){
@@ -80,13 +81,16 @@ function engineColumn(c,x,y,constant=false){
    const next=vp[k],nr=density?density[k]:1,ratio=nr/rho;
    if(Math.abs(next-last)>1e-3||Math.abs(ratio-1)>1e-6)push(k*g.dz,last,(next*ratio-last)/(next*ratio+last));last=next;rho=nr;
   }
-  v.push(last);return {z,v,r};
+  v.push(last);
+  if(angles){const at={x,y},vs=(d,u)=>earthShear(c,at,d,u);for(let k=0;k<z.length;k++){const j=Math.round(z[k]/g.dz);r[k]=pp(vp[j-1],vs(z[k]-g.dz/2,vp[j-1]),density?density[j-1]:1,vp[j],vs(z[k]+g.dz/2,vp[j]),density?density[j]:1);}}
+  return {z,v,r};
  }
  const col=earthColumn(c,x,y),events=eventList(c,x,y),water=col.water||0;
  if(water>0&&!(events[0][2]<=water+.01))push(water,1500,0);
  for(const e of events)if(!z.length||e[2]>z.at(-1))push(e[2],e[3],e[1]);
  v.push(earthMaterial(c,col,z.at(-1)+1e-6)[0]);
  if(constant)for(let k=0;k<z.length;k++)if(r[k])r[k]=(v[k+1]-v[k])/(v[k+1]+v[k]);
+ if(angles)for(let k=0;k<z.length;k++)if(r[k]){const a=earthMaterial(c,col,z[k]-1e-6),b=earthMaterial(c,col,z[k]+1e-6);r[k]=pp(a[0],earthShear(c,col,z[k]-1e-6,a[0]),constant?1:a[1],b[0],earthShear(c,col,z[k]+1e-6,b[0]),constant?1:b[1]);}
  return {z,v,r};
 }
 // Grid column between bins, interpolated along the beds. Plain averaging would split a dipping

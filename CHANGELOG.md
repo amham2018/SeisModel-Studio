@@ -1,5 +1,13 @@
 # Changelog
 
+## v10.13.0 — More modelling methods and options
+
+- **Full 1D reflectivity** is a new method. It gives the exact response of the layers below every trace: primaries, all internal multiples and transmission losses, with optional free-surface multiples and seabed reflection. Time or depth, with Q.
+- **Migration options** for exploding reflector + migration: a migration velocity that is too low, too high or smoothed, a separate migration aperture, the recorded trace interval, recording inside the survey only, and noise added before migration.
+- **Angle stacks** for convolution, the adaptive PSF and the migrated method. Each interface takes the mean Zoeppritz coefficient over an angle range, with near, mid and far ranges to choose from.
+- **Compare methods** runs any of the methods on one line and shows them side by side, with differences, correlation, misfit, amplitude ratio and time. Saves as CSV and PNG.
+- **Start from** in the Method window offers eleven complete setups.
+
 ## v10.12.0 — Horizons on real sections
 
 - **Real sections → Horizons** picks reflections on measured lines. Click a few points and the picks follow the peak or trough between them and outwards. Drag a pick to move it, Alt+click to remove it, and erase a range to leave a gap.

@@ -20,7 +20,7 @@
 .setupWindow dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:12px;margin:6px 0}
 .setupWindow dd{margin:0;text-align:right}
 #methodSetupOpen,#waveSetupOpen{margin:6px 0 10px}
-#methodSetup #methodSetupOpen{display:none}#methodSetupBasic>.wide{grid-column:1/-1}#methodSetupBasic label:has(>input[type=checkbox]){display:flex;align-items:center;gap:6px}#methodSetupBasic label>input[type=checkbox]{width:auto;margin:0}
+#methodSetup :is(#methodSetupOpen,#methodCompareOpen){display:none}#methodSetupBasic>.wide{grid-column:1/-1}#methodSetupBasic label:has(>input[type=checkbox]){display:flex;align-items:center;gap:6px}#methodSetupBasic label>input[type=checkbox]{width:auto;margin:0}
 .sourceChips{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
 .sourceChips label{display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
 .sourceChips input{width:auto;margin:0}
@@ -92,15 +92,35 @@
 <div class="setupBar"><button type="button" class="setupReset">Reset source effects</button><button type="button" class="setupCancel">Cancel</button><button type="submit" class="primary">Apply</button></div>
 </form></dialog>
 <dialog class="setupWindow" id="methodSetup" aria-labelledby="methodSetupTitle"><form novalidate>
-<div class="setupBar"><strong id="methodSetupTitle">Method</strong></div>
+<div class="setupBar"><strong id="methodSetupTitle">Method</strong><label>Start from <select id="methodSetupPreset"><option value="">Choose a setup…</option></select></label></div>
 <div class="setupMain"><div>
 <fieldset id="methodSetupBasicBox"><legend>Method and sampling</legend><div id="methodSetupBasic" class="setupGrid"></div></fieldset>
+<fieldset id="methodStack"><legend>Reflection coefficients</legend><div class="setupGrid">
+<div><label for="angleStack">Section</label><select id="angleStack"><option value="Off">Zero offset</option><option value="On">Angle stack</option></select></div>
+<div data-stack><label for="angleFrom">From angle (°)</label><input id="angleFrom" type="number" min="0" max="60" step="any" value="5"/></div>
+<div data-stack><label for="angleTo">To angle (°)</label><input id="angleTo" type="number" min="0" max="60" step="any" value="15"/></div>
+<div data-stack><label for="methodStackRange">Range</label><select id="methodStackRange"><option value="">Own angles</option><option value="5,15">Near, 5–15°</option><option value="15,25">Mid, 15–25°</option><option value="25,35">Far, 25–35°</option><option value="35,45">Ultra far, 35–45°</option></select></div>
+</div></fieldset>
 <div id="engineAdvanced">
+<fieldset data-for="reflectivity"><legend>Layered response</legend><div class="setupGrid">
+<div><label for="rfMultiples">Internal multiples</label><select id="rfMultiples"><option value="All">All orders</option><option value="None">None</option></select></div>
+<div data-loss><label for="rfTransmission">Transmission losses</label><select id="rfTransmission"><option>On</option><option>Off</option></select></div>
+<div><label for="rfSurface">Free-surface multiples (%)</label><input id="rfSurface" type="number" min="0" max="100" step="any" value="0"/></div>
+<div><label for="rfSeabed">Seabed reflection</label><select id="rfSeabed"><option>Off</option><option>On</option></select></div>
+</div></fieldset>
+<fieldset data-for="ermmig"><legend>Migration velocity and recording</legend><div class="setupGrid">
+<div><label for="migVelocity">Migration velocity (% of true)</label><input id="migVelocity" type="number" min="70" max="130" step="any" value="100"/></div>
+<div><label for="migSmooth">Migration velocity smoothing (m)</label><input id="migSmooth" type="number" min="0" max="3000" step="any" value="0"/></div>
+<div><label for="migAngle">Migration aperture (°, 0 = as modelling)</label><input id="migAngle" type="number" min="0" max="80" step="any" data-low="10" value="0"/></div>
+<div><label for="migSpacing">Recorded trace interval (m, 0 = dense)</label><input id="migSpacing" type="number" min="0" max="1000" step="any" value="0"/></div>
+<div><label for="migNoise">Noise before migration (% of peak)</label><input id="migNoise" type="number" min="0" max="200" step="any" value="0"/></div>
+<div><label for="migRecord">Recorded traces</label><select id="migRecord"><option value="Padded">Beyond the survey edges</option><option>Survey only</option></select></div>
+</div></fieldset>
 <fieldset><legend>Frequency and grid</legend><div class="setupGrid">
 <div><label for="engineHigh">Highest frequency (Hz, 0 = automatic)</label><input id="engineHigh" type="number" min="0" max="500" value="0"/></div>
 <div><label for="engineThreshold">Band edge (% of spectral peak, 0 = automatic)</label><input id="engineThreshold" type="number" min="0" max="20" step="any" data-low="0.1" value="0"/></div>
-<div><label for="engineLateral">Lateral node spacing (× alias limit, 0 = automatic)</label><input id="engineLateral" type="number" min="0" max="2.5" step="any" data-low="0.3" value="0"/></div>
-<div><label for="engineVertical">Vertical node spacing (× shortest wavelength, 0 = automatic)</label><input id="engineVertical" type="number" min="0" max="0.45" step="any" data-low="0.1" value="0"/></div>
+<div data-for="psf kirchhoff oneway erm ermmig"><label for="engineLateral">Lateral node spacing (× alias limit, 0 = automatic)</label><input id="engineLateral" type="number" min="0" max="2.5" step="any" data-low="0.3" value="0"/></div>
+<div data-for="psf kirchhoff oneway erm ermmig"><label for="engineVertical">Vertical node spacing (× shortest wavelength, 0 = automatic)</label><input id="engineVertical" type="number" min="0" max="0.45" step="any" data-low="0.1" value="0"/></div>
 <div data-for="base-kirchhoff base-erm base-oneway"><label for="engineSmooth">Velocity smoothing (m)</label><input id="engineSmooth" type="number" min="0" max="1000" value="0"/></div>
 <div data-for="base-kirchhoff base-erm base-oneway"><label for="enginePad">Edge padding (m)</label><input id="enginePad" type="number" min="0" max="5000" value="600"/></div>
 <div data-for="base-kirchhoff base-erm base-oneway"><label for="enginePeriod">Time padding (% of record, 0 = automatic)</label><input id="enginePeriod" type="number" min="0" max="200" step="any" data-low="2" value="0"/></div>

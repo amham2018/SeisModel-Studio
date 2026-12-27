@@ -1,6 +1,7 @@
 // The engine functions form one self-contained library, which workers rebuild from its source.
 function engineLibrary(){
 @@SEIS_INCLUDE:src/forward-core.js@@
+@@SEIS_INCLUDE:src/forward-options.js@@
 @@SEIS_INCLUDE:src/forward-run.js@@
 return {engineNames,engineUnmigrated,engineOptions,enginePlan,engineCompute,engineJob,engineCache,engineBackgroundKey,engineReadKernels,engineOperator,engineWavelet,engineLineFor,engineNodes,engineHalfVelocity,engineERMSource,engineResample,engineCalibrate};
 }
@@ -49,13 +50,16 @@ async function generateEngine(c,arr,cancelled,progress){
  finally{clearInterval(timer);studioPerf.workers=0;studioPerf.workerLimit=0;studioPerf.workerBytes=0;engineSummary();}
 }
 // Settings checked before a run.
-const engineFields=['engineThreshold','engineLateral','engineVertical','enginePeriod','engineRatio','engineStations','enginePoints','engineCourant','engineAccuracy','engineDensity','engineHigh','engineAngle','engineSmooth','enginePad','engineDims','engineOrder','enginePML','engineBackend','engineBase','engineMigration','psfKernel','psfTilt','psfEdge','psfSize','psfBlur','kirOblique','kirSpread'];
+const engineFields=['engineThreshold','engineLateral','engineVertical','enginePeriod','engineRatio','engineStations','enginePoints','engineCourant','engineAccuracy','engineDensity','engineHigh','engineAngle','engineSmooth','enginePad','engineDims','engineOrder','enginePML','engineBackend','engineBase','engineMigration','psfKernel','psfTilt','psfEdge','psfSize','psfBlur','kirOblique','kirSpread','rfMultiples','rfTransmission','rfSurface','rfSeabed','migVelocity','migSmooth','migAngle','migSpacing','migNoise','migRecord'];
 function engineValidate(c){
+ if(c.angleStack==='On'&&engineStacks(c.modelMethod)&&!(c.angleFrom>=0&&c.angleTo<=60&&c.angleFrom<=c.angleTo))throw Error('Check the angle stack: angles from 0 to 60°, smallest first.');
  if(!engineNames[c.modelMethod])return;
  for(const id of engineFields){const n=$(id);if(n.type==='number'&&(!n.value||!n.checkValidity()))throw Error('Check '+n.labels[0].textContent+': '+n.min+' to '+n.max+'.');if(n.dataset.low&&+n.value>0&&+n.value<+n.dataset.low)throw Error('Check '+n.labels[0].textContent+': 0, or '+n.dataset.low+' to '+n.max+'.');}
  if(engineUnmigrated(c.modelMethod)){c.stage='Unmigrated zero-offset';if(c.domain==='Depth')throw Error('An unmigrated zero-offset section has no depth axis. Set Vertical domain to Time, or choose Exploding reflector + migration.');}
- else c.stage=c.modelMethod==='psf'?'Approximate migrated':c.domain==='Depth'?'Depth migrated':c.engineMigration==='kirchhoff'?'Time migrated':'Depth migrated, vertical time';
+ else c.stage=c.modelMethod==='reflectivity'?'1D layered response':c.modelMethod==='psf'?'Approximate migrated':c.domain==='Depth'?'Depth migrated':c.engineMigration==='kirchhoff'?'Time migrated':'Depth migrated, vertical time';
 }
+// Methods whose reflection coefficients can be those of an angle stack.
+const engineStacks=m=>m==='convolution'||m==='psf'||m==='ermmig';
 const engineTimer={value:0};
 function engineUI(){
  const m=val('modelMethod'),box=$('enginePanel');box.hidden=!engineNames[m];
@@ -63,14 +67,15 @@ function engineUI(){
  for(const n of document.querySelectorAll('#enginePanel [data-for],#engineAdvanced [data-for]'))n.hidden=!n.dataset.for.split(' ').some(k=>active.has(k));
  $('engineDimsBox').hidden=val('dim')!=='3D'||!(m==='oneway'||m==='ermmig'&&base==='oneway'&&val('engineMigration')==='oneway');
  for(const n of document.querySelectorAll('#enginePanel [data-mirror],#engineAdvanced [data-mirror]'))if(document.activeElement!==n)n.value=$(n.dataset.mirror).value;
- const text={psf:'Migrated section. Each reflection is imaged with a point response that follows local velocity, dip, frequency and Q. The responses are analytical unless you choose modelled ones.',kirchhoff:'Unmigrated zero-offset section. First-arrival times from an eikonal solver, single scattering. No multiples, later arrivals or shadow-zone energy.',erm:'Unmigrated zero-offset section from the full acoustic wave equation at half velocity. The most complete engine and the slowest.',oneway:'Unmigrated zero-offset section by phase-shift extrapolation. Includes diffractions, focusing and later arrivals. Beds steeper than the aperture, turning waves and backscatter are left out.',ermmig:'Models a zero-offset section, then migrates it with the same velocity.'};
+ $('methodStack').hidden=!engineStacks(m);for(const n of document.querySelectorAll('[data-stack]'))n.hidden=val('angleStack')!=='On';for(const n of document.querySelectorAll('[data-loss]'))n.hidden=val('rfMultiples')!=='None';
+ const text={reflectivity:'Exact response of the layers below every trace: primaries, all internal multiples and transmission losses, with an optional free surface. Vertical paths, no diffractions or dips.',psf:'Migrated section. Each reflection is imaged with a point response that follows local velocity, dip, frequency and Q. The responses are analytical unless you choose modelled ones.',kirchhoff:'Unmigrated zero-offset section. First-arrival times from an eikonal solver, single scattering. No multiples, later arrivals or shadow-zone energy.',erm:'Unmigrated zero-offset section from the full acoustic wave equation at half velocity. The most complete engine and the slowest.',oneway:'Unmigrated zero-offset section by phase-shift extrapolation. Includes diffractions, focusing and later arrivals. Beds steeper than the aperture, turning waves and backscatter are left out.',ermmig:'Models a zero-offset section, then migrates it. '+(num('migVelocity')===100&&!num('migSmooth')?'Both steps use the same velocity.':'The migration velocity differs from the true one.')};
  $('engineNote').textContent=text[m]||'';clearTimeout(engineTimer.value);engineTimer.value=setTimeout(engineSummary,250);
 }
 const engineSkipped=c=>['ghost','receiverGhost','multiples','internalMultiples','converted','waterMultiple','diffStrength','gasStrength','karstStrength','impStrength','swings','geoTransmission','geoTail','geoShadow','geoScatter'].some(k=>Number(c[k])>0||c[k]===true||c[k]==='On')?' Ghosts, multiples, converted waves and event-based geological effects are set but do not apply to this method.':'';
 function engineSummary(){
  const out=$('engineInfo'),m=val('modelMethod');if(!engineNames[m]||!out)return;let text='';
  try{
-  if(D?.c.modelMethod===m&&engineLast?.method===m&&!liveDirty){const {plan:p,seconds,backend,threads,notes}=engineLast,g=p.g||p.grid;text='Last run '+seconds.toFixed(1)+' s on '+(backend==='GPU'?'GPU':threads+' CPU thread'+(threads>1?'s':''))+' / '+(p.g?g.nx+(g.ny>1?' × '+g.ny:'')+' × '+g.nz+' nodes of '+g.hx.toFixed(1)+' × '+g.dz.toFixed(1)+' m':p.patches.length+' patch'+(p.patches.length>1?'es':'')+', lateral sampling '+g.hx.toFixed(1)+' m')+(p.erm&&p.model==='erm'?' / finite differences '+p.erm.nx+' × '+p.erm.nz+' at '+p.erm.h.toFixed(2)+' m, '+(p.erm.dt*1000).toFixed(2)+' ms, '+p.erm.points.toFixed(1)+' points per shortest wavelength':'')+'. '+notes.join(' ');}
+  if(D?.c.modelMethod===m&&engineLast?.method===m&&!liveDirty){const {plan:p,seconds,backend,threads,notes}=engineLast,g=p.g||p.grid;if(p.reflectivity)text='Last run '+seconds.toFixed(1)+' s on '+threads+' CPU thread'+(threads>1?'s':'')+' / up to '+p.layers+' interfaces × '+p.nf+' frequencies. ';else text='Last run '+seconds.toFixed(1)+' s on '+(backend==='GPU'?'GPU':threads+' CPU thread'+(threads>1?'s':''))+' / '+(p.g?g.nx+(g.ny>1?' × '+g.ny:'')+' × '+g.nz+' nodes of '+g.hx.toFixed(1)+' × '+g.dz.toFixed(1)+' m':p.patches.length+' patch'+(p.patches.length>1?'es':'')+', lateral sampling '+g.hx.toFixed(1)+' m')+(p.erm&&p.model==='erm'?' / finite differences '+p.erm.nx+' × '+p.erm.nz+' at '+p.erm.h.toFixed(2)+' m, '+(p.erm.dt*1000).toFixed(2)+' ms, '+p.erm.points.toFixed(1)+' points per shortest wavelength':'')+'. '+notes.join(' ');}
   else if(D&&!busy){const c=config(true);c.maxDepth=D.c.maxDepth;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;engineValidate(c);const p=forwardEngines.enginePlan(c,undefined,cpuCount());text='Estimated memory '+Math.max(1,Math.round(p.bytes/1048576))+' MiB'+(p.seconds>2?' / about '+(p.seconds<90?Math.round(p.seconds)+' s':Math.round(p.seconds/60)+' min')+' on the CPU':'')+'. '+p.notes.join(' ');}
   if(D&&text)text+=engineSkipped(D.c.modelMethod===m&&!liveDirty?D.c:config(true));
  }catch(e){text=e.message;}

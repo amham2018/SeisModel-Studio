@@ -1,0 +1,26 @@
+<style>
+#methodCompare{width:min(1480px,98vw);height:min(880px,96dvh);max-width:none;max-height:none;padding:0;overflow:hidden}
+#methodCompare[open]{display:flex;flex-direction:column}
+#mcList label{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:4px 2px;font-size:13px}
+#mcList em{font-style:normal;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#mcPlot{flex:1;min-height:200px;touch-action:none;cursor:crosshair}
+#mcTable{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#mcTable :is(th,td){padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);color:var(--text);background:none}
+#mcTable th{font-weight:600;color:var(--muted)}
+#mcTable :is(th,td):nth-child(-n+2){text-align:left}
+#mcTable button{width:auto;margin:0;min-height:24px;padding:2px 10px;font-size:12px}
+#mcProgress{width:100%}
+</style>
+<dialog id="methodCompare" aria-labelledby="mcTitle"><strong id="mcTitle">Compare methods</strong><button type="button" id="mcClose">Close</button>
+<div class="rsMain"><div class="rsSide">
+<h3>Methods</h3><div id="mcList"></div>
+<div class="rsGrid"><label class="wide" id="mcLineRow">Inline<input type="number" id="mcLine" step="1"></label>
+<label class="wide">Reference<select id="mcReference"></select></label></div>
+<button type="button" id="mcRun" class="primary">Run</button><button type="button" id="mcStop" hidden>Stop</button><progress id="mcProgress" max="1" value="0" hidden></progress>
+<p id="mcNote"></p></div>
+<div class="rsPlots"><div class="rsView"><label>View<select id="mcView"><option value="section">Sections</option><option value="difference">Difference from the reference</option></select></label><label>Gain<input type="range" id="mcGain" min="-20" max="40" step="1" value="6"></label><label id="mcPalette"></label><button type="button" id="mcFit">Fit</button></div>
+<canvas id="mcPlot" role="img" aria-label="The same line with every selected method"></canvas><div id="mcRead" class="note"></div>
+<table id="mcTable"><thead><tr><th>Method</th><th>Section</th><th>Correlation</th><th>Misfit</th><th>Amplitude ratio</th><th>Seconds</th><th></th></tr></thead><tbody></tbody></table></div></div>
+<div class="rsFoot"><span id="mcStatus" role="status" style="flex:1;font-size:12px"></span><button type="button" id="mcCsv" disabled>Save table (CSV)</button><button type="button" id="mcPng" disabled>Save image (PNG)</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/method-compare.js@@</script>

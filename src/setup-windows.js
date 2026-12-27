@@ -15,7 +15,7 @@ function setupWindow(id,{borrow=[],paint,check,reset}){
  // Escape: finish the active edit here, or its change event would reach the page after closing.
  box.addEventListener('cancel',()=>document.activeElement?.blur());box.addEventListener('keydown',e=>e.stopPropagation());
  box.addEventListener('close',()=>{
-  const changed=before.filter(([n,v])=>n.value!==v);if(!applied)for(const [n,v] of changed)n.value=v;
+  const changed=before.filter(([n,v])=>n.value!==v);if(!applied){for(const [n,v] of changed)n.value=v;if(changed.some(([n])=>n.id==='modelMethod'))$('modelMethod').dispatchEvent(new Event('change'));}
   for(const [n,mark] of marks)mark.replaceWith(n);marks=[];updateDomain();updateWave();engineUI();setupChips();
   if(applied)for(const [n] of changed)setupChanged(n);
  });
@@ -80,15 +80,30 @@ function paintWaveSetup(error){
  if(c.srcBubble==='On')rows.push(['Bubble period',(1000*waveBubblePeriod(c)).toFixed(0)+' ms'],['Pulse / first bubble',c.srcBubbleAmp?(100/c.srcBubbleAmp).toFixed(1):'no bubble']);
  setupList('waveSetupFacts',rows);$('waveSetupNote').textContent=(c.srcArray==='On'&&!c.srcAngle?'Array length has no effect at 0° take-off. ':'')+setupDoubles(c);
 }
+// Starting points. Everything not named here goes back to its default.
+const methodPresets={
+ 'Quick look':{modelMethod:'psf',engineAccuracy:'Fast'},
+ 'Interpretation section':{modelMethod:'psf',engineDensity:'Model'},
+ 'Internal multiples':{modelMethod:'reflectivity',engineDensity:'Model'},
+ 'Marine multiples, free surface':{modelMethod:'reflectivity',engineDensity:'Model',rfSurface:95,rfSeabed:'On'},
+ 'Near angle stack, 5–15°':{modelMethod:'psf',engineDensity:'Model',angleStack:'On',angleFrom:5,angleTo:15},
+ 'Far angle stack, 25–35°':{modelMethod:'psf',engineDensity:'Model',angleStack:'On',angleFrom:25,angleTo:35},
+ 'Unmigrated, with diffractions':{modelMethod:'oneway',engineDensity:'Model'},
+ 'Migrated with 6 % low velocity':{modelMethod:'ermmig',engineDensity:'Model',migVelocity:94},
+ 'Migrated with 6 % high velocity':{modelMethod:'ermmig',engineDensity:'Model',migVelocity:106},
+ 'Migrated field data':{modelMethod:'ermmig',engineDensity:'Model',migSmooth:200,migNoise:8,migRecord:'Survey only',migAngle:45},
+ 'Reference image, reverse time':{modelMethod:'ermmig',engineDensity:'Model',engineBase:'erm',engineMigration:'rtm'}
+};
 const methodNames={convolution:'Conventional 1D convolution',ray:'Ray tracing',eikonal:'Eikonal / fast sweeping',fmm:'Eikonal / fast marching',dijkstra:'Dijkstra / shortest paths'};
 function paintMethodSetup(error){
- const m=val('modelMethod');$('methodSetupTitle').textContent='Method — '+(engineNames[m]||methodNames[m]);$('engineAdvanced').hidden=!engineNames[m];$('methodSetup').querySelector('.setupReset').hidden=!engineNames[m];
- $('methodSetupText').textContent=engineNames[m]?'Estimates for the settings in this window.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Use the Wavelet window for the signature and Effects for ghosts, multiples and lateral smoothing.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
+ const m=val('modelMethod');$('methodSetupTitle').textContent='Method — '+(engineNames[m]||methodNames[m]);$('engineAdvanced').hidden=!engineNames[m];$('methodSetup').querySelector('.setupReset').hidden=!engineNames[m]&&m!=='convolution';
+ $('methodSetupText').textContent=engineNames[m]?'Estimates for the settings in this window.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Full 1D reflectivity adds exact internal multiples and transmission losses. Use the Wavelet window for the signature and Effects for ghosts, multiples and lateral smoothing.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
  const rows=[];let note='';
  if(engineNames[m]&&!error)try{
   const c=engineTrial(),p=forwardEngines.enginePlan(c,undefined,cpuCount()),g=p.g,w=forwardEngines.engineWavelet(c,p.o.threshold,p.o.high);
   rows.push(['Modelled band',w.low.toFixed(1)+'–'+w.high.toFixed(1)+' Hz'],['Velocity range',p.s.vmin.toFixed(0)+'–'+p.s.vmax.toFixed(0)+' m/s'],['Lateral resolution, about',(p.s.vmin/(4*effectFreq(c)*Math.sin(p.o.angle*Math.PI/180))).toFixed(0)+' m']);
-  if(g)rows.push(['Grid',g.nx+(g.ny>1?' × '+g.ny:'')+' × '+g.nz],['Node spacing',g.hx.toFixed(1)+' × '+g.dz.toFixed(1)+' m'],['Record',(p.record*1000).toFixed(0)+' ms'],...(p.model==='oneway'?[['Frequencies',String(p.nf)]]:[]));else rows.push(['Lateral node spacing',p.grid.hx.toFixed(1)+' m'],['Patches',String(p.patches.length)]);
+  if(p.reflectivity)rows.splice(2,1,['Interfaces, up to',String(p.layers)],['Frequencies',String(p.nf)]);
+  else if(g)rows.push(['Grid',g.nx+(g.ny>1?' × '+g.ny:'')+' × '+g.nz],['Node spacing',g.hx.toFixed(1)+' × '+g.dz.toFixed(1)+' m'],['Record',(p.record*1000).toFixed(0)+' ms'],...(p.model==='oneway'?[['Frequencies',String(p.nf)]]:[]));else rows.push(['Lateral node spacing',p.grid.hx.toFixed(1)+' m'],['Patches',String(p.patches.length)]);
   if(p.erm)rows.push(['Finite-difference cell',p.erm.h.toFixed(2)+' m'],['Finite-difference cells',(p.erm.cells/1e6).toFixed(2)+' million'],['Time step',(p.erm.dt*1000).toFixed(3)+' ms'],['Time steps',String(p.erm.nt)],['Points per shortest wavelength',p.erm.points.toFixed(1)]);
   rows.push(['Memory, estimated',Math.max(1,Math.round(p.bytes/1048576))+' MiB'],['CPU time, estimated',p.seconds<1?'under 1 s':p.seconds<90?Math.round(p.seconds)+' s':Math.round(p.seconds/60)+' min']);note=p.notes.join(' ')+engineSkipped(c);
  }catch(e){note=e.message;}
@@ -102,8 +117,12 @@ function engineTrial(){const c=config(true);c.maxDepth=D?D.c.maxDepth:3000;if(c.
   borrow:[[()=>[wrap('wave'),wrap('freq'),$('ormsbyControls'),$('klauderControls'),...document.querySelectorAll('#step2 [data-wave]'),wrap('wavePhaseType'),wrap('wavePhase')],'waveSetupPulse']],
   paint:paintWaveSetup,check:()=>signatureOf(setupReading()),reset:list=>defaults(list.filter(n=>n.id in sourceDefaults))}),
  method=setupWindow('methodSetup',{borrow:[[()=>[wrap('modelMethod'),$('depthSampling'),$('timeSamples'),$('timeInterval'),wrap('seed')],'methodSetupBasic']],
-  paint:paintMethodSetup,check:()=>{if(engineNames[val('modelMethod')])engineTrial();},reset:list=>{defaults(list.filter(n=>n.closest('#engineAdvanced')));engineUI();}});
- $('waveSetupOpen').onclick=()=>{$('waveSetupPreset').value='';wave.open();};$('methodSetupOpen').onclick=method.open;
+  paint:paintMethodSetup,check:()=>{if(engineNames[val('modelMethod')])engineTrial();else engineValidate({modelMethod:val('modelMethod'),angleStack:val('angleStack'),angleFrom:num('angleFrom'),angleTo:num('angleTo')});},reset:list=>{defaults(list.filter(n=>n.closest('#engineAdvanced,#methodStack')));engineUI();}});
+ for(const name of Object.keys(methodPresets))$('methodSetupPreset').add(new Option(name,name));
+ $('methodSetupPreset').onchange=()=>{const p=methodPresets[val('methodSetupPreset')];if(!p)return;for(const [k,v] of Object.entries({...engineDefaults,...p}))$(k).value=String(v);$('modelMethod').dispatchEvent(new Event('change'));$('methodStackRange').value='';engineUI();method.refresh();};
+ $('methodStackRange').onchange=()=>{const a=val('methodStackRange').split(',');if(a[1]){$('angleFrom').value=a[0];$('angleTo').value=a[1];method.refresh();}};for(const id of ['angleFrom','angleTo'])$(id).addEventListener('input',()=>{$('methodStackRange').value='';});for(const id of ['angleStack','rfMultiples'])$(id).addEventListener('change',engineUI);
+ $('methodCompareOpen').onclick=()=>studioMethodCompare.open();
+ $('waveSetupOpen').onclick=()=>{$('waveSetupPreset').value='';wave.open();};$('methodSetupOpen').onclick=()=>{$('methodSetupPreset').value='';$('methodStackRange').value='';method.open();};
  for(const name of Object.keys(sourcePresets))$('waveSetupPreset').add(new Option(name,name));
  $('waveSetupPreset').onchange=()=>{const p=sourcePresets[val('waveSetupPreset')];if(!p)return;for(const [k,v] of Object.entries({...sourceDefaults,...p}))$(k).value=String(v);wave.refresh();};
  for(const n of document.querySelectorAll('[data-source]'))n.addEventListener('change',()=>{$(n.dataset.source).value=n.checked?'On':'Off';setupChanged($(n.dataset.source));});

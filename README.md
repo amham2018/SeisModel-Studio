@@ -1,4 +1,4 @@
-# SeisModel Studio 10.12.0
+# SeisModel Studio 10.13.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -181,7 +181,13 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Forward modelling methods
 
-**Method → Forward modelling method** offers convolution, an adaptive point-spread method, zero-offset Kirchhoff, an acoustic exploding reflector, a one-way wave equation, and exploding reflector with migration. Sections are labelled migrated or unmigrated. See [methods, limits and measured accuracy](FORWARD-MODELLING.md).
+**Method → Forward modelling method** offers convolution, full 1D reflectivity with all internal multiples, an adaptive point-spread method, zero-offset Kirchhoff, an acoustic exploding reflector, a one-way wave equation, and exploding reflector with migration. Sections are labelled migrated or unmigrated. See [methods, limits and measured accuracy](FORWARD-MODELLING.md).
+
+The **Method window** also sets angle stacks, a migration velocity that differs from the true one, the recorded trace interval and noise before migration. **Start from** loads complete setups.
+
+**Compare methods** runs several methods on one line of the generated model.
+
+![Six modelling methods on one faulted line, with correlation, misfit and run time](docs/v10/compare-methods.png)
 
 ### Wave-equation modelling
 
