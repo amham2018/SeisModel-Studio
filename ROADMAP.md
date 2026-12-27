@@ -1,11 +1,11 @@
 # SeisModel Studio — development roadmap
 
-## After v10.11
+## After v10.12
 
 | Priority | Next development |
 |---|---|
 | 1 | Anisotropy in the ray and eikonal methods, TTI in prestack gathers, and every model in the command line |
-| 2 | Horizons picked on real sections, and layer depths fitted to them |
+| 2 | Fault sticks picked on real sections, and faults of the model fitted to them |
 | 3 | 3D wave equation with GPU or desktop computation |
 
 The sections below are the history of earlier versions.

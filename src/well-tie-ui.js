@@ -191,7 +191,7 @@ function build(){
  const last=rows.at(-1);rows.push([list.at(-1).base-water,...last.slice(1)]);
  for(const r of rows){r[1]=Math.max(340,Math.min(12000,r[1]));if(!(r[3]>0))r[3]=r[1]/1.8;r[3]=Math.min(r[3],r[1]/1.17);r[0]=Math.round(r[0]*100)/100;r[1]=Math.round(r[1]*10)/10;r[2]=Math.round(r[2]*1e4)/1e4;r[3]=Math.round(r[3]*10)/10}
  const set=(id,v)=>{const n=$(id);if(n.type==='checkbox')n.checked=v;else n.value=v;for(const type of ['input','change'])n.dispatchEvent(new Event(type,{bubbles:true}))};
- if($('wtFlat').checked){set('structure','Flat layers');set('relief',0);set('fault',0);set('water',water)}else if(earthPresets[val('structure')]&&!$('overridePreset').checked)set('overridePreset',true);
+ if(val('layerShape'))set('layerShape','');if($('wtFlat').checked){set('structure','Flat layers');set('relief',0);set('fault',0);set('water',water)}else if(earthPresets[val('structure')]&&!$('overridePreset').checked)set('overridePreset',true);
  $('layers').replaceChildren();rows.forEach(row);refreshGeology();$('layers').rows[0].querySelector('input').dispatchEvent(new Event('change',{bubbles:true}));
  say(rows.length+' layers built from '+name+'.'+note);
 }

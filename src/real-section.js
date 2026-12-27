@@ -75,7 +75,8 @@ const realSection=(()=>{
     const open=known(d.id);if(open&&JSON.stringify(open)===JSON.stringify(own))own=open;else{const u=unpack(own);need(u.values.every(Number.isFinite)&&(!u.xy||u.xy.x.every(Number.isFinite)&&u.xy.y.every(Number.isFinite)),'Invalid samples.');if(open)own.id=crypto.randomUUID()}
    }
    total+=own.n*own.ns;const p=s.place||{},m=s.match||{},f=fresh(),number=(v,d,lo,hi)=>Number.isFinite(v)&&v>=lo&&v<=hi?v:d;
-   return {id:typeof s.id==='string'&&/^[\w-]{1,64}$/.test(s.id)?s.id:crypto.randomUUID(),name:(typeof s.name==='string'?s.name:'').trim().slice(0,60)||'Section '+(i+1),source:typeof s.source==='string'?s.source.slice(0,200):'',domain:s.domain==='Depth'?'Depth':'Time',data:own,
+   const lines=realHorizons.validate(s.horizons,own.n);
+   return {...(lines.length?{horizons:lines}:{}),id:typeof s.id==='string'&&/^[\w-]{1,64}$/.test(s.id)?s.id:crypto.randomUUID(),name:(typeof s.name==='string'?s.name:'').trim().slice(0,60)||'Section '+(i+1),source:typeof s.source==='string'?s.source.slice(0,200):'',domain:s.domain==='Depth'?'Depth':'Time',data:own,
     place:{mode:p.mode==='line'||!own.xy?'line':'map',start:number(p.start,f.place.start,-1e6,1e6),spacing:number(p.spacing,f.place.spacing,.01,1e4),inline:number(p.inline,0,0,1e5),reverse:p.reverse===true},
     match:{shift:number(m.shift,0,-5000,5000),phase:number(m.phase,0,-180,180),scale:['none','rms','least','filter'].includes(m.scale)?m.scale:'rms',length:number(m.length,120,8,1000),from:number(m.from,null,-1e5,1e5),to:number(m.to,null,-1e5,1e5)}};
   }catch(e){throw Error(e.message+' Check real section '+(i+1)+' in this project.')}});

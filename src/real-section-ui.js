@@ -86,6 +86,7 @@ function draw(){
    fields[name]=studioField(fields[name],[get,other,edge,x0,y0,nx,ny,rw,rh],()=>studioInterpolate(at,xs,ys,d.n,d.ns));studioRecolor(image,fields[name].data,scale*Number(val('polarity')),lut);g.putImageData(image,a,b);
    if(name==='swipe'){g.fillStyle='#111';g.fillRect(left+cut*W-1,T,2,H)}
   }else{g.fillStyle=v('--muted');g.textAlign='center';g.fillText(D?'No overlap with the model':'Generate a model',left+W/2,T+H/2)}
+  if(horizons().length||tab==='horizons')paths(g,left,W,H,x0,nx,y0,ny);
   g.strokeStyle=v('--line2')||v('--line');g.lineWidth=1;g.strokeRect(left+.5,T+.5,W-1,H-1);
   if(q&&(s.match.from!==null||s.match.to!==null)){g.strokeStyle='#111';g.setLineDash([6,4]);for(const j of [q.from,q.to+1]){const y=T+(j-y0)/ny*H;if(y>T&&y<T+H){g.beginPath();g.moveTo(left,y);g.lineTo(left+W,y);g.stroke()}}g.setLineDash([])}
   g.font='11px '+v('--font');g.fillStyle=v('--muted');g.textAlign='center';for(const t of studioTicks(x0+1,x0+nx,Math.max(2,W/70))){const x=left+(t-.5-x0)/nx*W;if(x>left+8&&x<left+W-8&&Number.isInteger(t)){g.fillRect(x,T+H,1,4);g.fillText(t,x,T+H+15)}}
@@ -101,14 +102,14 @@ function low(){
   const {w}=studioPlotSizes.get($('rsSpectra')),g=$('rsSpectra').getContext('2d');g.textAlign='right';g.font='600 11px '+getComputedStyle(document.documentElement).getPropertyValue('--font');[['Synthetic',b],['Real',a]].reduce((x,[t,k])=>{g.fillStyle=k;g.fillText(t,x,14);return x-g.measureText(t).width-12},w-12)}catch{clear('rsSpectra')}
 }
 function paint(){
- const s=current(),c=D?.c;$('rsList').replaceChildren(...set.list.map(q=>{const row=document.createElement('div');row.setAttribute('role','option');row.setAttribute('aria-selected',String(q===s));row.tabIndex=0;row.textContent=q.name;row.onclick=()=>{picked=q.id;incoming=null;view={x:0,y:0,zx:1,zy:1};paint();later()};row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}};return row}));
+ const s=current(),c=D?.c;$('rsList').replaceChildren(...set.list.map(q=>{const row=document.createElement('div');row.setAttribute('role','option');row.setAttribute('aria-selected',String(q===s));row.tabIndex=0;row.textContent=q.name;row.onclick=()=>{picked=q.id;incoming=null;mode='';view={x:0,y:0,zx:1,zy:1};paint();later()};row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}};return row}));
  $('rsImport').hidden=!incoming;$('rsForm').hidden=!s||!!incoming;$('rsCsv').disabled=$('rsPng').disabled=!s;
  if(incoming){const {h,s:q}=incoming;$('riInfo').textContent=incoming.file.name+': '+h.count.toLocaleString('en')+' traces, '+h.ns+' samples, '+(h.step||'unknown')+' ms. '+(q.volume?'Inlines '+q.ils[0]+'–'+q.ils.at(-1)+', crosslines '+q.xls[0]+'–'+q.xls.at(-1)+'.':'No regular inline and crossline numbers.')}
  if(!s)return;const d=s.data,line=s.place.mode==='line',fill=(id,v)=>{if($(id)!==document.activeElement||$(id).dataset.of!==s.id)$(id).value=v;$(id).dataset.of=s.id};
  const list=runs(),was=$('rsSource').value;$('rsSource').replaceChildren(...(list.length?list:[{id:'original',label:'Generated seismic'}]).map(r=>new Option(r.label,r.id)));$('rsSource').value=was;if($('rsSource').selectedIndex<0)$('rsSource').value='original';
  fill('rsName',s.name);$('rsInfo').textContent=s.source+'. '+d.n+' traces, '+fmt(d.t0,0)+'–'+fmt(d.t0+(d.ns-1)*d.step,0)+' '+unit(s)+' every '+Number(d.step.toFixed(4))+' '+unit(s)+(d.xy?', '+fmt(R.distance(data(s).xy).at(-1)/1000,2)+' km long.':'. No usable coordinates.');
  $('rsMode').value=s.place.mode;$('rsMode').options[0].disabled=!d.xy;for(const n of box.querySelectorAll('.rsLine'))n.style.display=line?'':'none';fill('rsStart',s.place.start);fill('rsSpacing',s.place.spacing);fill('rsInline',c?c.il+s.place.inline*c.step:s.place.inline);$('rsInline').disabled=!c||c.ny<2;$('rsReverse').checked=s.place.reverse;$('rsSurvey').disabled=!d.xy;
- $('rsShiftName').textContent='Shift ('+unit(s)+')';fill('rsShift',s.match.shift);fill('rsPhase',s.match.phase);$('rsScale').value=s.match.scale;$('rsLengthRow').style.display=s.match.scale==='filter'?'':'none';$('rsLengthRow').firstChild.textContent='Filter length ('+unit(s)+')';fill('rsLength',s.match.length);fill('rsFrom',s.match.from??'');fill('rsTo',s.match.to??'');
+ $('rsShiftName').textContent='Shift ('+unit(s)+')';fill('rsShift',s.match.shift);fill('rsPhase',s.match.phase);$('rsScale').value=s.match.scale;$('rsLengthRow').style.display=s.match.scale==='filter'?'':'none';$('rsLengthRow').firstChild.textContent='Filter length ('+unit(s)+')';fill('rsLength',s.match.length);fill('rsFrom',s.match.from??'');fill('rsTo',s.match.to??'');panel();
 }
 // A 2D model on the same line as the section, sampled the same way.
 function survey(){
@@ -124,6 +125,9 @@ function best(){
 }
 
 const number=(id,what,lo=-Infinity,hi=Infinity)=>{const v=num(id);if(blank(id)||!Number.isFinite(v)||v<lo||v>hi)throw Error('Enter '+what+(hi<Infinity?' from '+lo+' to '+hi:'')+'.');return v},on=(id,fn)=>$(id).addEventListener('change',guard(()=>{fn();}));
+
+@@SEIS_INCLUDE:src/real-horizons-ui.js@@
+
 on('rsName',()=>{if(blank('rsName'))throw Error('Enter a name.');replace(current(),{name:val('rsName').trim().slice(0,60)})});on('rsMode',()=>place({mode:val('rsMode')}));on('rsStart',()=>place({start:number('rsStart','the position of the first trace',-1e6,1e6)}));on('rsSpacing',()=>place({spacing:number('rsSpacing','the trace spacing',.01,1e4)}));on('rsReverse',()=>place({reverse:$('rsReverse').checked}));
 on('rsInline',()=>{const c=D.c,k=Math.round((number('rsInline','an inline')-c.il)/c.step);if(k<0||k>=c.ny)throw Error('Enter an inline from '+c.il+' to '+(c.il+(c.ny-1)*c.step)+'.');place({inline:k})});
 on('rsShift',()=>tune({shift:number('rsShift','a shift',-5000,5000)}));on('rsPhase',()=>tune({phase:number('rsPhase','a phase',-180,180)}));on('rsScale',()=>tune({scale:val('rsScale')}));on('rsLength',()=>tune({length:number('rsLength','a filter length',8,1000)}));for(const [id,k] of [['rsFrom','from'],['rsTo','to']])on(id,()=>tune({[k]:blank(id)?null:number(id,'a window limit',-1e5,1e5)}));
@@ -137,8 +141,8 @@ $('rsCsv').onclick=guard(()=>{const s=current(),d=data(s),q=result,cell=t=>'"'+(
 $('rsPng').onclick=()=>$('rsPlot').toBlob(b=>download('real-section.png',[b],'image/png'));
 {const cv=$('rsPlot');let grab=null;const spot=e=>{const s=current(),z=studioPlotSizes.get(cv);if(!s||!z||!boxes.length)return null;const p=studioPlotPointer(cv,e),W=(z.w-L-10-GAP*(boxes.length-1))/boxes.length,H=z.h-T-B,b=boxes.find(q=>p.x>=q.x&&p.x<=q.x+W),y=(p.y-T)/H;return b&&y>=0&&y<=1?{u:(p.x-b.x)/W,v:y,W,H}:null},bound=()=>{view.x=Math.max(0,Math.min(1-1/view.zx,view.x));view.y=Math.max(0,Math.min(1-1/view.zy,view.y))};
  cv.addEventListener('wheel',e=>{const q=spot(e);if(!q)return;e.preventDefault();const f=e.deltaY<0?1.25:.8,x=view.x+q.u/view.zx,y=view.y+q.v/view.zy;view.zx=Math.max(1,Math.min(40,view.zx*f));view.zy=Math.max(1,Math.min(40,view.zy*f));view.x=x-q.u/view.zx;view.y=y-q.v/view.zy;bound();draw();low()},{passive:false});
- cv.addEventListener('pointerdown',e=>{const q=spot(e);if(e.button||!q)return;grab={x:e.clientX,y:e.clientY,a:view.x,b:view.y,W:q.W,H:q.H};cv.setPointerCapture(e.pointerId)});for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,()=>{if(grab){grab=null;low()}});cv.addEventListener('dblclick',()=>$('rsFit').click());cv.addEventListener('pointerleave',()=>{$('rsRead').textContent=''});
- cv.addEventListener('pointermove',e=>{if(grab){view.x=grab.a-(e.clientX-grab.x)/grab.W/view.zx;view.y=grab.b-(e.clientY-grab.y)/grab.H/view.zy;bound();draw();return}const q=spot(e),s=current();if(!q){$('rsRead').textContent='';return}const d=data(s),i=Math.min(d.n-1,Math.floor((view.x+q.u/view.zx)*d.n)),j=Math.min(d.ns-1,Math.floor((view.y+q.v/view.zy)*d.ns)),k=i*d.ns+j,show=v=>v===undefined?'–':String(Number(v.toPrecision(3)));$('rsRead').textContent='Trace '+(i+1)+', '+Number((d.t0+j*d.step).toFixed(3))+' '+unit(s)+', real '+show(d.values[k])+', synthetic '+show(result?.synthetic[k])+', difference '+show(result?.difference[k])+(d.xy?', X '+fmt(d.xy.x[i])+', Y '+fmt(d.xy.y[i]):'')})}
+ cv.addEventListener('pointerdown',e=>{const q=spot(e);if(e.button||!q)return;if(pointerDown(q,e)){cv.setPointerCapture(e.pointerId);return}grab={far:false,x:e.clientX,y:e.clientY,a:view.x,b:view.y,W:q.W,H:q.H};cv.setPointerCapture(e.pointerId)});for(const t of ['pointerup','pointercancel'])cv.addEventListener(t,e=>{if(pointerUp())return;if(grab){const g=grab;grab=null;if(g.far)low();else if(t==='pointerup')click(spot(e),e)}});cv.addEventListener('dblclick',()=>{if(!mode)$('rsFit').click()});cv.addEventListener('pointerleave',()=>{$('rsRead').textContent=''});
+ cv.addEventListener('pointermove',e=>{if(pointerMove(spot(e)))return;if(grab){if(!grab.far&&Math.hypot(e.clientX-grab.x,e.clientY-grab.y)<4)return;grab.far=true;view.x=grab.a-(e.clientX-grab.x)/grab.W/view.zx;view.y=grab.b-(e.clientY-grab.y)/grab.H/view.zy;bound();draw();return}const q=spot(e),s=current();if(!q){$('rsRead').textContent='';return}const d=data(s),i=Math.min(d.n-1,Math.floor((view.x+q.u/view.zx)*d.n)),j=Math.min(d.ns-1,Math.floor((view.y+q.v/view.zy)*d.ns)),k=i*d.ns+j,show=v=>v===undefined?'–':String(Number(v.toPrecision(3)));$('rsRead').textContent='Trace '+(i+1)+', '+Number((d.t0+j*d.step).toFixed(3))+' '+unit(s)+', real '+show(d.values[k])+', synthetic '+show(result?.synthetic[k])+', difference '+show(result?.difference[k])+(d.xy?', X '+fmt(d.xy.x[i])+', Y '+fmt(d.xy.y[i]):'')})}
 $('rsClose').onclick=()=>box.close();box.addEventListener('close',()=>{job++;incoming=null});box.addEventListener('keydown',e=>e.stopPropagation());for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 new ResizeObserver(()=>{if(box.open){draw();low()}}).observe($('rsPlot'));document.addEventListener('seismodel-generated',()=>{if(box.open){paint();later()}});new MutationObserver(()=>{if(box.open){draw();low()}}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 function open(id){if(id&&find(id))picked=id;if(!current())picked=set.list[0]?.id??null;if(!box.open)box.showModal();say(set.list.length?'':'Import a stacked or migrated SEG-Y file. The traces you keep are stored in the project.');paint();refresh()}
@@ -156,6 +160,7 @@ return {
  record:()=>set.list.length?{list:set.list.map(s=>({...s,data:{id:s.data.id}}))}:undefined,
  validate:q=>R.validate(q,id=>pool.get(id)),
  restore(next){set=next;for(const s of set.list)pool.set(s.data.id,s.data);if(!find(picked))picked=null;told(false)},
+ get horizons(){return horizons()},picks:(h,s=current())=>picksOf(s,h),
  full:text=>swap(text,d=>pool.get(d.id)||d),light:text=>swap(text,d=>({id:d.id}))
 };
 })();

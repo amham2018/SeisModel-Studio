@@ -5,9 +5,17 @@
 .rsMain>div{min-width:0;min-height:0;padding:10px 12px}
 .rsSide{overflow:auto;border-right:1px solid var(--line)}
 .rsSide button{width:100%;margin:0 0 6px}
-#rsList{margin:4px 0 10px;display:flex;flex-direction:column;gap:2px}
-#rsList div{padding:5px 8px;border-radius:5px;cursor:pointer;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:is(#rsList,#rhList){margin:4px 0 10px;display:flex;flex-direction:column;gap:2px}
+:is(#rsList,#rhList) div{padding:5px 8px;border-radius:5px;cursor:pointer;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rsList div[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:650}
+.rsTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:4px 0 8px}
+.rsSide .rsTabs button{margin:0;font-size:12px}
+.rsTabs button[aria-selected=true],.rsSide button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 20%,transparent)!important;border-color:var(--accent)!important;font-weight:650}
+#rhList div{display:flex;align-items:center;gap:8px}
+#rhList div[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:650}
+#rhList i{flex:none;width:18px;height:5px;border-radius:2px;outline:1px solid #0006}
+#rhList span{flex:1;overflow:hidden;text-overflow:ellipsis}
+#rhList em{font-style:normal;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
 .rsGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;margin-bottom:10px}
 .rsGrid .wide{grid-column:1/-1}
 .rsGrid button{margin:0}
@@ -50,7 +58,8 @@
 <details><summary>Trace header positions</summary><div class="rsGrid"><label>Inline byte<input type="number" id="riIL" min="1" max="237" value="189"></label><label>Crossline byte<input type="number" id="riXL" min="1" max="237" value="193"></label><label>X byte<input type="number" id="riX" min="1" max="237" value="181"></label><label>Y byte<input type="number" id="riY" min="1" max="237" value="185"></label></div></details>
 <p id="riSize"></p><button type="button" id="riAdd" class="primary">Add to the project</button><button type="button" id="riCancel">Cancel</button></div>
 <div id="rsForm" hidden><div class="rsGrid"><label class="wide">Name<input type="text" id="rsName" maxlength="60"></label></div><p id="rsInfo"></p>
-<h3>Position on the model</h3><div class="rsGrid">
+<div class="rsTabs" role="tablist"><button type="button" role="tab" data-rs-tab="match" aria-controls="rsMatchPane">Position and match</button><button type="button" role="tab" data-rs-tab="horizons" aria-controls="rsHorizonPane">Horizons</button></div>
+<div id="rsMatchPane" role="tabpanel"><h3>Position on the model</h3><div class="rsGrid">
 <label class="wide">Place by<select id="rsMode"><option value="map">Trace coordinates</option><option value="line">Distance along an inline</option></select></label>
 <label class="rsLine">First trace at (m)<input type="number" id="rsStart" step="any"></label><label class="rsLine">Trace spacing (m)<input type="number" id="rsSpacing" min="0.01" step="any"></label>
 <label class="rsLine">Inline<input type="number" id="rsInline" step="1"></label><label class="rsLine rsTick"><input type="checkbox" id="rsReverse"> Reverse direction</label>
@@ -62,7 +71,25 @@
 <button type="button" id="rsBest" class="wide">Find best shift and phase</button>
 <label class="wide">Amplitude<select id="rsScale"><option value="rms">Same RMS as the real section</option><option value="least">Least-squares scale</option><option value="filter">Matching filter</option><option value="none">Unchanged</option></select></label>
 <label class="wide" id="rsLengthRow">Filter length (ms)<input type="number" id="rsLength" min="8" max="1000" step="any"></label>
-<label>Window from<input type="number" id="rsFrom" step="any" placeholder="Start"></label><label>Window to<input type="number" id="rsTo" step="any" placeholder="End"></label></div>
+<label>Window from<input type="number" id="rsFrom" step="any" placeholder="Start"></label><label>Window to<input type="number" id="rsTo" step="any" placeholder="End"></label></div></div>
+<div id="rsHorizonPane" role="tabpanel" hidden>
+<button type="button" id="rhAdd" class="primary">New horizon</button>
+<div id="rhList" role="listbox" aria-label="Horizons"></div>
+<div id="rhForm"><div class="rsGrid"><button type="button" id="rhPick">Pick</button><button type="button" id="rhErase">Erase</button></div></div>
+<p id="rhHint"></p>
+<div id="rhMore"><div class="rsGrid">
+<label class="wide">Name<input type="text" id="rhName" maxlength="40"></label>
+<label>Follow<select id="rhEvent"><option value="peak">Peak</option><option value="trough">Trough</option><option value="none">Straight lines</option></select></label><label><span id="rhReachName">Search window (±ms)</span><input type="number" id="rhReach" min="1" max="1000" step="any"></label>
+<label class="rsTick"><input type="checkbox" id="rhExtend"> Track outwards</label><label title="Tracking stops where the traces resemble the last ones less than this">Stop below correlation<input type="number" id="rhLimit" min="0" max="1" step="0.05"></label>
+<label class="wide">Model layer<select id="rhLayer"></select></label>
+<button type="button" id="rhDelete" class="wide">Remove horizon</button></div></div>
+<h3>Layers from horizons</h3><div class="rsGrid">
+<label class="wide rsTick"><input type="checkbox" id="rhModel" checked> Show the model layers (dashed)</label>
+<button type="button" id="rhLink" class="wide" title="Links every horizon to the closest model layer, in the same order">Link to nearest layers</button>
+<button type="button" id="rhFit" class="wide" title="Gives the linked layers the shape of the horizons. Velocities stay.">Fit linked layers to the picks</button>
+<button type="button" id="rhBuild" class="wide" title="One layer below each horizon, with interval velocities from the present model">New model from horizons</button>
+<button type="button" id="rhClear" class="wide">Make the layers flat again</button></div><p id="rhNote"></p>
+<button type="button" id="rhCsv">Save picks (CSV)</button></div>
 <button type="button" id="rsRemove">Remove section</button></div>
 </div><div class="rsPlots">
 <div class="rsNumbers"><div>Correlation<b id="rsR">–</b></div><div>NRMS<b id="rsNrms">–</b></div><div>Energy explained<b id="rsShare">–</b></div><div>Scale<b id="rsGainOut">–</b></div><div>Traces compared<b id="rsCount">–</b></div></div>

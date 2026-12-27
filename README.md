@@ -1,4 +1,4 @@
-# SeisModel Studio 10.11.0
+# SeisModel Studio 10.12.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -64,6 +64,22 @@ Where the model is in depth and the section in time, or the reverse, the model v
 ![A test line, the synthetic and their difference. The layer added to the test line is all that remains in the difference](docs/v10/real-sections.png)
 
 The picture uses a test line made from the model, with noise, a 16 ms delay, a 40° phase rotation and one extra reflection.
+
+#### Horizons and fitted layers
+
+Open the **Horizons** tab of a real section.
+
+1. **New horizon**, then click on a reflection. Two or three picks are usually enough: the horizon follows the peak or trough between them and outwards. Put a pick on each side of a fault, close to it where another reflection happens to line up across the fault.
+2. Correct it by dragging a pick, adding one, or erasing a range. **Stop below correlation** decides how far tracking goes.
+3. **Link to nearest layers**, or choose the model layer of each horizon.
+4. **Fit linked layers to the picks** moves and bends those layers so that their times equal the picks. **New model from horizons** starts again with one layer below each horizon.
+5. Compare the synthetic, change velocities on the Earth model page, and fit again.
+
+The fit keeps layer velocities and includes the shift of the section. It uses the **Flat layers** preset and replaces relief and custom faults, since the picks already contain them. Bodies, anisotropy and velocity trends are not part of the time calculation. Gaps are bridged by a straight line. Between the lines of a 3D survey the surface is interpolated with inverse distance weights. A picked peak or trough marks a layer boundary only where the wavelet is close to zero phase.
+
+![Three horizons picked across a fault on a test line, the synthetic of the fitted layers and their difference](docs/v10/real-horizons.png)
+
+The test line is another model of the app. The first reflection was left without a horizon, so it remains in the difference.
 
 ### Wells
 

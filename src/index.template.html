@@ -133,7 +133,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
     aria-label="Normalized wavelet waveform. Use the arrow keys to inspect samples." aria-describedby="waveletNote"></canvas>
   <p class="note" id="waveletNote"></p>
   <output class="wave-preview-readout" id="waveReadout" aria-label="Wavelet cursor"></output>
-</div><div><label for="seed">Random seed</label><input id="seed" type="number" value="42"/></div><input id="statics" type="hidden" value="0"/></div></section><section class="workflow-page" hidden="" id="step3"><div id="effectsPanel"><div class="fxTools"><h3>Effects</h3>
+</div><div><label for="seed">Random seed</label><input id="seed" type="number" value="42"/></div><input id="statics" type="hidden" value="0"/><input id="layerShape" type="hidden" value=""/></div></section><section class="workflow-page" hidden="" id="step3"><div id="effectsPanel"><div class="fxTools"><h3>Effects</h3>
 <p class="note">Set an effect’s strength to zero to turn it off. Percentages refer to primary reflectivity or peak trace amplitude. Delays use two-way time and convert to depth using local velocity. These controls approximate propagation and imaging effects. Reset restores slider defaults and clears noise. Added bodies and faults remain until deleted.</p><button id="cleanEffects" type="button" data-ui-role="warning">Reset</button><button id="demoEffects" type="button" data-ui-role="secondary" title="Example">Demo</button></div>
 <button id="openFxLab" type="button" data-ui-role="primary">Advanced effects &amp; corrections</button>
 <div class="note">Preview a trace, review spectra and build a non-destructive processing workflow.</div><h4 class="fxHeading">Geology</h4><details id="geologyPanel"><summary>Geological history</summary><p class="note">Build the earth model from ordered events: folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Every modelling method uses the result.</p><button type="button" id="geologyOpen" data-ui-role="primary">Open geology builder…</button><label for="geoQuick">Load a scenario</label><select id="geoQuick"><option value="">Choose a scenario…</option></select><p class="note" id="geoHistoryNote" role="status"></p><button type="button" id="geoClear" data-ui-role="danger">Remove all events</button></details><details id="geologicalBodies"><summary>Features</summary><label for="geoMode">Modeling mode</label><select id="geoMode"><option value="seismic">Seismic effects only</option><option value="body" selected>Geological bodies only</option><option value="both">Geological bodies + residual effects</option><option value="custom">Advanced / Custom</option></select>
@@ -918,6 +918,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
 @@SEIS_INCLUDE:src/well-tie.js@@
 @@SEIS_INCLUDE:src/wells.js@@
 @@SEIS_INCLUDE:src/real-section.js@@
+@@SEIS_INCLUDE:src/real-horizons.js@@
 @@SEIS_INCLUDE:src/pro-windows.js@@
 @@SEIS_INCLUDE:src/pro-preview.js@@</script>
 @@SEIS_INCLUDE:src/spectrum.html@@

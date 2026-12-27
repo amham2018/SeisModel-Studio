@@ -1,7 +1,7 @@
 // Real sections: SEG-Y variants, storage, placement and matching against known answers.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const read=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),{realSection:R,fieldData:F}=new Function(read('spectra.js')+read('field-data.js')+read('real-section.js')+'return {realSection,fieldData};')();
+const read=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),{realSection:R,fieldData:F}=new Function(read('spectra.js')+read('field-data.js')+read('real-section.js')+read('real-horizons.js')+'return {realSection,fieldData};')();
 const near=(a,b,e,m='')=>assert(Math.abs(a-b)<=e,m+' '+a+' against '+b);
 const ibm=v=>{if(!v)return 0;let e=64,m=Math.abs(v);while(m>=1){m/=16;e++}while(m<1/16){m*=16;e--}return ((v<0?0x80000000:0)|e<<24|Math.round(m*16777216))>>>0};
 function segy({nx,ny=1,ns,format=5,little=false,rev=1,delay=()=>0,value,step=4000,extra=0}){

@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.12.0 — Horizons on real sections
+
+- **Real sections → Horizons** picks reflections on measured lines. Click a few points and the picks follow the peak or trough between them and outwards. Drag a pick to move it, Alt+click to remove it, and erase a range to leave a gap.
+- At a fault, each side is followed from its own pick. Tracking stops where traces no longer resemble the last ones.
+- **Fit linked layers to the picks** gives model layers the shape of the horizons. Velocities stay, and the two-way time to every linked layer becomes the picked one. Layers between two horizons are stretched evenly.
+- **New model from horizons** builds one layer below each horizon, with interval velocities from the present model.
+- On a 3D survey the horizons of several sections form one surface for each layer. The model layers are drawn dashed on the real section, with the RMS distance to every horizon.
+- Picks save as CSV. Horizons and fitted layers are kept in the project, and Undo works on them.
+
 ## v10.11.0 — Move features on the sections
 
 - **Move features** (toolbar, View menu or **G**) shows a handle on everything that has a position. Drag it on the seismic or on the earth model, in depth or time, on an inline, a crossline or a slice.
