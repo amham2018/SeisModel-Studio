@@ -42,6 +42,7 @@
 <label>Record (s)<input type="number" id="waveRecord" value="3" min="0.1" max="12" step="any" required></label>
 <label>Output interval (ms)<select id="waveSample"><option>1</option><option>2</option><option selected>4</option></select></label>
 <label>Side padding (m)<input type="number" id="waveSide" value="500" min="0" max="10000" step="any" required></label>
+<label class="wide" id="waveDeviceBox" title="Automatic uses the GPU when the browser offers one">Run on<select id="waveDevice"><option>Automatic</option><option>GPU</option><option>CPU</option></select></label>
 <label class="wide check"><input type="checkbox" id="waveFree" checked>Free surface (ghosts and surface multiples)</label>
 </fieldset>
 <fieldset id="waveShotFields">
@@ -92,6 +93,7 @@
 @@SEIS_INCLUDE:src/forward-kernel.js@@
 @@SEIS_INCLUDE:src/wave-model.js@@
 @@SEIS_INCLUDE:src/wave-elastic.js@@
+@@SEIS_INCLUDE:src/wave-gpu.js@@
 @@SEIS_INCLUDE:src/acquisition.js@@
 @@SEIS_INCLUDE:src/wave-rays.js@@
 @@SEIS_INCLUDE:src/wave-model-ui.js@@</script>

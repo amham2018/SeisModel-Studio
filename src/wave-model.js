@@ -71,15 +71,17 @@ function waveReceivers(receivers,receiverZ,nx,nz,low){
 }
 
 // p: plan. vp, rho: x-major model samples. shot {x,z} in nodes, or reflect: reflectivity per node.
-function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true,signature=null,order=8,inject=null},progress=()=>{}){
+function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true,signature=null,order=8,inject=null,prepare=false,made=null},progress=()=>{}){
  // signature: source samples at half steps, in place of a Ricker wavelet. inject: traces per node
  // and sample, radiated backwards in time from row receiverZ. The final pressure is then returned.
- const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=p.pmlCells||20,H=4;if(![2,4,8].includes(order))throw Error('Spatial order must be 2, 4 or 8.');if(order!==8)compiled=false;
+ // prepare: return what the GPU engine needs before the first step. made: the same from an earlier shot in this medium.
+ const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=p.pmlCells||20,H=4;if(![2,4,8].includes(order))throw Error('Spatial order must be 2, 4 or 8.');if(order!==8||prepare)compiled=false;
  if(vp.length!==nx*nz||rho.length!==nx*nz||reflect&&reflect.length!==nx*nz)throw Error('Model does not match the grid.');
  const low=free?1:0;
  const spread=waveReceivers(receivers,receiverZ,nx,nz,low);
  if(!inject&&!!shot===!!reflect||shot&&!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
+ if(made)return made.aim(shot,spread);
  const kernel=compiled?waveCompiled(8*N+4*(X+Z)+64):null,array=n=>kernel?kernel.array(n):new Float32Array(n);
  const K=array(N),bx=array(N),bz=array(N),r=new Float32Array(N).fill(1);
  let vmax=0;
@@ -104,16 +106,23 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,receivers=null,fra
   return {a,b};
  };
  const tx=taper(X,true,true),tz=taper(Z,!free,true),[za0,za1]=tz.a,[zb0,zb1]=tz.b;
- const P=array(N),px=array(N),pz=array(N),vx=array(N),vz=array(N);
+ const [P,px,pz,vx,vz]=prepare?[]:Array.from({length:5},()=>array(N));
  const [c1,c2,c3,c4]={2:[1,0,0,0],4:[9/8,-1/24,0,0],8:[1225/1024,-245/3072,49/5120,-5/7168]}[order],S2=2*S,S3=3*S,S4=4*S;
- const points=spread.map(r=>r.taps.map(([i,w])=>[at(i+n,r.z+top),w])),traces=new Float32Array(spread.length*ns),movie=[];
+ const pointsOf=spread=>spread.map(r=>r.taps.map(([i,w])=>[at(i+n,r.z+top),w])),points=pointsOf(spread),traces=new Float32Array(spread.length*ns),movie=[];
  const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
- const source=[];
+ const sourceOf=shot=>{const source=[];
  // q integrates to a Ricker pressure. The scale gives p = 1/(2π)∫w(t − r cosh(u)/v)du in a uniform medium.
  if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);source.push([k,w*K[k]*h/(r[k]*h*h)]);}
  // Exploding reflectors: each row radiates R·w(t) both ways in a constant-impedance medium.
  else if(inject)for(let i=0;i<nx;i++){const k=at(i+n,receiverZ+top);source.push([k,K[k]*2/(r[k]*vp[i*nz+receiverZ]),i*ns]);}
  else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const R=reflect[i*nz+j];if(R){const k=at(i+n,j+top);source.push([k,K[k]*2*R/(r[k]*vp[i*nz+j])]);}}
+ return source;},source=sourceOf(shot);
+ if(prepare){
+  const pulse=t=>{if(signature)return signature[t]||0;const time=(t+.5-lead)*dt,y=(Math.PI*freq*time)**2;return y>=60||t>=nt?0:shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);};
+  const base={X,Z,S,N,L:n,wide:2*n,n,top,free,nt,lead,step,mx,mz,gap,c:[c1,c2,c3,c4],pulse,series:inject,own:['P','px','pz','vx','vz'].map(k=>[k,N]),shared:{K,bx,bz,xa0:tx.a[0],xa1:tx.a[1],xb0:tx.b[0],xb1:tx.b[1],za0,za1,zb0,zb1}};
+  base.aim=(shot,spread)=>({...base,points:[pointsOf(spread).map(q=>q.map(([k,w])=>['P',k,w]))],source:sourceOf(shot)});
+  return base.aim(shot,spread);
+ }
  for(let t=0;t<=nt;t++){
   // Pressure at time index t is current here; zero time is after the source delay.
   const s=t-lead;
@@ -172,14 +181,14 @@ const waveSpread=[[0,.5],...[1225,-245,49,-5].flatMap((c,m)=>[[2*m+1,c/4096],[-2
 // dip: bedding dip in radians, positive when beds deepen with x. The symmetry axis is normal to
 // the beds and vp is the velocity along it. The spatial operators are discretely adjoint and the
 // stiffness is positive, so the energy cannot grow for any dip field.
-function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true},progress=()=>{}){
+function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true,prepare=false},progress=()=>{}){
  const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=waveLimits.anisoPml,H=4,low=free?1:0;
  if(!p.aniso)throw Error('Plan the run for anisotropy.');
  for(const a of [vp,rho,eps,delta,dip||vp,reflect||vp])if(a.length!==nx*nz)throw Error('Model does not match the grid.');
  const spread=waveReceivers(receivers,receiverZ,nx,nz,low);
  if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
- const kernel=compiled?waveCompiled(11*N+4*(X+Z)+4*20*(X+Z)+256):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
+ const kernel=compiled&&!prepare?waveCompiled(11*N+4*(X+Z)+4*20*(X+Z)+256):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
  const K=array(N),B=array(N),E=array(N),G=array(N),C=array(N),Q=array(N),O=array(N).fill(1),tilt=!!dip?.some(v=>v);
  let vmax=0;
  for(let i=0;i<X;i++)for(let j=0;j<Z;j++){
@@ -220,6 +229,10 @@ function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,rece
  if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);put(i+n,shot.z+top,w*K[k]*B[k]/dt);}
  else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const r=reflect[i*nz+j];if(r)put(i+n,j+top,2*r*vp[i*nz+j]*dt/h);}
  const source=[...map].map(([k,g])=>[k,g,g*(E[k]+G[k])/(1+G[k])]);
+ if(prepare){
+  const pulse=t=>{const time=(t+.5-lead)*dt,y=(Math.PI*freq*time)**2;return y>=60||t>=nt?0:shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);},side=2*L*Z,deep=2*L*X;
+  return {X,Z,S,N,L,wide:2*L,n,top,free,nt,lead,step,mx,mz,gap,pulse,own:[...['P','R','U','W','E'].map(k=>[k,N]),['e0',side],['e1',deep],['e2',side],['e3',deep]],start:{E},shared:{K,B,G,C,Q,xa0:tx[0],xb0:tx[1],za0:tz[0],zb0:tz[1]},points:[points.map(q=>q.map(([k,w])=>['R',k,w]))],source:source.flatMap(([k,g,e])=>[['R',k,g],['P',k,e]])};
+ }
  for(let t=0;t<=nt;t++){
   const s=t-lead;
   if(s>=0&&s%every===0){

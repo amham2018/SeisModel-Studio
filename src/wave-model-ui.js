@@ -1,6 +1,6 @@
 (()=>{
  const lab=$('waveLab'),fields=['waveLine','waveFreq','waveRecord','waveSide'],shotFields=['waveX','waveSZ','waveShots','waveStep','waveRZ'];
- let result=null,job=0,workers=[],timer=0,known=null;const rate={acoustic:5,anisotropic:12,elastic:14,elasticTilt:45,elasticLossy:45,elasticTiltLossy:85},kind=p=>p.elastic?'elastic'+(p.tilt?'Tilt':'')+(p.lossy?'Lossy':''):p.aniso?'anisotropic':'acoustic';
+ let result=null,job=0,workers=[],timer=0,known=null,gpuReady=false,gpuSpeed=3e9;const rate={acoustic:5,anisotropic:12,elastic:14,elasticTilt:45,elasticLossy:45,elasticTiltLossy:85},kind=p=>p.elastic?'elastic'+(p.tilt?'Tilt':'')+(p.lossy?'Lossy':''):p.aniso?'anisotropic':'acoustic';
  const elasticOn=()=>$('waveMode').value!=='zero'&&$('wavePhysics').value==='elastic';
  const components=[['Pressure','pressure',11],['Vertical velocity','vertical',12],['Horizontal velocity','horizontal',14]];
  const n=id=>{const el=$(id);if(!el.value||!el.checkValidity())throw Error('Check '+el.labels[0].firstChild.textContent.trim().toLowerCase()+'.');return Number(el.value);};
@@ -86,14 +86,17 @@
  }
  const span=l=>{let a=Infinity,b=-Infinity;for(const v of l){a=Math.min(a,v);b=Math.max(b,v);}return fmt(a,5)===fmt(b,5)?fmt(a,5)+'':fmt(a,5)+' to '+fmt(b,5);};
  const layoutText=s=>{const {shots,stations,dead}=s.layout,d=p=>s.plan.rays?p.z:p.node*s.plan.hz,beds=stations.filter(r=>r.bed),rest=stations.filter(r=>!r.bed);return ' / Source '+span(shots.map(d))+' m, receivers '+[rest.length&&span(rest.map(d))+' m deep',beds.length&&'on the seabed at '+span(beds.map(r=>r.z))+' m'].filter(Boolean).join(' and ')+(shots.length>1||stations.length!==s.c.nx?' / '+shots.length+(shots.length>1?' shots, ':' shot, ')+stations.length+(stations.length>1?' receivers, ':' receiver, ')+s.traces+' traces':'')+(dead?' / '+dead+' channels fall beyond the model':'');};
+ // Automatic leaves software adapters alone, because the CPU engine is faster.
+ const onGPU=()=>$('waveDevice').value==='GPU'||$('waveDevice').value==='Automatic'&&gpuReady;
+ async function probe(){if(!gpuReady&&await engineRealGPU().catch(()=>false)){gpuReady=true;describe();}}
  const threads=s=>Math.max(1,Math.min(s.shots,cpuCount()));
  function describe(){
   if(workers.length)return;
   try{
    const s=settings(),p=s.plan;
    if(p.rays){$('wavePlanText').textContent='Ray tracing and Kirchhoff summation / '+(p.elastic?'P and converted S waves / ':'')+p.columns+' columns at '+fmt(p.h)+' m'+layoutText(s);$('waveRun').disabled=false;status('');return;}
-   const seconds=p.cells*p.nt*s.shots*rate[kind(p)]*1e-9/threads(s);
-   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.elastic?'Elastic / ':'')+(p.lossy?'Attenuation / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':layoutText(s))+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min');
+   const seconds=onGPU()?p.cells*p.nt*s.shots*rate[kind(p)]/rate.acoustic/gpuSpeed+.5:p.cells*p.nt*s.shots*rate[kind(p)]*1e-9/threads(s);
+   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.elastic?'Elastic / ':'')+(p.lossy?'Attenuation / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':layoutText(s))+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min')+(onGPU()?' on the GPU':'');
    $('waveRun').disabled=false;status('');
   }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;status(e.message,true);}
  }
@@ -176,14 +179,22 @@
     const i=p.pad+Math.round(r.x/p.h);if(!s.seabed)r.x=(i-p.pad)*p.h;let j=0;while(j<p.nz&&!(model.c55[i*p.nz+j]>0))j++;
     if(!j||j>=p.nz)throw Error('No seabed at '+fmt(r.x,5)+' m on the grid.');r.node=j-1;r.rock=j;
    }
-   url=URL.createObjectURL(new Blob([waveWorkerSource()],{type:'text/javascript'}));
-   let next=0;const begun=performance.now(),count=threads(s);
-   await Promise.all(Array.from({length:count},()=>new Promise((resolve,reject)=>{
+   const jobOf=k=>{const from=s.layout.shots[k],shot={x:p.pad+from.x/p.h,z:from.node,...(p.elastic?{type:s.type}:{})},receivers=s.layout.live[k].map(k=>{const r=s.layout.stations[k];return {x:p.pad+r.x/p.h,z:r.node??0,...(r.rock?{zv:r.rock}:{})};});return {...(zero?{}:{shot}),receivers,frames:k?0:60};};
+   let begun=performance.now(),note='',done=false;const count=threads(s);
+   if(onGPU())try{
+    const material=zero||{vp,rho},solve=p.elastic?q=>waveSolveElastic(p,model,q):p.aniso?q=>waveSolveAniso(p,material.vp,material.rho,q):q=>waveSolve(p,material.vp,material.rho,q),halt=()=>{if(id!==job)throw Error('Cancelled');};
+    status('Preparing the GPU');await new Promise(r=>setTimeout(r,20));
+    const r=await waveGPURun(p.elastic?'elastic':p.aniso?'aniso':'acoustic',p,(q,made)=>solve({...aniso,...(zero?{reflect:zero.reflect}:{}),...q,prepare:true,made}),s.layout.shots.map((_,k)=>jobOf(k)),f=>{$('waveProgress').value=.05+.95*f;status('Propagating waves '+Math.round(100*f)+'% on the GPU'+(s.shots>1?' / '+s.shots+' shots':''));},halt);
+    halt();r.results.forEach((m,k)=>{m.count=s.layout.live[k].length;shots[k]=m;});done=true;gpuSpeed=Math.max(1e7,p.cells*p.nt*s.shots*rate[kind(p)]/rate.acoustic/((performance.now()-begun)/1000));
+   }catch(e){if(id!==job)return;if(/unstable|non-finite/.test(e.message))throw e;note=' / GPU not used: '+e.message;begun=performance.now();}
+   if(!done)url=URL.createObjectURL(new Blob([waveWorkerSource()],{type:'text/javascript'}));
+   let next=0;
+   if(!done)await Promise.all(Array.from({length:count},()=>new Promise((resolve,reject)=>{
     const w=new Worker(url);workers.push(w);let current;
     const go=()=>{
      if(next>=s.shots){resolve();return;}
      current=next++;
-     const from=s.layout.shots[current],shot={x:p.pad+from.x/p.h,z:from.node,...(p.elastic?{type:s.type}:{})},receivers=s.layout.live[current].map(k=>{const r=s.layout.stations[k];return {x:p.pad+r.x/p.h,z:r.node??0,...(r.rock?{zv:r.rock}:{})};}),frames=current?0:60;
+     const {shot,receivers,frames}=jobOf(current);
      w.postMessage(p.elastic?{plan:p,model,options:{shot,receivers,frames}}:{plan:p,vp:zero?.vp||vp,rho:zero?.rho||rho,options:{...aniso,...(zero?{reflect:zero.reflect}:{shot}),receivers,frames}});
     };
     w.onerror=e=>reject(Error(e.message||'Worker failed'));
@@ -196,9 +207,9 @@
     go();
    })));
    if(id!==job)return;
-   rate[kind(p)]=Math.max(2,(performance.now()-begun)*1e6*count/(p.cells*p.nt*s.shots));
+   if(!done)rate[kind(p)]=Math.max(2,(performance.now()-begun)*1e6*count/(p.cells*p.nt*s.shots));
    result={s,vp,shots,nx:p.nx,nz:p.nz};known=null;
-   finish(s,shots[0].movie.length,started,(shots.some(r=>r.firm)?' / Edge layers were strengthened for stability'+(shots.some(r=>r.firm===2)?'. Expect some edge reflections':''):'')+(raised>5e-5?' / Epsilon raised to delta in '+fmt(100*raised,2)+'% of cells':''));
+   finish(s,shots[0].movie.length,started,(done?' / GPU':'')+note+(shots.some(r=>r.firm)?' / Edge layers were strengthened for stability'+(shots.some(r=>r.firm===2)?'. Expect some edge reflections':''):'')+(raised>5e-5?' / Epsilon raised to delta in '+fmt(100*raised,2)+'% of cells':''));
   }catch(e){if(id===job){stop();describe();status(e.message,true);}}
   finally{if(url)URL.revokeObjectURL(url);}
  }
@@ -310,7 +321,7 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   if(layout==='fixed')$('waveRZ').closest('label').hidden=false;
   $('wavePhysics').options[1].textContent=rays?'Elastic (P and converted S)':'Elastic (P, S and surface waves)';$('waveFree').nextSibling.textContent=rays?'Free surface (ghosts)':'Free surface (ghosts and surface multiples)';
   $('wavePhysicsBox').hidden=zero;$('waveSourceBox').hidden=$('waveQBox').hidden=!elastic||rays;$('waveQpBox').hidden=$('waveQsBox').hidden=!elastic||rays||$('waveQ').value!=='uniform';
-  $('waveNote').textContent=rays?'Rays from every shot and receiver give times, spreading and caustics. A Kirchhoff sum over all interfaces adds exact plane-wave coefficients, so dips, diffractions, bow ties and wide angles are included. '+(elastic?'Elastic runs add the change of P amplitude with angle, waves converted from P to S at a reflector, and three components. ':'')+'Ghosts come from the free surface. Multiples, head waves, surface waves, attenuation and out-of-plane energy are not modelled. Amplitudes are least accurate near critical angles. Use Shot gathers for the full wavefield.':elastic?'Elastic waves in the vertical plane of the inline, with P and S waves, conversions, surface waves and water layers. Vs comes from the earth model. The slowest S wave sets the grid, so runs take longer than acoustic ones. Pressure in rock is the mean normal stress in the plane. '+(D&&anisotropic(D.c)?D.c.anisoMode+' anisotropy from the earth model is included. ':'')+($('waveQ').value==='off'?'':'Attenuation keeps Q nearly constant over the signal band, and model velocities apply at the peak frequency. A body with its own Qp uses it, with Qs at half. ')+'Out-of-plane energy is not included. Effects & correction settings do not apply. Display gains do not change exported samples.':(zero?'Reflectors radiate together at time zero through half the model velocity. Shows unmigrated diffractions and bow ties. Multiples, transmission loss and vertical fault-plane reflections are not modelled.':'Acoustic variable-density waves in the vertical plane of the inline. Includes diffractions, refractions, internal multiples and, with a free surface, ghosts and surface multiples.')+(D&&anisotropic(D.c)?' '+D.c.anisoMode+' anisotropy from the earth model is included. A weak slow shear event can follow the P wave where epsilon exceeds delta.':' For VTI or TTI, turn on anisotropy in the earth model.')+(zero?' Shear waves, attenuation':' For shear waves or attenuation, choose Elastic. Attenuation')+' and out-of-plane energy are not included. Effects & correction settings do not apply. Display gains do not change exported samples.';
+  $('waveDeviceBox').hidden=rays;$('waveNote').textContent=rays?'Rays from every shot and receiver give times, spreading and caustics. A Kirchhoff sum over all interfaces adds exact plane-wave coefficients, so dips, diffractions, bow ties and wide angles are included. '+(elastic?'Elastic runs add the change of P amplitude with angle, waves converted from P to S at a reflector, and three components. ':'')+'Ghosts come from the free surface. Multiples, head waves, surface waves, attenuation and out-of-plane energy are not modelled. Amplitudes are least accurate near critical angles. Use Shot gathers for the full wavefield.':elastic?'Elastic waves in the vertical plane of the inline, with P and S waves, conversions, surface waves and water layers. Vs comes from the earth model. The slowest S wave sets the grid, so runs take longer than acoustic ones. Pressure in rock is the mean normal stress in the plane. '+(D&&anisotropic(D.c)?D.c.anisoMode+' anisotropy from the earth model is included. ':'')+($('waveQ').value==='off'?'':'Attenuation keeps Q nearly constant over the signal band, and model velocities apply at the peak frequency. A body with its own Qp uses it, with Qs at half. ')+'Out-of-plane energy is not included. Effects & correction settings do not apply. Display gains do not change exported samples.':(zero?'Reflectors radiate together at time zero through half the model velocity. Shows unmigrated diffractions and bow ties. Multiples, transmission loss and vertical fault-plane reflections are not modelled.':'Acoustic variable-density waves in the vertical plane of the inline. Includes diffractions, refractions, internal multiples and, with a free surface, ghosts and surface multiples.')+(D&&anisotropic(D.c)?' '+D.c.anisoMode+' anisotropy from the earth model is included. A weak slow shear event can follow the P wave where epsilon exceeds delta.':' For VTI or TTI, turn on anisotropy in the earth model.')+(zero?' Shear waves, attenuation':' For shear waves or attenuation, choose Elastic. Attenuation')+' and out-of-plane energy are not included. Effects & correction settings do not apply. Display gains do not change exported samples.';
   $('waveShotFields').hidden=zero;$('waveShotFields').style.display=zero?'none':'';$('waveFree').closest('label').hidden=zero;$('waveFree').closest('label').style.display=zero?'none':'';describe();}
  function reset(c){
   const {width}=extents(c);$('waveLine').value=c.il+Math.floor(c.ny/2)*c.step;$('waveLine').min=c.il;$('waveLine').max=c.il+(c.ny-1)*c.step;$('waveLineBox').hidden=c.ny<2;
@@ -320,7 +331,7 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  }
  let seen=null,before='fixed';
  function open(){lab.showModal();if(D&&!liveDirty&&!busy&&seen!==D.c){seen=D.c;reset(D.c);}mode();paint();}
- $('wsWave').addEventListener('click',open);
+ $('wsWave').addEventListener('click',open);$('wsWave').addEventListener('click',probe);
  $('waveClose').onclick=()=>lab.close();
  lab.addEventListener('close',()=>play(false));
  $('waveForm').onsubmit=e=>{e.preventDefault();run();};

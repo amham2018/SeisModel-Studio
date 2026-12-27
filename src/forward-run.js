@@ -140,7 +140,8 @@ function engineGains(c,data,nt,dt,tend){
 }
 
 // Stage two: migration of the traces with the velocity that modelled them.
-function engineMigrateJob(c,p,y,part,data,progress){
+// The wave step of reverse time migration can run elsewhere: prepare returns its input, and image is its result.
+function engineMigrateJob(c,p,y,part,data,progress,{prepare=false,image:ready=null}={}){
  const {g,dt,nt}=p,o=p.o.migAngle?{...p.o,angle:p.o.migAngle}:p.o,line=engineMigrationLine(engineLineFor(c,p,y),g,o),other=engineOtherVelocity(o),vtop=p.s.vtop*o.migScale,clockOf=other?(i,b=0)=>engineSlowClock(line.slow,((g.top+b*g.my)*(o.volume?g.nx:0)+g.left+i*g.m)*g.nz,g.nz,g.dz):null,wave=engineWavelet(c,o.threshold,o.high),at=engineNodes(c,p),xs=at.map(i=>g.x0+(i%g.nx)*g.hx),depthOut=c.domain==='Depth';
  if(o.migration==='kirchhoff'){
   const [from,to]=engineSpan(c.nx,part,p.parts),images=Array.from({length:to-from},(_,i)=>(from+i)*c.dx),v0=vtop;let arrival,fit=null,nz=c.ns,dz=depthOut?c.dz:c.dt/1000;
@@ -155,10 +156,12 @@ function engineMigrateJob(c,p,y,part,data,progress){
  }
  if(o.migration==='rtm'){
   if(part)return {image:null};
-  const e=p.erm,nx=e.nx,series=new Float32Array(nx*e.ns),{vp,rho}=engineHalfVelocity(line,g,e,g.x0),n=at.length;
+  const e=p.erm;if(ready)return {image:engineBins(c,p,y,ready,e.nx,e.nz,e.h,i=>-g.x0/e.h+i*c.dx/e.h,clockOf)};
+  const nx=e.nx,series=new Float32Array(nx*e.ns),{vp,rho}=engineHalfVelocity(line,g,e,g.x0),n=at.length;
   // A row of monopoles radiates 1/cos θ. Removing it in wavenumber keeps dipping amplitudes.
   const flat=engineDispersion(engineCosine(data,n,nt,g.hx,dt,vtop,o.angle),nt,dt,e.dt,wave.high*1.2),first=(xs[0]-g.x0)/e.h,ratio=e.h/g.hx,row=new Float32Array(n);
   for(let j=0;j<e.ns;j++){const t=j*e.sample/1000/dt,k=Math.min(nt-1,Math.round(t));for(let i=0;i<n;i++)row[i]=flat[i*nt+k];for(let i=0;i<nx;i++){const x=(i-first)*ratio;if(x>=0&&x<=n-1)series[i*e.ns+j]=engineRead(row,0,n,x);}}
+  if(prepare)return {series,vp,rho};
   const r=waveSolve({...e,lead:0,nt:(e.ns-1)*e.every},vp,rho,{inject:series,receiverZ:0,order:o.order,compiled:o.compiled!==false},progress);
   return {image:engineBins(c,p,y,r.image,e.nx,e.nz,e.h,i=>-g.x0/e.h+i*c.dx/e.h,clockOf)};
  }
@@ -220,7 +223,7 @@ function enginePSFJob(c,p,patch,kernels){const o=kernels?{...p.o,kernels:engineF
 
 // The whole run without workers. run(kind, args) may be replaced by a worker pool.
 // row limits the run to one inline of a 3D survey.
-async function engineCompute(c,{workers=1,run=null,kernels=null,progress=()=>{},solve=null,row=null}={}){
+async function engineCompute(c,{workers=1,run=null,kernels=null,progress=()=>{},solve=null,extrapolate=null,row=null}={}){
  const p=enginePlan(c,row===null?engineOptions(c):{...engineOptions(c),volume:false},workers),{o}=p,first=row??0,out=new Float32Array(c.nx*(row===null?c.ny:1)*c.ns),call=run||(async(kind,args,slot,tick)=>engineJob(kind,args,tick)),stats={plan:p,banks:0,backend:'CPU'};
  if(row!==null){p.lines=1;if(p.patches)p.patches=p.patches.filter(a=>a.iy0===0).map(a=>({...a,iy0:row,iy1:row+1}));}
  if(p.reflectivity){
@@ -246,7 +249,9 @@ async function engineCompute(c,{workers=1,run=null,kernels=null,progress=()=>{},
   if(!p.migrated){const r=engineResample(traces,p.nt,p.dt,c.ns,c.dt/1000);out.set(r,line*c.nx*c.ns);return;}
   traces=engineRecord(c,p,traces,y);
   const image=new Float32Array(c.nx*(o.volume?c.ny:1)*c.ns);
-  await Promise.all(Array.from({length:p.parts},async(_,part)=>{const i=line*p.parts+part,r=await call('migrate',{c,p,y,part,data:traces},i,v=>tick(p.lines*p.parts+i,v));if(r.sum)for(let q=0;q<image.length;q++)image[q]+=r.image[q];else if(r.image)image.set(r.image,(r.from||0)*c.ns);tick(p.lines*p.parts+i,1);}));
+  await Promise.all(Array.from({length:p.parts},async(_,part)=>{const i=line*p.parts+part,step=v=>tick(p.lines*p.parts+i,v),job=extra=>call('migrate',{c,p,y,part,data:traces,...extra},i,extra.prepare||extra.image?()=>{}:step);let r=null;
+   if(extrapolate&&o.migration==='rtm'&&!part){const image=await extrapolate(p,await job({prepare:true}),step);if(image){r=await job({image});stats.backend='GPU';}}
+   r||=await job({});if(r.sum)for(let q=0;q<image.length;q++)image[q]+=r.image[q];else if(r.image)image.set(r.image,(r.from||0)*c.ns);tick(p.lines*p.parts+i,1);}));
   out.set(image,line*c.nx*c.ns);
  }));
  return {data:out,stats};
@@ -256,7 +261,7 @@ function engineJob(kind,a,progress=()=>{}){
  if(kind==='reflectivity')return engineReflectivityJob(a.c,a.p,a.from,a.to,progress);
  if(kind==='calibrate')return engineCalibrate(a.c,a.p,0,progress);
  if(kind==='model')return engineModelJob(a.c,a.p,a.y,a.part,progress);
- if(kind==='migrate')return engineMigrateJob(a.c,a.p,a.y,a.part,a.data,progress);
+ if(kind==='migrate')return engineMigrateJob(a.c,a.p,a.y,a.part,a.data,progress,a);
  if(kind==='grid')return engineGridJob(a.c,a.p,a.from,a.to);
  if(kind==='effects')return {data:engineEffects(a.c,a.data,a.start)};
  throw Error('Unknown engine job.');

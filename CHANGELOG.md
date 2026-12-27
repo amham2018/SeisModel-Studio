@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.17.0 — 2D waves on the GPU
+
+- The **Wave equation** window runs shot gathers and zero-offset sections on the GPU through WebGPU: acoustic, VTI, TTI and elastic, with attenuation, surface waves and ocean-bottom receivers. **Run on** offers Automatic, GPU and CPU.
+- Shots of one run go through the GPU side by side.
+- Reverse time migration in **Exploding reflector + migration** also runs on the GPU. Until now only the modelling step did.
+- A GPU that fails hands the run to the CPU and says so.
+
 ## v10.16.0 — 3D imaging and 3D waves on the GPU
 
 - **Image the shots** in the 3D wave equation window turns the recorded shots into a 3D depth image by reverse time migration. The image grows as shots are added.

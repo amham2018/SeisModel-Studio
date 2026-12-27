@@ -31,16 +31,16 @@ async function generateEngine(c,arr,cancelled,progress){
  const run=++enginePool.run,timer=setInterval(()=>{if(cancelled())enginePool.fail(Error(engineCancelled));},50);let note='';
  try{
   enginePool.start(threads);studioPerf.workerLimit=threads;studioPerf.workers=threads;studioPerf.workerBytes=plan.bytes;
-  const gpu=navigator.gpu&&(o.backend==='GPU'||o.backend==='Automatic'&&plan.erm&&plan.model==='erm'&&await engineRealGPU())?async(c,p,y,tick)=>{
-   try{
+  const usable=navigator.gpu&&plan.erm&&(o.backend==='GPU'||o.backend==='Automatic'&&await engineRealGPU()),halt=()=>{if(cancelled())throw Error(engineCancelled);},guard=async work=>{try{return await work();}catch(e){if(e.message===engineCancelled)throw e;note='GPU unavailable ('+e.message+'). CPU used.';return null;}};
+  const model=(c,p,y,tick)=>guard(async()=>{
     const {g,erm:e}=p,line=forwardEngines.engineLineFor(c,p,y),{vp,rho}=forwardEngines.engineHalfVelocity(line,g,e,g.x0),wave=forwardEngines.engineWavelet(c,p.o.threshold,p.o.high),signature=Float32Array.from({length:e.nt},(_,t)=>{const s=(t+.5-e.lead)*e.dt;return Math.abs(s)>wave.half?0:waveValue(c,s);});
-    const receivers=forwardEngines.engineNodes(c,p).map(i=>({x:Math.max(0,Math.min(e.nx-1,(i%g.nx)*g.hx/e.h)),z:0})),r=await engineGPUSolve(e,vp,rho,{reflect:forwardEngines.engineERMSource(c,p.o,line,g,e),receivers,signature,order:p.o.order},tick,()=>{if(cancelled())throw Error(engineCancelled);});studioPerf.gpuBytes=r.bytes;return forwardEngines.engineResample(r.traces,e.ns,e.sample/1000,p.nt,p.dt);
-   }catch(e){if(e.message===engineCancelled)throw e;note='GPU unavailable ('+e.message+'). CPU used.';return null;}
-  }:null;
+    const receivers=forwardEngines.engineNodes(c,p).map(i=>({x:Math.max(0,Math.min(e.nx-1,(i%g.nx)*g.hx/e.h)),z:0})),r=await engineGPUSolve(e,vp,rho,{reflect:forwardEngines.engineERMSource(c,p.o,line,g,e),receivers,signature,order:p.o.order},tick,halt);studioPerf.gpuBytes=r.bytes;return forwardEngines.engineResample(r.traces,e.ns,e.sample/1000,p.nt,p.dt);
+  });
+  const backward=(p,{series,vp,rho},tick)=>guard(async()=>{const e={...p.erm,lead:0,nt:(p.erm.ns-1)*p.erm.every},r=await engineGPUSolve(e,vp,rho,{inject:series,receiverZ:0,order:p.o.order},tick,halt);studioPerf.gpuBytes=r.bytes;return r.image;});
   // GPU lines run one after another, because they share one device.
-  let chain=Promise.resolve();const solve=gpu?(...a)=>chain=chain.then(()=>note?null:gpu(...a)):null;
+  let chain=Promise.resolve();const queue=work=>usable?(...a)=>chain=chain.then(()=>note?null:work(...a)):null,solve=queue(model),extrapolate=queue(backward);
   if(o.backend==='GPU'&&!navigator.gpu)note='WebGPU is unavailable in this browser. CPU used.';
-  const r=await forwardEngines.engineCompute(c,{workers:threads,kernels,progress:v=>progress(v*.97),solve,run:(kind,args,slot,tick)=>enginePool.call(kind,args,slot,tick||(()=>{}),run)});
+  const r=await forwardEngines.engineCompute(c,{workers:threads,kernels,progress:v=>progress(v*.97),solve,extrapolate,run:(kind,args,slot,tick)=>enginePool.call(kind,args,slot,tick||(()=>{}),run)});
   if(cancelled())return false;arr.set(r.data);
   if(key&&r.stats.kernels)engineKernels={key,kernels:r.stats.kernels};
   // Noise, statics and gain effects, in blocks.

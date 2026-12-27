@@ -160,6 +160,8 @@ The model is cut into slabs along X, one per processor core. Each slab trades fo
 
 **Run on: Automatic** uses WebGPU when the browser offers a hardware adapter, and the CPU otherwise. Both engines share the grid, stencils, absorbing edges and imaging. `node tests/wave-volume-gpu.mjs` finds records and images equal within 0.0001% and movie frames within 0.002%. These checks use a software adapter. Speed on graphics cards has not been measured, and the first time estimate is a guess that the first run corrects.
 
+The 2D solvers for acoustic, VTI, TTI and elastic waves run on the GPU too, up to 64 shots at a time, and so does reverse time migration of zero-offset sections. The CPU solver prepares the medium, edges, source and receivers for both engines. `node tests/wave-gpu.mjs` finds records equal within 0.001% in all of these media, with and without a free surface. Elastic runs keep the energy check: a shot that becomes unstable runs again with firmer edges. Ray-based gathers, one-way and Kirchhoff methods stay on the CPU.
+
 ### Limits of 3D
 
 Isotropic and acoustic, without attenuation or shear waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows, and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.

@@ -83,14 +83,15 @@ function elasticModel(p,material,parts=4,column=null){
  for(let i=0;i<p.nx;i++)fill(i);return m;
 }
 // Returns pressure, vertical (positive down) and horizontal particle velocity, one block after another.
-function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compiled=true,firm=0},progress=()=>{}){
+function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compiled=true,firm=0,prepare=false,made=null},progress=()=>{}){
  const edges=[{side:waveLimits.elasticDamping,base:0},{side:.03,base:0,shift:1.5},{side:1,base:1,plain:true}][firm];
  const {nx,nz,h,hz,dt,every,ns,nt,lead,freq,free,tilt=false,lossy=false}=p,L=20,n=tilt?waveLimits.anisoPml:L,H=4,general=tilt||lossy,{c11,c13,c33,c55,rho,rhoz}=model,force=shot?.type==='force';
  for(const a of [c11,c13,c33,c55,rho,rhoz])if(a?.length!==nx*nz)throw Error('Model does not match the grid.');
  const spread=waveReceivers(receivers,receiverZ,nx,nz,0),count=spread.length;
  if(!shot||!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=(free&&!force?1:0)&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
- const kernel=compiled?waveCompiled((11+(general?4:0)+(tilt?6:0)+(lossy?16:0)+(tilt&&lossy?3:0))*N+14*(X+Z)+4*2*n*2*(X+Z)+512):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
+ if(made)return made.aim(shot,spread);
+ const kernel=compiled&&!prepare?waveCompiled((11+(general?4:0)+(tilt?6:0)+(lossy?16:0)+(tilt&&lossy?3:0))*N+14*(X+Z)+4*2*n*2*(X+Z)+512):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
  const [K11,K13,K33,K55,bx,bz,A,B,T,U,W]=Array.from({length:11},()=>array(N)),q=(i,j)=>Math.max(0,Math.min(nx-1,i-n))*nz+Math.max(0,Math.min(nz-1,j-top)),g=dt/h,r=hz/h,r2=r*r;
  // Unequal spacing is an exact change of variables: T = shear stress/r, B = vertical stress/r², W = r·vz.
  const [EX,EZ,EG,unit]=general?[0,0,0,0].map(()=>array(N)):[],[s55,k15,k35,Y1,Y2,Y3]=tilt?Array.from({length:6},()=>array(N)):[],[L11,L13,L33,L55,RA,RB,RT,...memory]=lossy?Array.from({length:16},()=>array(N)):[],[t55,j15,j35]=tilt&&lossy?[0,0,0].map(()=>array(N)):[];
@@ -184,7 +185,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
  // Fourth-order interpolation between nodes and half nodes, or quadratic extrapolation to the surface.
  const depths=j=>free&&j<2?(j?[3/8,3/4,-1/8]:[15/8,-5/4,3/8]).map((w,d)=>[d,w]):[[-2,-1/16],[-1,9/16],[0,9/16],[1,-1/16]].map(([d,w])=>[j+d,w]);
  const previous=new Float64Array(2*count),now=new Float64Array(2*count),read=(f,list)=>{let v=0;for(const [k,w] of list)v+=w*f[k];return v;};
- const points=spread.map(({z,zv,taps})=>({p:taps.map(([i,w])=>[at(i+n,z+top),w]),z:taps.flatMap(([i,w])=>depths(zv+top).map(([j,v])=>[at(i+n,j),v*w])),x:taps.flatMap(([i,w])=>[[0,9],[-1,9],[1,-1],[-2,-1]].map(([a,v])=>[at(i+n+a,zv+top),v*w/16]))}));
+ const pointsOf=spread=>spread.map(({z,zv,taps})=>({p:taps.map(([i,w])=>[at(i+n,z+top),w]),z:taps.flatMap(([i,w])=>depths(zv+top).map(([j,v])=>[at(i+n,j),v*w])),x:taps.flatMap(([i,w])=>[[0,9],[-1,9],[1,-1],[-2,-1]].map(([a,v])=>[at(i+n+a,zv+top),v*w/16]))})),points=pointsOf(spread);
  const sample=out=>{for(let i=0;i<count;i++){out[i]=read(W,points[i].z)/r;out[count+i]=read(U,points[i].x);}};
  const source=[],put=waveTaps(shot.x),cell=i=>Math.max(0,Math.min(nx-1,i))*nz+shot.z;
  // An explosion in water gives the same pressure as waveSolve. A force is a line load with a 1 N/m Ricker pulse.
@@ -193,6 +194,21 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
  if(push);else if(force)for(const [i,a] of put)for(const [j,w] of depths(shot.z+top)){const k=at(i+n,j);source.push([k,a*w*bz[k]/(h*r2)]);}
  else for(const [i,a] of put)source.push([at(i+n,shot.z+top),-a*dt*c33[cell(i)]/rho[cell(i)]/(h*hz)]);
  const pushed=new Float64Array(X);if(push)for(const [i,a] of put)pushed[i+n]=a;
+ if(prepare){
+  const pulse=time=>{const y=(Math.PI*freq*time)**2;return y>60?0:force?(1-2*y)*Math.exp(-y):time*Math.exp(-y);},side=(2*L+1)*Z,deep=(2*L+1)*X,names=['A','B','T','U','W',...(general?['EX','EZ','EG']:[]),...(tilt?['Y1','Y2','Q1','Q2']:[]),...(tilt&&lossy?['Y3','Y4','Q3','Q4']:[]),...(lossy?memory.map((_,k)=>'m'+k):[])];
+  const base={X,Z,S,N,L,wide:2*L+1,n,top,free,nt,lead,step,mx,mz,gap,r,tilt,lossy,force,rowsT,rowsW,rowsN,mirror,decay,gain,watch,own:[...names.map(k=>[k,N]),...[0,1,2,3,4,5,6,7].map(k=>['e'+k,k%4<2?side:deep]),['pushed',X]],
+   shared:{K11,K13,K33,K55,bx,bz,surface:Float32Array.from(surface),stiff:Float32Array.from(stiff,v=>v||1),pull:Float32Array.from(pull),...(tilt?{s55,k15,k35}:{}),...(lossy?{L11,L13,L33,L55}:{}),...(tilt&&lossy?{t55,j15,j35}:{}),...Object.fromEntries([['x',tx],['z',tz]].flatMap(([k,q])=>q.flatMap((m,half)=>m.map((v,c)=>[k+'abc'[c]+half,v]))))},
+   pulse:t=>pulse((t+(force?0:.5)-lead)*dt),
+   // The test on energy that the loop below makes, from the values of a finished run. value(t) gives the energy at step t.
+   watchEnergy(value){let peak=0,least=Infinity,most=0,seen=0;for(let t=0;t<=nt;t++)if(t>2*lead&&t%watch===0){peak=Math.max(peak,value(t));if(++seen===span){most=Math.max(most,peak);if(peak>4*least&&peak>1e-10*most||!Number.isFinite(peak))return true;least=Math.min(least,peak);peak=seen=0;}}return false;}};
+  base.aim=(shot,spread)=>{
+   const put=waveTaps(shot.x),push=force&&free&&!shot.z,source=[],pushed=new Float32Array(X),q=pointsOf(spread),name=(f,scale=1)=>list=>list.map(([k,w])=>[f,k,w*scale]);
+   if(push)for(const [i,a] of put)pushed[i+n]=a;else if(force)for(const [i,a] of put)for(const [j,w] of depths(shot.z+top)){const k=at(i+n,j);source.push(['W',k,a*w*bz[k]/(h*r2)]);}
+   else for(const [i,a] of put){const k=at(i+n,shot.z+top),m=Math.max(0,Math.min(nx-1,i))*nz+shot.z,g=-a*dt*c33[m]/rho[m]/(h*hz);source.push(['A',k,g],['B',k,g/r2]);}
+   return {...base,start:{pushed},source,push:push?t=>-pulse((t+1-lead)*dt)/(h*r2):null,points:[q.map(({p})=>[...name('A',-.5)(p),...name('B',-r2/2)(p)]),q.map(({z})=>name('W',1/r)(z)),q.map(({x})=>name('U')(x))]};
+  };
+  return base.aim(shot,spread);
+ }
  for(let t=0;t<=nt;t++){
   const s=t-lead;
   if(s>=0&&s%every===0&&gap&&(s/every)%gap===0&&movie.length<=frames){
