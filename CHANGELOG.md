@@ -1,5 +1,11 @@
 # Changelog
 
+## v10.20.0 — 3D waves from a few 2D runs
+
+- **Wave equation** has a new choice, **Spreading: 3D, point source**. The shot gather then has the amplitudes and wave shapes of a real 3D shot over the section, instead of those of a 2D line source.
+- It takes 5 to 12 runs in 2D per shot, on the CPU or the GPU, and needs no 3D grid. On a layered dome it differs from the full 3D engine by 0.3%, and a 2D line source by 73% after the best single gain.
+- The wavefield movie and SEG-Y files use the same source.
+
 ## v10.19.0 — Scientific lab on your own model
 
 - **Scientific lab** is new. Click a layer of the generated model and six experiments work on it: resolution, amplitude with angle, fluid change, velocity analysis, impedance and anisotropy. Each one shows sections and states what it found.

@@ -21,7 +21,7 @@ function waveGPUCode(kind,q){
 ${columns} mirrorA(@builtin(global_invocation_id)g:vec3u){if(g.x>=X){return;}let b=g.y*STRIDE;let k=(g.x+4)*S+4;$P[k]=0;$px[k]=0;$pz[k]=0;for(var e=1u;e<5;e++){$P[k-e]=-$P[k+e];}}
 ${columns} mirrorB(@builtin(global_invocation_id)g:vec3u){if(g.x>=X){return;}let b=g.y*STRIDE;let k=(g.x+4)*S+4;for(var e=1u;e<5;e++){$vz[k-e]=$vz[k+e-1];}}
 ${grid}fn velocity(@builtin(global_invocation_id)g:vec3u){${start}$vx[k]=@xa1[i]*$vx[k]-@xb1[i]*@bx[k]*fw(&P+k,S);$vz[k]=@za1[j]*$vz[k]-@zb1[j]*@bz[k]*fw(&P+k,1);}
-${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}let m=@xa0[i]*$px[k]-@xb0[i]*@K[k]*bw(&vx+k,S);let o=@za0[j]*$pz[k]-@zb0[j]*@K[k]*bw(&vz+k,1);$px[k]=m;$pz[k]=o;$P[k]=m+o;}`;
+${grid}fn stress(@builtin(global_invocation_id)g:vec3u){${start}${own.fade===undefined?'let e=1.;let K=@K[k];':'let s=$fade[0]*@soft[k];let e=(1.-s)/(1.+s);let K=@K[k]/(1.+s);'}let m=@xa0[i]*e*$px[k]-@xb0[i]*K*bw(&vx+k,S);let o=@za0[j]*e*$pz[k]-@zb0[j]*K*bw(&vz+k,1);$px[k]=m;$pz[k]=o;$P[k]=m+o;}`;
  const slots=`let sx=slot(i,X,false);let sz=slot(j,Z,${free});let mx=sx*Z+j;let mz=i*W+sz;`;
  if(kind==='aniso'){
   const d=(name,s)=>`cd(&${name}+k,${s})`,turned=(c,name,s)=>`(${[.8,-.2,4/105,-1/280].map((w,n)=>`${f(w)}*(@${c}[k+${n+1}*${s}]*$${name}[k+${n+1}*${s}]-@${c}[k-${n+1}*${s}]*$${name}[k-${n+1}*${s}])`).join('+')})`;
@@ -83,7 +83,7 @@ ${columns} source(@builtin(global_invocation_id)g:vec3u){let q=g.x+g.y*4194240;i
 // Traces played backwards, between their samples.
 ${columns} inject(@builtin(global_invocation_id)g:vec3u){let q=g.x+g.y*4194240;if(q>=t.sources){return;}let s=src[q];let o=s.z+t.sample;let u=t.frac;let a=series[o-1];let b=series[o];let c=series[o+1];let d=series[o+2];
  let v=bitcast<f32>(s.y)*(b+.5*u*(c-a+u*(2*a-5*b+4*c-d+u*(3*(b-c)+d-a))));${feed}}
-${grid}fn film(@builtin(global_invocation_id)g:vec3u){if(g.x>=${q.mz}u||g.y>=${q.mx}u){return;}let b=0u;let k=(g.y*${q.step}u+${q.n+4}u)*S+4+g.x*${q.step}u+${q.top}u;movie[t.frame*${q.mx*q.mz}u+g.y*${q.mz}u+g.x]=${picture};}
+${grid}fn film(@builtin(global_invocation_id)g:vec3u){if(g.x>=${q.mz}u||g.y>=${q.mx}u){return;}let k=(g.y*${q.step}u+${q.n+4}u)*S+4+g.x*${q.step}u+${q.top}u;${q.blend?`var v=0.;for(var s=0u;s<${q.blend}u;s++){let b=s*STRIDE;v+=en[s]*${picture};}`:`let b=0u;let v=${picture};`}movie[t.frame*${q.mx*q.mz}u+g.y*${q.mz}u+g.x]=v;}
 `+body).replace(/\$(\w+)\[/g,(_,k)=>{if(!(k in own))throw Error('No array '+k);return 'F[b+'+own[k]+'u+'}).replace(/&(?!&)(\w+)\b/g,(_,k)=>{if(!(k in own))throw Error('No array '+k);return 'b+'+own[k]+'u'}).replace(/@(?!compute|workgroup|builtin|group|binding)(\w+)\[/g,(_,k)=>{if(!(k in shared))throw Error('No array '+k);return 'F['+shared[k]+'u+'});
 }
 /* Runs shots that share a plan. kind: acoustic, aniso or elastic. solve(shot, receivers, extra) calls the CPU solver with prepare.
@@ -110,14 +110,16 @@ async function waveGPUBatch(gpu,kind,p,shots,made,progress,check){
  const flat=kind==='acoustic',merged=new Map();if(!flat)made.forEach((m,s)=>{for(const [name,k,g] of m.source){const at=s*stride+own[name]+k;merged.set(at,(merged.get(at)||0)+g)}});
  const active=flat?made.reduce((q,m)=>q+m.source.length,0):merged.size,src=new Uint32Array(Math.max(4,active*4));let n=0;if(flat)made.forEach((m,s)=>{for(const [k,g,o] of m.source){src[n]=s*stride+k;src[n+1]=pack(g);src[n+2]=o||0;n+=4}});else for(const [k,g] of merged){src[n]=k;src[n+1]=pack(g);n+=4}
  const gap=a.gap,frames=gap?Math.min(shots[0].frames+1,Math.floor((ns-1)/gap)+1):0,watch=a.watch||0,looks=watch?Math.floor(nt/watch)+1:0;
- const code=waveGPUCode(kind,{...a,shared,own,stride,shots:count}),names=['readA','source',...(inject?['inject']:[]),...(frames?['film']:[]),'velocity','stress',...(kind!=='elastic'&&p.free?['mirrorA','mirrorB']:[]),...(kind==='elastic'?['readB','readC','energyA','energyB',...(p.tilt||p.lossy?['strain']:[]),...(p.tilt?['turn']:[])]:[])];
+ // Runs with a weight add up in the film.
+ const blend=shots[0].weight?shots.filter(s=>s.frames).length:0;
+ const code=waveGPUCode(kind,{...a,blend,shared,own,stride,shots:count}),names=['readA','source',...(inject?['inject']:[]),...(frames?['film']:[]),'velocity','stress',...(kind!=='elastic'&&p.free?['mirrorA','mirrorB']:[]),...(kind==='elastic'?['readB','readC','energyA','energyB',...(p.tilt||p.lossy?['strain']:[]),...(p.tilt?['turn']:[])]:[])];
  device.pushErrorScope('validation');device.pushErrorScope('out-of-memory');let result;
  try{
   let stages=gpu.compiled.get(names+code);
   if(!stages){const module=device.createShaderModule({code}),layout=device.createPipelineLayout({bindGroupLayouts:[gpu.layout,gpu.step]});stages=Object.fromEntries(await Promise.all(names.map(async name=>[name,await device.createComputePipelineAsync({layout,compute:{module,entryPoint:name}})])));if(gpu.compiled.size>12)gpu.compiled.clear();gpu.compiled.set(names+code,stages)}
   const make=(size,usage=B.STORAGE|B.COPY_DST|B.COPY_SRC)=>{const b=device.createBuffer({size:Math.max(16,Math.ceil(size/4)*4),usage});all.push(b);return b},put=(b,v,at=0)=>{for(let o=0;o<v.byteLength;o+=67108864)device.queue.writeBuffer(b,at+o,v.buffer,v.byteOffset+o,Math.min(67108864,v.byteLength-o))},filled=v=>{const b=make(v.byteLength);put(b,v);return b};
   if(Math.max(place,traces)*4>gpu.most)throw Error('This grid is too large for the GPU');
-  const F=make(place*4),tr=make(traces*4),movie=make(frames*a.mx*a.mz*4),en=make((looks+X)*count*4),buffers=[F,filled(Uint32Array.from(taps)),filled(Uint32Array.from([...plain,...moving])),tr,movie,filled(src),filled(a.series||new Float32Array(4)),en],steps=make(65536,B.UNIFORM|B.COPY_DST);
+  const F=make(place*4),tr=make(traces*4),movie=make(frames*a.mx*a.mz*4),en=blend?filled(Float32Array.from(shots,s=>s.weight)):make((looks+X)*count*4),buffers=[F,filled(Uint32Array.from(taps)),filled(Uint32Array.from([...plain,...moving])),tr,movie,filled(src),filled(a.series||new Float32Array(4)),en],steps=make(65536,B.UNIFORM|B.COPY_DST);
   for(const [k,v] of Object.entries(a.shared))put(F,v,shared[k]*4);made.forEach((m,s)=>{for(const [k,v] of Object.entries(m.start||{}))put(F,v,(s*stride+own[k])*4)});
   const group=device.createBindGroup({layout:gpu.layout,entries:buffers.map((buffer,binding)=>({binding,resource:{buffer}}))}),stepGroup=device.createBindGroup({layout:gpu.step,entries:[{binding:0,resource:{buffer:steps,size:48}}]});
   const data=new ArrayBuffer(65536),ints=new Uint32Array(data),floats=new Float32Array(data),line=n=>[Math.min(65535,Math.ceil(n/64)),Math.ceil(n/4194240)],whole=[Math.ceil(Z/16),Math.ceil(X/8),count],cols=[Math.ceil(X/64),count],np=plain.length/4,nm=moving.length/4,elastic=kind==='elastic',film=[Math.ceil(a.mz/16),Math.ceil(a.mx/8)];

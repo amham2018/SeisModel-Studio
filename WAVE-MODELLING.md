@@ -100,7 +100,34 @@ See [validation](VALIDATION.md) for comparisons with SPECFEM2D and Devito. `node
 | Reflection from a density contrast | 2.8% |
 | Zero-offset flat reflector | 0.5% |
 
-These cover simple media. Amplitudes are relative pressure for a line source, so geometric spreading is two-dimensional and differs from a 3D point source.
+These cover simple media. Amplitudes are relative pressure for a line source, so geometric spreading is two-dimensional and differs from a 3D point source. The next section removes that difference.
+
+## Point source from 2D runs
+
+**Spreading → 3D, point source** is offered for acoustic shot gathers in isotropic models. The section continues unchanged across the line. The source is a point and the receivers lie on the line, so amplitudes, wave shapes, multiples and ghosts are those of a 3D shot.
+
+The 3D pressure on the line is an integral of 2D pressures over the wavenumber *k* across the line:
+
+    p3D(ω) = 1/π ∫ p2D(ω, k) dk,   k from 0 to ∞
+
+where *k* adds the term *k²p* to the 2D wave equation. The integrand oscillates, so summing it directly takes a hundred or more runs. With time dependence *exp(iωt)*, the 2D pressure is regular for *k²* between the positive real axis and the positive imaginary axis, so the path can turn to *k² = iωβ* with real *β*. The added term becomes *β ∂p/∂t*, a fade of the pressure at the rate *βv²*, which any time-stepping solver can apply:
+
+    p3D(ω) = √(iω)/π ∫ p2D(ω, β) du,   β = u²
+
+Along a path of travel time *t* the integrand now falls smoothly, close to *exp(−βv²t/2)*. A few values of *β* are enough, with weights fitted by least squares over all times and velocities of the run. The app takes the fewest that fit within 0.3%, from 5 to 12. The factor √(iω) is a half derivative of the source wavelet, so every run of a shot uses the same source.
+
+`node tests/wave-point.mjs` checks the result:
+
+| Check | RMS misfit |
+|---|---|
+| Uniform medium against the exact 3D wave, 50 to 2400 m from the shot, 7 runs | 0.8 to 1.1% |
+| Water, layers with a dome and a free surface, against the 3D engine, 5 runs | 0.5% |
+
+The picture in the README uses a larger dome with 6 runs. The misfit is 0.3%. A line source misses by 73% after the best single gain, and by 6.7% after the usual correction with a half derivative and the square root of time. On one processor core the 3D grid took about 6 s and the 2D runs 0.4 s. The 3D grid needs 86 times more cells.
+
+Receivers off the line, elastic waves and anisotropic models are not covered. The 3D window runs acoustic and elastic waves on a full grid.
+
+Integrating 2D runs over *k* is known as 2.5D modelling, for example Song and Williamson (1995, Geophysics 60, 784–795). A related [damping method](https://academic.oup.com/gji/article/133/1/111/590457) (Geophysical Journal International 133, 111) damps time in the frequency domain and still sums over *k*. Here the fade takes the place of *k²*, and the runs are ordinary 2D runs in time.
 
 ## Limits
 

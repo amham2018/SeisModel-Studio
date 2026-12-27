@@ -35,6 +35,20 @@ void pressure(int S,int i0,int i1,int j0,int j1,F P,F px,F pz,R vx,R vz,R K,R ax
   }
  }
 }
+// The same in a medium that fades the pressure by e per step.
+__attribute__((export_name("fading")))
+void fading(int S,int i0,int i1,int j0,int j1,F P,F px,F pz,R vx,R vz,R K,R ax,R cx,R az,R cz,R E){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;const float a=ax[i],b=cx[i];
+  F p=P+o;F qx=px+o;F qz=pz+o;R x=vx+o;R z=vz+o;R k=K+o;R e=E+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){
+   const float m=a*e[j]*qx[j]-b*k[j]*(C1*(x[j]-x[j-S])+C2*(x[j+S]-x[j-2*S])+C3*(x[j+2*S]-x[j-3*S])+C4*(x[j+3*S]-x[j-4*S]));
+   const float n=az[j]*e[j]*qz[j]-cz[j]*k[j]*(C1*(z[j]-z[j-1])+C2*(z[j+1]-z[j-2])+C3*(z[j+2]-z[j-3])+C4*(z[j+3]-z[j-4]));
+   qx[j]=CLEAN(m);qz[j]=CLEAN(n);p[j]=qx[j]+qz[j];
+  }
+ }
+}
 
 // Anisotropic loops. Collocated grid with centred eighth-order differences, so tilted derivatives
 // need no interpolation. p and q are the stresses across and along the symmetry axis, u and w the

@@ -51,7 +51,7 @@ function waveCompiled(floats){
   const bytes=Uint8Array.from(atob(waveKernel),c=>c.charCodeAt(0));
   const kernels=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env:{memory}}).exports;
   let next=start;
-  return {velocity:kernels.velocity,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,absorb:kernels.absorb,elasticVelocity:kernels.elasticVelocity,elasticStress:kernels.elasticStress,elasticAbsorb:kernels.elasticAbsorb,...Object.fromEntries(['Strain','Hooke','Times','Between','Memory'].map(k=>['elastic'+k,kernels['elastic'+k]])),array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
+  return {velocity:kernels.velocity,fading:kernels.fading,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,absorb:kernels.absorb,elasticVelocity:kernels.elasticVelocity,elasticStress:kernels.elasticStress,elasticAbsorb:kernels.elasticAbsorb,...Object.fromEntries(['Strain','Hooke','Times','Between','Memory'].map(k=>['elastic'+k,kernels['elastic'+k]])),array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
  }catch{return null;}
 }
 
@@ -75,21 +75,24 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,receivers=null,fra
  // signature: source samples at half steps, in place of a Ricker wavelet. inject: traces per node
  // and sample, radiated backwards in time from row receiverZ. The final pressure is then returned.
  // prepare: return what the GPU engine needs before the first step. made: the same from an earlier shot in this medium.
- const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=p.pmlCells||20,H=4;if(![2,4,8].includes(order))throw Error('Spatial order must be 2, 4 or 8.');if(order!==8||prepare)compiled=false;
+ const {nx,nz,h,dt,every,ns,nt,lead,freq,free,fade=0}=p,n=p.pmlCells||20,H=4;if(![2,4,8].includes(order))throw Error('Spatial order must be 2, 4 or 8.');if(order!==8||prepare)compiled=false;
  if(vp.length!==nx*nz||rho.length!==nx*nz||reflect&&reflect.length!==nx*nz)throw Error('Model does not match the grid.');
  const low=free?1:0;
  const spread=waveReceivers(receivers,receiverZ,nx,nz,low);
  if(!inject&&!!shot===!!reflect||shot&&!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
- if(made)return made.aim(shot,spread);
- const kernel=compiled?waveCompiled(8*N+4*(X+Z)+64):null,array=n=>kernel?kernel.array(n):new Float32Array(n);
+ if(made)return made.aim(shot,spread,fade);
+ const kernel=compiled?waveCompiled(9*N+4*(X+Z)+64):null,array=n=>kernel?kernel.array(n):new Float32Array(n);
  const K=array(N),bx=array(N),bz=array(N),r=new Float32Array(N).fill(1);
+ // fade: the pressure decays at the rate fade·v², in s/m². wave-point.js adds such runs up to a point source.
+ const soft=fade?new Float32Array(N):null,E=fade&&!prepare?array(N):null;
  let vmax=0;
  for(let i=0;i<X;i++)for(let j=0;j<Z;j++){
   const q=Math.max(0,Math.min(nx-1,i-n))*nz+Math.max(0,Math.min(nz-1,j-top)),v=vp[q],d=rho[q],k=at(i,j);
   if(!(v>0&&d>0&&Number.isFinite(v*d)))throw Error('Invalid velocity or density.');
-  if(v>vmax)vmax=v;K[k]=d*v*v*dt/h;r[k]=d;
+  if(v>vmax)vmax=v;K[k]=d*v*v*dt/h;r[k]=d;if(soft)soft[k]=v*v*dt/2;
  }
+ if(E)for(let k=0;k<N;k++){const s=fade*soft[k];E[k]=(1-s)/(1+s);K[k]/=1+s;}
  if(vmax*dt/h*Math.SQRT2*{2:1,4:7/6,8:1.2863}[order]>=1)throw Error('Unstable time step.');
  for(let i=0;i<X;i++)for(let j=0;j<Z;j++){
   const k=at(i,j);
@@ -110,18 +113,18 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,receivers=null,fra
  const [c1,c2,c3,c4]={2:[1,0,0,0],4:[9/8,-1/24,0,0],8:[1225/1024,-245/3072,49/5120,-5/7168]}[order],S2=2*S,S3=3*S,S4=4*S;
  const pointsOf=spread=>spread.map(r=>r.taps.map(([i,w])=>[at(i+n,r.z+top),w])),points=pointsOf(spread),traces=new Float32Array(spread.length*ns),movie=[];
  const step=Math.max(1,Math.ceil(Math.max(nx,nz)/360)),mx=Math.ceil(nx/step),mz=Math.ceil(nz/step),gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0;
- const sourceOf=shot=>{const source=[];
+ const sourceOf=(shot,fade=0)=>{const source=[];
  // q integrates to a Ricker pressure. The scale gives p = 1/(2π)∫w(t − r cosh(u)/v)du in a uniform medium.
- if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);source.push([k,w*K[k]*h/(r[k]*h*h)]);}
+ if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);source.push([k,w*K[k]*h/(r[k]*h*h)/(1+(fade?fade*soft[k]:0))]);}
  // Exploding reflectors: each row radiates R·w(t) both ways in a constant-impedance medium.
  else if(inject)for(let i=0;i<nx;i++){const k=at(i+n,receiverZ+top);source.push([k,K[k]*2/(r[k]*vp[i*nz+receiverZ]),i*ns]);}
  else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const R=reflect[i*nz+j];if(R){const k=at(i+n,j+top);source.push([k,K[k]*2*R/(r[k]*vp[i*nz+j])]);}}
  return source;},source=sourceOf(shot);
  if(prepare){
   const pulse=t=>{if(signature)return signature[t]||0;const time=(t+.5-lead)*dt,y=(Math.PI*freq*time)**2;return y>=60||t>=nt?0:shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);};
-  const base={X,Z,S,N,L:n,wide:2*n,n,top,free,nt,lead,step,mx,mz,gap,c:[c1,c2,c3,c4],pulse,series:inject,own:['P','px','pz','vx','vz'].map(k=>[k,N]),shared:{K,bx,bz,xa0:tx.a[0],xa1:tx.a[1],xb0:tx.b[0],xb1:tx.b[1],za0,za1,zb0,zb1}};
-  base.aim=(shot,spread)=>({...base,points:[pointsOf(spread).map(q=>q.map(([k,w])=>['P',k,w]))],source:sourceOf(shot)});
-  return base.aim(shot,spread);
+  const base={X,Z,S,N,L:n,wide:2*n,n,top,free,nt,lead,step,mx,mz,gap,c:[c1,c2,c3,c4],pulse,series:inject,own:[...['P','px','pz','vx','vz'].map(k=>[k,N]),...(fade?[['fade',4]]:[])],shared:{K,...(fade?{soft}:{}),bx,bz,xa0:tx.a[0],xa1:tx.a[1],xb0:tx.b[0],xb1:tx.b[1],za0,za1,zb0,zb1}};
+  base.aim=(shot,spread,fade)=>({...base,...(fade?{start:{fade:Float32Array.of(fade,0,0,0)}}:{}),points:[pointsOf(spread).map(q=>q.map(([k,w])=>['P',k,w]))],source:sourceOf(shot,fade)});
+  return base.aim(shot,spread,fade);
  }
  for(let t=0;t<=nt;t++){
   // Pressure at time index t is current here; zero time is after the source delay.
@@ -145,13 +148,13 @@ function waveSolve(p,vp,rho,{shot=null,reflect=null,receiverZ,receivers=null,fra
    }
   }
   if(free)for(let i=0;i<X;i++){const k=at(i,0);for(let e=1;e<=H;e++)vz[k-e]=vz[k+e-1];}
-  if(kernel)kernel.pressure(S,i0,i1,j0,j1,...[P,px,pz,vx,vz,K,tx.a[0],tx.b[0],za0,zb0].map(a=>a.byteOffset));
+  if(kernel)kernel[E?'fading':'pressure'](S,i0,i1,j0,j1,...[P,px,pz,vx,vz,K,tx.a[0],tx.b[0],za0,zb0,...(E?[E]:[])].map(a=>a.byteOffset));
   else for(let i=i0;i<i1;i++){
    const a=tx.a[0][i],b=tx.b[0][i],base=at(i,0);
    for(let j=j0;j<j1;j++){
-    const k=base+j,g=K[k];
-    const m=a*px[k]-b*g*(c1*(vx[k]-vx[k-S])+c2*(vx[k+S]-vx[k-S2])+c3*(vx[k+S2]-vx[k-S3])+c4*(vx[k+S3]-vx[k-S4]));
-    const o=za0[j]*pz[k]-zb0[j]*g*(c1*(vz[k]-vz[k-1])+c2*(vz[k+1]-vz[k-2])+c3*(vz[k+2]-vz[k-3])+c4*(vz[k+3]-vz[k-4]));
+    const k=base+j,g=K[k],e=E?E[k]:1;
+    const m=a*e*px[k]-b*g*(c1*(vx[k]-vx[k-S])+c2*(vx[k+S]-vx[k-S2])+c3*(vx[k+S2]-vx[k-S3])+c4*(vx[k+S3]-vx[k-S4]));
+    const o=za0[j]*e*pz[k]-zb0[j]*g*(c1*(vz[k]-vz[k-1])+c2*(vz[k+1]-vz[k-2])+c3*(vz[k+2]-vz[k-3])+c4*(vz[k+3]-vz[k-4]));
     px[k]=m;pz[k]=o;P[k]=m+o;
    }
   }
