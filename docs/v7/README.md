@@ -6,7 +6,7 @@ Historical guide. [Read the 7.1 changes to geometry, trace flags and attributes]
 
 ## Try the example
 
-Open **Analysis → Scientific labs → SEG-Y → Example survey**. Choose **Open 3D volume** to inspect the synthetic fault. The example contains 64 crosslines, 48 inlines and 256 samples at 2 ms. It runs locally. The screenshots below use a separate shuffled 48 × 32 test survey to check trace identity.
+Open **Modelling → SEG-Y tools → SEG-Y → Example survey**. Choose **Open 3D volume** to inspect the synthetic fault. The example contains 64 crosslines, 48 inlines and 256 samples at 2 ms. It runs locally. The screenshots below use a separate shuffled 48 × 32 test survey to check trace identity.
 
 ## Select a survey window
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.19.0 — Scientific lab on your own model
+
+- **Scientific lab** is new. Click a layer of the generated model and six experiments work on it: resolution, amplitude with angle, fluid change, velocity analysis, impedance and anisotropy. Each one shows sections and states what it found.
+- Save the numbers of any experiment as CSV and its figure as PNG.
+- The earlier labs asked for typed-in rock numbers. Eleven of them are gone. The guide lists where each one went.
+- **SEG-Y tools** is now its own window: SEG-Y files with the 3D volume, trace conditioning, spectral Q, trace inversion and the reference checks.
+
 ## v10.18.0 — 3D elastic waves
 
 - **3D wave equation** has a new choice, **Waves: Elastic**: P waves, S waves, conversions and surface waves through the 3D model, with the model's own S-wave velocity and density.

@@ -1,0 +1,30 @@
+<style>
+#modelLab{width:min(1560px,98vw);height:min(940px,97dvh);max-width:none;max-height:none;padding:0;overflow:hidden}
+#modelLab[open]{display:flex;flex-direction:column}
+#slList{display:grid;gap:4px;margin-bottom:12px}
+#modelLab #slList button{display:grid;gap:1px;height:auto;min-height:0;margin:0;padding:7px 10px;text-align:left;justify-items:start;font-size:13px}
+#slList b{font-weight:650}#slList span{font-size:11.5px;font-weight:400;color:var(--muted);white-space:normal}
+#modelLab canvas{display:block;width:100%;min-width:0;min-height:0}
+#modelLab :is(canvas,button,#slTableBox,#slWhere)[hidden]{display:none}
+#slMap{height:31%;flex:none;cursor:crosshair}
+#slFacts{font-size:13px;line-height:1.45;margin:0;padding:8px 12px;border-left:3px solid var(--accent);background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--text)}
+#slFacts.rsBad{border-color:#c0392b}
+#slGrid canvas{height:100%}
+#slGrid{flex:1;min-height:0;display:grid;gap:8px 12px;grid-auto-rows:minmax(0,1fr)}
+#slGrid[data-n="1"]{grid-template-columns:1fr}#slGrid[data-n="2"]{grid-template-columns:1fr 1fr}#slGrid[data-n="3"]{grid-template-columns:repeat(3,1fr)}#slGrid[data-n="4"]{grid-template-columns:repeat(4,1fr)}#slGrid.slTabled{grid-template-columns:1fr 1fr 430px}
+#slTableBox{overflow:auto;min-height:0}
+#slTable{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+#slTable :is(th,td){padding:4px 8px;text-align:right;border-bottom:1px solid var(--line);color:var(--text);background:none;white-space:nowrap}
+#slTable th{font-weight:600;color:var(--muted);position:sticky;top:0;background:var(--panel,var(--bg));white-space:normal}
+#slTable tr[aria-selected=true] td{background:color-mix(in srgb,var(--accent) 16%,transparent)}#slTable tbody tr{cursor:pointer}
+</style>
+<dialog id="modelLab" aria-labelledby="slTitle"><strong id="slTitle">Scientific lab</strong><button type="button" id="slClose">Close</button>
+<div class="rsMain"><div class="rsSide"><div id="slList"></div>
+<div class="rsGrid" id="slWhere"><label class="wide" id="slLineRow">Inline<input type="number" id="slLine" step="1"></label></div>
+<form id="slForm"><div class="rsGrid" id="slFields"></div></form><p id="slHelp"></p></div>
+<div class="rsPlots"><canvas id="slMap" role="img" aria-label="Velocity model. Click a layer to study it."></canvas><p id="slFacts" role="status"></p>
+<div id="slGrid"><canvas id="slA" role="img" aria-label="First result"></canvas><canvas id="slB" role="img" aria-label="Second result"></canvas><canvas id="slC" role="img" aria-label="Third result"></canvas><canvas id="slD" role="img" aria-label="Fourth result"></canvas><div id="slTableBox"><table id="slTable"></table></div></div></div></div>
+<div class="rsFoot"><span id="slRead" class="note" style="flex:1;font-size:12px"></span><button type="button" id="slPicks" hidden>Automatic picks</button><button type="button" id="slCsv">Save numbers (CSV)</button><button type="button" id="slPng">Save figure (PNG)</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/model-lab.js@@
+@@SEIS_INCLUDE:src/model-lab-ui.js@@</script>

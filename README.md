@@ -1,4 +1,4 @@
-# SeisModel Studio 10.18.0
+# SeisModel Studio 10.19.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -44,7 +44,7 @@ Seabed and base of sediment are published grids. The units between them are a si
 
 [7.1 features, screenshots and scientific limits](docs/v71/README.md)
 
-[Explore SEG-Y volumes and screenshots](docs/v7/README.md). Open **Analysis → Scientific labs → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
+[Explore SEG-Y volumes and screenshots](docs/v7/README.md). Open **Modelling → SEG-Y tools → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
 **[Download for Windows](https://github.com/amham2018/SeisModel-Studio/releases/latest)**: one portable `.exe`, works offline. See [details and security](desktop/README.md).
 
@@ -202,6 +202,12 @@ Models can be isotropic, VTI or TTI. See [VTI and TTI models](ANISOTROPY.md).
 ![Wavefield of a 3D shot over a dome on three planes through the model, with record sections and a time slice](docs/v10/wave-3d.png)
 
 ![3D reverse time migration of twelve shots over a dome, with depth sections and a depth slice](docs/v10/image-3d.png)
+
+### Scientific lab
+
+**Modelling → Scientific lab** answers six questions about the model you generated. Click a layer and see whether the survey resolves it, how its reflection changes with angle, whether gas, oil or CO₂ in it would show between two surveys, how close picked velocities come to the true ones, how well impedance is recovered, and what anisotropy does to depth. [See the guide](docs/labs/README.md).
+
+![Fluid change in a layer of the model: section before and after gas replaces brine, and the difference](docs/labs/lab-fluids.png)
 
 ### QC guide
 
@@ -631,20 +637,8 @@ Open Survey geometry → Survey designer on a layered Earth model. Choose a 2D l
 
 For zero-offset reflections, the lateral spacing target is v / (4 f sin(dip) S), the depth target is v / (4 f S), and the time target in milliseconds is 500 / (f S), where S is the safety factor. These bounds are screening estimates for constant velocity. The budget covers one float32 stack, excluding processing overhead. The depth estimate uses the current extent until Apply checks the proposed model. Local profiles save the active survey and target fields in this browser. Select the matching time or depth domain before loading a profile. Existing coordinates, geology and wavelet settings are preserved.
 
-### Scientific labs 7.1.0
+### SEG-Y tools
 
-[Survey navigation](docs/labs/README.md#survey-navigation) indexes SEG-Y line headers locally and supports inline and crossline browsing with direct trace selection.
-
-The SEG-Y lab now displays local sections with color and grayscale palettes, trace quality statistics and direct time-trace inversion. [See the section workflow](docs/labs/README.md#seg-y).
-
-[Open the illustrated guide to all 16 labs](docs/labs/README.md). New tools include sparse inversion, structure, horizon tracking, VTI, SEG-Y inspection, well synthetics, reference checks, acquisition fold and fluid substitution.
-
-Open Analysis → Scientific labs. Calculations are temporary and do not change the project. Select a metric to plot it or export the current table as CSV. Table previews show up to 150 rows.
-
-* Velocity scans 101 constant RMS velocities at a single zero-offset time on the selected PP offset gather or a reference example. Semblance uses linear interpolation, stretch mute and a minimum of three traces and half the offsets. Previous time zero assumes a single interval. Dix estimates require increasing time and a positive increment in squared RMS velocity times time. The stack uses the selected peak velocity throughout and exports all samples. Regenerate the gather after a model change. Ambiguous or boundary peaks cannot support a Dix estimate.
-* AVO compares exact subcritical PP coefficients and two Shuey approximations for a user-defined solid interface. The gradient standard error describes the fit under independent errors. It does not model acquisition uncertainty.
-* Rock physics sweeps a two-mineral solid mixture, with Voigt–Reuss–Hill moduli and Hashin–Shtrikman bulk bounds for ordered moduli.
-* Spectral Q computes Welch PSD on two gates from the current generated trace or a synthetic reference. Use power-of-two FFT lengths. Apparent Q uses the slope of half the log late/early power ratio versus Hz. Only distinct non-overlapping time gates with at least four supported frequencies and a negative slope qualify. Depth spectra use cycles per metre.
-* 4D repeatability compares one baseline and monitor trace from an existing 4D pair or an example. Shifts use parabolic refinement of zero-mean normalized correlation above 0.5. Window RMS must exceed 0.1% of each trace peak. The local NRMS is unaligned. Positive shifts indicate a deeper or later monitor. At most 512 positions are evaluated.
+**Modelling → SEG-Y tools** reads local SEG-Y files: line index, inline and crossline sections, trace statistics, a 3D volume, trace conditioning, spectral Q and sparse inversion. [See the guide](docs/labs/README.md#seg-y-tools).
 
 Run numerical checks with `node tests/quantitative.mjs`. Run the integration test with `node tests/science-labs.mjs` with Playwright installed.

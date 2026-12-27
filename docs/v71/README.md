@@ -1,6 +1,6 @@
 # SeisModel Studio 7.1.0
 
-[Open the online edition](https://amham2018.github.io/SeisModel-Studio/online.html?v=7.1.0) or [browse all 16 scientific labs](../labs/README.md). The screens below use synthetic examples. Open **Analysis → Scientific labs**. Narrow windows use a menu above the parameters.
+[Open the online edition](https://amham2018.github.io/SeisModel-Studio/online.html?v=7.1.0) or [the current guide](../labs/README.md). Version 10.19 rebuilt the labs, so the screens below show an earlier version. The tools for files and traces are in **Modelling → SEG-Y tools**. Narrow windows use a menu above the parameters.
 
 ## Trace conditioning
 
