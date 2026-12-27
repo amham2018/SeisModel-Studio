@@ -104,7 +104,7 @@ These cover simple media. Amplitudes are relative pressure for a line source, so
 
 ## Point source from 2D runs
 
-**Spreading → 3D, point source** is offered for acoustic and elastic shot gathers in isotropic models without attenuation. The section continues unchanged across the line. The source is a point and the receivers lie on the line, so amplitudes, wave shapes, multiples and ghosts are those of a 3D shot.
+**Spreading → 3D, point source** is offered for acoustic and elastic shot gathers in models without attenuation. The section continues unchanged across the line. The source is a point and the receivers lie on the line, so amplitudes, wave shapes, multiples and ghosts are those of a 3D shot.
 
 The 3D pressure on the line is an integral of 2D pressures over the wavenumber *k* across the line:
 
@@ -148,7 +148,29 @@ The normal stresses take the strain rate *−β ∂t w* across the line. At a fr
 
 A source or receiver within a cell or two of the surface or the seabed depends on the grid spacing, in 2D as in 3D. On different grids the seabed records differ by about 4 to 8%.
 
-Receivers off the line, attenuation and anisotropic models are not covered. The 3D window runs acoustic and elastic waves on a full grid.
+Rock that changes strongly from cell to cell can couple waves in the section to waves across it, and ripples between grid nodes then grow in some of the runs. Such a run is repeated with a filter on the ripples, on the CPU. In a test model it changed the records by 0.5%.
+
+### VTI and TTI models
+
+The symmetry axis lies in the section, so the direction across the line is always in the isotropic plane of the rock.
+
+- **Acoustic**: the term fades the stress across the axis at the rate *βv²(1+2ε)* and feeds *√(1+2δ)/(1+2ε)* of the change to the stress along it.
+- **Elastic**: the stiffnesses *c12*, *c23* and *c25* tie the stress across the section to strain in it. They need Thomsen's *γ*, which the earth models do not have. It is taken as 0. In VTI layers an explosion or a vertical force makes no horizontally polarized shear waves on the line, so *γ* plays no part. In TTI models or across lateral changes it can have a small effect.
+
+The method needs waves that spread outwards across the line in every direction. Where *δ* is well above *ε*, shear wave fronts can fold and this fails. The window then asks for 2D spreading.
+
+`node tests/wave-point-anisotropic.mjs` compares uniform rock with the sum of all its 3D plane waves:
+
+| Check | RMS misfit |
+|---|---|
+| Acoustic, elliptical and VTI | 0.2 to 0.3% |
+| Acoustic, axis at 30° | 0.4 to 1.2% |
+| Elastic VTI and TTI at 35°, vertical force | 0.2 to 0.6% |
+| Elastic VTI and TTI at 35°, explosion | 0.6 to 2.9% |
+
+The acoustic check of TTI ends before the slow artefact of these equations arrives. It is present in line source runs as well.
+
+Receivers off the line and attenuation are not covered. The 3D window runs acoustic and elastic waves on a full grid.
 
 Integrating 2D runs over *k* is known as 2.5D modelling, for example Song and Williamson (1995, Geophysics 60, 784–795). A related [damping method](https://academic.oup.com/gji/article/133/1/111/590457) (Geophysical Journal International 133, 111) damps time in the frequency domain and still sums over *k*. Here the fade takes the place of *k²*, and the runs are ordinary 2D runs in time.
 

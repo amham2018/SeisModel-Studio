@@ -17,12 +17,13 @@
  // Velocity range on a coarse scan fixes the grid before the fine model is built.
  function range(c,y){
   if(known?.c===c&&known.y===y)return known;
-  const {width,depth}=extents(c),cols=Math.min(c.nx,160),aniso=anisotropic(c);let vmin=Infinity,vmax=0,smin=Infinity,shallow=Infinity,deep=-Infinity;const shear=(col,z)=>shearAt(c,col,z,earthMaterial(c,col,z)[0]);
+  const {width,depth}=extents(c),cols=Math.min(c.nx,160),aniso=anisotropic(c);const fold=[Infinity,0,Infinity,0],seen=new Set();let vmin=Infinity,vmax=0,smin=Infinity,shallow=Infinity,deep=-Infinity;const shear=(col,z)=>shearAt(c,col,z,earthMaterial(c,col,z)[0]);
   for(let i=0;i<cols;i++){
    const col=column(c,cols>1?i*width/(cols-1):0,y);
    let wet=true;const gap=Math.max(2,depth/1500);
    for(let z=0;z<=depth;z+=gap){const v=earthMaterial(c,col,z)[0],a=aniso?anisoValues(c,col,z):null,fast=a?v*Math.sqrt(1+2*Math.max(0,a[0],a[1])):v,slow=a?v*Math.sqrt(1+2*Math.min(0,a[1])):v;if(slow<vmin)vmin=slow;if(fast>vmax)vmax=fast;
-    const s=shearAt(c,col,z,v);
+    const s=shearAt(c,col,z,v),key=[v,s,...(a||[])].map(x=>x.toFixed(4)).join();
+    if(!seen.has(key)){seen.add(key);const [e,d]=a||[0,0],P=wavePointReach(v,0,e,d),S=wavePointReach(v,s,e,d);fold[0]=Math.min(fold[0],P[0]);fold[1]=Math.max(fold[1],P[1]);fold[2]=Math.min(fold[2],S[0]/(S[0]>.1*(s||v)**2?1:Infinity));fold[3]=Math.max(fold[3],S[1]);}
     if(s){
      // Vertically polarized shear waves are slowest near 45 degrees where delta exceeds epsilon.
      smin=Math.min(smin,a?s*Math.sqrt(Math.max(.3,1+Math.min(0,(a[0]-a[1])*(v/s)**2/2))):s);
@@ -31,7 +32,7 @@
    if(wet)deep=Infinity;
   }
   // A flat seabed can be placed exactly on the elastic grid.
-  return known={c,y,beds:new Map(),vmin,vmax,smin:Math.min(smin,vmin),seabed:deep-shallow<.5&&deep>0?(deep+shallow)/2:0};
+  return known={c,y,fold,beds:new Map(),vmin,vmax,smin:Math.min(smin,vmin),seabed:deep-shallow<.5&&deep>0?(deep+shallow)/2:0};
  }
  // Seabed depth at any X, or NaN where there is no water.
  function bedDepth(c,y,x){
@@ -56,7 +57,7 @@
   const s={c,y,line:c.il+y*c.step,zero,rays,freq:n('waveFreq'),record:n('waveRecord'),sample:Number($('waveSample').value),side:n('waveSide'),free:!zero&&$('waveFree').checked,shots:1,elastic:elasticOn()};
   s.q={mode:s.elastic&&!rays?$('waveQ').value:'off'};if(s.q.mode==='uniform')Object.assign(s.q,{qp:n('waveQp'),qs:n('waveQs')});
   if(!zero)s.type=s.elastic&&!rays?$('waveSource').value:'explosion';
-  const {width,depth}=extents(c),{vmin,vmax,smin,seabed}=range(c,y),k=zero?.5:1;
+  const {width,depth}=extents(c),{vmin,vmax,smin,seabed,fold}=range(c,y),k=zero?.5:1;
   s.width=width;s.depth=depth;
   s.layout=zero?acquisitionLayout({kind:'fixed',first:0,step:0,count:1,shotDepth:0,receiverDepth:0,dx:c.dx,width}):spread(c,y,width);s.shots=s.layout.shots.length;s.traces=s.layout.live.reduce((a,l)=>a+l.length,0);
   s.layout.stations.forEach((r,i)=>{if(!r.bed)return;r.z=bedDepth(c,y,r.x);if(!(r.z>0))throw Error('Receiver '+(i+1)+' at '+fmt(r.x,5)+' m needs water above it.');});
@@ -64,7 +65,12 @@
   if(rays)return raySettings(s,vmin,smin);
   // A margin covers thin extremes missed by the coarse scan.
   s.relaxation=s.q.mode==='off'?null:elasticRelaxation(s.freq);
-  s.point=pointed()?wavePointPlan({elastic:s.elastic,vmin:s.elastic?smin:vmin,vmax:vmax*1.05,freq:s.freq,record:s.record}):null;s.runs=s.shots*(s.point?s.point.fades.length:1);
+  s.point=null;
+  if(pointed()){
+   const [slow,fast]=s.elastic?fold.slice(2):fold;if(!(slow>0))throw Error('Shear wave fronts fold in this model because delta is well above epsilon. Point sources do not cover that. Set Spreading to 2D, or use acoustic waves.');
+   s.point=wavePointPlan({elastic:s.elastic,vmin:Math.sqrt(slow),vmax:Math.sqrt(fast)*1.05,freq:s.freq,record:s.record});if(s.point.error>.02)throw Error('The slowest and fastest waves are too far apart for a point source over this record. Shorten the record, or set Spreading to 2D.');
+  }
+  s.runs=s.shots*(s.point?s.point.fades.length:1);
   s.plan=wavePlan({width,depth,dx:c.dx,vmin:(s.elastic?smin:vmin)*k*.98,vmax:vmax*k*1.05*(s.relaxation?Math.sqrt(s.relaxation.factor(s.q.mode==='uniform'&&!c.customBodies?.some(b=>b.qp)?s.q.qp:10)[0]):1),freq:s.freq,record:s.record,sample:s.sample,side:s.side,free:s.free,shots:s.runs,aniso:!s.elastic&&anisotropic(c),elastic:s.elastic,seabed,tilt:c.anisoMode==='TTI',lossy:!!s.relaxation});
   s.plan.point=!!s.point&&s.elastic;
   if(!zero){
@@ -91,7 +97,7 @@
  // Automatic leaves software adapters alone, because the CPU engine is faster.
  const onGPU=()=>$('waveDevice').value==='GPU'||$('waveDevice').value==='Automatic'&&gpuReady;
  async function probe(){if(!gpuReady&&await engineRealGPU().catch(()=>false)){gpuReady=true;describe();}}
- const threads=s=>Math.max(1,Math.min(s.runs,cpuCount())),canPoint=()=>$('waveMode').value==='shot'&&!(!!D&&anisotropic(D.c))&&!(elasticOn()&&$('waveQ').value!=='off'),pointed=()=>!!D&&canPoint()&&$('waveShape').value==='point';
+ const threads=s=>Math.max(1,Math.min(s.runs,cpuCount())),canPoint=()=>$('waveMode').value==='shot'&&!(elasticOn()&&$('waveQ').value!=='off'),pointed=()=>!!D&&canPoint()&&$('waveShape').value==='point';
  function describe(){
   if(workers.length)return;
   try{
@@ -189,7 +195,7 @@
     const o=shots[k];for(let i=0;i<m.traces.length;i++)o.traces[i]+=w*m.traces[i];if(!o.movie.length){if(m.movie.length)Object.assign(o,{movie:m.movie.map(f=>({...f,data:f.data.map(v=>v*film)}))});}else m.movie.forEach((f,n)=>{const a=o.movie[n].data;for(let i=0;i<a.length;i++)a[i]+=film*f.data[i];});};
    let begun=performance.now(),note='',done=false;const count=threads(s);
    if(onGPU())try{
-    const material=zero||{vp,rho},solve=p.elastic?q=>waveSolveElastic(q.fade?{...p,fade:q.fade}:p,model,q):p.aniso?q=>waveSolveAniso(p,material.vp,material.rho,q):q=>waveSolve(q.fade?{...p,fade:q.fade}:p,material.vp,material.rho,q),halt=()=>{if(id!==job)throw Error('Cancelled');};
+    const material=zero||{vp,rho},solve=p.elastic?q=>waveSolveElastic(q.fade?{...p,fade:q.fade}:p,model,q):p.aniso?q=>waveSolveAniso(q.fade?{...p,fade:q.fade}:p,material.vp,material.rho,q):q=>waveSolve(q.fade?{...p,fade:q.fade}:p,material.vp,material.rho,q),halt=()=>{if(id!==job)throw Error('Cancelled');};
     status('Preparing the GPU');await new Promise(r=>setTimeout(r,20));
     const r=await waveGPURun(p.elastic?'elastic':p.aniso?'aniso':'acoustic',p,(q,made)=>solve({...aniso,...(zero?{reflect:zero.reflect}:{}),...q,prepare:true,made}),Array.from({length:s.runs},(_,j)=>runOf(j)),f=>{$('waveProgress').value=.05+.95*f;status('Propagating waves '+Math.round(100*f)+'% on the GPU'+(s.shots>1?' / '+s.shots+' shots':''));},halt);
     halt();r.results.forEach((m,j)=>{if(s.point)m.blended=true;collect(j,m);});done=true;gpuSpeed=Math.max(1e7,p.cells*p.nt*s.runs*rate[kind(p)]/rate.acoustic/((performance.now()-begun)/1000));

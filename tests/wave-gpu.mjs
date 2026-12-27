@@ -21,9 +21,13 @@ const out=await p.evaluate(async()=>{
    const q=wavePlan({...base,vmax:3200,free,aniso:true}),vp=fill(q,(x,z)=>deep(x,z)?2600:1500),rho=fill(q,(x,z)=>deep(x,z)?2.3:1),aniso={eps:fill(q,(x,z)=>deep(x,z)?.2:0),delta:fill(q,(x,z)=>deep(x,z)?.08:0),dip:tilt?fill(q,(x,z)=>deep(x,z)?.4:0):null};
    if(free||tilt)await compare((tilt?'TTI':'VTI')+', '+(free?'free surface':'absorbing top'),'aniso',q,o=>waveSolveAniso(q,vp,rho,{...aniso,...o}),[{shot:{x:q.nx>>1,z:3},receivers:spread(q,4),frames:12},{shot:{x:20.5,z:4},receivers:spread(q,4)}]);
   }
-  for(const [name,type,z] of [['Elastic point source','explosion',3],['Elastic point source, force on top','force',0]]){
-   if(!free&&type==='force')continue;const q={...wavePlan({...base,width:300,depth:220,vmin:800,vmax:2700,freq:6,record:.36,free,elastic:true}),point:true},wet=type==='explosion'&&free,signature=wavePointSource(q,type==='force'),mid=q.nx>>1;
-   const model=elasticModel(q,(i,z)=>{const d=z>90+i*q.h*.1;return wet&&!d?elasticMaterial(1500,0,1000):elasticMaterial(d?2600:1600,d?1400:800,d?2300:1900)});
+  for(const tilt of [false,true])if(free){
+   const q=wavePlan({...base,vmax:3200,free,aniso:true}),vp=fill(q,(x,z)=>deep(x,z)?2600:1500),rho=fill(q,(x,z)=>deep(x,z)?2.3:1),aniso={eps:fill(q,(x,z)=>deep(x,z)?.2:0),delta:fill(q,(x,z)=>deep(x,z)?.08:0),dip:tilt?fill(q,(x,z)=>deep(x,z)?.4:0):null},signature=wavePointSource(q);
+   await compare((tilt?'TTI':'VTI')+' point source','aniso',q,({fade,...o})=>waveSolveAniso({...q,fade},vp,rho,{...aniso,...o}),[{shot:{x:q.nx>>1,z:3},receivers:spread(q,4),frames:12,fade:3e-7,signature},{shot:{x:20.5,z:4},receivers:spread(q,4),fade:5e-6,signature}]);
+  }
+  for(const [name,type,z,tilt] of [['Elastic point source','explosion',3],['Elastic point source, force on top','force',0],['Elastic TTI point source','explosion',3,true],['Elastic TTI point source, force on top','force',0,true]]){
+   if(!free&&type==='force')continue;const q={...wavePlan({...base,width:300,depth:220,vmin:800,vmax:tilt?3200:2700,freq:6,record:.36,free,elastic:true,tilt}),point:true},wet=type==='explosion'&&free,signature=wavePointSource(q,type==='force'),mid=q.nx>>1;
+   const model=elasticModel(q,(i,z)=>{const d=z>90+i*q.h*.1;return wet&&!d?elasticMaterial(1500,0,1000):elasticMaterial(d?2600:1600,d?1400:800,d?2300:1900,{eps:tilt&&d?.15:0,delta:tilt&&d?.06:0,dip:tilt&&d?.35:0})});
    await compare(name+', '+(free?'free surface':'absorbing top'),'elastic',q,o=>waveSolveElastic({...q,fade:o.fade},model,o),[{shot:{x:mid,z,type},receivers:spread(q,1),frames:8,fade:1e-6,signature},{shot:{x:mid/2+.4,z,type},receivers:spread(q,z?0:2),fade:2e-5,signature}]);
   }
   for(const [name,tilt,lossy,type,z] of [['Elastic',false,false,'explosion',3],['Elastic, force on top',false,false,'force',0],['Elastic TTI',true,false,'explosion',4],['Elastic with attenuation',false,true,'force',2],['Elastic TTI with attenuation, force on top',true,true,'force',0]]){

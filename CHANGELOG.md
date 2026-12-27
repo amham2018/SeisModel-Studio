@@ -1,12 +1,15 @@
 # Changelog
 
-## v10.21.0 — Point sources for elastic waves
+## v10.21.0 — Point sources for elastic waves and anisotropic models
 
-- **Spreading: 3D, point source** now works for **elastic** shot gathers. P, S, converted and surface waves get the amplitudes and shapes of a real 3D shot over the section, for pressure, vertical and horizontal velocity.
-- The source is an explosion or a vertical force in newtons. It takes 5 to 14 runs in 2D per shot, on the CPU or the GPU.
-- On the same grid it differs from the full 3D elastic engine by 0.3% on land and by 0.6 to 1.5% at a seabed.
+- **Spreading: 3D, point source** now works for **elastic** shot gathers. P, S, converted and surface waves get the amplitudes and shapes of a real 3D shot over the section, for pressure, vertical and horizontal velocity. The source is an explosion or a vertical force in newtons.
+- It also works in **VTI and TTI** models, for acoustic and elastic waves.
+- An elastic shot takes 5 to 14 runs in 2D, on the CPU or the GPU. On the same grid it differs from the full 3D elastic engine by 0.3% on land and by 0.6 to 1.5% at a seabed.
+- Against exact 3D solutions of uniform anisotropic rock the misfit is 0.2 to 1.2% for acoustic waves, and 0.2 to 2.9% for elastic waves.
+- Very rough elastic rock can let grid-scale ripples grow in a point source run. The run is then repeated with a filter on them.
+- Elastic models where delta is well above epsilon can fold the shear wave fronts. The method does not cover them, and the window says so.
+- It is not offered with attenuation.
 - SEG-Y text headers of elastic shots now name the source. Before, the line was cut off.
-- It is not offered with attenuation or in anisotropic models.
 
 ## v10.20.0 — 3D waves from a few 2D runs
 

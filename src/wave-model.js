@@ -51,7 +51,7 @@ function waveCompiled(floats){
   const bytes=Uint8Array.from(atob(waveKernel),c=>c.charCodeAt(0));
   const kernels=new WebAssembly.Instance(new WebAssembly.Module(bytes),{env:{memory}}).exports;
   let next=start;
-  return {velocity:kernels.velocity,fading:kernels.fading,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,absorb:kernels.absorb,elasticDiff:kernels.elasticDiff,sideWave:kernels.sideWave,sideShear:kernels.sideShear,sideStress:kernels.sideStress,elasticVelocity:kernels.elasticVelocity,elasticStress:kernels.elasticStress,elasticAbsorb:kernels.elasticAbsorb,...Object.fromEntries(['Strain','Hooke','Times','Between','Memory'].map(k=>['elastic'+k,kernels['elastic'+k]])),array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
+  return {velocity:kernels.velocity,fading:kernels.fading,pressure:kernels.pressure,anisoVelocity:kernels.anisoVelocity,anisoPressure:kernels.anisoPressure,anisoFade:kernels.anisoFade,absorb:kernels.absorb,elasticDiff:kernels.elasticDiff,sideWave:kernels.sideWave,sideShear:kernels.sideShear,sideStress:kernels.sideStress,ripple:kernels.ripple,lessen:kernels.lessen,elasticVelocity:kernels.elasticVelocity,elasticStress:kernels.elasticStress,elasticAbsorb:kernels.elasticAbsorb,...Object.fromEntries(['Strain','Hooke','Times','Between','Memory'].map(k=>['elastic'+k,kernels['elastic'+k]])),array(n){const a=new Float32Array(memory.buffer,next,n);next+=Math.ceil(n/4)*16;return a;}};
  }catch{return null;}
 }
 
@@ -184,27 +184,30 @@ const waveSpread=[[0,.5],...[1225,-245,49,-5].flatMap((c,m)=>[[2*m+1,c/4096],[-2
 // dip: bedding dip in radians, positive when beds deepen with x. The symmetry axis is normal to
 // the beds and vp is the velocity along it. The spatial operators are discretely adjoint and the
 // stiffness is positive, so the energy cannot grow for any dip field.
-function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true,prepare=false},progress=()=>{}){
- const {nx,nz,h,dt,every,ns,nt,lead,freq,free}=p,n=waveLimits.anisoPml,H=4,low=free?1:0;
+// p.fade and signature: one of the runs that add up to a point source, see wave-point.js. The line lies in the plane across the axis.
+function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,signature=null,shot=null,reflect=null,receiverZ,receivers=null,frames=0,compiled=true,prepare=false},progress=()=>{}){
+ const {nx,nz,h,dt,every,ns,nt,lead,freq,free,fade=0}=p,n=waveLimits.anisoPml,H=4,low=free?1:0;
  if(!p.aniso)throw Error('Plan the run for anisotropy.');
  for(const a of [vp,rho,eps,delta,dip||vp,reflect||vp])if(a.length!==nx*nz)throw Error('Model does not match the grid.');
  const spread=waveReceivers(receivers,receiverZ,nx,nz,low);
  if(!!shot===!!reflect||shot&&!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=low&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
- const kernel=compiled&&!prepare?waveCompiled(11*N+4*(X+Z)+4*20*(X+Z)+256):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
- const K=array(N),B=array(N),E=array(N),G=array(N),C=array(N),Q=array(N),O=array(N).fill(1),tilt=!!dip?.some(v=>v);
+ const kernel=compiled&&!prepare?waveCompiled((fade?14:11)*N+4*(X+Z)+4*20*(X+Z)+256):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
+ const K=array(N),B=array(N),E=array(N),G=array(N),C=array(N),Q=array(N),O=array(N).fill(1),[Un,Fa,Fb]=fade&&!prepare?[0,0,0].map(()=>array(N)):[O],soft=fade&&prepare?new Float32Array(N):null,tilt=!!dip?.some(v=>v);
  let vmax=0;
  for(let i=0;i<X;i++)for(let j=0;j<Z;j++){
   const mi=Math.max(0,Math.min(nx-1,i-n)),mj=Math.max(0,Math.min(nz-1,j-top)),q=mi*nz+mj,v=vp[q],d=rho[q],k=at(i,j);
   // Turn the axis upright outside the model. Absorbing layers can be unstable in tilted media.
-  const out=Math.max(0,1-Math.max(n-i,i-(X-1-n),free?0:n-j,j-(Z-1-n),0)/(n-20)),fade=out*out*(3-2*out),b=delta[q];let e=eps[q];
+  const out=Math.max(0,1-Math.max(n-i,i-(X-1-n),free?0:n-j,j-(Z-1-n),0)/(n-20)),rise=out*out*(3-2*out),b=delta[q];let e=eps[q];
   if(!(v>0&&d>0&&Number.isFinite(v*d)))throw Error('Invalid velocity or density.');
   if(!(b>-.5&&e>=b-1e-6&&e<2))throw Error('Anisotropic waves need −0.5 < delta ≤ epsilon < 2.');
   // Elliptical anisotropy next to the source avoids a spurious slow shear event.
   if(shot){const u=Math.min(1,Math.hypot(mi-shot.x,mj-shot.z)/15);e=b+(e-b)*u*u*(3-2*u);}
   K[k]=d*v*v*dt/h;B[k]=dt/(h*d);E[k]=1+2*Math.max(e,b);G[k]=Math.sqrt(1+2*b);
-  const angle=dip&&!(free&&!mj)?dip[q]*fade:0;C[k]=Math.cos(angle);Q[k]=Math.sin(angle);
+  const angle=dip&&!(free&&!mj)?dip[q]*rise:0;C[k]=Math.cos(angle);Q[k]=Math.sin(angle);
   vmax=Math.max(vmax,v*Math.sqrt(Math.max(1,E[k])));
+  // Half of the new and the old horizontal stress drive the strain across the line.
+  if(soft)soft[k]=v*v*dt/2;else if(fade){const s=fade*v*v*dt/2,q=1/(1+s*E[k]);K[k]*=q;Un[k]=1+s*(E[k]-G[k]*G[k]);Fa[k]=(1-s*E[k])*q;Fb[k]=2*s*G[k]*q;}
  }
  if(vmax*dt/h*Math.SQRT2*.8653>=1)throw Error('Unstable time step.');
  // Convolutional layers on the outer 20 nodes, where the symmetry axis is vertical.
@@ -214,7 +217,7 @@ function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,rece
  const strips=[[0,L,0,Z,S],[X-L,X,0,Z,S],[0,X,Z-L,Z,1],...(free?[]:[[0,X,0,L,1]])].map(r=>[r,array((r[1]-r[0])*(r[3]-r[2])),array((r[1]-r[0])*(r[3]-r[2]))]);
  const absorb=(pressure,l0,l1,m0,m1)=>{for(const [[i0,i1,j0,j1,D],y0,y1] of strips){
   if(l1<=i0||l0>=i1||m1<=j0||m0>=j1)continue;
-  const [f,t,v,m,g,l]=pressure?D===1?[W,P,R,K,G,O]:[U,P,R,K,E,G]:D===1?[R,W,W,B,O,O]:[P,U,U,B,O,O],y=pressure?y0:y1,[a,b]=D===1?tz:tx;
+  const [f,t,v,m,g,l]=pressure?D===1?[W,P,R,K,G,Un]:[U,P,R,K,E,G]:D===1?[R,W,W,B,O,O]:[P,U,U,B,O,O],y=pressure?y0:y1,[a,b]=D===1?tz:tx;
   if(kernel)kernel.absorb(S,i0,i1,j0,j1,D,...[f,t,v,m,g,l,y,a,b].map(q=>q.byteOffset));
   else for(let i=i0,q=0;i<i1;i++)for(let j=j0;j<j1;j++,q++){const k=at(i,j),e=D===1?j:i;y[q]=b[e]*y[q]+a[e]*(D===1?dz(f,k):dx(f,k));t[k]-=m[k]*g[k]*y[q];if(v!==t)v[k]-=m[k]*l[k]*y[q];}
  }};
@@ -231,10 +234,12 @@ function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,rece
  const map=new Map(),put=(i,j,g)=>{for(const [a,x] of waveSpread)for(const [b,z] of waveSpread){let l=j+b,s=1;if(free&&l<0){l=-l;s=-1;}if(free&&!l||l<0||l>=Z||i+a<0||i+a>=X)continue;const k=at(i+a,l);map.set(k,(map.get(k)||0)+s*x*z*g);}};
  if(shot)for(const [i,w] of waveTaps(shot.x)){const k=at(i+n,shot.z+top);put(i+n,shot.z+top,w*K[k]*B[k]/dt);}
  else for(let i=0;i<nx;i++)for(let j=low;j<nz;j++){const r=reflect[i*nz+j];if(r)put(i+n,j+top,2*r*vp[i*nz+j]*dt/h);}
+ // On the GPU the shader works out the fade, so its share of the source comes here.
+ if(soft)for(const [k,g] of map)map.set(k,g/(1+fade*soft[k]*E[k]));
  const source=[...map].map(([k,g])=>[k,g,g*(E[k]+G[k])/(1+G[k])]);
  if(prepare){
-  const pulse=t=>{const time=(t+.5-lead)*dt,y=(Math.PI*freq*time)**2;return y>=60||t>=nt?0:shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);},side=2*L*Z,deep=2*L*X;
-  return {X,Z,S,N,L,wide:2*L,n,top,free,nt,lead,step,mx,mz,gap,pulse,own:[...['P','R','U','W','E'].map(k=>[k,N]),['e0',side],['e1',deep],['e2',side],['e3',deep]],start:{E},shared:{K,B,G,C,Q,xa0:tx[0],xb0:tx[1],za0:tz[0],zb0:tz[1]},points:[points.map(q=>q.map(([k,w])=>['R',k,w]))],source:source.flatMap(([k,g,e])=>[['R',k,g],['P',k,e]])};
+  const pulse=t=>{if(signature)return t<nt?signature[t]:0;const time=(t+.5-lead)*dt,y=(Math.PI*freq*time)**2;return y>=60||t>=nt?0:shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);},side=2*L*Z,deep=2*L*X;
+  return {X,Z,S,N,L,wide:2*L,n,top,free,nt,lead,step,mx,mz,gap,pulse,own:[...['P','R','U','W','E'].map(k=>[k,N]),['e0',side],['e1',deep],['e2',side],['e3',deep],...(fade?[['fade',4]]:[])],start:{E,...(fade?{fade:Float32Array.of(fade,0,0,0)}:{})},shared:{K,B,G,C,Q,xa0:tx[0],xb0:tx[1],za0:tz[0],zb0:tz[1],...(fade?{soft}:{})},points:[points.map(q=>q.map(([k,w])=>['R',k,w]))],source:source.flatMap(([k,g,e])=>[['R',k,g],['P',k,e]])};
  }
  for(let t=0;t<=nt;t++){
   const s=t-lead;
@@ -252,14 +257,15 @@ function waveSolveAniso(p,vp,rho,{eps,delta,dip=null,shot=null,reflect=null,rece
   }
   absorb(false,i0,i1,j0,j1);
   if(free)for(let i=0;i<X;i++){const k=at(i,0);for(let e=1;e<=H;e++){U[k-e]=-U[k+e];W[k-e]=W[k+e];}}
-  if(kernel)kernel.anisoPressure(S,i0,i1,j0,j1,tilt?1:0,...[P,R,U,W,K,E,G,C,Q].map(a=>a.byteOffset));
+  if(fade){if(kernel)kernel.anisoFade(S,i0,i1,j0,j1,...[P,R,Fa,Fb].map(a=>a.byteOffset));else for(let i=i0;i<i1;i++)for(let j=j0;j<j1;j++){const k=at(i,j);R[k]-=Fb[k]*P[k];P[k]*=Fa[k];}}
+  if(kernel)kernel.anisoPressure(S,i0,i1,j0,j1,tilt?1:0,...[P,R,U,W,K,E,G,C,Q,Un].map(a=>a.byteOffset));
   else for(let i=i0;i<i1;i++)for(let j=j0;j<j1;j++){
    const k=at(i,j),x=gx(C,U,k)+gz(Q,U,k),y=gz(C,W,k)-gx(Q,W,k);
-   P[k]-=K[k]*(E[k]*x+G[k]*y);R[k]-=K[k]*(G[k]*x+y);
+   P[k]-=K[k]*(E[k]*x+G[k]*y);R[k]-=K[k]*(G[k]*x+Un[k]*y);
   }
   absorb(true,i0,i1,j0,j1);
   const time=(t+.5-lead)*dt,y=(Math.PI*freq*time)**2;
-  if(y<60){const w=shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);for(const [k,g,e] of source){R[k]+=g*w;P[k]+=e*w;}}
+  if(signature?signature[t]:y<60){const w=signature?signature[t]:shot?time*Math.exp(-y):(1-2*y)*Math.exp(-y);for(const [k,g,e] of source){R[k]+=g*w;P[k]+=e*w;}}
   if(t%50===0)progress(t/nt);
  }
  waveTimeCorrection(traces,ns,p.sample,dt,freq*4);
@@ -294,4 +300,4 @@ function waveSegy(traces,ns,sample,lines){
  });
  return b;
 }
-function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveTaps+waveReceivers+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+elasticTilt+elasticRelaxation+waveSolveElastic+'\nself.onmessage=({data:m})=>{try{const f=v=>self.postMessage({progress:v}),r=m.plan.elastic?waveSolveElastic(m.plan,m.model,m.options,f):(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f);self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}
+function waveWorkerSource(){return 'const waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';'+waveCompiled+waveTimeCorrection+waveTaps+waveReceivers+waveSolve+'const waveSpread='+JSON.stringify(waveSpread)+';'+waveSolveAniso+elasticTilt+elasticAcross+elasticRelaxation+waveSolveElastic+'\nself.onmessage=({data:m})=>{try{const f=v=>self.postMessage({progress:v}),r=m.plan.elastic?waveSolveElastic(m.plan,m.model,m.options,f):(m.plan.aniso?waveSolveAniso:waveSolve)(m.plan,m.vp,m.rho,m.options,f);self.postMessage(r,[r.traces.buffer,...r.movie.map(f=>f.data.buffer)])}catch(e){self.postMessage({error:e.message})}};';}

@@ -41,7 +41,7 @@ jobs:
       fail-fast: false
       matrix:
         tests:
-          - tests/wave-volume-elastic.mjs tests/wave-volume-elastic-layers.mjs tests/wave-volume-elastic-window.mjs tests/wave-point.mjs tests/wave-point-elastic.mjs tests/wave-point-window.mjs
+          - tests/wave-volume-elastic.mjs tests/wave-volume-elastic-layers.mjs tests/wave-volume-elastic-window.mjs tests/wave-point.mjs tests/wave-point-elastic.mjs tests/wave-point-anisotropic.mjs tests/wave-point-window.mjs
           - tests/wave-volume.mjs tests/wave-volume-browser.mjs tests/wave-volume-shots.mjs tests/volume-imaging.mjs tests/wave-volume-image.mjs tests/wave-volume-gpu.mjs tests/wave-volume-gpu-window.mjs tests/wave-gpu.mjs tests/wave-gpu-window.mjs tests/wave-gpu-method.mjs
     steps:
       - uses: actions/checkout@v5

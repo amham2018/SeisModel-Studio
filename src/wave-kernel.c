@@ -84,22 +84,22 @@ void anisoVelocity(int S,int i0,int i1,int j0,int j1,int t,R P,R Q,F U,F W,R B,R
  }
 }
 __attribute__((export_name("anisoPressure")))
-void anisoPressure(int S,int i0,int i1,int j0,int j1,int t,F P,F Q,R U,R W,R K,R E,R G,R Co,R Si){
+void anisoPressure(int S,int i0,int i1,int j0,int j1,int t,F P,F Q,R U,R W,R K,R E,R G,R Co,R Si,R Un){
  for(int i=i0;i<i1;i++){
   const long o=(long)(i+H)*S+H;
-  F p=P+o;F q=Q+o;R u=U+o;R w=W+o;R k=K+o;R e=E+o;R g=G+o;R c=Co+o;R s=Si+o;
+  F p=P+o;F q=Q+o;R u=U+o;R w=W+o;R k=K+o;R e=E+o;R g=G+o;R c=Co+o;R s=Si+o;R n=Un+o;
   if(t){
    #pragma clang loop vectorize(assume_safety)
    for(int j=j0;j<j1;j++){
     const float m=k[j],x=PX(c,u)+PZ(s,u),y=PZ(c,w)-PX(s,w);
-    const float v=p[j]-m*(e[j]*x+g[j]*y),z=q[j]-m*(g[j]*x+y);
+    const float v=p[j]-m*(e[j]*x+g[j]*y),z=q[j]-m*(g[j]*x+n[j]*y);
     p[j]=CLEAN(v);q[j]=CLEAN(z);
    }
   }else{
    #pragma clang loop vectorize(assume_safety)
    for(int j=j0;j<j1;j++){
     const float m=k[j],x=DX(u),y=DZ(w);
-    const float v=p[j]-m*(e[j]*x+g[j]*y),z=q[j]-m*(g[j]*x+y);
+    const float v=p[j]-m*(e[j]*x+g[j]*y),z=q[j]-m*(g[j]*x+n[j]*y);
     p[j]=CLEAN(v);q[j]=CLEAN(z);
    }
   }
@@ -258,13 +258,39 @@ void sideShear(int S,int i0,int i1,int j0,int j1,F U,F C,R X,R P,R K,R M,float f
 }
 // Strain E and stress Y across the line, and what they add to the stresses in the plane. Q turns from the old sum into N.
 __attribute__((export_name("sideStress")))
-void sideStress(int S,int i0,int i1,int j0,int j1,F A,F B,F Y,F Q,F E,R N,R X,R Z,R k12,R k13,R s12,R s13,R s22,R r,float f){
+void sideStress(int S,int i0,int i1,int j0,int j1,F A,F B,F Y,F Q,F E,R N,R X,R Z,R k12,R k13,R s12,R s13,R s22,R r,R T0,float f){
  for(int i=i0;i<i1;i++){
-  const long o=(long)(i+H)*S+H;F a=A+o;F b=B+o;F y=Y+o;F q=Q+o;F e=E+o;R n=N+o;R x=X+o;R z=Z+o;R c=k12+o;R d=k13+o;R l=s12+o;R m=s13+o;R h=s22+o;R g=r+o;
+  const long o=(long)(i+H)*S+H;F a=A+o;F b=B+o;F y=Y+o;F q=Q+o;F e=E+o;R n=N+o;R x=X+o;R z=Z+o;R c=k12+o;R d=k13+o;R l=s12+o;R m=s13+o;R h=s22+o;R g=r+o;R k=T0+o;
   #pragma clang loop vectorize(assume_safety)
   for(int j=j0;j<j1;j++){
-   const float w=f*g[j],s=q[j]+y[j]+n[j],v=(y[j]+c[j]*x[j]+d[j]*z[j]-h[j]*w*s)/(1+h[j]*w),t=-w*(s+v);
+   const float w=f*g[j],s=q[j]+y[j]+n[j],v=(y[j]+c[j]*x[j]+d[j]*z[j]+k[j]-h[j]*w*s)/(1+h[j]*w),t=-w*(s+v);
    e[j]=t;y[j]=CLEAN(v);a[j]+=l[j]*t;b[j]+=m[j]*t;q[j]=CLEAN(n[j]);
   }
+ }
+}
+// Point source: the fade of the horizontal stress P and its share in the vertical stress Q.
+__attribute__((export_name("anisoFade")))
+void anisoFade(int S,int i0,int i1,int j0,int j1,F P,F Q,R Ka,R Kb){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;F p=P+o;F q=Q+o;R a=Ka+o;R b=Kb+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++){q[j]-=b[j]*p[j];p[j]*=a[j];}
+ }
+}
+// Eighth difference of F into O along D over 256: 1 for a ripple from node to node, near 0 for waves the grid resolves.
+__attribute__((export_name("ripple")))
+void ripple(int S,int i0,int i1,int j0,int j1,R F0,F O,int D){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;R f=F0+o;F t=O+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++)t[j]=(70*f[j]-56*(f[j+D]+f[j-D])+28*(f[j+2*D]+f[j-2*D])-8*(f[j+3*D]+f[j-3*D])+f[j+4*D]+f[j-4*D])*.00390625f;
+ }
+}
+__attribute__((export_name("lessen")))
+void lessen(int S,int i0,int i1,int j0,int j1,F O,R A,float s){
+ for(int i=i0;i<i1;i++){
+  const long o=(long)(i+H)*S+H;F f=O+o;R a=A+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int j=j0;j<j1;j++)f[j]-=s*a[j];
  }
 }

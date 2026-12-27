@@ -35,15 +35,29 @@ function elasticRelaxation(freq){
 // Material for elasticModel: [stiffness, density, stiffness loss]. qp and qs of 0 mean no attenuation.
 function elasticMaterial(vp,vs,rho,{eps=0,delta=0,dip=0,qp=0,qs=0,relaxation=null}={}){
  let c=elasticStiffness(vp,vs,rho,eps,delta),l=null;
+ // Stiffness of the stress across the line, for point sources. Thomsen's gamma is not part of the models and taken as 0.
+ const side=elasticAcross([c[0]-2*c[3],c[1],0],dip).concat(c[0],c[3]);
  if(relaxation&&(qp||qs)){
   // Pure shear carries 1/Qs and the rest 1/Qp. Qs is raised where loss in compression would turn negative.
   const [c11,c13,c33,c55]=c,[fp,tp]=relaxation.factor(qp);let [fs,ts]=relaxation.factor(vs?qs:0);
   if(c55)ts=Math.min(ts,tp*(c13+2*c55+Math.sqrt(c11*c33))/(2*c55));
   const mix=(p,s)=>[p*c11,p*(c13+2*c55)-2*s*c55,p*c33,s*c55];c=mix(fp,c55?fs:fp);l=mix(tp,ts);
  }
- return [dip?elasticTilt(c,dip):c,rho,l&&(dip?elasticTilt(l,dip):l),dip];
+ return [dip?elasticTilt(c,dip):c,rho,l&&(dip?elasticTilt(l,dip):l),dip,side];
 }
 // Long-wave equivalent of thin horizontal layers (Backus, 1962). rows: stiffness of equal parts.
+// Rotates the stiffnesses c12, c23 and c25 that link stress across the plane to strain in it.
+function elasticAcross([a,b,d],dip){const c=Math.cos(dip),s=Math.sin(dip);return [a*c*c+b*s*s-2*c*s*d,a*s*s+b*c*c+2*c*s*d,c*s*(a-b)+d*(c*c-s*s)];}
+// Their average over thin layers, with continuous traction, like elasticAverage. rows: [stiffness, [c12, c23, c25, c22]].
+function elasticAcrossAverage(rows){
+ const n=rows.length,solid=rows.every(([c])=>c[3]),I=[0,0,0],X=[0,0],Y=[0,0];let t12=0,t22=0;
+ for(const [[,c13,c33,c55,c15=0,c35=0],[c12,c23,c25,c22]] of rows){
+  const d=c33*c55-c35*c35,a=solid?c55/d:1/c33,b=solid?-c35/d:0,e=solid?c33/d:0,x=c13*a+c15*b,x5=c13*b+c15*e,y=c23*a+c25*b,y5=c23*b+c25*e;
+  I[0]+=a/n;I[1]+=b/n;I[2]+=e/n;X[0]+=x/n;X[1]+=x5/n;Y[0]+=y/n;Y[1]+=y5/n;t12+=(c12-x*c23-x5*c25)/n;t22+=(c22-y*c23-y5*c25)/n;
+ }
+ const d=I[0]*I[2]-I[1]*I[1],a=solid?I[2]/d:1/I[0],b=solid?-I[1]/d:0,e=solid?I[0]/d:0,c23=Y[0]*a+Y[1]*b,c25=Y[0]*b+Y[1]*e;
+ return [t12+X[0]*c23+X[1]*c25,c23,c25,t22+Y[0]*c23+Y[1]*c25];
+}
 function elasticAverage(rows){
  const n=rows.length;let i33=0,i55=0,r=0,a=0;
  if(rows.some(c=>c[4]||c[5])&&rows.every(c=>c[3])){
@@ -63,14 +77,15 @@ function elasticAverage(rows){
 // Tilted models add c15, c35, the shear stiffness at the nodes (n55) and dip. Lossy models add l11, l13 and so on.
 function elasticModel(p,material,parts=4,column=null){
  const tensor=k=>[k+'11',k+'13',k+'33',k+'55'].concat(p.tilt?[k+'15',k+'35',k==='c'?'n55':'m55']:[]);
- const m=Object.fromEntries([...tensor('c'),'rho','rhoz',...(p.lossy?tensor('l'):[]),...(p.tilt?['dip']:[]),...(p.point?['c66']:[])].map(k=>[k,new Float32Array(p.nx*p.nz)])),half=parts/2;
+ const m=Object.fromEntries([...tensor('c'),'rho','rhoz',...(p.lossy?tensor('l'):[]),...(p.tilt?['dip']:[]),...(p.point?['c66',...(p.tilt?['c44','c12','c23','c25','c22']:[])]:[])].map(k=>[k,new Float32Array(p.nx*p.nz)])),half=parts/2;
  const fill=i=>{
   const all=[];for(let q=0;q<parts*p.nz+parts;q++)all.push(material(i,Math.max(0,(q+.5-half)/parts*p.hz)));
   for(let j=0;j<p.nz;j++){
    const k=i*p.nz+j,node=all.slice(j*parts,(j+1)*parts),below=all.slice(j*parts+half,(j+1)*parts+half),e=elasticAverage(node.map(r=>r[0]));
    m.c11[k]=e[0];m.c13[k]=e[1];m.c33[k]=e[2];m.rho[k]=node.reduce((a,r)=>a+r[1],0)/parts;
    m.c55[k]=elasticAverage(below.map(r=>r[0]))[3];m.rhoz[k]=below.reduce((a,r)=>a+r[1],0)/parts;
-   if(p.point)m.c66[k]=node.reduce((a,r)=>a+r[0][3],0)/parts;
+   if(p.point)m.c66[k]=node.reduce((a,r)=>a+r[4][4],0)/parts;
+   if(p.point&&p.tilt){const v=elasticAcrossAverage(node.map(r=>[r[0],r[4]]));m.c12[k]=v[0];m.c23[k]=v[1];m.c25[k]=v[2];m.c22[k]=v[3];m.c44[k]=below.every(r=>r[4][4])?parts/below.reduce((a,r)=>a+1/r[4][4],0):0;}
    if(p.tilt){m.c15[k]=e[4]||0;m.c35[k]=e[5]||0;m.n55[k]=e[3];m.dip[k]=node.reduce((a,r)=>a+(r[3]||0),0)/parts;}
    if(p.lossy){
     // Loss of the averaged medium: its change when every part gives up a small share of its loss.
@@ -86,21 +101,21 @@ function elasticModel(p,material,parts=4,column=null){
 // Returns pressure, vertical (positive down) and horizontal particle velocity, one block after another.
 function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compiled=true,firm=0,signature=null,prepare=false,made=null},progress=()=>{}){
  // p.point and p.fade: one of the runs that add up to a point source, see wave-point.js. signature: its source per step.
- const edges=[{side:waveLimits.elasticDamping,base:0},{side:.03,base:0,shift:1.5},{side:1,base:1,plain:true}][firm];
+ const edges=[{side:waveLimits.elasticDamping,base:0},{side:.03,base:0,shift:1.5},{side:1,base:1,plain:true}][Math.min(firm,2)];
  const {nx,nz,h,hz,dt,every,ns,nt,lead,freq,free,tilt=false,lossy=false,point=false,fade=0}=p,L=20,n=tilt?waveLimits.anisoPml:L,H=4,general=tilt||lossy||point,{c11,c13,c33,c55,rho,rhoz}=model,force=shot?.type==='force';
  for(const a of [c11,c13,c33,c55,rho,rhoz])if(a?.length!==nx*nz)throw Error('Model does not match the grid.');
  const spread=waveReceivers(receivers,receiverZ,nx,nz,0),count=spread.length;
  if(!shot||!(Number.isInteger(shot.z)&&shot.x>=0&&shot.x<=nx-1&&shot.z>=(free&&!force?1:0)&&shot.z<nz))throw Error('Source is outside the model.');
  const top=free?0:n,X=nx+2*n,Z=nz+top+n,S=Z+2*H,N=(X+2*H)*S,at=(i,j)=>(i+H)*S+j+H;
- if(point&&(tilt||lossy))throw Error('Point sources need an isotropic model without attenuation.');
+ if(point&&lossy)throw Error('Point sources need a model without attenuation.');
  if(made)return made.aim(shot,spread,fade);
- const kernel=compiled&&!prepare?waveCompiled((11+(point?21:0)+(general?4:0)+(tilt?6:0)+(lossy?16:0)+(tilt&&lossy?3:0))*N+14*(X+Z)+(point?8:4)*2*n*2*(X+Z)+512):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
+ const kernel=compiled&&!prepare?waveCompiled((11+(point?23+(tilt?2:0):0)+(general?4:0)+(tilt?6:0)+(lossy?16:0)+(tilt&&lossy?3:0))*N+14*(X+Z)+(point?8:4)*2*n*2*(X+Z)+512):null,array=c=>kernel?kernel.array(c):new Float32Array(c);
  const [K11,K13,K33,K55,bx,bz,A,B,T,U,W]=Array.from({length:11},()=>array(N)),q=(i,j)=>Math.max(0,Math.min(nx-1,i-n))*nz+Math.max(0,Math.min(nz-1,j-top)),g=dt/h,r=hz/h,r2=r*r;
  // Unequal spacing is an exact change of variables: T = shear stress/r, B = vertical stress/r², W = r·vz.
  const [EX,EZ,EG,unit]=general?[0,0,0,0].map(()=>array(N)):[],[s55,k15,k35,Y1,Y2,Y3]=tilt?Array.from({length:6},()=>array(N)):[],[L11,L13,L33,L55,RA,RB,RT,...memory]=lossy?Array.from({length:16},()=>array(N)):[],[t55,j15,j35]=tilt&&lossy?[0,0,0].map(()=>array(N)):[];
  if(general)unit.fill(1);
  // Point source. V: v/k over h, C and D: shear stresses over kh with the line, Y: normal stress across it, Q: their force on V.
- const [Kx,Kz,mx2,mz2,k12,k13,s12,s22,push2,half2]=point?Array.from({length:10},()=>array(N)):[];let [V,Y,C,D2,Q,QN,X1,XO,Z1,ZO,EY]=point&&!prepare?Array.from({length:11},()=>array(N)):[];
+ const [Kx,Kz,mx2,mz2,k12,k13,s12,s22,push2,half2,bend]=point?Array.from({length:11},()=>array(N)):[],[k25,s13]=point&&tilt?[array(N),array(N)]:[,K13];let [V,Y,C,D2,Q,QN,X1,XO,Z1,ZO,EY]=point&&!prepare?Array.from({length:11},()=>array(N)):[];
  let vmax=0;
  for(let i=0;i<X;i++)for(let j=0;j<Z;j++){
   const k=at(i,j),m=q(i,j),e=q(i+1,j),d=rho[m];
@@ -113,7 +128,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
   if(lossy){L11[k]=g*model.l11[m];L13[k]=g*model.l13[m]/r2;L33[k]=g*model.l33[m]/(r2*r2);L55[k]=K55[k]&&model.l55[m]+model.l55[e]?K55[k]*(model.l55[m]/c55[m]+model.l55[e]/c55[e])/2:0;}
   if(point){
    const a=model.c66[m],b=model.c66[e],u=a&&b?2/(1/a+1/b):0;
-   Kx[k]=g*u;Kz[k]=g*c55[m]/r2;mx2[k]=h*u*bx[k]/2;mz2[k]=h*c55[m]*bz[k]/(2*r2);k12[k]=s12[k]=g*(c11[m]-2*a);k13[k]=K13[k];s22[k]=K11[k];push2[k]=g/d;half2[k]=h/(2*d);
+   const f=tilt?model.c44[m]:c55[m];Kx[k]=g*u;Kz[k]=g*f/r2;mx2[k]=h*u*bx[k]/2;mz2[k]=h*f*bz[k]/(2*r2);k12[k]=s12[k]=g*(c11[m]-2*a);k13[k]=K13[k];s22[k]=K11[k];push2[k]=g/d;half2[k]=h/(2*d);
   }
   if(tilt){
    // The axis turns upright outside the model, because absorbing layers can be unstable in tilted media.
@@ -121,7 +136,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
    const place=(K,a55,t)=>{
     if(fade<1){const u=elasticTilt(t,turn);K[0][k]=g*u[0];K[1][k]=g*u[1]/r2;K[2][k]=g*u[2]/(r2*r2);if(t[3])K[3][k]*=u[3]/t[3];t=u;}
     // Dividing by the root of the shear stiffness keeps the energy positive next to water.
-    const w=t[3]>0&&fade>0?Math.sqrt(g/t[3]):0;a55[k]=Math.sqrt(K[3][k]);K[4][k]=w*t[4];K[5][k]=w*t[5]/r2;
+    const w=t[3]>0&&fade>0?Math.sqrt(g/t[3]):0;if(point){const v=elasticAcross([model.c12[m],model.c23[m],model.c25[m]],turn);k12[k]=s12[k]=g*v[0];k13[k]=s13[k]=g*v[1]/r2;k25[k]=w*v[2];s22[k]=g*model.c22[m];}a55[k]=Math.sqrt(K[3][k]);K[4][k]=w*t[4];K[5][k]=w*t[5]/r2;
    };
    place([K11,K13,K33,K55,k15,k35],s55,[c11[m],c13[m],c33[m],model.n55[m],model.c15[m],model.c35[m]]);
    if(lossy)place([L11,L13,L33,L55,j15,j35],t55,[model.l11[m],model.l13[m],model.l33[m],model.m55[m],model.l15[m],model.l35[m]]);
@@ -131,12 +146,12 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
  if(vmax*g*Math.hypot(1,1/r)*1.2863>=1)throw Error('Unstable time step.');
  // Zero vertical stress on the surface fixes the vertical strain there.
  const surface=new Float64Array(X),stiff=new Float64Array(X);
- const pull=new Float64Array(X);
+ const pull=new Float64Array(X),across=new Float64Array(X);
  if(free)for(let i=0;i<X;i++){
-  const k=at(i,0),e=K13[k]/K33[k];surface[i]=e;stiff[i]=K33[k];
+  const k=at(i,0),e=K13[k]/K33[k],lean=tilt?k35[k]:0;surface[i]=e;stiff[i]=K33[k];
   if(lossy){L11[k]+=e*(e*L33[k]-2*L13[k]);L13[k]=L33[k]=0;}
   if(tilt){pull[i]=k35[k]/K33[k];k15[k]-=e*k35[k];k35[k]=0;if(lossy){j15[k]-=e*j35[k];j35[k]=0;}}
-  if(point){s12[k]-=k13[k]*e;s22[k]-=k13[k]*e;}
+  if(point){const f=k13[k]/K33[k];across[i]=f;s12[k]-=K13[k]*f;s22[k]-=k13[k]*f;if(tilt){k25[k]-=f*lean;s13[k]=0;}}
   K11[k]-=K13[k]*e;K13[k]=K33[k]=0;
  }
  const d0=3*vmax*Math.log(1e6)/(2*L*h);
@@ -177,16 +192,20 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
  const times=(w,O,a,b,add)=>run('elasticTimes',...w,[O,a,b],[add?1:0],k=>{O[k]=(add?O[k]:0)+a[k]*b[k];});
  const hooke=(w,a,b,t,[c1,c2,c3,c4],add)=>run('elasticHooke',...w,[a,b,t,EX,EZ,EG,c1,c2,c3,c4],[add?1:0],k=>{const x=EX[k],z=EZ[k];a[k]=(add?a[k]:0)+c1[k]*x+c2[k]*z;b[k]=(add?b[k]:0)+c2[k]*x+c3[k]*z;t[k]=(add?t[k]:0)+c4[k]*EG[k];});
  // Coupling of normal and shear strain. Both interpolations are transposes of each other.
- const couple=(w,a,b,t,s,p15,p35,change)=>{
+ const couple=(w,a,b,t,s,p15,p35,change,side)=>{
   const [i0,i1,j0,j1]=w,wide=[Math.max(0,i0-4),Math.min(X,i1+4),j0,j1];
-  times(wide,Y1,s,EG);between(...wide,1,false,Y1,Y2);between(...w,S,false,Y2,Y3);times(w,a,p15,Y3,true);times(w,b,p35,Y3,true);
-  times(wide,Y1,p15,EX);times(wide,Y1,p35,EZ,true);if(change)for(const [i,a] of put)Y1[at(i+n,0)]+=a*change*pull[i+n];between(...wide,1,true,Y1,Y2);between(...w,S,true,Y2,Y3);times(w,t,s,Y3,true);
+  times(wide,Y1,s,EG);between(...wide,1,false,Y1,Y2);between(...w,S,false,Y2,Y3);times(w,a,p15,Y3,true);times(w,b,p35,Y3,true);if(side){times(w,bend,k25,Y3);side();}
+  times(wide,Y1,p15,EX);times(wide,Y1,p35,EZ,true);if(side)times(wide,Y1,k25,EY,true);if(change)for(const [i,a] of put)Y1[at(i+n,0)]+=a*change*pull[i+n];between(...wide,1,true,Y1,Y2);between(...w,S,true,Y2,Y3);times(w,t,s,Y3,true);
  };
  const relax=lossy?elasticRelaxation(freq):null,decay=relax?.w.map(w=>(1-w*dt/2)/(1+w*dt/2)),gain=relax?.w.map((w,l)=>relax.y[l]*w*dt/(1+w*dt/2));
  const remember=(w,a,R,m)=>run('elasticMemory',...w,[a,R,...m],[...decay,...gain],k=>{let s=0;for(let l=0;l<3;l++){const o=m[l][k],v=decay[l]*o+gain[l]*R[k];m[l][k]=v;s+=o+v;}a[k]-=s/2;});
  const damp=(i0,i1,j0,j1)=>{for(let i=i0;i<i1;i++){const a=tx[0][2][i],b=tx[1][2][i];if(a===1&&b===1&&!edges.base)continue;for(let j=j0;j<j1;j++){const k=at(i,j),c=a*tz[0][2][j],d=b*tz[1][2][j];A[k]*=c;B[k]*=c;T[k]*=d;if(point){Y[k]*=c;}}}};
  // Differences for the point source, with the rows below a free surface from their own weights.
  const diff=(w,F,O,D,half,add,rows)=>{const [i0,i1,j0,j1]=w,edge=rows&&free&&j0<4;run('elasticDiff',i0,i1,edge?4:j0,j1,[F,O],[D,half,add?1:0],k=>{O[k]=(add?O[k]:0)+(half?fw(F,k,D):bw(F,k,D));});if(edge)for(let i=i0;i<i1;i++)for(let j=j0;j<4;j++){const z=at(i,0);O[z+j]=(add?O[z+j]:0)+down(F,z,rows[j]);}};
+ // Rock that changes from cell to cell can couple waves in the plane to waves across it and let ripples between nodes grow in
+ // a faded run. Such a run is repeated with a filter on them. It leaves waves of five nodes or more almost as they are.
+ // Some rocks need it on the motion across the plane as well, others only without it, so the last stage leaves that out.
+ const calm=point?[0,.02,.08,.02][firm]:0,swell=calm&&!prepare?array(N):null,smooth=(w,F)=>{for(const D of [S,1]){const v=[w[0],w[1],free&&D===1?Math.max(4,w[2]):w[2],w[3]];run('ripple',...v,[F,swell],[D],k=>{swell[k]=(70*F[k]-56*(F[k+D]+F[k-D])+28*(F[k+2*D]+F[k-2*D])-8*(F[k+3*D]+F[k-3*D])+F[k+4*D]+F[k-4*D])/256;});run('lessen',...v,[F,swell],[calm],k=>{F[k]-=calm*swell[k];});}};
  const shear=(w,U,C,X,P,K,m)=>run('sideShear',...w,[U,C,X,P,K,m],[fade],k=>{const s=fade*m[k];U[k]=(U[k]-s*(X[k]+P[k]))/(1+s);C[k]+=K[k]*(X[k]+U[k]);});
  // Energy cannot rise once the source has stopped. Absorbing layers can break this where strong contrasts or
  // anisotropy run into them. The run is then repeated with firmer layers, which absorb grazing waves less well, and
@@ -210,7 +229,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
  if(prepare){
   const pulse=(time,t)=>{if(signature)return signature[t]||0;const y=(Math.PI*freq*time)**2;return y>60?0:force?(1-2*y)*Math.exp(-y):time*Math.exp(-y);},side=(2*L+1)*Z,deep=(2*L+1)*X,names=['A','B','T','U','W',...(general?['EX','EZ','EG']:[]),...(tilt?['Y1','Y2','Q1','Q2']:[]),...(tilt&&lossy?['Y3','Y4','Q3','Q4']:[]),...(lossy?memory.map((_,k)=>'m'+k):[]),...(point?['V','Y','C','D','Q','XO','ZO','EY']:[])];
   const base={X,Z,S,N,L,wide:2*L+1,n,top,free,nt,lead,step,mx,mz,gap,r,tilt,lossy,point,force,rowsT,rowsW,rowsN,mirror,decay,gain,watch,own:[...names.map(k=>[k,N]),...Array.from({length:point?12:8},(_,k)=>['e'+k,(k<8?k%4<2:k%2===0)?side:deep]),...(point?[['fade',4]]:[]),['pushed',X]],
-   shared:{K11,K13,K33,K55,bx,bz,surface:Float32Array.from(surface),stiff:Float32Array.from(stiff,v=>v||1),pull:Float32Array.from(pull),...(point?{Kx,Kz,mx2,mz2,k12,k13,s12,s22,push2,half2}:{}),...(tilt?{s55,k15,k35}:{}),...(lossy?{L11,L13,L33,L55}:{}),...(tilt&&lossy?{t55,j15,j35}:{}),...Object.fromEntries([['x',tx],['z',tz]].flatMap(([k,q])=>q.flatMap((m,half)=>m.map((v,c)=>[k+'abc'[c]+half,v]))))},
+   shared:{K11,K13,K33,K55,bx,bz,surface:Float32Array.from(surface),stiff:Float32Array.from(stiff,v=>v||1),pull:Float32Array.from(pull),...(point?{across:Float32Array.from(across),...(tilt?{k25,s13}:{}),Kx,Kz,mx2,mz2,k12,k13,s12,s22,push2,half2}:{}),...(tilt?{s55,k15,k35}:{}),...(lossy?{L11,L13,L33,L55}:{}),...(tilt&&lossy?{t55,j15,j35}:{}),...Object.fromEntries([['x',tx],['z',tz]].flatMap(([k,q])=>q.flatMap((m,half)=>m.map((v,c)=>[k+'abc'[c]+half,v]))))},
    pulse:t=>pulse((t+(force?0:.5)-lead)*dt,t),
    // The test on energy that the loop below makes, from the values of a finished run. value(t) gives the energy at step t.
    watchEnergy(value){let peak=0,least=Infinity,most=0,seen=0;for(let t=0;t<=nt;t++)if(t>2*lead&&t%watch===0){peak=Math.max(peak,value(t));if(++seen===span){most=Math.max(most,peak);if(peak>4*least&&peak>1e-10*most||!Number.isFinite(peak))return true;least=Math.min(least,peak);peak=seen=0;}}return false;}};
@@ -241,12 +260,12 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
   absorb('velocity',i0,i1,j0,j1);
   const pulse=(time,t)=>{if(signature)return signature[t]||0;const y=(Math.PI*freq*time)**2;return y>60?0:force?(1-2*y)*Math.exp(-y):time*Math.exp(-y);};
   if(force){const w=pulse((t-lead)*dt,t);if(w)for(const [k,a] of source)W[k]+=a*w;}
-  if(point){diff(area,V,X1,S,1);diff(area,V,Z1,1,1,false,rowsN);absorb('wave',i0,i1,j0,j1);shear(area,U,C,X1,XO,Kx,mx2);shear(area,W,D2,Z1,ZO,Kz,mz2);[X1,XO,Z1,ZO]=[XO,X1,ZO,Z1];}
+  if(point){diff(area,V,X1,S,1);diff(area,V,Z1,1,1,false,rowsN);absorb('wave',i0,i1,j0,j1);shear(area,U,C,X1,XO,Kx,mx2);shear(area,W,D2,Z1,ZO,Kz,mz2);[X1,XO,Z1,ZO]=[XO,X1,ZO,Z1];if(calm)for(const f of firm<3?[U,W,V]:[U,W])smooth(area,f);}
   if(record){sample(now);const j=s/every;for(let i=0;i<count;i++){traces[(count+i)*ns+j]=(previous[i]+now[i])/2;traces[(2*count+i)*ns+j]=(previous[count+i]+now[count+i])/2;}}
   if(t>2*lead&&t%watch===0){
    peak=Math.max(peak,energy());
    if(++seen===span){
-    most=Math.max(most,peak);if(peak>4*least&&peak>1e-10*most||!Number.isFinite(peak)){if(firm===2)throw Error('The wavefield became unstable. Raise the slowest velocity or reduce contrasts.');return waveSolveElastic(p,model,{shot,receiverZ,receivers,frames,compiled,firm:firm+1,signature},progress);}
+    most=Math.max(most,peak);if(peak>4*least&&peak>1e-10*most||!Number.isFinite(peak)){if(firm===(point?3:2))throw Error('The wavefield became unstable. Raise the slowest velocity or reduce contrasts.');return waveSolveElastic(p,model,{shot,receiverZ,receivers,frames,compiled,firm:firm+1,signature},progress);}
     least=Math.min(least,peak);peak=seen=0;
    }
   }
@@ -256,7 +275,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
    const k0=at(i,0),ex0=bw(U,k0,S),added=change*pushed[i],ez0=added/stiff[i]-surface[i]*ex0;
    if(added){B[k0]+=added;A[k0]+=surface[i]*added;}
    for(let j=0;j<near;j++){
-    const k=at(i,j),z=k-j,x=j?bw(U,k,S):ex0,y=j?down(W,z,rowsW[j])+(j===1?-(point?ez0-surface[i]*EY[k0]:ez0)/22:0):0;
+    const k=at(i,j),z=k-j,x=j?bw(U,k,S):ex0,y=j?down(W,z,rowsW[j])+(j===1?-(point?ez0-across[i]*EY[k0]:ez0)/22:0):0;
     if(general){EX[k]=x;EZ[k]=j?y:ez0;EG[k]=down(U,z,rowsN[j])+fw(W,k,S);continue;}
     A[k]+=K11[k]*x+K13[k]*y;B[k]+=K13[k]*x+K33[k]*y;T[k]+=K55[k]*(down(U,z,rowsN[j])+fw(W,k,S));
    }
@@ -265,12 +284,13 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
    const w=[i0,i1,j0,j1];
    run('elasticStrain',i0,i1,deep,j1,[U,W,EX,EZ,EG],[],k=>{EX[k]=bw(U,k,S);EZ[k]=bw(W,k,1);EG[k]=fw(U,k,1)+fw(W,k,S);});
    absorb('strain',i0,i1,j0,j1);
-   hooke(w,A,B,T,[K11,K13,K33,K55],true);if(tilt)couple(w,A,B,T,s55,k15,k35,change);
-   if(lossy){hooke(w,RA,RB,RT,[L11,L13,L33,L55],false);if(tilt)couple(w,RA,RB,RT,t55,j15,j35);remember(w,A,RA,memory.slice(0,3));remember(w,B,RB,memory.slice(3,6));remember(w,T,RT,memory.slice(6));}
-   if(point){
+   // Strain and stress across the line.
+   const side=point&&(()=>{
     diff(w,C,QN,S,0);diff(w,D2,QN,1,0,true,rowsT);absorb('side',i0,i1,j0,j1);
-    run('sideStress',...w,[A,B,Y,Q,EY,QN,EX,EZ,k12,k13,s12,K13,s22,half2],[fade],k=>{const f=fade*half2[k],s=Q[k]+Y[k]+QN[k],v=(Y[k]+k12[k]*EX[k]+k13[k]*EZ[k]-s22[k]*f*s)/(1+s22[k]*f),e=-f*(s+v);EY[k]=e;Y[k]=v;A[k]+=s12[k]*e;B[k]+=K13[k]*e;Q[k]=QN[k];});
-   }
+    run('sideStress',...w,[A,B,Y,Q,EY,QN,EX,EZ,k12,k13,s12,s13,s22,half2,bend],[fade],k=>{const f=fade*half2[k],s=Q[k]+Y[k]+QN[k],v=(Y[k]+k12[k]*EX[k]+k13[k]*EZ[k]+bend[k]-s22[k]*f*s)/(1+s22[k]*f),e=-f*(s+v);EY[k]=e;Y[k]=v;A[k]+=s12[k]*e;B[k]+=s13[k]*e;Q[k]=QN[k];});
+   });
+   hooke(w,A,B,T,[K11,K13,K33,K55],true);if(tilt)couple(w,A,B,T,s55,k15,k35,change,side);else if(side)side();
+   if(lossy){hooke(w,RA,RB,RT,[L11,L13,L33,L55],false);if(tilt)couple(w,RA,RB,RT,t55,j15,j35);remember(w,A,RA,memory.slice(0,3));remember(w,B,RB,memory.slice(3,6));remember(w,T,RT,memory.slice(6));}
    damp(...w);
   }else if(kernel)kernel.elasticStress(S,i0,i1,deep,j1,...[A,B,T,U,W,K11,K13,K33,K55].map(a=>a.byteOffset));
   else for(let i=i0;i<i1;i++)for(let j=deep;j<j1;j++){const k=at(i,j),x=bw(U,k,S),y=bw(W,k,1);A[k]+=K11[k]*x+K13[k]*y;B[k]+=K13[k]*x+K33[k]*y;T[k]+=K55[k]*(fw(U,k,1)+fw(W,k,S));}

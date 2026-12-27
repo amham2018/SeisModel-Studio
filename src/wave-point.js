@@ -4,6 +4,14 @@
 // decays without oscillating, so a few runs with different fades give the 3D pressure on the line of the source.
 // As few runs as reach the accuracy, which grows with the record length and the range of velocities.
 function wavePointPlan(q){let r;for(let runs=5;runs<=14;runs++){r=wavePointFit(q,runs);if(r.error<.003)break}return r}
+/* Range of the squared speed at which waves of a rock spread across the line, which sets their fade: the derivative of ω² by the squared
+   wavenumber across the axis, over all directions. The method needs it above zero. It is not where a shear wave front folds. */
+function wavePointReach(vp,vs,eps=0,delta=0){
+ if(!eps&&!delta)return [vs?vs*vs:vp*vp,vp*vp];
+ const c33=vp*vp,c55=vs*vs,c11=c33*(1+2*eps),m=c33-c55,q=2*delta*c33*m+m*m,t=c11+c55;let lo=Infinity,hi=0;
+ for(let i=0;i<=30;i++){const a=Math.sin(i*Math.PI/60)**2,b=1-a,tr=t*a+(c33+c55)*b,mix=c11*c33+c55*c55-q,det=c11*c55*a*a+c33*c55*b*b+mix*a*b,D=Math.sqrt(Math.max(1e-12*tr*tr,tr*tr-4*det)),e=(tr*t-2*(2*c11*c55*a+mix*b))/D;hi=Math.max(hi,(t+e)/2);lo=Math.min(lo,(t+(vs?-e:e))/2);}
+ return [lo,hi];
+}
 function wavePointFit({vmin,vmax,freq,record,elastic=false},runs){
  // A run fades by exp(-f·c) with c = v²t/2. The weights make the sum equal the integral for every c from the first arrivals to the last.
  // Elastic runs record velocities, whose near field close to the shot depends on shorter times.
