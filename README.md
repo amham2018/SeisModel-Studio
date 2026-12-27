@@ -1,4 +1,4 @@
-# SeisModel Studio 10.9.0
+# SeisModel Studio 10.10.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -50,6 +50,21 @@ Seabed and base of sediment are published grids. The units between them are a si
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 
+### Real sections
+
+**Interpretation → Real sections** compares measured seismic with the synthetic.
+
+1. **Import SEG-Y** reads a stacked or migrated file. Keep a range of traces, or one inline or crossline of a volume, then **Add to the project**. If the line numbers or coordinates look wrong, change their header positions.
+2. Trace coordinates place the section on the model. **Set the model survey to this line** moves a 2D model to it. Without coordinates, enter the position and spacing along an inline.
+3. **Find best shift and phase**, then choose how the amplitude of the synthetic follows the real section.
+4. Read the difference. Correlation, NRMS and energy explained use the window you enter.
+
+Where the model is in depth and the section in time, or the reverse, the model velocity converts the synthetic. A matching filter absorbs wavelet errors, so use the RMS scale when you judge the wavelet. Limits: 6 million samples per project, traces of equal length, and no prestack gathers. Shared links do not include real sections.
+
+![A test line, the synthetic and their difference. The layer added to the test line is all that remains in the difference](docs/v10/real-sections.png)
+
+The picture uses a test line made from the model, with noise, a 16 ms delay, a 40° phase rotation and one extra reflection.
+
 ### Wells
 
 **Interpretation → Wells** keeps the wells of the project.
@@ -76,7 +91,7 @@ Depths on sections are vertical depths below the datum of the model. Times come 
 4. Read the correlation, search for the best shift and phase, add checkshots, or stretch the tie with tie points.
 5. **Build layers from this log** writes up to 200 layers to the layer table. They keep the travel times of the log. Undo restores the earlier model.
 
-A loaded log is drawn in orange beside the model log. Exports: time–depth table, tie and wavelet as CSV. A deviated well of the project reads the traces it passes, and without checkshots its times come from the earth model along the path. Limits: normal incidence, and a SEG-Y file is read at one trace only. **Add this log to the project wells** keeps a loaded log. A least-squares wavelet can fit noise, so compare its length with the tie window.
+A loaded log is drawn in orange beside the model log. Exports: time–depth table, tie and wavelet as CSV. A deviated well of the project reads the traces it passes, and without checkshots its times come from the earth model along the path. A real section of the project can replace the synthetic. Limits: normal incidence, and real data are read at the trace nearest to the well. **Add this log to the project wells** keeps a loaded log. A least-squares wavelet can fit noise, so compare its length with the tie window.
 
 ![Well tie window with logs, synthetic, seismic and correlation](docs/v10/well-tie.png)
 

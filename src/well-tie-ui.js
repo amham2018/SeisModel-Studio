@@ -77,7 +77,7 @@ async function fileTrace(){
  return {near,dt:main.step,note:segy.file.name+', trace '+((order?order[index]:index)+1)+' of '+layout.count+', '+main.step+' ms samples.'};
 }
 function pickSources(){
- const s=$('wtSource'),was=s.value,runs=model()?studioLabSources.runs():[];s.replaceChildren(...runs.map(r=>new Option(r.label+' (synthetic)',r.id)),...(segy?[new Option(segy.file.name,'file')]:[]),new Option('SEG-Y file…','segy'),new Option('Synthetic only','none'));
+ const s=$('wtSource'),was=s.value,runs=model()?studioLabSources.runs():[];s.replaceChildren(...runs.map(r=>new Option(r.label+' (synthetic)',r.id)),...(D?studioSections.list.filter(s=>s.domain==='Time'):[]).map(s=>new Option(s.name+' (real)','real:'+s.id)),...(segy?[new Option(segy.file.name,'file')]:[]),new Option('SEG-Y file…','segy'),new Option('Synthetic only','none'));
  s.value=chosen?was:'';if(s.selectedIndex<0)s.value=runs.some(r=>r.id==='original')?'original':'none';
 }
 function coordinates(reset){
@@ -86,7 +86,7 @@ function coordinates(reset){
 }
 async function readSeismic(){
  const id=$('wtSource').value,me=++job;trace=null;$('wtSeisNote').textContent='';if(id==='none')return;
- let got;if(id==='file')got=await fileTrace();else{const run=studioLabSources.runs().find(r=>r.id===id);if(!run)throw Error('Generate the model to read its seismic.');got=modelTrace(run)}
+ let got;if(id==='file')got=await fileTrace();else if(id.startsWith('real:')){const p=position();got=studioSections.trace(id.slice(5),p.x,p.y)}else{const run=studioLabSources.runs().find(r=>r.id===id);if(!run)throw Error('Generate the model to read its seismic.');got=modelTrace(run)}
  if(me!==job)return false;const reach=Number($('wtAverage').value),sign=Number($('wtPolarity').value),use=got.near.filter(t=>Math.abs(t.at)<=reach),n=Math.min(...got.near.map(t=>t.a.length));
  const a=new Float64Array(n);for(const t of use)for(let j=0;j<n;j++)a[j]+=sign*t.a[j]/use.length;let peak=0;for(const v of a)peak=Math.max(peak,Math.abs(v));if(!peak)throw Error('The seismic trace contains only zeros.');
  trace={a,dt:got.dt,near:got.near.map(t=>({at:t.at,a:t.a.map(v=>v*sign)})),peak};$('wtSeisNote').textContent=got.note;

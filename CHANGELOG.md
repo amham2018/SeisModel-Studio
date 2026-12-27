@@ -1,5 +1,15 @@
 # Changelog
 
+## v10.10.0 — Real sections in the project
+
+- **Real sections** imports stacked or migrated SEG-Y and keeps the traces you choose in the project: a 2D line, or one inline or crossline of a volume, with a time range and trace decimation.
+- Reads revision 0 and 1 files, big or little endian, with IBM or IEEE float or 8, 16 and 32 bit integer samples. Header positions of inline, crossline and coordinates can be changed.
+- Trace coordinates place the section on the model. A section without coordinates is placed by distance along an inline. **Set the model survey to this line** gives a 2D model the origin, azimuth, length and sampling of the section.
+- The real section, the synthetic and their difference share one scale and zoom. A swipe view lays one over the other.
+- **Find best shift and phase** aligns the synthetic. Its amplitude can follow the RMS, a least-squares scale or a matching filter. Correlation, NRMS and energy explained are measured inside a window, with the correlation of every trace and both amplitude spectra.
+- The well tie can use a real section of the project.
+- Samples are stored exactly in the project file and in local recovery copies, up to 6 million per project. Undo works on them. A shared link leaves them out.
+
 ## v10.9.0 — Several wells in the project
 
 - **Interpretation → Wells** keeps up to 200 wells in the project: map position, reference elevation, deviation survey, tops, checkshots and logs. Import several LAS files at once, or add a well by right click on a section.

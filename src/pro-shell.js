@@ -27,7 +27,7 @@ const ribbon={
  Project:{Project:[['Open','open',press('workflowLoad')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')]],
   Data:[['Import grid','importing',()=>importGrid()],['Export','export',page(4)],['Share','link',()=>studioShare.open()],['Training data','library',()=>studioMenu.functions.Project.find(a=>a[0]==='Training data')[2]()]],
   Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Effects','effects',page(3)]],
-  Results:[['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
+  Results:[['Real sections','seismic',()=>studioSections.open()],['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
   Application:[['All commands','all',press('wsCommands')],['Preferences','gear',press('wsPreferences')],['Help','help',press('studioHelpTab')]]},
  Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',designer]],
   Workflow:[['Inspired models','inspired',press('chooseInspired'),()=>!regional()],['Regional model','regional',press('chooseRegional'),regional]],'Regional steps':[]},
@@ -40,7 +40,7 @@ const ribbon={
   Imaging:[['Phase-shift migration','mig',lab('tpPhase')],['Stolt migration','mig',lab('tpStolt')],['Multiple prediction','flow',lab('tpSrme')],['Structure filter','pick',lab('tpStructure')]]},
  Interpretation:{Interpret:[['Horizons','pick',page(9)],['Rock physics','rock',page(7)],['Prestack, AVO','prestack',page(13)],['Attributes','fx',page(10)],['Tuning','wavelet',page(12)],['4D, uncertainty','time',page(8)],['Project lab','notes',page(11)]],
   Wells:[['Wells','well',()=>studioWells.open()],['Well tie','tie',()=>studioWellTie.open()]],
-  Compare:[['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
+  Compare:[['Real sections','seismic',()=>studioSections.open()],['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
  View:{Layout:[['Side by side','split',...view('split')],['Stacked','stack',...view('stack')],['Seismic only','seismic',...view('seismic')],['Earth only','earth',...view('earth')]],
   Display:[['Display settings','display',()=>displayPanel(),()=>displayShown()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Fit views','fit',fit],['Focus mode','focus',press('bFocus')]],
   Panels:[['Model tree','pane',treePane,treeShown],['Dock settings','gear',settingsPane,settingsShown]],Application:[['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],['Preferences','gear',press('wsPreferences')],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]},
@@ -152,6 +152,7 @@ function branch(){
   {name:'Seismic modelling',icon:'method',run:press('methodSetupOpen'),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Effects and noise',icon:'effects',run:page(3)}]},
   {name:'Seismic',icon:'seismic',run:()=>show('display'),kids:[{name:'Wiggle traces',check:{on:toggled('toggleWiggle'),set:press('toggleWiggle')}},{name:'Velocity overlay',check:flag('seisVpOverlay')},{name:'Ray paths',check:flag('rayVisible')},{name:'Reference grid',check:flag('surveyGrid')}]},
   {name:'Wells',icon:'well',run:()=>studioWells.open(),info:String(window.studioWells?.list.length||''),kids:(window.studioWells?.list||[]).map(w=>({name:w.name,check:{on:()=>w.show,set:()=>studioWells.toggle(w.id)}}))},
+  {name:'Real sections',icon:'seismic',run:()=>studioSections.open(),info:String(window.studioSections?.list.length||''),kids:(window.studioSections?.list||[]).map(s=>({name:s.name,icon:'seismic',run:()=>studioSections.open(s.id)}))},
   {name:'Processing workflow',icon:'flow',run:page(6)},{name:'Interpretation',icon:'pick',run:page(9)}];
 }
 function grow(){

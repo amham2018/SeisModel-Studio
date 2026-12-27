@@ -1,0 +1,46 @@
+// Real sections in the project: import, position, match, well tie, undo, project files and recovery.
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const near=(a,b,e,m='')=>assert(Math.abs(a-b)<=e,m+' '+a+' against '+b),html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch();
+const idle=p=>p.waitForFunction(()=>D&&!busy&&!liveDirty),open=async()=>{const p=await browser.newPage({viewport:{width:1600,height:950}}),errors=[];p.errors=errors;p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');await idle(p);return p};
+const set=(p,v)=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){$(k).value=x;for(const t of ['input','change'])$(k).dispatchEvent(new Event(t,{bubbles:true}))}},v),saved=async(p,act)=>{const w=p.waitForEvent('download');await act();return readFile(await (await w).path())};
+const fill=async(p,id,v)=>{await p.fill('#'+id,String(v));await p.locator('#'+id).blur()},settled=p=>p.waitForTimeout(250);
+// A field file made from the model on screen: some traces, moved down by 5 samples, 1,000 times stronger.
+const field=(p,q)=>p.evaluate(({x0,n,lag,gain,volume})=>{const {c,arr}=D,ny=volume?c.ny:1,stride=240+4*c.ns,b=new Uint8Array(3600+n*ny*stride),v=new DataView(b.buffer);v.setUint16(3216,c.dt*1000);v.setUint16(3220,c.ns);v.setUint16(3224,5);
+ for(let y=0;y<ny;y++)for(let i=0;i<n;i++){const o=3600+(y*n+i)*stride,x=x0+i,g=geom(c,x,y,0);v.setInt16(o+70,-100);v.setInt32(o+180,Math.round(g.mx*100));v.setInt32(o+184,Math.round(g.my*100));v.setInt32(o+188,c.il+y);v.setInt32(o+192,c.xl+x);for(let j=lag;j<c.ns;j++)v.setFloat32(o+240+4*j,gain*arr[(y*c.nx+x)*c.ns+j-lag])}
+ let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)},q).then(t=>Buffer.from(t,'base64'));
+const load=async(p,name,buffer)=>{await p.setInputFiles('#rsFile',{name,mimeType:'application/octet-stream',buffer});await p.waitForFunction(()=>!$('rsImport').hidden||$('rsStatus').classList.contains('rsBad'))},result=p=>p.evaluate(()=>{const {r,nrms,explained,gain,bins}=studioSections.result;return {r,nrms,explained,gain,inside:bins.inside,at:[...bins.at]}});
+try{
+ const p=await open();await set(p,{dim:'2D',lx:4000,dx:20,ns:600,domain:'Time',az:35,noise:0});await idle(p);const c=await p.evaluate(()=>({nx:D.c.nx,ns:D.c.ns,dt:D.c.dt}));
+ const file=await field(p,{x0:30,n:120,lag:5,gain:1000});await p.evaluate(()=>studioSections.open());await load(p,'line 7.sgy',file);assert.match(await p.textContent('#riInfo'),/120 traces/);await p.click('#riAdd');await p.waitForFunction(()=>studioSections.list.length===1);await settled(p);
+ // Coordinates put every trace on its own model trace.
+ let q=await result(p);assert.equal(q.inside,120);assert.deepEqual(q.at,Array.from({length:120},(_,i)=>i+30));assert(q.r<.9,'Before the match '+q.r);
+ await p.click('#rsBest');await settled(p);q=await result(p);near(Number(await p.inputValue('#rsShift')),5*c.dt,.1,'shift');near(Number(await p.inputValue('#rsPhase')),0,1,'phase');near(q.gain,1000,10,'gain');assert(q.r>.998&&q.nrms<7&&q.explained>.995,JSON.stringify({...q,at:0}));
+ // Phase, filter, window and the numbers on screen.
+ await fill(p,'rsPhase',90);await settled(p);assert(Math.abs((await result(p)).r)<.2);await p.selectOption('#rsScale','filter');await settled(p);q=await result(p);assert(q.explained>.95,'filter '+q.explained);await fill(p,'rsPhase',0);await p.selectOption('#rsScale','least');await fill(p,'rsFrom',400);await fill(p,'rsTo',1200);await settled(p);assert.deepEqual(await p.evaluate(()=>[studioSections.result.from,studioSections.result.to]),[400/c.dt,1200/c.dt]);assert.equal(await p.textContent('#rsCount'),'120 of 120');
+ await fill(p,'rsPhase',400);assert.match(await p.textContent('#rsStatus'),/from -180 to 180/);assert.equal(await p.evaluate(()=>studioSections.list[0].match.phase),0);await p.evaluate(()=>{$('rsPhase').value=0});
+ for(const v of ['two','swipe','one','three']){await p.selectOption('#rsLayout',v);assert(await p.evaluate(()=>{const c=$('rsPlot'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]&&(Math.abs(d[i]-d[i+1])>30||Math.abs(d[i+1]-d[i+2])>30))n++;return n>5000}),'Nothing drawn in '+v)}
+ // Placement by distance, in both directions.
+ await p.selectOption('#rsMode','line');await fill(p,'rsStart',600);await fill(p,'rsSpacing',20);await settled(p);assert.deepEqual((await result(p)).at.slice(0,3),[30,31,32]);await p.check('#rsReverse');await settled(p);assert.equal((await result(p)).at[0],149);await p.uncheck('#rsReverse');await p.selectOption('#rsMode','map');
+ // A depth model is converted to time.
+ await p.click('#rsClose');await set(p,{domain:'Depth'});await idle(p);await p.evaluate(()=>studioSections.open());await settled(p);q=await result(p);assert(q.r>.8,'Depth model '+q.r);assert.match(await p.textContent('#rsPlaceNote'),/converted to time/);
+ // A model somewhere else: the survey button brings it to the line, with the sampling of the section.
+ await p.click('#rsClose');await set(p,{x0:700000,az:0,lx:9000,dx:50});await idle(p);await p.evaluate(()=>studioSections.open());await settled(p);assert(await p.evaluate(()=>studioSections.result===null),'Matched far from the model');assert.match(await p.textContent('#rsPlaceNote'),/does not cross/);
+ await p.click('#rsSurvey');await p.waitForFunction(()=>D&&!busy&&!liveDirty&&D.c.nx===120);await settled(p);const s=await p.evaluate(()=>[D.c.az,D.c.dx,D.c.domain,D.c.dt]);near(s[0],35,.01);near(s[1],20,.01);assert.deepEqual(s.slice(2),['Time',c.dt]);assert.deepEqual((await result(p)).at,Array.from({length:120},(_,i)=>i));
+ // The well tie reads it.
+ await p.click('#rsClose');await p.evaluate(()=>studioWellTie.open());await p.evaluate(()=>{const o=[...$('wtSource').options].find(o=>o.value.startsWith('real:'));$('wtSource').value=o.value;$('wtSource').dispatchEvent(new Event('change'))});await p.waitForFunction(()=>/line 7, trace \d+ of 120/.test($('wtSeisNote').textContent));await p.click('#wtClose');
+ // Undo and redo leave the model alone, and the journal stays small.
+ await p.waitForTimeout(600);await p.evaluate(()=>{window.before=D;studioSections.open();$('rsRemove').click();$('rsClose').click()});await p.waitForTimeout(600);await p.evaluate(()=>studioProjects.undo());await p.waitForFunction(()=>studioSections.list.length===1);assert(await p.evaluate(()=>D===before&&!liveDirty&&studioProjects.capture().length<200000));
+ // Project file, a new page, a damaged file, a link and local recovery.
+ const project=await saved(p,()=>p.evaluate(()=>studioProjects.save())),state=x=>x.evaluate(()=>studioSections.list),b=await open(),give=(name,o)=>b.setInputFiles('#file',{name,mimeType:'application/json',buffer:Buffer.from(typeof o==='string'?o:JSON.stringify(o))});
+ await give('p.json',String(project));await b.waitForFunction(()=>studioSections.list.length===1);await idle(b);assert.deepEqual(await state(b),await state(p));assert.deepEqual(await b.evaluate(()=>{const d=studioSections.data(studioSections.list[0]);return [d.n,d.ns]}),[120,c.ns]);
+ const bad=JSON.parse(project);bad.realSections.list[0].data.ns=12;bad.realSections.list[0].data.id='other-identity';await give('bad.json',bad);await b.waitForFunction(()=>/Check real section 1/.test($('status').textContent));assert.equal((await state(b)).length,1);delete bad.realSections;await give('none.json',bad);await b.waitForFunction(()=>studioSections.list.length===0);
+ await p.evaluate(()=>studioShare.open());await p.waitForFunction(()=>$('shLink').value);assert((await p.inputValue('#shLink')).length<1500);
+ assert(await p.evaluate(async()=>{const e=await new Promise((ok,no)=>{const r=indexedDB.open('seismodel-studio-projects',1);r.onsuccess=()=>{const g=r.result.transaction('models').objectStore('models').getAll();g.onsuccess=()=>ok(g.result);g.onerror=no}});return e.some(t=>t.includes('"values":"'))}),'Recovery copy without samples');
+ // A volume: one inline out of a 3D file. Files that are not SEG-Y are refused.
+ await idle(b);await set(b,{dim:'3D',ny:5,ly:200,dy:50,lx:2000,dx:20,ns:500,domain:'Time',noise:0});await idle(b);const cube=await field(b,{x0:10,n:60,lag:0,gain:1,volume:true});await b.evaluate(()=>studioSections.open());await load(b,'cube.sgy',cube);assert.equal(await b.inputValue('#riKind'),'inline');const il=await b.evaluate(()=>D.c.il+3);await fill(b,'riLine',il);await b.click('#riAdd');await b.waitForFunction(()=>studioSections.list.length===1);await settled(b);q=await result(b);const nx=await b.evaluate(()=>D.c.nx);assert.equal(q.at[0],3*nx+10);assert(q.r>.9999,'inline '+q.r);
+ await load(b,'text.sgy',Buffer.from('not seismic '.repeat(2000)));assert(await b.evaluate(()=>$('rsStatus').classList.contains('rsBad')&&studioSections.list.length===1));
+ const csv=String(await saved(b,()=>b.click('#rsCsv')));assert.equal(csv.trim().split('\n').length,61);
+ assert.deepEqual(p.errors,[]);assert.deepEqual(b.errors,[]);console.log('Real sections passed');
+}finally{await browser.close()}

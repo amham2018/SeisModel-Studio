@@ -1,0 +1,75 @@
+<style>
+#realWindow{width:min(1480px,98vw);height:min(900px,96dvh);max-width:none;max-height:none;padding:0;overflow:hidden}
+#realWindow[open]{display:flex;flex-direction:column}
+.rsMain{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr)}
+.rsMain>div{min-width:0;min-height:0;padding:10px 12px}
+.rsSide{overflow:auto;border-right:1px solid var(--line)}
+.rsSide button{width:100%;margin:0 0 6px}
+#rsList{margin:4px 0 10px;display:flex;flex-direction:column;gap:2px}
+#rsList div{padding:5px 8px;border-radius:5px;cursor:pointer;font-size:13px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rsList div[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:650}
+.rsGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;align-items:end;margin-bottom:10px}
+.rsGrid .wide{grid-column:1/-1}
+.rsGrid button{margin:0}
+.rsSide h3{font-size:12px;margin:12px 0 6px;color:var(--accent)}
+.rsSide label{display:flex;flex-direction:column;gap:3px;font-size:12px;margin:0;color:var(--text)}
+.rsSide label.rsTick{flex-direction:row;align-items:center;gap:6px}
+.rsSide :is(input:not([type=checkbox]),select){width:100%;min-width:0;margin:0}
+.rsSide input[type=checkbox]{width:auto;margin:0}
+.rsSide p{margin:4px 0 10px;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.rsPlots{display:flex;flex-direction:column;gap:8px}
+.rsNumbers{display:flex;flex-wrap:wrap;gap:4px 28px}
+.rsNumbers div{font-size:11px;color:var(--muted)}
+.rsNumbers b{display:block;font-size:17px;color:var(--text);font-variant-numeric:tabular-nums}
+.rsView{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.rsView label{display:flex;align-items:center;gap:6px;margin:0;font-size:12px}
+.rsView :is(select,input,button){width:auto;margin:0}
+.rsView input[type=range]{width:110px}
+.rsPlots canvas{display:block;width:100%;background:none;border:0;min-width:0}
+#rsPlot{flex:1;min-height:180px;touch-action:none;cursor:crosshair}
+.rsLow{flex:0 0 150px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rsLow canvas{height:150px}
+#rsRead{min-height:16px;font-size:12px;color:var(--muted)}
+.rsFoot{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;padding:8px 14px;border-top:1px solid var(--line)}
+.rsFoot button{width:auto;margin:0}
+#rsStatus{flex:1;min-width:200px;font-size:12px}
+#rsStatus.rsBad{color:#c0392b;font-weight:600}
+[data-theme=dark] #rsStatus.rsBad{color:#ff9b8c}
+</style>
+<dialog id="realWindow" aria-labelledby="rsTitle"><strong id="rsTitle">Real sections</strong><button type="button" id="rsClose">Close</button>
+<div class="rsMain"><div class="rsSide">
+<button type="button" id="rsOpen" class="primary">Import SEG-Y…</button><input type="file" id="rsFile" accept=".sgy,.segy,.SGY,.SEGY" hidden aria-label="SEG-Y file">
+<div id="rsList" role="listbox" aria-label="Real sections"></div>
+<div id="rsImport" hidden><p id="riInfo"></p><div class="rsGrid">
+<label class="wide">Name<input type="text" id="riName" maxlength="60"></label>
+<label>Traces<select id="riKind"><option value="file">File order</option><option value="inline">One inline</option><option value="crossline">One crossline</option></select></label><label>Line number<input type="number" id="riLine" step="1"></label>
+<label>First trace<input type="number" id="riFirst" min="1" step="1"></label><label>Last trace<input type="number" id="riLast" min="1" step="1"></label>
+<label>Keep every<select id="riEvery"><option value="1">Trace</option><option value="2">2nd trace</option><option value="3">3rd trace</option><option value="4">4th trace</option><option value="5">5th trace</option><option value="10">10th trace</option></select></label><label>Vertical axis<select id="riDomain"><option value="Time">Time (ms)</option><option value="Depth">Depth (m)</option></select></label>
+<label>From<input type="number" id="riFrom" step="any"></label><label>To<input type="number" id="riTo" step="any"></label>
+<label class="wide">Sample interval (ms or m)<input type="number" id="riStep" min="0.01" step="any"></label></div>
+<details><summary>Trace header positions</summary><div class="rsGrid"><label>Inline byte<input type="number" id="riIL" min="1" max="237" value="189"></label><label>Crossline byte<input type="number" id="riXL" min="1" max="237" value="193"></label><label>X byte<input type="number" id="riX" min="1" max="237" value="181"></label><label>Y byte<input type="number" id="riY" min="1" max="237" value="185"></label></div></details>
+<p id="riSize"></p><button type="button" id="riAdd" class="primary">Add to the project</button><button type="button" id="riCancel">Cancel</button></div>
+<div id="rsForm" hidden><div class="rsGrid"><label class="wide">Name<input type="text" id="rsName" maxlength="60"></label></div><p id="rsInfo"></p>
+<h3>Position on the model</h3><div class="rsGrid">
+<label class="wide">Place by<select id="rsMode"><option value="map">Trace coordinates</option><option value="line">Distance along an inline</option></select></label>
+<label class="rsLine">First trace at (m)<input type="number" id="rsStart" step="any"></label><label class="rsLine">Trace spacing (m)<input type="number" id="rsSpacing" min="0.01" step="any"></label>
+<label class="rsLine">Inline<input type="number" id="rsInline" step="1"></label><label class="rsLine rsTick"><input type="checkbox" id="rsReverse"> Reverse direction</label>
+<button type="button" id="rsFitLine" class="rsLine wide">Fit to the length of the model</button>
+<button type="button" id="rsSurvey" class="wide" title="Sets origin, azimuth, length, trace spacing and sampling of a 2D model to those of this section">Set the model survey to this line</button></div><p id="rsPlaceNote"></p>
+<h3>Match the synthetic</h3><div class="rsGrid">
+<label class="wide">Synthetic<select id="rsSource"></select></label>
+<label title="Positive values move the synthetic down"><span id="rsShiftName">Shift (ms)</span><input type="number" id="rsShift" step="any"></label><label>Phase (°)<input type="number" id="rsPhase" min="-180" max="180" step="1"></label>
+<button type="button" id="rsBest" class="wide">Find best shift and phase</button>
+<label class="wide">Amplitude<select id="rsScale"><option value="rms">Same RMS as the real section</option><option value="least">Least-squares scale</option><option value="filter">Matching filter</option><option value="none">Unchanged</option></select></label>
+<label class="wide" id="rsLengthRow">Filter length (ms)<input type="number" id="rsLength" min="8" max="1000" step="any"></label>
+<label>Window from<input type="number" id="rsFrom" step="any" placeholder="Start"></label><label>Window to<input type="number" id="rsTo" step="any" placeholder="End"></label></div>
+<button type="button" id="rsRemove">Remove section</button></div>
+</div><div class="rsPlots">
+<div class="rsNumbers"><div>Correlation<b id="rsR">–</b></div><div>NRMS<b id="rsNrms">–</b></div><div>Energy explained<b id="rsShare">–</b></div><div>Scale<b id="rsGainOut">–</b></div><div>Traces compared<b id="rsCount">–</b></div></div>
+<div class="rsView"><label>View<select id="rsLayout"><option value="three">Real, synthetic, difference</option><option value="two">Real and synthetic</option><option value="swipe">Swipe real over synthetic</option><option value="one">Real only</option></select></label><label id="rsSwipeRow" hidden>Swipe<input type="range" id="rsSwipe" min="0" max="100" value="50"></label><label>Gain<input type="range" id="rsGain" min="-10" max="20" value="0"></label><span id="rsPalette"></span><button type="button" id="rsFit">Fit</button></div>
+<canvas id="rsPlot" role="img" aria-label="Real section, synthetic and their difference"></canvas><div id="rsRead"></div>
+<div class="rsLow"><canvas id="rsTraces" role="img" aria-label="Correlation of every trace"></canvas><canvas id="rsSpectra" role="img" aria-label="Amplitude spectra of the real section and the synthetic"></canvas></div>
+</div></div>
+<div class="rsFoot"><span id="rsStatus" role="status"></span><button type="button" id="rsCsv">Save match (CSV)</button><button type="button" id="rsPng">Save image (PNG)</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/real-section-ui.js@@</script>

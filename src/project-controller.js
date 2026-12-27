@@ -26,6 +26,7 @@ async function studioApplyProject(source, options = {}) {
         const {c,nextBodies,nextFaults} = normalizeProject(JSON.parse(source));
         const picks=window.studioInterpretation.validate(c.interpretation);
         const wells=window.studioWells.validate(c.wells);
+        const sections=window.studioSections.validate(c.realSections);
         if (c.externalGrid && c.benchmarkGrid!==undefined) throw Error('Project contains conflicting grid sources');
         const nextRegional = regionalReadProject(c.regionalProject);
         // Before 10.4.2 a regional model ignored these settings. Older projects keep the result they had.
@@ -72,6 +73,7 @@ async function studioApplyProject(source, options = {}) {
             : $('liveUpdate').checked ? 'Project loaded. Automatic generation queued.' : 'Project loaded. Generate to apply.';
         window.studioInterpretation.restore(picks, !!options.history);
         window.studioWells.restore(wells);
+        window.studioSections.restore(sections);
         window.studioViews?.restore(c.bookmarks);
         window.studioLabSources.restoreRecipe(c.processing);
         projects.loaded(c,options);
