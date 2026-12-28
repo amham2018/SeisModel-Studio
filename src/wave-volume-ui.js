@@ -201,13 +201,15 @@ function buttons(){$('w3Play').disabled=$('w3Frame').disabled=!live?.frames.leng
 function draw(){if(!box.open)return;cube();records()}
 
 /* Three planes in space, drawn from back to front */
+const waveLook=studioLook(()=>cube(),{gain:false,name:'Wave palette'}),rockLook=studioLook(()=>cube(),{velocity:true});
+studioDisplays.add('#w3Cube',{name:'3D wavefield',fit:'w3Home',fields:()=>[studioDisplays.linked('w3Gain','Wave gain (dB)'),...waveLook.fields(),studioDisplays.linked('w3Earth','Velocity'),...rockLook.fields()]});
 function paint(name,rows,cols,wave,level,shown){
  const b=live.base,key=name+'Canvas',cv=live[key]||(live[key]=Object.assign(document.createElement('canvas'),{width:rows,height:cols})),g=cv.getContext('2d'),im=g.createImageData(rows,cols),v=shown[name],earth=$('w3Earth').checked;
- let lo=Infinity,hi=0;for(const q of [b.xz,b.yz,b.xy])for(let i=0;i<q.length;i+=7){if(q[i]<lo)lo=q[i];if(q[i]>hi)hi=q[i]}const span=Math.max(1,hi-lo),shade=name==='xz'?1:name==='yz'?.92:.97;
+ let lo=Infinity,hi=0;for(const q of [b.xz,b.yz,b.xy])for(let i=0;i<q.length;i+=7){if(q[i]<lo)lo=q[i];if(q[i]>hi)hi=q[i]}[lo,hi]=rockLook.span(lo,hi);const waves=waveLook.lut,rock=earth&&rockLook.lut,sign=waveLook.scale,span=Math.max(1,hi-lo),shade=name==='xz'?1:name==='yz'?.92:.97;
  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
-  const o=i*cols+j,k=4*(j*rows+i),u=earth?(v[o]-lo)/span:.15,w=wave?wave[o]*level:0,a=Math.min(1,Math.abs(w))**.8;
+  const o=i*cols+j,k=4*(j*rows+i),u=earth?Math.max(0,Math.min(1,(v[o]-lo)/span)):.15,w=wave?wave[o]*level*sign:0,a=Math.min(1,Math.abs(w))**.8;
   // Pale sand to slate for velocity, red and blue for pressure.
-  const base=[242-132*u,236-108*u,220-72*u],top=w>0?[196,30,38]:[24,74,176];for(let c=0;c<3;c++)im.data[k+c]=shade*(base[c]*(1-a)+top[c]*a);im.data[k+3]=255;
+  const r=3*Math.round(255*u),t=3*Math.round(127.5+127.5*Math.max(-1,Math.min(1,w))),base=rock?[rock[r],rock[r+1],rock[r+2]]:[242-132*u,236-108*u,220-72*u],top=waves?[waves[t],waves[t+1],waves[t+2]]:w>0?[196,30,38]:[24,74,176];for(let c=0;c<3;c++)im.data[k+c]=shade*(base[c]*(1-a)+top[c]*a);im.data[k+3]=255;
  }
  g.putImageData(im,0,0);return cv;
 }
@@ -292,7 +294,7 @@ function segyImage(){
  download('wave3d_image_depth.sgy',[waveSegy(out,p.nz,p.hz,['3D IMAGE, REVERSE TIME MIGRATION OF '+image.done+' SHOTS','SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,'DEPTH SECTION, INTERVAL '+fmt(p.hz,6)+' M STORED AS MICROSECONDS X 1000','VELOCITY '+fmt(100*image.scale)+' PERCENT OF THE MODEL, SMOOTHED OVER '+fmt(image.width,5)+' M','INLINE BYTE 189 ALONG Y, SPACING '+fmt(p.hy,6)+' M','CROSSLINE BYTE 193 ALONG X, SPACING '+fmt(p.hx,6)+' M'])]);
 }
 $('w3Form').onsubmit=e=>{e.preventDefault();go()};$('w3Stop').onclick=stop;$('w3Close').onclick=()=>box.close();$('w3Play').onclick=()=>play(!timer);$('w3Frame').oninput=()=>{play(false);places[imaging()?'image':'wave']=Number($('w3Frame').value);draw()};$('w3Mode2').onchange=()=>{places[imaging()?'wave':'image']=Number($('w3Frame').value);turn()};$('w3Migrate').onclick=migrate;
-for(const id of ['w3Gain','w3Earth'])$(id).oninput=()=>cube();$('w3Level').oninput=records;$('w3Power').oninput=()=>{if(result){scale();records()}};$('w3Home').onclick=()=>{view={...HOME};cube()};$('w3Palette').append(studioPaletteSelect(v=>{palette=v;records()}));
+for(const id of ['w3Gain','w3Earth'])$(id).oninput=()=>cube();$('w3Level').oninput=records;$('polarity').addEventListener('input',()=>{if(box.open)records()});$('w3Power').oninput=()=>{if(result){scale();records()}};$('w3Home').onclick=()=>{view={...HOME};cube()};$('w3Palette').append(studioPaletteSelect(v=>{palette=v;records()}));
 for(const id of ['w3Mode','w3Physics','w3Device'])$(id).addEventListener('input',()=>{if(D&&!busy&&!liveDirty&&!running()){const keep=$('w3Freq').value;if($('w3Mode').value==='zero'||solid())for(const q of [20,15,12,10,8,6,5,4,3]){if(q>Number(keep))continue;$('w3Freq').value=q;try{if(seconds(settings())<60)break}catch{}}}});
 $('w3Form').addEventListener('input',describe);for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 $('w3Segy').onclick=()=>imaging()?segyImage():segy();$('w3Movie').onclick=movie;$('w3Png').onclick=()=>$('w3Cube').toBlob(b=>download(imaging()?'image-3d.png':'wavefield-3d.png',[b],'image/png'));

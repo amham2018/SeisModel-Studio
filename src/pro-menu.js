@@ -39,9 +39,14 @@ menu.addEventListener('keydown',e=>{
 });
 menu.addEventListener('toggle',e=>{if(e.newState==='closed'){closeSub();menuItems=[]}});
 menu.addEventListener('contextmenu',e=>e.preventDefault());
+// The strip above a main section, or the same settings above its preview in a window.
+function viewSettings(cv){
+ if(cv.matches('.pro-preview-plot'))return studioDisplays.settings(cv);
+ const n=strips[cv===earth?1:0];if(paired())foldDisplay(true);else{n.open=true;states()}n.scrollIntoView({block:'nearest'});n.querySelector('summary').focus({preventScroll:true});
+}
 // at: position on the section, {x, y} in bins, z in m on a depth section or the model, s the sample on the seismic.
 function openMenu(e,at){
- e.preventDefault();const c=D?.c;menuItems=[];menuHead.textContent='Section';
+ e.preventDefault();const c=D?.c;menuItems=[['View settings','display',()=>viewSettings(e.target)]];menuHead.textContent='Section';
  if(at&&c){
   const {x,y,z,j,cross}=at,m=Math.round(x*c.dx),unit=c.domain==='Depth'?'m':'ms',pos=j===undefined?null:j*verticalStep(c);
   menuHead.textContent=(cross?'Inline '+(c.il+y*c.step):'Crossline '+(c.xl+x*c.step))+', '+(pos===null?Math.round(z)+' m':studioShort(pos)+' '+unit);

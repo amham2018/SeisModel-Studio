@@ -90,7 +90,9 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
    const xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(p.w-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(p.h-1,y0+(j+.5)*ny/rh-.5)));
    fields[k]=studioField(fields[k],[p.arr,p.label,draft,held,p.at,p.cross,x0,y0,nx,ny,rw,rh],()=>studioInterpolate(p.get,xs,ys,p.w,p.h));studioRecolor(image,fields[k].data,scale,lut);
   }else{
-   fields[k]=studioField(fields[k],[p.arr,p.c,draft,p.at,p.cross,x0,y0,nx,ny,rw,rh],()=>{const rgb=new Uint8ClampedArray(out.length).fill(255);let last=-1,column=null;for(let i=0;i<rw;i++){const a=Math.min(p.w-1,Math.floor(x0+(i+.5)*nx/rw));if(a!==last){last=a;column=Array.from({length:rh},(_,j)=>{const v=p.vp(a,Math.min(p.h-1,y0+(j+.5)*ny/rh-.5));return Number.isFinite(v)?velocityColor(v):null})}for(let j=0;j<rh;j++){const q=column[j];if(!q)continue;const o=(j*rw+i)*4;rgb[o]=q[0];rgb[o+1]=q[1];rgb[o+2]=q[2]}}return rgb});out.set(fields[k].data);
+   // The palette and colour limits of the main velocity section.
+   const [lo,hi]=earthRanges.velocity;
+   fields[k]=studioField(fields[k],[p.arr,p.c,draft,p.at,p.cross,x0,y0,nx,ny,rw,rh,lo,hi,val('vpPalette')],()=>{const rgb=new Uint8ClampedArray(out.length).fill(255);let last=-1,column=null;for(let i=0;i<rw;i++){const a=Math.min(p.w-1,Math.floor(x0+(i+.5)*nx/rw));if(a!==last){last=a;column=Array.from({length:rh},(_,j)=>{const v=p.vp(a,Math.min(p.h-1,y0+(j+.5)*ny/rh-.5));return Number.isFinite(v)?velocityColor(1500+4100*(v-lo)/(hi-lo)):null})}for(let j=0;j<rh;j++){const q=column[j];if(!q)continue;const o=(j*rw+i)*4;rgb[o]=q[0];rgb[o+1]=q[1];rgb[o+2]=q[2]}}return rgb});out.set(fields[k].data);
   }
   ctx.putImageData(image,left,top);ctx.strokeStyle=line;ctx.lineWidth=1;ctx.strokeRect(L+.5,T+.5,W-1,H-1);ctx.fillStyle=ink;ctx.font='11px '+(s.getPropertyValue('--font').trim()||'sans-serif');
   const ticks=(from,to,n)=>{const step0=(to-from)/n,m=10**Math.floor(Math.log10(step0)),step=[1,2,5,10].map(v=>v*m).find(v=>v>=step0),a=[];for(let v=Math.ceil(from/step)*step;v<=to+1e-9*step;v+=step)a.push(Number(v.toPrecision(10)));return a};
@@ -113,6 +115,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  const view={fresh(){for(const k in fields)delete fields[k]},name,layout,begin,place,queue,later,plots,spot,shown,get draft(){return draft},open(){Object.assign(shown,{seismic:on,velocity:false},saved[name()]);pane.hidden=true;begin();layout(!w.style.width);place()},close(){run++;pane.hidden=true;w.classList.remove('has-preview');w.style.removeProperty('--preview');base=0;first=draft=null}};
  views.set(w,view);return view;
 }
+for(const id of ['vpPalette','earthMin','earthMax','earthRangeReset'])document.getElementById(id).addEventListener(id==='earthRangeReset'?'click':'change',()=>{for(const v of views.values())v.queue()});
 for(const type of ['studio-draw','seismodel-generated'])document.addEventListener(type,()=>{for(const v of views.values()){v.queue();v.later()}});
 const start=()=>{document.addEventListener('seismodel-generated',()=>{for(const v of views.values())v.fresh()});new MutationObserver(()=>{for(const v of views.values())v.queue()}).observe(document.getElementById('labHistory'),{childList:true,characterData:true,subtree:true});for(const id of Object.keys(windows)){const w=document.getElementById(id);if(w)attach(w)}};
 return {attach,start,views};

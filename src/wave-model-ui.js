@@ -263,6 +263,8 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  }
  studioSpectrum.register('waveLab',()=>{if(!result)return [];const list=gather(),ns=result.s.plan.ns,data=new Float32Array(list.length*ns);list.forEach((t,i)=>data.set(t.data,i*ns));return [{name:'Modelled gather',data,w:list.length,h:ns,step:result.s.plan.sample}]});
  let viewer=null,tint='';
+ const waveLook=studioLook(()=>{if(result)paintMovie()},{gain:false,name:'Wave palette'}),rockLook=studioLook(()=>{if(result)paintMovie()},{velocity:true});
+ studioDisplays.add('#waveMovie',{name:'Wavefield over velocity',fields:()=>[studioDisplays.linked('waveGain','Wave gain'),...waveLook.fields(),...rockLook.fields()]});
  function paintGather(){
   document.dispatchEvent(new Event('studio-spectrum'));
   const {s}=result,p=s.plan,list=gather(),count=list.length,power=Number($('waveTGain').value);
@@ -286,9 +288,9 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   g.fillStyle='#ffe14d';shots.forEach((p,i)=>{g.beginPath();g.arc(x(p.x),y(p.z),i?1.5:4,0,7);g.fill();});
  }
  function paintRays(){
-  const {s,vp,nx,nz,paths}=result;let lo=Infinity,hi=0;for(const v of vp){if(v<lo)lo=v;if(v>hi)hi=v;}
+  const {s,vp,nx,nz,paths}=result;let lo=Infinity,hi=0;for(const v of vp){if(v<lo)lo=v;if(v>hi)hi=v;}[lo,hi]=rockLook.span(lo,hi);const rock=rockLook.lut;
   const box=frame($('waveMovie'),[0,1,2,3,4].map(k=>s.width*k/4),s.depth,'Distance (m)','Depth (m)'),{g,L,T,R,B}=box;
-  image(box,(u,v,data,k)=>{const q=70+150*(vp[Math.min(nx-1,Math.round(u*(nx-1)))*nz+Math.min(nz-1,Math.round(v*(nz-1)))]-lo)/Math.max(1,hi-lo);data[k]=data[k+1]=data[k+2]=q;data[k+3]=255;});
+  image(box,(u,v,data,k)=>{const t=Math.max(0,Math.min(1,(vp[Math.min(nx-1,Math.round(u*(nx-1)))*nz+Math.min(nz-1,Math.round(v*(nz-1)))]-lo)/Math.max(1,hi-lo))),q=70+150*t,c=3*Math.round(255*t);for(let i=0;i<3;i++)data[k+i]=rock?rock[c+i]:q;data[k+3]=255;});
   g.save();g.beginPath();g.rect(L,T,R-L,B-T);g.clip();
   const x=v=>L+(R-L)*v/s.width,y=v=>T+(B-T)*v/s.depth;
   if(paths){
@@ -303,13 +305,14 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   if(result.s.plan.rays){paintRays();return;}
   const {s,shots,vp}=result,p=s.plan,{movie,mx,mz,step}=shots[0],f=movie[Number($('waveFrame').value)];if(!f)return;
   let max=0,lo=Infinity,hi=0;for(const v of f.data)max=Math.max(max,Math.abs(v));for(const v of vp){if(v<lo)lo=v;if(v>hi)hi=v;}
-  const colors=tint?paletteLUT(tint):null,span=Math.max(1,hi-lo),clip=Math.max(1e-30,max*.35)/10**(Number($('waveGain').value)-.6),width=s.width;
+  [lo,hi]=rockLook.span(lo,hi);const rock=rockLook.lut,sign=waveLook.scale;
+  const colors=waveLook.lut||(tint?paletteLUT(tint):null),span=Math.max(1,hi-lo),clip=Math.max(1e-30,max*.35)/10**(Number($('waveGain').value)-.6),width=s.width;
   const box=frame($('waveMovie'),[0,1,2,3,4].map(k=>width*k/4),(p.nz-1)*p.hz,'Distance (m)','Depth (m)');
   image(box,(u,v,data,k)=>{
-   const i=p.pad+u*width/p.h,j=v*(p.nz-1),shade=70+150*(vp[Math.min(p.nx-1,Math.round(i))*p.nz+Math.round(j)]-lo)/span;
+   const i=p.pad+u*width/p.h,j=v*(p.nz-1),t=Math.max(0,Math.min(1,(vp[Math.min(p.nx-1,Math.round(i))*p.nz+Math.round(j)]-lo)/span)),shade=70+150*t,r0=3*Math.round(255*t);
    const x=Math.min(mx-1.001,i/step),y=Math.min(mz-1.001,j/step),a=Math.floor(x),b=Math.floor(y),fx=x-a,fy=y-b,A=Math.min(mx-1,a+1),B=Math.min(mz-1,b+1);
-   const z=Math.max(-1,Math.min(1,((f.data[a*mz+b]*(1-fy)+f.data[a*mz+B]*fy)*(1-fx)+(f.data[A*mz+b]*(1-fy)+f.data[A*mz+B]*fy)*fx)/clip)),m=Math.abs(z),q0=colors?Math.round(127.5+127.5*z)*3:0,c=colors?[colors[q0],colors[q0+1],colors[q0+2]]:z>0?[230,40,40]:[30,80,235];
-   for(let q=0;q<3;q++)data[k+q]=shade*(1-m)+c[q]*m;data[k+3]=255;
+   const z=Math.max(-1,Math.min(1,((f.data[a*mz+b]*(1-fy)+f.data[a*mz+B]*fy)*(1-fx)+(f.data[A*mz+b]*(1-fy)+f.data[A*mz+B]*fy)*fx)*sign/clip)),m=Math.abs(z),q0=colors?Math.round(127.5+127.5*z)*3:0,c=colors?[colors[q0],colors[q0+1],colors[q0+2]]:z>0?[230,40,40]:[30,80,235];
+   for(let q=0;q<3;q++)data[k+q]=(rock?rock[r0+q]:shade)*(1-m)+c[q]*m;data[k+3]=255;
   });
   markers(box,(p.nz-1)*p.hz);
   $('waveTime').textContent=Math.round(f.time)+' ms';

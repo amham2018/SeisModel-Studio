@@ -314,7 +314,6 @@ function openViews(data,title){
  source=data;label=title;const {nx,ny,ns}=data.c;
  x=nx>>1;y=ny>>1;z=ns>>1;peak=0;
  for(let j=0;j<data.arr.length;j++)peak=Math.max(peak,Math.abs(data.arr[j]));
- scale.textContent='Blue −'+peak.toPrecision(4)+'  /  White 0  /  Red +'+peak.toPrecision(4);
  peak=peak||1;zoom.value='1';
  grid.classList.toggle('lineOnly',ny===1);
  for(const i of [1,2])panels[i].parentElement.hidden=ny===1;
@@ -322,6 +321,8 @@ function openViews(data,title){
 }
 viewer.onclose=()=>{if(!viewer.open)source=null};
 new ResizeObserver(()=>{if(viewer.open&&source)drawViews()}).observe(grid);
+const look=studioLook(()=>{if(source)drawViews()});
+panels.forEach((cv,i)=>studioDisplays.add(cv,{name:['Inline','Crossline','Slice','Trace'][i],fields:look.fields}));
 function section(i){
  const {arr,c:{nx,ny,ns}}=source;
  const cols=i===1?ny:i===3?1:nx,rows=i===2?ny:count;
@@ -333,6 +334,8 @@ function section(i){
  return {cols,rows,value};
 }
 function drawViews(){
+ const lut=look.lut,gain=look.scale,size=Math.abs(gain),end=((peak||1)/size).toPrecision(4);
+ scale.textContent=lut?look.palette+(gain<0?', reversed':'')+'  /  −'+end+' to +'+end:(gain<0?'Red −':'Blue −')+end+'  /  White 0  /  '+(gain<0?'Blue +':'Red +')+end;
  const {arr,c}=source,{nx,ny,ns}=c;
  const clamp=(j,n)=>Math.max(0,Math.min(n-1,j));
  x=clamp(x,nx);y=clamp(y,ny);z=clamp(z,ns);
@@ -359,14 +362,15 @@ function drawViews(){
    const css=getComputedStyle(document.documentElement);g.fillStyle=css.getPropertyValue('--panel').trim();g.fillRect(0,0,w,h);
    g.strokeStyle=studioSeries()[0];g.lineWidth=dpr;g.beginPath();
    // Draw every sample, including extrema sharing a pixel row.
-   for(let j=0;j<count;j++)g.lineTo(w*(.5+.46*sample(x,y,start+j)/peak),(j+.5)*h/count);
+   for(let j=0;j<count;j++)g.lineTo(w*(.5+.46*Math.max(-1,Math.min(1,sample(x,y,start+j)*gain/peak))),(j+.5)*h/count);
    g.stroke();
   }else{
    const img=g.createImageData(w,h),p=img.data;
    for(let j=0;j<h;j++){
     for(let k=0;k<w;k++){
      const strongest=value(sectionPeakIndex(k,j,w,h,n,m,value));
-     const v=strongest/peak,q=255-Math.min(255,Math.abs(v)*255),o=(j*w+k)*4;
+     const v=Math.max(-1,Math.min(1,strongest*gain/peak)),q=255-Math.min(255,Math.abs(v)*255),o=(j*w+k)*4;
+     if(lut){const c=3*Math.round(127.5+127.5*v);p[o]=lut[c];p[o+1]=lut[c+1];p[o+2]=lut[c+2];p[o+3]=255;continue}
      p[o]=v>0?255:q;p[o+1]=q;p[o+2]=v<0?255:q;p[o+3]=255;
     }
    }

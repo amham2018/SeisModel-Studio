@@ -420,6 +420,7 @@ function studioResultView({name,canvases,before,survey=false,color=true,seismic=
   out.toBlob(b=>{if(b)download(name.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'.png',[b],'image/png')});
  }
 
+ if(color)for(const {cv} of surfaces)studioDisplays.add(cv,{name,fit,save:saveImage,open:()=>{more.open=true;more.scrollIntoView({block:'nearest'});(Object.entries(boxes).find(([,b])=>!b.hidden)?.[1].querySelector('select,input')||more.firstChild).focus()}});
  // Share position and zoom with the main section when both show the same survey grid.
  const modes={inline:'Inline section',crossline:'Crossline section',horizontal:'Time slice'};
  const same=()=>{const c=all().find(p=>p.data)?.data.c,m=D?.c;return !!c&&!!m&&['nx','ny','ns','domain','dx','dy'].every(k=>c[k]===m[k])&&verticalStep(c)===verticalStep(m)};

@@ -134,6 +134,7 @@ async function update({seismic=false,again=false}={}){
 /* Drawing */
 const limits=()=>{if(view)return view;const a=out.window.from*out.dt,b=out.window.to*out.dt,m=Math.max(30,(b-a)*.05);return [Math.max(0,a-m),Math.min((out.n-1)*out.dt,b+m)]};
 let areas=[];
+const look=studioLook(()=>draw(),{palette:false});studioDisplays.add('#wtTracks',{name:'Well tie',fields:look.fields});
 function draw(){
  const cv=$('wtTracks'),{ctx:g,w,h}=studioPlotCanvas(cv),css=getComputedStyle(document.documentElement),c=k=>css.getPropertyValue(k).trim(),ink=c('--text'),soft=c('--muted'),line=c('--line'),font=css.getPropertyValue('--font'),colors=studioSeries();
  g.clearRect(0,0,w,h);g.fillStyle=c('--panel');g.fillRect(0,0,w,h);areas=[];
@@ -148,14 +149,14 @@ function draw(){
   g.strokeRect(left+.5,T+.5,width-1,B-T-1);g.textAlign='center';g.fillStyle=ink;g.font='600 12px '+font;g.fillText(key,mid,14);g.font='11px '+font;g.fillStyle=soft;
   g.save();const clip=()=>{g.beginPath();g.rect(left+1,T+1,width-2,B-T-2);g.clip()};
   const curve=(a,lo,hi,color)=>{g.beginPath();let on=false;const X=v=>left+(v-lo)/(hi-lo)*width;for(let i=0;i<a.length-1;i++){if(out.t[i+1]<t0||out.t[i]>t1)continue;if(!Number.isFinite(a[i])){on=false;continue}g[on?'lineTo':'moveTo'](X(a[i]),Y(out.t[i]));g.lineTo(X(a[i]),Y(out.t[i+1]));on=true}g.strokeStyle=color;g.lineWidth=1.2;g.stroke()};
-  const wiggle=(a,at,scale,color)=>{const j0=Math.max(0,Math.floor(t0/out.dt)-1),j1=Math.min(a.length-1,Math.ceil(t1/out.dt)+1);for(const side of [1,0]){g.beginPath();g.moveTo(at,Y(j0*out.dt));for(let j=j0;j<=j1;j++){const v=a[j]*scale;g.lineTo(at+(side?Math.max(0,v):v),Y(j*out.dt))}if(side){g.lineTo(at,Y(j1*out.dt));g.fillStyle=color+'66';g.fill()}else{g.strokeStyle=color;g.lineWidth=1.1;g.stroke()}}};
+  const wiggle=(a,at,scale,color)=>{const j0=Math.max(0,Math.floor(t0/out.dt)-1),j1=Math.min(a.length-1,Math.ceil(t1/out.dt)+1);for(const side of [1,0]){g.beginPath();g.moveTo(at,Y(j0*out.dt));for(let j=j0;j<=j1;j++){const v=a[j]*scale*look.scale;g.lineTo(at+(side?Math.max(0,v):v),Y(j*out.dt))}if(side){g.lineTo(at,Y(j1*out.dt));g.fillStyle=color+'66';g.fill()}else{g.strokeStyle=color;g.lineWidth=1.1;g.stroke()}}};
   const n3=['Vp','Density','Impedance'].indexOf(key);if(n3>=0){const a=n3===0?log.vp:n3===1?log.rho:log.vp.map((v,i)=>v*log.rho[i]/1000),[lo,hi]=range(a);g.textAlign='left';g.fillText(String(Number(lo.toPrecision(3))),left,T-4);g.textAlign='right';g.fillText(String(Number(hi.toPrecision(3))),left+width,T-4);g.textAlign='center';g.fillText(['m/s','g/cm³','MRayl'][n3],mid,T-14);clip();curve(a,lo,hi,colors[n3])}
   else if(key==='Reflectivity'){let m=0;for(let j=out.window.from;j<=out.window.to;j++)m=Math.max(m,Math.abs(out.rc[j]));g.fillText('±'+m.toFixed(2),mid,T-4);clip();g.strokeStyle=ink;g.lineWidth=1;g.beginPath();g.moveTo(mid,T);g.lineTo(mid,B);for(let j=0;j<out.n;j++)if(out.rc[j]&&j*out.dt>=t0&&j*out.dt<=t1){g.moveTo(mid,Y(j*out.dt));g.lineTo(mid+out.rc[j]/(m||1)*width/2,Y(j*out.dt))}g.stroke()}
   else{
    const top=a=>{let m=0;for(let j=out.window.from;j<=out.window.to;j++)m=Math.max(m,Math.abs(a[j]||0));return m||1};clip();
    if(key==='Synthetic'){const k=trace?3:5,step=width/(k+1);for(let i=1;i<=k;i++)wiggle(out.synthetic,left+i*step,step*1.1/top(out.synthetic),colors[1])}
    else if(key==='Seismic'){const near=trace.near,step=width/(near.length+1);near.forEach((q,i)=>wiggle(q.a,left+(i+1)*step,step*1.1/trace.peak,q.at?ink:colors[2]))}
-   else{const m=width/2*.92;wiggle(trace.a,mid,m/top(trace.a),colors[2]);const j0=Math.max(0,Math.floor(t0/out.dt)-1);g.beginPath();for(let j=j0;j<Math.min(out.n,Math.ceil(t1/out.dt)+2);j++)g.lineTo(mid+out.synthetic[j]*m/top(out.synthetic),Y(j*out.dt));g.strokeStyle=colors[1];g.lineWidth=1.8;g.stroke()}
+   else{const m=width/2*.92;wiggle(trace.a,mid,m/top(trace.a),colors[2]);const j0=Math.max(0,Math.floor(t0/out.dt)-1);g.beginPath();for(let j=j0;j<Math.min(out.n,Math.ceil(t1/out.dt)+2);j++)g.lineTo(mid+out.synthetic[j]*look.scale*m/top(out.synthetic),Y(j*out.dt));g.strokeStyle=colors[1];g.lineWidth=1.8;g.stroke()}
   }
   g.restore();
  });

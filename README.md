@@ -1,4 +1,4 @@
-# SeisModel Studio 10.26.0
+# SeisModel Studio 10.27.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -158,6 +158,8 @@ The wavelet window and the geology builder model their unapplied settings on the
 ![Geology builder with a live seismic and velocity preview](docs/v10/geology-window.png)
 
 **Right click** on the seismic or the earth model lists every function, with a search box. The first entries act on the point under the pointer.
+
+**View settings** is in the right-click menu of every seismic and velocity display, in every tab and window: palette, gain and polarity for seismic, palette and colour limits for velocity. The settings unfold above the display and change it at once. **Reset** brings the first look back. The menu also saves the display as a picture.
 
 ![Right-click menu on the seismic section](docs/v10/section-menu.png)
 

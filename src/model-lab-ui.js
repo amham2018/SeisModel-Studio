@@ -30,9 +30,11 @@ function layers(id,title,cols,colour){
  g.putImageData(image,left,top);rule(f,{x:[model.x[0]/1000,model.x.at(-1)/1000],y:[0,model.depth],xlabel:'Distance (km)',ylabel:'Depth (m)'});geo[id]=f;return f;
 }
 // Traces as an image. y is time in ms from t0.
+const seismicLook=studioLook(()=>draw()),rockLook=studioLook(()=>draw(),{velocity:true,range:false}),kinds={};
+studioDisplays.add('#slMap',{name:'Velocity model',fields:rockLook.fields});studioDisplays.add('#slA,#slB,#slC,#slD',{name:'Scientific lab',fields:cv=>(kinds[cv.id]?rockLook:seismicLook).fields()});
 function image(id,title,a,{dt,t0=0,level,x=[model.x[0]/1000,model.x.at(-1)/1000],xlabel='Distance (km)',lut=paletteLUT(),mid=0,from=0,to=a[0].length}){
  const f=frame(id,title),{g,L,T,W,H}=f,{image:im,left,top}=studioRaster(g,L,T,W,H),n=a.length,ns=to-from,field=studioInterpolate((i,j)=>a[i][from+j]-mid,Array.from({length:im.width},(_,i)=>clip((i+.5)*n/im.width-.5,0,n-1)),Array.from({length:im.height},(_,j)=>clip((j+.5)*ns/im.height-.5,0,ns-1)),n,ns);
- studioRecolor(im,field,1/level,lut);g.putImageData(im,left,top);f.y=[1000*(t0+from*dt),1000*(t0+(to-1)*dt)];f.x=x;rule(f,{x,y:f.y,xlabel,ylabel:'Two-way time (ms)'});geo[id]=f;return f;
+ kinds[id]=lut===ramp;const look=kinds[id]?rockLook:seismicLook;studioRecolor(im,field,look.scale/level,look.lut||lut);g.putImageData(im,left,top);f.y=[1000*(t0+from*dt),1000*(t0+(to-1)*dt)];f.x=x;rule(f,{x,y:f.y,xlabel,ylabel:'Two-way time (ms)'});geo[id]=f;return f;
 }
 function curves(id,title,{x,y,xlabel,ylabel,lines=[],dots=[],legend=true}){
  const f=frame(id,title),{g,L,T,W,H}=f,X=v=>L+(v-x[0])/(x[1]-x[0])*W,Y=v=>T+(v-y[0])/(y[1]-y[0])*H;f.x=x;f.y=y;rule(f,{x,y,xlabel,ylabel});g.save();g.beginPath();g.rect(L,T,W,H);g.clip();
@@ -47,7 +49,7 @@ const across=f=>{const {g,L,T,W,H}=f,x=L+(sel.i+.5)/model.cols.length*W;g.stroke
 const strong=list=>{const a=[];for(const q of list)for(let j=0;j<q.length;j+=2)if(q[j])a.push(Math.abs(q[j]));a.sort((x,y)=>x-y);return a[Math.floor(a.length*.99)]||1};
 const ramp=(()=>{const a=[[33,60,120],[52,120,180],[110,185,180],[205,220,150],[245,190,95],[205,85,50]],t=new Uint8Array(768);for(let i=0;i<256;i++){const p=i/255*5,k=Math.min(4,Math.floor(p));for(let j=0;j<3;j++)t[3*i+j]=Math.round(a[k][j]+(a[k+1][j]-a[k][j])*(p-k))}return t})();
 function map(){
- let lo=Infinity,hi=0;for(const col of model.cols)for(const l of col){lo=Math.min(lo,l.vp);hi=Math.max(hi,l.vp)}const ids=M.follow(model.cols,sel.i,sel.k),f=layers('slMap','Your model: click a layer to study it. P velocity '+Math.round(lo)+' to '+Math.round(hi)+' m/s',model.cols,l=>[0,1,2].map(q=>ramp[3*Math.round(255*(l.vp-lo)/Math.max(1,hi-lo))+q])),{g,L,T,W,H}=f,n=model.cols.length,Y=z=>T+z/model.depth*H;
+ let lo=Infinity,hi=0;for(const col of model.cols)for(const l of col){lo=Math.min(lo,l.vp);hi=Math.max(hi,l.vp)}const ids=M.follow(model.cols,sel.i,sel.k),f=layers('slMap','Your model: click a layer to study it. P velocity '+Math.round(lo)+' to '+Math.round(hi)+' m/s',model.cols,l=>[0,1,2].map(q=>(rockLook.lut||ramp)[3*Math.round(255*(l.vp-lo)/Math.max(1,hi-lo))+q])),{g,L,T,W,H}=f,n=model.cols.length,Y=z=>T+z/model.depth*H;
  g.save();g.beginPath();g.rect(L,T,W,H);g.clip();for(const [colour,width] of [['#fff',3.5],['#111',1.4]]){g.strokeStyle=colour;g.lineWidth=width;for(const e of ['top','base']){g.beginPath();let on=false;ids.forEach((k,i)=>{if(k<0){on=false;return}const y=Y(model.cols[i][k][e]),a=L+i/n*W,b=L+(i+1)/n*W;on?g.lineTo(a,y):g.moveTo(a,y);g.lineTo(b,y);on=true});g.stroke()}}g.restore();across(f);
 }
 

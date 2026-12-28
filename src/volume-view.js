@@ -80,7 +80,12 @@ function sample(x,y,z){
     return data.arr[index(data.c,x,y,offset)*dims[2]+z]/(data.peak||1);
 }
 // One texture per axis. Moving a section invalidates only its own raster.
+// QC volumes keep the colours that carry their meaning.
+const look=studioLook(()=>{cache.clear();legendColours();schedule()},{gain:false});
+studioDisplays.add('#volumeScene',{name:'3D seismic',fit:'volumeReset',fields:()=>[...(data?.qc?[]:look.fields()),...[3,5,6].map(i=>sliders[i].parentElement.hidden?null:studioDisplays.linked(sliders[i],sliders[i].getAttribute('aria-label')))]});
+function legendColours(){const bar=dialog.querySelector('.vlegend>i'),lut=look.lut;if(!bar||data?.qc)return;const s=look.scale;bar.style.background=lut||s<0?'linear-gradient('+(s<0?270:90)+'deg,'+(lut?Array.from({length:17},(_,k)=>{const q=3*Math.min(255,k*16);return 'rgb('+lut.slice(q,q+3).join()+')'}).join():'#245ee5,white,#dc293f')+')':''}
 function section(axis,pos,gain,moving){
+    const lut=data.qc?null:look.lut,sign=data.qc?1:look.scale;
     const u=(axis+1)%3,v=(axis+2)%3;
     const cap=moving?384:1536;
     const key=[pos,gain,cap,map.selectedIndex,gate.value].join('/');
@@ -102,7 +107,8 @@ function section(axis,pos,gain,moving){
                 pixels.set(Number.isFinite(v)?[...color,255]:[40,50,60,255],k);
                 continue;
             }
-            const a=limit(sample(p[0],p[1],p[2])*gain,-1,1),t=Math.abs(a);
+            const a=limit(sample(p[0],p[1],p[2])*gain*sign,-1,1),t=Math.abs(a);
+            if(lut){const q=3*Math.round(127.5+127.5*a);pixels[k]=lut[q];pixels[k+1]=lut[q+1];pixels[k+2]=lut[q+2];pixels[k+3]=255;continue}
             pixels[k]=255-t*(a<0?219:35);pixels[k+1]=255-t*(a<0?161:214);
             pixels[k+2]=255-t*(a<0?26:192);pixels[k+3]=255;
         }
@@ -176,7 +182,7 @@ function draw(moving){
         const xy=origin?' / XY '+origin.map((a,i)=>(a+val[0]*vectors[i]+val[1]*vectors[i+2]).toFixed(2)).join(', ')+' m':'';
         const value=map.selectedIndex?mapped.values[map.selectedIndex][bin]:null;
         const extra=value===null?'':' / '+mapNames[map.selectedIndex]+' '+(Number.isFinite(value)?value.toPrecision(5):'unresolved')+' / Gate '+mapped.first+'–'+mapped.last;
-        dialog.querySelector('.vlegend').innerHTML=map.selectedIndex?(map.selectedIndex===3||map.selectedIndex===4?'Blue − / Red + / ±':'Dark blue to yellow / 0 to ')+mapped.scale.toPrecision(4)+' / Gray unresolved':'− <i></i> +　 Drag to orbit / Scroll to zoom';
+        dialog.querySelector('.vlegend').innerHTML=map.selectedIndex?(map.selectedIndex===3||map.selectedIndex===4?'Blue − / Red + / ±':'Dark blue to yellow / 0 to ')+mapped.scale.toPrecision(4)+' / Gray unresolved':'− <i></i> +　 Drag to orbit / Scroll to zoom';legendColours();
         $('volumeReadout').textContent='File trace '+data.field.ids[bin]+' / Sample '+val[2]+' / Amplitude '+data.arr[bin*c.ns+val[2]].toPrecision(6)+xy+extra;
     }
     const ratio=Math.min(devicePixelRatio,2,2000/scene.clientWidth);
@@ -261,6 +267,7 @@ function setup(){
         uniform highp sampler3D cube;
         uniform vec3 rightDir,downDir,eye,extent,clipFrom;
         uniform vec2 viewport;
+        uniform vec3 low,high;
         uniform float scale,gain,cutoff,steps;
         out vec4 color;
         void main(){
@@ -279,7 +286,7 @@ function setup(){
                 float amp=(texture(cube,p.zxy).r*255.-128.)*gain/127.;
                 float strength=clamp(abs(amp)-cutoff,0.,1.);
                 if(strength<=0.)continue;
-                vec3 tint=amp<0.?vec3(.14,.37,.9):vec3(.86,.16,.25);
+                vec3 tint=amp<0.?low:high;
                 float alpha=1.-exp(-strength*dt*50.);
                 acc+=(1.-acc.a)*alpha*vec4(mix(vec3(1.),tint,min(1.,abs(amp))),1.);
             }
@@ -346,7 +353,8 @@ async function changeMode(){
             gl.clear(gl.COLOR_BUFFER_BIT);
             gl.uniform2f(loc('viewport'),W,H);
             for(const [key,value] of Object.entries({rightDir:right,downDir:down,eye,extent:size,clipFrom}))gl.uniform3fv(loc(key),value);
-            for(const [key,value] of Object.entries({scale:scale*r,gain,cutoff,steps:moving?(software?40:80):Math.min(software?192:512,Math.max(160,...shape))}))gl.uniform1f(loc(key),value);
+            const lut=data.qc?null:look.lut;gl.uniform3fv(loc('low'),lut?[lut[0]/255,lut[1]/255,lut[2]/255]:[.14,.37,.9]);gl.uniform3fv(loc('high'),lut?[lut[765]/255,lut[766]/255,lut[767]/255]:[.86,.16,.25]);
+            for(const [key,value] of Object.entries({scale:scale*r,gain:gain*(data.qc?1:look.scale),cutoff,steps:moving?(software?40:80):Math.min(software?192:512,Math.max(160,...shape))}))gl.uniform1f(loc(key),value);
             gl.drawArrays(gl.TRIANGLES,0,3);
         };
         renderGPU.info='GPU preview / '+shape.join(' × ')+' / '+(bytes.length/1048576).toFixed(1)+' MiB / 8-bit amplitudes. Inspect sections for finer detail.';
@@ -357,7 +365,7 @@ gpu.addEventListener('webglcontextlost',e=>{
     e.preventDefault();program=null;
     if(data)fallback('Graphics context lost');
 });
-mode.onchange=()=>{map.selectedIndex=0;cache.clear();if(data?.field)dialog.querySelector('.vlegend').innerHTML='− <i></i> +　 Drag to orbit / Scroll to zoom';changeMode()};
+mode.onchange=()=>{map.selectedIndex=0;cache.clear();if(data?.field)dialog.querySelector('.vlegend').innerHTML='− <i></i> +　 Drag to orbit / Scroll to zoom';legendColours();changeMode()};
 window.openFieldCube=(dataset,onTrace)=>{
     dataset.onTrace=onTrace;
     openVolumeData(dataset);
@@ -377,7 +385,7 @@ function openVolumeData(dataset){
     $('volumeReadout').hidden=$('volumeTrace').hidden=!data.field;
     sliders[0].parentElement.firstChild.textContent=data.field?'Crossline':'X bin';
     sliders[1].parentElement.firstChild.textContent=data.field?'Inline':'Y bin';
-    dialog.querySelector('.vlegend').innerHTML=data.qc?'':'− <i></i> +　 Drag to orbit / Scroll to zoom';
+    dialog.querySelector('.vlegend').innerHTML=data.qc?'':'− <i></i> +　 Drag to orbit / Scroll to zoom';legendColours();
     const c=data.c;
     dims=[c.nx,c.ny,c.ns];offset=limit(Math.round(num('io')||0),0,c.nout-1);
     const x=c.dx*(c.nx-1),y=c.dy*(c.ny-1),span=Math.max(x,y,1);

@@ -1,5 +1,13 @@
 # Changelog
 
+## v10.27.0 — View settings on every display
+
+- **Right click → View settings** works on every seismic and velocity display, in every tab and window. The settings unfold above the display and change it at once.
+- New palette, gain and polarity in the Transform lab, Scientific lab, Fault gallery, Compare runs, Linked sections, the laboratory results, the random model preview and the 3D seismic view. The Well tie has gain and polarity.
+- New velocity palette and colour limits in the Geology builder, the wavefield movie and the 3D wavefield, and separate colours for the waves.
+- The same menu fits the view and saves the display as a picture.
+- The velocity section inside a window now follows the palette and colour limits of the main section.
+
 ## v10.26.0 — VTI and TTI in the 3D wave equation
 
 - **3D wave equation** now works in VTI and TTI models: acoustic shots, surveys, zero-offset volumes and movies, on the CPU and the GPU. Before, it stopped with a message.

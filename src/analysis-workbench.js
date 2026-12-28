@@ -141,6 +141,8 @@ function inspect(){
     panels.style.setProperty('--ab-y',100*sectionCenter(cursorY,c.ns,cv.height)+'%');
     point.textContent='IL '+pos.il+' / XL '+pos.xl+' / '+z+(c.domain==='Depth'?' m':' ms')+'   A '+x[i].toPrecision(4)+'   B '+y[i].toPrecision(4)+'   Δ '+(y[i]-x[i]).toPrecision(4);
 }
+const look=studioLook(()=>schedulePaint());
+studioDisplays.add('.ab-image canvas',{name:cv=>cv.closest('figure')?.querySelector('figcaption')?.textContent||'Compare runs',fields:look.fields});
 function schedulePaint(){
     document.dispatchEvent(new Event('studio-spectrum'));
     cancelAnimationFrame(animation);
@@ -153,12 +155,13 @@ function schedulePaint(){
             const w=cv.width=Math.max(1,Math.round(cv.clientWidth*scale));
             const h=cv.height=Math.max(1,Math.round(cv.clientHeight*scale));
             const ctx=cv.getContext('2d'),im=ctx.createImageData(w,h);
-            const value=active.values[series];
+            const value=active.values[series],lut=look.lut,gain=look.scale;
             for(let i=0;i<w;i++){
                 for(let j=0;j<h;j++){
                     const k=sectionPeakIndex(i,j,w,h,c.nx,c.ns,value);
-                    const v=value(k)/peak;
+                    const v=Math.max(-1,Math.min(1,value(k)*gain/peak));
                     const a=Math.abs(v),p=4*(i+j*w);
+                    if(lut){const q=3*Math.round(127.5+127.5*v);im.data.set([lut[q],lut[q+1],lut[q+2],255],p);continue}
                     im.data[p]=255-(v<0?248:34)*a;
                     im.data[p+1]=255-226*a;
                     im.data[p+2]=255-(v<0?22:197)*a;

@@ -311,13 +311,16 @@ for(const [k,name] of Object.entries(studioTraining.classes)){const l=document.c
 e('rdGeology').onchange=()=>{e('rdVaried').hidden=e('rdGeology').value!=='varied';};
 const trainingOptions=()=>studioTraining.check({classes:[...e('rdClasses').querySelectorAll('input:checked')].map(b=>b.value),throw:[n('rdThrowMin'),n('rdThrowMax')],dip:[n('rdDipMin'),n('rdDipMax')],noise:[n('rdNoiseMin'),n('rdNoiseMax')],folds:e('rdFolds').checked});
 const stopped=()=>{if(canceled)throw Error('Calculation cancelled');};
-let previews=0;
+let previews=0,previewed=null;const previewLook=studioLook(()=>paintPreview());studioDisplays.add('#rdPreviewPlot',{name:'Random model preview',fields:previewLook.fields});
+function paintPreview(){
+ if(!previewed)return;const {a,c,top,fault}=previewed,cv=e('rdPreviewPlot'),g=cv.getContext('2d'),lut=previewLook.lut,gain=previewLook.scale;cv.width=c.nx;cv.height=c.ns;const img=g.createImageData(c.nx,c.ns);
+ for(let x=0;x<c.nx;x++)for(let j=0;j<c.ns;j++){const i=x*c.ns+j,v=Math.max(0,Math.min(255,128+127*a[i]*gain/top)),q=3*Math.round(v);img.data.set(fault[i]?[225,40,40,255]:lut?[lut[q],lut[q+1],lut[q+2],255]:[v,v,v,255],4*(j*c.nx+x));}
+ g.putImageData(img,0,0);cv.hidden=false;
+}
 e('rdPreview').onclick=guard(async()=>{
  canceled=false;const d=ready(),o=trainingOptions(),line=d.c.ny>>1,list=studioTraining.schedule(o.classes,o.classes.length,d.c.seed+Math.floor(previews/o.classes.length)),type=list[previews%list.length],{c,found}=await studioTraining.varied(d.c,type,o,(d.c.seed+7919*++previews)>>>0,{line,tick:async v=>{stopped();await labJobTick(.5*v,'Labels');}});
  const a=new Float32Array(c.nx*c.ns);for(let x=0;x<c.nx;x+=16){stopped();const to=Math.min(c.nx,x+16);a.set(traceBlock(c,line*c.nx+x,line*c.nx+to),x*c.ns);await labJobTick(.5+.5*to/c.nx,'Seismic');}
- const size=[...a.filter((_,i)=>i%7===0)].map(Math.abs).sort((x,y)=>x-y),top=size[Math.floor(.985*size.length)]||1,cv=e('rdPreviewPlot'),g=cv.getContext('2d');cv.width=c.nx;cv.height=c.ns;const img=g.createImageData(c.nx,c.ns);
- for(let x=0;x<c.nx;x++)for(let j=0;j<c.ns;j++){const i=x*c.ns+j,v=Math.max(0,Math.min(255,128+127*a[i]/top)),red=found.fault[i];img.data.set(red?[225,40,40,255]:[v,v,v,255],4*(j*c.nx+x));}
- g.putImageData(img,0,0);cv.hidden=false;requestAnimationFrame(()=>e('rdPreviewNote').scrollIntoView({block:'nearest'}));e('rdPreviewNote').textContent=studioTraining.classes[type]+': '+(found.faults.filter(f=>f.samples).map(f=>'fault '+f.id+' '+f.type+', dip '+f.dip_deg+'°, throw '+Math.abs(f.throw_m)+' m').join('; ')||'no faults')+'. Faults in red are labels and are not in the seismic files.';
+ const size=[...a.filter((_,i)=>i%7===0)].map(Math.abs).sort((x,y)=>x-y),top=size[Math.floor(.985*size.length)]||1;previewed={a,c,top,fault:found.fault};paintPreview();requestAnimationFrame(()=>e('rdPreviewNote').scrollIntoView({block:'nearest'}));e('rdPreviewNote').textContent=studioTraining.classes[type]+': '+(found.faults.filter(f=>f.samples).map(f=>'fault '+f.id+' '+f.type+', dip '+f.dip_deg+'°, throw '+Math.abs(f.throw_m)+' m').join('; ')||'no faults')+'. Faults in red are labels and are not in the seismic files.';
 },'Random model preview');
 e('rdML').onclick=guard(async()=>{
  if(batch)throw Error('Batch already running');

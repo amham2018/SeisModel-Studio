@@ -275,8 +275,9 @@
   $('sState').textContent=data.rows.length+' rows'+(data.rows.length>150?' / First 150 shown, CSV includes all':'');
   paint();
  }
+ const look=studioLook(()=>paint());studioDisplays.add('#sPlot',{name:'Laboratory result',fields:look.fields});
  function paintSection({traces,step,depth,rms},gray){
-  const n=traces.length,ns=traces[0].length;
+  const n=traces.length,ns=traces[0].length,lut=look.lut,gain=look.scale;
   const raster=ctx.createImageData(815,288);
   // Retain the strongest signed excursion in each vertical display bin.
   const columns=traces.map(trace=>Float64Array.from({length:288},(_,y)=>{
@@ -289,8 +290,8 @@
 
    for(let x=0;x<815;x++){
     const amp=columns[Math.floor(x*n/815)][y];
-    const v=Math.max(-1,Math.min(1,amp/(3*rms||1))),a=Math.abs(v);
-    const k=4*(y*815+x),rgb=gray?[128-127*v,128-127*v,128-127*v]:
+    const v=Math.max(-1,Math.min(1,amp*gain/(3*rms||1))),a=Math.abs(v);
+    const k=4*(y*815+x),c=3*Math.round(127.5+127.5*v),rgb=lut?[lut[c],lut[c+1],lut[c+2]]:gray?[128-127*v,128-127*v,128-127*v]:
      [248-a*(v<0?220:46),249-a*190,250-a*(v<0?76:204)];
     raster.data[k]=rgb[0];raster.data[k+1]=rgb[1];raster.data[k+2]=rgb[2];raster.data[k+3]=255;
    }

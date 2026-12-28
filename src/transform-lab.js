@@ -22,9 +22,11 @@
   }catch(e){if(id!==job||!lab.open)return;shown=null;$('tlStatus').textContent=e.message;setupList('tlFacts',[]);for(const n of names){const {ctx,w,h}=studioPlotCanvas($(n));ctx.clearRect(0,0,w,h);}}
  }
  const later=()=>{clearTimeout(timer);buttons(false);timer=setTimeout(refresh,250);};
+ const look=studioLook(()=>paint());for(const id of names)studioDisplays.add('#'+id,{name:'Transform lab',fields:look.fields});
  function draw(name,v,peak,unitX,unitY,marks){
+  const lut=look.lut,k=look.scale,size=Math.abs(k),pick=t=>{const i=Math.round(255*t)*3;return [lut[i],lut[i+1],lut[i+2]]};
   const {ctx,w,h}=studioPlotCanvas($(name)),css=getComputedStyle($(name)),L=46,T=6,R=6,B=32,W=w-L-R,H=h-T-B,cw=Math.max(1,Math.round(W)),ch=Math.max(1,Math.round(H)),image=ctx.createImageData(cw,ch);
-  for(let x=0;x<cw;x++){const i=Math.min(v.w-1,Math.floor((x+.5)/cw*v.w));for(let y=0;y<ch;y++){const j=Math.min(v.h-1,Math.floor((y+.5)/ch*v.h)),q=v.data[i*v.h+j],o=4*(y*cw+x),rgb=v.signed?studioSeismicColor(Math.max(0,Math.min(1,.5+.5*q/peak))):velocityColor(1500+4100*Math.max(0,1+20*Math.log10(Math.max(1e-9,q/peak))/48));image.data[o]=rgb[0];image.data[o+1]=rgb[1];image.data[o+2]=rgb[2];image.data[o+3]=255;}}
+  for(let x=0;x<cw;x++){const i=Math.min(v.w-1,Math.floor((x+.5)/cw*v.w));for(let y=0;y<ch;y++){const j=Math.min(v.h-1,Math.floor((y+.5)/ch*v.h)),q=v.data[i*v.h+j],o=4*(y*cw+x),t=v.signed?Math.max(0,Math.min(1,.5+.5*q*k/peak)):Math.max(0,Math.min(1,1+20*Math.log10(Math.max(1e-9,q*size/peak))/48)),rgb=lut?pick(t):v.signed?studioSeismicColor(t):velocityColor(1500+4100*t);image.data[o]=rgb[0];image.data[o+1]=rgb[1];image.data[o+2]=rgb[2];image.data[o+3]=255;}}
   const cv=document.createElement('canvas');cv.width=cw;cv.height=ch;cv.getContext('2d').putImageData(image,0,0);ctx.fillStyle=css.getPropertyValue('--panel').trim()||'#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(cv,L,T,W,H);
   ctx.fillStyle=css.color;ctx.font='11px system-ui, sans-serif';const fmt=q=>String(Number(q.toPrecision(3)));ctx.textAlign='right';if(v.scales)for(let k=0;k<v.h;k++)ctx.fillText(String(k+1),L-4,T+H*(k+.5)/v.h+4);else for(let k=0;k<=4;k++)ctx.fillText(fmt(v.y0+(v.y1-v.y0)*k/4),L-4,T+H*k/4+(k?k===4?0:4:9));ctx.textAlign='center';for(let k=0;k<=2;k++)ctx.fillText(fmt(v.x0+(v.x1-v.x0)*k/2),L+Math.max(8,Math.min(W-10,W*k/2)),h-B+13);ctx.fillText(unitX+' / '+unitY,L+W/2,h-4);
   // The chosen dip range.

@@ -27,9 +27,11 @@ async function build(type,own,pause){
  section.f=marks(c,nx,ns,(i,j)=>[i,mid,j]);side.f=marks(c,side.w,ns,(i,j)=>[nx-1,mid+i,j]);await pause();map.f=marks(c,nx,ny,(i,j)=>[i,j,level]);
  return {type,seed:own,c,section,side,map,level,mid,faults:geologyHistory.faults(c)};
 }
+const look=studioLook(()=>{for(const c of cards.values())if(c.data)paint(c.data)});studioDisplays.add('.fgViews canvas',{name:cv=>cv.getAttribute('aria-label'),fields:look.fields});
 function picture(face,red,scale){
+ const lut=look.lut,k=look.scale;
  const cv=document.createElement('canvas');cv.width=face.w;cv.height=face.h;const g=cv.getContext('2d'),img=g.createImageData(face.w,face.h);
- for(let i=0;i<face.a.length;i++){const v=Math.max(0,Math.min(255,128+127*face.a[i]/scale));img.data.set(red&&face.f[i]?[226,36,36,255]:[v,v,v,255],4*i)}g.putImageData(img,0,0);return cv;
+ for(let i=0;i<face.a.length;i++){const v=Math.max(0,Math.min(255,128+127*face.a[i]*k/scale)),q=3*Math.round(v);img.data.set(red&&face.f[i]?[226,36,36,255]:lut?[lut[q],lut[q+1],lut[q+2],255]:[v,v,v,255],4*i)}g.putImageData(img,0,0);return cv;
 }
 function paint(q){
  const card=cards.get(q.type),red=$('fgRed').checked,sizes=Array.from(q.section.a,Math.abs).sort((a,b)=>a-b),scale=sizes[Math.floor(.985*sizes.length)]||1,[a,b,d]=card.canvases;

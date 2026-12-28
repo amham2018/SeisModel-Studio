@@ -31,14 +31,15 @@ function geologySummary(){
  }
  const paintAll=()=>{write();paintList();paintFields();};
  // Preview by direct evaluation of points.
+ const look=studioLook(()=>view(),{velocity:true,name:'Palette'});studioDisplays.add('#geoView',{name:'Geological model',fields:look.fields});
  function view(error){
   const {ctx,w,h}=studioPlotCanvas($('geoView')),mode=val('geoViewMode'),flat=val('dim')==='2D',css=getComputedStyle($('geoView')),L=46,T=8,R=62,B=30,W=w-L-R,H=h-T-B;
   for(const o of $('geoViewMode').options)o.disabled=flat&&o.value!=='x';if(flat&&mode!=='x'){$('geoViewMode').value='x';return view(error);}
   $('geoViewAt').parentElement.style.visibility=flat?'hidden':'';ctx.fillStyle=css.getPropertyValue('--panel').trim()||'#fff';ctx.fillRect(0,0,w,h);if(error||W<20){$('geoViewNote').textContent='';return;}
   const from=performance.now(),c=trial,m=geologyHistory.model(c),e=m.e,deep=(e.H*1.12+c.water),key=val('geoViewProperty'),at=num('geoViewAt')/100,nx=Math.min(300,Math.round(W/2)),ny=Math.min(200,Math.round(H/2)),o={},data=new Float32Array(nx*ny),level=at*(deep-c.water);
   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const u=(i+.5)/nx,v=(j+.5)/ny,x=(mode==='y'?at:u)*e.L,y=(mode==='x'?at:mode==='y'?u:v)*e.W,z=mode==='z'?level:v*deep-c.water;if(z<0){data[j*nx+i]=key==='v'?1500:key==='r'?1.03:0;continue;}geologyHistory.trace(m,x,y,z,o);data[j*nx+i]=key==='s'?o.s||o.v/e.vpvs:o[key];}
-  let lo=Infinity,hi=-Infinity;for(const v of data){lo=Math.min(lo,v);hi=Math.max(hi,v);}if(hi-lo<1e-6)hi=lo+1;
-  const image=new ImageData(nx,ny),lut=Array.from({length:256},(_,i)=>velocityColor(1500+4100*i/255));for(let i=0;i<data.length;i++){const a=lut[Math.round(255*(data[i]-lo)/(hi-lo))];image.data.set([a[0],a[1],a[2],255],4*i);}
+  let lo=Infinity,hi=-Infinity;for(const v of data){lo=Math.min(lo,v);hi=Math.max(hi,v);}if(hi-lo<1e-6)hi=lo+1;[lo,hi]=look.span(lo,hi);
+  const image=new ImageData(nx,ny),pick=look.lut,lut=Array.from({length:256},(_,i)=>pick?pick.slice(3*i,3*i+3):velocityColor(1500+4100*i/255));for(let i=0;i<data.length;i++){const a=lut[Math.round(255*Math.max(0,Math.min(1,(data[i]-lo)/(hi-lo))))];image.data.set([a[0],a[1],a[2],255],4*i);}
   const cv=document.createElement('canvas');cv.width=nx;cv.height=ny;cv.getContext('2d').putImageData(image,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,L,T,W,H);
   ctx.fillStyle=css.color;ctx.font='11px system-ui, sans-serif';ctx.textAlign='center';const span=mode==='y'?e.W:e.L,rise=mode==='z'?e.W:deep;for(let i=0;i<=4;i++){ctx.fillText(Math.round(span*i/4),L+W*i/4,h-B+13);ctx.textAlign='right';ctx.fillText(Math.round(rise*i/4),L-5,T+H*i/4+(i?0:8));ctx.textAlign='center';}ctx.fillText(mode==='z'?'Along inline (m) / across inlines (m)':'Distance (m) / depth (m)',L+W/2,h-3);
   for(let j=0;j<H;j++){ctx.fillStyle='rgb('+lut[Math.round(255*(1-j/H))].slice(0,3).join(',')+')';ctx.fillRect(w-R+10,T+j,9,1.5);}ctx.fillStyle=css.color;ctx.textAlign='left';for(let i=0;i<=3;i++){const v=hi-(hi-lo)*i/3;ctx.fillText(key==='r'?v.toFixed(2):Math.round(v),w-R+22,T+9+(H-9)*i/3);}
