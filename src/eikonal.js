@@ -1,6 +1,7 @@
 // First-order upwind solution of |grad T| = 1/V on a square grid.
 // Four directional Gauss-Seidel sweeps propagate each surface point source.
-function eikonalField(nx,nz,cost,source){
+// rocks, when given, holds the anisotropy of every node. Without it the medium is isotropic.
+function eikonalField(nx,nz,cost,source,rocks=null){
     const t=new Float64Array(nx*nz).fill(Infinity);
     t[source]=0;
     for(let pass=0;pass<24;pass++){
@@ -9,6 +10,11 @@ function eikonalField(nx,nz,cost,source){
             for(let z=dz>0?0:nz-1;z>=0&&z<nz;z+=dz){
                 for(let x=dx>0?0:nx-1;x>=0&&x<nx;x+=dx){
                     const i=z*nx+x;
+                    if(rocks?.[i]){
+                        const next=eikonalAngled(rocks[i],cost[i],x?t[i-1]:Infinity,x<nx-1?t[i+1]:Infinity,z?t[i-nx]:Infinity,z<nz-1?t[i+nx]:Infinity);
+                        if(next<t[i]){delta=Math.max(delta,t[i]===Infinity?1:t[i]-next);t[i]=next;}
+                        continue;
+                    }
                     const a=Math.min(x?t[i-1]:Infinity,x<nx-1?t[i+1]:Infinity);
                     const b=Math.min(z?t[i-nx]:Infinity,z<nz-1?t[i+nx]:Infinity);
                     const d=Math.abs(a-b),h=cost[i];
@@ -27,7 +33,9 @@ function eikonalField(nx,nz,cost,source){
 
 // Indexed binary heap. A node is either unseen (-1), accepted (-2), or
 // stored exactly once on the trial front. Both solvers use time in seconds.
-function frontField(nx,nz,cost,source,graph=false){
+// In anisotropic rock energy can arrive ahead of the front of its neighbours, so accepted nodes open again when a later
+// update improves them.
+function frontField(nx,nz,cost,source,graph=false,rocks=null){
     const size=nx*nz,t=new Float64Array(size).fill(Infinity);
     const heap=new Int32Array(size),pos=new Int32Array(size).fill(-1);
     const parent=graph?new Int8Array(size).fill(-1):null;
@@ -65,22 +73,26 @@ function frontField(nx,nz,cost,source,graph=false){
             const a=x+steps[d][0],b=z+steps[d][1];
             if(a<0||a>=nx||b<0||b>=nz)continue;
             const i=current+offsets[d];
-            if(pos[i]===-2)continue;
+            if(pos[i]===-2&&!rocks)continue;
             if(graph){
                 // Include both intermediate cells on long edges to resolve thin beds.
-                let h=(cost[current]+cost[i])*.5;
+                const angled=k=>cost[k]*(rocks?.[k]?rocks[k].graph[d]:1);
+                let h=(angled(current)+angled(i))*.5;
                 if(d>=8){
                     const mid=Math.abs(steps[d][0])===2?Math.sign(steps[d][0]):Math.sign(steps[d][1])*nx;
-                    h=.5*h+.25*(cost[current+mid]+cost[i-mid]);
+                    h=.5*h+.25*(angled(current+mid)+angled(i-mid));
                 }
                 const value=t[current]+lengths[d]*h;
                 if(value<t[i]){parent[i]=d;offer(i,value);}
+            }else if(rocks?.[i]){
+                const value=eikonalAngled(rocks[i],cost[i],a?accepted(i-1):Infinity,a<nx-1?accepted(i+1):Infinity,b?accepted(i-nx):Infinity,b<nz-1?accepted(i+nx):Infinity);
+                if(value<t[i]-1e-13)offer(i,value);
             }else{
                 const tx=Math.min(a?accepted(i-1):Infinity,a<nx-1?accepted(i+1):Infinity);
                 const tz=Math.min(b?accepted(i-nx):Infinity,b<nz-1?accepted(i+nx):Infinity);
                 const diff=Math.abs(tx-tz),h=cost[i];
                 const value=diff<h?(tx+tz+Math.sqrt(2*h*h-diff*diff))/2:Math.min(tx,tz)+h;
-                if(value<t[i])offer(i,value);
+                if(value<t[i]-(rocks?1e-13:0))offer(i,value);
             }
         }
     }
@@ -109,7 +121,7 @@ function inlineFields(c,y){
     const count=Math.min(Math.floor(span/h)+1,c.eikonalShots??41);
     if(count<2)throw Error("Use a finer grid or more padding for at least two surface stations.");
     if(nx*nz*count>6000000)throw Error('Eikonal grid exceeds 6 million samples per worker. Increase grid spacing or reduce stations.');
-    const cost=new Float64Array(nx*nz);
+    const cost=new Float64Array(nx*nz),rocks=c.anisoMode==='VTI'||c.anisoMode==='TTI'?Array(nx*nz).fill(null):null,known=new Map();
     for(let i=0;i<nx;i++){
         const x=Math.max(0,Math.min(c.nx-1,Math.round((i*h-pad)/c.dx)));
         const col=c.importGrid?{x,y}:earthColumn(c,x,y);
@@ -117,6 +129,14 @@ function inlineFields(c,y){
             const v=earthMaterial(c,col,Math.max(0,(j-.5)*h))[0];
             if(!(v>0&&Number.isFinite(v)))throw Error('Invalid Eikonal velocity');
             cost[j*nx+i]=h/v;
+            if(rocks){
+                const [e,d,dip]=anisoValues(c,col,Math.max(0,(j-.5)*h));
+                if(!e&&!d)continue;
+                // Steps of 0.001 and 0.1° keep the list of rocks short.
+                const values=[Math.round(e*1000)/1000,Math.round(d*1000)/1000,Math.round(dip*1800/Math.PI)*Math.PI/1800],key=values.join();
+                if(!known.has(key))known.set(key,eikonalRock(...values));
+                rocks[j*nx+i]=known.get(key);
+            }
         }
     }
     const stations=[];
@@ -124,10 +144,10 @@ function inlineFields(c,y){
         const source=Math.round(Math.floor(span/h)*k/(count-1));
         if(stations.at(-1)?.source===source)continue;
         stations.push(c.modelMethod==='fmm'||c.modelMethod==='dijkstra'
-            ?frontField(nx,nz,cost,source,c.modelMethod==='dijkstra')
-            :{source,t:eikonalField(nx,nz,cost,source)});
+            ?frontField(nx,nz,cost,source,c.modelMethod==='dijkstra',rocks)
+            :{source,t:eikonalField(nx,nz,cost,source,rocks)});
     }
-    const field={y,h,nx,nz,stations,pad};
+    const field={y,h,nx,nz,stations,pad,rocks};
     cache.set(c,field);
     return field;
 }
@@ -159,7 +179,10 @@ function eikonalPath(f,station,x,z,Y){
         path.push([x*f.h-f.pad,Y,z*f.h]);
         const distance=Math.hypot(x-source,z);
         if(distance<1)break;
-        const {gx,gz,time}=eikonalSample(f,t,x,z);
+        let {gx,gz,time}=eikonalSample(f,t,x,z);
+        // Energy leaves the wavefront along the group velocity.
+        const rock=f.rocks?.[Math.round(z)*f.nx+Math.round(x)];
+        if(rock)[,gx,,gz]=rayGroup(rock.m,[gx,0,gz]);
         const norm=Math.hypot(gx,gz);
         let a=Math.min(f.nx-1,Math.max(0,x-.5*gx/norm));
         let b=Math.min(f.nz-1,Math.max(0,z-.5*gz/norm));
@@ -180,17 +203,25 @@ function eikonalPath(f,station,x,z,Y){
     return path;
 }
 
-function eikonalPairs(c,X,Y,bed,below,dx,record){
+function eikonalPairs(c,X,Y,bed,below,dx,record,under=null){
     const f=inlineFields(c,Math.round(Y/(c.dy||1)));
     const x=(X+f.pad)/f.h,z=bed.z/f.h;
     if(z>f.nz-1)throw Error('Reflector below Eikonal grid');
-    const dip=Math.atan(dx),legs=[];
+    const dip=Math.atan(dx),legs=[],along=[Math.cos(dip),0,Math.sin(dip)],up=[Math.sin(dip),0,-Math.cos(dip)];
     for(const station of f.stations){
         const {time,gx,gz}=eikonalSample(f,station.t,x,z);
         if(gz<=0)continue;
+        if(bed.rock){
+            // Mirror legs share the slowness along the bed, not the angle. The opening angle orders them.
+            const size=Math.sqrt(rayGroup(bed.rock,[gx,0,gz])[0]),slow=-(gx*along[0]+gz*along[2])/size,open=rayLegs(bed.rock,along,up,slow);
+            if(open)legs.push({station,time,angle:open.angle,slow});
+            continue;
+        }
         legs.push({station,time,angle:Math.atan2(-gx,gz)-dip});
     }
     const max=c.rayAngle*Math.PI/180, n=max?c.rayCount:1,pairs=[],used=new Set();
+    // Slowness normal to the bed on both sides, or null beyond the critical angle.
+    const across=(a,b)=>{const q=Math.abs(b.slow-a.slow)/2,above=rayLegs(bed.rock,along,up,q),low=rayLegs(under,along,up.map(v=>-v),q);return above&&low&&[above.s,low.s];};
     const closest=target=>legs.reduce((best,l)=>!best||Math.abs(l.angle-target)<Math.abs(best.angle-target)?l:best,null);
     for(let i=0;i<n&&legs.length;i++){
         const target=max*i/Math.max(1,n-1);
@@ -199,7 +230,7 @@ function eikonalPairs(c,X,Y,bed,below,dx,record){
         // Try the next feasible receiver before discarding the angle.
         const feasible=(left,right)=>{
             const angle=(right.angle-left.angle)/2;
-            return angle>=0&&angle<=max+1e-8&&Math.sin(angle)*below<bed.speed&&
+            return angle>=0&&angle<=max+1e-8&&(bed.rock?!!across(left,right):Math.sin(angle)*below<bed.speed)&&
                 (!(c.rayOffsetMax>0)||Math.abs(left.station.source-right.station.source)*f.h<=c.rayOffsetMax);
         };
         if(!feasible(a,b)){
@@ -218,12 +249,13 @@ function eikonalPairs(c,X,Y,bed,below,dx,record){
         const offset=Math.abs(a.station.source-b.station.source)*f.h;
         if(angle>max+1e-8||c.rayOffsetMax>0&&offset>c.rayOffsetMax)continue;
         const st=Math.sin(angle)*below/bed.speed;
-        if(st>=1)continue;
+        const sides=bed.rock&&across(a,b);
+        if(bed.rock?!sides:st>=1)continue;
         const p=(1+bed.rc)*Math.cos(angle),q=(1-bed.rc)*Math.sqrt(1-st*st);
         const mismatch=(a.angle+b.angle)/2;
         if(Math.abs(mismatch)>=Math.PI/2)continue;
         used.add(key);
-        pairs.push({sourceBin:a.station.source,receiverBin:b.station.source,time:a.time+b.time,offset,angle:angle*180/Math.PI,rc:(p-q)/(p+q),
+        pairs.push({sourceBin:a.station.source,receiverBin:b.station.source,time:a.time+b.time,offset,angle:angle*180/Math.PI,rc:sides?rayPressure(bed.rc,bed.speed,sides[0],below,sides[1]):(p-q)/(p+q),
             gain:Math.cos(mismatch)**2,projection:Math.cos(dip)*Math.cos(angle),
             source:record?eikonalPath(f,a.station,x,z,Y):null,
             receiver:record?eikonalPath(f,b.station,x,z,Y):null});

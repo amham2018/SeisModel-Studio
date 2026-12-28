@@ -1,4 +1,4 @@
-# SeisModel Studio 10.22.0
+# SeisModel Studio 10.23.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -290,6 +290,8 @@ Enable **Show source wavefronts** to see one-way travel-time contours from the s
 All three grid solvers use independent 2D inline models in 3D surveys. They match sampled angles with available stations and try a nearby receiver if the closest pair exceeds the aperture or critical angle. The stack uses two-leg times for Q and divergence and cosine-squared angular mismatch weighting. These first-arrival estimates exclude focusing and transmission losses. Finer grids and closer stations improve resolution at increased cost. Each worker limits the grid to six million station-cell combinations.
 
 Run `node tests/eikonal.mjs` to check the grid solvers and `node tests/ray-browser.mjs` with Playwright to check overlays and worker output.
+
+All five methods work in VTI and TTI models. Rays then follow the group velocity, and the grid solvers use an upwind update that finds the direction of energy in each quadrant. See [VTI and TTI models](ANISOTROPY.md).
 
 For **Ray tracing**, each reflector point launches reciprocal PP source and receiver rays at equal angles about its normal. Each leg intersects sampled horizons along its path, bends by Snell’s law and accumulates travel time and acoustic transmission. The acoustic or elastic PP coefficient is evaluated at the sampled angle. The generator applies travel-time-dependent attenuation and divergence, projects the wavelet onto the vertical axis and averages accepted contributions at the reflector depth or vertical two-way time. This models an ideally migrated stack directly.
 

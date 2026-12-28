@@ -69,6 +69,7 @@ const studioHelpEntries = [
   ["Ray tracing & imaging", "Post-stack migrated image", "I = Σ Aₖ w(τ cos δ cos θₖ)/Nvalid", "Average accepted PP pairs at reflector depth or vertical time. δ is reflector dip. No valid pair gives no PP contribution.", ""],
   ["Ray tracing & imaging", "Eikonal equation", "‖∇T‖ = 1/V", "Calculate first-arrival time from each surface station. 3D volumes use independent 2D inlines.", ""],
   ["Ray tracing & imaging", "Upwind time update", "T = [a+b+√(2q²−(a−b)²)]/2", "a,b are minimum times along each axis and q = grid spacing/V. Use min(a,b)+q when abs(a−b) ≥ q.", ""],
+  ["Ray tracing & imaging", "Anisotropic group velocity", "V = ½ ∂W/∂p, W(p) = 1", "In VTI and TTI rock rays and grid solvers follow energy, not the wavefront normal. W is the squared phase velocity times squared slowness.", ""],
   ["Ray tracing & imaging", "Fast sweeping", "T ← min(T,Tupwind)", "Sweep in four directions until changes fall below 10⁻⁸ s. Stop with an error after 24 passes.", ""],
   ["Ray tracing & imaging", "Fast marching", "next = argmin Ttrial", "Accept the earliest trial node from a binary heap and update its unaccepted neighbors.", ""],
   ["Ray tracing & imaging", "Dijkstra shortest paths", "Tⱼ ← min(Tⱼ,Tᵢ+ℓᵢⱼ s̄ᵢⱼ)", "Search 16 neighboring directions using mean slowness s̄. Long edges sample intermediate cells.", ""],

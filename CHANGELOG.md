@@ -1,5 +1,11 @@
 # Changelog
 
+## v10.23.0 — Anisotropic rays and eikonal
+
+- **Ray tracing**, both **Eikonal** methods and **Dijkstra** now work in VTI and TTI models, layered or on imported grids. Before, they stopped with a message.
+- Rays follow the group velocity, reflect with equal slowness along the bed and use pressure coefficients of the anisotropic rock.
+- Ray times agree with the least time through tilted layers to better than a microsecond. Grid times have the same 1 to 3% error as in isotropic rock on a 25 m grid, and it shrinks with the interval.
+
 ## v10.22.0 — Point sources with attenuation
 
 - **Spreading: 3D, point source** now works together with **Attenuation** in elastic shot gathers, in isotropic, VTI and TTI models, on the CPU and the GPU.

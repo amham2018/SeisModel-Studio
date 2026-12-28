@@ -33,7 +33,8 @@ Water, salt and other custom bodies stay isotropic. Dip is in degrees within the
 | Prestack gathers | Exact P and SV travel times and the linear PP term. Converted-wave amplitudes stay isotropic | Not supported |
 | Wave equation, acoustic | Included | Included |
 | Wave equation, elastic | Included | Included |
-| Rays, eikonal and command-line engine | Not supported | Not supported |
+| Ray tracing, eikonal and Dijkstra sections | Included | Included |
+| Ray-based shot gathers, 3D waves and command-line engine | Not supported | Not supported |
 
 Unsupported combinations stop with a message.
 
@@ -52,6 +53,25 @@ The solver uses coupled pseudo-acoustic equations for horizontal and axis-normal
 | Arrival times where epsilon and delta differ | 0.11% or less |
 
 `node tests/anisotropy.mjs` checks gather travel times, dips, tilted vertical times and presets.
+
+## Rays and eikonal
+
+P waves follow the same pseudo-acoustic dispersion relation as the acoustic wave equation, so vertical times match those of convolution. Energy moves with the group velocity, which is not at right angles to the wavefront.
+
+- **Ray tracing** conserves slowness along every interface. The two legs of a reflection have opposite slowness along the bed, and the reflection angle is half the angle between their wavefront normals. Each layer has one tilt, taken halfway down at the image point. Imported grids use the values of every cell.
+- **Fast sweeping and fast marching** solve for the wavefront in each quadrant and keep it when its energy arrives between the two neighbours. Fast marching opens accepted nodes again when a later update improves them, because energy can outrun the front in tilted rock. Both reach the same times. Fast sweeping takes longer to set up.
+- **Dijkstra** uses the group time of each of its 16 directions.
+- Reflection coefficients are those of pressure in the anisotropic rock. With elastic reflection, the isotropic coefficient gets Rüger's linear term.
+
+`node tests/ray-anisotropy.mjs` compares them with the exact least time:
+
+| Check | Difference |
+|---|---|
+| Rays in two VTI or TTI layers | Below 0.001 ms |
+| Reflection point on a bed dipping 17° | Point of stationary time |
+| Fast sweeping, uniform rock, 25 m and 12.5 m grids | 1.8 to 2.5% and 1.1 to 1.5% RMS. Isotropic rock on the 25 m grid has 2.4% |
+| Fast sweeping against fast marching | Below 0.0001 ms |
+| Dijkstra, uniform rock, 25 m grid | 1.4 to 1.6% RMS |
 
 ## References
 

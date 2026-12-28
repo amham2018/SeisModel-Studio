@@ -1,5 +1,6 @@
 // VTI and TTI properties. Vp and Vs are velocities along the symmetry axis, which is vertical for
 // VTI and normal to the beds for TTI. Dip is in radians, positive when beds deepen with X.
+const anisoMethods=['convolution','ray','eikonal','fmm','dijkstra'];
 function anisotropic(c){return c.anisoMode==='VTI'||c.anisoMode==='TTI';}
 function anisoLayerList(c){return (c.anisoLayers||'').split(';').map(r=>r.trim()).filter(Boolean).map(r=>r.split(/[\s,]+/).map(Number));}
 // Epsilon, delta and bed dip at one point of a model column.
@@ -97,7 +98,7 @@ function tiltedEvents(c,x,y,events){
 function anisoReflection(a,b,angle){const s=Math.sin(angle*Math.PI/180)**2;return s/2*(b[1]-a[1]+(b[0]-a[0])*s/(1-s));}
 function anisoValidate(c){
  if(!anisotropic(c))return;
- if(c.modelMethod!=='convolution')throw Error('This modelling method is isotropic. Choose Conventional 1D convolution, or turn anisotropy off.');
+ if(!anisoMethods.includes(c.modelMethod))throw Error('This modelling method is isotropic. Choose Conventional 1D convolution, a ray or an eikonal method, or turn anisotropy off.');
  const fine=(e,d)=>Number.isFinite(e)&&Number.isFinite(d)&&e>-.3&&e<=1&&d>-.3&&d<=1;
  if(c.anisoSource==='From grid'){if(!c.importGrid?.epsValues)throw Error('Import epsilon and delta grids, or choose another anisotropy source.');}
  else if(c.anisoSource==='By layer'){
