@@ -302,6 +302,24 @@ Acoustic runs use two coupled stresses, across and along the symmetry axis, in a
 
 Duveneck, E., and Bakker, P. M., 2011, Stable P-wave modeling for reverse-time migration in tilted TI media: Geophysics, 76, S65–S75.
 
+### Attenuation in 3D
+
+**Attenuation** uses the three relaxation mechanisms of the 2D elastic solver, which keep Q nearly constant from 0.15 to 2.6 times the peak frequency. Velocities belong to the peak frequency. **Same Q everywhere** takes Qp, and Qs for elastic waves. **From P velocity** uses Qp = 14 Vp^2.2 with Vp in km/s, and half of it for Qs. Water has no loss, and bodies keep their own Qp.
+
+- In acoustic VTI and TTI rock, Q is the same in all directions.
+- In elastic rock pure shear carries Qs and the rest Qp. Qs is raised where the loss of some strain would turn negative.
+- The image uses the velocity without attenuation, so it does not restore lost energy.
+- Runs need more memory and take up to about twice as long on the CPU. The largest grid on a GPU is smaller, most of all for elastic waves.
+
+| Check (`node tests/wave-volume-attenuation.mjs`, `wave-volume-attenuation-gpu.mjs` and `wave-volume-attenuation-elastic.mjs`) | Difference |
+|---|---|
+| Q 20 against exact waves with amplitude: uniform and elliptical VTI rock / TTI rock | 0.5% / 1.8% |
+| Loss of a zero-offset reflection at 6 to 20 Hz | 1.2% |
+| Three slabs against one | Below 0.0001% |
+| GPU against CPU, isotropic, VTI and TTI | Below 0.0001% |
+| Elastic solid with Qp 30 and Qs 15, force and explosion, against exact waves | 1.2% |
+| Lossy layers with a free surface, isotropic and VTI, against point sources from the 2D engine | 0.5% |
+
 ### Limits of 3D
 
-Without attenuation. Elastic waves are isotropic or VTI and need the GPU, up to 40 million cells and 4 trillion updates. The rest of this section is about acoustic waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows (40% of that number in anisotropic rock), and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.
+Elastic waves are isotropic or VTI and need the GPU, up to 40 million cells and 4 trillion updates. The rest of this section is about acoustic waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows (40% of that number in anisotropic rock), and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.

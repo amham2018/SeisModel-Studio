@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.31.0 — Attenuation in 3D waves
+
+- **3D wave equation → Attenuation** gives rock a Q: the same everywhere, or from P velocity. High frequencies fade first and travel a little faster, as in real rock. Water has no loss, and bodies keep their own Qp.
+- Works for acoustic shots, surveys and zero-offset volumes in isotropic, VTI and TTI rock, on the CPU and the GPU, and for elastic shots with separate Qp and Qs on the GPU.
+- Records match exact lossy waves within 0.5% in uniform and VTI rock, 1.8% in TTI rock and 1.2% in an elastic solid. Lossy layers with a free surface match the 2D elastic engine within 0.5%.
+- SEG-Y headers state the Q used. The 3D image does not restore the lost energy.
+
 ## v10.30.0 — Prestack gathers for 3D surveys
 
 - **Prestack line** (now **Prestack line, 3D**) has a third direction, **Whole survey**: a gather for every midpoint of a 3D model, or of a chosen range of inlines and crosslines with a step. It uses Local layers, in offset or angle, PP or PS.

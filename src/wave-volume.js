@@ -6,7 +6,7 @@ const volumeLimits={halo:4,edge:10,turn:8,calm:[4,.02],cells:4e7,work:6e11,band:
 // Lengths in metres, velocities in m/s, sample in ms, record in s. Survey bins stay on grid nodes in x and y.
 // Number of levels, at most 30 % above the least, that puts a flat seabed near the middle between two of them. Elastic waves need that.
 function halfway(part,least){let best=least,cost=Infinity;for(let n=least;n<=Math.ceil(1.3*least);n++){const x=part*(n-1),e=Math.abs(x-Math.floor(x)-.5)+.2*(n/least-1);if(e<cost-1e-9){cost=e;best=n}}return best}
-function volumePlan({width,length,depth,dx,dy,vmin,vmax,freq,record,sample,accuracy='Balanced',free=true,threads=1,grid=null,limits=null,seabed=0,aniso=false,tilt=false}){
+function volumePlan({width,length,depth,dx,dy,vmin,vmax,freq,record,sample,accuracy='Balanced',free=true,threads=1,grid=null,limits=null,seabed=0,aniso=false,tilt=false,loss=null}){
  if(![width,length,depth,dx,dy,vmin,vmax,freq,record,sample].every(v=>Number.isFinite(v)&&v>0))throw Error('Check the 3D wave equation settings.');
  const L={...volumeLimits,...limits};if(freq*L.band>=500/sample)throw Error('The output interval is too long for '+freq+' Hz.');
  // grid: nodes of an earlier plan, kept for imaging.
@@ -19,9 +19,14 @@ function volumePlan({width,length,depth,dx,dy,vmin,vmax,freq,record,sample,accur
  if(cells>L.cells)throw Error('The grid has '+Math.round(cells/1e6)+' million cells, and the limit is '+L.cells/1e6+' million. Lower the frequency, the area or the depth.');
  if(work>L.work)throw Error('This run is too large ('+Math.round(work/1e9)+' billion cell updates, limit '+L.work/1e9+'). Lower the frequency, the area or the record length.');
  const slabs=Math.max(1,Math.min(threads,Math.floor(X/16))),plane=(Y+8)*(Z+8);
- return {edge:e,tilt,hx,hy,hz,nx,ny,nz,X,Y,Z,dt,every,lead,ns,nt,freq,sample,free,cells,work,slabs,cuts:Array.from({length:slabs+1},(_,i)=>Math.round(i*X/slabs)),bytes:4*((X+8*slabs)*plane*(tilt?17:aniso?12:6)+8*e*(Y*Z+X*Z+X*Y)+nx*ny*nz*(tilt?8:aniso?6:4)),points:vmin/(freq*L.band*Math.max(hx,hy,hz))};
+ return {edge:e,tilt,hx,hy,hz,nx,ny,nz,X,Y,Z,dt,every,lead,ns,nt,freq,sample,free,cells,work,slabs,cuts:Array.from({length:slabs+1},(_,i)=>Math.round(i*X/slabs)),fade:loss&&volumeFade(loss,dt),bytes:4*((X+8*slabs)*plane*((tilt?17:aniso?12:6)+(loss?aniso?7:4:0))+8*e*(Y*Z+X*Z+X*Y)+nx*ny*nz*(tilt?8:aniso?6:4)),points:vmin/(freq*L.band*Math.max(hx,hy,hz))};
 }
 
+/* Attenuation, with the three mechanisms of elasticRelaxation. A model holds velocities at the peak frequency and loss, the share of the
+   stiffness that relaxes, 1/(Q + real), or 0. */
+function volumeFade({w,y,real,imag},dt){return {decay:w.map(v=>(1-v*dt/2)/(1+v*dt/2)),gain:w.map((v,l)=>y[l]*v*dt/(1+v*dt/2)),real,imag}}
+// Stiffness before any relaxation, over the one at the peak frequency.
+function volumeFirm({real,imag},t){if(!t)return 1;const a=1-t*real,m=Math.hypot(a,t*imag);return (m+a)/(2*m*m)}
 /* Anisotropic rock: eps, delta, and ax, ay, the X and Y parts of the unit symmetry axis for a tilted one. Its depth part follows and is not negative.
    Returns a function that gives [(1+2ε), √(1+2δ), ax, ay, az] at node i, j, k of the grid with edges, where q is its place in the model. */
 function volumeRock(p,{eps,delta,ax=null,ay=null},near){
@@ -49,13 +54,13 @@ function volumeCompiled(floats){
 /* Fields and time stepping of one slab. vp and rho as below. near: node of a shot, so that nodes at rest can be skipped.
    spare: extra arrays. advance(t) takes one step without its source and returns the active box. */
 function volumeMachine(p,part,model,{zero=false,near=null,spare=0},{left=null,right=null}={}){
- const {vp,rho,first}=model,aniso=!!model.eps,tilt=aniso&&!!model.ax,calm=aniso&&p.calm!==false,{nx,ny,nz,X,Y,Z,dt,freq,free,hx,hy,hz}=p,H=volumeLimits.halo,E=p.edge,L0=volumeLimits.edge,g0=p.cuts[part],g1=p.cuts[part+1],m=g1-g0,top=free?0:E,low=free?1:0,row=Z+2*H,S=(Y+2*H)*row,N=(m+2*H)*S,clamp=(v,n)=>v<0?0:v>=n?n-1:v;
+ const {vp,rho,first}=model,lossy=!!model.loss,aniso=!!model.eps,tilt=aniso&&!!model.ax,calm=aniso&&p.calm!==false,{nx,ny,nz,X,Y,Z,dt,freq,free,hx,hy,hz}=p,H=volumeLimits.halo,E=p.edge,L0=volumeLimits.edge,g0=p.cuts[part],g1=p.cuts[part+1],m=g1-g0,top=free?0:E,low=free?1:0,row=Z+2*H,S=(Y+2*H)*row,N=(m+2*H)*S,clamp=(v,n)=>v<0?0:v>=n?n-1:v;
  const at=(i,j,k)=>(i-g0+H)*S+(j+H)*row+k+H;
  // Absorbing boxes: axis, global ranges and stride.
  const boxes=[[0,L0,0,Y,0,Z,S],[X-L0-1,X,0,Y,0,Z,S],[0,X,0,L0,0,Z,row],[0,X,Y-L0-1,Y,0,Z,row],[0,X,0,Y,Z-L0-1,Z,1],...(free?[]:[[0,X,0,Y,0,L0,1]])].map(([a,b,...q])=>[Math.max(a,g0),Math.min(b,g1),...q]).filter(b=>b[1]>b[0]),size=b=>(b[1]-b[0])*(b[3]-b[2])*(b[5]-b[4]);
- const w=volumeCompiled((6+spare+(aniso?3:0)+(tilt?5:0)+(calm?3:0))*N+(tilt?4:2)*boxes.reduce((a,b)=>a+size(b)+4,0)+4*(m+Y+Z+6*H)+256),P=w.array(N),vx=w.array(N),vy=w.array(N),vz=w.array(N),r=w.array(N),K=w.array(N),[Q0,KE,KG]=aniso?[0,0,0].map(()=>w.array(N)):[],[nA,nB,nC,A,W]=tilt?[0,0,0,0,0].map(()=>w.array(N)):[],rock=aniso?volumeRock(p,model,near):null,spin=calm?[0,0,0].map(()=>w.array(N)):null;
+ const w=volumeCompiled((6+spare+(lossy?aniso?7:4:0)+(aniso?3:0)+(tilt?5:0)+(calm?3:0))*N+(tilt?4:2)*boxes.reduce((a,b)=>a+size(b)+4,0)+4*(m+Y+Z+6*H)+(lossy?2*S+8:0)+256),P=w.array(N),vx=w.array(N),vy=w.array(N),vz=w.array(N),r=w.array(N),K=w.array(N),[Q0,KE,KG]=aniso?[0,0,0].map(()=>w.array(N)):[],[nA,nB,nC,A,W]=tilt?[0,0,0,0,0].map(()=>w.array(N)):[],rock=aniso?volumeRock(p,model,near):null,spin=calm?[0,0,0].map(()=>w.array(N)):null,LT=lossy?w.array(N):null,past=lossy?(aniso?[P,Q0]:[P]).map(a=>({a,old:w.array(S),m:[0,0,0].map(()=>w.array(N))})):[];
  let vmax=0;
- for(let i=g0-H;i<g1+H;i++){const mi=clamp(clamp(i-E,nx)-first,vp.length/(ny*nz));for(let j=-H;j<Y+H;j++){const q=(mi*ny+clamp(j-E,ny))*nz;let o=at(i,j,-H);for(let k=-H;k<Z+H;k++,o++){const c=q+clamp(k-top,nz),v=zero?vp[c]/2:vp[c],d=zero?2000/v/(tilt?volumeUpright(model,c):1):rho[c]*1000;if(!(v>0&&d>0&&v*d<1e9))throw Error('Invalid velocity or density.');if(v>vmax)vmax=v;r[o]=d;K[o]=d*v*v*dt;if(aniso){const g=rock(i,j,k,c);KE[o]=K[o]*g[0];KG[o]=K[o]*g[1];if(v*Math.sqrt(g[0])>vmax)vmax=v*Math.sqrt(g[0]);if(tilt){nA[o]=g[2];nB[o]=g[3];nC[o]=g[4]}}}}}
+ for(let i=g0-H;i<g1+H;i++){const mi=clamp(clamp(i-E,nx)-first,vp.length/(ny*nz));for(let j=-H;j<Y+H;j++){const q=(mi*ny+clamp(j-E,ny))*nz;let o=at(i,j,-H);for(let k=-H;k<Z+H;k++,o++){const c=q+clamp(k-top,nz),v=zero?vp[c]/2:vp[c],d=zero?2000/v/(tilt?volumeUpright(model,c):1):rho[c]*1000;if(!(v>0&&d>0&&v*d<1e9))throw Error('Invalid velocity or density.');const firm=lossy?volumeFirm(p.fade,LT[o]=model.loss[c]):1,u=lossy?v*Math.sqrt(firm):v;if(u>vmax)vmax=u;r[o]=d;K[o]=d*v*v*dt*firm;if(aniso){const g=rock(i,j,k,c);KE[o]=K[o]*g[0];KG[o]=K[o]*g[1];if(u*Math.sqrt(g[0])>vmax)vmax=u*Math.sqrt(g[0]);if(tilt){nA[o]=g[2];nB[o]=g[3];nC[o]=g[4]}}}}}
  vmax=p.vmax||vmax;
  // Absorbing coefficients at nodes (0) and half nodes (1), for the arrays with halo.
  const taper=(count,h,start,shift,n)=>[0,.5].map(half=>{const a=w.array(n),b=w.array(n),d0=3*vmax*Math.log(1e5)/(2*L0*h);for(let q=0;q<n;q++){const x=q-H+shift+half,u=Math.min(1,Math.max(start?(L0-x)/L0:0,(x-(count-1-L0))/L0,0)),d=d0*u*u,f=Math.PI*freq*(1-u);b[q]=u?Math.exp(-(d+f)*dt):0;a[q]=u?d/(d+f)*(b[q]-1):0;}return [a,b]});
@@ -71,6 +76,10 @@ function volumeMachine(p,part,model,{zero=false,near=null,spare=0},{left=null,ri
   w.curl3(S,row,Math.max(1,i0-1),i1,j0-1,j1,k-1,k1,...f,...soft);w.calm3(S,row,i0,i1,j0,j1,k,k1,...f,...soft);
  };
  const extra=Array.from({length:spare},()=>w.array(N));
+ // The relaxation of a plane follows from the whole change of its stresses, absorbing edges included.
+ const keep=i=>{for(const {a,old} of past)old.set(a.subarray(i*S,(i+1)*S))},fade=(i,j0,j1,k0,k1)=>{const o=4*i*S;for(const {a,old,m} of past)w.fade3(row,j0,j1,k0,k1,ptr(a)+o,ptr(old),ptr(LT)+o,...m.map(q=>ptr(q)+o),...p.fade.decay,...p.fade.gain)};
+ // A source is a strain, so that it relaxes as well.
+ const half=lossy?p.fade.gain.reduce((a,b)=>a+b)/2:0,push=lossy?(n,k,v)=>{const {a,m}=past[n],t=LT[k]*v;a[k]+=v-half*t;m.forEach((q,l)=>{q[k]+=p.fade.gain[l]*t})}:(n,k,v)=>{(n?Q0:P)[k]+=v};
  async function advance(t,whole=false){
   const cone=near&&!whole;
   // Nodes that the fastest wave has not reached yet stay at rest.
@@ -85,11 +94,10 @@ function volumeMachine(p,part,model,{zero=false,near=null,spare=0},{left=null,ri
    if(free)w.freeEven3(S,row,i0,i1,H,Y+H,H,ptr(A));if(L||Q)await swap(A);
    w.velocityLean3(S,row,...all,ptr(P),ptr(A),ptr(vx),ptr(vy),ptr(vz),ptr(r),...lean,...c2,2*dt);for(let i=i0;i<i1;i++)edges(false,i);if(free)w.freeVelocity3(S,row,i0,i1,H,Y+H,H,ptr(vz));if(L||Q)await swap(vx);
    w.along3(S,row,...all,ptr(vx),ptr(vy),ptr(vz),ptr(W),...lean);if(free)w.freeEven3(S,row,i0,i1,H,Y+H,H,ptr(W));if(L||Q)await swap(W);
-   w.pressureLean3(S,row,...all,ptr(P),ptr(Q0),ptr(vx),ptr(vy),ptr(vz),ptr(W),ptr(K),ptr(KE),ptr(KG),...lean,...c1);
-   for(let i=i0;i<i1;i++){edges(true,i);deep((q,box,o,a,e)=>w.edgeUp3(...box,1,3,ptr(W),...both,ptr(q.w)+o,a,e,1/hz),i)}
+   for(let i=i0;i<i1;i++){keep(i);w.pressureLean3(S,row,i,i+1,...rest,ptr(P),ptr(Q0),ptr(vx),ptr(vy),ptr(vz),ptr(W),ptr(K),ptr(KE),ptr(KG),...lean,...c1);edges(true,i);deep((q,box,o,a,e)=>w.edgeUp3(...box,1,3,ptr(W),...both,ptr(q.w)+o,a,e,1/hz),i);fade(i,...rest)}
    return [i0,i1,...rest];
   }
-  const press=aniso?i=>{w.pressureUp3(S,row,i,i+1,...rest,ptr(P),ptr(Q0),ptr(vx),ptr(vy),ptr(vz),ptr(K),ptr(KE),ptr(KG),...c1);edges(true,i);}:i=>{w.pressure3(S,row,i,i+1,...rest,ptr(P),ptr(vx),ptr(vy),ptr(vz),ptr(K),...c1);edges(true,i);};
+  const press=aniso?i=>{keep(i);w.pressureUp3(S,row,i,i+1,...rest,ptr(P),ptr(Q0),ptr(vx),ptr(vy),ptr(vz),ptr(K),ptr(KE),ptr(KG),...c1);edges(true,i);fade(i,...rest);}:i=>{keep(i);w.pressure3(S,row,i,i+1,...rest,ptr(P),ptr(vx),ptr(vy),ptr(vz),ptr(K),...c1);edges(true,i);fade(i,...rest);};
   // One sweep: the pressure follows three planes behind the velocity, which no longer needs its old values. Planes next to a neighbour wait for its velocity.
   if(free)for(const a of aniso?[P,Q0]:[P])w.freePressure3(S,row,0,m+2*H,H,Y+H,H,ptr(a));
   const lo=L?Math.max(i0,2*H):i0,hi=Q?Math.min(i1,m+H-3):i1;let next=lo;
@@ -104,18 +112,18 @@ function volumeMachine(p,part,model,{zero=false,near=null,spare=0},{left=null,ri
   return [i0,i1,...rest];
  }
  return {w,S,row,H,E,g0,g1,m,top,low,at,clamp,// Records and images use the stress along the axis. A source drives both.
-  P:aniso?Q0:P,add:aniso?(k,v)=>{Q0[k]+=v;P[k]+=v*(KE[k]+KG[k])/(K[k]+KG[k])}:(k,v)=>{P[k]+=v},extra,linked:!!(L||Q),trade,advance,rest(){for(const a of [P,vx,vy,vz,...(aniso?[Q0]:[])])a.fill(0);for(const q of strips)for(const a of [q.p,q.q,q.s,q.w])a?.fill(0)}};
+  P:aniso?Q0:P,add:aniso?(k,v)=>{push(1,k,v);push(0,k,v*(KE[k]+KG[k])/(K[k]+KG[k]))}:(k,v)=>push(0,k,v),extra,linked:!!(L||Q),trade,advance,rest(){for(const a of [P,vx,vy,vz,...(aniso?[Q0]:[])])a.fill(0);for(const q of strips)for(const a of [q.p,q.q,q.s,q.w])a?.fill(0);for(const {m} of past)for(const a of m)a.fill(0)}};
 }
 /* One slab. vp (m/s) and rho (g/cc) hold planes first..first+count-1 of the model, z fastest, and reach one plane past the slab.
    shot {x,y,z} in nodes, or zero: exploding reflectors with half velocity and constant impedance.
    receivers: [ix, iy] nodes with one depth node. slices: planes to film. left, right: ports to the neighbours.
    Pressure from a shot is w(t − r/v)/(4πr) in a uniform medium, with a Ricker wavelet w that peaks at time zero. */
 async function volumeSlab(p,part,model,{shot=null,receivers,receiverZ,frames=0,slices=null},links={},send=()=>{}){
- const zero=!shot,{vp,rho,first}=model,{at,clamp,P,add,linked,trade,advance,E,g0,g1,top,low}=volumeMachine(p,part,model,{zero,near:shot},links),{nx,ny,nz,dt,every,lead,ns,nt,freq,hx,hy,hz}=p,source=[];
+ const zero=!shot,{vp,rho,first}=model,{at,clamp,P,add,linked,trade,advance,E,g0,g1,top,low}=volumeMachine(p,part,model,{zero,near:shot},links),{nx,ny,nz,dt,every,lead,ns,nt,freq,hx,hy,hz}=p,firm=c=>model.loss?volumeFirm(p.fade,model.loss[c]):1,source=[];
  // Reflectors continue through the absorbing sides, so that they do not end at the edge of the area.
  if(zero)for(let i=g0;i<g1;i++)for(let j=-E;j<ny+E;j++){const q=((clamp(i-E,nx)-first)*ny+clamp(j,ny))*nz;for(let k=Math.max(1,low);k<nz;k++){const a=vp[q+k-1]*rho[q+k-1]*volumeUpright(model,q+k-1),b=vp[q+k]*rho[q+k]*volumeUpright(model,q+k);// The reflector lies between two nodes. Midpoint weights keep its amplitude and time.
-   if(Math.abs(b-a)>1e-6*(a+b)){const g=(b-a)/(b+a)*dt/hz;for(let e=-2;e<2;e++){const n=k+e;if(n>=low&&n<nz)source.push(at(i,j+E,n+top),g*vp[q+n]*(e===-2||e===1?-1/16:9/16));}}}}
- else{const i=shot.x+E;if(i>=g0&&i<g1){const q=((shot.x-first)*ny+shot.y)*nz+shot.z;source.push(at(i,shot.y+E,shot.z+top),vp[q]**2*dt/(hx*hy*hz));}}
+   if(Math.abs(b-a)>1e-6*(a+b)){const g=(b-a)/(b+a)*dt/hz;for(let e=-2;e<2;e++){const n=k+e;if(n>=low&&n<nz)source.push(at(i,j+E,n+top),g*firm(q+n)*vp[q+n]*(e===-2||e===1?-1/16:9/16));}}}}
+ else{const i=shot.x+E;if(i>=g0&&i<g1){const q=((shot.x-first)*ny+shot.y)*nz+shot.z;source.push(at(i,shot.y+E,shot.z+top),firm(q)*vp[q]**2*dt/(hx*hy*hz));}}
  const mine=[];receivers.forEach(([x,y],n)=>{const i=x+E;if(i>=g0&&i<g1)mine.push([n,at(i,y+E,receiverZ+top)])});const traces=new Float32Array(mine.length*ns),gap=frames&&slices?Math.max(1,Math.ceil((ns-1)/frames)):0;
  // Films three planes through the model. Each slab sends its part, thinned to at most 256 nodes a side.
  const thin=n=>Math.max(1,Math.ceil(n/256)),film=j=>{const [ax,ay,az]=[thin(nx),thin(ny),thin(nz)],wy=Math.ceil(ny/ay),wz=Math.ceil(nz/az),from=Math.max(0,Math.ceil((g0-E)/ax)),to=Math.max(from,Math.ceil(Math.min(nx,g1-E)/ax)),xz=new Float32Array((to-from)*wz),xy=new Float32Array((to-from)*wy);
@@ -181,4 +189,4 @@ function volumeDeghost(traces,ns,dt,delays,high){
   for(let j=0;j<ns;j++)a[j]=out[j]/ns;
  }
 }
-function volumeWorkerSource(){return 'const volumeLimits='+JSON.stringify(volumeLimits)+',volumeKernel='+JSON.stringify(volumeKernel)+';'+waveTimeCorrection+volumeRock+volumeUpright+volumeCompiled+volumeMachine+volumeSlab+volumeImageSlab+volumeMuted+volumeDeghost+';self.onmessage=async({data:m})=>{if(!m.plan)return;try{const r=await (m.image?volumeImageSlab:volumeSlab)(m.plan,m.part,m.model,m.options,m.links,(q,t)=>self.postMessage(q,t||[]));self.postMessage({done:r},Object.values(r).filter(ArrayBuffer.isView).map(a=>a.buffer))}catch(e){self.postMessage({error:e.message})}};';}
+function volumeWorkerSource(){return 'const volumeLimits='+JSON.stringify(volumeLimits)+',volumeKernel='+JSON.stringify(volumeKernel)+';'+waveTimeCorrection+volumeFirm+volumeRock+volumeUpright+volumeCompiled+volumeMachine+volumeSlab+volumeImageSlab+volumeMuted+volumeDeghost+';self.onmessage=async({data:m})=>{if(!m.plan)return;try{const r=await (m.image?volumeImageSlab:volumeSlab)(m.plan,m.part,m.model,m.options,m.links,(q,t)=>self.postMessage(q,t||[]));self.postMessage({done:r},Object.values(r).filter(ArrayBuffer.isView).map(a=>a.buffer))}catch(e){self.postMessage({error:e.message})}};';}

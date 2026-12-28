@@ -12,8 +12,8 @@
  function column(c,x,y){const i=Math.max(0,Math.min(c.nx-1,x/c.dx));return c.importGrid?{x:i,y}:earthColumn(c,i,y);}
  // Velocity grids without S-wave velocity have no water flag, so water is recognized by its velocity.
  const shearAt=(c,col,z,v)=>c.importGrid&&!c.importGrid.vsValues&&Math.abs(v-1500)<30?0:earthShear(c,col,z,v);
- // Qp and Qs at one point. Water has none. The velocity rule is Qp = 14 Vp^2.2 with Vp in km/s, and Qs is half of Qp.
- const quality=(s,col,z,v)=>{const body=s.c.importGrid?0:col.bodies?.findLast(b=>b.top<=z&&b.base>z)?.owner?.qp;const qp=body||(s.q.mode==='uniform'?s.q.qp:14*(v/1000)**2.2);return [Math.max(10,qp),Math.max(10,!body&&s.q.mode==='uniform'?s.q.qs:qp/2)];};
+ // Water has no attenuation.
+ const quality=(s,col,z,v)=>waveQuality(s.c,col,z,v,s.q);
  // Velocity range on a coarse scan fixes the grid before the fine model is built.
  function range(c,y){
   if(known?.c===c&&known.y===y)return known;

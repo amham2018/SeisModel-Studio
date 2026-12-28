@@ -208,3 +208,16 @@ void calm3(int S,int Y,int i0,int i1,int j0,int j1,int k0,int k1,F vx,F vy,F vz,
   }
  }
 }
+// Attenuation of one plane. old holds the stress before this step and loss the share of the stiffness that relaxes. a, b and c remember
+// the past of three mechanisms. The stress loses the mean of their old and new values.
+__attribute__((export_name("fade3")))
+void fade3(int Y,int j0,int j1,int k0,int k1,F P,R old,R loss,F a,F b,F c,float da,float db,float dc,float ga,float gb,float gc){
+ for(int j=j0;j<j1;j++){
+  const long o=(long)j*Y;F p=P+o;R q=old+o;R t=loss+o;F x=a+o;F y=b+o;F z=c+o;
+  #pragma clang loop vectorize(assume_safety)
+  for(int k=k0;k<k1;k++){
+   const float r=t[k]*(p[k]-q[k]),u=da*x[k]+ga*r,v=db*y[k]+gb*r,w=dc*z[k]+gc*r,s=p[k]-.5f*(x[k]+y[k]+z[k]+u+v+w);
+   x[k]=CLEAN(u);y[k]=CLEAN(v);z[k]=CLEAN(w);p[k]=CLEAN(s);
+  }
+ }
+}

@@ -18,13 +18,25 @@ function volumeElasticLayers(rows){
  }
  const c33=n/c,c13=b/n*c33;return [a/n+c13*c13/c33,c13,c33,d/n,n/e,m/n];
 }
-// Fills one column of the seven arrays. at(z) gives [vp, vs, density]. c55 and rhoz belong half a cell below the node.
-function volumeElasticColumn(m,o,nz,hz,at,parts=4){
- const all=[],key=[];for(let q=0;q<parts*nz+parts;q++){const r=at(Math.max(0,(q+.5-parts/2)/parts*hz));all.push(r);key.push(q&&r.every((v,i)=>v===all[q-1][i]))}
- const mean=from=>volumeElasticAverage(key.slice(from+1,from+parts).every(Boolean)?[all[from]]:all.slice(from,from+parts));
- for(let k=0;k<nz;k++,o++){const a=mean(k*parts),b=mean(k*parts+parts/2);m.c11[o]=a[0];m.c13[o]=a[1];m.c33[o]=a[2];m.c66[o]=a[3];m.rho[o]=a[5];m.c55[o]=b[4];m.rhoz[o]=b[5]}
+// Rock with attenuation. row also holds Qp and Qs, 0 for none, and velocities at the peak frequency. Returns the stiffer rock before any
+// relaxation, and the shares of its stiffness that relax, for P and for shear. Every pure strain keeps a loss of 0 or more.
+function volumeElasticLoss([vp,vs,rho,eps=0,delta=0,gamma=0,qp=0,qs=0],relaxation){
+ if(!qp&&!qs)return [[vp,vs,rho,eps,delta,gamma],0,0];
+ const [fp,tp0]=relaxation.factor(qp),[fs,ts0]=relaxation.factor(vs?qs:0),tp=tp0/fp,M=rho*vp*vp,u=rho*vs*vs,F=Math.sqrt((M-u)*(M*(1+2*delta)-u))-u,a=fp*M,b=fs*u,A=a*(1+2*eps),h=b*(1+2*gamma),c=fp*(F+2*u)-2*b;let ts=ts0/fs;
+ for(let n=0;n<200&&ts>tp&&(tp*A-ts*h)*tp*a<(tp*(c+2*b)-2*ts*b)**2;n++)ts=Math.max(tp,.98*ts);
+ return [[vp*Math.sqrt(fp),vs*Math.sqrt(fs),rho,eps,((c+b)**2-(a-b)**2)/(2*a*(a-b)),gamma],tp,ts];
 }
-const volumeElasticModel=size=>Object.fromEntries(volumeElasticLimits.fields.map(k=>[k,new Float32Array(size)]));
+// Fills one column of the arrays. at(z) gives [vp, vs, density], for VTI rock also epsilon, delta and gamma, and with relaxation Qp and Qs.
+// c55 and rhoz belong half a cell below the node.
+function volumeElasticColumn(m,o,nz,hz,at,parts=4,relaxation=null){
+ const all=[],key=[];for(let q=0;q<parts*nz+parts;q++){const r=at(Math.max(0,(q+.5-parts/2)/parts*hz));all.push(r);key.push(q&&r.every((v,i)=>v===all[q-1][i]))}
+ const loss=relaxation&&[];if(loss)all.forEach((r,q)=>{loss.push(key[q]?loss[q-1]:volumeElasticLoss(r,relaxation));all[q]=loss[q][0]});
+ const mean=from=>volumeElasticAverage(key.slice(from+1,from+parts).every(Boolean)?[all[from]]:all.slice(from,from+parts));
+ for(let k=0;k<nz;k++,o++){const a=mean(k*parts),b=mean(k*parts+parts/2);m.c11[o]=a[0];m.c13[o]=a[1];m.c33[o]=a[2];m.c66[o]=a[3];m.rho[o]=a[5];m.c55[o]=b[4];m.rhoz[o]=b[5];
+  // Layers inside a cell share their loss by compliance.
+  if(loss){let p=0,q=0,s=0,t=0;for(const [[vp,vs,r],tp,ts] of loss.slice(k*parts,(k+1)*parts)){const a=1/(r*vp*vp);p+=a;q+=a*tp;if(vs){const b=1/(r*vs*vs);s+=b;t+=b*ts}}m.tp[o]=q/p;m.ts[o]=s?t/s:0}}
+}
+const volumeElasticModel=(size,lossy=false)=>Object.fromEntries([...volumeElasticLimits.fields,...(lossy?['tp','ts']:[])].map(k=>[k,new Float32Array(size)]));
 
 const volumeElasticShader=(()=>{
  const c8=[5/7168,-49/5120,245/3072,-1225/1024,1225/1024,-245/3072,49/5120,-5/7168],c6=[-3/640,25/384,-75/64,75/64,-25/384,3/640],c4=[1/24,-9/8,9/8,-1/24];
@@ -112,23 +124,43 @@ fn vertical(i:u32,j:u32,k:u32)->f32{let o=2*u.N+at(i,j,k);if(u.free==1&&k==0){re
  if(a<w.y&&b<w.z){movie[f+w.x*w.z+w.x*w.y+a*w.z+b]=vertical(u.cut.x+u.E,a*u.thin.y+u.E,b*u.thin.z+u.top);}
 }`.replace(/u32\((\d)\)/g,'$1u')})();
 const volumeElasticStages={velocity:[0,1,2,3,5,6,7],stress:[0,1,2,3,4,5,6,7],blast:[0,2,8],force:[0,1,8],record:[0,1,2,9,10],rows:[0,1,5,12],planes:[0,12],film:[0,1,11]};
+// With attenuation, the loss of a normal stress follows from the P share of its whole change and the difference to the shear share.
+// past holds three memories for each of the six stresses, and the two shares behind them.
+function volumeElasticFading(){
+ let code=volumeElasticShader;const swap=(a,b)=>{if(!code.includes(a))throw Error('Shader changed: '+a);code=code.replace(a,()=>b)};
+ swap('taps:vec4i,weights:vec4f}','taps:vec4i,weights:vec4f,decay:vec4f,gain:vec4f}');swap('@group(1)','@group(0)@binding(13)var<storage,read_write>past:array<f32>;\n@group(1)');swap('fn slot(',volumeFadeShader.replace('u.more.x','u.N')+'fn slot(');
+ const at=code.indexOf(' D[o]=n*(D[o]+'),end=code.indexOf('}',at);if(at<0)throw Error('Shader changed');let part=code.slice(at,end);
+ const stress=(target,factor,slot,loss)=>{const head=target+'='+factor+'*('+target+'+',i=part.indexOf(head);let j=i+head.length,open=1;if(i<0)throw Error('Shader changed: '+target);while(open){const c=part[j++];open+=(c==='(')-(c===')')}const change=part.slice(i+head.length,j-1),o=target.slice(2,-1);part=part.slice(0,i)+`let d${slot}=${change};`+part.slice(j+1);return [target,factor,slot,loss,'d'+slot,o]};
+ const list=[stress('D[o]','n',0,'rx'),stress('D[u.N+o]','n',3,'ry'),stress('D[2*u.N+o]','n',6,'rz'),stress('H[o]','hx*hy*dz',9,'l1*d9'),stress('H[u.N+o]','hx*dy*hz',12,'l2*d12'),stress('H[2*u.N+o]','dx*hy*hz',15,'l3*d15')];
+ const T='(18*u.N+o)',Q='19*u.N+o';
+ code=code.slice(0,at)+part+`
+ let tp=past[${T}];let q=${Q};let ts=past[q];let q1=q+u.S;let q2=q+u.R;
+ let l1=.25*(ts+past[q1]+past[q2]+past[q1+u.R]);let l2=.25*(ts+past[q1]+past[q+1]+past[q1+1]);let l3=.25*(ts+past[q2]+past[q+1]+past[q2+1]);
+ if(tp==0&&l1==0&&l2==0&&l3==0){${list.map(([t,f,,,d])=>`${t}=${f}*(${t}+${d});`).join('')}return;}
+ // The strain along z below a free surface, and the part of its loss that this strain takes up.
+ let top=near&&k==0;let share=A[u.N+o]/A[2*u.N+o];let zs=select(zz,-share*(xx+yy),top);let c55=two(B[o],B[o-min(k,1)]);let mixed=2*(tp-ts)*u.g.w;
+ var rx=tp*d0+mixed*(c66*yy+c55*zs);var ry=tp*d3+mixed*(c66*xx+c55*zs);var rz=tp*d6+mixed*c55*(xx+yy);if(top){rx-=share*rz;ry-=share*rz;rz=0;}
+ ${list.map(([t,f,s,r,d])=>`${t}=${f}*fade(o,${s},${t},${d},${r});`).join('\n ')}
+`+code.slice(end);
+ return [code,{...volumeElasticStages,stress:[...volumeElasticStages.stress,13]}];
+}
 // Largest elastic grid this GPU can hold, in cells with edges.
-const volumeElasticCells=gpu=>Math.min(volumeElasticLimits.cells,Math.floor(gpu.most/20));
+const volumeElasticCells=(gpu,lossy=false)=>Math.min(volumeElasticLimits.cells,Math.floor(gpu.most/(lossy?80:20)));
 
 // model: arrays of volumeElasticModel, x slowest and z fastest. shot() takes the options of volumeSlab with shot.type 'explosion' or
 // 'force' (vertical, 1 N Ricker pulse, positive down) and returns pressure, vertical, X and Y velocity, one block after another.
 async function volumeElasticSession(gpu,p,model){
- const {nx,ny,nz,X,Y,Z,dt,every,lead,ns,nt,freq,free,hx,hy,hz}=p,H=volumeLimits.halo,E=(X-nx)/2,top=free?0:E,R=Z+2*H,S=(Y+2*H)*R,N=(X+2*H)*S,clamp=(v,n)=>v<0?0:v>=n?n-1:v,at=(i,j,k)=>(i+H)*S+(j+H)*R+k+H,W=2*E+1,M=W*(Y*Z+X*Z+X*Y),B=GPUBufferUsage;
+ const {nx,ny,nz,X,Y,Z,dt,every,lead,ns,nt,freq,free,hx,hy,hz}=p,H=volumeLimits.halo,E=(X-nx)/2,top=free?0:E,R=Z+2*H,S=(Y+2*H)*R,N=(X+2*H)*S,lossy=!!model.tp,clamp=(v,n)=>v<0?0:v>=n?n-1:v,at=(i,j,k)=>(i+H)*S+(j+H)*R+k+H,W=2*E+1,M=W*(Y*Z+X*Z+X*Y),B=GPUBufferUsage;
  for(const k of volumeElasticLimits.fields)if(model[k]?.length!==nx*ny*nz)throw Error('Model does not match the grid.');
- if(Math.max(4*N,6*M)*4>gpu.most)throw Error('This grid is too large for the GPU');
- gpu.elastic||=await volumeGPUCompile(gpu,volumeElasticShader,volumeElasticStages,[4,5,7,8,9]);
+ if(Math.max(lossy?20*N:4*N,6*M)*4>gpu.most)throw Error('This grid is too large for the GPU');
+ const kind=lossy?'elasticLoss':'elastic',[code,stages]=lossy?volumeElasticFading():[volumeElasticShader,volumeElasticStages],made=gpu[kind]||=await volumeGPUCompile(gpu,code,stages,[4,5,7,8,9]);
  const {device}=gpu,tools=volumeGPUTools(gpu,p),{make,free1,put,close,alive,fetch,wipe,march}=tools;
  try{return await alive(async()=>{
-  const fields=[3,3,3].map(n=>make(n*N*4)),A=make(4*N*4),K=make(3*N*4),mem=make(6*M*4),uniform=make(192,B.UNIFORM|B.COPY_DST),slab=new Float32Array(S);let vmax=0;
+  const fields=[3,3,3].map(n=>make(n*N*4)),A=make(4*N*4),K=make(3*N*4),mem=make(6*M*4),uniform=make(224,B.UNIFORM|B.COPY_DST),past=lossy?make(20*N*4):null,slab=new Float32Array(S);let vmax=0;
   for(let q=0;q<model.rho.length;q++){const v=model.c33[q]/model.rho[q],w=model.c11[q]/model.rho[q];if(!(v>0&&w>0&&model.c55[q]>=0&&model.rhoz[q]>0&&v<1e9))throw Error('Invalid elastic properties.');if(v>vmax)vmax=v;if(w>vmax)vmax=w}
   vmax=Math.sqrt(vmax);if(vmax*dt*1.2863*Math.hypot(1/hx,1/hy,1/hz)>=1)throw Error('Unstable time step.');
   // The model goes up plane by plane, with its halo.
-  for(const [buffer,names] of [[A,['c11','c13','c33','c66']],[K,['c55','rho','rhoz']]])for(const [n,name] of names.entries())for(let i=-H;i<X+H;i++){const mi=clamp(i-E,nx),a=model[name];let o=0;for(let j=-H;j<Y+H;j++){const q=(mi*ny+clamp(j-E,ny))*nz;for(let k=-H;k<Z+H;k++)slab[o++]=a[q+clamp(k-top,nz)]}device.queue.writeBuffer(buffer,(n*N+(i+H)*S)*4,slab)}
+  for(const [buffer,names,first=0] of [[A,['c11','c13','c33','c66']],[K,['c55','rho','rhoz']],...(lossy?[[past,['tp','ts'],18]]:[])])for(const [n,name] of names.entries())for(let i=-H;i<X+H;i++){const mi=clamp(i-E,nx),a=model[name];let o=0;for(let j=-H;j<Y+H;j++){const q=(mi*ny+clamp(j-E,ny))*nz;for(let k=-H;k<Z+H;k++)slab[o++]=a[q+clamp(k-top,nz)]}device.queue.writeBuffer(buffer,((first+n)*N+(i+H)*S)*4,slab)}
   // Edges: memory and gain on and between nodes, then plain damping. Level 1 and 2 are firmer, for models where the first one lets energy grow.
   const e=make(6*(X+Y+Z)*4),edges=level=>{
    const a=new Float32Array(6*(X+Y+Z)),{side,base,shift=0,plain=false}=[{side:.03,base:0},{side:.03,base:0,shift:1.5},{side:1,base:1,plain:true}][level];
@@ -143,9 +175,9 @@ async function volumeElasticSession(gpu,p,model){
    const gap=frames&&slices?Math.max(1,Math.ceil((ns-1)/frames)):0,count=gap?Math.floor((ns-1)/gap)+1:0,thin=[nx,ny,nz].map(n=>Math.max(1,Math.ceil(n/256))),wide=[nx,ny,nz].map((n,i)=>Math.ceil(n/thin[i])),[wx,wy,wz]=wide,size=wx*wz+wx*wy+wy*wz,tests=Math.floor(nt/watch)+1,rz=receiverZ+top,taps=depths(rz);
    const own=[pairs(sources),pairs(receivers.map(([x,y])=>[at(x+E,y+E,rz),0])),make(4*receivers.length*ns*4),make(count*size*4),make((tests*X+X*Y)*4)],[,,traces,movie,sums]=own;
    try{
-    edges(level);wipe([...fields,mem,sums]);
-    const head=new ArrayBuffer(192),a=new Uint32Array(head),f=new Float32Array(head);a.set([X,Y,Z,E,S,R,free?1:0,ns,nx,ny,nz,top,sources.length,receivers.length,N,M,...thin,0,...wide,0,...(slices?[slices.x,slices.y,slices.z]:[0,0,0]),0,push?node:0xffffffff,6*X,6*(X+Y),tests*X]);f.set([1/hx,1/hy,1/hz,dt],32);taps.forEach(([k,w],i)=>{a[36+i]=k-rz;f[40+i]=w});put(uniform,a);
-    const b=[uniform,...fields,A,K,mem,e,...own],groups={},stage=name=>groups[name]||={pipeline:gpu.elastic[name].pipeline,group:device.createBindGroup({layout:gpu.elastic[name].layout,entries:volumeElasticStages[name].map(binding=>({binding,resource:{buffer:b[binding]}}))})};
+    edges(level);wipe([...fields,mem,sums,...(lossy?[[past,18*N*4]]:[])]);
+    const head=new ArrayBuffer(224),a=new Uint32Array(head),f=new Float32Array(head);a.set([X,Y,Z,E,S,R,free?1:0,ns,nx,ny,nz,top,sources.length,receivers.length,N,M,...thin,0,...wide,0,...(slices?[slices.x,slices.y,slices.z]:[0,0,0]),0,push?node:0xffffffff,6*X,6*(X+Y),tests*X]);f.set([1/hx,1/hy,1/hz,dt],32);taps.forEach(([k,w],i)=>{a[36+i]=k-rz;f[40+i]=w});if(lossy)f.set([...p.fade.decay,0,...p.fade.gain,0],44);put(uniform,a);
+    const b=[uniform,...fields,A,K,mem,e,...own,past],groups={},stage=name=>groups[name]||={pipeline:made[name].pipeline,group:device.createBindGroup({layout:made[name].layout,entries:stages[name].map(binding=>({binding,resource:{buffer:b[binding]}}))})};
     const flat=[Math.ceil(Math.max(wy,wz)/8),Math.ceil(Math.max(wx,wy)/8)],load=t=>-ricker((t-lead)*dt)/(hx*hy);
     // Two entries per step: velocities with the first half of a sample, then stresses with the second half.
     await march(0,2*nt+2,stage,()=>{},n=>{

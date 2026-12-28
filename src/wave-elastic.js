@@ -30,7 +30,11 @@ function elasticRelaxation(freq){
   const t=1/(Q+real),a=1-t*real,b=t*imag,m=Math.hypot(a,b),phase=Math.atan2(b,a);
   const f=(Math.cos(phase/2)/Math.sqrt(m))**2;return [f,f*t];
  };
- return {w,y,factor};
+ return {w,y,real,imag,factor};
+}
+// Qp and Qs of rock at one point: its body's own value, one value everywhere, or Qp = 14 Vp^2.2 with Vp in km/s and half of it for Qs.
+function waveQuality(c,col,z,v,rule){
+ const body=c.importGrid?0:col.bodies?.findLast(b=>b.top<=z&&b.base>z)?.owner?.qp,same=rule.mode==='uniform',qp=body||(same?rule.qp:14*(v/1000)**2.2);return [Math.max(10,qp),Math.max(10,!body&&same?rule.qs:qp/2)];
 }
 // Material for elasticModel: [stiffness, density, stiffness loss]. qp and qs of 0 mean no attenuation.
 function elasticMaterial(vp,vs,rho,{eps=0,delta=0,dip=0,qp=0,qs=0,relaxation=null}={}){
