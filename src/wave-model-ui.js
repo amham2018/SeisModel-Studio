@@ -87,7 +87,7 @@
  function raySettings(s,vmin,smin){
   const {c}=s;
   if(s.sample>1000/(6*s.freq))throw Error('Output interval is too long for this frequency.');
-  const limit=Math.max(s.width/6000,Math.min(vmin/(10*s.freq),s.elastic?smin/(6*s.freq):Infinity)),hx=c.dx/Math.ceil(c.dx/limit-1e-9),pad=Math.ceil(Math.max(s.side,3*vmin/s.freq,300)/hx);
+  const limit=Math.max(s.width/6000,Math.min(vmin/(10*s.freq),s.elastic&&!s.pressure?smin/(6*s.freq):Infinity)),hx=c.dx/Math.ceil(c.dx/limit-1e-9),pad=Math.ceil(Math.max(s.side,3*vmin/s.freq,300)/hx);
   s.plan={rays:true,elastic:s.elastic,aniso:!s.elastic&&anisotropic(c),h:hx,pad,columns:Math.round(s.width/hx)+1,gap:Math.max(1,s.depth/4000,vmin/(40*s.freq)),sample:s.sample,ns:Math.floor(s.record*1000/s.sample+1e-9)+1};
   if(s.free&&!s.elastic)for(const p of [...s.layout.shots,...s.layout.stations])if(!p.bed)p.z=Math.max(1,p.z);
   return s;
@@ -110,7 +110,7 @@
  }
  // Average four sub-samples per cell: slowness of the layered medium uses
  // harmonic bulk modulus and mean density, so thin beds keep correct timing.
- async function build(s,id){
+ async function build(s,tell){
   const {plan:p,c,y}=s,vp=new Float32Array(p.nx*p.nz),rho=new Float32Array(vp.length),extra=p.aniso?Array.from({length:3},()=>new Float32Array(vp.length)):null;let raised=0;
   studioCheckAllocation(vp.length*(p.aniso?20:8)+(p.elastic?p.cells*4*(6+(p.tilt?4:0)+(p.lossy?4:0)+(p.tilt&&p.lossy?3:0)+(13+(p.tilt||p.lossy||p.point?4:0)+(p.point?25+(p.lossy?18:0):0)+(p.tilt?6:0)+(p.lossy?16:0)+(p.tilt&&p.lossy?3:0))*threads(s))+s.traces*p.ns*12:p.cells*4*(p.aniso?17:11)+s.traces*p.ns*4*(s.point&&onGPU()?s.point.fades.length+1:1))+48*1048576,'Wave-equation modelling',[]);
   let stamp=performance.now();const staggered=p.elastic?elasticModel(p,(i,z)=>{const col=columnAt,q=Math.min(s.depth,z),[v,r]=earthMaterial(c,col,q),a=anisotropic(c)?anisoValues(c,col,q):[0,0],vs=shearAt(c,col,q,v),[qp,qs]=p.lossy&&vs?quality(s,col,q,v):[0,0];return elasticMaterial(v,vs,r*1000,{eps:a[0],delta:a[1],dip:vs?a[2]:0,qp,qs,relaxation:s.relaxation});},4,true):null;let columnAt;
@@ -125,15 +125,15 @@
     rho[i*p.nz+j]=mass/4;vp[i*p.nz+j]=Math.sqrt(16/(compliance*mass));
    }
    if(performance.now()-stamp>14){
-    status('Building model '+Math.round(100*i/p.nx)+'%');$('waveProgress').value=.05*i/p.nx;
+    tell.say('Building model '+Math.round(100*i/p.nx)+'%',.05*i/p.nx);
     await new Promise(r=>setTimeout(r,0));stamp=performance.now();
-    if(id!==job)throw Error('Cancelled');
+    if(tell.stopped())throw Error('Cancelled');
    }
   }
   return {vp,rho,model:staggered?.model,aniso:extra&&{eps:extra[0],delta:extra[1],dip:s.c.anisoMode==='TTI'?extra[2]:null},raised:raised/vp.length};
  }
  // Layers under each column, found by scanning the earth model and refining each jump. Ray engines need exact interfaces.
- async function buildRays(s,id){
+ async function buildRays(s,tell){
   const {plan:p,c,y}=s,bent=anisotropic(c),degree=Math.PI/180,round=c.importGrid?10:1,known=new Map(),columns=[];let stamp=performance.now(),cuts=0;
   const intern=m=>{const key=m.join();if(!known.has(key))known.set(key,m);return known.get(key);};
   for(let i=0;i<p.columns;i++){
@@ -146,25 +146,25 @@
     last=m;
    }
    one.layers.push(stone(first,last));columns.push(one);cuts+=one.cuts.length;
-   if(performance.now()-stamp>14){status('Building model '+Math.round(100*i/p.columns)+'%');$('waveProgress').value=.05*i/p.columns;await new Promise(r=>setTimeout(r,0));stamp=performance.now();if(id!==job)throw Error('Cancelled');}
+   if(performance.now()-stamp>14){tell.say('Building model '+Math.round(100*i/p.columns)+'%',.05*i/p.columns);await new Promise(r=>setTimeout(r,0));stamp=performance.now();if(tell.stopped())throw Error('Cancelled');}
   }
   if(cuts>6e5)throw Error('Too many interfaces for ray tracing. Lower the frequency or choose Shot gathers.');
   const left=Array(p.pad).fill(columns[0]),right=Array(p.pad).fill(columns.at(-1));
   return {...(bent?{aniso:true}:{}),x0:-p.pad*p.h,hx:p.h,bottom:s.depth,edge:p.pad*p.h,columns:[...left,...columns,...right]};
  }
- async function runRays(s,id){
-  const model=await buildRays(s,id),{shots,stations,live}=s.layout,larger=Math.max(shots.length,stations.length),count=Math.min(larger,cpuCount()),memory=Math.min(1.2e8,4e8/count),part=new Float64Array(count),out=shots.map((_,k)=>({count:live[k].length,movie:[],traces:new Float32Array(live[k].length*s.plan.ns*(s.elastic?3:1))}));
-  studioCheckAllocation(count*(memory+6e7)+s.traces*s.plan.ns*(s.elastic?24:8),'Ray-based modelling',[]);
+ async function runRays(s,tell){
+  const model=await buildRays(s,tell),{shots,stations,live}=s.layout,larger=Math.max(shots.length,stations.length),count=Math.min(larger,cpuCount()),memory=s.pressure?Math.min(2.5e8,1e9/count):Math.min(1.2e8,4e8/count),part=new Float64Array(count),parts=s.elastic&&!s.pressure?3:1,out=shots.map((_,k)=>({count:live[k].length,movie:[],traces:new Float32Array(live[k].length*s.plan.ns*parts)}));
+  studioCheckAllocation(count*(memory+6e7)+s.traces*s.plan.ns*8*parts,'Ray-based modelling',[]);
   const url=URL.createObjectURL(new Blob([rayWorkerSource()],{type:'text/javascript'}));let paths=null;
   try{await Promise.all(Array.from({length:count},(_,b)=>new Promise((resolve,reject)=>{
-   const w=new Worker(url);workers.push(w);w.onerror=e=>reject(Error(e.message||'Worker failed'));
+   const w=new Worker(url);tell.workers.push(w);w.onerror=e=>reject(Error(e.message||'Worker failed'));
    w.onmessage=({data:m})=>{
-    if(id!==job)return;if(m.error){reject(Error(m.error));return;}
-    if(m.progress!==undefined){part[b]=m.progress;const f=part.reduce((x,v)=>x+v,0)/count;$('waveProgress').value=.05+.95*f;status('Tracing rays '+Math.round(100*f)+'%');return;}
-    const {ns}=s.plan;for(const t of m.traces)for(let g=0;g<(s.elastic?3:1);g++)out[t.shot].traces.set(t.data.subarray(g*ns,(g+1)*ns),(g*out[t.shot].count+t.channel)*ns);
+    if(tell.stopped())return;if(m.error){reject(Error(m.error));return;}
+    if(m.progress!==undefined){part[b]=m.progress;const f=part.reduce((x,v)=>x+v,0)/count;tell.say('Tracing rays '+Math.round(100*f)+'%',.05+.95*f);return;}
+    const {ns}=s.plan;for(const t of m.traces)for(let g=0;g<parts;g++)out[t.shot].traces.set(t.data.subarray(g*ns,(g+1)*ns),(g*out[t.shot].count+t.channel)*ns);
     paths||=m.paths;w.terminate();resolve();
    };
-   w.postMessage({model,shots:shots.map(({x,z})=>({x,z})),stations:stations.map(({x,z,bed})=>({x,z,bed:!!bed})),live,freq:s.freq,record:s.record,sample:s.sample,free:s.free,elastic:s.elastic,block:[b/count,(b+1)/count],memory});
+   w.postMessage({model,shots:shots.map(({x,z})=>({x,z})),stations:stations.map(({x,z,bed})=>({x,z,bed:!!bed})),live,freq:s.freq,record:s.record,sample:s.sample,free:s.free,elastic:s.elastic,direct:s.direct!==false,pressure:!!s.pressure,block:[b/count,(b+1)/count],memory});
   })));}finally{URL.revokeObjectURL(url);}
   // Velocity picture for the wavefront display.
   const nx=Math.min(600,s.plan.columns),nz=400,vp=new Float32Array(nx*nz);for(let i=0;i<nx;i++){const {cuts,layers}=model.columns[s.plan.pad+Math.round(i*(s.plan.columns-1)/Math.max(1,nx-1))];for(let j=0,k=0;j<nz;j++){while(k<cuts.length&&cuts[k]<=j*s.depth/(nz-1))k++;vp[i*nz+j]=layers[k][0];}}
@@ -174,13 +174,13 @@
  async function run(){
   if($('waveProgress').hidden===false){stop();describe();status('Cancelled');return;}
   let s;try{s=settings();}catch(e){status(e.message,true);return;}
-  const id=++job,started=performance.now();let url;
+  const id=++job,started=performance.now(),tell={get workers(){return workers;},stopped:()=>id!==job,say(text,f){status(text);$('waveProgress').value=f;}};let url;
   $('waveFields').disabled=$('waveShotFields').disabled=true;$('waveRun').textContent='Cancel';$('waveProgress').hidden=false;$('waveProgress').value=0;
   try{
    if(s.plan.rays){
-    const r=await runRays(s,id);if(id!==job)return;result={s,...r};known=null;finish(s,r.paths?61:0,started);return;
+    const r=await runRays(s,tell);if(id!==job)return;result={s,...r};known=null;finish(s,r.paths?61:0,started);return;
    }
-   const {vp,rho,model,aniso,raised}=await build(s,id),p=s.plan,shots=Array(s.shots),part=new Float64Array(s.runs);
+   const {vp,rho,model,aniso,raised}=await build(s,tell),p=s.plan,shots=Array(s.shots),part=new Float64Array(s.runs);
    const zero=s.zero?waveReflectors(vp,rho,p.nx,p.nz,aniso?.dip&&aniso.dip.map((a,k)=>{const q=1+2*aniso.eps[k]*Math.sin(a)**2;return Math.sqrt(.5*q+.5*Math.sqrt(Math.max(0,q*q-2*(aniso.eps[k]-aniso.delta[k])*Math.sin(2*a)**2)));})):null;
    // Take seabed depths from the finished grid. On a slope, receivers move to the nearest column of nodes.
    if(p.elastic)for(const r of s.layout.stations)if(r.bed){
@@ -374,4 +374,6 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  $('waveExport').onclick=()=>{try{exportSegy();}catch(e){status(e.message,true);}};
  new ResizeObserver(paint).observe($('waveGather'));
  document.addEventListener('seismodel-generated',()=>{if(lab.open&&!workers.length)mode();});
+ // Parts that the shots of a prestack line share with this window.
+ window.studioWaveParts={extents,range,build,raySettings,runRays,rate,kind,gpu:()=>gpuReady,speed:v=>v?gpuSpeed=v:gpuSpeed,async probe(){await probe();return gpuReady;}};
 })();

@@ -1,4 +1,4 @@
-# SeisModel Studio 10.28.0
+# SeisModel Studio 10.29.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -151,9 +151,15 @@ To compare windows, press **S** or the spectrum button above the section and dra
 
 ### Prestack line
 
-**Interpretation → Prestack line** models a gather for each midpoint of a line, corrects its moveout and makes near, mid and far stacks, intercept, gradient and fluid factor. Click the section to open a gather. Gathers, sections and the AVO table can be saved as SEG-Y and CSV. Each gather uses level layers below its midpoint, so dips, diffractions and multiples are left out.
+**Interpretation → Prestack line** models a gather for each midpoint of a line, corrects its moveout and makes near, mid and far stacks, intercept, gradient and fluid factor. Click the section to open a gather. Gathers, sections and the AVO table can be saved as SEG-Y and CSV. **Gathers from** chooses how they are made:
+
+- **Local layers**: level layers below each midpoint. Fast, without dips, diffractions and multiples.
+- **Ray-traced shots**: shots sorted to midpoints, with dips and diffractions.
+- **Wave-equation shots**: shots sorted to midpoints, with refractions, internal multiples and, with a free surface, ghosts and surface multiples.
 
 ![Prestack line window: full stack, a corrected gather, gathers along the line and the intercept–gradient crossplot](docs/v10/prestack-line.png)
+
+![Midpoint gathers sorted from wave-equation shots, with diffractions in the unmigrated stack](docs/v10/prestack-shots.png)
 
 ### Windows
 

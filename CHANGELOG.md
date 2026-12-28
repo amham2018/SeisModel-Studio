@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.29.0 — CDP gathers sorted from shots
+
+- **Prestack line** can now build its gathers from shots: **Ray-traced shots** or **Wave-equation shots**, sorted to midpoints. Dips and diffractions are included and stay unmigrated. The wave equation adds refractions, internal multiples and, with a free surface, ghosts and surface multiples.
+- Elastic or acoustic rock, on every earth model with VTI and TTI, along inlines. The wave equation uses all processor cores or the GPU.
+- Shots lie on the midpoint grid, so every gather has the same offsets. The window tells the shots, offsets, file size and run time before you start. Stop keeps the finished gathers of a wave-equation run.
+- Spreading is corrected with the rays of the model, so amplitudes are on the scale of reflection coefficients. In a three-layer test they are within 5% of the exact coefficients up to 35°, from both engines, acoustic and elastic.
+- The direct wave of wave-equation shots is modelled alone and taken out.
+- SEG-Y gathers carry the shot number, channel, source and receiver positions and depths. Traces missing at the ends of the line are marked dead.
+
 ## v10.28.0 — Prestack line
 
 - New **Prestack line** window (Interpretation → Prestack line): a PP or PS gather for each midpoint of a line, in offset or angle, on every earth model with VTI and TTI. It runs on all processor cores and tells the number of traces, the file size and the run time before you start.

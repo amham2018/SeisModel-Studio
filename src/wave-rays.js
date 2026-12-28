@@ -238,12 +238,13 @@ function rayPlan({model,freq,elastic}){
  return {sigma:Math.max(1.5*model.hx,.05*middle/freq),cap:.5*middle/freq,shear:elastic};
 }
 // Traces for each shot over its live stations: pressure, and for elastic runs vertical and horizontal velocity with PS waves.
+// pressure: only the pressure of P waves, without converted waves.
 // block selects part of the larger of the two sets, so that several workers can share a run.
-function rayGathers({model,shots,stations,live,freq,record,sample,free=true,elastic=false,direct=true,block=[0,1],memory=1.2e8},progress=()=>{}){
+function rayGathers({model,shots,stations,live,freq,record,sample,free=true,elastic=false,direct=true,pressure=false,block=[0,1],memory=1.2e8},progress=()=>{}){
  const bent=!!model.aniso;
  // The acoustic relation has no S velocity along the axis.
  if(bent&&!elastic){const dry=new Map(),still=l=>{if(!dry.has(l))dry.set(l,l.map((v,i)=>i===1?0:v));return dry.get(l);},lists=new Map();model={...model,columns:model.columns.map(c=>{if(!lists.has(c))lists.set(c,{cuts:c.cuts,layers:c.layers.map(still)});return lists.get(c);})};}
- const {sigma,cap}=rayPlan({model,freq,elastic}),P=rayMedium(model,false,sigma),S=elastic?rayMedium(model,true,.6*sigma):null,faces=rayFaces(model,elastic),count=faces.x.length,reachP=rayReach(P,faces,3.5*sigma),reachS=S&&rayReach(S,faces,.6*3.5*sigma);
+ const {sigma,cap}=rayPlan({model,freq,elastic}),P=rayMedium(model,false,sigma),S=elastic&&!pressure?rayMedium(model,true,.6*sigma):null,faces=rayFaces(model,elastic),count=faces.x.length,reachP=rayReach(P,faces,3.5*sigma),reachS=S&&rayReach(S,faces,.6*3.5*sigma);
  const layer=(x,z,deep)=>{const c=model.columns[Math.max(0,Math.min(model.columns.length-1,Math.round((x-model.x0)/model.hx)))];let k=0;while(k<c.cuts.length&&(deep?c.cuts[k]<=z+1e-6:c.cuts[k]<z-1e-6))k++;return c.layers[k];};
  // Coefficient tables against the sine of incidence, from either side. Grids have too many contrasts for tables, so weak ones use the linear form.
  const M=200,table=(id,back)=>{
@@ -273,15 +274,15 @@ function rayGathers({model,shots,stations,live,freq,record,sample,free=true,elas
  const tf=Math.min(1,20/freq,sample)/1000,ratio=Math.max(1,Math.round(sample/1000/tf)),dt=sample/1000/ratio,ns=Math.floor(record*1000/sample+1e-9)+1,nt=(ns-1)*ratio+1,waves=rayWavelets(freq,dt,6/freq);
  const pairs=[];live.forEach((l,s)=>l.forEach((r,c)=>{const m=swap?s:r;if(m>=from&&m<to)pairs.push([s,r,c]);}));
  const byMoving=new Map();for(const p of pairs){const m=swap?p[0]:p[1];if(!byMoving.has(m))byMoving.set(m,[]);byMoving.get(m).push(p);}
- const result=pairs.map(([s,,c])=>({shot:s,channel:c,data:new Float32Array((elastic?3:1)*ns)})),slot=new Map(pairs.map(([s,r],i)=>[s*stations.length+r,i]));
+ const result=pairs.map(([s,,c])=>({shot:s,channel:c,data:new Float32Array((elastic&&!pressure?3:1)*ns)})),slot=new Map(pairs.map(([s,r],i)=>[s*stations.length+r,i]));
  const spread=(out,offset,wave,at,scale)=>{const k0=at/dt;for(let j=Math.max(0,Math.ceil((k0-waves.n+1)/ratio));j<ns&&j*ratio<k0+waves.n-1;j++){const q=j*ratio-k0+waves.n,i=Math.floor(q),f=q-i;out[offset+j]+=scale*(wave[i]*(1-f)+wave[i+1]*f);}};
  // Memory for stored fields sets how many are kept at once.
- const room=Math.max(1,Math.floor(memory/(Math.max(1,count)*(free?3:1.6)*(elastic&&swap?2:1)*21+1))),chunks=Math.ceil(kept.length/room);let done=0,paths=null;
+ const room=Math.max(1,Math.floor(memory/(Math.max(1,count)*(free?3:1.6)*(S&&swap?2:1)*21+1))),chunks=pressure?1:Math.ceil(kept.length/room);let done=0,paths=null;
  // A receiver on the seabed sees reflections from the rock side and its surface ghost from the water side.
  const role=(point,isShot,record=false)=>{
   if(isShot||!point.bed)return local(point,isShot,record);
   const deep={...point,z:point.z+.01},rock=local(deep,false,record,{free:false,span:90});if(free){const [v]=layer(point.x,point.z-.01,false),up={...point,z:point.z-.01,v,rock:layer(point.x,point.z-.01,false)};rock.P.push(rayField(P,up,model,faces,reachP,false,{...fan,only:true})[0]);}return rock;
- },local=(point,isShot,record,extra={})=>{const stone=layer(point.x,point.z,!!point.bed),[v,s]=stone;return {P:rayField(P,{...point,v,rock:stone},model,faces,reachP,false,{...fan,...extra,record}),S:!isShot&&elastic&&s?rayField(S,{...point,v:s,rock:stone},model,faces,reachS,true,{...fan,...extra,free:false}):[]};};
+ },local=(point,isShot,record,extra={})=>{const stone=layer(point.x,point.z,!!point.bed),[v,s]=stone;return {P:rayField(P,{...point,v,rock:stone},model,faces,reachP,false,{...fan,...extra,record}),S:!isShot&&S&&s?rayField(S,{...point,v:s,rock:stone},model,faces,reachS,true,{...fan,...extra,free:false}):[]};};
  // A reflection samples the coefficient over its Fresnel zone, not at one angle. That matters near the critical angle.
  // K is the phase curvature against the sine of incidence. Tables come in steps of a factor of two.
  const few=(bent?sorts:faces.pairs).length<300,soft=bent?new Map():[],smoothed=(id,back,K,ta=0,tb=0)=>{
@@ -292,7 +293,7 @@ function rayGathers({model,shots,stations,live,freq,record,sample,free=true,elas
    const e=n*n+m*m;t[4*i]=(a*n+b*m)/e;t[4*i+1]=(b*n-a*m)/e;t[4*i+2]=(c*n+d*m)/e;t[4*i+3]=(d*n-c*m)/e;}
   t.top=base.top;if(bent)soft.set(key,t);else soft[key]=t;return t;
  };
- const parts=elastic?3:1,sums=Array.from({length:parts},()=>[new Float64Array(nt+1),new Float64Array(nt+1)]),turn=[[1,0],[0,-1],[-1,0],[0,1]];
+ const parts=elastic&&!pressure?3:1,sums=Array.from({length:parts},()=>[new Float64Array(nt+1),new Float64Array(nt+1)]),turn=[[1,0],[0,-1],[-1,0],[0,1]];
  // A: incident P from the shot. B: P or S from the receiver, with one factor per component for its arrival direction.
  const skew=faces.pairs.map(q=>q.some(rayBent)),above=faces.pairs.map(q=>q[0]),below=faces.pairs.map(q=>q[1]),sum=(A,B,scale,shear,v0,v1)=>{
   for(const a of A)for(const b of B)for(let q=0;q<count;q++){
@@ -347,19 +348,22 @@ function rayGathers({model,shots,stations,live,freq,record,sample,free=true,elas
   for(let k=0;k<=nt;k++){const x=re[k],y=im[k];if(!x&&!y)continue;re[k]=im[k]=0;for(let j=Math.max(0,Math.ceil((k-n)/ratio));j<ns&&j*ratio<=k+n;j++){const q=j*ratio-k+n;out[offset+j]+=x*wave[q]+y*hilbert[q];}}
  });
  const first=layer=>layer.cuts[0]??Infinity,open=(a,b)=>{const lo=Math.floor((Math.min(a.x,b.x)-model.x0)/model.hx),hi=Math.ceil((Math.max(a.x,b.x)-model.x0)/model.hx),z=Math.max(a.z,b.z);for(let i=Math.max(0,lo);i<=Math.min(model.columns.length-1,hi);i++)if(first(model.columns[i])<z-1e-6||model.columns[i].layers[0].some((v,k)=>v!==model.columns[Math.max(0,lo)].layers[0][k]))return false;return true;};
+ // Pressure alone needs the same rays from a point whether it is a shot or a receiver. The latest points stay in memory.
+ const shared=new Map(),field=(point,isShot,record)=>{if(!pressure||point.bed)return role(point,isShot,record);const key=point.x.toFixed(3)+' '+point.z;let f=shared.get(key);if(f)shared.delete(key);else{f=role(point,isShot,record);if(shared.size>=Math.max(2,room))shared.delete(shared.keys().next().value);}shared.set(key,f);return f;};
+ const used=new Set(pairs.map(([s,r])=>swap?r:s));
  for(let chunk=0;chunk<chunks;chunk++){
-  const low=chunk*room,saved=kept.slice(low,low+room).map((p,i)=>role(p,!swap,!paths&&!swap&&low+i===0&&from===0));
-  if(!paths&&!swap)paths=saved[0].P[0].paths;
+  const low=chunk*room,saved=pressure?kept:kept.slice(low,low+room).map((p,i)=>used.has(low+i)&&field(p,!swap,!paths&&!swap&&low+i===0&&from===0));
+  if(!pressure&&!paths&&!swap&&saved[0])paths=saved[0].P[0].paths;
   for(const [m,list] of byMoving){
    const mine=list.filter(([s,r])=>{const k=swap?r:s;return k>=low&&k<low+saved.length;});
    if(mine.length){
-    const field=role(moving[m],swap,swap&&m===0&&!paths);if(swap&&m===0&&!paths)paths=field.P[0].paths;
+    const near=field(moving[m],swap,swap&&m===0&&!paths);if(!pressure&&swap&&m===0&&!paths)paths=near.P[0].paths;
     for(const [s,r] of mine){
-     const other=saved[(swap?r:s)-low],A=(swap?field:other),B=(swap?other:field),shot=shots[s],station=stations[r],[vs0,,rs]=layer(shot.x,shot.z),rock=layer(station.x,station.z,!!station.bed),water=station.bed?layer(station.x,station.z-.01,false):rock,[vr,sr,rr]=rock,[vw,,rw]=water,out=result[slot.get(s*stations.length+r)].data;
+     const k=swap?r:s,other=pressure?field(kept[k],!swap):saved[k-low],A=(swap?near:other),B=(swap?other:near),shot=shots[s],station=stations[r],[vs0,,rs]=layer(shot.x,shot.z),rock=layer(station.x,station.z,!!station.bed),water=station.bed?layer(station.x,station.z-.01,false):rock,[vr,sr,rr]=rock,[vw,,rw]=water,out=result[slot.get(s*stations.length+r)].data;
      const stress=elastic?1-(sr/vr)**2:1,lift=vs0/(4*Math.PI);
      // Each fan is scaled by the impedance on its own side of the seabed.
      B.P.forEach((f,i)=>{const from=i===1&&station.bed?water:rock,[v,,d]=from;if(elastic||station.bed)sides(f,false,i===1,station,water,rock,1/(d*v));else if(rayBent(rock))sides(f,false,i===1,station,water,rock,1);sum(A.P,[f],lift*Math.sqrt(v*d/(vs0*rs)),false,vs0,v);});
-     if(elastic){B.S.forEach(f=>sides(f,true,false,station,water,rock,1));sum(A.P,B.S,lift/Math.sqrt(vs0*rs*rr*sr),true,vs0,sr);}
+     if(S){B.S.forEach(f=>sides(f,true,false,station,water,rock,1));sum(A.P,B.S,lift/Math.sqrt(vs0*rs*rr*sr),true,vs0,sr);}
      flush(out);
      if(direct){
       const lead=vs0/(2*Math.PI*Math.SQRT2),end0=station.bed?{...station,z:station.z-.01}:station;

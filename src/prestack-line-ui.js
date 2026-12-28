@@ -21,17 +21,24 @@ function settings(){
  if(!(at>=0&&at<across))throw wrong('plAt','Enter '+(cross?'a crossline':'an inline')+' from '+lead+' to '+(lead+(across-1)*c.step)+'.');
  if(!(a>=0&&b<n&&a<=b))throw wrong('plFrom','The line runs from '+first+' to '+(first+(n-1)*c.step)+'.');
  if(!(Number.isInteger(step)&&step>0))throw wrong('plStep','Enter a whole number of midpoints.');
- const axis=$('plAxis').value,mode=$('plMode').value,count=number('plCount'),max=number('plMax'),dt=number('plDt')/1000,noise=number('plNoise'),p=processing();
+ const source=$('plSource').value,shots=source!=='local',axis=shots?'offset':$('plAxis').value,mode=shots?'PP':$('plMode').value,count=number('plCount'),max=number('plMax'),dt=number('plDt')/1000,noise=shots?0:number('plNoise'),p=processing();
  if(!(Number.isInteger(count)&&count>=3&&count<=221))throw wrong('plCount','Use 3 to 221 traces per gather.');
  if(!(max>0&&(axis==='offset'||max<=80)))throw wrong('plMax',axis==='angle'?'The largest angle must be above 0 and at most 80°.':'The farthest offset must be above 0.');
  if(!(dt>=.00025&&dt<=.016))throw wrong('plDt','The interval must be from 0.25 to 16 ms.');
  if(!(noise>=0&&noise<=1))throw wrong('plNoise','The noise must be from 0 to 1.');
  const places=[];for(let i=a;i<=b;i+=step)places.push(cross?{x:at,y:i,n:first+i*c.step}:{x:i,y:at,n:first+i*c.step});
- waveValidate({...c,domain:'Time',dt:dt*1000});
- const wave=Object.fromEntries(['wave',...wavePreviewParameters].map(k=>[k,c[k]])),o={axis,mode,count,max,dt,noise,...p};
+ if(shots&&cross)throw wrong('plWay','Shots run along inlines. Choose Inline, or gathers from Local layers.');
+ const freq=number('plFreq');if(shots&&!(freq>0&&freq<=200))throw wrong('plFreq','The frequency must be above 0 and at most 200 Hz.');
+ if(!shots)waveValidate({...c,domain:'Time',dt:dt*1000});
+ const wave=shots?{wave:'Ricker',freq,phase:0}:Object.fromEntries(['wave',...wavePreviewParameters].map(k=>[k,c[k]])),o={axis,mode,count,max,dt,noise,...p};
  let length=number('plLength')/1000;if($('plLength').value.trim()==='')length=reach(c,places,o,wave);else if(!(length>=.05))throw wrong('plLength','The record must be at least 50 ms long.');
  o.ns=Math.round(length/dt)+1;if(o.ns>32767)throw wrong('plLength','The record has more than 32,767 samples. Use a longer interval or a shorter record.');
- o.fit=o.angles[2];return {c,cross,at,places,o,wave};
+ o.fit=o.angles[2];const s={c,cross,at,places,o,wave,source};if(!shots)return s;
+ const free=$('plSurface').value==='free',shotDepth=number('plShotDepth'),receiverDepth=number('plReceiverDepth'),margin=number('plMargin');
+ if(free&&!(shotDepth>0&&receiverDepth>0))throw wrong('plShotDepth','Below a free surface, both depths must be above 0.');if(source==='waves'&&!(margin>=0))throw wrong('plMargin','Enter a distance of 0 m or more.');
+ o.fluid=$('plRock').value==='acoustic';s.free=free;
+ s.run=studioShotLine.plan({c,y:at,bins:places.map(p=>p.x*c.dx),spacing:step*c.dx,max,count,freq,ns:o.ns,dt,rays:source==='rays',elastic:!o.fluid,free,shotDepth,receiverDepth,margin:source==='waves'?margin:0});
+ o.count=s.run.geometry.count;o.max=s.run.geometry.max;s.depths=s.run.depths.map(z=>Number(z.toFixed(2)));return s;
 }
 // Time of the deepest reflection at the farthest trace, over a few midpoints.
 function reach(c,places,o,wave){
@@ -42,16 +49,18 @@ const column=(c,p)=>pre46Column(c,p.x,p.y,true,1);
 const bytes=s=>s.places.length*s.o.count*s.o.ns*4,size=n=>n<1e6?Math.ceil(n/1000)+' kB':n<1e9?fmt(n/1e6,3)+' MB':fmt(n/1e9,3)+' GB';
 function plan(){
  clearTimeout(timer);for(const n of box.querySelectorAll('[aria-invalid]'))n.removeAttribute('aria-invalid');
- const angle=$('plAxis').value==='angle';$('plMaxName').textContent=angle?'Largest angle (°)':'Farthest offset (m)';$('plCorrectRow').hidden=$('plMuteRow').hidden=angle;$('plWayRow').hidden=$('plAtRow').hidden=!D||D.c.ny<2;
+ const kind=$('plSource').value,shots=kind!=='local';for(const [name,on] of [['shots',shots],['local',!shots],['waves',kind==='waves'],['free',shots&&$('plSurface').value==='free']])for(const e of box.querySelectorAll('[data-'+name+']'))e.hidden=!on;
+ $('plNote').textContent=shots?'Shots of one midpoint are sorted into its gather, so dips and diffractions are included and stay unmigrated. '+(kind==='waves'?'The wave equation adds refractions, internal multiples and, with a free surface, ghosts and surface multiples. The direct wave is modelled alone and taken out. ':'Rays leave out the direct wave, multiples and refractions. ')+'Times, angles and spreading are corrected for level layers below the midpoint, so AVO values hold where dips are small.':'Each gather uses level layers below its midpoint, like migrated gathers. Dips, diffractions and multiples are left out.';
+ const angle=!shots&&$('plAxis').value==='angle';$('plMaxName').textContent=angle?'Largest angle (°)':'Farthest offset (m)';$('plCorrectRow').hidden=$('plMuteRow').hidden=angle;$('plWayRow').hidden=$('plAtRow').hidden=!D||D.c.ny<2;
  const cross=$('plWay').value==='crossline'&&D?.c.ny>1;$('plFromName').textContent='From '+(cross?'inline':'crossline');$('plToName').textContent='To '+(cross?'inline':'crossline');
  if(running)return;
- try{const s=settings(),n=s.places.length;$('plPlan').textContent=n.toLocaleString('en')+(n===1?' gather, ':' gathers, ')+(n*s.o.count).toLocaleString('en')+' traces of '+Math.round((s.o.ns-1)*s.o.dt*1000)+' ms. SEG-Y file: '+size(3600+n*s.o.count*(240+4*s.o.ns))+'.';$('plRun').disabled=false;timer=setTimeout(()=>guess(s),350)}
+ try{const s=settings(),n=s.places.length,g=s.run?.geometry;$('plPlan').textContent=(g?g.shots.length.toLocaleString('en')+(g.shots.length===1?' shot':' shots every '+fmt(g.spacing,5)+' m')+', offsets every '+fmt(2*g.half,5)+' m to '+fmt(g.max,5)+' m. '+(s.free&&s.source==='waves'?'On the grid, the source is '+fmt(s.depths[0],3)+' m and the receivers are '+fmt(s.depths[1],3)+' m deep. ':''):'')+n.toLocaleString('en')+(n===1?' gather, ':' gathers, ')+(n*s.o.count).toLocaleString('en')+' traces of '+Math.round((s.o.ns-1)*s.o.dt*1000)+' ms. SEG-Y file: '+size(3600+n*s.o.count*(240+4*s.o.ns))+'.';$('plRun').disabled=false;timer=setTimeout(()=>guess(s),350)}
  catch(e){$('plPlan').textContent=e.message;if(e.field)$(e.field).setAttribute('aria-invalid','true');$('plRun').disabled=true}
 }
 // The run time follows from one gather in the middle of the line, timed in a worker.
 async function guess(s){
- if(running||!box.open||typeof Worker!=='function')return;const text=$('plPlan').textContent,id=++job,from=performance.now(),p=s.places[s.places.length>>1];
- try{const rock=column(s.c,p),build=performance.now()-from;let ms=0;await compute({...s,places:[p]},()=>id!==job,(i,r)=>{ms=r.ms},[rock]);if(id!==job||running)return;const t=s.places.length*(build+ms/threads(s))/1000;$('plPlan').textContent=text+' About '+(t<1?'1 s':t<90?Math.ceil(t)+' s':Math.ceil(t/60)+' min')+'.'}catch{}
+ if(running||!box.open||typeof Worker!=='function')return;const text=$('plPlan').textContent,about=t=>{$('plPlan').textContent=text+' About '+(t<1?'1 s':t<90?Math.ceil(t)+' s':t<5400?Math.ceil(t/60)+' min':fmt(t/3600,2)+' h')+'.'};if(s.run){const t=studioShotLine.seconds(s.run);if(t)about(t);return}const id=++job,from=performance.now(),p=s.places[s.places.length>>1];
+ try{const rock=column(s.c,p),build=performance.now()-from;let ms=0;await compute({...s,places:[p]},()=>id!==job,(i,r)=>{ms=r.ms},[rock]);if(id!==job||running)return;const t=s.places.length*(build+ms/threads(s))/1000;about(t)}catch{}
 }
 const threads=s=>Math.max(1,Math.min(8,cpuCount(),s.places.length));
 
@@ -61,16 +70,23 @@ async function compute(s,stopped,take,ready){
  const one=i=>ready?.[i]||column(c,places[i]),give=async(i,r)=>{wait.set(i,r);while(!fail&&wait.has(due)){const q=wait.get(due);wait.delete(due);await take(due++,q)}};
  try{
   if(typeof Worker==='function')try{url=URL.createObjectURL(new Blob([lineWorkerSource()],{type:'text/javascript'}));for(let i=0;i<count;i++)crew.push(new Worker(url))}catch{for(const w of crew)w.terminate();crew.length=0}
-  if(!crew.length){for(let i=0;i<n;i++){if(stopped())return false;const {raw,moves}=lineModel(one(i),o,wave,c.seed*7919+places[i].y*c.nx+places[i].x);await give(i,{raw,moves,p:lineProcess(raw,moves,o,taps)});await pause()}return true}
+  if(!crew.length){for(let i=0;i<n;i++){if(stopped())return false;const given=await s.given?.(i),{raw,moves}=lineModel(one(i),o,wave,c.seed*7919+places[i].y*c.nx+places[i].x,given);await give(i,{raw,moves,p:lineProcess(raw,moves,o,taps)});await pause()}return true}
   const memory=crew.length*o.count*o.ns*8;studioPerf.workerBytes+=memory;let turn=Promise.resolve();
   try{await Promise.all(crew.map(async w=>{
    while(next<n&&!fail&&!stopped()){
     // Finished gathers that wait for an earlier one stay few.
     if(next-due>4*crew.length){await new Promise(r=>setTimeout(r,4));continue}
-    const i=next++;try{const interfaces=one(i),r=await new Promise((ok,no)=>{const watch=setInterval(()=>{if(stopped()||fail){clearInterval(watch);ok(null)}},60);w.onmessage=({data})=>{clearInterval(watch);data.error?no(Error(data.error)):ok(data)};w.onerror=e=>{clearInterval(watch);no(Error(e.message||'The worker failed.'))};w.postMessage({interfaces,o,wave,i:c.seed*7919+places[i].y*c.nx+places[i].x})});if(!r)return;turn=turn.then(()=>give(i,r));await turn}catch(e){fail??=e;return}
+    const i=next++;try{const given=await s.given?.(i);if(stopped())return;const interfaces=one(i),r=await new Promise((ok,no)=>{const watch=setInterval(()=>{if(stopped()||fail){clearInterval(watch);ok(null)}},60);w.onmessage=({data})=>{clearInterval(watch);data.error?no(Error(data.error)):ok(data)};w.onerror=e=>{clearInterval(watch);no(Error(e.message||'The worker failed.'))};w.postMessage({interfaces,o,wave,given,i:c.seed*7919+places[i].y*c.nx+places[i].x})});if(!r)return;turn=turn.then(()=>give(i,r));await turn}catch(e){if(!stopped())fail??=e;return}
    }}))}finally{studioPerf.workerBytes-=memory}
   if(fail)throw fail;return !stopped()&&due===n;
  }finally{for(const w of crew)w.terminate();if(url)URL.revokeObjectURL(url)}
+}
+// Gathers that fill up as the shots arrive. A gather is given away when its last trace is in.
+function sorter(run,stopped){
+ const {count,ns}=run.o,m=count*ns,need=new Uint16Array(run.places.length),open=[],gates=run.places.map((_,i)=>{let r;const p=new Promise((ok,no)=>{r=[ok,no]});p.catch(()=>{});open[i]=r;return p});
+ for(const q of run.run.geometry.shots)for(const {bin} of q.live)need[bin]++;run.raw.fill(NaN);
+ studioShotLine.run(run.run,{stopped,say(text,f){if(stopped())return;say(text);$('plProgress').value=f},take(k,a){run.run.geometry.shots[k].live.forEach(({bin,k:trace},i)=>{run.raw.set(a.subarray(i*ns,(i+1)*ns),bin*m+trace*ns);if(!--need[bin])open[bin][0]()})}}).catch(e=>{for(const [,no] of open)no(e)});
+ return async i=>{await gates[i];return run.raw.slice(i*m,(i+1)*m)};
 }
 const blank=(n,ns)=>Object.fromEntries(KEPT.map(k=>[k,new Float32Array(n*ns)]));
 async function go(){
@@ -78,13 +94,14 @@ async function go(){
  let s;try{s=settings()}catch(e){plan();return say(e.message,true)}
  const n=s.places.length,ns=s.o.ns,id=++job,d=D,stopped=()=>id!==job;let keep=true;
  const old=line;line=shown=null;derived={};
- try{const base=n*(ns*4*KEPT.length+s.o.count*4)+threads(s)*s.o.count*ns*16;studioCheckAllocation(base,'Prestack line');try{studioCheckAllocation(base+bytes(s),'Prestack line')}catch{keep=false}}catch(e){line=old;return say(e.message,true)}
+ try{const base=n*(ns*4*KEPT.length+s.o.count*4)+threads(s)*s.o.count*ns*16;studioCheckAllocation(base,'Prestack line');try{studioCheckAllocation(base+bytes(s),'Prestack line')}catch(e){if(s.run)throw e;keep=false}}catch(e){line=old;return say(e.message,true)}
  const run={...s,stacks:blank(n,ns),raw:keep?new Float32Array(n*s.o.count*ns):null,moves:Array(n),done:0,stale:false};
  running=true;largeProcessing=true;$('plStop').hidden=$('plProgress').hidden=false;$('plProgress').value=0;buttons();say('Modelling gathers…');const from=performance.now();let last=0;line=run;owner=d;field=null;zoom={x:0,y:0,zx:1,zy:1};pick={i:n>>1,k:-1};draw();
  try{
+  if(s.run)s.given=sorter(run,stopped);
   const all=await compute(s,stopped,(i,r)=>{
-   if(stopped())return;run.raw?.set(r.raw,i*s.o.count*ns);for(const k of KEPT)run.stacks[k].set(r.p[k],i*ns);run.moves[i]=r.moves;run.done=i+1;$('plProgress').value=run.done/n;
-   if(performance.now()-last>400){last=performance.now();say('Modelling gathers: '+run.done+' of '+n);derived={};field=null;draw()}
+   if(stopped())return;run.raw?.set(r.raw,i*s.o.count*ns);for(const k of KEPT)run.stacks[k].set(r.p[k],i*ns);run.moves[i]=r.moves;run.done=i+1;if(!s.run)$('plProgress').value=run.done/n;
+   if(performance.now()-last>400){last=performance.now();if(!s.run)say('Modelling gathers: '+run.done+' of '+n);derived={};field=null;draw()}
   });
   seconds=(performance.now()-from)/1000;trim(run);if(!run.done){line=null;say('Stopped.');return}
   pick.i=run.done>>1;choose();say((all?'':'Stopped. ')+run.done.toLocaleString('en')+(run.done===1?' gather':' gathers')+' in '+fmt(seconds,2)+' s.'+(keep?'':' The gathers do not fit in the memory budget. They are modelled again when you open or save them.'));
@@ -123,9 +140,11 @@ function section(name=view){
 }
 const strong=a=>{const n=Math.min(40000,a.length),s=Float32Array.from({length:n},(_,i)=>Math.abs(a[Math.floor(i*a.length/n)])).filter(Number.isFinite).sort();return s[Math.floor(.995*(s.length-1))]||s.at(-1)||1};
 const level=name=>derived['level '+name]??=strong(section(name));
+const rough=()=>before()?derived['level raw']??=strong(line.raw||gather(pick.i).raw):level('full');
+const before=()=>$('plBefore').checked&&line.o.axis==='offset';
 const last=()=>derived.end??=Math.min((line.o.ns-1)*line.o.dt,Math.max(...line.moves.slice(0,line.done||1).map(m=>m?m.t0.at(-1):0))+waveHalf(line.wave)+.03);
 // The strongest reflection of the chosen gather below the seabed whose stack agrees in sign with its coefficient, so it stands clear of its neighbours.
-function choose(){const m=line.moves[pick.i];if(!m)return;const seen=line.o.mode==='PP'?new Map(table().filter(q=>q.i===pick.i).map(q=>[q.k,q.A])):null,force=k=>seen?Math.max(0,Math.min(m.A[k]*Math.sign(seen.get(k)||0),Math.abs(seen.get(k)||0))):Math.abs(m.A[k]);let best=-1;for(let k=0;k<m.A.length;k++){const p=force(k);if(line.c.water>0&&!k&&m.A.length>1||!Number.isFinite(p)||m.t0[k]>(line.o.ns-1)*line.o.dt)continue;if(best<0||p>force(best))best=k}pick.k=best}
+function choose(){const m=line.moves[pick.i];if(!m)return;const seen=line.o.mode==='PP'?new Map(table().filter(q=>q.i===pick.i).map(q=>[q.k,q.A])):null,force=k=>seen&&!Number.isFinite(m.A[k])?Math.abs(seen.get(k)||0):seen?Math.max(0,Math.min(m.A[k]*Math.sign(seen.get(k)||0),Math.abs(seen.get(k)||0))):Math.abs(m.A[k]);let best=-1;for(let k=0;k<m.A.length;k++){const p=force(k);if(line.c.water>0&&!k&&m.A.length>1||!Number.isFinite(p)||m.t0[k]>(line.o.ns-1)*line.o.dt)continue;if(best<0||p>force(best))best=k}pick.k=best}
 // One reflector followed along the line from the chosen point: the nearest time with a similar coefficient. It ends where none fits, as at a fault.
 function follow(){
  const key=pick.i+' '+pick.k+' '+line.done;if(derived.follow?.key===key)return derived.follow.list;const list=Array(line.moves.length).fill(-1);
@@ -171,19 +190,19 @@ function drawSection(){
  rule(f,null,[1000*t0,1000*t1],line.cross?'Inline':'Crossline','Two-way time (ms)',numbers(f,x0,x1));
 }
 function drawGather(){
- const before=$('plBefore').checked&&line.o.axis==='offset',q=gather(pick.i),{count,ns,max,axis}=line.o,f=frame('plGather',(before?'Before correction, ':'Gather, ')+label(line.places[pick.i]).toLowerCase()),a=before?q.raw:q.gather;
- traces(f,u=>[a,Math.min(count-1,Math.floor(u*count))*ns],level('full'));const [t0,t1]=times(),m=line.moves[pick.i],half=.5*max/(count-1);
- if(pick.k>=0){const {g,L,T,W,H}=f;g.save();g.beginPath();g.rect(L,T,W,H);g.clip();g.strokeStyle='#111';g.setLineDash([5,4]);g.beginPath();let on=false;for(let i=0;i<count;i++){const u=m.out[pick.k*count+i],x=max*i/(count-1),t=before?Math.sqrt(m.t0[pick.k]**2+x*x*u):m.t0[pick.k];if(!Number.isFinite(t)){on=false;continue}g[on?'lineTo':'moveTo'](L+(i+.5)/count*W,T+(t-t0)/(t1-t0)*H);on=true}g.stroke();g.restore()}
+ const early=before(),q=gather(pick.i),{count,ns,max,axis}=line.o,f=frame('plGather',(early?'Before correction, ':'Gather, ')+label(line.places[pick.i]).toLowerCase()),a=early?q.raw:q.gather;
+ traces(f,u=>[a,Math.min(count-1,Math.floor(u*count))*ns],rough());const [t0,t1]=times(),m=line.moves[pick.i],half=.5*max/(count-1);
+ if(pick.k>=0){const {g,L,T,W,H}=f;g.save();g.beginPath();g.rect(L,T,W,H);g.clip();g.strokeStyle='#111';g.setLineDash([5,4]);g.beginPath();let on=false;for(let i=0;i<count;i++){const u=m.out[pick.k*count+i],x=max*i/(count-1),t=early?Math.sqrt(m.t0[pick.k]**2+x*x*u):m.t0[pick.k];if(!Number.isFinite(t)){on=false;continue}g[on?'lineTo':'moveTo'](L+(i+.5)/count*W,T+(t-t0)/(t1-t0)*H);on=true}g.stroke();g.restore()}
  rule(f,[-half,max+half],[1000*t0,1000*t1],axis==='angle'?'Incidence angle (°)':'Offset (m)','Time (ms)');
 }
 function strip(){const [a,b]=ends(),i0=Math.max(0,Math.ceil(a-.5)),i1=Math.min(line.done-1,Math.floor(b-.5)),n=Math.min(STRIP,i1-i0+1);return n<1?[]:Array.from({length:n},(_,k)=>Math.round(n>1?i0+k*(i1-i0)/(n-1):(i0+i1)/2))}
 function drawStrip(){
- const list=strip(),before=$('plBefore').checked&&line.o.axis==='offset',f=frame('plStrip','Gathers along the line, '+(line.o.axis==='angle'?'angle':'offset')+' grows to the right in each');if(!list.length)return;
+ const list=strip(),early=before(),f=frame('plStrip','Gathers along the line, '+(line.o.axis==='angle'?'angle':'offset')+' grows to the right in each');if(!list.length)return;
  if(!line.raw){f.g.fillStyle=css('--muted');f.g.textAlign='center';f.g.fillText('The gathers are not kept in memory. The chosen one is shown on the right.',f.L+f.W/2,f.T+f.H/2);return}
  const {count,ns}=line.o,key=list.join()+line.done,had=derived.strip;let data=had?.key===key&&had.o===line.o?had.data:null;
- if(!before&&!data){data=list.map(i=>lineProcess(rawOf(i),line.moves[i],line.o,taps).gather);derived.strip={key,o:line.o,data}}
- const all=before?line.raw:null,flat=all?null:(derived.strip.flat??=(()=>{const a=new Float32Array(list.length*count*ns);data.forEach((d,i)=>a.set(d,i*count*ns));return a})());
- traces(f,u=>{const k=Math.min(list.length-1,Math.floor(u*list.length)),v=(u*list.length-k)/.93;if(v>=1)return null;const i=Math.min(count-1,Math.floor(v*count));return all?[all,(list[k]*count+i)*ns]:[flat,(k*count+i)*ns]},level('full'));
+ if(!early&&!data){data=list.map(i=>lineProcess(rawOf(i),line.moves[i],line.o,taps).gather);derived.strip={key,o:line.o,data}}
+ const all=early?line.raw:null,flat=all?null:(derived.strip.flat??=(()=>{const a=new Float32Array(list.length*count*ns);data.forEach((d,i)=>a.set(d,i*count*ns));return a})());
+ traces(f,u=>{const k=Math.min(list.length-1,Math.floor(u*list.length)),v=(u*list.length-k)/.93;if(v>=1)return null;const i=Math.min(count-1,Math.floor(v*count));return all?[all,(list[k]*count+i)*ns]:[flat,(k*count+i)*ns]},rough());
  const {g,L,T,W,H}=f,at=list.indexOf(pick.i);if(at>=0){g.strokeStyle=css('--accent');g.lineWidth=2;g.strokeRect(L+at/list.length*W+1,T+1,W/list.length*.95,H-2)}
  const [t0,t1]=times(),every=Math.ceil(list.length/Math.max(1,W/48));rule(f,null,[1000*t0,1000*t1],line.cross?'Inline':'Crossline','Time (ms)',list.flatMap((i,k)=>k%every?[]:[[line.places[i].n,L+(k+.465)/list.length*W]]));
 }
@@ -214,7 +233,7 @@ function buttons(){const on=!!line&&!running;$('plRun').hidden=running;for(const
 
 /* Files */
 const VERSION=()=>document.querySelector('meta[name=version]').content;
-function heading(what,extra){const {c,o}=line;return [what,'SEISMODEL STUDIO '+VERSION(),'LEVEL LAYERS BELOW EACH MIDPOINT, PRIMARIES, EXACT PLANE-WAVE COEFFICIENTS',...(anisotropic(c)?[c.anisoMode+' ROCK WITH LEVEL INTERFACES']:[]),...extra,'WAVELET '+String(c.wave).toUpperCase()+' '+c.freq+' HZ / NOISE '+o.noise+' RMS']}
+function heading(what,extra){const {c,o,wave,source}=line,shots=source!=='local';return [what,'SEISMODEL STUDIO '+VERSION(),...(shots?[(source==='rays'?'RAY-TRACED ':'FINITE-DIFFERENCE ')+(o.fluid?'ACOUSTIC':'ELASTIC')+' SHOTS SORTED TO MIDPOINTS, UNMIGRATED','LINE SOURCE, 45 DEGREE PHASE REMOVED / PRESSURE / DIRECT WAVE LEFT OUT',line.free?'FREE SURFACE / SOURCE '+line.depths[0]+' M, RECEIVERS '+line.depths[1]+' M DEEP':'ABSORBING SURFACE / SOURCE AND RECEIVERS AT 0 M']:['LEVEL LAYERS BELOW EACH MIDPOINT, PRIMARIES, EXACT PLANE-WAVE COEFFICIENTS']),...(anisotropic(c)?[c.anisoMode+' ROCK'+(shots?'':' WITH LEVEL INTERFACES')]:[]),...extra,'WAVELET '+String(wave.wave).toUpperCase()+' '+wave.freq+' HZ'+(shots?', ZERO TIME AT ITS PEAK':' / NOISE '+o.noise+' RMS')]}
 const spot=(p,d)=>{const q=geom(line.c,p.x+d/line.c.dx,p.y,0);return [q.mx,q.my]},numbered=p=>{const q=geom(line.c,p.x,p.y,0);return {il:q.il,xl:q.xl,cdp:line.cross?q.il:q.xl}};
 async function target(name){
  if(typeof showSaveFilePicker==='function')try{const w=await (await showSaveFilePicker({suggestedName:name})).createWritable();return {write:b=>w.write(b),close:()=>w.close(),drop:()=>w.abort()}}catch(e){if(e.name==='AbortError')return null}
@@ -223,9 +242,10 @@ async function target(name){
 async function saveGathers(){
  if(!line||running)return;const corrected=$('plFile').value==='corrected',run=line,{o,places}=run,{count,ns,dt,max}=o,angle=o.axis==='angle',out=await target('prestack_line.sgy');if(!out||line!==run||running)return;
  const text=heading('PRESTACK '+o.mode+' GATHERS / '+(angle?'ANGLE IN DEGREES':'OFFSET IN METRES')+' IN BYTES 37-40',[places.length+' GATHERS OF '+count+' TRACES / CDP IN BYTES 21-24','INLINE IN BYTES 189-192, CROSSLINE IN 193-196',angle?'FLATTENED TO ZERO-OFFSET TIME WITHOUT STRETCH':corrected?'MOVEOUT CORRECTED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT':'NOT CORRECTED FOR MOVEOUT','SOURCE AND RECEIVER ON BOTH SIDES OF THE MIDPOINT ALONG THE INLINE']);
+ const field=run.run&&[];run.run?.geometry.shots.forEach((q,n)=>q.live.forEach(({bin,k},j)=>{field[bin*count+k]=[n+1,j+1]}));
  const id=++job,stopped=()=>id!==job;running=true;$('plStop').hidden=$('plProgress').hidden=false;buttons();
  const put=async(i,raw,moves)=>{
-  const a=corrected?lineProcess(raw,moves,o,taps).gather.map(v=>Number.isFinite(v)?v:0):raw,p=places[i],h=numbered(p),list=Array.from({length:count},(_,k)=>{const v=max*k/(count-1),[sx,sy]=spot(p,angle?0:-v/2),[gx,gy]=spot(p,angle?0:v/2);return {data:a.subarray(k*ns,(k+1)*ns),ffid:i+1,channel:k+1,offset:v,sx,sy,gx,gy,sourceDepth:0,receiverDepth:0,...h}}),b=waveSegy(list,ns,dt*1000,text,i*count);
+  const dead=Array.from({length:count},(_,k)=>!Number.isFinite(raw[k*ns])),a=(corrected?lineProcess(raw,moves,o,taps).gather:raw).map(v=>Number.isFinite(v)?v:0),p=places[i],h=numbered(p),list=Array.from({length:count},(_,k)=>{const v=max*k/(count-1),[sx,sy]=spot(p,angle?0:-v/2),[gx,gy]=spot(p,angle?0:v/2);return {data:a.subarray(k*ns,(k+1)*ns),ffid:field?.[i*count+k]?.[0]??(field?0:i+1),channel:field?.[i*count+k]?.[1]??(field?0:k+1),id:dead[k]?2:1,offset:v,sx,sy,gx,gy,sourceDepth:run.depths?.[0]||0,receiverDepth:run.depths?.[1]||0,...h}}),b=waveSegy(list,ns,dt*1000,text,i*count);
   if(!i){const v=new DataView(b);v.setInt16(3226,count);v.setInt16(3228,2)}await out.write(i?new Uint8Array(b,3600):new Uint8Array(b));
   if(i%8===0){$('plProgress').value=(i+1)/places.length;say('Saving gathers: '+(i+1)+' of '+places.length);await pause()}
  };
@@ -260,8 +280,10 @@ $('plGather').onclick=e=>{const q=at('plGather',e);if(q)take(pick.i,timeAt(q.v))
 $('plStrip').onclick=e=>{const q=at('plStrip',e),list=q&&strip();if(q&&list.length)take(list[Math.min(list.length-1,Math.floor(q.u*list.length))],timeAt(q.v))};
 $('plCross').onclick=e=>{const q=at('plCross',e);if(!q?.f.all)return;let best=null,d=14;for(const r of q.f.all){const h=Math.hypot(q.f.X(r.A)-q.p.x,q.f.Y(r.B)-q.p.y);if(h<d){d=h;best=r}}if(best){pick={i:best.i,k:best.k};draw()}};
 for(const [k,[name,title]] of Object.entries(VIEWS)){const b=document.createElement('button');b.type='button';b.textContent=name;b.title=title;b.dataset.view=k;b.onclick=()=>{view=k;draw()};$('plViews').append(b)}
+// Start values that keep a run short. Every one can be changed.
+function suggest(){const kind=$('plSource').value,n=D?D.c.nx:1;if(D)$('plFreq').value=fmt(effectFreq(D.c)||25,3);$('plStep').value=kind==='local'?1:Math.max(1,Math.ceil(n/(kind==='waves'?50:120)));$('plCount').value=kind==='local'?30:kind==='rays'?20:12;$('plDt').value=kind==='local'?2:4}
 let wait=0;const PROCESS=['plNear','plMid','plFar','plMute','plCorrect'];
-$('plForm').onsubmit=e=>{e.preventDefault();go()};$('plForm').addEventListener('input',e=>{if(e.target.id==='plAxis')$('plMax').value=e.target.value==='angle'?40:3000;if(e.target.id==='plWay')range(true);plan();if(PROCESS.includes(e.target.id)){clearTimeout(wait);wait=setTimeout(reprocess,250)}});
+$('plForm').onsubmit=e=>{e.preventDefault();go()};$('plForm').addEventListener('input',e=>{if(e.target.id==='plAxis')$('plMax').value=e.target.value==='angle'?40:3000;if(e.target.id==='plWay')range(true);if(e.target.id==='plSource')suggest();plan();if(PROCESS.includes(e.target.id)){clearTimeout(wait);wait=setTimeout(reprocess,250)}});
 $('plStop').onclick=()=>{job++;say('Stopping…')};$('plClose').onclick=()=>box.close();$('plFit').onclick=()=>{zoom={x:0,y:0,zx:1,zy:1};draw()};$('plBefore').onchange=draw;$('plSegy').onclick=saveGathers;$('plStack').onclick=saveSection;$('plCsv').onclick=saveTable;$('plPng').onclick=savePicture;
 for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 box.addEventListener('close',()=>{job++;clearTimeout(timer)});new ResizeObserver(()=>{if(box.open)draw()}).observe($('plGrid'));
