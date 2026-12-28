@@ -1,12 +1,12 @@
 # SeisModel Studio — development roadmap
 
-## After v10.29
+## After v10.30
 
 | Priority | Next development |
 |---|---|
-| 1 | Prestack gathers for 3D surveys |
-| 2 | Attenuation in 3D waves |
-| 3 | TTI in 3D elastic waves |
+| 1 | Attenuation in 3D waves |
+| 2 | TTI in 3D elastic waves |
+| 3 | Migration of the gathers sorted from shots |
 
 The sections below are the history of earlier versions.
 

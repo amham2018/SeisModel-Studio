@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.30.0 — Prestack gathers for 3D surveys
+
+- **Prestack line** (now **Prestack line, 3D**) has a third direction, **Whole survey**: a gather for every midpoint of a 3D model, or of a chosen range of inlines and crosslines with a step. It uses Local layers, in offset or angle, PP or PS.
+- **Write the gathers to a SEG-Y file during the run** saves each gather as it is made, so the file can be far larger than the memory. Traces carry inline, crossline, CDP, offset and source and receiver positions. The number of traces, the file size and the run time are shown before you start, and the time left during the run.
+- Near, mid, far and full stacks, intercept, gradient and fluid factor stay in memory as volumes. Show any inline or crossline, and save a volume as SEG-Y.
+- Maps below the section: the section on the chosen reflector, the time of the reflector, or a time slice. The reflector is followed over the whole survey, and a click on the map opens the gather there.
+- Stop keeps the finished inlines and a readable file.
+- Following a reflector now allows steeper steps when midpoints are far apart, and also weighs how well the coefficient fits.
+
 ## v10.29.0 — CDP gathers sorted from shots
 
 - **Prestack line** can now build its gathers from shots: **Ray-traced shots** or **Wave-equation shots**, sorted to midpoints. Dips and diffractions are included and stay unmigrated. The wave equation adds refractions, internal multiples and, with a free surface, ghosts and surface multiples.

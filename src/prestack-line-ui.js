@@ -17,23 +17,25 @@ function processing(){
 }
 function settings(){
  if(!D)throw Error('Generate a model first.');
- const c=D.c,cross=c.ny>1&&$('plWay').value==='crossline',n=cross?c.ny:c.nx,across=cross?c.nx:c.ny,first=cross?c.il:c.xl,lead=cross?c.xl:c.il,at=c.ny>1?Math.round((number('plAt')-lead)/c.step):0,a=Math.round((number('plFrom')-first)/c.step),b=Math.round((number('plTo')-first)/c.step),step=number('plStep');
+ const c=D.c,survey=c.ny>1&&$('plWay').value==='survey',cross=c.ny>1&&$('plWay').value==='crossline',n=cross?c.ny:c.nx,across=cross?c.nx:c.ny,first=cross?c.il:c.xl,lead=cross?c.xl:c.il,at=c.ny>1&&!survey?Math.round((number('plAt')-lead)/c.step):0,a=Math.round((number('plFrom')-first)/c.step),b=Math.round((number('plTo')-first)/c.step),step=number('plStep');
  if(!(at>=0&&at<across))throw wrong('plAt','Enter '+(cross?'a crossline':'an inline')+' from '+lead+' to '+(lead+(across-1)*c.step)+'.');
  if(!(a>=0&&b<n&&a<=b))throw wrong('plFrom','The line runs from '+first+' to '+(first+(n-1)*c.step)+'.');
  if(!(Number.isInteger(step)&&step>0))throw wrong('plStep','Enter a whole number of midpoints.');
+ const y0=survey?Math.round((number('plFromY')-c.il)/c.step):at,y1=survey?Math.round((number('plToY')-c.il)/c.step):at;if(survey&&!(y0>=0&&y1<c.ny&&y0<=y1))throw wrong('plFromY','The inlines run from '+c.il+' to '+(c.il+(c.ny-1)*c.step)+'.');
  const source=$('plSource').value,shots=source!=='local',axis=shots?'offset':$('plAxis').value,mode=shots?'PP':$('plMode').value,count=number('plCount'),max=number('plMax'),dt=number('plDt')/1000,noise=shots?0:number('plNoise'),p=processing();
  if(!(Number.isInteger(count)&&count>=3&&count<=221))throw wrong('plCount','Use 3 to 221 traces per gather.');
  if(!(max>0&&(axis==='offset'||max<=80)))throw wrong('plMax',axis==='angle'?'The largest angle must be above 0 and at most 80°.':'The farthest offset must be above 0.');
  if(!(dt>=.00025&&dt<=.016))throw wrong('plDt','The interval must be from 0.25 to 16 ms.');
  if(!(noise>=0&&noise<=1))throw wrong('plNoise','The noise must be from 0 to 1.');
- const places=[];for(let i=a;i<=b;i+=step)places.push(cross?{x:at,y:i,n:first+i*c.step}:{x:i,y:at,n:first+i*c.step});
- if(shots&&cross)throw wrong('plWay','Shots run along inlines. Choose Inline, or gathers from Local layers.');
+ if(shots&&(cross||survey))throw wrong('plWay','Shots run along inlines. Choose Inline, or gathers from Local layers.');
+ const wide=Math.floor((b-a)/step)+1,high=survey?Math.floor((y1-y0)/step)+1:1,places=[];if(wide*high>4e6)throw wrong('plStep','More than 4 million gathers. Choose a larger step.');
+ if(cross)for(let i=a;i<=b;i+=step)places.push({x:at,y:i});else for(let y=y0;y<=y1;y+=step)for(let x=a;x<=b;x+=step)places.push({x,y});
  const freq=number('plFreq');if(shots&&!(freq>0&&freq<=200))throw wrong('plFreq','The frequency must be above 0 and at most 200 Hz.');
  if(!shots)waveValidate({...c,domain:'Time',dt:dt*1000});
  const wave=shots?{wave:'Ricker',freq,phase:0}:Object.fromEntries(['wave',...wavePreviewParameters].map(k=>[k,c[k]])),o={axis,mode,count,max,dt,noise,...p};
  let length=number('plLength')/1000;if($('plLength').value.trim()==='')length=reach(c,places,o,wave);else if(!(length>=.05))throw wrong('plLength','The record must be at least 50 ms long.');
  o.ns=Math.round(length/dt)+1;if(o.ns>32767)throw wrong('plLength','The record has more than 32,767 samples. Use a longer interval or a shorter record.');
- o.fit=o.angles[2];const s={c,cross,at,places,o,wave,source};if(!shots)return s;
+ o.fit=o.angles[2];const s={c,cross,places,o,wave,source,grid:survey?{nx:wide,ny:high}:null};if(!shots)return s;
  const free=$('plSurface').value==='free',shotDepth=number('plShotDepth'),receiverDepth=number('plReceiverDepth'),margin=number('plMargin');
  if(free&&!(shotDepth>0&&receiverDepth>0))throw wrong('plShotDepth','Below a free surface, both depths must be above 0.');if(source==='waves'&&!(margin>=0))throw wrong('plMargin','Enter a distance of 0 m or more.');
  o.fluid=$('plRock').value==='acoustic';s.free=free;
@@ -49,9 +51,9 @@ const column=(c,p)=>pre46Column(c,p.x,p.y,true,1);
 const bytes=s=>s.places.length*s.o.count*s.o.ns*4,size=n=>n<1e6?Math.ceil(n/1000)+' kB':n<1e9?fmt(n/1e6,3)+' MB':fmt(n/1e9,3)+' GB';
 function plan(){
  clearTimeout(timer);for(const n of box.querySelectorAll('[aria-invalid]'))n.removeAttribute('aria-invalid');
- const kind=$('plSource').value,shots=kind!=='local';for(const [name,on] of [['shots',shots],['local',!shots],['waves',kind==='waves'],['free',shots&&$('plSurface').value==='free']])for(const e of box.querySelectorAll('[data-'+name+']'))e.hidden=!on;
+ const kind=$('plSource').value,shots=kind!=='local',survey=D?.c.ny>1&&$('plWay').value==='survey';for(const [name,on] of [['shots',shots],['local',!shots],['waves',kind==='waves'],['free',shots&&$('plSurface').value==='free'],['survey',survey],['volume',!!line?.grid]])for(const e of box.querySelectorAll('[data-'+name+']'))e.hidden=!on;
  $('plNote').textContent=shots?'Shots of one midpoint are sorted into its gather, so dips and diffractions are included and stay unmigrated. '+(kind==='waves'?'The wave equation adds refractions, internal multiples and, with a free surface, ghosts and surface multiples. The direct wave is modelled alone and taken out. ':'Rays leave out the direct wave, multiples and refractions. ')+'Times, angles and spreading are corrected for level layers below the midpoint, so AVO values hold where dips are small.':'Each gather uses level layers below its midpoint, like migrated gathers. Dips, diffractions and multiples are left out.';
- const angle=!shots&&$('plAxis').value==='angle';$('plMaxName').textContent=angle?'Largest angle (°)':'Farthest offset (m)';$('plCorrectRow').hidden=$('plMuteRow').hidden=angle;$('plWayRow').hidden=$('plAtRow').hidden=!D||D.c.ny<2;
+ const angle=!shots&&$('plAxis').value==='angle';$('plMaxName').textContent=angle?'Largest angle (°)':'Farthest offset (m)';$('plCorrectRow').hidden=$('plMuteRow').hidden=angle;$('plWayRow').hidden=!D||D.c.ny<2;$('plAtRow').hidden=$('plWayRow').hidden||survey;$('plRun').textContent=survey?'Run survey':'Run line';
  const cross=$('plWay').value==='crossline'&&D?.c.ny>1;$('plFromName').textContent='From '+(cross?'inline':'crossline');$('plToName').textContent='To '+(cross?'inline':'crossline');
  if(running)return;
  try{const s=settings(),n=s.places.length,g=s.run?.geometry;$('plPlan').textContent=(g?g.shots.length.toLocaleString('en')+(g.shots.length===1?' shot':' shots every '+fmt(g.spacing,5)+' m')+', offsets every '+fmt(2*g.half,5)+' m to '+fmt(g.max,5)+' m. '+(s.free&&s.source==='waves'?'On the grid, the source is '+fmt(s.depths[0],3)+' m and the receivers are '+fmt(s.depths[1],3)+' m deep. ':''):'')+n.toLocaleString('en')+(n===1?' gather, ':' gathers, ')+(n*s.o.count).toLocaleString('en')+' traces of '+Math.round((s.o.ns-1)*s.o.dt*1000)+' ms. SEG-Y file: '+size(3600+n*s.o.count*(240+4*s.o.ns))+'.';$('plRun').disabled=false;timer=setTimeout(()=>guess(s),350)}
@@ -64,7 +66,7 @@ async function guess(s){
 }
 const threads=s=>Math.max(1,Math.min(8,cpuCount(),s.places.length));
 
-/* Run. Gathers reach the caller in the order of the line. */
+/* Run. Gathers reach the caller in the order of the line, or inline by inline. */
 async function compute(s,stopped,take,ready){
  const {c,places,o,wave}=s,n=places.length,wait=new Map();let next=0,due=0,fail=null,url=null;const crew=[],count=threads(s);
  const one=i=>ready?.[i]||column(c,places[i]),give=async(i,r)=>{wait.set(i,r);while(!fail&&wait.has(due)){const q=wait.get(due);wait.delete(due);await take(due++,q)}};
@@ -91,31 +93,40 @@ function sorter(run,stopped){
 const blank=(n,ns)=>Object.fromEntries(KEPT.map(k=>[k,new Float32Array(n*ns)]));
 async function go(){
  if(running)return;if(busy||liveDirty||largeProcessing||labJobActive||traceExportBusy)return say('Wait until the model and other tasks are finished.',true);
- let s;try{s=settings()}catch(e){plan();return say(e.message,true)}
- const n=s.places.length,ns=s.o.ns,id=++job,d=D,stopped=()=>id!==job;let keep=true;
- const old=line;line=shown=null;derived={};
- try{const base=n*(ns*4*KEPT.length+s.o.count*4)+threads(s)*s.o.count*ns*16;studioCheckAllocation(base,'Prestack line');try{studioCheckAllocation(base+bytes(s),'Prestack line')}catch(e){if(s.run)throw e;keep=false}}catch(e){line=old;return say(e.message,true)}
- const run={...s,stacks:blank(n,ns),raw:keep?new Float32Array(n*s.o.count*ns):null,moves:Array(n),done:0,stale:false};
- running=true;largeProcessing=true;$('plStop').hidden=$('plProgress').hidden=false;$('plProgress').value=0;buttons();say('Modelling gathers…');const from=performance.now();let last=0;line=run;owner=d;field=null;zoom={x:0,y:0,zx:1,zy:1};pick={i:n>>1,k:-1};draw();
+ let s,out=null;try{s=settings()}catch(e){plan();return say(e.message,true)}
+ const n=s.places.length,ns=s.o.ns,d=D,old=line;let keep=true,run;
+ // Largest number of reflectors in a few gathers, for the memory of times and angles.
  try{
-  if(s.run)s.given=sorter(run,stopped);
-  const all=await compute(s,stopped,(i,r)=>{
-   if(stopped())return;run.raw?.set(r.raw,i*s.o.count*ns);for(const k of KEPT)run.stacks[k].set(r.p[k],i*ns);run.moves[i]=r.moves;run.done=i+1;if(!s.run)$('plProgress').value=run.done/n;
-   if(performance.now()-last>400){last=performance.now();if(!s.run)say('Modelling gathers: '+run.done+' of '+n);derived={};field=null;draw()}
+  const deep=Math.max(...[.1,.5,.9].map(f=>column(s.c,s.places[Math.floor(f*(n-1))]).length)),base=n*(ns*4*KEPT.length+deep*24+400)+threads(s)*s.o.count*ns*16;line=shown=null;derived={};
+  try{studioCheckAllocation(base,'Prestack '+(s.grid?'survey':'line'))}catch(e){throw Error('The stacks need '+size(base)+' of memory, more than the budget allows. Choose a larger step, a smaller area or a longer interval.')}
+  try{studioCheckAllocation(base+bytes(s)+n*deep*s.o.count*25,'Prestack line')}catch(e){if(s.run)throw e;keep=false}
+  run={...s,stacks:blank(n,ns),raw:keep?new Float32Array(n*s.o.count*ns):null,moves:Array(n).fill(null),done:0};
+ }catch(e){line=old;return say(e.message,true)}
+ line=old;const corrected=$('plFile').value==='corrected';if(s.grid&&$('plWrite').checked){out=await target('prestack_survey.sgy');if(!out)return;if(running||D!==d)return out.drop()}
+ const id=++job,stopped=()=>id!==job;let wrote=0,lead=-1;line=run;shown=null;derived={};
+ running=true;largeProcessing=true;$('plStop').hidden=$('plProgress').hidden=false;$('plProgress').value=0;buttons();say('Modelling gathers…');const from=performance.now();let last=0;owner=d;field=null;zoom={x:0,y:0,zx:1,zy:1};pick={i:s.grid?0:n>>1,k:-1};plan();draw();
+ try{
+  if(s.run)s.given=sorter(run,stopped);const put=out&&writer(run,corrected,out);
+  const all=await compute(s,stopped,async(i,r)=>{
+   if(stopped())return;run.raw?.set(r.raw,i*s.o.count*ns);for(const k of KEPT)run.stacks[k].set(r.p[k],i*ns);const {t0,z,A,B}=r.moves;run.moves[i]=keep?r.moves:{t0,z,A,B};if(put){await put(i,r.raw,r.moves,r.p.gather);wrote=i+1}run.done=i+1;if(!s.run)$('plProgress').value=run.done/n;
+   const now=performance.now();if(now-last>(s.grid?1500:400)){last=now;const left=(now-from)/1000*(n-run.done)/run.done;if(!s.run)say('Modelling gathers: '+run.done.toLocaleString('en')+' of '+n.toLocaleString('en')+(s.grid&&now-from>4000?', '+span(left)+' left':''));derived={};field=null;if(s.grid){pick={i:0,k:lead};if(lead<0){choose();lead=pick.k}const k=follow()[run.done-1];pick={i:run.done-1,k}}draw()}
   });
+  if(out){if(wrote)await out.close();else await out.drop();out=null}
   seconds=(performance.now()-from)/1000;trim(run);if(!run.done){line=null;say('Stopped.');return}
-  pick.i=run.done>>1;choose();say((all?'':'Stopped. ')+run.done.toLocaleString('en')+(run.done===1?' gather':' gathers')+' in '+fmt(seconds,2)+' s.'+(keep?'':' The gathers do not fit in the memory budget. They are modelled again when you open or save them.'));
- }catch(e){line=null;say(e.message,true)}
+  derived={};pick.i=s.grid?Math.floor(run.grid.ny/2)*run.grid.nx+(run.grid.nx>>1):run.done>>1;choose();
+  say((all?'':'Stopped. ')+run.done.toLocaleString('en')+(run.done===1?' gather':' gathers')+' in '+(seconds<90?fmt(seconds,2)+' s':span(seconds))+'.'+(wrote?' The file holds '+wrote.toLocaleString('en')+' gathers.':'')+(keep?'':s.grid?' Stacks are in memory. Gathers are modelled again when you open or save them.':' The gathers do not fit in the memory budget. They are modelled again when you open or save them.'));
+ }catch(e){line=null;say(e.message,true);try{await out?.drop()}catch{}}
  finally{running=false;largeProcessing=false;$('plStop').hidden=$('plProgress').hidden=true;derived={};field=null;plan();buttons();draw()}
 }
-// After a stop, the finished part of the line stays.
-function trim(run){if(run.done===run.places.length)return;const n=run.done,ns=run.o.ns;run.places=run.places.slice(0,n);run.moves.length=n;for(const k of KEPT)run.stacks[k]=run.stacks[k].slice(0,n*ns);if(run.raw)run.raw=run.raw.slice(0,n*run.o.count*ns);pick.i=Math.min(pick.i,n-1)}
+const span=t=>t<90?Math.ceil(t)+' s':t<5400?Math.ceil(t/60)+' min':fmt(t/3600,2)+' h';
+// After a stop, the finished part of the line stays, or the finished inlines of a survey.
+function trim(run){if(run.done===run.places.length)return;if(run.grid){const {nx}=run.grid;run.grid=run.done<nx?{nx:run.done,ny:1}:{nx,ny:Math.floor(run.done/nx)};run.done=run.grid.nx*run.grid.ny}const n=run.done,ns=run.o.ns;run.places=run.places.slice(0,n);run.moves.length=n;for(const k of KEPT)run.stacks[k]=run.stacks[k].slice(0,n*ns);if(run.raw)run.raw=run.raw.slice(0,n*run.o.count*ns);pick.i=Math.min(pick.i,n-1)}
 const rawOf=i=>{const {o}=line,m=o.count*o.ns;return line.raw?line.raw.subarray(i*m,(i+1)*m):null};
 // The chosen gather, from memory or modelled again.
 function gather(i){
  if(shown?.i===i&&shown.line===line&&shown.o===line.o)return shown;
- let raw=rawOf(i);if(!raw){const {c,places,o,wave}=line,p=places[i];raw=lineModel(column(c,p),o,wave,c.seed*7919+p.y*c.nx+p.x).raw}
- return shown={i,line,o:line.o,raw,gather:lineProcess(raw,line.moves[i],line.o,taps).gather};
+ let raw=rawOf(i),moves=line.moves[i];if(!raw){const {c,places,o,wave}=line,p=places[i];({raw,moves}=lineModel(column(c,p),o,wave,c.seed*7919+p.y*c.nx+p.x))}
+ return shown={i,line,o:line.o,raw,moves,gather:lineProcess(raw,moves,line.o,taps).gather};
 }
 // New correction or angle ranges use the gathers in memory.
 let redo=0;
@@ -128,28 +139,48 @@ async function reprocess(){
 }
 
 /* Derived sections, reflectors and the trend */
-function table(){
- if(derived.table)return derived.table;const {o,stacks,moves}=line,list=[];
- for(let i=0;i<line.done&&i<moves.length;i++){const m=moves[i];for(let k=0;k<m.t0.length;k++){const p=m.t0[k]/o.dt,j=Math.floor(p),f=p-j;if(j<0||j+1>=o.ns)continue;const at=a=>a[i*o.ns+j]*(1-f)+a[i*o.ns+j+1]*f;list.push({i,k,A:at(stacks.A),B:at(stacks.B)})}}
- return derived.table=list;
+// Gathers of the line on show: all of a line, or one inline or crossline of a survey.
+function row(){
+ const g=line.grid,n=line.places.length,key=g?line.cross?'c'+pick.i%g.nx:'i'+Math.floor(pick.i/g.nx):'';if(derived.row?.key===key&&derived.row.n===n)return derived.row.list;
+ const list=!g?Array.from({length:n},(_,i)=>i):line.cross?Array.from({length:g.ny},(_,j)=>j*g.nx+pick.i%g.nx):Array.from({length:g.nx},(_,i)=>Math.floor(pick.i/g.nx)*g.nx+i);derived.row={key,n,list};return list;
 }
-const trend=()=>derived.trend??=lineTrend(table().map(q=>[q.A,q.B]));
+function table(){const list=row();if(derived.table?.of===list)return derived.table.list;const all=tableOf(list);derived.table={of:list,list:all};return all}
+function tableOf(those){
+ const {o,stacks,moves}=line,list=[];
+ for(const i of those){const m=moves[i];if(!m||i>=line.done)continue;for(let k=0;k<m.t0.length;k++){const p=m.t0[k]/o.dt,j=Math.floor(p),f=p-j;if(j<0||j+1>=o.ns)continue;const at=a=>a[i*o.ns+j]*(1-f)+a[i*o.ns+j+1]*f;list.push({i,k,A:at(stacks.A),B:at(stacks.B)})}}
+ return list;
+}
+// The background trend comes from the whole line, or from gathers spread over the survey.
+const trend=()=>derived.trend??=lineTrend((line.grid?tableOf(Array.from({length:Math.min(400,line.done)},(_,i,n=Math.min(400,line.done))=>Math.floor((i+.5)*line.done/n))):table()).map(q=>[q.A,q.B]));
+// One sample of a section without a copy of the whole volume.
+function value(name=view){const s=line.stacks,{ns}=line.o;if(KEPT.includes(name)){const a=s[name];return (i,j)=>a[i*ns+j]}if(name==='change')return (i,j)=>s.far[i*ns+j]-s.near[i*ns+j];const t=trend(),r=Math.hypot(1,t);return (i,j)=>(s.B[i*ns+j]-t*s.A[i*ns+j])/r}
 function section(name=view){
  const s=line.stacks;if(KEPT.includes(name))return s[name];if(derived[name])return derived[name];
  if(name==='change')return derived[name]=s.far.map((v,i)=>v-s.near[i]);const t=trend(),r=Math.hypot(1,t);return derived[name]=s.B.map((v,i)=>(v-t*s.A[i])/r);
 }
 const strong=a=>{const n=Math.min(40000,a.length),s=Float32Array.from({length:n},(_,i)=>Math.abs(a[Math.floor(i*a.length/n)])).filter(Number.isFinite).sort();return s[Math.floor(.995*(s.length-1))]||s.at(-1)||1};
-const level=name=>derived['level '+name]??=strong(section(name));
+const level=name=>derived['level '+name]??=(()=>{const at=value(name),{ns}=line.o,all=line.places.length*ns,n=Math.min(40000,all);return strong(Float32Array.from({length:n},(_,i)=>{const q=Math.floor(i*all/n);return at(Math.floor(q/ns),q%ns)}))})();
 const rough=()=>before()?derived['level raw']??=strong(line.raw||gather(pick.i).raw):level('full');
 const before=()=>$('plBefore').checked&&line.o.axis==='offset';
-const last=()=>derived.end??=Math.min((line.o.ns-1)*line.o.dt,Math.max(...line.moves.slice(0,line.done||1).map(m=>m?m.t0.at(-1):0))+waveHalf(line.wave)+.03);
+const last=()=>derived.end??=Math.min((line.o.ns-1)*line.o.dt,line.moves.reduce((a,m)=>m?Math.max(a,m.t0.at(-1)):a,0)+waveHalf(line.wave)+.03);
 // The strongest reflection of the chosen gather below the seabed whose stack agrees in sign with its coefficient, so it stands clear of its neighbours.
-function choose(){const m=line.moves[pick.i];if(!m)return;const seen=line.o.mode==='PP'?new Map(table().filter(q=>q.i===pick.i).map(q=>[q.k,q.A])):null,force=k=>seen&&!Number.isFinite(m.A[k])?Math.abs(seen.get(k)||0):seen?Math.max(0,Math.min(m.A[k]*Math.sign(seen.get(k)||0),Math.abs(seen.get(k)||0))):Math.abs(m.A[k]);let best=-1;for(let k=0;k<m.A.length;k++){const p=force(k);if(line.c.water>0&&!k&&m.A.length>1||!Number.isFinite(p)||m.t0[k]>(line.o.ns-1)*line.o.dt)continue;if(best<0||p>force(best))best=k}pick.k=best}
-// One reflector followed along the line from the chosen point: the nearest time with a similar coefficient. It ends where none fits, as at a fault.
+function choose(){const m=line.moves[pick.i];if(!m)return;const seen=line.o.mode==='PP'?new Map(tableOf([pick.i]).map(q=>[q.k,q.A])):null,force=k=>seen&&!Number.isFinite(m.A[k])?Math.abs(seen.get(k)||0):seen?Math.max(0,Math.min(m.A[k]*Math.sign(seen.get(k)||0),Math.abs(seen.get(k)||0))):Math.abs(m.A[k]);let best=-1;for(let k=0;k<m.A.length;k++){const p=force(k);if(line.c.water>0&&!k&&m.A.length>1||!Number.isFinite(p)||m.t0[k]>(line.o.ns-1)*line.o.dt)continue;if(best<0||p>force(best))best=k}pick.k=best}
+// One reflector followed from the chosen point to its neighbours: the nearest time with a similar coefficient. It ends where none fits, as at a fault.
 function follow(){
- const key=pick.i+' '+pick.k+' '+line.done;if(derived.follow?.key===key)return derived.follow.list;const list=Array(line.moves.length).fill(-1);
- if(pick.k>=0&&line.moves[pick.i])for(const way of [1,-1]){let t=line.moves[pick.i].t0[pick.k],a=line.moves[pick.i].A[pick.k],slope=0;list[pick.i]=pick.k;
-  for(let i=pick.i+way;i>=0&&i<line.done;i+=way){const m=line.moves[i];let best=-1,d=.02;for(let k=0;k<m.t0.length;k++){const q=Math.abs(m.t0[k]-t-slope);if(q<d&&!(Math.abs(m.A[k]-a)>.02+.4*Math.abs(a))){d=q;best=k}}if(best<0)break;slope=clip(m.t0[best]-t,-.02,.02);t=m.t0[best];if(Number.isFinite(m.A[best]))a=m.A[best];list[i]=best}}
+ const key=pick.i+' '+pick.k+' '+line.done;if(derived.follow?.key===key)return derived.follow.list;const {moves}=line,list=Array(moves.length).fill(-1),nx=line.grid?.nx||moves.length,ny=line.grid?.ny||1;
+ if(pick.k>=0&&moves[pick.i]){
+  // Steeper steps are allowed between midpoints that are farther apart.
+  const P=line.places,gap=j=>j<P.length?Math.max(.02,Math.min(.1,.0006*Math.hypot((P[j].x-P[0].x)*line.c.dx,(P[j].y-P[0].y)*line.c.dy))):.02,wide=[gap(1),gap(nx)];
+  list[pick.i]=pick.k;const queue=[{i:pick.i,a:moves[pick.i].A[pick.k],way:-1,slope:0}];
+  for(let at=0;at<queue.length;at++){
+   const {i,a,way,slope}=queue[at],t=moves[i].t0[list[i]],x=i%nx,y=Math.floor(i/nx);
+   for(const [w,ok,j] of [[0,x+1<nx,i+1],[1,x>0,i-1],[2,y+1<ny,i+nx],[3,y>0,i-nx]]){
+    if(!ok||list[j]>=0||j>=line.done||!moves[j])continue;const m=moves[j],rise=w===way?slope:0,most=wide[w>>1];let best=-1,d=Infinity;
+    for(let k=0;k<m.t0.length;k++){const q=Math.abs(m.t0[k]-t-rise);const e=Math.abs(m.A[k]-a)/(.02+.4*Math.abs(a)),cost=q/most+(e||0);if(q<most&&!(e>1)&&cost<d){d=cost;best=k}}
+    if(best<0)continue;list[j]=best;queue.push({i:j,a:Number.isFinite(m.A[best])?m.A[best]:a,way:w,slope:clip(m.t0[best]-t,-most,most)});
+   }
+  }
+ }
  derived.follow={key,list};return list;
 }
 
@@ -177,25 +208,25 @@ function traces(f,trace,high){
  }
  g.putImageData(image,left,top);
 }
-const label=p=>(line.cross?'Inline ':'Crossline ')+p.n,ends=()=>{const n=line.places.length;return [zoom.x*n,(zoom.x+1/zoom.zx)*n]};
+const across=p=>line.c.xl+p.x*line.c.step,inline=p=>line.c.il+p.y*line.c.step,number_=p=>line.cross?inline(p):across(p),label=p=>line.grid?'Inline '+inline(p)+', crossline '+across(p):(line.cross?'Inline ':'Crossline ')+number_(p),ends=()=>{const n=row().length;return [zoom.x*n,(zoom.x+1/zoom.zx)*n]};
 // Line numbers under the midpoints.
-function numbers(f,a,b){const n=line.places,first=n[0].n,by=n.length>1?n[1].n-first:1;return studioTicks(first+(a-.5)*by,first+(b-.5)*by,Math.max(2,f.W/75)).filter(Number.isInteger).map(t=>[t,f.L+((t-first)/by+.5-a)/(b-a)*f.W])}
+function numbers(f,a,b){const n=row().map(i=>line.places[i]),first=number_(n[0]),by=n.length>1?number_(n[1])-first:1;return studioTicks(first+(a-.5)*by,first+(b-.5)*by,Math.max(2,f.W/75)).filter(Number.isInteger).map(t=>[t,f.L+((t-first)/by+.5-a)/(b-a)*f.W])}
 function drawSection(){
- const f=frame('plSection',VIEWS[view][0]+(view==='near'||view==='mid'||view==='far'?', '+[[0,0],[0,1],[1,2]][['near','mid','far'].indexOf(view)].map((q,i)=>i?line.o.angles[q]:view==='near'?0:line.o.angles[q]).join('–')+'°':'')+(line.cross?', crossline ':', inline ')+((line.cross?line.c.xl:line.c.il)+line.at*line.c.step)),{g,L,T,W,H}=f,{ns,dt}=line.o,n=line.places.length,a=section(),[x0,x1]=ends(),[t0,t1]=times(),{image,left,top}=studioRaster(g,L,T,W,H),rw=image.width,rh=image.height;
- field=studioField(field,[a,line.done,x0,x1,t0,t1,rw,rh],()=>studioInterpolate((i,j)=>a[i*ns+j],Array.from({length:rw},(_,i)=>clip(x0+(i+.5)*(x1-x0)/rw-.5,0,n-1)),Array.from({length:rh},(_,j)=>clip((t0+(j+.5)*(t1-t0)/rh)/dt,0,ns-1)),n,ns));
+ const f=frame('plSection',VIEWS[view][0]+(view==='near'||view==='mid'||view==='far'?', '+[[0,0],[0,1],[1,2]][['near','mid','far'].indexOf(view)].map((q,i)=>i?line.o.angles[q]:view==='near'?0:line.o.angles[q]).join('–')+'°':'')+(line.cross?', crossline '+across(line.places[pick.i]):', inline '+inline(line.places[pick.i]))),{g,L,T,W,H}=f,{ns,dt}=line.o,those=row(),n=those.length,a=value(),[x0,x1]=ends(),[t0,t1]=times(),{image,left,top}=studioRaster(g,L,T,W,H),rw=image.width,rh=image.height;
+ field=studioField(field,[view,line.stacks,those,line.done,x0,x1,t0,t1,rw,rh],()=>studioInterpolate((i,j)=>a(those[i],j),Array.from({length:rw},(_,i)=>clip(x0+(i+.5)*(x1-x0)/rw-.5,0,n-1)),Array.from({length:rh},(_,j)=>clip((t0+(j+.5)*(t1-t0)/rh)/dt,0,ns-1)),n,ns));
  studioRecolor(image,field.data,look.scale/level(view),colours());g.putImageData(image,left,top);
  const X=i=>L+(i+.5-x0)/(x1-x0)*W,Y=t=>T+(t-t0)/(t1-t0)*H;g.save();g.beginPath();g.rect(L,T,W,H);g.clip();
- const list=follow();for(const [colour,width] of [['#fff',3.5],['#111',1.4]]){g.strokeStyle=colour;g.lineWidth=width;g.beginPath();let on=false;list.forEach((k,i)=>{if(k<0){on=false;return}g[on?'lineTo':'moveTo'](X(i),Y(line.moves[i].t0[k]));on=true});g.stroke()}
- g.strokeStyle='#111';g.lineWidth=1.2;g.setLineDash([5,4]);g.beginPath();g.moveTo(X(pick.i),T);g.lineTo(X(pick.i),T+H);g.stroke();g.restore();
+ const list=follow();for(const [colour,width] of [['#fff',3.5],['#111',1.4]]){g.strokeStyle=colour;g.lineWidth=width;g.beginPath();let on=false;those.forEach((q,i)=>{const k=list[q];if(k<0){on=false;return}g[on?'lineTo':'moveTo'](X(i),Y(line.moves[q].t0[k]));on=true});g.stroke()}
+ g.strokeStyle='#111';g.lineWidth=1.2;g.setLineDash([5,4]);g.beginPath();{const x=X(those.indexOf(pick.i));g.moveTo(x,T);g.lineTo(x,T+H)}g.stroke();g.restore();
  rule(f,null,[1000*t0,1000*t1],line.cross?'Inline':'Crossline','Two-way time (ms)',numbers(f,x0,x1));
 }
 function drawGather(){
  const early=before(),q=gather(pick.i),{count,ns,max,axis}=line.o,f=frame('plGather',(early?'Before correction, ':'Gather, ')+label(line.places[pick.i]).toLowerCase()),a=early?q.raw:q.gather;
- traces(f,u=>[a,Math.min(count-1,Math.floor(u*count))*ns],rough());const [t0,t1]=times(),m=line.moves[pick.i],half=.5*max/(count-1);
+ traces(f,u=>[a,Math.min(count-1,Math.floor(u*count))*ns],rough());const [t0,t1]=times(),m=q.moves,half=.5*max/(count-1);
  if(pick.k>=0){const {g,L,T,W,H}=f;g.save();g.beginPath();g.rect(L,T,W,H);g.clip();g.strokeStyle='#111';g.setLineDash([5,4]);g.beginPath();let on=false;for(let i=0;i<count;i++){const u=m.out[pick.k*count+i],x=max*i/(count-1),t=early?Math.sqrt(m.t0[pick.k]**2+x*x*u):m.t0[pick.k];if(!Number.isFinite(t)){on=false;continue}g[on?'lineTo':'moveTo'](L+(i+.5)/count*W,T+(t-t0)/(t1-t0)*H);on=true}g.stroke();g.restore()}
  rule(f,[-half,max+half],[1000*t0,1000*t1],axis==='angle'?'Incidence angle (°)':'Offset (m)','Time (ms)');
 }
-function strip(){const [a,b]=ends(),i0=Math.max(0,Math.ceil(a-.5)),i1=Math.min(line.done-1,Math.floor(b-.5)),n=Math.min(STRIP,i1-i0+1);return n<1?[]:Array.from({length:n},(_,k)=>Math.round(n>1?i0+k*(i1-i0)/(n-1):(i0+i1)/2))}
+function strip(){const [a,b]=ends(),i0=Math.max(0,Math.ceil(a-.5)),those=row().filter(i=>i<line.done),i1=Math.min(those.length-1,Math.floor(b-.5)),n=Math.min(STRIP,i1-i0+1);return n<1?[]:Array.from({length:n},(_,k)=>those[Math.round(n>1?i0+k*(i1-i0)/(n-1):(i0+i1)/2)])}
 function drawStrip(){
  const list=strip(),early=before(),f=frame('plStrip','Gathers along the line, '+(line.o.axis==='angle'?'angle':'offset')+' grows to the right in each');if(!list.length)return;
  if(!line.raw){f.g.fillStyle=css('--muted');f.g.textAlign='center';f.g.fillText('The gathers are not kept in memory. The chosen one is shown on the right.',f.L+f.W/2,f.T+f.H/2);return}
@@ -204,7 +235,18 @@ function drawStrip(){
  const all=early?line.raw:null,flat=all?null:(derived.strip.flat??=(()=>{const a=new Float32Array(list.length*count*ns);data.forEach((d,i)=>a.set(d,i*count*ns));return a})());
  traces(f,u=>{const k=Math.min(list.length-1,Math.floor(u*list.length)),v=(u*list.length-k)/.93;if(v>=1)return null;const i=Math.min(count-1,Math.floor(v*count));return all?[all,(list[k]*count+i)*ns]:[flat,(k*count+i)*ns]},rough());
  const {g,L,T,W,H}=f,at=list.indexOf(pick.i);if(at>=0){g.strokeStyle=css('--accent');g.lineWidth=2;g.strokeRect(L+at/list.length*W+1,T+1,W/list.length*.95,H-2)}
- const [t0,t1]=times(),every=Math.ceil(list.length/Math.max(1,W/48));rule(f,null,[1000*t0,1000*t1],line.cross?'Inline':'Crossline','Time (ms)',list.flatMap((i,k)=>k%every?[]:[[line.places[i].n,L+(k+.465)/list.length*W]]));
+ const [t0,t1]=times(),every=Math.ceil(list.length/Math.max(1,W/48));rule(f,null,[1000*t0,1000*t1],line.cross?'Inline':'Crossline','Time (ms)',list.flatMap((i,k)=>k%every?[]:[[number_(line.places[i]),L+(k+.465)/list.length*W]]));
+}
+// Map of a survey: time or strength of the chosen reflector, or a slice at its time.
+function drawMap(){
+ const kind=$('plLow').value,{nx,ny}=line.grid,{dt,ns}=line.o,list=follow(),at=value(),t=pick.k>=0?line.moves[pick.i].t0[pick.k]:timeAt(.5),read=(i,t)=>{const p=t/dt,j=Math.floor(p),f=p-j;return j>=0&&j+1<ns?at(i,j)*(1-f)+at(i,j+1)*f:NaN};
+ const data=Float32Array.from({length:nx*ny},(_,i)=>i>=line.done?NaN:kind==='slice'?read(i,t):list[i]<0?NaN:kind==='time'?1000*line.moves[i].t0[list[i]]:read(i,line.moves[i].t0[list[i]]));derived.map=data;
+ let lo=Infinity,hi=-Infinity;for(const v of data)if(Number.isFinite(v)){lo=Math.min(lo,v);hi=Math.max(hi,v)}const time=kind==='time',high=level(view)/look.scale,name=VIEWS[view][0];
+ const f=frame('plStrip',time?'Time of the chosen reflector'+(hi>=lo?', '+Math.round(lo)+' to '+Math.round(hi)+' ms':''):kind==='slice'?name+' at '+Math.round(1000*t)+' ms':name+' on the chosen reflector'+(hi>=lo?', '+fmt(lo,2)+' to '+fmt(hi,2):'')),{g,L,T,W,H}=f,{image,left,top}=studioRaster(g,L,T,W,H),w=image.width,h=image.height,px=image.data,lut=time?look.lut||paletteLUT('viridis'):colours(),back=studioPlotDark()?[38,44,52]:[232,237,235];
+ // Inlines grow upwards.
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=data[(ny-1-Math.floor((y+.5)*ny/h))*nx+Math.floor((x+.5)*nx/w)],o=4*(y*w+x);if(Number.isFinite(v)){const c=3*Math.round(255*clip(time?(v-lo)/((hi-lo)||1):.5+.5*v/high,0,1));px[o]=lut[c];px[o+1]=lut[c+1];px[o+2]=lut[c+2]}else{px[o]=back[0];px[o+1]=back[1];px[o+2]=back[2]}px[o+3]=255}
+ g.putImageData(image,left,top);const X=L+(pick.i%nx+.5)/nx*W,Y=T+(ny-Math.floor(pick.i/nx)-.5)/ny*H;for(const [colour,width] of [['#fff',3],['#111',1.2]]){g.strokeStyle=colour;g.lineWidth=width;g.beginPath();if(line.cross){g.moveTo(X,T);g.lineTo(X,T+H)}else{g.moveTo(L,Y);g.lineTo(L+W,Y)}g.stroke();g.beginPath();g.arc(X,Y,4,0,7);g.stroke()}
+ const a=line.places[0],b=line.places[nx*ny-1],ex=nx>1?(across(b)-across(a))/(nx-1)/2:.5,ey=ny>1?(inline(b)-inline(a))/(ny-1)/2:.5;rule(f,[across(a)-ex,across(b)+ex],[inline(b)+ey,inline(a)-ey],'Crossline','Inline');geo.plStrip.map=true;
 }
 function drawCross(){
  const f=frame('plCross','Intercept and gradient of the reflectors'),{g,L,T,W,H}=f;if(line.o.mode!=='PP'){g.fillStyle=css('--muted');g.textAlign='center';g.fillText('For PP waves only',L+W/2,T+H/2);return}
@@ -218,7 +260,7 @@ function drawCross(){
 // AVO class of the top of a sand, after Rutherford and Williams, and Castagna.
 const avoClass=(A,B)=>A>.02&&B<0?'class I':Math.abs(A)<=.02&&B<0?'class II':A<-.02&&B<0?'class III':A<-.02&&B>0?'class IV':'';
 function read(){
- if(!line||pick.k<0||!line.moves[pick.i]){$('plRead').textContent='';return}const m=line.moves[pick.i],k=pick.k,q=table().find(q=>q.i===pick.i&&q.k===k),pp=line.o.mode==='PP';
+ if(!line||pick.k<0||!line.moves[pick.i]){$('plRead').textContent='';return}const m=line.moves[pick.i],k=pick.k,q=tableOf([pick.i]).find(q=>q.k===k),pp=line.o.mode==='PP';
  $('plRead').textContent=label(line.places[pick.i])+', reflector '+(k+1)+' of '+m.t0.length+' at '+Math.round(m.z[k])+' m, '+Math.round(1000*m.t0[k])+' ms'+(pp&&q?': intercept '+fmt(q.A)+' and gradient '+fmt(q.B)+' from the gathers'+(Number.isFinite(m.A[k])?', '+fmt(m.A[k])+' and '+fmt(m.B[k])+' from the rock'+(avoClass(m.A[k],m.B[k])?' (like a '+avoClass(m.A[k],m.B[k])+' sand top)':''):''):'')+'.';
 }
 let asked=0;function draw(){cancelAnimationFrame(asked);asked=requestAnimationFrame(paint)}
@@ -227,41 +269,56 @@ function paint(){
  $('plBefore').disabled=!!line&&line.o.axis==='angle';
  if(!line||!line.done){for(const id of ['plSection','plGather','plStrip','plCross']){const {ctx:g,w,h}=studioPlotCanvas($(id));g.clearRect(0,0,w,h);if(id==='plSection'){g.fillStyle=css('--muted');g.textAlign='center';g.font='13px '+css('--font');g.fillText(running?'The section grows while the gathers are modelled.':D?'Press Run line.':'Generate a model first.',w/2,h/2)}}read();return}
  if(line.o.mode==='PS'&&['A','B','fluid'].includes(view))view='full';if(pick.i>=line.done)pick={i:line.done-1,k:-1};
- drawSection();drawGather();drawStrip();drawCross();read();
+ if(line.grid){$('plSliceWay').value=line.cross?'crossline':'inline';const n=$('plSliceAt'),p=line.places[pick.i];if(document.activeElement!==n)n.value=line.cross?across(p):inline(p);n.step=(line.grid.nx>1&&line.cross?line.places[1].x-line.places[0].x:line.grid.ny>1?line.places[line.grid.nx].y-line.places[0].y:1)*line.c.step}
+ drawSection();drawGather();if(line.grid&&$('plLow').value!=='gathers')drawMap();else drawStrip();drawCross();read();
 }
-function buttons(){const on=!!line&&!running;$('plRun').hidden=running;for(const id of ['plSegy','plStack','plCsv','plPng'])$(id).disabled=!on;$('plCsv').disabled=!on||line.o.mode!=='PP'}
+function buttons(){const on=!!line&&!running;$('plRun').hidden=running;for(const id of ['plSegy','plStack','plCsv','plPng'])$(id).disabled=!on;$('plCsv').disabled=!on||line.o.mode!=='PP';$('plStack').textContent=line?.grid?'Save volume (SEG-Y)':'Save section (SEG-Y)'}
 
 /* Files */
 const VERSION=()=>document.querySelector('meta[name=version]').content;
 function heading(what,extra){const {c,o,wave,source}=line,shots=source!=='local';return [what,'SEISMODEL STUDIO '+VERSION(),...(shots?[(source==='rays'?'RAY-TRACED ':'FINITE-DIFFERENCE ')+(o.fluid?'ACOUSTIC':'ELASTIC')+' SHOTS SORTED TO MIDPOINTS, UNMIGRATED','LINE SOURCE, 45 DEGREE PHASE REMOVED / PRESSURE / DIRECT WAVE LEFT OUT',line.free?'FREE SURFACE / SOURCE '+line.depths[0]+' M, RECEIVERS '+line.depths[1]+' M DEEP':'ABSORBING SURFACE / SOURCE AND RECEIVERS AT 0 M']:['LEVEL LAYERS BELOW EACH MIDPOINT, PRIMARIES, EXACT PLANE-WAVE COEFFICIENTS']),...(anisotropic(c)?[c.anisoMode+' ROCK'+(shots?'':' WITH LEVEL INTERFACES')]:[]),...extra,'WAVELET '+String(wave.wave).toUpperCase()+' '+wave.freq+' HZ'+(shots?', ZERO TIME AT ITS PEAK':' / NOISE '+o.noise+' RMS')]}
-const spot=(p,d)=>{const q=geom(line.c,p.x+d/line.c.dx,p.y,0);return [q.mx,q.my]},numbered=p=>{const q=geom(line.c,p.x,p.y,0);return {il:q.il,xl:q.xl,cdp:line.cross?q.il:q.xl}};
+const spot=(p,d)=>{const q=geom(line.c,p.x+d/line.c.dx,p.y,0);return [q.mx,q.my]},numbered=(p,i=0)=>{const q=geom(line.c,p.x,p.y,0);return {il:q.il,xl:q.xl,cdp:line.grid?i+1:line.cross?q.il:q.xl}};
 async function target(name){
  if(typeof showSaveFilePicker==='function')try{const w=await (await showSaveFilePicker({suggestedName:name})).createWritable();return {write:b=>w.write(b),close:()=>w.close(),drop:()=>w.abort()}}catch(e){if(e.name==='AbortError')return null}
  const parts=[];return {write:b=>{parts.push(new Blob([b]))},close:()=>download(name,parts,'application/octet-stream'),drop(){}};
 }
-async function saveGathers(){
- if(!line||running)return;const corrected=$('plFile').value==='corrected',run=line,{o,places}=run,{count,ns,dt,max}=o,angle=o.axis==='angle',out=await target('prestack_line.sgy');if(!out||line!==run||running)return;
- const text=heading('PRESTACK '+o.mode+' GATHERS / '+(angle?'ANGLE IN DEGREES':'OFFSET IN METRES')+' IN BYTES 37-40',[places.length+' GATHERS OF '+count+' TRACES / CDP IN BYTES 21-24','INLINE IN BYTES 189-192, CROSSLINE IN 193-196',angle?'FLATTENED TO ZERO-OFFSET TIME WITHOUT STRETCH':corrected?'MOVEOUT CORRECTED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT':'NOT CORRECTED FOR MOVEOUT','SOURCE AND RECEIVER ON BOTH SIDES OF THE MIDPOINT ALONG THE INLINE']);
+// Writes gathers one after another. The first call adds the file header.
+function writer(run,corrected,out){
+ const {o,places,grid}=run,{count,ns,dt,max}=o,angle=o.axis==='angle',was=line;line=run;
+ const text=heading('PRESTACK '+o.mode+' GATHERS / '+(angle?'ANGLE IN DEGREES':'OFFSET IN METRES')+' IN BYTES 37-40',[(grid?grid.ny+' X '+grid.nx+' = ':'')+places.length+' GATHERS OF '+count+' TRACES / CDP IN BYTES 21-24','INLINE IN BYTES 189-192, CROSSLINE IN 193-196',angle?'FLATTENED TO ZERO-OFFSET TIME WITHOUT STRETCH':corrected?'MOVEOUT CORRECTED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT':'NOT CORRECTED FOR MOVEOUT','SOURCE AND RECEIVER ON BOTH SIDES OF THE MIDPOINT ALONG THE INLINE']);line=was;
  const field=run.run&&[];run.run?.geometry.shots.forEach((q,n)=>q.live.forEach(({bin,k},j)=>{field[bin*count+k]=[n+1,j+1]}));
- const id=++job,stopped=()=>id!==job;running=true;$('plStop').hidden=$('plProgress').hidden=false;buttons();
- const put=async(i,raw,moves)=>{
-  const dead=Array.from({length:count},(_,k)=>!Number.isFinite(raw[k*ns])),a=(corrected?lineProcess(raw,moves,o,taps).gather:raw).map(v=>Number.isFinite(v)?v:0),p=places[i],h=numbered(p),list=Array.from({length:count},(_,k)=>{const v=max*k/(count-1),[sx,sy]=spot(p,angle?0:-v/2),[gx,gy]=spot(p,angle?0:v/2);return {data:a.subarray(k*ns,(k+1)*ns),ffid:field?.[i*count+k]?.[0]??(field?0:i+1),channel:field?.[i*count+k]?.[1]??(field?0:k+1),id:dead[k]?2:1,offset:v,sx,sy,gx,gy,sourceDepth:run.depths?.[0]||0,receiverDepth:run.depths?.[1]||0,...h}}),b=waveSegy(list,ns,dt*1000,text,i*count);
+ return async(i,raw,moves,done=null)=>{
+  const dead=Array.from({length:count},(_,k)=>!Number.isFinite(raw[k*ns])),a=(corrected?done||lineProcess(raw,moves,o,taps).gather:raw).map(v=>Number.isFinite(v)?v:0),p=places[i],h=numbered(p,i),list=Array.from({length:count},(_,k)=>{const v=max*k/(count-1),[sx,sy]=spot(p,angle?0:-v/2),[gx,gy]=spot(p,angle?0:v/2);return {data:a.subarray(k*ns,(k+1)*ns),ffid:field?.[i*count+k]?.[0]??(field?0:i+1),channel:field?.[i*count+k]?.[1]??(field?0:k+1),id:dead[k]?2:1,offset:v,sx,sy,gx,gy,sourceDepth:run.depths?.[0]||0,receiverDepth:run.depths?.[1]||0,...h}}),b=waveSegy(list,ns,dt*1000,text,i*count);
   if(!i){const v=new DataView(b);v.setInt16(3226,count);v.setInt16(3228,2)}await out.write(i?new Uint8Array(b,3600):new Uint8Array(b));
-  if(i%8===0){$('plProgress').value=(i+1)/places.length;say('Saving gathers: '+(i+1)+' of '+places.length);await pause()}
  };
- try{
-  let all=true;if(run.raw)for(let i=0;i<places.length&&all;i++){await put(i,rawOf(i),run.moves[i]);all=!stopped()}else all=await compute(run,stopped,(i,r)=>put(i,r.raw,r.moves));
-  if(all){await out.close();say(places.length.toLocaleString('en')+' gathers saved.')}else{await out.drop();say('Saving stopped. No file was written.')}
- }catch(e){try{await out.drop()}catch{}say(e.message,true)}finally{running=false;$('plStop').hidden=$('plProgress').hidden=true;buttons();plan()}
 }
-function saveSection(){
- const a=section(),{o,places}=line,n=o.ns,list=places.map((p,i)=>{const [x,y]=spot(p,0);return {data:a.subarray(i*n,(i+1)*n),ffid:i+1,channel:1,offset:0,sx:x,sy:y,gx:x,gy:y,sourceDepth:0,receiverDepth:0,...numbered(p)}}),what=VIEWS[view][0].replace('−','MINUS').toUpperCase();
- download('prestack_'+view+'.sgy',[waveSegy(list,n,o.dt*1000,heading(what+' / '+o.mode,['ANGLE RANGES 0-'+o.angles.join('-')+' DEGREES',...(o.axis==='offset'?['MOVEOUT CORRECTED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT']:[]),...(view==='fluid'?['GRADIENT MINUS '+fmt(trend(),4)+' TIMES INTERCEPT, DIVIDED BY '+fmt(Math.hypot(1,trend()),4)]:[]),'INLINE IN BYTES 189-192, CROSSLINE IN 193-196']))]);
+// Runs a saving task with progress and Stop. work(stopped, tell) returns false when it was stopped.
+async function saving(out,what,work){
+ const id=++job,stopped=()=>id!==job;let last=0;running=true;$('plStop').hidden=$('plProgress').hidden=false;$('plProgress').value=0;buttons();
+ const tell=async(i,n,text)=>{const now=performance.now();if(now-last<40)return;last=now;$('plProgress').value=i/n;say(text+': '+i.toLocaleString('en')+' of '+n.toLocaleString('en'));await pause()};
+ try{if(await work(stopped,tell)){await out.close();say(what)}else{await out.drop();say('Saving stopped. No file was written.')}}
+ catch(e){try{await out.drop()}catch{}say(e.message,true)}finally{running=false;$('plStop').hidden=$('plProgress').hidden=true;buttons();plan()}
 }
-function saveTable(){
- const {places,moves}=line,list=follow(),rows=['inline,crossline,x_m,y_m,reflector,depth_m,time_ms,intercept,gradient,rock_intercept,rock_gradient,chosen'];
- for(const q of table()){const p=places[q.i],h=numbered(p),[x,y]=spot(p,0),m=moves[q.i],v=a=>Number.isFinite(a)?a.toPrecision(5):'';rows.push([h.il,h.xl,x.toFixed(2),y.toFixed(2),q.k+1,m.z[q.k].toFixed(2),(1000*m.t0[q.k]).toFixed(3),v(q.A),v(q.B),v(m.A[q.k]),v(m.B[q.k]),list[q.i]===q.k?1:0].join(','))}
- download('avo_table.csv',[rows.join('\n')+'\n'],'text/csv');
+async function saveGathers(){
+ if(!line||running)return;const run=line,{places}=run,n=places.length,corrected=$('plFile').value==='corrected',out=await target(run.grid?'prestack_survey.sgy':'prestack_line.sgy');if(!out||line!==run||running)return;
+ const put=writer(run,corrected,out);
+ await saving(out,n.toLocaleString('en')+' gathers saved.',async(stopped,tell)=>{
+  if(!run.raw)return compute(run,stopped,async(i,r)=>{await put(i,r.raw,r.moves,r.p.gather);await tell(i+1,n,'Saving gathers')});
+  for(let i=0;i<n;i++){if(stopped())return false;await put(i,rawOf(i),run.moves[i]);await tell(i+1,n,'Saving gathers')}return true;
+ });
+}
+async function saveSection(){
+ if(!line||running)return;const run=line,name=view,at=value(),{o,places,grid}=run,n=o.ns,out=grid?await target('prestack_volume_'+name+'.sgy'):null;if(line!==run||running||grid&&!out)return;
+ const what=VIEWS[name][0].replace('−','MINUS').toUpperCase(),text=heading(what+' / '+o.mode,[...(grid?[grid.ny+' INLINES X '+grid.nx+' CROSSLINES']:[]),'ANGLE RANGES 0-'+o.angles.join('-')+' DEGREES',...(o.axis==='offset'?['MOVEOUT CORRECTED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT']:[]),...(name==='fluid'?['GRADIENT MINUS '+fmt(trend(),4)+' TIMES INTERCEPT, DIVIDED BY '+fmt(Math.hypot(1,trend()),4)]:[]),'INLINE IN BYTES 189-192, CROSSLINE IN 193-196']);
+ const block=(from,to)=>waveSegy(places.slice(from,to).map((p,k)=>{const i=from+k,[x,y]=spot(p,0);return {data:Float32Array.from({length:n},(_,j)=>at(i,j)),ffid:i+1,channel:1,offset:0,sx:x,sy:y,gx:x,gy:y,sourceDepth:0,receiverDepth:0,...numbered(p,i)}}),n,o.dt*1000,text,from);
+ if(!grid)return download('prestack_'+name+'.sgy',[block(0,places.length)]);
+ await saving(out,places.length.toLocaleString('en')+' traces saved.',async(stopped,tell)=>{for(let i=0;i<places.length;i+=64){if(stopped())return false;const b=block(i,Math.min(places.length,i+64));if(!i)new DataView(b).setInt16(3212,Math.min(32767,grid.nx));await out.write(new Uint8Array(b,i?3600:0));await tell(i,places.length,'Saving traces')}return true});
+}
+async function saveTable(){
+ if(!line||running)return;const run=line,{places,moves,grid}=run,list=follow(),v=a=>Number.isFinite(a)?a.toPrecision(5):'',head='inline,crossline,x_m,y_m,reflector,depth_m,time_ms,intercept,gradient,rock_intercept,rock_gradient,chosen\n';
+ const block=(from,to)=>tableOf(Array.from({length:to-from},(_,i)=>from+i)).map(q=>{const p=places[q.i],h=numbered(p,q.i),[x,y]=spot(p,0),m=moves[q.i];return [h.il,h.xl,x.toFixed(2),y.toFixed(2),q.k+1,m.z[q.k].toFixed(2),(1000*m.t0[q.k]).toFixed(3),v(q.A),v(q.B),v(m.A[q.k]),v(m.B[q.k]),list[q.i]===q.k?1:0].join(',')+'\n'}).join('');
+ if(!grid)return download('avo_table.csv',[head+block(0,places.length)],'text/csv');
+ const out=await target('avo_table.csv');if(!out||line!==run||running)return;await saving(out,'AVO table saved.',async(stopped,tell)=>{await out.write(head);for(let i=0;i<places.length;i+=100){if(stopped())return false;await out.write(block(i,Math.min(places.length,i+100)));await tell(i,places.length,'Saving the table')}return true});
 }
 function savePicture(){const all=['plSection','plGather','plStrip','plCross'].map($),area=$('plGrid').getBoundingClientRect(),s=all[0].width/all[0].clientWidth,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=Math.round(area.width*s);cv.height=Math.round(area.height*s);g.fillStyle=css('--panel')||'#fff';g.fillRect(0,0,cv.width,cv.height);for(const c of all){const r=c.getBoundingClientRect();g.drawImage(c,(r.left-area.left)*s,(r.top-area.top)*s,r.width*s,r.height*s)}cv.toBlob(b=>download('prestack_line.png',[b],'image/png'))}
 
@@ -271,17 +328,19 @@ const move=i=>{const list=follow();pick={i:clip(i,0,line.done-1),k:-1};pick.k=li
 function take(i,t){const m=line.moves[i=clip(i,0,line.done-1)];let k=-1,d=Infinity;m.t0.forEach((v,q)=>{const e=Math.abs(v-t);if(e<d){d=e;k=q}});pick={i,k};draw()}
 const timeAt=v=>{const [a,b]=times();return a+v*(b-a)};
 {const cv=$('plSection');let grab=null;const bound=()=>{zoom.x=clip(zoom.x,0,1-1/zoom.zx);zoom.y=clip(zoom.y,0,1-1/zoom.zy)};
- cv.addEventListener('wheel',e=>{const q=at('plSection',e);if(!q)return;e.preventDefault();const f=e.deltaY<0?1.25:.8,x=zoom.x+q.u/zoom.zx,y=zoom.y+q.v/zoom.zy;zoom.zx=clip(zoom.zx*f,1,Math.max(1,line.places.length/4));zoom.zy=clip(zoom.zy*f,1,30);zoom.x=x-q.u/zoom.zx;zoom.y=y-q.v/zoom.zy;bound();draw()},{passive:false});
+ cv.addEventListener('wheel',e=>{const q=at('plSection',e);if(!q)return;e.preventDefault();const f=e.deltaY<0?1.25:.8,x=zoom.x+q.u/zoom.zx,y=zoom.y+q.v/zoom.zy;zoom.zx=clip(zoom.zx*f,1,Math.max(1,row().length/4));zoom.zy=clip(zoom.zy*f,1,30);zoom.x=x-q.u/zoom.zx;zoom.y=y-q.v/zoom.zy;bound();draw()},{passive:false});
  cv.addEventListener('pointerdown',e=>{const q=at('plSection',e);if(e.button||!q)return;grab={x:e.clientX,y:e.clientY,at:{...zoom},q,moved:false};cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(!grab)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;if(!grab.moved&&Math.hypot(dx,dy)<4)return;grab.moved=true;zoom.x=grab.at.x-dx/geo.plSection.W/zoom.zx;zoom.y=grab.at.y-dy/geo.plSection.H/zoom.zy;bound();draw()});
- cv.addEventListener('pointerup',()=>{if(grab&&!grab.moved){const [a,b]=ends();take(Math.floor(a+grab.q.u*(b-a)),timeAt(grab.q.v))}grab=null});cv.addEventListener('pointercancel',()=>{grab=null});
- cv.addEventListener('keydown',e=>{const d=(e.key==='ArrowRight')-(e.key==='ArrowLeft');if(!d||!line?.done)return;e.preventDefault();move(pick.i+d*(e.shiftKey?10:1))})}
+ cv.addEventListener('pointerup',()=>{if(grab&&!grab.moved){const [a,b]=ends();const those=row();take(those[clip(Math.floor(a+grab.q.u*(b-a)),0,those.length-1)],timeAt(grab.q.v))}grab=null});cv.addEventListener('pointercancel',()=>{grab=null});
+ cv.addEventListener('keydown',e=>{const d=(e.key==='ArrowRight')-(e.key==='ArrowLeft');if(!d||!line?.done)return;e.preventDefault();{const those=row();move(those[clip(those.indexOf(pick.i)+d*(e.shiftKey?10:1),0,those.length-1)])}})}
 $('plGather').onclick=e=>{const q=at('plGather',e);if(q)take(pick.i,timeAt(q.v))};
-$('plStrip').onclick=e=>{const q=at('plStrip',e),list=q&&strip();if(q&&list.length)take(list[Math.min(list.length-1,Math.floor(q.u*list.length))],timeAt(q.v))};
+$('plStrip').onclick=e=>{const q=at('plStrip',e);if(q?.f.map){const {nx,ny}=line.grid;return move((ny-1-Math.floor(q.v*ny))*nx+Math.floor(q.u*nx))}const list=q&&strip();if(q&&list.length)take(list[Math.min(list.length-1,Math.floor(q.u*list.length))],timeAt(q.v))};
 $('plCross').onclick=e=>{const q=at('plCross',e);if(!q?.f.all)return;let best=null,d=14;for(const r of q.f.all){const h=Math.hypot(q.f.X(r.A)-q.p.x,q.f.Y(r.B)-q.p.y);if(h<d){d=h;best=r}}if(best){pick={i:best.i,k:best.k};draw()}};
 for(const [k,[name,title]] of Object.entries(VIEWS)){const b=document.createElement('button');b.type='button';b.textContent=name;b.title=title;b.dataset.view=k;b.onclick=()=>{view=k;draw()};$('plViews').append(b)}
 // Start values that keep a run short. Every one can be changed.
 function suggest(){const kind=$('plSource').value,n=D?D.c.nx:1;if(D)$('plFreq').value=fmt(effectFreq(D.c)||25,3);$('plStep').value=kind==='local'?1:Math.max(1,Math.ceil(n/(kind==='waves'?50:120)));$('plCount').value=kind==='local'?30:kind==='rays'?20:12;$('plDt').value=kind==='local'?2:4}
+$('plLow').onchange=draw;$('plSliceWay').onchange=()=>{if(!line?.grid)return;line.cross=$('plSliceWay').value==='crossline';zoom={x:0,y:0,zx:1,zy:1};draw()};
+$('plSliceAt').onchange=()=>{if(!line?.grid)return;const {nx,ny}=line.grid,v=number('plSliceAt'),of=line.cross?i=>across(line.places[i]):i=>inline(line.places[i*nx]),n=line.cross?nx:ny;if(!Number.isFinite(v))return draw();let best=0;for(let i=1;i<n;i++)if(Math.abs(of(i)-v)<Math.abs(of(best)-v))best=i;$('plSliceAt').value=of(best);move(line.cross?Math.floor(pick.i/nx)*nx+best:best*nx+pick.i%nx)};
 let wait=0;const PROCESS=['plNear','plMid','plFar','plMute','plCorrect'];
 $('plForm').onsubmit=e=>{e.preventDefault();go()};$('plForm').addEventListener('input',e=>{if(e.target.id==='plAxis')$('plMax').value=e.target.value==='angle'?40:3000;if(e.target.id==='plWay')range(true);if(e.target.id==='plSource')suggest();plan();if(PROCESS.includes(e.target.id)){clearTimeout(wait);wait=setTimeout(reprocess,250)}});
 $('plStop').onclick=()=>{job++;say('Stopping…')};$('plClose').onclick=()=>box.close();$('plFit').onclick=()=>{zoom={x:0,y:0,zx:1,zy:1};draw()};$('plBefore').onchange=draw;$('plSegy').onclick=saveGathers;$('plStack').onclick=saveSection;$('plCsv').onclick=saveTable;$('plPng').onclick=savePicture;
@@ -289,9 +348,9 @@ for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagat
 box.addEventListener('close',()=>{job++;clearTimeout(timer)});new ResizeObserver(()=>{if(box.open)draw()}).observe($('plGrid'));
 $('palette').addEventListener('input',()=>{if(box.open)draw()});
 // The line of the section on view, over its whole length.
-function range(keep){const c=D.c,cross=$('plWay').value==='crossline'&&c.ny>1,n=cross?c.ny:c.nx,first=cross?c.il:c.xl,row=clip(Math.round(num(cross?'ix':'iy')||0),0,(cross?c.nx:c.ny)-1);$('plAt').value=(cross?c.xl:c.il)+row*c.step;$('plFrom').value=first;$('plTo').value=first+(n-1)*c.step;for(const id of ['plAt','plFrom','plTo'])$(id).step=c.step}
+function range(keep){const c=D.c,cross=$('plWay').value==='crossline'&&c.ny>1,n=cross?c.ny:c.nx,first=cross?c.il:c.xl,row=clip(Math.round(num(cross?'ix':'iy')||0),0,(cross?c.nx:c.ny)-1);$('plAt').value=(cross?c.xl:c.il)+row*c.step;$('plFrom').value=first;$('plTo').value=first+(n-1)*c.step;$('plFromY').value=c.il;$('plToY').value=c.il+(c.ny-1)*c.step;for(const id of ['plAt','plFrom','plTo','plFromY','plToY'])$(id).step=c.step}
 document.addEventListener('seismodel-generated',()=>{if(D!==owner&&!running&&line){line=shown=null;derived={}}if(box.open&&D){range();plan();buttons();draw()}});
 $('prestackLineOpen').onclick=()=>window.studioPrestackLine.open();
-return {open(){if(owner!==D&&!running){line=shown=null;derived={};owner=D;if(D){$('plWay').value=val('display')==='Crossline section'&&D.c.ny>1?'crossline':'inline';range()}}if(!box.open)box.showModal();if(!line)say(D?'':'Generate a model first.');plan();buttons();draw()},get line(){return line},get pick(){return pick},get zoom(){return zoom},section,table,follow,trend,gather};
+return {open(){if(owner!==D&&!running){line=shown=null;derived={};owner=D;if(D){$('plWay').value=val('display')==='Crossline section'&&D.c.ny>1?'crossline':'inline';range()}}if(!box.open)box.showModal();if(!line)say(D?'':'Generate a model first.');plan();buttons();draw()},get line(){return line},get pick(){return pick},get zoom(){return zoom},section,table,follow,trend,gather,value,row,get map(){return derived.map}};
 })();
 window.studioPrestackLine=studioPrestackLine;

@@ -1,4 +1,4 @@
-# SeisModel Studio 10.29.0
+# SeisModel Studio 10.30.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -149,13 +149,17 @@ To compare windows, press **S** or the spectrum button above the section and dra
 
 ![Spectrum window open over the well tie](docs/v10/well-tie-spectrum.png)
 
-### Prestack line
+### Prestack line and 3D survey
 
-**Interpretation → Prestack line** models a gather for each midpoint of a line, corrects its moveout and makes near, mid and far stacks, intercept, gradient and fluid factor. Click the section to open a gather. Gathers, sections and the AVO table can be saved as SEG-Y and CSV. **Gathers from** chooses how they are made:
+**Interpretation → Prestack line, 3D** models a gather for each midpoint of a line, corrects its moveout and makes near, mid and far stacks, intercept, gradient and fluid factor. Click the section to open a gather. Gathers, sections and the AVO table can be saved as SEG-Y and CSV. **Gathers from** chooses how they are made:
 
 - **Local layers**: level layers below each midpoint. Fast, without dips, diffractions and multiples.
 - **Ray-traced shots**: shots sorted to midpoints, with dips and diffractions.
 - **Wave-equation shots**: shots sorted to midpoints, with refractions, internal multiples and, with a free surface, ghosts and surface multiples.
+
+**Whole survey** models a gather for every midpoint of a 3D model, or of a range of inlines and crosslines, from local layers. The gathers can be written to a SEG-Y file during the run, so the file can be larger than the memory. The stacks and AVO sections become volumes with inlines, crosslines, time slices and maps on a reflector.
+
+![Prestack survey: an inline of the full stack, a gather, the time map of a reflector and the intercept–gradient crossplot](docs/v10/prestack-survey.png)
 
 ![Prestack line window: full stack, a corrected gather, gathers along the line and the intercept–gradient crossplot](docs/v10/prestack-line.png)
 
