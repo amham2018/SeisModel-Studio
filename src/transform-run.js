@@ -21,10 +21,10 @@ function panelVelocity(c,pass,i){
 }
 const panelNeeds=(op,p)=>op==='tpPhase'&&!p.source;
 function panelPlan(op,p,c){const n=Math.max(...panelFx.passes(op,p,c).map(q=>q.count)),each=panelFx.bytes(op,p,c);let workers=Math.max(1,Math.min(cpuCount(),n,8));while(workers>1&&workers*each>268435456)workers--;return {workers,bytes:workers*each,each};}
-// Reads src and writes out. They may be the same array, because lines of one pass never overlap.
+// Reads src and writes out. They may be the same array, because lines of one pass never overlap. Blocks of inlines do, so they read a copy.
 async function runPanels(op,p,c,src,out,tick,stopped){
  panelFx.check(op,p,c);const plan=panelPlan(op,p,c),pool=openPanelPool(plan.workers),passes=panelFx.passes(op,p,c);
- try{for(const [s,pass] of passes.entries()){let next=0,done=0;const from=s?out:src;
+ try{for(const [s,pass] of passes.entries()){let next=0,done=0;let from=s?out:src;if(pass.kind==='block'){if(from===out)from=out.slice();out.fill(0);}
   await Promise.all(Array.from({length:Math.min(pool.size,pass.count)},async()=>{while(next<pass.count){const i=next++;
    const m=panelFx.meta(c,pass,panelNeeds(op,p)?panelVelocity(c,pass,i):undefined),b=await pool.call(op,panelFx.take(from,c,pass,i),p,m);panelFx.put(out,c,pass,i,b);done++;await tick((s+done/pass.count)/passes.length,done,pass.count,pass.kind);if(stopped())throw Error('Processing cancelled. Previous result retained.');}}));}
   return out;}finally{pool.close();}

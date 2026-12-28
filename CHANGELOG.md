@@ -1,5 +1,17 @@
 # Changelog
 
+## v10.32.0 — 3D denoising, and tilted rock in 3D elastic waves
+
+- **Processing → 3D denoise** has five new poststack tools that use inlines and crosslines together. Each has a live before-and-after view in the transform lab and can be queued in a workflow. On a 2D line they work along the line.
+  - **Structural smoothing** along the dip: weighted mean, median, or an edge-preserving mean.
+  - **RNA**, regularized nonstationary autoregression in f-x-y, for curved and crossing beds.
+  - **Rank reduction** with damped block Hankel matrices (MSSA).
+  - **Diffusion along the beds** that stops at faults, and **non-local means**.
+- On curved beds with a noise level of +3.7 dB, the best of them leave an error of −12 to −14 dB. The line-by-line F-X and Cadzow filters leave −7 and −9 dB.
+- Two new ready-made workflows combine them.
+- **3D wave equation → Elastic** now takes TTI models, with the axis at right angles to the beds along both directions or at a constant tilt, and with or without attenuation. It needs the GPU.
+- Lossless and lossy layers with a free surface and an axis tilted by 23° match point sources from the 2D elastic engine within 2.5%. An axis lying along X or Y matches the upright solver within 4% on the coarsest grid setting, and a tilt turned in azimuth within 0.6%.
+
 ## v10.31.0 — Attenuation in 3D waves
 
 - **3D wave equation → Attenuation** gives rock a Q: the same everywhere, or from P velocity. High frequencies fade first and travel a little faster, as in real rock. Water has no loss, and bodies keep their own Qp.

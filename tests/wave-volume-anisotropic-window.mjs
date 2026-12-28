@@ -17,7 +17,7 @@ const tti=await shot();console.log(JSON.stringify(tti));assert(tti.tilt&&tti.ax&
 const [file]=await Promise.all([p.waitForEvent('download'),p.click('#w3Segy')]);assert.match((await readFile(await file.path())).subarray(0,3200).toString('latin1'),/3D TTI ACOUSTIC/);
 // The image uses the anisotropy of the model.
 await run('#w3Migrate');assert.match(await status(),/3D image from 1 shot/);assert(await p.evaluate(()=>studioWaveVolume.image.data.some(v=>v)&&studioWaveVolume.image.data.every(Number.isFinite)));
-await set({w3Physics:'elastic',w3Device:'GPU'});if(await p.evaluate(()=>!!navigator.gpu))assert.match(await status(),/isotropic and VTI/);await set({w3Physics:'acoustic'});
+await set({w3Physics:'elastic',w3Device:'GPU'});if(await p.evaluate(()=>!!navigator.gpu))assert.doesNotMatch(await status(),/isotropic and VTI/);await set({w3Physics:'acoustic'});
 await p.click('#w3Close');await set({anisoMode:'VTI'});await idle();await p.evaluate(()=>studioWaveVolume.open());assert.match(await p.textContent('#w3Plan'),/VTI rock/);const vti=await shot();console.log(JSON.stringify(vti));assert(!vti.tilt&&!vti.ax&&vti.eps&&vti.turned<.05&&vti.change>.01);
 await p.click('#w3Close');await set({anisoMode:'None'});await idle();await p.evaluate(()=>studioWaveVolume.open());const iso=await shot();assert(!iso.eps&&iso.change>.05);
 assert.deepEqual(errors,[]);await browser.close();console.log('3D wave window with anisotropy passed');

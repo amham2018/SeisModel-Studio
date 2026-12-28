@@ -320,6 +320,20 @@ Duveneck, E., and Bakker, P. M., 2011, Stable P-wave modeling for reverse-time m
 | Elastic solid with Qp 30 and Qs 15, force and explosion, against exact waves | 1.2% |
 | Lossy layers with a free surface, isotropic and VTI, against point sources from the 2D engine | 0.5% |
 
+### Tilted rock in 3D elastic waves
+
+The axis of every node turns its stiffness. Strains of different kinds sit at different places of the staggered grid. They meet at the nodes through fourth-order averages, and their coupling is held back where the shear stiffness drops, so no strain can store negative energy. Water takes no part. *Gamma* is taken equal to *epsilon*, and thin layers are averaged across their own bedding. A run takes about twice as long as in VTI rock and needs more memory.
+
+| Check (`node tests/wave-volume-elastic-tti.mjs`) | Difference |
+|---|---|
+| No tilt, against the upright solver | Below 0.001% |
+| Axis along X or Y, against the upright solver with its axes exchanged, Fast grid | 0.3 to 4% |
+| Tilt of 34° turned by 53° in azimuth | 0.6% |
+| Random blocks with random axes and water, 2 s record | Energy dies out |
+| Layers, free surface, axis tilted by 23°, against point sources from the 2D engine, with and without attenuation | 2.5% |
+
+Outside the model the axis turns upright over a few extra cells. An axis that lies flat sends back a weak reflection from there, so keep the edges of the model away from the receivers.
+
 ### Limits of 3D
 
-Elastic waves are isotropic or VTI and need the GPU, up to 40 million cells and 4 trillion updates. The rest of this section is about acoustic waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows (40% of that number in anisotropic rock), and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.
+Elastic waves need the GPU, up to 40 million cells and 4 trillion updates. The rest of this section is about acoustic waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows (40% of that number in anisotropic rock), and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.

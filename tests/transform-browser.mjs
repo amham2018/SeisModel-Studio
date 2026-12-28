@@ -31,11 +31,13 @@ const parts={
  async workflow(){
   const {page,errors}=await open();await page.evaluate(()=>go({noise:10,dim:'3D',lx:1200,ly:1000,dx:40,dy:40,domain:'Time',ns:300,dt:4}));
   // In-place stages give the same volume as separate runs, in every direction, and never touch the original.
-  const r=await page.evaluate(async()=>{const keep=D.arr.slice(),c=D.c,steps=[['tpFx',{along:2,wx:16}],['tpKxky',{}],['tpCadzow',{along:1,wx:16}],['fxHumReject',null],['median',null],['tpStructure',{}]].map(([op,p])=>({op,params:{...(stageFx(op)?.defaults(op,c)||{labLo:5,labHi:60,labWindow:5,labLag:4,labPhase:0,labSlope:3,labStrength:3,labRadius:1,labShift:1}),...p}}));
+  const r=await page.evaluate(async()=>{const keep=D.arr.slice(),c=D.c,steps=[['tpFx',{along:2,wx:16}],['tpKxky',{}],['tpCadzow',{along:1,wx:16}],['fxHumReject',null],['median',null],['tpStructure',{}],['tpRank3',{wx:8}],['tpSmooth3',{}]].map(([op,p])=>({op,params:{...(stageFx(op)?.defaults(op,c)||{labLo:5,labHi:60,labWindow:5,labLag:4,labPhase:0,labSlope:3,labStrength:3,labRadius:1,labShift:1}),...p}}));
    const all=(await flow(steps)).slice();$('labReset').click();await idle();$('procOriginal').checked=false;let one;for(const s of steps){studioLabSources.restoreRecipe({startFromOriginal:false,domain:c.domain,dt:c.dt/1000,steps:[s]});$('procExecute').click();await idle();one=result();}return [miss(all,one),miss(D.arr,keep),miss(all,keep)];});
   assert(r[0]===0&&r[1]===0&&r[2]>.02,String(r));
   // Every ready-made transform workflow runs on a 3D time volume.
   for(let i=24;i<await page.locator('#procPreset option').count();i++){const [name,text,ok]=await page.evaluate(async i=>{$('procOriginal').checked=true;$('procPreset').value=i;$('procLoad').click();await idle();$('procExecute').click();await idle();return [$('procPreset').selectedOptions[0].text,$('labResultText').textContent,result().every(Number.isFinite)];},i);assert(ok&&/^NRMS/.test(text),name+': '+text);}
+  // The preview of a 3D operator equals the same inline of the volume result.
+  assert(await page.evaluate(async()=>{$('labReset').click();await idle();const c=D.c,op='tpDiffuse',p=panelFx.defaults(op,c),pass=panelFx.passes(op,p,c)[0],a=await apply(op,p),n=c.nx*c.ns,b=panelFx.run(op,panelFx.take(D.arr,c,pass,0),p,panelFx.meta(c,pass));return a.subarray(0,n).every((v,i)=>v===b[i]);}),'Block preview');
   // Cancel keeps the last finished result.
   assert(await page.evaluate(async()=>{const before=result();$('labOp').value='tpCurvelet';setupChanged($('labOp'));fxEditor.write({along:2});$('labProcess').click();await new Promise(r=>setTimeout(r,60));$('fxCancel').click();await idle();return /cancelled/i.test($('labResultText').textContent)&&result()===before;}),'Cancel');
   if(shots){await page.evaluate(()=>studioShell.step(6));await page.screenshot({path:shots+'/tlWorkflow.png'});}

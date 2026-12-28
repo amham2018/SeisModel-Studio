@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - run: node tests/quantitative.mjs && node tests/propagation.mjs && node tests/wave-model.mjs && node tests/wave-aniso.mjs && node tests/acquisition.mjs && node tests/wave-rays.mjs && node tests/wave-rays-anisotropy.mjs && node tests/prestack-anisotropy.mjs && node tests/forward.mjs && node tests/source-signature.mjs && node tests/geology-history.mjs && node tests/transform-processing.mjs && node tests/well-tie.mjs
+      - run: node tests/quantitative.mjs && node tests/propagation.mjs && node tests/wave-model.mjs && node tests/wave-aniso.mjs && node tests/acquisition.mjs && node tests/wave-rays.mjs && node tests/wave-rays-anisotropy.mjs && node tests/prestack-anisotropy.mjs && node tests/forward.mjs && node tests/source-signature.mjs && node tests/geology-history.mjs && node tests/transform-processing.mjs && node tests/denoise-3d.mjs && node tests/well-tie.mjs
       - run: |
           node tests/wave-validation.mjs marmousi2-elastic & job=$!
           node tests/wave-elastic.mjs && node tests/wave-validation.mjs land marine vti tti attenuation marmousi2-acoustic && wait $job
@@ -43,8 +43,10 @@ jobs:
         tests:
           - tests/wave-volume-elastic.mjs tests/wave-volume-elastic-layers.mjs tests/wave-volume-elastic-window.mjs tests/wave-point.mjs tests/wave-point-elastic.mjs tests/wave-point-anisotropic.mjs tests/wave-point-attenuation.mjs tests/wave-point-window.mjs
           - tests/wave-volume.mjs tests/wave-volume-browser.mjs tests/wave-volume-shots.mjs tests/volume-imaging.mjs tests/wave-volume-image.mjs tests/wave-volume-gpu.mjs tests/wave-volume-gpu-window.mjs tests/wave-gpu.mjs tests/wave-gpu-window.mjs tests/wave-gpu-method.mjs
-          - tests/frame.mjs tests/model-lab.mjs tests/model-lab-window.mjs tests/tools.mjs tests/windows.mjs tests/view-settings.mjs tests/setup-windows.mjs tests/regional-map.mjs tests/regional-tools.mjs tests/geology-builder.mjs tests/training-data.mjs tests/share.mjs tests/wells-core.mjs tests/wells.mjs tests/real-section-core.mjs tests/real-sections.mjs tests/move-features.mjs tests/real-horizons-core.mjs tests/real-horizons.mjs tests/method-options.mjs tests/method-window.mjs tests/transform-browser.mjs tests/forward-browser.mjs
+          - tests/frame.mjs tests/workspace.mjs tests/model-lab.mjs tests/model-lab-window.mjs tests/tools.mjs tests/windows.mjs tests/view-settings.mjs tests/setup-windows.mjs tests/regional-map.mjs tests/regional-tools.mjs tests/geology-builder.mjs tests/training-data.mjs tests/share.mjs tests/wells-core.mjs tests/wells.mjs tests/real-section-core.mjs tests/real-sections.mjs tests/move-features.mjs tests/real-horizons-core.mjs tests/real-horizons.mjs tests/method-options.mjs tests/method-window.mjs tests/transform-browser.mjs tests/forward-browser.mjs
           - tests/wave-volume-anisotropic.mjs tests/wave-volume-anisotropic-gpu.mjs tests/wave-volume-anisotropic-window.mjs tests/wave-volume-elastic-vti.mjs
+          - tests/wave-volume-elastic-tti.mjs
+          - tests/wave-volume-elastic-tti-loss.mjs
           - tests/wave-volume-attenuation.mjs tests/wave-volume-attenuation-gpu.mjs tests/wave-volume-attenuation-elastic.mjs tests/wave-volume-attenuation-window.mjs
           - tests/wave-browser.mjs tests/shot-line.mjs tests/prestack-survey.mjs tests/wave-layouts.mjs tests/wave-rays-anisotropy-window.mjs
     steps:

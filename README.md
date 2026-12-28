@@ -1,4 +1,4 @@
-# SeisModel Studio 10.31.0
+# SeisModel Studio 10.32.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -195,7 +195,7 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Transform processing
 
-**Processing → Open transform lab** offers F-K, Tau-P, F-X, Cadzow, curvelet, reconstruction, multiple and migration tools with a live before-and-after view. They need only a few MiB beyond the volume. See [operators, memory and limits](PROCESSING.md).
+**Processing → 3D denoise** smooths along the beds and removes random noise with nonstationary prediction (RNA), rank reduction, diffusion and non-local means. **Processing → Open transform lab** offers F-K, Tau-P, F-X, Cadzow, curvelet, reconstruction, multiple and migration tools with a live before-and-after view. They need only a few MiB beyond the volume. See [operators, memory and limits](PROCESSING.md).
 
 ### Forward modelling methods
 

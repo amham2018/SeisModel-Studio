@@ -1,4 +1,4 @@
-// Multichannel processing in transform domains. Works on one line or time slice at a time, in small overlapping windows,
+// Multichannel processing in transform domains. Works on one line, time slice or block of inlines at a time, in small overlapping windows,
 // so the extra memory does not grow with the survey. The whole library is sent to workers as text: keep it self-contained.
 function transformProcessingLibrary(){
  'use strict';
@@ -208,6 +208,116 @@ function transformProcessingLibrary(){
   fft2(re,im,Y,X,true);const out=new Float32Array(nx*ny);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)out[y*nx+x]=re[y*X+x];return out;
  }
 
+ // ---- 3D operators on a block of neighbouring inlines, stored [inline][crossline][sample]. One inline alone works as a 2D line.
+ // Average over 2r+1 places along one axis. stride: distance between neighbours. Near an end the average takes what is there.
+ function blur(a,n,stride,r){if(r<1||n<2)return a;const t=new Float64Array(n+1),N=a.length;for(let o=0;o<N;o+=n*stride)for(let s=o;s<o+stride;s++){for(let i=0;i<n;i++)t[i+1]=t[i]+a[s+i*stride];for(let i=0;i<n;i++){const u=max(0,i-r),v=min(n,i+r+1);a[s+i*stride]=(t[v]-t[u])/(v-u);}}return a;}
+ const blur3=(a,ny,nx,ns,ry,rx,rt)=>blur(blur(blur(a,ns,1,rt),nx,ns,rx),ny,nx*ns,ry);
+ const turned=(a,ny,nx,ns)=>{const o=new Float32Array(a.length);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)o.set(a.subarray((y*nx+x)*ns,(y*nx+x+1)*ns),(x*ny+y)*ns);return o;};
+ // Dip along both directions in samples per trace, from the correlation of neighbours, smoothed with that correlation as weight.
+ function dips3(a,ny,nx,ns,p,m){
+  const line=(b,lines,n)=>{const dip=new Float32Array(b.length),score=new Float32Array(b.length);for(let y=0;y<lines;y++){const o=y*n*ns,d=dipField(b.subarray(o,o+n*ns),n,ns,p.scan/m.step,max(2,floor(p.length/2)),2);dip.set(d.dip,o);score.set(d.score,o);}return [dip,score];};
+  const X=line(a,ny,nx),Y=ny>1?line(turned(a,ny,nx,ns),nx,ny).map(v=>turned(v,nx,ny,ns)):null,out=[];
+  for(const q of [X,Y]){if(!q){out.push(null);continue;}const w=Float32Array.from(q[1],v=>max(.001,v)**4),s=q[0].map((v,i)=>v*w[i]);blur3(s,ny,nx,ns,2,2,4);blur3(w,ny,nx,ns,2,2,4);out.push(s.map((v,i)=>v/w[i]));}
+  const trust=X[1];if(Y)for(let i=0;i<trust.length;i++)trust[i]=min(trust[i],Y[1][i]);return {px:out[0],py:out[1],trust};
+ }
+ // Traces around each trace, read along the beds: the shift uses the mean dip of both ends. fn(k, w, v) sees one neighbour at a time.
+ const disc=(R,ny)=>{const o=[];for(let y=ny>1?-R:0;y<=(ny>1?R:0);y++)for(let x=-R;x<=R;x++)if((x||y)&&x*x+y*y<=R*R+.5)o.push([y,x,Math.exp(-2*(x*x+y*y)/((R+1)*(R+1)))]);return o;};
+ function along(b,at,base,j,x,y,D,ns){const {px,py}=D,i=at+j;let s=x*px[i]+(py?y*py[i]:0);const k=clamp(round(j+s),0,ns-1),e=base+k;s=(s+x*px[e]+(py?y*py[e]:0))/2;const q=j+s,f=floor(q),u=q-f;return f<0||f>=ns-1?NaN:b[base+f]*(1-u)+b[base+f+1]*u;}
+ // Structural smoothing. 0 mean, 1 median, 2 mean of the most uniform of nine discs that contain the sample (Luo and others, 2002).
+ function smooth3(a,nx,ns,p,m){
+  const ny=a.length/(nx*ns),D=dips3(a,ny,nx,ns,p,m),R=p.reach,near=disc(R,ny);let b=a;
+  // Similarity of neighbours, relative to its usual value here, because noise lowers it everywhere.
+  blur3(D.trust,ny,nx,ns,ny>1?1:0,1,2);const some=[],every=max(1,floor(a.length/20000));for(let i=0;i<a.length;i+=every)if(a[i])some.push(D.trust[i]);const usual=max(.05,median(some));
+  for(let pass=0;pass<p.passes;pass++){
+   const out=new Float32Array(a.length),list=new Float64Array(near.length+1);
+   if(p.kind===2){
+    // Mean and spread of a small disc around every sample, then the most uniform one nearby, along the beds.
+    const r=max(1,R>>1),own=disc(r,ny),mean=new Float32Array(a.length),spread=new Float32Array(a.length),far1=[[0,0]];for(const [y,x] of disc(r,ny))if(x*x+y*y>=r*r-.5)far1.push([y,x]);
+    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const at=(y*nx+x)*ns,sum=new Float64Array(ns),square=new Float64Array(ns),count=new Float64Array(ns).fill(1);for(let j=0;j<ns;j++){const v=b[at+j];sum[j]=v;square[j]=v*v;}
+     for(const [dy,dx] of own){const Y=y+dy,X=x+dx;if(Y<0||X<0||Y>=ny||X>=nx)continue;const base=(Y*nx+X)*ns;for(let j=0;j<ns;j++){const v=along(b,at,base,j,dx,dy,D,ns);if(v===v){sum[j]+=v;square[j]+=v*v;count[j]++;}}}
+     for(let j=0;j<ns;j++){const u=sum[j]/count[j];mean[at+j]=u;spread[at+j]=max(0,square[j]/count[j]-u*u);}}
+    blur(spread,ns,1,max(2,floor(p.length/4)));
+    for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const at=(y*nx+x)*ns;for(let j=0;j<ns;j++){let best=Infinity,v=mean[at+j];for(const [dy,dx] of far1){const Y=y+dy,X=x+dx;if(Y<0||X<0||Y>=ny||X>=nx)continue;const base=(Y*nx+X)*ns,s=dx||dy?along(spread,at,base,j,dx,dy,D,ns)*1.02:spread[at+j];if(s<best){const u=dx||dy?along(mean,at,base,j,dx,dy,D,ns):mean[at+j];if(u===u){best=s;v=u;}}}out[at+j]=v;}}
+   }else for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const at=(y*nx+x)*ns;for(let j=0;j<ns;j++){
+    let n=1,s=b[at+j],w=1;list[0]=s;const c0=p.edge?ease((D.trust[at+j]/usual-p.edge/100+.2)/.4):1;
+    for(const [dy,dx,g] of near){const Y=y+dy,X=x+dx;if(Y<0||X<0||Y>=ny||X>=nx)continue;const v=along(b,at,(Y*nx+X)*ns,j,dx,dy,D,ns);if(v!==v)continue;if(p.kind===1)list[n++]=v;else{s+=c0*g*v;w+=c0*g;}}
+    out[at+j]=p.kind===1?middle(list,n):s/w;}}
+   b=out;
+  }
+  if(p.keep)b=b.map((v,i)=>a[i]-v);return b;
+ }
+ function middle(v,n){const s=v.subarray(0,n).sort();return n&1?s[n>>1]:(s[n/2-1]+s[n/2])/2;}
+ // Diffusion along the beds. Flow stops where the difference between neighbours exceeds the noise, so faults stay sharp.
+ function diffuse3(a,nx,ns,p,m){
+  const ny=a.length/(nx*ns),D=dips3(a,ny,nx,ns,p,m),sides=ny>1?[[0,1],[1,0]]:[[0,1]],level=noiseLevel(a,ns)*p.level;let b=a;if(!(level>0))return Float32Array.from(a);
+  const gap=Array.from(sides,()=>new Float32Array(a.length));
+  for(let pass=0;pass<p.passes;pass++){
+   const out=Float32Array.from(b);sides.forEach(([dy,dx],e)=>{const g=gap[e].fill(0);for(let y=0;y+dy<ny;y++)for(let x=0;x+dx<nx;x++){const at=(y*nx+x)*ns,base=at+(dy*nx+dx)*ns;for(let j=0;j<ns;j++){const v=along(b,at,base,j,dx,dy,D,ns);g[at+j]=v===v?v-b[at+j]:0;}}
+    // The difference over a short window decides, not one sample.
+    const size=blur(g.map(v=>v*v),ns,1,max(2,floor(p.length/4)));for(let i=0;i<g.length;i++)g[i]*=.22/(1+size[i]/(2*level*level));
+    for(let y=0;y+dy<ny;y++)for(let x=0;x+dx<nx;x++){const at=(y*nx+x)*ns,base=at+(dy*nx+dx)*ns;for(let j=0;j<ns;j++){const f=g[at+j];if(!f)continue;out[at+j]+=f;const i=at+j,s=dx*D.px[i]+(D.py?dy*D.py[i]:0),q=j+s,k=floor(q),u=q-k;if(k>=0&&k<ns-1){out[base+k]-=f*(1-u);out[base+k+1]-=f*u;}}}
+   });b=out;}
+  return b;
+ }
+ // Noise from the median difference between neighbouring traces, which beds of gentle dip hardly touch.
+ function noiseLevel(a,ns){const v=[],n=a.length-ns,step=max(1,floor(n/40000));for(let i=0;i<n;i+=step){const d=abs(a[i]-a[i+ns]);if(d)v.push(d);}return median(v)/.6745/Math.SQRT2;}
+ // Regularized nonstationary autoregression in f-x-y (Fomel, 2009; Liu and Chen, 2013). Every trace is predicted from the traces around
+ // it, with filters that change smoothly from place to place. Shaping regularization is solved by conjugate gradients.
+ function rna(a,nx,ns,p){
+  const ny=a.length/(nx*ns),n=nx*ny,M=p.reach,at=[];for(let y=ny>1?-M:0;y<=(ny>1?M:0);y++)for(let x=-M;x<=M;x++)if(x||y)at.push([y,x]);const K=at.length,ry=ny>1?p.radius:0,rx=p.radius;
+  const count=new Float64Array(n);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)count[y*nx+x]=1/((min(nx,x+rx+1)-max(0,x-rx))*(min(ny,y+ry+1)-max(0,y-ry)));
+  const sum=(v,t)=>{for(let y=0;y<ny;y++){const o=y*nx;let s=0;for(let x=0;x<min(nx,rx);x++)s+=v[o+x];for(let x=0;x<nx;x++){if(x+rx<nx)s+=v[o+x+rx];if(x>rx)s-=v[o+x-rx-1];t[o+x]=s;}}
+   if(!ry){v.set(t);return;}for(let x=0;x<nx;x++){let s=0;for(let y=0;y<min(ny,ry);y++)s+=t[y*nx+x];for(let y=0;y<ny;y++){if(y+ry<ny)s+=t[(y+ry)*nx+x];if(y>ry)s-=t[(y-ry-1)*nx+x];v[y*nx+x]=s;}}};
+  const t=new Float64Array(n),fore=v=>{sum(v,t);for(let i=0;i<n;i++)v[i]*=count[i];},back=v=>{for(let i=0;i<n;i++)v[i]*=count[i];sum(v,t);};
+  return tiles(a,n,ns,n,p.wt,(w,_,mm)=>{
+   const Z=pow2(ceil(mm*1.25)),rows=toRows(w,n,mm,Z),{R,I,nf}=rows,make=()=>Array.from({length:2*K},()=>new Float64Array(n)),D=make(),z=make(),r=make(),d=make(),h=make(),power=new Float64Array(nf);let top=0;
+   for(let f=1;f<nf;f++){for(let x=f*n;x<f*n+n;x++)power[f]+=(R[x]*R[x]+I[x]*I[x])/n;top=max(top,power[f]);}
+   for(let f=1;f<nf;f++){const pw=power[f];if(pw<=1e-9*top)continue;const dr=R.slice(f*n,f*n+n),di=I.slice(f*n,f*n+n);
+    at.forEach(([dy,dx],k)=>{const u=D[2*k],v=D[2*k+1];for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const Y=y+dy,X=x+dx,i=y*nx+x,ok=Y>=0&&X>=0&&Y<ny&&X<nx;u[i]=ok?dr[Y*nx+X]:0;v[i]=ok?di[Y*nx+X]:0;}});
+    const lam=pw*(1+p.white/100),predict=(c,er,ei)=>{er.fill(0);ei.fill(0);for(let k=0;k<K;k++){const u=D[2*k],v=D[2*k+1],g=c[2*k],q=c[2*k+1];for(let i=0;i<n;i++){er[i]+=u[i]*g[i]-v[i]*q[i];ei[i]+=u[i]*q[i]+v[i]*g[i];}}},er=new Float64Array(n),ei=new Float64Array(n),dot=(x,y)=>{let s=0;for(let k=0;k<2*K;k++){const u=x[k],v=y[k];for(let i=0;i<n;i++)s+=u[i]*v[i];}return s;};
+    const adjoint=(out,sr,si)=>{for(let k=0;k<K;k++){const u=D[2*k],v=D[2*k+1],g=out[2*k],q=out[2*k+1];for(let i=0;i<n;i++){g[i]+=u[i]*sr[i]+v[i]*si[i];q[i]+=u[i]*si[i]-v[i]*sr[i];}}};
+    for(let k=0;k<2*K;k++){z[k].fill(0);r[k].fill(0);}adjoint(r,dr,di);for(let k=0;k<2*K;k++){back(r[k]);d[k].set(r[k]);}let rr=dot(r,r);const first=rr;
+    for(let it=0;it<p.solver&&rr>1e-10*first;it++){
+     for(let k=0;k<2*K;k++){h[k].set(d[k]);fore(h[k]);}predict(h,er,ei);for(let k=0;k<2*K;k++){const v=h[k];for(let i=0;i<n;i++)v[i]*=-lam;}adjoint(h,er,ei);
+     for(let k=0;k<2*K;k++){back(h[k]);const u=h[k],v=d[k];for(let i=0;i<n;i++)u[i]+=lam*v[i];}
+     const e=dot(d,h);if(!(e>0))break;const g=rr/e;for(let k=0;k<2*K;k++){const zz=z[k],q=r[k],v=d[k],u=h[k];for(let i=0;i<n;i++){zz[i]+=g*v[i];q[i]-=g*u[i];}}
+     const next=dot(r,r),q=next/rr;rr=next;for(let k=0;k<2*K;k++){const v=d[k],u=r[k];for(let i=0;i<n;i++)v[i]=u[i]+q*v[i];}
+    }
+    for(let k=0;k<2*K;k++)fore(z[k]);predict(z,er,ei);for(let i=0;i<n;i++){R[f*n+i]=er[i];I[f*n+i]=ei[i];}}
+   return fromRows(rows,n,mm,Z);});
+ }
+ // Rank reduction in f-x-y: block Hankel matrices of small windows, truncated and damped (Oropeza and Sacchi, 2011; Huang and others, 2016).
+ function rank3(a,nx,ns,p){
+  const ny=a.length/(nx*ns),wx=min(nx,p.wx),wy=min(ny,p.wx),bell=n=>Float64Array.from({length:n},(_,i)=>.001+sin(PI*(i+.5)/n)**2),bx=bell(wx),by=bell(wy),X0=starts(nx,wx),Y0=starts(ny,wy),out=new Float32Array(a.length),sx=new Float64Array(nx),sy=new Float64Array(ny);
+  for(const x of X0)for(let i=0;i<wx;i++)sx[x+i]+=bx[i];for(const y of Y0)for(let i=0;i<wy;i++)sy[y+i]+=by[i];
+  const n=wx*wy,box=new Float32Array(n*ns),kx=floor(wx/2)||1,ky=floor(wy/2)||1,lx=wx-kx+1,ly=wy-ky+1,K=kx*ky,L=lx*ly,keep=min(p.rank,K-1),rank=keep+1,row=Int32Array.from({length:K},(_,i)=>floor(i/kx)*wx+i%kx),col=Int32Array.from({length:L},(_,i)=>floor(i/lx)*wx+i%lx),count=new Float64Array(n);for(const i of row)for(const j of col)count[i+j]++;
+  for(const y0 of Y0)for(const x0 of X0){
+   let live=false;for(let y=0;y<wy;y++)for(let x=0;x<wx;x++){const s=((y0+y)*nx+x0+x)*ns;box.set(a.subarray(s,s+ns),(y*wx+x)*ns);}for(const v of box)if(v){live=true;break;}if(!live)continue;
+   const b=tiles(box,n,ns,n,p.wt,(w,_,mm)=>{
+    const Z=pow2(ceil(mm*1.25)),rows=toRows(w,n,mm,Z),{R,I,nf}=rows,Gr=new Float64Array(K*K),Gi=new Float64Array(K*K),V=Array.from({length:rank},()=>[new Float64Array(K),new Float64Array(K)]),nr=new Float64Array(K),ni=new Float64Array(K),size=new Float64Array(rank),or=new Float64Array(n),oi=new Float64Array(n),power=new Float64Array(nf);let top=0;
+    const orth=()=>{for(let i=0;i<rank;i++){const [vr,vi]=V[i];for(let pass=0;pass<2;pass++)for(let j=0;j<i;j++){const [ur,ui]=V[j];let q=0,s=0;for(let k=0;k<K;k++){q+=ur[k]*vr[k]+ui[k]*vi[k];s+=ur[k]*vi[k]-ui[k]*vr[k];}for(let k=0;k<K;k++){vr[k]-=q*ur[k]-s*ui[k];vi[k]-=q*ui[k]+s*ur[k];}}let s=0;for(let k=0;k<K;k++)s+=vr[k]**2+vi[k]**2;s=s>1e-280?1/sqrt(s):0;for(let k=0;k<K;k++){vr[k]*=s;vi[k]*=s;}}};
+    for(let f=1;f<nf;f++){for(let x=f*n;x<f*n+n;x++)power[f]+=R[x]*R[x]+I[x]*I[x];top=max(top,power[f]);}
+    let fresh=true;for(let f=1;f<nf;f++){if(power[f]<=1e-10*top)continue;const g0=1/sqrt(power[f]),r=Float64Array.from(R.subarray(f*n,f*n+n),v=>v*g0),q=Float64Array.from(I.subarray(f*n,f*n+n),v=>v*g0);
+     for(let i=0;i<K;i++)for(let j=0;j<=i;j++){let u=0,v=0;for(let l=0;l<L;l++){const A=col[l]+row[i],B=col[l]+row[j];u+=r[A]*r[B]+q[A]*q[B];v+=r[A]*q[B]-q[A]*r[B];}Gr[i*K+j]=Gr[j*K+i]=u;Gi[i*K+j]=v;Gi[j*K+i]=-v;}
+     // The last frequency is a good start for the next one.
+     if(fresh)V.forEach(([vr,vi],i)=>{for(let k=0;k<K;k++){vr[k]=cos(1.7*(i+1)*k+i);vi[k]=sin(2.3*(i+1)*k*k+.4*i);}});orth();
+     for(let it=0;it<(fresh?14:7);it++){V.forEach(([vr,vi],e)=>{size[e]=0;for(let i=0;i<K;i++){let u=0,v=0;for(let j=0;j<K;j++){const A=Gr[i*K+j],B=Gi[i*K+j];u+=A*vr[j]-B*vi[j];v+=A*vi[j]+B*vr[j];}nr[i]=u;ni[i]=v;size[e]+=u*vr[i]+v*vi[i];}vr.set(nr);vi.set(ni);});orth();}fresh=false;
+     or.fill(0);oi.fill(0);const low=size[keep];for(let e=0;e<keep;e++){const [vr,vi]=V[e],g=size[e]>0?max(0,1-low/size[e]):0;if(g>0)for(let l=0;l<L;l++){let u=0,v=0;for(let k=0;k<K;k++){const A=col[l]+row[k];u+=r[A]*vr[k]-q[A]*vi[k];v+=r[A]*vi[k]+q[A]*vr[k];}u*=g;v*=g;for(let k=0;k<K;k++){const A=col[l]+row[k];or[A]+=u*vr[k]+v*vi[k];oi[A]+=v*vr[k]-u*vi[k];}}}
+     for(let x=0;x<n;x++){R[f*n+x]=or[x]/count[x]/g0;I[f*n+x]=oi[x]/count[x]/g0;}}
+    return fromRows(rows,n,mm,Z);});
+   for(let y=0;y<wy;y++)for(let x=0;x<wx;x++){const w=by[y]/sy[y0+y]*bx[x]/sx[x0+x],o=((y0+y)*nx+x0+x)*ns,i=(y*wx+x)*ns;for(let j=0;j<ns;j++)out[o+j]+=w*b[i+j];}}
+  return out;
+ }
+ // Non-local means: averages places that look alike, found along the beds in a neighbourhood. Patches are nine samples of 3 × 3 traces.
+ function similar(a,nx,ns,p,m){
+  const ny=a.length/(nx*ns),D=dips3(a,ny,nx,ns,p,m),noise=noiseLevel(a,ns);if(!(noise>0))return Float32Array.from(a);
+  const S=p.reach,sum=Float32Array.from(a),weight=new Float32Array(a.length).fill(1),moved=new Float32Array(a.length),d=new Float32Array(a.length),h=1/(p.level*p.level*noise*noise);
+  for(let dy=ny>1?-S:0;dy<=(ny>1?S:0);dy++)for(let dx=-S;dx<=S;dx++)for(let dt=-1;dt<=1;dt++){if(!dx&&!dy)continue;
+   d.fill(1e30);for(let y=max(0,-dy);y<min(ny,ny-dy);y++)for(let x=max(0,-dx);x<min(nx,nx-dx);x++){const at=(y*nx+x)*ns,base=((y+dy)*nx+x+dx)*ns;for(let j=0;j<ns;j++){const k=j+dt,v=k<0||k>=ns?NaN:along(a,at+dt,base,j,dx,dy,D,ns),w=v===v?v:0;moved[at+j]=w;d[at+j]=v===v?(w-a[at+j])**2:1e30;}}
+   blur3(d,ny,nx,ns,ny>1?1:0,1,4);for(let i=0;i<d.length;i++){const w=Math.exp(-max(0,d[i]-2*noise*noise)*h);if(w>1e-4){sum[i]+=w*moved[i];weight[i]+=w;}}}
+  return sum.map((v,i)=>v/weight[i]);
+ }
+
  // ---- Descriptions. Choices are stored as numbers so that saved workflows stay plain numeric.
  const dirs=['Inlines','Crosslines','Inlines, then crosslines'],params={
   along:['Direction',0,0,2,1,dirs],mix:['Wet mix (%)',100,0,100,1],
@@ -216,6 +326,7 @@ function transformProcessingLibrary(){
   level:['Threshold',3,.5,20],shrink:['Shrinkage',0,0,1,1,['Hard','Soft']],turns:['Directions, finest scale',32,16,64,16,null,[16,32,64]],tileX:['Tile width (traces)',128,32,256,32,null,[32,64,128,256]],tileT:['Tile length (samples)',256,64,1024,64,null,[64,128,256,512,1024]],
   passes:['Iterations',40,5,200,1],frame:['Frame length (samples)',64,16,1024,1],reach:['Neighbours each side (traces)',5,1,60,1],low:['Low frequency (Hz or cycles/m)',c=>.03*nyq(c),0,10000],high:['High frequency (Hz or cycles/m)',c=>.4*nyq(c),0,10000],smooth:['Spectral smoothing (Hz or cycles/m)',c=>.05*nyq(c),0,10000],cap:['Maximum gain (dB)',20,1,60],
   lowTop:['Low cut at top',c=>.02*nyq(c),0,10000],highTop:['High cut at top',c=>.5*nyq(c),0,10000],lowBase:['Low cut at base',c=>.01*nyq(c),0,10000],highBase:['High cut at base',c=>.3*nyq(c),0,10000],slope:['Slope exponent',.8,-3,3],edges:['Outside the band',1,0,1,1,['Hold gain','Fade out']],
+  kind:['Average',0,0,2,1],solver:['Solver iterations',8,2,40,1],radius:['Smoothing radius of the filters (traces)',6,1,30,1],
   edge:['Edge protection (%)',40,0,100],limit:['Largest correction (ms or m)',c=>4*step(c),.01,1000],
   velocity:['Velocity (m/s)',2500,300,9000],angle:['Steepest dip (degrees)',70,5,89],source:['Velocity source',0,0,1,1,['Earth model, averaged over the line','Linear from top to base']],vTop:['Velocity at top (m/s)',1800,300,9000],vBase:['Velocity at base (m/s)',4000,300,9000],scale:['Velocity scale (%)',100,50,150],
   xPeriod:['Crossline spacing of pattern (bins, 0 = none)',8,0,500],yPeriod:['Inline spacing of pattern (bins, 0 = none)',8,0,500],width:['Notch half width (wavenumber bins)',1.5,.5,10]
@@ -233,6 +344,11 @@ function transformProcessingLibrary(){
   tpStatics:op('Trim statics','Reconstruction and statics',statics,['along','limit',['reach',{title:'Trend half width (traces)',value:12}],'mix'],'Measures shifts between neighbours and removes only their short-wavelength part. Structure longer than the trend is kept.'),
   tpTfd:op('Time-frequency noise rejection','Noise',tfd,['along','frame','reach',['level',{title:'Threshold (× local median)',value:3}],'mix'],'Compares each time-frequency cell with the same cell on neighbours. Bursts and noisy traces fall back to the median level.'),
   tpStructure:op('Structure-oriented filter','Noise',structure,['along',['keep',{title:'Output',choices:['Smoothed along dip','Removed part: diffractions and faults']}],'scan',['length',{title:'Dip window (samples)',value:15}],['reach',{value:4}],'edge','mix'],'Follows the local dip and averages along it. Edge protection stops at breaks. The removed part shows diffractions and faults.'),
+  tpSmooth3:op('Structural smoothing (3D)','3D denoising',smooth3,[['kind',{title:'Average',choices:['Weighted mean','Median','Edge-preserving mean']}],['keep',{title:'Output',choices:['Smoothed','Removed part']}],'scan',['length',{title:'Dip window (samples)',value:21}],['reach',{title:'Radius (traces)',value:2,high:12}],['passes',{title:'Passes',value:1,low:1,high:10}],['edge',{title:'Edge protection (%), weighted mean',value:0}],'mix'],'Finds the dip along inlines and crosslines and averages a disc of traces along the beds. The median and the edge-preserving mean keep faults sharp. Edge protection applies to the weighted mean.',{block:p=>p.passes*(p.reach+(p.kind===2?p.reach:0))+4}),
+  tpRna:op('Nonstationary prediction, RNA (3D f-x-y)','3D denoising',rna,[['reach',{title:'Filter half width (traces)',value:1,high:3}],['radius',{}],'solver','wt',['white',{title:'Damping (%)',value:1}],'mix'],'Regularized nonstationary autoregression. Each trace is predicted from all traces around it with filters that change smoothly in space, so curved and crossing beds survive. A larger smoothing radius removes more noise.',{block:p=>p.radius+p.reach+2}),
+  tpRank3:op('Rank reduction (3D damped MSSA)','3D denoising',rank3,[['wx',{title:'Window (traces along each direction)',value:12,low:8,high:24}],'wt',['rank',{value:4,high:12}],'mix'],'Block Hankel matrices at each frequency keep a few dipping events per window and damp them by the noise level. Strong on random noise. Set the rank to the number of dips in a window.',{block:p=>p.wx}),
+  tpDiffuse:op('Diffusion along the beds (3D)','3D denoising',diffuse3,['scan',['length',{title:'Dip window (samples)',value:21}],['passes',{title:'Iterations',value:12,low:1,high:100}],['level',{title:'Edge threshold (× noise)',value:2,low:.2}],'mix'],'Lets amplitudes flow along the beds in small steps. The flow stops where neighbours differ by more than the threshold, so faults and channels stay sharp.',{block:p=>min(16,p.passes)+4}),
+  tpNlm:op('Non-local means (3D)','3D denoising',similar,['scan',['length',{title:'Dip window (samples)',value:21}],['reach',{title:'Search radius (traces)',value:3,high:8}],['level',{title:'Strength (× noise)',value:.8,low:.1,high:5}],'mix'],'Averages places that look alike instead of all neighbours. Keeps faults, channels and thin detail.',{block:p=>p.reach+5}),
   tpSrme:op('Surface multiple prediction','Multiples',surfaceMultiples,['along',['keep',{title:'Output',choices:['Multiples removed','Predicted multiples']}],['length',{title:'Matching filter (samples)',value:21}],['wt',{value:300}],['reach',{title:'Neighbours each side (traces)',value:7}],'white','mix'],'Predicts surface multiples by convolving each trace with itself, then fits and subtracts them. Valid for gentle dips and zero offset.',{time:true}),
   tpGabor:op('Time-variant spectral whitening','Resolution',gabor,['along',['frame',{value:128}],'low','high','smooth','cap','mix'],'Flattens the spectrum of each time zone inside the band. One gain per line keeps lateral amplitude changes.',{min:1}),
   tpBlue:op('Spectral shaping (blueing)','Resolution',blue,['low','high','slope','edges','mix'],'Multiplies the spectrum by a power of frequency. About 0.8 matches typical reflectivity. The phase does not change.',{min:1}),
@@ -257,9 +373,13 @@ function transformProcessingLibrary(){
   if(k==='tpBlue'&&!(p.low>0))throw Error('Low frequency must be above zero.');if(o.slices&&p.xPeriod<2&&p.yPeriod<2)throw Error('Enter a pattern spacing of at least 2 bins.');
  }
  // Lines or slices of a volume, in an order that never overlaps within one pass.
- function passes(k,p,c){if(ops[k].slices)return [{kind:'slices',count:ceil(c.ns/16),n:c.nx*c.ny}];const d=wide(c)?p.along||0:0;return [...(d!==1?[{kind:'inline',count:c.ny,n:c.nx,dx:c.dx}]:[]),...(d?[{kind:'crossline',count:c.nx,n:c.ny,dx:c.dy}]:[])];}
- function take(arr,c,pass,i){const {ns,nx,ny}=c;if(pass.kind==='inline')return arr.slice(i*nx*ns,(i+1)*nx*ns);if(pass.kind==='crossline'){const o=new Float32Array(ny*ns);for(let y=0;y<ny;y++)o.set(arr.subarray((y*nx+i)*ns,(y*nx+i+1)*ns),y*ns);return o;}const n=nx*ny,m=min(16,ns-i*16),o=new Float32Array(n*m);for(let t=0;t<n;t++)for(let j=0;j<m;j++)o[j*n+t]=arr[t*ns+i*16+j];return o;}
- function put(arr,c,pass,i,b){const {ns,nx,ny}=c;if(pass.kind==='inline')arr.set(b,i*nx*ns);else if(pass.kind==='crossline')for(let y=0;y<ny;y++)arr.set(b.subarray(y*ns,(y+1)*ns),(y*nx+i)*ns);else{const n=nx*ny,m=b.length/n;for(let t=0;t<n;t++)for(let j=0;j<m;j++)arr[t*ns+i*16+j]=b[j*n+t];}}
+ function passes(k,p,c){if(ops[k].slices)return [{kind:'slices',count:ceil(c.ns/16),n:c.nx*c.ny}];
+  // Blocks of inlines with a margin. Two neighbours blend over four inlines.
+  if(ops[k].block){const size=min(c.ny,clamp(floor(3e6/(c.nx*c.ns)),6,24)),count=max(1,floor(c.ny/size));return [{kind:'block',count,n:c.nx,dx:c.dx,margin:ops[k].block(p)+2,edge:i=>round(i*c.ny/count)}];}const d=wide(c)?p.along||0:0;return [...(d!==1?[{kind:'inline',count:c.ny,n:c.nx,dx:c.dx}]:[]),...(d?[{kind:'crossline',count:c.nx,n:c.ny,dx:c.dy}]:[])];}
+ const span=(c,pass,i,more)=>[max(0,pass.edge(i)-more),min(c.ny,pass.edge(i+1)+more)];
+ function take(arr,c,pass,i){const {ns,nx,ny}=c;if(pass.kind==='block'){const [u,v]=span(c,pass,i,pass.margin);return arr.slice(u*nx*ns,v*nx*ns);}if(pass.kind==='inline')return arr.slice(i*nx*ns,(i+1)*nx*ns);if(pass.kind==='crossline'){const o=new Float32Array(ny*ns);for(let y=0;y<ny;y++)o.set(arr.subarray((y*nx+i)*ns,(y*nx+i+1)*ns),y*ns);return o;}const n=nx*ny,m=min(16,ns-i*16),o=new Float32Array(n*m);for(let t=0;t<n;t++)for(let j=0;j<m;j++)o[j*n+t]=arr[t*ns+i*16+j];return o;}
+ // Blocks add up, so arr starts at zero for them.
+ function put(arr,c,pass,i,b){const {ns,nx,ny}=c;if(pass.kind==='block'){const [u]=span(c,pass,i,pass.margin),[s,e]=span(c,pass,i,2),lo=pass.edge(i),hi=pass.edge(i+1);for(let y=s;y<e;y++){const w=min(lo?(y-lo+2.5)/4:1,hi<ny?(hi+1.5-y)/4:1,1),o=y*nx*ns,q=(y-u)*nx*ns;for(let k=0;k<nx*ns;k++)arr[o+k]+=w*b[q+k];}return;}if(pass.kind==='inline')arr.set(b,i*nx*ns);else if(pass.kind==='crossline')for(let y=0;y<ny;y++)arr.set(b.subarray(y*ns,(y+1)*ns),(y*nx+i)*ns);else{const n=nx*ny,m=b.length/n;for(let t=0;t<n;t++)for(let j=0;j<m;j++)arr[t*ns+i*16+j]=b[j*n+t];}}
  const meta=(c,pass,velocity)=>({ns:c.ns,nx:c.nx,ny:c.ny,n:pass.n,step:step(c),dt:dtOf(c),dx:pass.dx||c.dx||25,kind:pass.kind,velocity});
  function run(k,a,p,m){
   const o=ops[k];if(p.mix===0)return Float32Array.from(a);let b;
@@ -268,8 +388,8 @@ function transformProcessingLibrary(){
   return b;
  }
  // Peak workspace of one line, in bytes, without the volume itself.
- function bytes(k,p,c){return max(...passes(k,p,c).map(q=>{const line=q.kind==='slices'?q.n*16*4:q.n*c.ns*4,[X,Z]=sizes(q.n,c.ns);
-  const work=k==='tpStolt'?(Z*2+2)*q.n*4+4*(2*pow2(3*c.ns)/2)*pow2(2*q.n)*4:k==='tpPhase'?(pow2(2*c.ns)*q.n+pow2(2*c.ns)*pow2(2*q.n)+2*c.ns*pow2(2*q.n))*4:k==='tpFk'?(Z+2)*q.n*4+X*16:k==='tpSrme'?(pow2(2*c.ns)+2)*q.n*4+line:k==='tpStructure'?line*8:k==='tpCurvelet'?curveletSize(q.n,c.ns,p).reduce((a,b)=>a*b)*160:k==='tpKxky'?pow2(c.nx*1.25)*pow2(c.ny*1.25)*40:4e6;return 3*line+work;}));}
+ function bytes(k,p,c){return max(...passes(k,p,c).map(q=>{const line=q.kind==='slices'?q.n*16*4:q.kind==='block'?q.n*c.ns*4*min(c.ny,ceil(c.ny/q.count)+2*q.margin):q.n*c.ns*4,[X,Z]=sizes(q.n,c.ns);
+  const work=k==='tpStolt'?(Z*2+2)*q.n*4+4*(2*pow2(3*c.ns)/2)*pow2(2*q.n)*4:k==='tpPhase'?(pow2(2*c.ns)*q.n+pow2(2*c.ns)*pow2(2*q.n)+2*c.ns*pow2(2*q.n))*4:k==='tpFk'?(Z+2)*q.n*4+X*16:k==='tpSrme'?(pow2(2*c.ns)+2)*q.n*4+line:k==='tpStructure'?line*8:k==='tpRna'?line*4:q.kind==='block'?line*10:k==='tpCurvelet'?curveletSize(q.n,c.ns,p).reduce((a,b)=>a*b)*160:k==='tpKxky'?pow2(c.nx*1.25)*pow2(c.ny*1.25)*40:4e6;return 3*line+work;}));}
 
  // ---- Transform views of one line, for display. Returns columns of samples with axis ranges.
  function view(kind,a,nx,ns,m,p={}){

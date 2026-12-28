@@ -914,7 +914,7 @@ let largeProcessed=null,largeProcessedURL=null,largeProcCancel=false;
 // Runs the queued stages on a saved volume. Memory holds a few inlines, whatever the file size.
 async function largeWorkflow(s,file,writer,stride,msg){
  const c=s.c,stages=studioLabSources.recipe().steps.filter(q=>!q.bypass),names=q=>stageFx(q.op)?.ops[q.op].title||q.op;if(!stages.length)throw Error('Queue a workflow under Processing first.');
- for(const q of stages){const fx=stageFx(q.op);if(!fx||fx.ops[q.op].slices)throw Error('Disk processing runs one inline at a time, so it cannot run "'+names(q)+'". Remove or bypass that stage.');if(fx===panelFx&&q.params.along)throw Error(names(q)+': choose the Inlines direction for disk processing.');fx.check(q.op,q.params,c);}
+ for(const q of stages){const fx=stageFx(q.op);if(!fx||fx.ops[q.op].slices||fx.ops[q.op].block&&c.ny>1)throw Error('Disk processing runs one inline at a time, so it cannot run "'+names(q)+'". Remove or bypass that stage.');if(fx===panelFx&&q.params.along)throw Error(names(q)+': choose the Inlines direction for disk processing.');fx.check(q.op,q.params,c);}
  const need=Math.max(...stages.map(q=>stageFx(q.op)===panelFx?panelFx.bytes(q.op,q.params,c):0))+2*c.nx*stride;let count=Math.max(1,Math.min(cpuCount(),c.ny,8));while(count>1&&count*need>268435456)count--;studioCheckAllocation(count*need,'Disk workflow');
  const pool=openPanelPool(count);
  try{for(let y=0;y<c.ny;y+=count){

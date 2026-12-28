@@ -9,15 +9,17 @@
   const id=++job;clearTimeout(timer);buttons(false);$('tlStatus').textContent='';
   try{
    const op=choice.value,src=source(),c=src.data.c,p=editor.read();panelFx.check(op,p,c);
-   const slices=panelFx.ops[op].slices,cross=p.along===1,pass=slices?{kind:'slices',count:1,n:c.nx*c.ny}:panelFx.passes(op,p,c)[0],field=$('tlLine');
-   $('tlLineName').textContent=slices?(c.domain==='Depth'?'Depth (m)':'Time (ms)'):cross?'Crossline':'Inline';const from=slices?0:cross?c.xl:c.il,step=slices?verticalStep(c):c.step,count=slices?c.ns:pass.count;field.min=from;field.step=step;field.max=from+(count-1)*step;
+   const slices=panelFx.ops[op].slices,cross=p.along===1,pass=slices?{kind:'slices',count:1,n:c.nx*c.ny}:panelFx.passes(op,p,c)[0],field=$('tlLine'),block=pass.kind==='block';
+   $('tlLineName').textContent=slices?(c.domain==='Depth'?'Depth (m)':'Time (ms)'):cross?'Crossline':'Inline';const from=slices?0:cross?c.xl:c.il,step=slices?verticalStep(c):c.step,count=slices?c.ns:block?c.ny:pass.count;field.min=from;field.step=step;field.max=from+(count-1)*step;
    let i=Math.round((Number(field.value)-from)/step);if(field.value===''||!(i>=0&&i<count)||field.dataset.kind!==pass.kind+c.ns){i=slices?c.ns>>1:cross?c.nx>>1:Math.min(c.ny-1,num('iy'));field.value=from+i*step;field.dataset.kind=pass.kind+c.ns;}
    for(const o of $('tlView').options)o.disabled=slices&&o.value!=='section';if(slices)$('tlView').value='section';
-   const a=slices?Float32Array.from({length:pass.n},(_,t)=>src.data.arr[t*c.ns+i]):panelFx.take(src.data.arr,c,pass,i),m=panelFx.meta(c,pass,panelNeeds(op,p)?panelVelocity(c,pass,i):undefined);
-   if(pool?.used)fresh();else if(!pool)fresh();pool.used=true;const t=performance.now(),b=await pool.call(op,a.slice(),p,m);if(id!==job||!lab.open)return;pool.used=false;
+   // A block of inlines runs whole, and the chosen inline is shown.
+   let k=i;if(block){k=0;while(k<pass.count-1&&pass.edge(k+1)<=i)k++;}
+   const line=v=>{if(!block)return v;const n=c.nx*c.ns,o=(i-Math.max(0,pass.edge(k)-pass.margin))*n;return v.slice(o,o+n);},whole=slices?Float32Array.from({length:pass.n},(_,t)=>src.data.arr[t*c.ns+i]):panelFx.take(src.data.arr,c,pass,k),m=panelFx.meta(c,pass,panelNeeds(op,p)?panelVelocity(c,pass,i):undefined);
+   if(pool?.used)fresh();else if(!pool)fresh();pool.used=true;const t=performance.now(),full=await pool.call(op,whole.slice(),p,m),a=line(whole),b=line(full);if(id!==job||!lab.open)return;pool.used=false;
    shown={a,b,r:a.map((v,k)=>v-b[k]),m,c,op,p,slices,w:slices?c.nx:pass.n,h:slices?c.ny:c.ns,views:{}};
    const plan=panelPlan(op,p,c),q=labMetrics(a,b),lines=panelFx.passes(op,p,c).reduce((s,q)=>s+q.count,0);
-   setupList('tlFacts',[['Change, NRMS',q.nrms.toFixed(1)+'%'],['Correlation',q.correlation.toFixed(4)],['This line',Math.round(performance.now()-t)+' ms'],['Lines in the survey',String(lines)],['Workspace, estimated',(plan.bytes/1048576).toFixed(0)+' MiB on '+plan.workers+(plan.workers>1?' workers':' worker')]]);
+   setupList('tlFacts',[['Change, NRMS',q.nrms.toFixed(1)+'%'],['Correlation',q.correlation.toFixed(4)],[block?'This block':'This line',Math.round(performance.now()-t)+' ms'],[block?'Blocks in the survey':'Lines in the survey',String(lines)],['Workspace, estimated',(plan.bytes/1048576).toFixed(0)+' MiB on '+plan.workers+(plan.workers>1?' workers':' worker')]]);
    buttons(true);paint();
   }catch(e){if(id!==job||!lab.open)return;shown=null;$('tlStatus').textContent=e.message;setupList('tlFacts',[]);for(const n of names){const {ctx,w,h}=studioPlotCanvas($(n));ctx.clearRect(0,0,w,h);}}
  }

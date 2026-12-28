@@ -58,11 +58,11 @@ function engineGridJob(c,p,from,to){
  const aniso=anisotropic(c);if(aniso&&p.run!==undefined){if(engineGridHeld?.run!==p.run)engineGridHeld={run:p.run,c};c=engineGridHeld.c}
  const relaxation=p.q?elasticRelaxation(p.freq):null,wet=(col,q,v)=>c.importGrid&&!c.importGrid.vsValues?Math.abs(v-1500)<30:!earthShear(c,col,q,v);
  if(p.elastic){
-  const m=Object.fromEntries(['c11','c13','c33','c66','c55','rho','rhoz',...(relaxation?['tp','ts']:[])].map(k=>[k,new Float32Array((to-from)*p.rows*p.nz)])),fit=(v,n)=>Math.max(0,Math.min(n-1,v)),grid=c.importGrid,rock=(q,col)=>{const [e,d]=anisoValues(c,col,q);return [e,d,e]};// Gamma is taken equal to epsilon, as in most shales.
+  const m=Object.fromEntries(['c11','c13','c33','c66','c55','rho','rhoz',...(relaxation?['tp','ts']:[]),...(p.tilt?['n55','ax','ay']:[])].map(k=>[k,new Float32Array((to-from)*p.rows*p.nz)])),fit=(v,n)=>Math.max(0,Math.min(n-1,v)),grid=c.importGrid,rock=(q,col)=>{const [e,d]=anisoValues(c,col,q);return [e,d,e]};// Gamma is taken equal to epsilon, as in most shales.
  let o=0;
   for(let i=from;i<to;i++)for(let j=0;j<p.rows;j++,o+=p.nz){
    const x=fit((p.x0+i*p.hx)/c.dx,c.nx),y=c.ny>1?fit((p.y0+j*p.hy)/c.dy,c.ny):0,col=grid?{x,y}:earthColumn(c,x,y);
-   volumeElasticColumn(m,o,p.nz,p.hz,z=>{const q=Math.min(p.depth,z),[v,r]=earthMaterial(c,col,q);return [v,grid&&!grid.vsValues&&Math.abs(v-1500)<30?0:earthShear(c,col,q,v),1000*r,...(aniso?rock(q,col):relaxation?[0,0,0]:[]),...(relaxation?wet(col,q,v)?[0,0]:waveQuality(c,col,q,v,p.q):[])]},4,relaxation);
+   volumeElasticColumn(m,o,p.nz,p.hz,z=>{const q=Math.min(p.depth,z),[v,r]=earthMaterial(c,col,q);return [v,grid&&!grid.vsValues&&Math.abs(v-1500)<30?0:earthShear(c,col,q,v),1000*r,...(aniso?rock(q,col):relaxation?[0,0,0]:[]),...(relaxation?wet(col,q,v)?[0,0]:waveQuality(c,col,q,v,p.q):[])]},4,relaxation,p.tilt?z=>{const a=anisoAxis(c,col,Math.min(p.depth,z));return a[0]||a[1]?a.slice(2):null}:null);
   }
   return m;
  }

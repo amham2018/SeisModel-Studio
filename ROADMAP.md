@@ -1,12 +1,12 @@
 # SeisModel Studio — development roadmap
 
-## After v10.31
+## After v10.32
 
 | Priority | Next development |
 |---|---|
-| 1 | TTI in 3D elastic waves |
-| 2 | Migration of the gathers sorted from shots |
-| 3 | 3D imaging that restores attenuation |
+| 1 | Migration of the gathers sorted from shots |
+| 2 | 3D imaging that restores attenuation |
+| 3 | Denoising of prestack gathers |
 
 The sections below are the history of earlier versions.
 
