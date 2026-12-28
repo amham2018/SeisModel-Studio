@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.24.0 — Anisotropic ray-based shot gathers
+
+- **Ray-based shot gathers** in the Wave equation window now work in VTI and TTI models, acoustic and elastic. Before, they stopped with a message.
+- Rays, spreading, reflection and conversion coefficients, the seabed and land response, and the source all follow the anisotropic rock.
+- Against the elastic wave equation, reflections through a VTI or TTI layer have a pressure misfit of 11 to 24%. Leaving anisotropy out gives 65 to 155%.
+- Runs take about four to eight times as long as isotropic ones. Most of that is preparation, so further shots add little.
+
 ## v10.23.0 — Anisotropic rays and eikonal
 
 - **Ray tracing**, both **Eikonal** methods and **Dijkstra** now work in VTI and TTI models, layered or on imported grids. Before, they stopped with a message.

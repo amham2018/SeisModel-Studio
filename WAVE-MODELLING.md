@@ -9,7 +9,7 @@ Shot gathers are **acoustic** or **elastic**. VTI and TTI models use an anisotro
 | Experiment | What it gives | What it leaves out |
 |---|---|---|
 | Shot gathers | Pressure at every bin for each source, with direct waves, refractions, diffractions and internal multiples. A free surface adds ghosts and surface multiples. | Out-of-plane energy. Acoustic runs also leave out shear waves and attenuation |
-| Ray-based shot gathers | Direct waves, reflections, diffractions and surface ghosts from ray tracing. Elastic runs add P to S conversions. | Multiples, head waves, surface waves, attenuation, anisotropy and out-of-plane energy |
+| Ray-based shot gathers | Direct waves, reflections, diffractions and surface ghosts from ray tracing. Elastic runs add P to S conversions. | Multiples, head waves, surface waves, attenuation and out-of-plane energy |
 | Zero-offset section | An unmigrated stack-like section from one simulation. Compare it with the migrated convolution or ray section. | The above, plus multiples, transmission loss, offset effects and vertical fault-plane reflections |
 
 Effects & correction settings do not apply. Ghosts come from the source and receiver depths.
@@ -54,6 +54,23 @@ Use it to see primaries and conversions without multiples, or to separate them f
 | Dipping reflector, elastic, with conversions | 6.2% | 11.5% | 13.7% |
 | Syncline with crossing rays | 7.4% | | |
 | Seabed receivers, elastic, with conversions | 18.0% | 15.9% | 32.2% |
+
+### VTI and TTI models
+
+Rays follow the group velocity in the smoothed model and then the exact slowness curve of every layer. The sum of the slownesses of both legs still gives the reflecting direction, so the Kirchhoff sum keeps its form. Coefficients solve the full plane-wave problem for tilted rock, with P and S waves that are not polarized along or across the ray. Acoustic gathers use the same relation as the acoustic wave equation for anisotropic models.
+
+`node tests/wave-rays-anisotropy.mjs` compares the reflection from below an anisotropic layer (epsilon 0.2, delta 0.08) with the elastic wave equation, for offsets of 100 to 700 m. Horizontal motion counts from 300 m. The last column is the pressure misfit when anisotropy is left out.
+
+| Case | Pressure | Vertical | Horizontal | Ignored |
+|---|---|---|---|---|
+| VTI layer | 12% | 12% | 13% | 65% |
+| TTI layer, dip 25° | 24% | 23% | 44% | 155% |
+| TTI layer, dip 20°, above a dipping reflector | 11% | 12% | 29% | 84% |
+| TTI rock below the reflector only | 15% | 20% | 17% | 19% |
+
+- **An explosion inside anisotropic rock also makes S waves.** Rays start with P only, so reflections of those S waves are missing. In water or isotropic rock there are none.
+- **P waves partly turn into S on their way through tilted layers.** This is left out and matters most for horizontal motion near the shot.
+- S wavefronts fold where epsilon exceeds delta by much. Their amplitudes are least accurate there.
 
 Known weaknesses:
 

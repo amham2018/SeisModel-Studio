@@ -47,7 +47,8 @@ try{
  await page.setInputFiles('#waveTableFile',[{name:'a.s01',mimeType:'text/plain',buffer:Buffer.from(s)},{name:'a.r01',mimeType:'text/plain',buffer:Buffer.from(r.join('\n'))}]);
  await page.waitForFunction(()=>/SPS/.test($('waveStatus').textContent));const table=(await page.inputValue('#waveTable')).split('\n').slice(1,5).map(l=>l.split(', ').map(v=>Number.isFinite(+v)?Math.round(+v):v).join());
  assert.deepEqual(table,['S,400,7','R,100,10','R,130,10','R,900,10']);
- await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>$('waveLab').scrollWidth<=$('waveLab').clientWidth+1),'mobile overflow');
+ // The layout may need a frame or two after the resize.
+ await page.setViewportSize({width:390,height:844});await page.waitForFunction(()=>$('waveLab').scrollWidth<=$('waveLab').clientWidth+1,null,{timeout:10000});
  assert.deepEqual(errors,[]);
  console.log('Moving, ocean-bottom and irregular layouts, SPS import, receiver gathers and ray-based shots passed');
 }finally{await browser.close();}
