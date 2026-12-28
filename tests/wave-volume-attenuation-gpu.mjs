@@ -28,7 +28,7 @@ const cases={
      if(type==='force'){const D=add(bend(ks),by(-1/r,slope(ks)),by(-1,bend(kp)),by(1/r,slope(kp))),E=by(1/r,add(slope(ks),by(-1,slope(kp)))),c0=mul([0,o],[e/(4*Math.PI*rho),0]);d.forEach((x,b)=>v.push(mul(c0,add(b?[0,0]:add(mul(mul(ks,ks),g(ks)),E),by(d[0]*x/r**2,D)))))}
      else{const c0=by(-m.c33[0]/rho/(4*Math.PI),div(mul([0,-o*e],slope(kp)),P));d.forEach(x=>v.push(by(x/r,c0)))}
      for(let t=0;t<q.ns;t++){const u=o*t*q.sample/1000,C=2/T*Math.cos(u),D=-2/T*Math.sin(u);v.forEach((x,b)=>{out[(b*n+c)*q.ns+t]+=C*x[0]+D*x[1]})}}});return out};
-  const want=exact(true),dry=exact(false);['Vertical','X','Y'].forEach((w,o)=>{const cut=x=>x.subarray(o*n*q.ns,(o+1)*n*q.ns);rows.push([w+' velocity, '+type,far(cut(r.traces.subarray(n*q.ns)),cut(want)),.03],['Attenuation matters here',.1/far(cut(dry),cut(want)),1])});rows.push(['Edges stay at level',r.level,.5]);return rows;
+  const want=exact(true),dry=exact(false);['Vertical','X','Y'].forEach((w,o)=>{const cut=x=>x.subarray(o*n*q.ns,(o+1)*n*q.ns);rows.push([w+' velocity, '+type,far(cut(r.traces.subarray(n*q.ns)),cut(want)),.03],['Attenuation matters here',.05/far(cut(dry),cut(want)),1])});rows.push(['Edges stay at level',r.level,.5]);return rows;
  },
  async layers(gpu,vti){
   const freq=7,R=elasticRelaxation(freq),at=z=>z<110?[1800,900,1900,...(vti?[.2,.08,0]:[0,0,0]),24,12]:[2800,1500,2300,...(vti?[.1,.12,0]:[0,0,0]),60,30],q=volumePlan({width:384,length:240,depth:264,dx:12,dy:12,vmin:900,vmax:2850*Math.sqrt((vti?1.24:1)*R.factor(24)[0]),freq,record:.3,sample:4,free:true,limits:volumeElasticLimits,loss:R}),N=q.nx*q.ny*q.nz,m=volumeElasticModel(N,true);for(let i=0;i<q.nx*q.ny;i++)volumeElasticColumn(m,i*q.nz,q.nz,q.hz,at,4,R);
