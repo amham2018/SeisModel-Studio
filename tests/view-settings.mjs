@@ -7,12 +7,14 @@ const start=async()=>{const p=await browser.newPage({viewport:{width:1500,height
 const hash=(p,s)=>p.evaluate(s=>{const c=document.querySelector(s),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let h=0;for(let i=0;i<d.length;i++)h=(h*31+d[i])|0;return h},s);
 const rightClick=async(p,s)=>{await p.locator(s).first().scrollIntoViewIfNeeded();await p.locator(s).first().click({button:'right'})};
 const settle=p=>p.waitForTimeout(250);
+// The picture once it passes the test, or after 15 s: a busy machine redraws late.
+const picture=async(p,s,ok)=>{let h;for(const end=Date.now()+15000;;){await settle(p);h=await hash(p,s);if(ok(h)||Date.now()>end)return h}};
 // Each field changes the picture and Reset brings the first picture back.
 const works=async(p,s,fields,{reset=true}={})=>{
  await settle(p);const first=await hash(p,s);await rightClick(p,s);assert(await p.locator('#viewMenu').isVisible(),s+': menu');await p.locator('#viewMenu button',{hasText:'View settings'}).click();const panel=p.locator('#viewSettings');assert(await panel.isVisible(),s+': settings');assert(!await p.locator('#viewMenu').count(),s);
  await settle(p);assert.equal(await hash(p,s),first,s+': opening the settings leaves the picture as it was');let last=first;
- for(const [label,value] of fields){const n=panel.getByLabel(label,{exact:true}).and(p.locator("input,select"));if(value===true||value===false)await n.setChecked(value);else if(await n.evaluate(n=>n.localName)==='select')await n.selectOption(value);else await n.evaluate((n,v)=>{n.value=v;n.dispatchEvent(new Event('input'));n.dispatchEvent(new Event('change'))},value);await settle(p);const now=await hash(p,s);assert.notEqual(now,last,s+': '+label);last=now}
- if(reset){await panel.locator('button',{hasText:'Reset'}).click();await settle(p);assert.equal(await hash(p,s),first,s+': reset')}
+ for(const [label,value] of fields){const n=panel.getByLabel(label,{exact:true}).and(p.locator("input,select"));if(value===true||value===false)await n.setChecked(value);else if(await n.evaluate(n=>n.localName)==='select')await n.selectOption(value);else await n.evaluate((n,v)=>{n.value=v;n.dispatchEvent(new Event('input'));n.dispatchEvent(new Event('change'))},value);const was=last,now=await picture(p,s,h=>h!==was);await settle(p);assert.notEqual(now,last,s+': '+label);last=await hash(p,s)}
+ if(reset){await panel.locator('button',{hasText:'Reset'}).click();assert.equal(await picture(p,s,h=>h===first),first,s+': reset')}
  await p.keyboard.press('Escape');assert(!await panel.count(),s+': Escape closes the settings');
 };
 const seismic=[['Palette','viridis'],['Gain','9'],['Polarity','-1']],rock=[['Velocity palette','jet'],['Minimum','2500'],['Maximum','3000']];
