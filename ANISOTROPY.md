@@ -35,7 +35,9 @@ Water, salt and other custom bodies stay isotropic. Dip is in degrees within the
 | Wave equation, elastic | Included | Included |
 | Ray tracing, eikonal and Dijkstra sections | Included | Included |
 | Ray-based shot gathers | Included | Included |
-| 3D waves and command-line engine | Not supported | Not supported |
+| 3D waves, acoustic, and their 3D image | Included | Included |
+| 3D waves, elastic | Included | Not supported |
+| Command-line engine | Not supported | Not supported |
 
 Unsupported combinations stop with a message.
 

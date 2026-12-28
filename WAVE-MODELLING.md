@@ -281,6 +281,27 @@ If the energy grows after the source has stopped, the shot runs again with firme
 
 In the last check the two grids differ. At a seabed the 2D engine changes by 3 to 5% between the same two spacings. A flat seabed is placed between two grid levels. A sloping one crosses them, so choose **Accurate** where shallow-water records matter. These checks use a software adapter, and speed on graphics cards has not been measured.
 
+### 3D waves in VTI and TTI rock
+
+Acoustic runs use two coupled stresses, across and along the symmetry axis, in an energy-stable form as in the 2D solver (Duveneck and Bakker, 2011). VTI keeps the staggered grid. TTI adds terms along the tilted axis with centred differences and eighth-order averages between nodes. With **Normal to bedding** the axis follows dips along X and Y. A constant tilt, or imported dip files, tilt it within the inline.
+
+- The axis turns upright outside the model, ahead of the absorbing nodes. Rock within 15 nodes of a source is elliptical, and epsilon is raised to delta where it is lower. The status line tells how many cells that changed.
+- These equations also carry a false, slow shear wave where epsilon exceeds delta. Every fourth step damps the rotation of momentum, which weakens it and leaves P waves almost unchanged.
+- The image uses the anisotropy of the model, smoothed like the velocity.
+- Elastic runs take VTI models. Layers inside a cell are averaged after Backus (1962), and gamma is taken equal to epsilon.
+
+| Check (`node tests/wave-volume-anisotropic.mjs`, `wave-volume-anisotropic-gpu.mjs` and `wave-volume-elastic-vti.mjs`) | Difference |
+|---|---|
+| Uniform elliptical rock with an upright, tilted or level axis, against the exact solution | 0.3 to 0.6% |
+| Epsilon 0.2, delta 0.05, axis tilted by 37° against the turned VTI record | 2.0% |
+| Late energy in uniform rock with epsilon 0.2 and delta 0.08, of the largest amplitude | Up to 0.2% |
+| Vertical time of a flat reflector, VTI / TTI | 0.1% |
+| Three slabs against one | Below 0.0001% |
+| GPU against CPU: records, images / movie frames | Below 0.0002% / 0.0005% |
+| Elastic, VTI layers with a free surface, against point sources from the 2D engine | 0.2% |
+
+Duveneck, E., and Bakker, P. M., 2011, Stable P-wave modeling for reverse-time migration in tilted TI media: Geophysics, 76, S65–S75.
+
 ### Limits of 3D
 
-Isotropic, without attenuation. Elastic waves need the GPU, up to 40 million cells and 4 trillion updates. The rest of this section is about acoustic waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows, and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.
+Without attenuation. Elastic waves are isotropic or VTI and need the GPU, up to 40 million cells and 4 trillion updates. The rest of this section is about acoustic waves. On the CPU up to 40 million cells and 600 billion cell updates. On the GPU up to 100 million cells, as far as its largest buffer allows (40% of that number in anisotropic rock), and 20 trillion updates. Energy at 2.5 times the peak frequency sets the grid, so twice the frequency takes about sixteen times as long. The browser needs WebAssembly vector support. The kernel is generated from `src/volume-kernel.c` with `node scripts/build-wave-kernel.mjs`.

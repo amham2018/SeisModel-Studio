@@ -96,7 +96,7 @@ async function volumeGPUOpen(){
  return gpu;
 }
 // Largest grid this GPU can hold, in cells with edges.
-const volumeGPUCells=gpu=>Math.min(volumeGPULimits.cells,Math.floor(gpu.most/8));
+const volumeGPUCells=(gpu,aniso=false)=>Math.min(volumeGPULimits.cells,Math.floor(gpu.most/(aniso?20:8)));
 
 // Buffers, transfers and the time loop, for one plan.
 function volumeGPUTools(gpu,p){
@@ -117,7 +117,7 @@ function volumeGPUTools(gpu,p){
     const s=plan(t),[i0,i1,j0,j1,k0,k1]=s.box||[0,X,0,Y,0,Z],o=n*64;ints.set([i0,j0,k0,s.sample||0,i1,j1,k1,s.frame||0],o);floats.set([s.amp||0,s.frac||0,s.now||0,0],o+8);pass.setBindGroup(1,stepGroup,[n*256]);
     const run=(name,...size)=>{const q=stage(name);pass.setPipeline(q.pipeline);pass.setBindGroup(0,q.group);pass.dispatchWorkgroups(...size)},line=n=>[Math.min(65535,Math.ceil(n/64)),Math.ceil(n/4194240)],box=[Math.ceil((k1-k0)/16),Math.ceil((j1-j0)/4),Math.ceil((i1-i0)/4)],go=list=>{for(const [name,size] of list)run(name,...(size==='box'?box:size==='model'?[Math.ceil(nz/16),Math.ceil(ny/4),Math.ceil(nx/4)]:Array.isArray(size)?size:line(size)))};
     go(s.before||[]);if(s.still)continue;
-    wave(run,box);go(s.after||[]);
+    wave(run,box,t);go(s.after||[]);
    }
    pass.end();device.queue.writeBuffer(steps,0,data,0,count*256);device.queue.submit([c.finish()]);const done=device.queue.onSubmittedWorkDone();if(waiting)await waiting;waiting=done;
    check();if(gpu.lost)throw Error(gpu.lost);progress(t);const now=performance.now(),spent=now-last;last=now;block=Math.max(1,Math.min(256,Math.round(block*Math.max(.5,Math.min(2,60/Math.max(1,spent))))));
@@ -129,30 +129,35 @@ function volumeGPUTools(gpu,p){
  return {make,free1,put,close,alive,fetch,wipe,march,cone};
 }
 // vp, rho: whole model. zero: exploding reflectors. shot() and image() take the options of volumeSlab and volumeImageSlab and return the same.
-async function volumeGPUSession(gpu,p,{vp,rho},{zero=false}={}){
- const {device}=gpu,{nx,ny,nz,X,Y,Z,dt,every,lead,ns,nt,freq,free,hx,hy,hz}=p,H=volumeLimits.halo,E=volumeLimits.edge,top=free?0:E,R=Z+2*H,S=(Y+2*H)*R,N=(X+2*H)*S,clamp=(v,n)=>v<0?0:v>=n?n-1:v,at=(i,j,k)=>(i+H)*S+(j+H)*R+k+H,W=2*E+1,M=W*(Y*Z+X*Z+X*Y),B=GPUBufferUsage;
- if(Math.max(N,M)*4>gpu.most)throw Error('This grid is too large for the GPU');
+async function volumeGPUSession(gpu,p,model,{zero=false}={}){
+ const {vp,rho}=model,aniso=!!model.eps,tilt=aniso&&!!model.ax,{device}=gpu,{nx,ny,nz,X,Y,Z,dt,every,lead,ns,nt,freq,free,hx,hy,hz}=p,H=volumeLimits.halo,E=p.edge,L0=volumeLimits.edge,top=free?0:E,R=Z+2*H,S=(Y+2*H)*R,N=(X+2*H)*S,clamp=(v,n)=>v<0?0:v>=n?n-1:v,at=(i,j,k)=>(i+H)*S+(j+H)*R+k+H,W=2*L0+1,M=W*(Y*Z+X*Z+X*Y),B=GPUBufferUsage;
+ if(Math.max(aniso?4*N:N,M+(tilt?W*X*Y:0))*4>gpu.most)throw Error('This grid is too large for the GPU');
+ const kind=aniso?'rock'+tilt:'',list=aniso?volumeRockStages(tilt):volumeGPUStages,stages=aniso?gpu[kind]||=await volumeGPUCompile(gpu,volumeRockShader(tilt),list,[3,5,9,10,11]):gpu.stages;
  const tools=volumeGPUTools(gpu,p),{make,free1,put,close,alive,fetch,wipe,march}=tools;
  try{return await alive(async()=>{
-  const fields=Array.from({length:4},()=>make(N*4)),r=make(N*4),K=make(N*4),mv=make(M*4),mp=make(M*4),uniform=make(160,B.UNIFORM|B.COPY_DST),slab=new Float32Array(S),bulk=new Float32Array(S);let vmax=0;
-  // The model goes up plane by plane, with its halo.
-  for(let i=-H;i<X+H;i++){const mi=clamp(i-E,nx);let o=0;for(let j=-H;j<Y+H;j++){const q=(mi*ny+clamp(j-E,ny))*nz;for(let k=-H;k<Z+H;k++,o++){const c=q+clamp(k-top,nz),v=zero?vp[c]/2:vp[c],d=zero?2000/v:rho[c]*1000;if(!(v>0&&d>0&&v*d<1e9))throw Error('Invalid velocity or density.');if(v>vmax)vmax=v;slab[o]=d;bulk[o]=d*v*v*dt}}device.queue.writeBuffer(r,(i+H)*S*4,slab);device.queue.writeBuffer(K,(i+H)*S*4,bulk)}
+  const parts=aniso?[tilt?4:2,3,0,3]:[1,1,1,1],fields=parts.map(n=>make(n*N*4)),r=make((aniso?4:1)*N*4),K=make(aniso?16:N*4),lean=aniso?make(tilt?2*N*4:16):null,room=M+(tilt?W*X*Y:0),mv=make(room*4),mp=make(room*4),uniform=make(192,B.UNIFORM|B.COPY_DST),slab=new Float32Array(S),bulk=new Float32Array(S);let vmax=0;
+  // The model goes up plane by plane, with its halo. Near a shot anisotropy depends on its place, so each run sends that part again.
+  const more=aniso?Array.from({length:4},()=>new Float32Array(S)):[],load=(from,to,near=null)=>{const rock=aniso?volumeRock(p,model,near):null;for(let i=from;i<to;i++){const mi=clamp(i-E,nx);let o=0;for(let j=-H;j<Y+H;j++){const q=(mi*ny+clamp(j-E,ny))*nz;for(let k=-H;k<Z+H;k++,o++){const c=q+clamp(k-top,nz),v=zero?vp[c]/2:vp[c],d=zero?2000/v/(tilt?volumeUpright(model,c):1):rho[c]*1000;if(!(v>0&&d>0&&v*d<1e9))throw Error('Invalid velocity or density.');if(v>vmax)vmax=v;slab[o]=d;bulk[o]=d*v*v*dt;if(aniso){const g=rock(i,j,k,c),[a,b,x,y]=more;a[o]=bulk[o]*g[0];b[o]=bulk[o]*g[1];x[o]=g[2];y[o]=g[3];const f=v*Math.sqrt(g[0]);if(f>vmax)vmax=f}}}const put1=(b,n,a)=>device.queue.writeBuffer(b,(n*N+(i+H)*S)*4,a);put1(r,0,slab);if(aniso){put1(r,1,bulk);put1(r,2,more[0]);put1(r,3,more[1]);if(tilt){put1(lean,0,more[2]);put1(lean,1,more[3])}}else put1(K,0,bulk)}};load(-H,X+H);let last=null;
+  const around=shot=>{if(!aniso)return;const range=s=>[Math.max(-H,s.x+E-16),Math.min(X+H,s.x+E+17)];if(last)load(...range(last));last=shot;if(shot)load(...range(shot),shot)},both=list=>aniso?list.flatMap(([k,g,c,i,j,l])=>{const q=volumeRock(p,model,last)(i,j,l,c),a=Math.fround(q[0]),b=Math.fround(q[1]);return [[k,g],[N+k,g*(a+b)/(1+b)]]}):list;
   vmax=p.vmax||vmax;
-  const edge=new Float32Array(4*(X+Y+Z)),taper=(o,count,h,start)=>{const d0=3*vmax*Math.log(1e5)/(2*E*h);for(let s=0;s<2;s++)for(let q=0;q<count;q++){const x=q+s/2,u=Math.min(1,Math.max(start?(E-x)/E:0,(x-(count-1-E))/E,0)),d=d0*u*u,f=Math.PI*freq*(1-u),b=u?Math.exp(-(d+f)*dt):0;edge[o+(2*s+1)*count+q]=b;edge[o+2*s*count+q]=u?d/(d+f)*(b-1):0}};
+  const edge=new Float32Array(4*(X+Y+Z)),taper=(o,count,h,start)=>{const d0=3*vmax*Math.log(1e5)/(2*L0*h);for(let s=0;s<2;s++)for(let q=0;q<count;q++){const x=q+s/2,u=Math.min(1,Math.max(start?(L0-x)/L0:0,(x-(count-1-L0))/L0,0)),d=d0*u*u,f=Math.PI*freq*(1-u),b=u?Math.exp(-(d+f)*dt):0;edge[o+(2*s+1)*count+q]=b;edge[o+2*s*count+q]=u?d/(d+f)*(b-1):0}};
   taper(0,X,hx,true);taper(4*X,Y,hy,true);taper(4*(X+Y),Z,hz,!free);const e=make(edge.byteLength);put(e,edge);
   const pairs=list=>{const a=new Uint32Array(Math.max(4,list.length*2)),f=new Float32Array(a.buffer);list.forEach(([k,g],i)=>{a[2*i]=k;f[2*i+1]=g});const b=make(a.byteLength);put(b,a);return b};
   const ricker=t=>(Math.PI*freq*(t+.5-lead)*dt)**2;
   const setup=(buffers,{sources=0,receivers=0,limit=0,thin=[1,1,1],wide=[1,1,1],cut=[0,0,0]})=>{
-   const head=new ArrayBuffer(160),a=new Uint32Array(head);a.set([X,Y,Z,E,S,R,free?1:0,ns,nx,ny,nz,top,sources,receivers,lead,limit,...thin,0,...wide,0,...cut,0]);new Float32Array(head).set([1/hx,1/hy,1/hz,0,2*dt/hx,2*dt/hy,2*dt/hz,0],28);put(uniform,a);
-   const b=[uniform,...fields,r,K,mv,mp,e,...buffers],groups={};return name=>groups[name]||={pipeline:gpu.stages[name].pipeline,group:device.createBindGroup({layout:gpu.stages[name].layout,entries:volumeGPUStages[name].map(binding=>({binding,resource:{buffer:b[binding]}}))})};
+   const head=new ArrayBuffer(192),a=new Uint32Array(head);a.set([X,Y,Z,E,S,R,free?1:0,ns,nx,ny,nz,top,sources,receivers,lead,limit,...thin,0,...wide,0,...cut,0]);new Float32Array(head).set([1/hx,1/hy,1/hz,0,2*dt/hx,2*dt/hy,2*dt/hz,0],28);new Float32Array(head)[31]=2*dt;new Float32Array(head).set([hx,hy,hz].map(h=>Math.sqrt(volumeLimits.calm[1])*Math.min(hx,hy,hz)/h),36);a.set([N,M],40);put(uniform,a);
+   const b=[uniform,...(aniso?[fields[0],fields[1],lean,fields[3]]:fields),r,K,mv,mp,e,...buffers],groups={};return name=>groups[name]||={pipeline:stages[name].pipeline,group:device.createBindGroup({layout:stages[name].layout,entries:list[name].map(binding=>({binding,resource:{buffer:b[binding]}}))})};
   };
-  const wave=(run,box)=>{if(free)run('mirrorP',Math.ceil(Y/8),Math.ceil(X/8));run('velocity',...box);if(free)run('mirrorV',Math.ceil(Y/8),Math.ceil(X/8));run('pressure',...box)};
+  const lid=[Math.ceil(Y/8),Math.ceil(X/8)],wave=aniso?(run,box,t)=>{
+   if(t%volumeLimits.calm[0]===0){run('curl',...box.map(n=>n+1));run('calm',...box)}if(free)run('mirrorP',...lid);if(tilt){run('lean',...box);if(free)run('mirrorA',...lid)}
+   run('velocity',...box);if(free)run('mirrorV',...lid);if(tilt){run('along',...box);if(free)run('mirrorW',...lid)}run('pressure',...box);
+  }:(run,box)=>{if(free)run('mirrorP',Math.ceil(Y/8),Math.ceil(X/8));run('velocity',...box);if(free)run('mirrorV',Math.ceil(Y/8),Math.ceil(X/8));run('pressure',...box)};
   const cone=tools.cone(vmax);
-  const point=shot=>[[at(shot.x+E,shot.y+E,shot.z+top),vp[(shot.x*ny+shot.y)*nz+shot.z]**2*dt/(hx*hy*hz)]];
+  const point=shot=>{const c=(shot.x*ny+shot.y)*nz+shot.z,q=[shot.x+E,shot.y+E,shot.z+top];return both([[at(...q),vp[c]**2*dt/(hx*hy*hz),c,...q]])};
   return {close,
    shot:({shot=null,receivers,receiverZ,frames=0,slices=null},send=()=>{},check=()=>{})=>alive(async()=>{
-    const list=shot?point(shot):[];
-    if(!shot){const sum=new Map(),low=free?1:0;for(let i=0;i<X;i++)for(let j=0;j<Y;j++){const q=(clamp(i-E,nx)*ny+clamp(j-E,ny))*nz;for(let k=Math.max(1,low);k<nz;k++){const a=vp[q+k-1]*rho[q+k-1],b=vp[q+k]*rho[q+k];if(Math.abs(b-a)>1e-6*(a+b)){const g=(b-a)/(b+a)*dt/hz;for(let e=-2;e<2;e++){const n=k+e;if(n>=low&&n<nz){const o=at(i,j,n+top);sum.set(o,(sum.get(o)||0)+g*vp[q+n]*(e===-2||e===1?-1/16:9/16))}}}}}list.push(...sum)}
+    around(shot);const list=shot?point(shot):[];
+    if(!shot){const sum=new Map(),low=free?1:0;for(let i=0;i<X;i++)for(let j=0;j<Y;j++){const q=(clamp(i-E,nx)*ny+clamp(j-E,ny))*nz;for(let k=Math.max(1,low);k<nz;k++){const a=vp[q+k-1]*rho[q+k-1]*volumeUpright(model,q+k-1),b=vp[q+k]*rho[q+k]*volumeUpright(model,q+k);if(Math.abs(b-a)>1e-6*(a+b)){const g=(b-a)/(b+a)*dt/hz;for(let e=-2;e<2;e++){const n=k+e;if(n>=low&&n<nz){const o=at(i,j,n+top),old=sum.get(o)||[o,0,q+n,i,j,n+top];old[1]+=g*vp[q+n]*(e===-2||e===1?-1/16:9/16);sum.set(o,old)}}}}}for(const q of both([...sum.values()]))list.push(q)}
     const gap=frames&&slices?Math.max(1,Math.ceil((ns-1)/frames)):0,count=gap?Math.floor((ns-1)/gap)+1:0,thin=[nx,ny,nz].map(n=>Math.max(1,Math.ceil(n/256))),wide=[nx,ny,nz].map((n,i)=>Math.ceil(n/thin[i])),[wx,wy,wz]=wide,size=wx*wz+wx*wy+wy*wz;
     const own=[pairs(list),pairs(receivers.map(([x,y])=>[at(x+E,y+E,receiverZ+top),0])),make(receivers.length*ns*4),make(16),make(16),make(16),make(count*size*4)],[,,traces,,,,movie]=own;
     try{
@@ -164,11 +169,11 @@ async function volumeGPUSession(gpu,p,{vp,rho},{zero=false}={}){
     }finally{own.forEach(free1)}
    }),
    image:({shot,receivers,receiverZ,traces,weights,mute,ghosts=null},send=()=>{},check=()=>{})=>alive(async()=>{
-    const last=(ns-1)*every,forward=lead+Math.ceil(.65*last),limit=Math.min(last,forward-lead-Math.ceil(.5/freq/dt)),share=.4,data=volumeMuted(p,receivers.map((_,n)=>n),traces,mute,ghosts);
+    around(shot);const last=(ns-1)*every,forward=lead+Math.ceil(.65*last),limit=Math.min(last,forward-lead-Math.ceil(.5/freq/dt)),share=.4,data=volumeMuted(p,receivers.map((_,n)=>n),traces,mute,ghosts);
     const own=[pairs(point(shot)),pairs(receivers.map(([x,y],n)=>[at(x+E,y+E,receiverZ+top),weights[n]*2*vp[(x*ny+y)*nz+receiverZ]*dt/hz])),make(data.byteLength),make(N*4),make(N*4),make(N*4),make(16),make(nx*ny*nz*8)];put(own[2],data);
     try{
-     wipe([...fields,mv,mp]);const stage=setup(own,{sources:1,receivers:receivers.length,limit});
-     await march(0,forward,stage,wave,t=>{const y=ricker(t);return {box:cone(shot,t),amp:(t+.5-lead)*dt*Math.exp(-y),now:t+1,after:[...(y<60?[['source',1]]:[]),['strongest','box']]}},t=>send({progress:share*t/forward}),check);
+     wipe([...fields,mv,mp]);const stage=setup(own,{sources:aniso?2:1,receivers:receivers.length,limit});
+     await march(0,forward,stage,wave,t=>{const y=ricker(t);return {box:cone(shot,t),amp:(t+.5-lead)*dt*Math.exp(-y),now:t+1,after:[...(y<60?[['source',aniso?2:1]]:[]),['strongest','box']]}},t=>send({progress:share*t/forward}),check);
      wipe([...fields,mv,mp]);
      await march(0,last,stage,wave,t=>{const s=ns-1-(t+.5)/every,j=Math.floor(s),now=last-t-1;return {sample:Math.max(0,j),frac:s-j,now:now+lead,after:[...(j>=1&&j+2<ns?[['inject',receivers.length]]:[]),...(now>=1&&now<=limit?[['gather','model']]:[])]}},t=>send({progress:share+(1-share)*t/last}),check);
      await march(0,1,stage,wave,()=>({still:true,before:[['pack','model']]}),()=>{},check);const n=nx*ny*nz,out=await fetch(own[7],n*8),num=out.subarray(0,n);for(const v of num)if(!Number.isFinite(v))throw Error('The wavefield became unstable.');

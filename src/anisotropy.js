@@ -28,25 +28,26 @@ function anisoValues(c,col,z){
  return [e,d,c.anisoTiltMode==='Constant'?c.anisoTilt*Math.PI/180:g?(c.anisoSource==='From grid'&&g.dipValues||anisoGridDip(c))[at]:anisoBedDip(c,col,z)];
 }
 // Dip from the interfaces above and below. The gentler side is used at faults.
-function anisoBedDip(c,col,z){
- if(!col.slopes){
+function anisoBedDip(c,col,z,cross=false){
+ const name=cross?'crossSlopes':'slopes';
+ if(!col[name]){
   const side=h=>{
-   const x=Math.max(0,Math.min(c.nx-1,col.x+h));if(x===col.x)return null;
-   let last=0;const b=c.regional?regionalColumn(c,x,col.y).bounds:col.history?geologyHistory.column(c,x,col.y).bounds:c.layers.map((_,k)=>(last=Math.max(last+layerGap(c),depth(c,k,x,col.y)))+c.water);
-   return b.map((v,k)=>(v-col.bounds[k])/((x-col.x)*c.dx));
+   const x=cross?col.x:Math.max(0,Math.min(c.nx-1,col.x+h)),y=cross?Math.max(0,Math.min(c.ny-1,col.y+h)):col.y;if(x===col.x&&y===col.y)return null;
+   let last=0;const b=c.regional?regionalColumn(c,x,y).bounds:col.history?geologyHistory.column(c,x,y).bounds:c.layers.map((_,k)=>(last=Math.max(last+layerGap(c),depth(c,k,x,y)))+c.water);
+   return b.map((v,k)=>(v-col.bounds[k])/(cross?(y-col.y)*c.dy:(x-col.x)*c.dx));
   },a=side(-1),b=side(1);
-  col.slopes=col.bounds.map((_,k)=>!a?b[k]:!b?a[k]:a[k]*b[k]<=0?0:Math.abs(a[k])<Math.abs(b[k])?a[k]:b[k]);
+  col[name]=col.bounds.map((_,k)=>!a?b[k]:!b?a[k]:a[k]*b[k]<=0?0:Math.abs(a[k])<Math.abs(b[k])?a[k]:b[k]);
  }
  const n=col.bounds.length;let k=0;while(k<n&&z>=col.bounds[k])k++;
- const hi=k?col.bounds[k-1]:col.water||0,s0=k?col.slopes[k-1]:0;
- return Math.atan(k===n?s0:s0+(col.slopes[k]-s0)*(z-hi)/Math.max(1,col.bounds[k]-hi));
+ const hi=k?col.bounds[k-1]:col.water||0,s0=k?col[name][k-1]:0;
+ return Math.atan(k===n?s0:s0+(col[name][k]-s0)*(z-hi)/Math.max(1,col.bounds[k]-hi));
 }
-// Dip of a velocity grid from a smoothed structure tensor on each inline.
+// Dip of a velocity grid from a smoothed structure tensor on each inline, or on each crossline for the dip along Y.
 const anisoDipCache=new WeakMap();
-function anisoGridDip(c){
- const g=c.importGrid;let dip=anisoDipCache.get(g);if(dip)return dip;
- const {nx,ny,nz,values}=g,size=nx*nz;dip=new Float32Array(values.length);
- const L=Math.max(5*g.dz,2*c.dx),rx=Math.max(1,Math.round(L/c.dx)),rz=Math.max(1,Math.round(L/g.dz));
+function anisoGridDip(c,cross=false){
+ const g=c.importGrid,held=anisoDipCache.get(g)||{},kept=cross?'y':'x';let dip=held[kept];if(dip)return dip;
+ const {nz,values}=g,nx=cross?g.ny:g.nx,ny=cross?g.nx:g.ny,step=cross?c.dy:c.dx,near=cross?g.nx*nz:nz,far=cross?nz:g.nx*nz,size=nx*nz;dip=new Float32Array(values.length);
+ const L=Math.max(5*g.dz,2*step),rx=Math.max(1,Math.round(L/step)),rz=Math.max(1,Math.round(L/g.dz));
  const blur=a=>{for(let pass=0;pass<2;pass++)for(const [lines,count,across,along,r] of [[nx,nz,nz,1,rz],[nz,nx,1,nz,rx]]){
   const row=new Float64Array(count);
   for(let i=0;i<lines;i++){
@@ -56,20 +57,27 @@ function anisoGridDip(c){
   }
  }return a;};
  for(let y=0;y<ny;y++){
-  const o=y*size,xx=new Float32Array(size),zz=new Float32Array(size),xz=new Float32Array(size);
+  const o=y*far,xx=new Float32Array(size),zz=new Float32Array(size),xz=new Float32Array(size);
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
    const k=i*nz+j,i0=Math.max(0,i-1),i1=Math.min(nx-1,i+1),j0=Math.max(0,j-1),j1=Math.min(nz-1,j+1);
-   const a=(values[o+i1*nz+j]-values[o+i0*nz+j])/((i1-i0)*c.dx),b=(values[o+i*nz+j1]-values[o+i*nz+j0])/((j1-j0)*g.dz);
+   const a=(values[o+i1*near+j]-values[o+i0*near+j])/((i1-i0)*step),b=(values[o+i*near+j1]-values[o+i*near+j0])/((j1-j0)*g.dz);
    xx[k]=a*a;zz[k]=b*b;xz[k]=a*b;
   }
   blur(xx);blur(zz);blur(xz);
   for(let k=0;k<size;k++){
    const total=xx[k]+zz[k],diff=zz[k]-xx[k],gap=Math.hypot(diff,2*xz[k]);
    // Weak or conflicting structure fades to flat.
-   dip[o+k]=total>1e-12?-.5*Math.atan2(2*xz[k],diff)*Math.min(1,2*gap/total):0;
+   dip[o+Math.floor(k/nz)*near+k%nz]=total>1e-12?-.5*Math.atan2(2*xz[k],diff)*Math.min(1,2*gap/total):0;
   }
  }
- anisoDipCache.set(g,dip);return dip;
+ held[kept]=dip;anisoDipCache.set(g,held);return dip;
+}
+// Epsilon, delta and the X and Y parts of the unit symmetry axis for 3D waves. Beds may dip along Y too. A constant tilt lies in the inline.
+function anisoAxis(c,col,z){
+ const [e,d,dip=0]=anisoValues(c,col,z),g=c.importGrid;if(c.anisoMode!=='TTI'||!e&&!d)return [e,d,0,0];
+ if(c.anisoTiltMode==='Constant'||c.ny<2||g&&c.anisoSource==='From grid'&&g.dipValues)return [e,d,-Math.sin(dip),0];
+ const a=Math.tan(dip),b=Math.tan(g?anisoGridDip(c,true)[(Math.max(0,Math.min(g.ny-1,Math.round(col.y)))*g.nx+Math.max(0,Math.min(g.nx-1,Math.round(col.x))))*g.nz+Math.max(0,Math.min(g.nz-1,Math.floor(z/g.dz+1e-9)))]:anisoBedDip(c,col,z,true)),m=Math.hypot(1,a,b);
+ return [e,d,-a/m,-b/m];
 }
 // Vertical P velocity relative to the axis velocity, with the pseudo-acoustic dispersion relation.
 function anisoVertical(c,col,z){

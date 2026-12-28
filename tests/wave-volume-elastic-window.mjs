@@ -17,4 +17,8 @@ assert(r.parts===4&&r.length===r.want&&r.z===0&&r.frames>30&&r.image&&!r.box);as
 const shot=()=>p.evaluate(()=>$('w3InX').toDataURL()),one=await shot();await set({w3Part:1});const two=await shot();await set({w3Part:2});assert(one!==two&&two!==await shot());
 const [file]=await Promise.all([p.waitForEvent('download'),p.click('#w3Segy')]);assert.equal(file.suggestedFilename(),'wave3d_shot_x.sgy');
 if(process.env.SHOT){await set({w3Part:1,w3Frame:24});await p.locator('#waveVolume').screenshot({path:process.env.SHOT})}
+// VTI rock changes the elastic record. An acoustic TTI shot runs on the GPU as well.
+const keep=await p.evaluate(()=>{window.before=studioWaveVolume.result.records[0].slice();return true}),again=async(mode,more)=>{await p.click('#w3Close');await set({anisoMode:mode,anisoSource:'Uniform',anisoEps:.2,anisoDelta:.08});await idle();await p.evaluate(()=>studioWaveVolume.open());await set({w3Device:'GPU',w3Freq:4,w3Record:.4,w3Accuracy:'Fast',w3Depth:400,w3GX:50,w3GY:50,w3SZ:0,w3RZ:0,...more});await p.click('#w3Run');await p.waitForFunction(()=>$('w3Stop').hidden);return status()};
+assert(keep);assert.match(await again('VTI',{w3Physics:'elastic',w3Source:'force'}),/^Elastic 3D shot .* on the GPU\.$/);const change=await p.evaluate(()=>{const a=studioWaveVolume.result.records[0];if(a.length!==before.length)return -1;let e=0,q=0;a.forEach((v,i)=>{e+=(v-before[i])**2;q+=v*v});return Math.sqrt(e/q)});console.log('VTI against isotropic',change);assert(change>.02&&change<2);
+assert.match(await again('TTI',{w3Physics:'acoustic',w3Free:'on'}),/^3D shot .* on the GPU\.$/);
 await set({w3Mode:'zero'});assert(await p.isHidden('#w3Physics'));assert.deepEqual(errors,[]);await browser.close();console.log('3D elastic window passed');

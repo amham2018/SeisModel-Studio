@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.26.0 — VTI and TTI in the 3D wave equation
+
+- **3D wave equation** now works in VTI and TTI models: acoustic shots, surveys, zero-offset volumes and movies, on the CPU and the GPU. Before, it stopped with a message.
+- With **Normal to bedding** the symmetry axis follows dips along both X and Y.
+- **Image the shots** uses the anisotropy of the model, smoothed like the velocity.
+- 3D elastic waves work in VTI models. TTI is for acoustic waves only.
+- Records in uniform elliptical rock are within 0.6% of the exact solution for any axis. Elastic records over VTI layers are within 0.3% of point sources from the 2D engine.
+- On the CPU, VTI takes about 1.4 times and TTI about 4 times as long as isotropic rock.
+
 ## v10.25.0 — TTI in prestack gathers
 
 - **Prestack gathers** now work in TTI models, for PP and PS, in angle and offset. Before, they stopped with a message.

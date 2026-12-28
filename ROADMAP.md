@@ -1,12 +1,11 @@
 # SeisModel Studio — development roadmap
 
-## After v10.25
+## After v10.26
 
 | Priority | Next development |
 |---|---|
-| 1 | Every model in the command line |
-| 2 | Fault sticks picked on real sections, and faults of the model fitted to them |
-| 3 | Anisotropy and attenuation in 3D waves |
+| 1 | Attenuation in 3D waves |
+| 2 | TTI in 3D elastic waves |
 
 The sections below are the history of earlier versions.
 

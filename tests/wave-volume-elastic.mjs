@@ -33,19 +33,19 @@ const cases={
   return rows;
  },
  // Sum over receivers across the line, for a model that does not change along it.
- async line(sea){
-  const at=sea?z=>z<102?[1500,0,1000]:z<200?[2000,800,2000]:[2800,1500,2300]:z=>z<110?[1800,900,1900]:[2800,1500,2300],slow=sea?800:900,type=sea?'explosion':'force',freq=sea?6:7,record=sea?.24:.3;
-  const q=volumePlan({width:sea?264:384,length:sea?1224:600,depth:264,dx:12,dy:12,vmin:slow,vmax:2850,freq,record,sample:4,accuracy:'Balanced',free:true,seabed:sea?102:0,limits:volumeElasticLimits}),N=q.nx*q.ny*q.nz,m=volumeElasticModel(N);for(let i=0;i<q.nx*q.ny;i++)volumeElasticColumn(m,i*q.nz,q.nz,q.hz,at);
+ async line(sea,vti){
+  const at=vti?z=>z<110?[1800,900,1900,.2,.08,.2]:[2800,1500,2300,.1,.12,.1]:sea?z=>z<102?[1500,0,1000]:z<200?[2000,800,2000]:[2800,1500,2300]:z=>z<110?[1800,900,1900]:[2800,1500,2300],slow=sea?800:900,fast=vti?3150:2850,type=sea?'explosion':'force',freq=sea?6:7,record=sea?.24:.3;
+  const q=volumePlan({width:sea?264:384,length:sea?1224:600,depth:264,dx:12,dy:12,vmin:slow,vmax:fast,freq,record,sample:4,accuracy:'Balanced',free:true,seabed:sea?102:0,limits:volumeElasticLimits}),N=q.nx*q.ny*q.nz,m=volumeElasticModel(N);for(let i=0;i<q.nx*q.ny;i++)volumeElasticColumn(m,i*q.nz,q.nz,q.hz,at);
   const xs=(sea?[.4,.6,.8]:[.35,.55,.75]).map(v=>Math.round(v*q.nx)),sz=sea?2:0,rz=sea?Math.floor(102/q.hz)-1:0,receivers=xs.flatMap(i=>Array.from({length:q.ny},(_,j)=>[i,j])),shot={x:Math.round(.15*q.nx),y:q.ny>>1,z:sz,type},S=await volumeElasticSession(gpu,q,m),r=await S.shot({shot,receivers,receiverZ:rz});S.close();
-  const w=wavePlan({width:sea?264:384,depth:264,dx:20,vmin:slow,vmax:2850,freq,record,sample:4,side:300,free:true,elastic:true});w.elastic=true;
+  const w=wavePlan({width:sea?264:384,depth:264,dx:20,vmin:slow,vmax:fast,freq,record,sample:4,side:300,free:true,elastic:true});w.elastic=true;
   // Depths of source and receivers must fall on nodes. Three times finer keeps the seabed between two of them.
-  const k=sea?3:Math.max(1,Math.round(q.hz/w.hz));w.hz=q.hz/k;w.nz=(q.nz-1)*k+1;const stable=.85/(2850*1.2863*Math.hypot(1/w.h,1/w.hz));w.every=Math.ceil(.004/stable);w.dt=.004/w.every;w.lead=Math.ceil(1.5/freq/w.dt);w.nt=w.lead+(w.ns-1)*w.every;w.cells=w.nx*w.nz;
-  const place=i=>w.pad+i*q.hx/w.h,flat=elasticModel(w,(i,z)=>elasticMaterial(...at(z))),two=waveSolveElastic(w,flat,{shot:{x:place(shot.x),z:sz*k,type},receivers:xs.map(i=>({x:place(i),z:rz*k}))});
+  const k=sea?3:Math.max(1,Math.round(q.hz/w.hz));w.hz=q.hz/k;w.nz=(q.nz-1)*k+1;const stable=.85/(fast*1.2863*Math.hypot(1/w.h,1/w.hz));w.every=Math.ceil(.004/stable);w.dt=.004/w.every;w.lead=Math.ceil(1.5/freq/w.dt);w.nt=w.lead+(w.ns-1)*w.every;w.cells=w.nx*w.nz;
+  const place=i=>w.pad+i*q.hx/w.h,rock=([a,b,r,eps,delta])=>vti?elasticMaterial(a,b,r,{eps,delta,dip:0}):elasticMaterial(a,b,r),flat=elasticModel(w,(i,z)=>rock(at(z))),two=waveSolveElastic(w,flat,{shot:{x:place(shot.x),z:sz*k,type},receivers:xs.map(i=>({x:place(i),z:rz*k}))});
   const ends=j=>Math.sin(Math.PI/2*Math.min(1,(Math.min(j,q.ny-1-j)+.5)/(q.ny/5)))**2,rows=[],sum=new Float32Array(xs.length*q.ns);
   ['Pressure','Vertical','Along X'].forEach((name,c)=>{if(name==='Pressure'&&!rz)return;sum.fill(0);xs.forEach((_,a)=>{for(let j=0;j<q.ny;j++){const o=(c*receivers.length+a*q.ny+j)*q.ns;for(let t=0;t<q.ns;t++)sum[a*q.ns+t]+=r.traces[o+t]*q.hy*ends(j)}});rows.push([name+(sea?', seabed':', free surface'),far(sum,two.traces.subarray(c*xs.length*q.ns,(c+1)*xs.length*q.ns)),.06])});
   // Point sources from 2D runs give the 3D record on the line itself. Source and receivers lie a cell or two from the surface and
   // the seabed, where both engines depend on the spacing, so these runs use the spacing of the 3D grid.
-  {const pp={...w,point:true,h:q.hx,hz:q.hz,nx:2*w.pad+q.nx,nz:q.nz};pp.cells=pp.nx*pp.nz;const place=i=>w.pad+i,k=1,c0=wavePointPlan({elastic:true,vmin:slow,vmax:2850,freq,record}),model=elasticModel(pp,(i,z)=>elasticMaterial(...at(z))),signature=wavePointSource(pp,type==='force'),n=xs.length,ns=q.ns,on=new Float32Array(3*n*ns),mine=new Float32Array(n*ns);
+  {const pp={...w,point:true,h:q.hx,hz:q.hz,nx:2*w.pad+q.nx,nz:q.nz};pp.cells=pp.nx*pp.nz;const place=i=>w.pad+i,k=1,c0=wavePointPlan({elastic:true,vmin:slow,vmax:fast,freq,record}),model=elasticModel(pp,(i,z)=>rock(at(z))),signature=wavePointSource(pp,type==='force'),n=xs.length,ns=q.ns,on=new Float32Array(3*n*ns),mine=new Float32Array(n*ns);
    c0.fades.forEach((fade,i)=>waveSolveElastic({...pp,fade},model,{shot:{x:place(shot.x),z:sz*k,type},receivers:xs.map(i=>({x:place(i),z:rz*k})),signature}).traces.forEach((v,j)=>{on[j]+=c0.weights[i]*v}));
    ['Pressure','Vertical','Along X'].forEach((name,c)=>{if(name==='Pressure'&&!rz)return;xs.forEach((_,a)=>mine.set(r.traces.subarray((c*receivers.length+a*q.ny+shot.y)*ns,(c*receivers.length+a*q.ny+shot.y+1)*ns),a*ns));rows.push([name+', '+c0.fades.length+' runs in 2D',far(on.subarray(c*n*ns,(c+1)*n*ns),mine),sea?.03:.01])});}
   const across=r.traces.subarray(3*receivers.length*q.ns);sum.fill(0);let most=0;xs.forEach((_,a)=>{for(let j=0;j<q.ny;j++)for(let t=0;t<q.ns;t++){const v=across[(a*q.ny+j)*q.ns+t];sum[a*q.ns+t]+=v;most=Math.max(most,Math.abs(v))}});rows.push(['Across the line it cancels',Math.max(...sum.map(Math.abs))/most,.01],['Edges stay at level',r.level,.5]);return rows;
@@ -53,7 +53,7 @@ const cases={
 const go=async name=>{
  const p=await browser.newPage();p.on('pageerror',e=>console.log(e.message));p.on('console',m=>m.type()!=='error'&&console.log(m.text().slice(0,900)));await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));await p.goto('http://localhost/');
  if(!await p.evaluate(async()=>!!await navigator.gpu?.requestAdapter())){assert(!process.env.REQUIRE_WEBGPU,'WebGPU is required');return null}
- await p.addScriptTag({content:code+"\nconst far=(a,b)=>{let e=0,q=0;a.forEach((x,i)=>{e+=(x-b[i])**2;q+=b[i]*b[i]});return Math.sqrt(e/q)};let gpu;const cases={"+Object.values(cases).map(f=>f.toString()).join(',')+"};const go=async n=>{gpu=await volumeGPUOpen();const t=performance.now(),r=n==='land'||n==='sea'?await cases.line(n==='sea'):await cases[n]();console.log(n+' '+((performance.now()-t)/1000).toFixed(1)+' s');return r}"});
+ await p.addScriptTag({content:code+"\nconst far=(a,b)=>{let e=0,q=0;a.forEach((x,i)=>{e+=(x-b[i])**2;q+=b[i]*b[i]});return Math.sqrt(e/q)};let gpu;const cases={"+Object.values(cases).map(f=>f.toString()).join(',')+"};const go=async n=>{gpu=await volumeGPUOpen();const t=performance.now(),r=['land','sea','vti'].includes(n)?await cases.line(n==='sea',n==='vti'):await cases[n]();console.log(n+' '+((performance.now()-t)/1000).toFixed(1)+' s');return r}"});
  return p.evaluate(n=>go(n),name);
 };
 const all=[];for(const n of names)all.push(await go(n));if(all.some(r=>!r))console.log('No WebGPU adapter, elastic GPU test skipped');else{let bad=0;for(const [name,v,limit] of all.flat()){console.log(name.padEnd(36),(100*v).toFixed(2)+' %',v<limit?'':'TOO FAR');if(!(v<limit))bad++}assert(!bad);console.log('3D elastic waves on the GPU passed')}

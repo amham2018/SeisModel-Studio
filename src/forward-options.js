@@ -52,24 +52,31 @@ function engineMigrationLine(line,g,o){
 }
 // Velocity and density of columns from..to−1 on the grid of the 3D wave equation. Where the two ends of a cell differ, the cell
 // takes the harmonic mean modulus and the mean density, so thin beds keep their time and strength.
+let engineGridHeld=null;
 function engineGridJob(c,p,from,to){
+ // One copy of the model serves a whole run, so dips of a velocity grid are found once per worker.
+ const aniso=anisotropic(c);if(aniso&&p.run!==undefined){if(engineGridHeld?.run!==p.run)engineGridHeld={run:p.run,c};c=engineGridHeld.c}
  if(p.elastic){
-  const m=Object.fromEntries(['c11','c13','c33','c66','c55','rho','rhoz'].map(k=>[k,new Float32Array((to-from)*p.rows*p.nz)])),fit=(v,n)=>Math.max(0,Math.min(n-1,v)),grid=c.importGrid;let o=0;
+  const m=Object.fromEntries(['c11','c13','c33','c66','c55','rho','rhoz'].map(k=>[k,new Float32Array((to-from)*p.rows*p.nz)])),fit=(v,n)=>Math.max(0,Math.min(n-1,v)),grid=c.importGrid,rock=(q,col)=>{const [e,d]=anisoValues(c,col,q);return [e,d,e]};// Gamma is taken equal to epsilon, as in most shales.
+ let o=0;
   for(let i=from;i<to;i++)for(let j=0;j<p.rows;j++,o+=p.nz){
    const x=fit((p.x0+i*p.hx)/c.dx,c.nx),y=c.ny>1?fit((p.y0+j*p.hy)/c.dy,c.ny):0,col=grid?{x,y}:earthColumn(c,x,y);
-   volumeElasticColumn(m,o,p.nz,p.hz,z=>{const q=Math.min(p.depth,z),[v,r]=earthMaterial(c,col,q);return [v,grid&&!grid.vsValues&&Math.abs(v-1500)<30?0:earthShear(c,col,q,v),1000*r]});
+   volumeElasticColumn(m,o,p.nz,p.hz,z=>{const q=Math.min(p.depth,z),[v,r]=earthMaterial(c,col,q);return [v,grid&&!grid.vsValues&&Math.abs(v-1500)<30?0:earthShear(c,col,q,v),1000*r,...(aniso?rock(q,col):[])]});
   }
   return m;
  }
+ const extra=aniso?Object.fromEntries(['eps','delta',...(p.tilt?['ax','ay']:[])].map(k=>[k,new Float32Array((to-from)*p.rows*p.nz)])):{},names=Object.keys(extra),raised=new Float64Array(1),mean=new Float64Array(4);
  const vp=new Float32Array((to-from)*p.rows*p.nz),rho=new Float32Array(vp.length),fit=(v,n)=>Math.max(0,Math.min(n-1,v));let o=0;
  for(let i=from;i<to;i++)for(let j=0;j<p.rows;j++){
-  const x=fit((p.x0+i*p.hx)/c.dx,c.nx),y=c.ny>1?fit((p.y0+j*p.hy)/c.dy,c.ny):0,col=c.importGrid?{x,y}:earthColumn(c,x,y),at=z=>earthMaterial(c,col,Math.max(0,Math.min(p.depth,z)));let a=at(-.5*p.hz);
+  const x=fit((p.x0+i*p.hx)/c.dx,c.nx),y=c.ny>1?fit((p.y0+j*p.hy)/c.dy,c.ny):0,col=c.importGrid?{x,y}:earthColumn(c,x,y),at=z=>{const q=Math.max(0,Math.min(p.depth,z)),m=earthMaterial(c,col,q);return aniso?[m[0],m[1],...anisoAxis(c,col,q)]:m};let a=at(-.5*p.hz);
   for(let k=0;k<p.nz;k++,o++){
-   const b=at((k+.5)*p.hz),same=a[0]===b[0]&&a[1]===b[1],n=same?1:6;let soft=0,mass=0;for(let q=0;q<n;q++){const [v,r]=at((k+(q+.5)/n-.5)*p.hz);soft+=1/(r*v*v);mass+=r}
+   const b=at((k+.5)*p.hz),same=a[0]===b[0]&&a[1]===b[1]&&a[2]===b[2]&&a[3]===b[3],n=same?1:6;let soft=0,mass=0;mean.fill(0);for(let q=0;q<n;q++){const m=at((k+(q+.5)/n-.5)*p.hz),[v,r]=m;soft+=1/(r*v*v);mass+=r;for(let e=0;e<names.length;e++)mean[e]+=m[2+e]/n}
    rho[o]=mass/n;vp[o]=n/Math.sqrt(soft*mass);a=b;
+   // The acoustic equations need epsilon no smaller than delta.
+   if(aniso){if(mean[0]<mean[1]-1e-6)raised[0]++;mean[0]=Math.max(mean[0],mean[1]);for(let e=0;e<names.length;e++)extra[names[e]][o]=mean[e]}
   }
  }
- return {vp,rho};
+ return aniso?{vp,rho,...extra,raised}:{vp,rho};
 }
 // Depth that the latest reflections reach with the migration velocity. A higher velocity carries them into deeper, faster layers.
 function engineReach(c,o,s){

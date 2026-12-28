@@ -1,16 +1,26 @@
-// 3D elastic waves on the GPU: isotropic solids and water, velocity and stress on the standard staggered grid,
+// 3D elastic waves on the GPU: isotropic and VTI solids and water, velocity and stress on the standard staggered grid,
 // eighth order in space and second in time, with the free surface, layer averages and absorbing edges of the 2D elastic engine.
 const volumeElasticLimits={cells:4e7,work:4e12,edge:14,fields:['c11','c13','c33','c66','c55','rho','rhoz']};
-// Long-wave equivalent of horizontal isotropic layers (Backus, 1962). rows: [vp, vs, density in kg/m³].
+// Long-wave equivalent of horizontal layers (Backus, 1962). rows: [vp, vs, density in kg/m³], and for VTI rock also epsilon, delta and gamma.
 // Returns c11, c13, c33, c66, c55 and density.
 function volumeElasticAverage(rows){
+ if(rows.some(r=>r[3]||r[4]||r[5]))return volumeElasticLayers(rows);
  const n=rows.length;let a=0,b=0,c=0,d=0,e=0,m=0;
  for(const [vp,vs,r] of rows){if(!(vp>0&&r>0&&vs>=0&&vp*vp>4/3*vs*vs))throw Error('Vs is not physical for elastic waves (Vp '+Math.round(vp)+', Vs '+Math.round(vs)+' m/s).');const M=r*vp*vp,u=r*vs*vs,l=M-2*u;a+=4*u*(l+u)/M;b+=l/M;c+=1/M;d+=u;e+=u?1/u:Infinity;m+=r}
  const c33=n/c,c13=b/n*c33;return [a/n+c13*c13/c33,c13,c33,d/n,n/e,m/n];
 }
+function volumeElasticLayers(rows){
+ const n=rows.length;let a=0,b=0,c=0,d=0,e=0,m=0;
+ for(const [vp,vs,r,eps=0,delta=0,gamma=0] of rows){
+  const M=r*vp*vp,u=r*vs*vs,A=M*(1+2*eps),h=u*(1+2*gamma),q=(M-u)*(M*(1+2*delta)-u),F=Math.sqrt(q)-u;
+  if(!(vp>0&&r>0&&vs>=0&&vp*vp>4/3*vs*vs&&q>=0&&h>=0&&(A-h)*M-F*F>-1e-6*M*M))throw Error('The anisotropy is not physical for elastic waves (Vp '+Math.round(vp)+', Vs '+Math.round(vs)+' m/s, epsilon '+Number(eps.toFixed(3))+', delta '+Number(delta.toFixed(3))+', gamma '+Number(gamma.toFixed(3))+').');
+  a+=A-F*F/M;b+=F/M;c+=1/M;d+=h;e+=u?1/u:Infinity;m+=r;
+ }
+ const c33=n/c,c13=b/n*c33;return [a/n+c13*c13/c33,c13,c33,d/n,n/e,m/n];
+}
 // Fills one column of the seven arrays. at(z) gives [vp, vs, density]. c55 and rhoz belong half a cell below the node.
 function volumeElasticColumn(m,o,nz,hz,at,parts=4){
- const all=[],key=[];for(let q=0;q<parts*nz+parts;q++){const r=at(Math.max(0,(q+.5-parts/2)/parts*hz));all.push(r);key.push(q&&r[0]===all[q-1][0]&&r[1]===all[q-1][1]&&r[2]===all[q-1][2])}
+ const all=[],key=[];for(let q=0;q<parts*nz+parts;q++){const r=at(Math.max(0,(q+.5-parts/2)/parts*hz));all.push(r);key.push(q&&r.every((v,i)=>v===all[q-1][i]))}
  const mean=from=>volumeElasticAverage(key.slice(from+1,from+parts).every(Boolean)?[all[from]]:all.slice(from,from+parts));
  for(let k=0;k<nz;k++,o++){const a=mean(k*parts),b=mean(k*parts+parts/2);m.c11[o]=a[0];m.c13[o]=a[1];m.c33[o]=a[2];m.c66[o]=a[3];m.rho[o]=a[5];m.c55[o]=b[4];m.rhoz[o]=b[5]}
 }

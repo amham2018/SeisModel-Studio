@@ -8,7 +8,7 @@ return {engineNames,engineUnmigrated,engineOptions,enginePlan,engineCompute,engi
 const forwardEngines=engineLibrary(),{engineNames,engineUnmigrated}=forwardEngines;
 @@SEIS_INCLUDE:src/forward-gpu.js@@
 function engineWorkerSource(){
- return workerSource()+'\nconst waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';const forwardKernel='+JSON.stringify(forwardKernel)+';'+[waveCompiled,waveTimeCorrection,waveTaps,waveReceivers,waveSolve,...(typeof volumeElasticColumn==='function'?[volumeElasticAverage,volumeElasticColumn]:[]),engineLibrary].map(String).join('\n')+
+ return workerSource()+'\nconst waveLimits='+JSON.stringify(waveLimits)+';const waveKernel='+JSON.stringify(waveKernel)+';const forwardKernel='+JSON.stringify(forwardKernel)+';'+[waveCompiled,waveTimeCorrection,waveTaps,waveReceivers,waveSolve,...(typeof volumeElasticColumn==='function'?[volumeElasticAverage,volumeElasticLayers,volumeElasticColumn]:[]),engineLibrary].map(String).join('\n')+
  ';const {engineJob}=engineLibrary();const held=new Map();self.onmessage=({data:m})=>{try{if(m.context){held.clear();held.set(m.run,m.context);}const a={...m.args,...held.get(m.run)};let last=0;const r=engineJob(m.kind,a,v=>{const t=performance.now();if(t-last>80){last=t;self.postMessage({id:m.id,progress:v});}});const move=Object.values(r).filter(v=>ArrayBuffer.isView(v)).map(v=>v.buffer);self.postMessage({id:m.id,result:r},[...new Set(move)]);}catch(e){self.postMessage({id:m.id,error:e.message});}};';
 }
 // Workers stay alive between runs, so their traveltime tables and line models can be reused.
