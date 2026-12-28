@@ -284,18 +284,18 @@ function waveReflectors(vp,rho,nx,nz,vertical=null){
 }
 
 // SEG-Y Rev 1, big-endian IEEE. Each trace: {data, ffid, channel, offset, sx, sy, gx, gy, sourceDepth, receiverDepth, cdp, il}.
-function waveSegy(traces,ns,sample,lines){
+function waveSegy(traces,ns,sample,lines,first=0){
  const stride=240+4*ns,b=new ArrayBuffer(3600+traces.length*stride),v=new DataView(b),bytes=new Uint8Array(b),u=Math.round(sample*1000);
  for(let i=0;i<40;i++){const line=('C'+String(i+1).padStart(2,'0')+' '+(i===39?'END TEXTUAL HEADER':lines[i]||'')).padEnd(80).slice(0,80);for(let j=0;j<80;j++)bytes[i*80+j]=line.charCodeAt(j)&127;}
  v.setInt16(3212,Math.min(32767,traces.length));v.setUint16(3216,u);v.setUint16(3220,ns);v.setInt16(3224,5);v.setInt16(3254,1);v.setUint16(3500,256);v.setInt16(3502,1);
  const i32=(p,x)=>v.setInt32(p,Math.round(x));
  traces.forEach((t,i)=>{
   const o=3600+i*stride;
-  i32(o,i+1);i32(o+4,i+1);i32(o+8,t.ffid);i32(o+12,t.channel);i32(o+20,t.cdp);v.setInt16(o+28,t.id||1);
+  i32(o,first+i+1);i32(o+4,first+i+1);i32(o+8,t.ffid);i32(o+12,t.channel);i32(o+20,t.cdp);v.setInt16(o+28,t.id||1);
   i32(o+36,t.offset);i32(o+40,-t.receiverDepth*100);i32(o+48,t.sourceDepth*100);v.setInt16(o+68,-100);v.setInt16(o+70,-100);
   i32(o+60,(t.sourceWater||0)*100);i32(o+64,(t.receiverWater||0)*100);
   [t.sx,t.sy,t.gx,t.gy].forEach((x,j)=>i32(o+72+4*j,x*100));v.setInt16(o+88,1);
-  v.setUint16(o+114,ns);v.setUint16(o+116,u);i32(o+180,(t.sx+t.gx)*50);i32(o+184,(t.sy+t.gy)*50);i32(o+188,t.il);i32(o+192,t.cdp);
+  v.setUint16(o+114,ns);v.setUint16(o+116,u);i32(o+180,(t.sx+t.gx)*50);i32(o+184,(t.sy+t.gy)*50);i32(o+188,t.il);i32(o+192,t.xl??t.cdp);
   for(let j=0;j<ns;j++)v.setFloat32(o+240+4*j,t.data[j]);
  });
  return b;

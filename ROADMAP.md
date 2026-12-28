@@ -1,11 +1,13 @@
 # SeisModel Studio — development roadmap
 
-## After v10.27
+## After v10.28
 
 | Priority | Next development |
 |---|---|
-| 1 | Attenuation in 3D waves |
-| 2 | TTI in 3D elastic waves |
+| 1 | CDP gathers sorted from ray-based and wave-equation shots |
+| 2 | Prestack gathers for 3D surveys |
+| 3 | Attenuation in 3D waves |
+| 4 | TTI in 3D elastic waves |
 
 The sections below are the history of earlier versions.
 

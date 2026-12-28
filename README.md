@@ -1,4 +1,4 @@
-# SeisModel Studio 10.27.0
+# SeisModel Studio 10.28.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -148,6 +148,12 @@ To compare windows, press **S** or the spectrum button above the section and dra
 - Phase is relative to time zero of a wavelet, and otherwise to the envelope peak or the window start. For several traces it is the phase of their average.
 
 ![Spectrum window open over the well tie](docs/v10/well-tie-spectrum.png)
+
+### Prestack line
+
+**Interpretation → Prestack line** models a gather for each midpoint of a line, corrects its moveout and makes near, mid and far stacks, intercept, gradient and fluid factor. Click the section to open a gather. Gathers, sections and the AVO table can be saved as SEG-Y and CSV. Each gather uses level layers below its midpoint, so dips, diffractions and multiples are left out.
+
+![Prestack line window: full stack, a corrected gather, gathers along the line and the intercept–gradient crossplot](docs/v10/prestack-line.png)
 
 ### Windows
 

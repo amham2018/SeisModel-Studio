@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.28.0 — Prestack line
+
+- New **Prestack line** window (Interpretation → Prestack line): a PP or PS gather for each midpoint of a line, in offset or angle, on every earth model with VTI and TTI. It runs on all processor cores and tells the number of traces, the file size and the run time before you start.
+- Moveout correction with the exact times of the model or a hyperbola, stretch mute, and near, mid and far angle stacks. New ranges and mutes use the gathers in memory.
+- Sections of the full stack, near, mid, far, far minus near, intercept, gradient and fluid factor. Click one to open its gather and follow the reflector in the intercept–gradient crossplot.
+- Saves gathers before or after correction (SEG-Y with CDP, inline, crossline and offset), sections (SEG-Y), the AVO table (CSV) and the picture. In browsers that can write to a chosen file, large lines are written gather by gather.
+- Each gather uses level layers below its midpoint. Dips, diffractions and multiples are left out.
+- Fixed the missing icon of the SEG-Y tools button.
+
 ## v10.27.0 — View settings on every display
 
 - **Right click → View settings** works on every seismic and velocity display, in every tab and window. The settings unfold above the display and change it at once.

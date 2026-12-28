@@ -81,7 +81,7 @@ for(const [i,name,ico] of [[6,'Processing','wave'],[9,'Interpretation','pick'],[
 }
 button(models,"wsWave","Wave equation","wave",()=>{},true);
 button(tools,"wsScience","Scientific lab","lab",()=>window.studioModelLab.open(),true);
-button(tools,"wsSegy","SEG-Y tools","seismic",()=>by("scienceLab").showModal(),true);
+button(tools,"wsSegy","SEG-Y tools","wave",()=>by("scienceLab").showModal(),true);
 button(tools,'wsQC','Advanced QC','qc',()=>by('openQuality').click(),true);
 button(data,'wsSeismic','Seismic section','wave',()=>layout('seismic'),true);
 button(data,'wsEarth','Earth model','layers',()=>layout('earth'),true);

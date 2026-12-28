@@ -59,9 +59,7 @@ function strongest(){
 }
 e('pre46Interface').addEventListener('input',reflector);
 function pre46WorkerSource() {
-    return 'const rayShapeOut=new Float64Array(5),pre46Turns=new WeakMap(),'+Object.entries({rayMul,rayAdd,rayTimes,rayOver}).map(([k,f])=>k+'='+f).join(',')+';\n'+[elasticSolve,elasticCoefficients,anisoReflection,pre46Medium,pre46Slowness,pre46Phase,pre46Tilted,pre46Turn,pre46Wave,pre46Ray,pre46OffsetRay,pre46TiltedOffset,pre46Anisotropic,pre46Reflect,
-        rayShape,rayBent,rayStiffness,rayWave,rayWaves,raySolve,rayBorn,rayRockCoefficients,
-        sinc,waveSourceActive,waveBubblePeriod,waveSource,waveSourceValidate,waveStandard,waveSamples,waveSpec,waveTable,waveClosed,qFFT,waveValue,waveHalf,pre46Gather].map(f=>f.toString()).join('\n') +
+    return pre46WorkerFunctions() +
         "\nself.onmessage=e=>{const {interfaces,opts,wave,first,end}=e.data;" +
         "try{const g=pre46Gather(interfaces,opts,wave,first,end);self.postMessage({g},[g.arr.buffer]);}" +
         "catch(err){self.postMessage({error:err.message});}};";
