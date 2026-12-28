@@ -30,6 +30,8 @@ const windows=async()=>{
  const box=()=>p.locator('#viewSettings').boundingBox(),a=await box(),c=await p.locator('#tlOutput').boundingBox();assert(a.x>=0&&a.y>=0&&a.y+a.height<=c.y+1,'Above its display');
  const h=await p.locator('#viewSettings header').boundingBox();await p.mouse.move(h.x+60,h.y+10);await p.mouse.down();await p.mouse.move(h.x+100,h.y+110,{steps:3});await p.mouse.up();const b=await box();assert(Math.abs(b.x-a.x-40)<3&&Math.abs(b.y-a.y-100)<3,'Moved');
  await p.evaluate(()=>transformLab.close());await settle(p);assert.equal(await p.locator('#viewSettings').count(),0);
+ // The menu closes with Escape or a click elsewhere. Its window stays open.
+ await open('transformLab',()=>openTransformLab('tpFk'));await rightClick(p,'#tlInput');await p.keyboard.press('Escape');assert.equal(await p.locator('#viewMenu').count(),0);await rightClick(p,'#tlInput');await p.mouse.click(5,5);assert.equal(await p.locator('#viewMenu').count(),0);await shut('transformLab');
  // Save picture.
  await open('geologyBuilder',()=>$('geologyOpen').click());await rightClick(p,'#geoView');const [file]=await Promise.all([p.waitForEvent('download'),p.locator('#viewMenu button',{hasText:'Save picture'}).click()]);assert.equal(file.suggestedFilename(),'geological_model.png');await shut('geologyBuilder');
  assert.deepEqual(errors,[]);await p.close();
