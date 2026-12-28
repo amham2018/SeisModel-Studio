@@ -1,10 +1,10 @@
 # SeisModel Studio — development roadmap
 
-## After v10.24
+## After v10.25
 
 | Priority | Next development |
 |---|---|
-| 1 | TTI in prestack gathers, and every model in the command line |
+| 1 | Every model in the command line |
 | 2 | Fault sticks picked on real sections, and faults of the model fitted to them |
 | 3 | Anisotropy and attenuation in 3D waves |
 

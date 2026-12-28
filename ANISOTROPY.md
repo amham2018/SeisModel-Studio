@@ -30,7 +30,7 @@ Water, salt and other custom bodies stay isotropic. Dip is in degrees within the
 |---|---|---|
 | Convolution, zero offset | Same as isotropic, because vertical velocity is unchanged | Vertical times and reflectivity use the vertical phase velocity |
 | Convolution, reflection angle above zero | Adds Rüger's linear epsilon and delta term to PP | Same, with the angle measured from the bed normal |
-| Prestack gathers | Exact P and SV travel times and the linear PP term. Converted-wave amplitudes stay isotropic | Not supported |
+| Prestack gathers | Exact travel times and coefficients for PP and PS | Same, with level interfaces |
 | Wave equation, acoustic | Included | Included |
 | Wave equation, elastic | Included | Included |
 | Ray tracing, eikonal and Dijkstra sections | Included | Included |
@@ -54,6 +54,23 @@ The solver uses coupled pseudo-acoustic equations for horizontal and axis-normal
 | Arrival times where epsilon and delta differ | 0.11% or less |
 
 `node tests/anisotropy.mjs` checks gather travel times, dips, tilted vertical times and presets.
+
+## Prestack gathers
+
+A gather uses the rock below one surface point. Interfaces are taken as level there, as in isotropic gathers, and TTI tilts the symmetry axis of the rock between them. Strongly dipping beds need ray-based shot gathers or the wave equation.
+
+- The two legs have different slownesses in tilted rock. Offset comes from the group velocity of both.
+- **PP** is the same with shot and receiver exchanged, so its coefficients are scaled to energy flux. **PS** is not: its fastest point is away from zero offset, and **Receivers lie towards** chooses the side.
+- The angle axis holds the angle of the wavefront from vertical in the rock above the reflector.
+- Vertical times use exact velocities with S-wave stiffness. Sections neglect it, so TTI times differ slightly: 0.04% for epsilon 0.2, delta 0.1 and a tilt of 30°.
+
+`node tests/prestack-anisotropy.mjs` checks them:
+
+| Check | Difference |
+|---|---|
+| PP and PS times against the exact least time, tilts to 90° | Below 0.0001 ms |
+| Marine column with a TTI layer (30°), PP offsets to 1000 m, against the elastic wave equation | 1.1 ms. Without anisotropy 20 to 45 ms |
+| Coefficients in the isotropic limit | Below 0.0000001 |
 
 ## Rays and eikonal
 

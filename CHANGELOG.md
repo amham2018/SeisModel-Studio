@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.25.0 — TTI in prestack gathers
+
+- **Prestack gathers** now work in TTI models, for PP and PS, in angle and offset. Before, they stopped with a message.
+- Both legs follow the exact slowness of the tilted rock. Times are within 1.1 ms of the elastic wave equation in a test with a 30° tilt. Leaving anisotropy out gives errors of 20 to 45 ms.
+- PP and PS coefficients of anisotropic rock are now exact. This also changes the amplitudes of VTI gathers, which used a linear term for PP and isotropic PS coefficients.
+- Converted waves differ between the two sides of a shot in tilted rock. **Receivers lie towards** chooses the side, and SEG-Y headers follow it.
+
 ## v10.24.0 — Anisotropic ray-based shot gathers
 
 - **Ray-based shot gathers** in the Wave equation window now work in VTI and TTI models, acoustic and elastic. Before, they stopped with a message.
