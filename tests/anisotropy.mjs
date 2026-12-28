@@ -69,7 +69,7 @@ try{
  assert(seen['TTI fold and thrust belt'].dip>20&&seen['TTI dipping shale flank'].dip>8&&Math.abs(seen['HTI fractured reservoir'].dip-90)<.001,JSON.stringify(seen));
 
  // Invalid choices explain themselves.
- await set({anisoMode:'VTI',modelMethod:'ray'});await p.waitForFunction(()=>/isotropic/.test($('status').textContent));
+ await set({anisoMode:'VTI',modelMethod:'reflectivity'});await p.waitForFunction(()=>/isotropic/.test($('status').textContent));
  await set({modelMethod:'convolution',anisoSource:'By layer',anisoLayers:'abc'});await p.waitForFunction(()=>/each layer/.test($('status').textContent));
 
  // Property display, SEG-Y export and project round trip.
