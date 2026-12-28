@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {wave as w,misfit} from '../validation/compare.mjs';
-const R=new Function(readFileSync(new URL('../src/wave-rays.js',import.meta.url),'utf8')+';return {rayGathers,rayCoefficients,raySurface,rayWorkerSource};')();
+const R=new Function(['wave-rays-rock.js','wave-rays.js'].map(f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8')).join('\n')+';return {rayGathers,rayCoefficients,raySurface,rayWorkerSource};')();
 const rms=(a,b)=>100*misfit(a,b).rms,near=(a,b,e,m)=>assert(Math.abs(a-b)<=e,m+' '+a+' '+b);
 // Coefficients: impedance contrast at normal incidence, total reflection, and seabed response.
 {const A=[1500,0,1000],B=[2200,900,2100],C=[3400,1900,2400],Z=q=>q[0]*q[2];

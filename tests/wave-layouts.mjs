@@ -39,7 +39,7 @@ try{
  await page.selectOption('#waveSpread','bottom');await page.fill('#waveShots','1');await page.fill('#waveFreq','4');await page.selectOption('#wavePhysics','elastic');
  for(const mode of ['shot','rays']){await page.selectOption('#waveMode',mode);await run();for(const c of ['0','1','2']){await page.selectOption('#waveComponent',c);f=await save();assert.equal(f.count,3);assert(f.peak(1)>0,mode+' '+c);}}
  assert(!await page.isVisible('#waveSource')&&!await page.isVisible('#waveQ'));
- await page.evaluate(()=>{D.c.anisoMode='VTI';});await page.fill('#waveFreq','5');assert.match(await fault(),/isotropic/);await page.evaluate(()=>{D.c.anisoMode='None';});
+ await page.evaluate(()=>{D.c.anisoMode='VTI';});await page.fill('#waveFreq','5');assert.equal(await fault(),'');assert.match(await plan(),/converted S waves \/ VTI/);assert(!await page.isDisabled('#waveRun'));await page.evaluate(()=>{D.c.anisoMode='None';});
  // SPS files place points by survey coordinates.
  const point=(k,p,x,depth)=>page.evaluate(([k,p,x,depth])=>{const g=geom(D.c,x/D.c.dx,0,0),a=Array(80).fill(' '),put=(o,n,v)=>[...String(v).padStart(n)].forEach((q,i)=>{a[o-1+i]=q;});put(1,1,k);put(2,10,'1.00');put(12,10,p.toFixed(2));put(24,1,1);put(31,4,depth);put(47,9,g.mx.toFixed(1));put(56,10,g.my.toFixed(1));return a.join('');},[k,p,x,depth]);
  await page.selectOption('#waveSpread','table');
