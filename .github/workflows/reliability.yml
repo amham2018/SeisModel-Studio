@@ -46,6 +46,7 @@ jobs:
           - tests/frame.mjs tests/workspace.mjs tests/model-lab.mjs tests/model-lab-window.mjs tests/tools.mjs tests/windows.mjs tests/view-settings.mjs tests/setup-windows.mjs tests/regional-map.mjs tests/regional-tools.mjs tests/geology-builder.mjs tests/training-data.mjs tests/share.mjs tests/wells-core.mjs tests/wells.mjs tests/real-section-core.mjs tests/real-sections.mjs tests/move-features.mjs tests/real-horizons-core.mjs tests/real-horizons.mjs tests/method-options.mjs tests/method-window.mjs tests/transform-browser.mjs tests/forward-browser.mjs
           - tests/wave-volume-anisotropic.mjs tests/wave-volume-anisotropic-gpu.mjs tests/wave-volume-anisotropic-window.mjs tests/wave-volume-elastic-vti.mjs
           - tests/wave-volume-elastic-tti.mjs
+          - tests/wave-volume-elastic-tti-layers.mjs
           - tests/wave-volume-elastic-tti-loss.mjs
           - tests/wave-volume-attenuation.mjs tests/wave-volume-attenuation-gpu.mjs tests/wave-volume-attenuation-elastic.mjs tests/wave-volume-attenuation-window.mjs
           - tests/wave-browser.mjs tests/shot-line.mjs tests/prestack-survey.mjs tests/wave-layouts.mjs tests/wave-rays-anisotropy-window.mjs

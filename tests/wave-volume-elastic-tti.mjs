@@ -47,7 +47,7 @@ const cases={
   const S=await volumeElasticSession(gpu,q,m),r=await S.shot({shot:{x:q.nx>>1,y:q.ny>>1,z:3,type:'explosion'},receivers:[[2,2],[q.nx>>1,q.ny>>1],[q.nx-3,q.ny-3]],receiverZ:3});S.close();
   const n=q.ns,power=(a,b)=>{let e=0;for(let k=0;k<r.traces.length;k++)if(k%n>=a*n&&k%n<b*n)e=Math.max(e,Math.abs(r.traces[k]));return e};console.log(q.nt+' steps, firmness '+r.level);return [['Late against early',power(.9,1)/power(0,.3),.05],['Firmness of the edges',r.level,.5]];
  }};
-const jobs=(process.env.ONLY||'upright,lying,turned,layers,still').split(','),loss=process.env.LOSS==='1',browser=await chromium.launch({args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan']});let bad=0;
+const jobs=(process.env.ONLY||'upright,lying,turned').split(','),loss=process.env.LOSS==='1',browser=await chromium.launch({args:['--enable-unsafe-webgpu','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan']});let bad=0;
 for(const name of jobs){
  const p=await browser.newPage();p.on('pageerror',e=>console.log(e.message));p.on('console',m=>m.type()!=='error'&&console.log(m.text().slice(0,900)));await p.route('**/*',r=>r.fulfill({contentType:'text/html',body:'<!doctype html>'}));await p.goto('http://localhost/');
  if(!await p.evaluate(async()=>!!await navigator.gpu?.requestAdapter())){assert(!process.env.REQUIRE_WEBGPU,'WebGPU is required');console.log('No WebGPU adapter, test skipped');break}

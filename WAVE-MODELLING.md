@@ -324,7 +324,7 @@ Duveneck, E., and Bakker, P. M., 2011, Stable P-wave modeling for reverse-time m
 
 The axis of every node turns its stiffness. Strains of different kinds sit at different places of the staggered grid. They meet at the nodes through fourth-order averages, and their coupling is held back where the shear stiffness drops, so no strain can store negative energy. Water takes no part. *Gamma* is taken equal to *epsilon*, and thin layers are averaged across their own bedding. A run takes about twice as long as in VTI rock and needs more memory.
 
-| Check (`node tests/wave-volume-elastic-tti.mjs`) | Difference |
+| Check (`node tests/wave-volume-elastic-tti.mjs`, with `-layers` and `-loss`) | Difference |
 |---|---|
 | No tilt, against the upright solver | Below 0.001% |
 | Axis along X or Y, against the upright solver with its axes exchanged, Fast grid | 0.3 to 4% |
