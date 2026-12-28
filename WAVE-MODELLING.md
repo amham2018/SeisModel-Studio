@@ -206,6 +206,32 @@ Receivers off the line are not covered. The 3D window runs acoustic and elastic 
 
 Integrating 2D runs over *k* is known as 2.5D modelling, for example Song and Williamson (1995, Geophysics 60, 784–795). A related [damping method](https://academic.oup.com/gji/article/133/1/111/590457) (Geophysical Journal International 133, 111) damps time in the frequency domain and still sums over *k*. Here the fade takes the place of *k²*, and the runs are ordinary 2D runs in time.
 
+## Migration of the gathers sorted from shots
+
+**Interpretation → Prestack line, 3D** can migrate the gathers it sorts from ray-traced or wave-equation shots. The image of one offset 2h at the point x is a sum over the midpoints m:
+
+I(x) = Σ B(x, m) · D½u(m, Tₛ + Tᵣ) · Δm,  B = [cos βₛ √(σᵣ/σₛ) + cos βᵣ √(σₛ/σᵣ)] / (V₀ √2π)
+
+- Tₛ and Tᵣ are the first-arrival times from the source and to the receiver, from the eikonal equation in the smoothed model. σ is the spreading of the rays and β their angle at the surface. D½ is half a derivative in time.
+- With these weights a reflector has the amplitude of its reflection coefficient at the incidence angle of that offset. The angle comes from a second sum, weighted with sin² of half the angle between the two rays, and refers to the rock above the reflector.
+- The image is written in vertical two-way time of the migration velocity. Level beds stay at their time, and a wrong velocity bends the gathers.
+- Steep parts of the operator read data with a lower high cut, so that a coarse midpoint interval Δm does not alias. The limit is 0.7 / (Δm · |dT/dm|).
+
+| Check (`node tests/shot-migration.mjs`), incidence up to 36° | Time | Amplitude | Angle |
+|---|---|---|---|
+| Level beds, elastic rays | 0.4 ms | 1.6% | 0.2° |
+| Beds dipping up to 12°, acoustic rays | 0.5 ms | 0.6% | 1.1° |
+| Beds dipping up to 12°, acoustic wave equation | 0.7 ms | 8.3% | 1.1° |
+| Level beds, VTI rays | 1.7 ms | 2.8% | 0.3° |
+
+Limits:
+
+- The migration is two-dimensional, along the inline of the shots.
+- It uses first arrivals. Below strong lenses and salt, where later arrivals carry the energy, the image is incomplete.
+- Multiples, ghosts and refractions stay in the data and are migrated as if they were primaries.
+- Near the ends of the line the far offsets lack traces and fade, so gradients there are not reliable.
+- In VTI and TTI rock the times are anisotropic, while the weights are those of isotropic rock.
+
 ## Limits
 
 VTI and TTI runs use at least six points per shortest wavelength. Up to 6 million cells and 60 billion cell updates per run. The time estimate improves after the first run. Closing the panel keeps a run going. The wavefield animation is stored for the first shot only. Results stay in memory until the next run or reload, so export what you need.

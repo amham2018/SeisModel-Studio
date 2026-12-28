@@ -39,7 +39,7 @@ function lineProcess(raw,m,o,taps){
  const slow=new Float64Array(K),knots=new Float64Array(K),sines=new Float64Array(K),good=new Uint8Array(K),scale=new Float64Array(K).fill(1);
  for(let i=0;i<count;i++){
   const x=angle?0:max*i/(count-1);let n=0;
-  for(let k=0;k<K;k++){const q=k*count+i,u=angle?0:o.correct==='velocity'?m.near[k]:m.out[q];if(!Number.isFinite(u)||!Number.isFinite(m.sine[q])||m.gain&&!Number.isFinite(m.gain[q])||n&&m.t0[k]<=knots[n-1])continue;knots[n]=m.t0[k];slow[n]=u;sines[n]=m.sine[q];if(m.gain)scale[n]=m.gain[q];good[n++]=m.live[q];}
+  for(let k=0;k<K;k++){const q=k*count+i,u=angle||m.flat?0:o.correct==='velocity'?m.near[k]:m.out[q];if(!Number.isFinite(u)||!Number.isFinite(m.sine[q])||m.gain&&!Number.isFinite(m.gain[q])||n&&m.t0[k]<=knots[n-1])continue;knots[n]=m.t0[k];slow[n]=u;sines[n]=m.sine[q];if(m.gain)scale[n]=m.gain[q];good[n++]=m.live[q];}
   if(!n)continue;
   const reach=[0,n-1].map(k=>Math.sqrt(Math.max(0,knots[k]**2+x*x*slow[k])));let k=0;
   for(let j=0;j<ns;j++){
@@ -51,6 +51,8 @@ function lineProcess(raw,m,o,taps){
    const square=t*t+x*x*u;if(!(square>=0))continue;const at=Math.sqrt(square);
    if(x&&at>t*(1+o.mute))continue;
    if(s===undefined)s=angle?sines[near]:at?Math.min(1,sines[near]*reach[near?1:0]/at):0;
+   // Migration stretches the wavelet by 1/cos of the incidence angle, as moveout correction does.
+   if(m.flat&&1/Math.sqrt(Math.max(1e-6,1-s*s))>1+o.mute)continue;
    const p=at/dt,b=Math.floor(p);if(p>ns-1)continue;
    let v=0;if(p-b<1e-6)v=raw[i*ns+b];else{const f=Math.round((p-b)*128)*8;for(let q=0;q<8;q++){const l=b-3+q;if(l>=0&&l<ns)v+=taps[f+q]*raw[i*ns+l];}}
    v*=power;gather[i*ns+j]=v;stacks.full[j]+=v;fold[0][j]++;

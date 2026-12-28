@@ -15,6 +15,12 @@ function processing(){
  const mute=number('plMute')/100;if(!(mute>0&&mute<=5))throw wrong('plMute','The stretch mute must be from 1 to 500%.');
  return {angles,mute,correct:$('plCorrect').value};
 }
+// Migration settings, or null for unmigrated gathers.
+function imaging(source=$('plSource').value){
+ if(source==='local'||$('plImage').value==='none')return null;const scale=number('plVelocity'),smooth=number('plSmooth'),limit=number('plDip');
+ if(!(scale>=70&&scale<=130))throw wrong('plVelocity','The velocity must be from 70 to 130%.');if(!(smooth>=0&&smooth<=2000))throw wrong('plSmooth','Smooth over 0 to 2,000 m.');if(!(limit>=10&&limit<=80))throw wrong('plDip','The steepest dip must be from 10 to 80°.');
+ return {scale:scale/100,smooth,limit};
+}
 function settings(){
  if(!D)throw Error('Generate a model first.');
  const c=D.c,survey=c.ny>1&&$('plWay').value==='survey',cross=c.ny>1&&$('plWay').value==='crossline',n=cross?c.ny:c.nx,across=cross?c.nx:c.ny,first=cross?c.il:c.xl,lead=cross?c.xl:c.il,at=c.ny>1&&!survey?Math.round((number('plAt')-lead)/c.step):0,a=Math.round((number('plFrom')-first)/c.step),b=Math.round((number('plTo')-first)/c.step),step=number('plStep');
@@ -40,7 +46,7 @@ function settings(){
  if(free&&!(shotDepth>0&&receiverDepth>0))throw wrong('plShotDepth','Below a free surface, both depths must be above 0.');if(source==='waves'&&!(margin>=0))throw wrong('plMargin','Enter a distance of 0 m or more.');
  o.fluid=$('plRock').value==='acoustic';s.free=free;
  s.run=studioShotLine.plan({c,y:at,bins:places.map(p=>p.x*c.dx),spacing:step*c.dx,max,count,freq,ns:o.ns,dt,rays:source==='rays',elastic:!o.fluid,free,shotDepth,receiverDepth,margin:source==='waves'?margin:0});
- o.count=s.run.geometry.count;o.max=s.run.geometry.max;s.depths=s.run.depths.map(z=>Number(z.toFixed(2)));return s;
+ o.freq0=freq;o.count=s.run.geometry.count;o.max=s.run.geometry.max;s.depths=s.run.depths.map(z=>Number(z.toFixed(2)));s.imaging=imaging();if(s.imaging&&places.length<8)throw wrong('plStep','Migration needs at least 8 gathers. Choose a smaller step or a longer line.');return s;
 }
 // Time of the deepest reflection at the farthest trace, over a few midpoints.
 function reach(c,places,o,wave){
@@ -51,14 +57,16 @@ const column=(c,p)=>pre46Column(c,p.x,p.y,true,1);
 const bytes=s=>s.places.length*s.o.count*s.o.ns*4,size=n=>n<1e6?Math.ceil(n/1000)+' kB':n<1e9?fmt(n/1e6,3)+' MB':fmt(n/1e9,3)+' GB';
 function plan(){
  clearTimeout(timer);for(const n of box.querySelectorAll('[aria-invalid]'))n.removeAttribute('aria-invalid');
- const kind=$('plSource').value,shots=kind!=='local',survey=D?.c.ny>1&&$('plWay').value==='survey';for(const [name,on] of [['shots',shots],['local',!shots],['waves',kind==='waves'],['free',shots&&$('plSurface').value==='free'],['survey',survey],['volume',!!line?.grid]])for(const e of box.querySelectorAll('[data-'+name+']'))e.hidden=!on;
- $('plNote').textContent=shots?'Shots of one midpoint are sorted into its gather, so dips and diffractions are included and stay unmigrated. '+(kind==='waves'?'The wave equation adds refractions, internal multiples and, with a free surface, ghosts and surface multiples. The direct wave is modelled alone and taken out. ':'Rays leave out the direct wave, multiples and refractions. ')+'Times, angles and spreading are corrected for level layers below the midpoint, so AVO values hold where dips are small.':'Each gather uses level layers below its midpoint, like migrated gathers. Dips, diffractions and multiples are left out.';
- const angle=!shots&&$('plAxis').value==='angle';$('plMaxName').textContent=angle?'Largest angle (°)':'Farthest offset (m)';$('plCorrectRow').hidden=$('plMuteRow').hidden=angle;$('plWayRow').hidden=!D||D.c.ny<2;$('plAtRow').hidden=$('plWayRow').hidden||survey;$('plRun').textContent=survey?'Run survey':'Run line';
+ const kind=$('plSource').value,shots=kind!=='local',survey=D?.c.ny>1&&$('plWay').value==='survey';for(const [name,on] of [['shots',shots],['local',!shots],['waves',kind==='waves'],['free',shots&&$('plSurface').value==='free'],['survey',survey],['image',shots&&$('plImage').value!=='none'],['volume',!!line?.grid]])for(const e of box.querySelectorAll('[data-'+name+']'))e.hidden=!on;
+ $('plNote').textContent=shots?'Shots of one midpoint are sorted into its gather, so dips and diffractions are included'+($('plImage').value==='none'?' and stay unmigrated. ':'. Migration puts them back in place, with travel times through the smoothed model. A wrong velocity bends the gathers. ')+(kind==='waves'?'The wave equation adds refractions, internal multiples and, with a free surface, ghosts and surface multiples. The direct wave is modelled alone and taken out. ':'Rays leave out the direct wave, multiples and refractions. ')+($('plImage').value==='none'?'Times, angles and spreading are corrected for level layers below the midpoint, so AVO values hold where dips are small.':'Multiples and refractions are not removed first. The ends of the line are imaged with fewer traces.'):'Each gather uses level layers below its midpoint, like migrated gathers. Dips, diffractions and multiples are left out.';
+ const angle=!shots&&$('plAxis').value==='angle';$('plMaxName').textContent=angle?'Largest angle (°)':'Farthest offset (m)';$('plMuteRow').hidden=angle;$('plCorrectRow').hidden=angle||shots&&$('plImage').value!=='none';$('plWayRow').hidden=!D||D.c.ny<2;$('plAtRow').hidden=$('plWayRow').hidden||survey;$('plRun').textContent=survey?'Run survey':'Run line';
  const cross=$('plWay').value==='crossline'&&D?.c.ny>1;$('plFromName').textContent='From '+(cross?'inline':'crossline');$('plToName').textContent='To '+(cross?'inline':'crossline');
  if(running)return;
- try{const s=settings(),n=s.places.length,g=s.run?.geometry;$('plPlan').textContent=(g?g.shots.length.toLocaleString('en')+(g.shots.length===1?' shot':' shots every '+fmt(g.spacing,5)+' m')+', offsets every '+fmt(2*g.half,5)+' m to '+fmt(g.max,5)+' m. '+(s.free&&s.source==='waves'?'On the grid, the source is '+fmt(s.depths[0],3)+' m and the receivers are '+fmt(s.depths[1],3)+' m deep. ':''):'')+n.toLocaleString('en')+(n===1?' gather, ':' gathers, ')+(n*s.o.count).toLocaleString('en')+' traces of '+Math.round((s.o.ns-1)*s.o.dt*1000)+' ms. SEG-Y file: '+size(3600+n*s.o.count*(240+4*s.o.ns))+'.';$('plRun').disabled=false;timer=setTimeout(()=>guess(s),350)}
+ try{const s=settings(),n=s.places.length,g=s.run?.geometry;$('plPlan').textContent=(g?g.shots.length.toLocaleString('en')+(g.shots.length===1?' shot':' shots every '+fmt(g.spacing,5)+' m')+', offsets every '+fmt(2*g.half,5)+' m to '+fmt(g.max,5)+' m. '+(s.free&&s.source==='waves'?'On the grid, the source is '+fmt(s.depths[0],3)+' m and the receivers are '+fmt(s.depths[1],3)+' m deep. ':''):'')+n.toLocaleString('en')+(n===1?' gather, ':' gathers, ')+(n*s.o.count).toLocaleString('en')+' traces of '+Math.round((s.o.ns-1)*s.o.dt*1000)+' ms. SEG-Y file: '+size(3600+n*s.o.count*(240+4*s.o.ns))+'.'+(s.imaging?steep(s):'');$('plRun').disabled=false;timer=setTimeout(()=>guess(s),350)}
  catch(e){$('plPlan').textContent=e.message;if(e.field)$(e.field).setAttribute('aria-invalid','true');$('plRun').disabled=true}
 }
+// Dip whose main frequencies up to twice the peak pass the protection against aliasing.
+function steep(s){const v=studioWaveParts.range(s.c,s.places[0].y).vmin,f=.7*v/(4*s.o.freq0*(s.places[1].x-s.places[0].x)*s.c.dx);return f>=Math.sin(s.imaging.limit*Math.PI/180)?'':' With this midpoint interval, dips above '+Math.round(Math.asin(f)*180/Math.PI)+'° lose high frequencies.'}
 // The run time follows from one gather in the middle of the line, timed in a worker.
 async function guess(s){
  if(running||!box.open||typeof Worker!=='function')return;const text=$('plPlan').textContent,about=t=>{$('plPlan').textContent=text+' About '+(t<1?'1 s':t<90?Math.ceil(t)+' s':t<5400?Math.ceil(t/60)+' min':fmt(t/3600,2)+' h')+'.'};if(s.run){const t=studioShotLine.seconds(s.run);if(t)about(t);return}const id=++job,from=performance.now(),p=s.places[s.places.length>>1];
@@ -90,6 +98,14 @@ function sorter(run,stopped){
  studioShotLine.run(run.run,{stopped,say(text,f){if(stopped())return;say(text);$('plProgress').value=f},take(k,a){run.run.geometry.shots[k].live.forEach(({bin,k:trace},i)=>{run.raw.set(a.subarray(i*ns,(i+1)*ns),bin*m+trace*ns);if(!--need[bin])open[bin][0]()})}}).catch(e=>{for(const [,no] of open)no(e)});
  return async i=>{await gates[i];return run.raw.slice(i*m,(i+1)*m)};
 }
+// Migrated gathers of a line. The recorded ones stay, so the velocity can change without new shots.
+async function migrate(run,want,stopped){
+ const {c,places,o,raw,moves}=run,bins=places.map(p=>p.x*c.dx),p=studioShotMigration.plan({...want,c,y:places[0].y,geometry:run.run.geometry,bins,ns:o.ns,dt:o.dt,freq:run.wave.freq});studioCheckAllocation(p.bytes+raw.byteLength,'Prestack migration');
+ const rock=places.map(p=>column(c,p)),K=rock.map((e,i)=>e.map((q,k)=>({t:moves[i].t0[k],z:q.z,v:q.a.vp}))),strength=rock.map(e=>{const l=e[0].layers[0];return o.fluid||l.fluid?1:1/(1-(l.vs/l.vp)**2)});
+ const {image,sine}=await studioShotMigration.run(p,{raw,reflectors:K,strength,stopped,say(text,f){if(stopped())return;say(text);$('plProgress').value=f}});
+ return {want,raw:image,moves:moves.map((m,i)=>{const s=m.sine.map((v,q)=>Number.isFinite(v)&&Number.isFinite(sine[i][q])?sine[i][q]:v),{gain,...rest}=m;return {...rest,sine:s,flat:true}})};
+}
+const same=(a,b)=>!!a&&!!b&&['scale','smooth','limit'].every(k=>a[k]===b[k]);
 const blank=(n,ns)=>Object.fromEntries(KEPT.map(k=>[k,new Float32Array(n*ns)]));
 async function go(){
  if(running)return;if(busy||liveDirty||largeProcessing||labJobActive||traceExportBusy)return say('Wait until the model and other tasks are finished.',true);
@@ -103,7 +119,7 @@ async function go(){
   run={...s,stacks:blank(n,ns),raw:keep?new Float32Array(n*s.o.count*ns):null,moves:Array(n).fill(null),done:0};
  }catch(e){line=old;return say(e.message,true)}
  line=old;const corrected=$('plFile').value==='corrected';if(s.grid&&$('plWrite').checked){out=await target('prestack_survey.sgy');if(!out)return;if(running||D!==d)return out.drop()}
- const id=++job,stopped=()=>id!==job;let wrote=0,lead=-1;line=run;shown=null;derived={};
+ const id=++job,stopped=()=>id!==job;let wrote=0,lead=-1,trouble='';line=run;shown=null;derived={};
  running=true;largeProcessing=true;$('plStop').hidden=$('plProgress').hidden=false;$('plProgress').value=0;buttons();say('Modelling gathers…');const from=performance.now();let last=0;owner=d;field=null;zoom={x:0,y:0,zx:1,zy:1};pick={i:s.grid?0:n>>1,k:-1};plan();draw();
  try{
   if(s.run)s.given=sorter(run,stopped);const put=out&&writer(run,corrected,out);
@@ -112,30 +128,47 @@ async function go(){
    const now=performance.now();if(now-last>(s.grid?1500:400)){last=now;const left=(now-from)/1000*(n-run.done)/run.done;if(!s.run)say('Modelling gathers: '+run.done.toLocaleString('en')+' of '+n.toLocaleString('en')+(s.grid&&now-from>4000?', '+span(left)+' left':''));derived={};field=null;if(s.grid){pick={i:0,k:lead};if(lead<0){choose();lead=pick.k}const k=follow()[run.done-1];pick={i:run.done-1,k}}draw()}
   });
   if(out){if(wrote)await out.close();else await out.drop();out=null}
-  seconds=(performance.now()-from)/1000;trim(run);if(!run.done){line=null;say('Stopped.');return}
+  trim(run);if(!run.done){line=null;say('Stopped.');return}
+  if(all&&s.imaging){derived={};draw();try{run.made=await migrate(run,s.imaging,stopped)}catch(e){trouble=stopped()?' The migration was stopped.':' Not migrated: '+e.message;$('plImage').value='none'}if(run.made){run.image=run.made;await restack(run,run.o)}}
+  seconds=(performance.now()-from)/1000;
   derived={};pick.i=s.grid?Math.floor(run.grid.ny/2)*run.grid.nx+(run.grid.nx>>1):run.done>>1;choose();
-  say((all?'':'Stopped. ')+run.done.toLocaleString('en')+(run.done===1?' gather':' gathers')+' in '+(seconds<90?fmt(seconds,2)+' s':span(seconds))+'.'+(wrote?' The file holds '+wrote.toLocaleString('en')+' gathers.':'')+(keep?'':s.grid?' Stacks are in memory. Gathers are modelled again when you open or save them.':' The gathers do not fit in the memory budget. They are modelled again when you open or save them.'));
+  say((all?'':'Stopped. ')+run.done.toLocaleString('en')+(run.done===1?' gather':' gathers')+(run.image?', migrated,':'')+' in '+(seconds<90?fmt(seconds,2)+' s':span(seconds))+'.'+trouble+(wrote?' The file holds '+wrote.toLocaleString('en')+' gathers.':'')+(keep?'':s.grid?' Stacks are in memory. Gathers are modelled again when you open or save them.':' The gathers do not fit in the memory budget. They are modelled again when you open or save them.'));
  }catch(e){line=null;say(e.message,true);try{await out?.drop()}catch{}}
  finally{running=false;largeProcessing=false;$('plStop').hidden=$('plProgress').hidden=true;derived={};field=null;plan();buttons();draw()}
 }
 const span=t=>t<90?Math.ceil(t)+' s':t<5400?Math.ceil(t/60)+' min':fmt(t/3600,2)+' h';
 // After a stop, the finished part of the line stays, or the finished inlines of a survey.
 function trim(run){if(run.done===run.places.length)return;if(run.grid){const {nx}=run.grid;run.grid=run.done<nx?{nx:run.done,ny:1}:{nx,ny:Math.floor(run.done/nx)};run.done=run.grid.nx*run.grid.ny}const n=run.done,ns=run.o.ns;run.places=run.places.slice(0,n);run.moves.length=n;for(const k of KEPT)run.stacks[k]=run.stacks[k].slice(0,n*ns);if(run.raw)run.raw=run.raw.slice(0,n*run.o.count*ns);pick.i=Math.min(pick.i,n-1)}
-const rawOf=i=>{const {o}=line,m=o.count*o.ns;return line.raw?line.raw.subarray(i*m,(i+1)*m):null};
+const rawOf=(i,run=line)=>{const {o}=run,m=o.count*o.ns;return run.raw?run.raw.subarray(i*m,(i+1)*m):null};
+// What the stacks are made of: migrated gathers if there are any.
+const madeOf=(i,run=line)=>{const {o,image}=run,m=o.count*o.ns;return image?[image.raw.subarray(i*m,(i+1)*m),image.moves[i]]:[rawOf(i,run),run.moves[i]]};
 // The chosen gather, from memory or modelled again.
 function gather(i){
  if(shown?.i===i&&shown.line===line&&shown.o===line.o)return shown;
  let raw=rawOf(i),moves=line.moves[i];if(!raw){const {c,places,o,wave}=line,p=places[i];({raw,moves}=lineModel(column(c,p),o,wave,c.seed*7919+p.y*c.nx+p.x))}
- return shown={i,line,o:line.o,raw,moves,gather:lineProcess(raw,moves,line.o,taps).gather};
+ return shown={i,line,o:line.o,raw,moves,gather:lineProcess(...(line.image?madeOf(i):[raw,moves]),line.o,taps).gather};
 }
 // New correction or angle ranges use the gathers in memory.
 let redo=0;
 async function reprocess(){
- if(!line||running)return;const id=++redo;let p;try{p=processing()}catch{return}
+ if(!line||running)return;const id=++redo,run=line;let p,want=null;try{p=processing();if(run.run)want=imaging(run.source)}catch{return}
  if(!line.raw){line.stale=true;say('Press Run to use the new settings.');return}
- const o={...line.o,...p},n=line.places.length,ns=o.ns,out=blank(n,ns),run=line;let last=performance.now();
- for(let i=0;i<n;i++){const r=lineProcess(rawOf(i),run.moves[i],o,taps);for(const k of KEPT)out[k].set(r[k],i*ns);if(performance.now()-last>24){say('Stacking: '+(i+1)+' of '+n);await pause();last=performance.now();if(id!==redo||line!==run||running)return}}
- run.o=o;run.stacks=out;derived={};field=null;say('Stacks updated.');draw();
+ if(want&&!same(run.made?.want,want)){
+  // Only one task at a time uses the workers and the memory.
+  if(busy||largeProcessing||labJobActive||traceExportBusy)return say('Wait until the other tasks are finished, then choose the image again.',true);
+  if(run.places.length<8)return say('Migration needs at least 8 gathers.',true);
+  const task=++job,stopped=()=>task!==job;running=true;$('plStop').hidden=$('plProgress').hidden=false;$('plProgress').value=0;buttons();
+  try{run.made=await migrate(run,want,stopped)}catch(e){want=run.image?.want||null;say(stopped()?'Stopped. The image is unchanged.':e.message,!stopped());$('plImage').value=want?'kirchhoff':'none';if(want){$('plVelocity').value=fmt(100*want.scale,5);$('plSmooth').value=want.smooth;$('plDip').value=want.limit}return}
+  finally{running=false;$('plStop').hidden=$('plProgress').hidden=true;buttons();plan()}
+ }
+ run.image=want?run.made:null;
+ if(await restack(run,{...run.o,...p},()=>id!==redo||line!==run||running))say(want?'Image updated.':'Stacks updated.');
+}
+// Stacks and attributes of all gathers with new settings. Returns false when dropped.
+async function restack(run,o,dropped=()=>false){
+ const n=run.places.length,ns=o.ns,out=blank(n,ns);let last=performance.now();
+ for(let i=0;i<n;i++){const r=lineProcess(...madeOf(i,run),o,taps);for(const k of KEPT)out[k].set(r[k],i*ns);if(performance.now()-last>24){say('Stacking: '+(i+1)+' of '+n);await pause();last=performance.now();if(dropped())return false}}
+ run.o=o;run.stacks=out;shown=null;derived={};field=null;draw();return true;
 }
 
 /* Derived sections, reflectors and the trend */
@@ -221,7 +254,7 @@ function drawSection(){
  rule(f,null,[1000*t0,1000*t1],line.cross?'Inline':'Crossline','Two-way time (ms)',numbers(f,x0,x1));
 }
 function drawGather(){
- const early=before(),q=gather(pick.i),{count,ns,max,axis}=line.o,f=frame('plGather',(early?'Before correction, ':'Gather, ')+label(line.places[pick.i]).toLowerCase()),a=early?q.raw:q.gather;
+ const early=before(),q=gather(pick.i),{count,ns,max,axis}=line.o,f=frame('plGather',(early?line.image?'Before migration, ':'Before correction, ':line.image?'Migrated gather, ':'Gather, ')+label(line.places[pick.i]).toLowerCase()),a=early?q.raw:q.gather;
  traces(f,u=>[a,Math.min(count-1,Math.floor(u*count))*ns],rough());const [t0,t1]=times(),m=q.moves,half=.5*max/(count-1);
  if(pick.k>=0){const {g,L,T,W,H}=f;g.save();g.beginPath();g.rect(L,T,W,H);g.clip();g.strokeStyle='#111';g.setLineDash([5,4]);g.beginPath();let on=false;for(let i=0;i<count;i++){const u=m.out[pick.k*count+i],x=max*i/(count-1),t=early?Math.sqrt(m.t0[pick.k]**2+x*x*u):m.t0[pick.k];if(!Number.isFinite(t)){on=false;continue}g[on?'lineTo':'moveTo'](L+(i+.5)/count*W,T+(t-t0)/(t1-t0)*H);on=true}g.stroke();g.restore()}
  rule(f,[-half,max+half],[1000*t0,1000*t1],axis==='angle'?'Incidence angle (°)':'Offset (m)','Time (ms)');
@@ -231,7 +264,7 @@ function drawStrip(){
  const list=strip(),early=before(),f=frame('plStrip','Gathers along the line, '+(line.o.axis==='angle'?'angle':'offset')+' grows to the right in each');if(!list.length)return;
  if(!line.raw){f.g.fillStyle=css('--muted');f.g.textAlign='center';f.g.fillText('The gathers are not kept in memory. The chosen one is shown on the right.',f.L+f.W/2,f.T+f.H/2);return}
  const {count,ns}=line.o,key=list.join()+line.done,had=derived.strip;let data=had?.key===key&&had.o===line.o?had.data:null;
- if(!early&&!data){data=list.map(i=>lineProcess(rawOf(i),line.moves[i],line.o,taps).gather);derived.strip={key,o:line.o,data}}
+ if(!early&&!data){data=list.map(i=>lineProcess(...madeOf(i),line.o,taps).gather);derived.strip={key,o:line.o,data}}
  const all=early?line.raw:null,flat=all?null:(derived.strip.flat??=(()=>{const a=new Float32Array(list.length*count*ns);data.forEach((d,i)=>a.set(d,i*count*ns));return a})());
  traces(f,u=>{const k=Math.min(list.length-1,Math.floor(u*list.length)),v=(u*list.length-k)/.93;if(v>=1)return null;const i=Math.min(count-1,Math.floor(v*count));return all?[all,(list[k]*count+i)*ns]:[flat,(k*count+i)*ns]},rough());
  const {g,L,T,W,H}=f,at=list.indexOf(pick.i);if(at>=0){g.strokeStyle=css('--accent');g.lineWidth=2;g.strokeRect(L+at/list.length*W+1,T+1,W/list.length*.95,H-2)}
@@ -266,7 +299,7 @@ function read(){
 let asked=0;function draw(){cancelAnimationFrame(asked);asked=requestAnimationFrame(paint)}
 function paint(){
  if(!box.open)return;for(const b of $('plViews').children){b.setAttribute('aria-pressed',String(b.dataset.view===view));b.disabled=!!line&&line.o.mode==='PS'&&['A','B','fluid'].includes(b.dataset.view)}
- $('plBefore').disabled=!!line&&line.o.axis==='angle';
+ $('plBeforeName').textContent='Gathers before '+(line?.image?'migration':'correction');$('plBefore').disabled=!!line&&line.o.axis==='angle';
  if(!line||!line.done){for(const id of ['plSection','plGather','plStrip','plCross']){const {ctx:g,w,h}=studioPlotCanvas($(id));g.clearRect(0,0,w,h);if(id==='plSection'){g.fillStyle=css('--muted');g.textAlign='center';g.font='13px '+css('--font');g.fillText(running?'The section grows while the gathers are modelled.':D?'Press Run line.':'Generate a model first.',w/2,h/2)}}read();return}
  if(line.o.mode==='PS'&&['A','B','fluid'].includes(view))view='full';if(pick.i>=line.done)pick={i:line.done-1,k:-1};
  if(line.grid){$('plSliceWay').value=line.cross?'crossline':'inline';const n=$('plSliceAt'),p=line.places[pick.i];if(document.activeElement!==n)n.value=line.cross?across(p):inline(p);n.step=(line.grid.nx>1&&line.cross?line.places[1].x-line.places[0].x:line.grid.ny>1?line.places[line.grid.nx].y-line.places[0].y:1)*line.c.step}
@@ -276,7 +309,7 @@ function buttons(){const on=!!line&&!running;$('plRun').hidden=running;for(const
 
 /* Files */
 const VERSION=()=>document.querySelector('meta[name=version]').content;
-function heading(what,extra){const {c,o,wave,source}=line,shots=source!=='local';return [what,'SEISMODEL STUDIO '+VERSION(),...(shots?[(source==='rays'?'RAY-TRACED ':'FINITE-DIFFERENCE ')+(o.fluid?'ACOUSTIC':'ELASTIC')+' SHOTS SORTED TO MIDPOINTS, UNMIGRATED','LINE SOURCE, 45 DEGREE PHASE REMOVED / PRESSURE / DIRECT WAVE LEFT OUT',line.free?'FREE SURFACE / SOURCE '+line.depths[0]+' M, RECEIVERS '+line.depths[1]+' M DEEP':'ABSORBING SURFACE / SOURCE AND RECEIVERS AT 0 M']:['LEVEL LAYERS BELOW EACH MIDPOINT, PRIMARIES, EXACT PLANE-WAVE COEFFICIENTS']),...(anisotropic(c)?[c.anisoMode+' ROCK'+(shots?'':' WITH LEVEL INTERFACES')]:[]),...extra,'WAVELET '+String(wave.wave).toUpperCase()+' '+wave.freq+' HZ'+(shots?', ZERO TIME AT ITS PEAK':' / NOISE '+o.noise+' RMS')]}
+function heading(what,extra){const {c,o,wave,source,image}=line,shots=source!=='local';return [what,'SEISMODEL STUDIO '+VERSION(),...(shots?[(source==='rays'?'RAY-TRACED ':'FINITE-DIFFERENCE ')+(o.fluid?'ACOUSTIC':'ELASTIC')+' SHOTS SORTED TO MIDPOINTS'+(image?'':', UNMIGRATED'),...(image?['PRESTACK KIRCHHOFF DEPTH MIGRATION OF EACH OFFSET, IN VERTICAL TWO-WAY TIME','MIGRATION VELOCITY '+fmt(100*image.want.scale,5)+' PERCENT OF MODEL, SMOOTHED '+image.want.smooth+' M, DIP '+image.want.limit+' DEG']:[]),'LINE SOURCE, 45 DEGREE PHASE REMOVED / PRESSURE / DIRECT WAVE LEFT OUT',line.free?'FREE SURFACE / SOURCE '+line.depths[0]+' M, RECEIVERS '+line.depths[1]+' M DEEP':'ABSORBING SURFACE / SOURCE AND RECEIVERS AT 0 M']:['LEVEL LAYERS BELOW EACH MIDPOINT, PRIMARIES, EXACT PLANE-WAVE COEFFICIENTS']),...(anisotropic(c)?[c.anisoMode+' ROCK'+(shots?'':' WITH LEVEL INTERFACES')]:[]),...extra,'WAVELET '+String(wave.wave).toUpperCase()+' '+wave.freq+' HZ'+(shots?', ZERO TIME AT ITS PEAK':' / NOISE '+o.noise+' RMS')]}
 const spot=(p,d)=>{const q=geom(line.c,p.x+d/line.c.dx,p.y,0);return [q.mx,q.my]},numbered=(p,i=0)=>{const q=geom(line.c,p.x,p.y,0);return {il:q.il,xl:q.xl,cdp:line.grid?i+1:line.cross?q.il:q.xl}};
 async function target(name){
  if(typeof showSaveFilePicker==='function')try{const w=await (await showSaveFilePicker({suggestedName:name})).createWritable();return {write:b=>w.write(b),close:()=>w.close(),drop:()=>w.abort()}}catch(e){if(e.name==='AbortError')return null}
@@ -285,8 +318,8 @@ async function target(name){
 // Writes gathers one after another. The first call adds the file header.
 function writer(run,corrected,out){
  const {o,places,grid}=run,{count,ns,dt,max}=o,angle=o.axis==='angle',was=line;line=run;
- const text=heading('PRESTACK '+o.mode+' GATHERS / '+(angle?'ANGLE IN DEGREES':'OFFSET IN METRES')+' IN BYTES 37-40',[(grid?grid.ny+' X '+grid.nx+' = ':'')+places.length+' GATHERS OF '+count+' TRACES / CDP IN BYTES 21-24','INLINE IN BYTES 189-192, CROSSLINE IN 193-196',angle?'FLATTENED TO ZERO-OFFSET TIME WITHOUT STRETCH':corrected?'MOVEOUT CORRECTED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT':'NOT CORRECTED FOR MOVEOUT','SOURCE AND RECEIVER ON BOTH SIDES OF THE MIDPOINT ALONG THE INLINE']);line=was;
- const field=run.run&&[];run.run?.geometry.shots.forEach((q,n)=>q.live.forEach(({bin,k},j)=>{field[bin*count+k]=[n+1,j+1]}));
+ const text=heading('PRESTACK '+o.mode+' GATHERS / '+(angle?'ANGLE IN DEGREES':'OFFSET IN METRES')+' IN BYTES 37-40',[(grid?grid.ny+' X '+grid.nx+' = ':'')+places.length+' GATHERS OF '+count+' TRACES / CDP IN BYTES 21-24','INLINE IN BYTES 189-192, CROSSLINE IN 193-196',run.image?corrected?'MIGRATED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT':'MIGRATED, NOT MUTED':angle?'FLATTENED TO ZERO-OFFSET TIME WITHOUT STRETCH':corrected?'MOVEOUT CORRECTED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT':'NOT CORRECTED FOR MOVEOUT','SOURCE AND RECEIVER ON BOTH SIDES OF THE MIDPOINT ALONG THE INLINE']);line=was;
+ const field=run.run&&!run.image&&[];if(field)run.run.geometry.shots.forEach((q,n)=>q.live.forEach(({bin,k},j)=>{field[bin*count+k]=[n+1,j+1]}));
  return async(i,raw,moves,done=null)=>{
   const dead=Array.from({length:count},(_,k)=>!Number.isFinite(raw[k*ns])),a=(corrected?done||lineProcess(raw,moves,o,taps).gather:raw).map(v=>Number.isFinite(v)?v:0),p=places[i],h=numbered(p,i),list=Array.from({length:count},(_,k)=>{const v=max*k/(count-1),[sx,sy]=spot(p,angle?0:-v/2),[gx,gy]=spot(p,angle?0:v/2);return {data:a.subarray(k*ns,(k+1)*ns),ffid:field?.[i*count+k]?.[0]??(field?0:i+1),channel:field?.[i*count+k]?.[1]??(field?0:k+1),id:dead[k]?2:1,offset:v,sx,sy,gx,gy,sourceDepth:run.depths?.[0]||0,receiverDepth:run.depths?.[1]||0,...h}}),b=waveSegy(list,ns,dt*1000,text,i*count);
   if(!i){const v=new DataView(b);v.setInt16(3226,count);v.setInt16(3228,2)}await out.write(i?new Uint8Array(b,3600):new Uint8Array(b));
@@ -304,12 +337,12 @@ async function saveGathers(){
  const put=writer(run,corrected,out);
  await saving(out,n.toLocaleString('en')+' gathers saved.',async(stopped,tell)=>{
   if(!run.raw)return compute(run,stopped,async(i,r)=>{await put(i,r.raw,r.moves,r.p.gather);await tell(i+1,n,'Saving gathers')});
-  for(let i=0;i<n;i++){if(stopped())return false;await put(i,rawOf(i),run.moves[i]);await tell(i+1,n,'Saving gathers')}return true;
+  for(let i=0;i<n;i++){if(stopped())return false;await put(i,...madeOf(i,run));await tell(i+1,n,'Saving gathers')}return true;
  });
 }
 async function saveSection(){
  if(!line||running)return;const run=line,name=view,at=value(),{o,places,grid}=run,n=o.ns,out=grid?await target('prestack_volume_'+name+'.sgy'):null;if(line!==run||running||grid&&!out)return;
- const what=VIEWS[name][0].replace('−','MINUS').toUpperCase(),text=heading(what+' / '+o.mode,[...(grid?[grid.ny+' INLINES X '+grid.nx+' CROSSLINES']:[]),'ANGLE RANGES 0-'+o.angles.join('-')+' DEGREES',...(o.axis==='offset'?['MOVEOUT CORRECTED, STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT']:[]),...(name==='fluid'?['GRADIENT MINUS '+fmt(trend(),4)+' TIMES INTERCEPT, DIVIDED BY '+fmt(Math.hypot(1,trend()),4)]:[]),'INLINE IN BYTES 189-192, CROSSLINE IN 193-196']);
+ const what=VIEWS[name][0].replace('−','MINUS').toUpperCase(),text=heading(what+' / '+o.mode,[...(grid?[grid.ny+' INLINES X '+grid.nx+' CROSSLINES']:[]),'ANGLE RANGES 0-'+o.angles.join('-')+' DEGREES',...(o.axis==='offset'?[(run.image?'MIGRATED':'MOVEOUT CORRECTED')+', STRETCH MUTE '+Math.round(100*o.mute)+' PERCENT']:[]),...(name==='fluid'?['GRADIENT MINUS '+fmt(trend(),4)+' TIMES INTERCEPT, DIVIDED BY '+fmt(Math.hypot(1,trend()),4)]:[]),'INLINE IN BYTES 189-192, CROSSLINE IN 193-196']);
  const block=(from,to)=>waveSegy(places.slice(from,to).map((p,k)=>{const i=from+k,[x,y]=spot(p,0);return {data:Float32Array.from({length:n},(_,j)=>at(i,j)),ffid:i+1,channel:1,offset:0,sx:x,sy:y,gx:x,gy:y,sourceDepth:0,receiverDepth:0,...numbered(p,i)}}),n,o.dt*1000,text,from);
  if(!grid)return download('prestack_'+name+'.sgy',[block(0,places.length)]);
  await saving(out,places.length.toLocaleString('en')+' traces saved.',async(stopped,tell)=>{for(let i=0;i<places.length;i+=64){if(stopped())return false;const b=block(i,Math.min(places.length,i+64));if(!i)new DataView(b).setInt16(3212,Math.min(32767,grid.nx));await out.write(new Uint8Array(b,i?3600:0));await tell(i,places.length,'Saving traces')}return true});
@@ -341,8 +374,10 @@ for(const [k,[name,title]] of Object.entries(VIEWS)){const b=document.createElem
 function suggest(){const kind=$('plSource').value,n=D?D.c.nx:1;if(D)$('plFreq').value=fmt(effectFreq(D.c)||25,3);$('plStep').value=kind==='local'?1:Math.max(1,Math.ceil(n/(kind==='waves'?50:120)));$('plCount').value=kind==='local'?30:kind==='rays'?20:12;$('plDt').value=kind==='local'?2:4}
 $('plLow').onchange=draw;$('plSliceWay').onchange=()=>{if(!line?.grid)return;line.cross=$('plSliceWay').value==='crossline';zoom={x:0,y:0,zx:1,zy:1};draw()};
 $('plSliceAt').onchange=()=>{if(!line?.grid)return;const {nx,ny}=line.grid,v=number('plSliceAt'),of=line.cross?i=>across(line.places[i]):i=>inline(line.places[i*nx]),n=line.cross?nx:ny;if(!Number.isFinite(v))return draw();let best=0;for(let i=1;i<n;i++)if(Math.abs(of(i)-v)<Math.abs(of(best)-v))best=i;$('plSliceAt').value=of(best);move(line.cross?Math.floor(pick.i/nx)*nx+best:best*nx+pick.i%nx)};
-let wait=0;const PROCESS=['plNear','plMid','plFar','plMute','plCorrect'];
+let wait=0;const PROCESS=['plNear','plMid','plFar','plMute','plCorrect','plImage'],IMAGE=['plVelocity','plSmooth','plDip'];
 $('plForm').onsubmit=e=>{e.preventDefault();go()};$('plForm').addEventListener('input',e=>{if(e.target.id==='plAxis')$('plMax').value=e.target.value==='angle'?40:3000;if(e.target.id==='plWay')range(true);if(e.target.id==='plSource')suggest();plan();if(PROCESS.includes(e.target.id)){clearTimeout(wait);wait=setTimeout(reprocess,250)}});
+// Migration takes a while, so its numbers count once they are entered.
+$('plForm').addEventListener('change',e=>{if(IMAGE.includes(e.target.id)&&line?.run&&$('plImage').value!=='none'){clearTimeout(wait);wait=setTimeout(reprocess,50)}});
 $('plStop').onclick=()=>{job++;say('Stopping…')};$('plClose').onclick=()=>box.close();$('plFit').onclick=()=>{zoom={x:0,y:0,zx:1,zy:1};draw()};$('plBefore').onchange=draw;$('plSegy').onclick=saveGathers;$('plStack').onclick=saveSection;$('plCsv').onclick=saveTable;$('plPng').onclick=savePicture;
 for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 box.addEventListener('close',()=>{job++;clearTimeout(timer)});new ResizeObserver(()=>{if(box.open)draw()}).observe($('plGrid'));

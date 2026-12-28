@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.33.0 — Migration of the gathers sorted from shots
+
+- **Prestack line → Migration** adds prestack depth migration to gathers from ray-traced or wave-equation shots. Dipping beds and diffractions move to their place, and the stacks, AVO sections and SEG-Y files use the migrated gathers.
+- Every offset is migrated on its own with weights that keep the reflection coefficients. On beds dipping up to 12°, times are within 1 ms and amplitudes within 1% for rays and 9% for the wave equation.
+- **Velocity (% of model)** shows what a wrong velocity does to the gathers. A new velocity, smoothing or dip limit migrates the same shots again, without modelling them again. Switch back to the unmigrated gathers at any time.
+- Travel times come from a smoothed model and include VTI and TTI rock. The window says from which dip on the midpoint interval costs high frequencies.
+
 ## v10.32.0 — 3D denoising, and tilted rock in 3D elastic waves
 
 - **Processing → 3D denoise** has five new poststack tools that use inlines and crosslines together. Each has a live before-and-after view in the transform lab and can be queued in a workflow. On a 2D line they work along the line.

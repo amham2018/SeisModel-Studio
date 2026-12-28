@@ -1,10 +1,10 @@
 # SeisModel Studio — development roadmap
 
-## After v10.32
+## After v10.33
 
 | Priority | Next development |
 |---|---|
-| 1 | Migration of the gathers sorted from shots |
+| 1 | Velocity analysis: semblance and residual moveout of migrated gathers |
 | 2 | 3D imaging that restores attenuation |
 | 3 | Denoising of prestack gathers |
 

@@ -3,7 +3,7 @@ function engineLibrary(){
 @@SEIS_INCLUDE:src/forward-core.js@@
 @@SEIS_INCLUDE:src/forward-options.js@@
 @@SEIS_INCLUDE:src/forward-run.js@@
-return {engineNames,engineUnmigrated,engineOptions,enginePlan,engineCompute,engineJob,engineCache,engineBackgroundKey,engineReadKernels,engineOperator,engineWavelet,engineLineFor,engineNodes,engineHalfVelocity,engineERMSource,engineResample,engineCalibrate};
+return {engineNames,engineUnmigrated,engineLine,engineEikonal,engineOptions,enginePlan,engineCompute,engineJob,engineCache,engineBackgroundKey,engineReadKernels,engineOperator,engineWavelet,engineLineFor,engineNodes,engineHalfVelocity,engineERMSource,engineResample,engineCalibrate};
 }
 const forwardEngines=engineLibrary(),{engineNames,engineUnmigrated}=forwardEngines;
 @@SEIS_INCLUDE:src/forward-gpu.js@@

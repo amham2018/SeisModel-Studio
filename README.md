@@ -1,4 +1,4 @@
-# SeisModel Studio 10.32.0
+# SeisModel Studio 10.33.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -156,6 +156,10 @@ To compare windows, press **S** or the spectrum button above the section and dra
 - **Local layers**: level layers below each midpoint. Fast, without dips, diffractions and multiples.
 - **Ray-traced shots**: shots sorted to midpoints, with dips and diffractions.
 - **Wave-equation shots**: shots sorted to midpoints, with refractions, internal multiples and, with a free surface, ghosts and surface multiples.
+
+**Migration → Prestack depth migration** puts dipping beds and diffractions of the shot-based gathers back in place. Each offset is migrated on its own with a Kirchhoff sum, so the gathers keep their reflection coefficients and angles for AVO. Change the velocity, its smoothing or the steepest dip and the same shots are migrated again. A wrong velocity bends the gathers. See [method, accuracy and limits](WAVE-MODELLING.md#migration-of-the-gathers-sorted-from-shots).
+
+![Prestack depth migration of ray-traced shots over a dome: the stack, flat gathers and AVO of the reflectors](docs/v10/prestack-migration.png)
 
 **Whole survey** models a gather for every midpoint of a 3D model, or of a range of inlines and crosslines, from local layers. The gathers can be written to a SEG-Y file during the run, so the file can be larger than the memory. The stacks and AVO sections become volumes with inlines, crosslines, time slices and maps on a reflector.
 
