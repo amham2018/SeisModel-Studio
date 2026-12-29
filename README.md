@@ -1,4 +1,4 @@
-# SeisModel Studio 10.36.0
+# SeisModel Studio 10.37.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -214,6 +214,14 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 **Modelling → Reservoir, 4D** runs CO₂ injection, a waterflood or gas production in the rock of your own model, and shows the seismic before and after. Porosity comes from the simulated deposits, or from layers that you choose. Move **Date** to follow the plume and its 4D difference. **Make 4D volumes** models baseline and monitor for the whole survey. **Put this date in my model** lets every modelling method see it. See [the flow, the rock physics and the limits](GEOLOGY.md#reservoir-and-4d).
 
 ![CO₂ injected into simulated river sands: map and section of the plume, stored mass and pressure, and the baseline, monitor and difference sections](docs/v10/reservoir-4d.png)
+
+### Field survey
+
+**Modelling → Field survey** shoots a whole survey over your model, as it would be recorded in the field: a towed streamer spread at sea, or orthogonal lines on land. Click the map to look at any shot, and switch each part of the record on and off. **Save survey** writes every shot to SEG-Y with full geometry, and a matching file with clean reflections if you want one. See [how the records are made and their limits](FORWARD-MODELLING.md#field-survey).
+
+![Land shot record with refracted waves, ground roll, near-surface delays and noise, beside the fold map and the weathered layer](docs/v10/field-land.png)
+
+![Marine shot record with swell, ghosts and water multiples, beside the fold map of a feathered six-cable spread](docs/v10/field-marine.png)
 
 ### Transform processing
 

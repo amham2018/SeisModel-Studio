@@ -244,3 +244,18 @@ The WebGPU solver agreed with the CPU to 5 × 10⁻⁷ on a software GPU. It has
 ![Example sections](validation/forward-examples.png)
 
 Fault, point diffractors and salt. Left to right: velocity, adaptive PSF, exploding reflector + reverse-time migration (depth), then Kirchhoff, one-way and acoustic exploding reflector (unmigrated, time). The velocity functions are in `validation/forward-benchmark.mjs`. Redraw with `node validation/forward-figure.mjs`.
+
+## Field survey
+
+**Modelling → Field survey** makes the shot records of a whole survey. Each trace is built in four steps.
+
+1. **Zero-offset field.** The layers of up to 101 × 101 columns become reflection strengths in vertical time, with intercept and gradient. Phase shift (Gazdag, 1978) through the average velocity of each time carries them up to the surface. This makes dips, bow ties and diffractions in 3D. Constant-Q absorption is part of this step.
+2. **Offset.** The field at the midpoint of a trace is stretched along the hyperbola of the local RMS velocity. Its strength follows A + B sin²θ and the spreading of the wavefront.
+3. **Other waves.** Water-layer multiples keep their own moveout and count of paths. Ghosts use the angle at each time. Head waves come from the layers in the middle of the model. The direct wave has its own ghosts. On land, surface waves have a speed that falls with frequency, and scatter from buried obstacles.
+4. **Near surface and noise.** On land, the height of the ground and the weathered layer delay each source and each receiver. Noise is set against the average strength of the reflections in the middle shot.
+
+The headers hold the shot, channel, coordinates, midpoint, offset and depths. On land they also hold elevations and statics: add the static to the trace time to reach the datum. The same project and settings always give the same traces.
+
+`node tests/field-survey.mjs` checks fold, times of flat and dipping reflectors, a point diffraction, strength, absorption, statics, refraction, multiples and the ghost notch against exact values.
+
+Limits: moveout does not depend on dip, so steep beds at far offsets arrive slightly late. Reflections beyond the critical angle are faded out. AVO uses two terms. There are no converted waves, internal multiples or shadow zones, and lateral velocity changes bend only the vertical times. Channels outside the model see its edge. Surface waves, air wave and noise are statistical, not computed from your rock. For exact waves in complex rock, use the wave-equation methods.

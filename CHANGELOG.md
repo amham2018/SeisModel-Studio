@@ -1,5 +1,15 @@
 # Changelog
 
+## v10.37.0 — Whole field surveys
+
+- **Modelling → Field survey** is a new window. It lays out a towed streamer or land survey over the model, shows its fold, and records every shot.
+- Marine layouts have several cables and alternating sources, feathering, slanted cables and sail lines. Land layouts have receiver and source lines, a live patch and placing errors.
+- Reflections include dips and diffractions in 3D, AVO, absorption and spreading. Direct and refracted waves, water-layer multiples and ghosts are added. On land there are surface waves with dispersion and scattering, and the air wave.
+- Land surveys have ground relief and a weathered layer. Its delays move the reflections, and are written to the trace headers as statics.
+- Noise as recorded: background, swell, cable pull, another vessel, wind, power lines, an engine, dead and reversed channels, and spikes.
+- Each part can be switched off on the screen and in the files. A second file can hold clean reflections for the same traces, for testing and for training.
+- Checked against exact times for flat, dipping and diffracting targets, absorption, statics, multiples and ghost notches.
+
 ## v10.36.0 — Reservoir and 4D seismic
 
 - **Modelling → Reservoir, 4D** is a new window. It simulates CO₂ injection, a waterflood or gas production in the porosity of your own model, and models the seismic at each date.

@@ -193,6 +193,7 @@ const studioHelpEntries = [
   ["Interpretation", "NRMS difference", "NRMS = 200 · RMS(a − b) / (RMS(a) + RMS(b))", "a is the real section and b the matched synthetic, in the chosen window. 0 % is identical, about 141 % is unrelated and 200 % is opposite polarity.", ""],
   ["Interpretation", "Well tie correlation", "r(τ) = Σ s(t−τ) d(t) / √(Σs² Σd²)", "s is the synthetic and d the seismic, both with the mean of the tie window removed.", ""],
   ["Interpretation", "Least-squares tie wavelet", "w = (RᵀR + εI)⁻¹ Rᵀ d", "R holds the well reflectivity and d the seismic in the tie window. ε is 1% of the mean diagonal.", ""],
+  ["Compute & export", "Field survey", "d(t, x) = w ∗ [A(t₀) + B(t₀) sin²θ] + n,  t² = t₀² + x²/V²", "Shot records of a whole survey over the model, with near-surface delays, surface waves, ghosts, multiples and field noise.", ""],
   ["Compute & export", "SEG-Y size", "bytes = 3600 + Ntr (240 + 4 Ns)", "Include textual and binary headers, then a header and float samples per trace.", ""],
   ["Compute & export", "Seismic Unix (SU)", "bytes = Ntr (240 + 4 Ns)", "Write little-endian traces without a file header.", ""],
   ["Compute & export", "Trace interval", "header step = round(1000 Δ)", "Convert milliseconds to microseconds. Depth exports use millimetres for metre spacing.", ""],
