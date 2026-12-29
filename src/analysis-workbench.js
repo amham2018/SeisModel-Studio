@@ -344,6 +344,9 @@ const budget=document.createElement('div');
 budget.className='ab-card';
 budget.innerHTML='<strong>Model memory</strong><meter min="0" max="1" aria-label="Tracked model memory"></meter><output></output>';
 by('cp81Hardware').after(budget);
+// The budget and the thread count are set where their use is shown.
+for(const id of ['studioMemoryBudget','cpuThreads']){const field=by(id);budget.append(field.labels[0],field);}
+budget.append(by('cpuInfo'),by('studioVolumeEstimate'));
 function memory(){
     if(!budget.getClientRects().length)return;
     const used=studioRetainedBytes(),limit=Number(by('studioMemoryBudget').value)*1073741824;

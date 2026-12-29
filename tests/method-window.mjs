@@ -13,6 +13,7 @@ const start=async()=>{
 const window_=async()=>{
  const p=await start();await p.set({dim:'2D',lx:3000,dx:25,ns:450,dt:4,domain:'Time',noise:0,structure:'Anticline + fault',relief:350,freq:15});await p.idle();await p.keep();
  // Angle stack in the default method: weaker, and refused with angles in the wrong order.
+ await p.evaluate(()=>Object.values(studioMenu.functions).flat().find(a=>a[0]==='Compute')[2]());await p.waitForSelector('#studioMemoryBudget',{state:'visible'});await p.selectOption('#studioMemoryBudget','4');await p.waitForFunction(()=>/4,09\d/.test(document.querySelector('#step16 .ab-card output').textContent));await p.evaluate(()=>studioTool.close());await p.keyboard.press('Control+k');await p.keyboard.type('memory budget');await p.keyboard.press('Enter');await p.waitForSelector('#studioMemoryBudget',{state:'visible'});await p.selectOption('#studioMemoryBudget','2');await p.evaluate(()=>studioTool.close());
  await p.evaluate(()=>$('methodSetupOpen').click());assert(await p.isVisible('#angleStack'));assert(!await p.isVisible('#angleFrom'));await p.selectOption('#angleStack','On');await p.selectOption('#methodStackRange','25,35');assert.equal(await p.inputValue('#angleFrom'),'25');
  await p.fill('#angleFrom','50');await p.click('#methodSetup [type=submit]');assert.match(await p.textContent('#methodSetup .setupError'),/smallest first/);await p.fill('#angleFrom','25');await p.click('#methodSetup [type=submit]');await p.idle();
  const far=await p.off();assert(far>.03&&far<.9,'Angle stack '+far);

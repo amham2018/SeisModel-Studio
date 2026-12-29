@@ -1,5 +1,10 @@
 # Changelog
 
+## v11.4.1 — Memory budget within reach
+
+- The **model memory budget**, CPU threads and the memory estimate are now in the **Compute** window, next to the memory in use. They were in a panel that no button opened.
+- Search for “memory” or “threads” opens them there.
+
 ## v11.4.0 — Diffractions in the elastic response
 
 - The elastic method has a **Diffractions** option. **Unmigrated** shows diffractions, bow ties and shifted dips at the angles you choose, for P waves and converted waves, with multiples. **Migrated** collapses them again, in time or depth.
