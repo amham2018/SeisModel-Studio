@@ -114,7 +114,9 @@ function loaded(c,opts){
         // Keep the source copy intact when several tabs resume the same project.
         projectId=id();
         libraryId=typeof c.libraryId==='string'&&/^[a-z0-9-]{8,80}$/i.test(c.libraryId)?c.libraryId:id();
-        history=[];future=[];
+        // A new model started inside the app can be undone. An opened file starts its own history.
+        if(opts.keep)remember(history,current);else history=[];
+        future=[];
     }
     try{current=capture();}catch{current=JSON.stringify(c);}
     if(!opts.history){

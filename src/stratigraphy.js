@@ -1,4 +1,4 @@
-// Deposits built by simulating deposition through time: rivers, a delta, a deep-water fan and a carbonate platform.
+// Deposits built by simulating deposition through time: rivers, a delta, a coast, tidal channels, dunes, a deep-water fan and a carbonate platform.
 // Each time step sinks the bed, moves the sea level, erodes and deposits. Bed surfaces, facies and sand share are kept,
 // and later turned into porosity, density and velocities. Kept in one function because trace workers receive its source text.
 function stratigraphyLibrary(){
@@ -7,8 +7,8 @@ function stratigraphyLibrary(){
  const noise=(x,y,s)=>{const i=floor(x),j=floor(y),a=ease(x-i),b=ease(y-j);return 2*((hash(i,j,3,s)*(1-a)+hash(i+1,j,3,s)*a)*(1-b)+(hash(i,j+1,3,s)*(1-a)+hash(i+1,j+1,3,s)*a)*b)-1;};
  const rough=(x,y,s)=>(noise(x,y,s)+.5*noise(2*x+3.7,2*y,s+11)+.25*noise(4*x+1.3,4*y,s+23))/1.75;
  // Name, colour and carbonate flag of each facies.
- const facies=[['Marine shale','#6f7f78'],['Floodplain mud','#9aa583'],['Levee and splay','#c9bd86'],['Channel sand','#f4c542'],['Channel plug','#7d8a5c'],['Delta plain','#a8bf7a'],['Mouth bar','#f08c3a'],['Delta front','#d9ab6d'],['Coal','#22252a'],['Lobe sand','#ffd966'],['Lobe fringe','#cdb98f'],['Reef','#2f8fd0',1],['Grainstone shoal','#69c4e8',1],['Lagoon limestone','#a9d8ee',1],['Slope debris','#6d86c9',1],['Marl','#8d93a5'],['Karst','#c65b8e',1]].map(([name,color,lime])=>({name,color,lime:!!lime}));
- const F=Object.fromEntries(['shale','flood','levee','channel','plug','plain','bar','front','coal','lobe','fringe','reef','grain','lagoon','debris','marl','karst'].map((k,i)=>[k,i]));
+ const facies=[['Marine shale','#6f7f78'],['Floodplain mud','#9aa583'],['Levee and splay','#c9bd86'],['Channel sand','#f4c542'],['Channel plug','#7d8a5c'],['Delta plain','#a8bf7a'],['Mouth bar','#f08c3a'],['Delta front','#d9ab6d'],['Coal','#22252a'],['Lobe sand','#ffd966'],['Lobe fringe','#cdb98f'],['Reef','#2f8fd0',1],['Grainstone shoal','#69c4e8',1],['Lagoon limestone','#a9d8ee',1],['Slope debris','#6d86c9',1],['Marl','#8d93a5'],['Karst','#c65b8e',1],['Shoreface sand','#e8a23d'],['Beach and barrier sand','#ffe08a'],['Lagoon mud','#6f8a80'],['Tidal bar','#e9b44c'],['Sand flat','#d8c48a'],['Mud flat','#8b8f7a'],['Dune sand','#f2b880'],['Interdune','#b0785a']].map(([name,color,lime])=>({name,color,lime:!!lime}));
+ const F=Object.fromEntries(['shale','flood','levee','channel','plug','plain','bar','front','coal','lobe','fringe','reef','grain','lagoon','debris','marl','karst','shoreface','beach','lagoonmud','tidalbar','sandflat','mudflat','dune','interdune'].map((k,i)=>[k,i]));
 
  // ── Rock properties ──
  // Porosity of clean sand and shale with depth: Sclater and Christie (1980). Limestone: Schmoker and Halley (1982).
@@ -163,8 +163,71 @@ function stratigraphyLibrary(){
   return b;
  }
 
+ // ── Shoreface and barrier islands ──
+ // The sea floor follows the equilibrium beach profile, depth = A·x^(2/3): Dean (1977). The coast builds out in every cycle and then steps back,
+ // and the waves cut the old barrier down to the same profile.
+ const beach=(x,long,deep)=>x<=0?0:deep*min(1,(x/long)**(2/3));
+ function shore(p,e){
+  const b=basin(p,e),{N,z,steps,lu,lv,d}=b,s=b.seed,deep=.42*p.thick,sink=.52*p.thick,long=max(6*d,p.long),wide=max(2.5*d,p.barrier),top=.035*p.thick,pool=.05*p.thick,n=round(p.inlets),gaps=Array.from({length:n},(_,i)=>[lv*(i+.2+.6*b.random())/n,b.random()*TAU]);b.quiet=F.shale;b.coast=[];
+  // Position of the coast at a time from 0 to 1: a slow trend, one advance per cycle and a gentle curve along the shore.
+  const cycles=max(1,round(p.cycles)),coast=(t,v)=>{const q=t*cycles%1,go=q<.78?ease(q/.78):1-ease((q-.78)/.22);return lu*(p.start+p.trend*t+p.reach*(go-.5))/100+.05*lu*noise(v/(.45*lv),t*1.5,s);};
+  const floor=(a,v)=>a>0?-beach(a,long,deep):a>-wide?top*(1-(2*a/wide+1)**2):-pool*ease((-a-wide)/wide)+1.3*pool*ease((-a-2.5*wide)/(5*wide));
+  for(let i=0;i<N;i++){const v=b.v(i);z[i]=floor(b.u(i)-coast(0,v),v)+.012*p.thick*rough(b.u(i)/(.2*lu),v/(.2*lu),s+3);}b.start();
+  for(let t=0;t<steps;t++){
+   b.begin(sink/steps);const at=(t+.5)/steps,line=Float64Array.from({length:b.nv},(_,j)=>coast(at,j*d));b.coast.push(line);
+   for(let i=0;i<N;i++){const v=b.v(i),a=b.u(i)-line[Math.floor(i/b.nu)];let to=floor(a,v),cut=0;
+    // Tidal inlets move along the shore and leave sand-filled channels through the barrier.
+    if(a>-2.6*wide&&a<.8*wide)for(const [at0,f] of gaps){const r=abs(v-at0-.35*lv/max(1,n)*sin(5*at+f))/(.55*wide);if(r<1){cut=1;to=min(to,-.12*p.thick*(1-r*r)*ease((a+2.6*wide)/wide));}}
+    if(a>0||cut)b.cut(i,to);
+    if(cut){b.lay(i,to+.035*p.thick-z[i],.9*p.sand/90,F.channel);continue;}
+    if(a>0){const k=min(1,a/long),sand=p.sand/100*(k<1?1-.75*k**1.5:.12*exp(-(a-long)/long));b.lay(i,k<1?to-z[i]:min(to-z[i],.35*sink/steps+.5*(to-z[i])*exp(-(a-long)/long)),sand,k<.62?F.shoreface:k<1?F.front:F.shale);}
+    else if(a>-wide)b.lay(i,to-z[i],min(.97,1.08*p.sand/100),F.beach);
+    else{const wash=exp((a+wide)/(.7*wide));b.lay(i,to-z[i],.05+.75*wash*p.sand/100,wash>.45?F.beach:to>-.3*pool&&noise(b.u(i)/(2*wide),v/(3*wide),s+Math.floor(t/2))>.15?F.coal:F.lagoonmud);}}
+   b.end();}
+  b.long=long;b.deep=deep;return b;
+ }
+
+ // ── Tidal channels and bars ──
+ // Channels narrow inland by an exponential law, as measured in estuaries: Savenije (2005). They swing sideways and leave bars with mud drapes; flats fill up to high tide.
+ function tidal(p,e){
+  const b=basin(p,e),{N,z,steps,lu,lv,d}=b,s=b.seed,n=max(1,round(p.count)),mouth=max(3*d,p.width),h=min(p.deep,.4*p.thick),total=max(0,.95*p.thick-h),range=.45*h,state=new Uint8Array(N);b.quiet=F.mudflat;b.mouth=mouth;
+  const wide=u=>max(1.6*d,mouth*exp(-(lu-u)/(p.shrink/100*lu))),list=Array.from({length:n},(_,i)=>({v:lv*(i+.5+.5*(b.random()-.5))/n,a:TAU*b.random(),b:TAU*b.random(),l:(.32+.2*b.random())*lu,go:(b.random()<.5?-1:1)*(.6+.8*b.random())}));b.width=wide;
+  for(let i=0;i<N;i++)z[i]=.03*p.thick*rough(b.u(i)/(.15*lu),b.v(i)/(.15*lu),s);b.start();const change=max(1,round(steps/(p.jumps+1)));
+  for(let t=0;t<steps;t++){
+   const level=total*(t+1)/steps,spring=.5+.5*cos(TAU*p.cycles*(t+.5)/steps),drape=p.drapes/100*(.35+.65*(t%2)),old=state.slice();b.begin();
+   if(t&&t%change===0){const c=list[floor(b.random()*n)];c.v=lv*(.08+.84*b.random());c.a=TAU*b.random();}
+   for(const c of list){c.v+=c.go*p.move/100*mouth*.35;if(c.v<.05*lv||c.v>.95*lv)c.go*=-1;}
+   for(let i=0;i<N;i++){const u=b.u(i),v=b.v(i),w=wide(u);let r=9,side=0;
+    // The bends grow towards the land, where the channel is narrow.
+    for(const c of list){const m=c.v+(.55*w+.045*lu*exp(-u/(.8*lu)))*(sin(TAU*u/c.l+c.a+.12*t*p.move/100*c.go)+.3*sin(TAU*2.1*u/c.l+c.b)),q=(v-m)/(w/2);if(abs(q)<abs(r)){r=q;side=c.go;}}
+    const k=abs(r);state[i]=k<1?1:0;
+    if(k<1){
+     // Long bars parallel to the tide split the wide mouth.
+     const bar=w>7*d?ease((u/lu-.35)/.4)*max(0,noise(v/(.22*w),u/(2.6*w),s+floor(t/6)))*.75:0,bed=level-h*(1-r*r)*(1-bar);b.cut(i,bed);b.lay(i,min(.16*h,level-z[i]),p.sand/100*(1-.5*drape*(bar>.2?.4:1)),bar>.2?F.tidalbar:F.channel);continue;}
+    // The bank left behind fills with sand and mud drapes, sandier near the bed.
+    if(old[i])b.lay(i,.8*(level-z[i]),p.sand/100*(.95-.75*drape),F.tidalbar);
+    const far=(k-1)*w/2/(.05*lu),flat=p.sand/100*.75*exp(-far)*(.6+.4*spring);b.lay(i,level+.12*range*(1-exp(-far))-z[i],.05+flat,flat>.27?F.sandflat:far>2.4&&noise(u/(.06*lu),v/(.06*lu),s+floor(t/4))>.25?F.coal:F.mudflat);}
+   b.end();}
+  return b;
+ }
+
+ // ── Wind-blown dunes ──
+ // Dunes move downwind while the ground rises. What is left of each dune is a set of thickness wavelength × rise ÷ migration: Rubin and Hunter (1982).
+ function erg(p,e){
+  const b=basin(p,e),{N,z,steps,lu,lv,d}=b,s=b.seed,far=max(10*d,p.length),high=min(p.high,.4*p.thick),total=max(0,.97*p.thick-high),step=p.move/100*far;b.quiet=F.interdune;b.set=far*total/steps/step;b.far=far;
+  for(let i=0;i<N;i++)z[i]=0;b.start();
+  for(let t=0;t<steps;t++){
+   const wet=p.swing/100*(.5-.5*cos(TAU*p.cycles*(t+.5)/steps)),level=total*(t+1)/steps;b.begin();
+   for(let i=0;i<N;i++){const u=b.u(i),v=b.v(i),bend=p.bend/100*far*(1.1*noise(v/(1.4*far),3.3+.04*t,s)+.5*noise(v/(.6*far)+u/(4*far),9.1,s+5)),q=(u-step*(t+1)-bend)/far,k=floor(q),x=q-k,
+     // A long windward side, then the slip face.
+     shape=x<.74?ease(x/.74):1-ease((x-.74)/.26),size=high*(1-wet)*(1-p.vary/100*.8*hash(k,floor(v/(2.2*far)+.37*k),1,s)*ease(sin(PI*((v/(2.2*far)+.37*k)%1+1)%PI)*2)),to=level+size*shape;
+    b.cut(i,to);const dune=size*shape>(.1+.32*wet)*high,h=to-z[i];b.lay(i,h,dune?.97*p.sand/95:.62*p.sand/95*(1-.7*wet),dune?F.dune:F.interdune);}
+   b.end();}
+  return b;
+ }
+
  // ── Result ──
- const makers={rivers,deltaic:delta,fan,growth:carbonate},kept=new Map();
+ const makers={rivers,deltaic:delta,fan,growth:carbonate,shore,tidal,erg},kept=new Map();
  // Surfaces as depths below the flat top of the package, oldest first. Thinner than asked is allowed, thicker is scaled.
  function build(kind,p,e){
   const key=kind+JSON.stringify([p.steps,p.thick,p.az,p.seed,e.seed,e.L,e.W,...Object.entries(p).filter(([k])=>!['top','burial','porous'].includes(k))]);let r=kept.get(key);if(r)return r;

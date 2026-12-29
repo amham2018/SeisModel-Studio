@@ -24,7 +24,7 @@ const part=(i,id,title,ic)=>()=>openTool(i,()=>by(id)?.closest('details'),title,
 const dark=()=>{const t=by('bTheme');t.value=root.dataset.theme==='dark'?'studio-light':'graphite-pro';t.dispatchEvent(new Event('change',{bubbles:true}));redraw()};
 const importGrid=()=>openTool(1,()=>{by('earthGridTab').click();return by('rdImport').closest('details')},'Import grid','importing');
 const ribbon={
- Project:{Project:[['Open','open',press('workflowLoad')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')]],
+ Project:{Project:[['New model','inspired',()=>studioStart.open()],['Open','open',press('workflowLoad')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')]],
   Data:[['Import grid','importing',()=>importGrid()],['Export','export',page(4)],['Share','link',()=>studioShare.open()],['Training data','library',()=>studioMenu.functions.Project.find(a=>a[0]==='Training data')[2]()]],
   Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Effects','effects',page(3)]],
   Results:[['Real sections','seismic',()=>studioSections.open()],['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
@@ -149,7 +149,7 @@ function branch(){
  const events=(()=>{try{return JSON.parse(by('geoHistory').value||'[]')}catch{return []}})();
  return [{name:'Survey',icon:'survey',run:page(0),info:c?c.nx+' × '+c.ny:''},
   {name:'Earth model',icon:'earth',run:page(1),kids:[{name:'Layers',icon:'inspired',run:page(1),info:c&&!why(c)?'Vp, m/s':'',list:true},
-   {name:'Geological events',icon:'geology',run:press('geologyOpen'),info:String((Array.isArray(events)?events:events.events||[]).length||'')},
+   {name:'Geological events',icon:'geology',run:press('geologyOpen'),info:String(events.length||''),kids:events.map((a,i)=>({name:(i+1)+'. '+(a.name||geologyHistory.types[a.type]?.name||a.type),icon:'geology',run:()=>studioGeology.open(i)}))},
    {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),kids:named2(c?.customBodies,'Body')}]},
   {name:'Seismic modelling',icon:'method',run:press('methodSetupOpen'),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Effects and noise',icon:'effects',run:page(3)}]},
   {name:'Seismic',icon:'seismic',run:()=>show('display'),kids:[{name:'Wiggle traces',check:{on:toggled('toggleWiggle'),set:press('toggleWiggle')}},{name:'Velocity overlay',check:flag('seisVpOverlay')},{name:'Ray paths',check:flag('rayVisible')},{name:'Reference grid',check:flag('surveyGrid')}]},
@@ -391,5 +391,6 @@ root.dataset.proPage='settings';ribbonTab('Project');root.classList.add('pro-log
 for(const id of ['liveUpdate','rayVisible','seisVpOverlay','surveyGrid'])by(id).addEventListener('change',()=>{states();grow()});
 new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{attributes:true,attributeFilter:['data-modeling-workflow']});
 @@SEIS_INCLUDE:src/pro-designs.js@@
+@@SEIS_INCLUDE:src/pro-links.js@@
 wearDesign();
 })();

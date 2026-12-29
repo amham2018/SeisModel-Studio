@@ -10,7 +10,7 @@ const rock=()=>({rocks:val('rvRocks'),layer:num('rvLayer'),last:Math.max(num('rv
 // Rows that fit the case and the model.
 function rows(){
  const c=model(),plan=R.cases[val('rvCase')],show=(q,on)=>all(q).forEach(n=>{n.hidden=!on}),wide=!!c&&c.ny>1;
- show('[data-layers]',val('rvRocks')==='Layers');show('[data-flat]',!!c&&!wide);show('[data-contact]',plan.start);show('[data-inject]',!!plan.inject);show('[data-produce]',!!plan.produce);show('[data-volume]',wide);if(!wide)show('[data-wide]',false);
+ show('[data-layers]',val('rvRocks')==='Layers');show('[data-flat]',!!c&&!wide);show('[data-contact]',plan.start);show('[data-inject]',!!plan.inject);show('[data-produce]',!!plan.produce);show('[data-volume]',wide);if(!wide)show('[data-wide]',false);if(!window.studioWells?.list.length)show('[data-wells]',false);
 }
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 function plan(){
@@ -28,8 +28,8 @@ function start(){
  try{m=R.grid(c,o);if(!(m.pore>0))throw Error('No porous rock in this depth range.')}catch(e){say(e.message,true);return}
  const place=(a,b)=>[clip(Math.floor(num(a)/100*m.nx),0,m.nx-1),m.ny>1?clip(Math.floor(num(b)/100*m.ny),0,m.ny-1):0],plan2=R.cases[val('rvCase')],own={case:val('rvCase'),years:num('rvYears'),times:num('rvTimes'),rate:num('rvRate'),contact:o.contact,open:val('rvOpen')==='open',kvkh:num('rvKv'),inject:place('rvIx','rvIy'),produce:place('rvPx','rvPy')};
  const url=URL.createObjectURL(new Blob(['const R=('+reservoirLibrary+')();onmessage=e=>{try{let last=0;postMessage({r:R.run(e.data.m,e.data.o,v=>{const t=Date.now();if(t-last>150){last=t;postMessage({v})}})})}catch(x){postMessage({error:x.message})}}'],{type:'text/javascript'})),from=performance.now();
- worker=new Worker(url);URL.revokeObjectURL(url);busyUi(true);say('Running the reservoir…');
- const end=()=>{worker?.terminate();worker=null;busyUi(false)};stop=()=>{end();say('Stopped.')};
+ worker=new Worker(url);URL.revokeObjectURL(url);busyUi(true);told();say('Running the reservoir…');
+ const end=()=>{worker?.terminate();worker=null;busyUi(false);queueMicrotask(told)};stop=()=>{end();say('Stopped.')};
  worker.onerror=e=>{end();say(e.message||'The reservoir run failed.',true)};
  worker.onmessage=({data})=>{if('v' in data){$('rvProgress').value=data.v;return}end();if(data.error){say(data.error,true);return}
   if(D?.c!==c){say('The model changed during the run. Run again.',true);return}
@@ -39,6 +39,7 @@ function start(){
  worker.postMessage({m,o:own});
 }
 let stop=()=>{};
+const told=()=>document.dispatchEvent(new Event('studio-reservoir'));
 const busyUi=on=>{$('rvRun').hidden=on;$('rvStop').hidden=$('rvProgress').hidden=!on;$('rvProgress').value=0;if(!on)plan()};
 const at=()=>clip(num('rvDate'),0,run.r.frames.length-1),frame=()=>run.r.frames[at()],lineAt=()=>run.c.ny>1?clip(num('rvLine'),0,run.c.ny-1):0,rowAt=()=>run.m.ny>1?clip(Math.floor(lineAt()*run.c.dy/run.m.dy),0,run.m.ny-1):0;
 // The model at one date. A date without fluid or pressure change is the model itself.
@@ -123,13 +124,38 @@ function table(){const {r,plan}=run,rows=[['years','injected_m3','produced_'+r.f
 function picture(){const list=['rvMap','rvFlow','rvCurve','rvOne','rvTwo','rvDiff'].map($),w=Math.max(...list.map(c=>c.width)),h=Math.max(...list.map(c=>c.height)),cv=document.createElement('canvas');cv.width=3*w;cv.height=2*h;const g=cv.getContext('2d');g.fillStyle=css('--bg')||'#fff';g.fillRect(0,0,cv.width,cv.height);list.forEach((c,i)=>g.drawImage(c,(i%3)*w,Math.floor(i/3)*h));cv.toBlob(b=>download('reservoir.png',[b],'image/png'))}
 function open(){
  if(!box.open)box.showModal();const c=model();if(c&&owner!==D){run=lines=null;for(const id of ['rvVolumes','rvField','rvApply','rvCsv','rvPng','rvDate'])$(id).disabled=true;const has=geologyHistory.on(c)&&geologyHistory.model({...c,geoHistory:JSON.stringify(events(c))}).events.some(a=>a.strata);$('rvRocks').value=has?'Simulated deposits':'Layers';$('rvMineral').value=37;if(!has){$('rvLayer').value=$('rvLast').value=Math.min(c.layers.length,Math.max(2,Math.ceil(c.layers.length/2)))}say('')}
- plan();draw();
+ wells2();plan();draw();if(run&&owner===D&&!lines)seismic();
 }
+// Injector and producer at wells of the project, read where the well crosses the middle of the reservoir.
+function wells2(){for(const id of ['rvIw','rvPw']){const n=$(id),was=n.value;n.replaceChildren(new Option('Position below',''),...studioWells.list.map(w=>new Option(w.name,w.id)));n.value=[...n.options].some(o=>o.value===was)?was:''}}
+function atWell(who){const w=studioWells.find($(who+'w').value),c=model();if(!w||!c)return;const q=found?.span||[0,0],mid=c.water+(q[0]+q[1])/2,p=studioWells.spot(w,mid+(w.kb||0)),x=100*(p.u/c.dx+.5)/c.nx,y=100*(p.v/c.dy+.5)/c.ny;if(!(x>=0&&x<=100&&(c.ny<2||y>=0&&y<=100))){say(w.name+' is outside the model.',true);$(who+'w').value='';return}$(who+'x').value=x.toFixed(1);if(c.ny>1)$(who+'y').value=y.toFixed(1);say(w.name+' is the '+(who==='rvP'?'producer':'injector')+'. Press Run reservoir.')}
+for(const who of ['rvI','rvP']){$(who+'w').onchange=()=>atWell(who);for(const k of ['x','y'])$(who+k).addEventListener('input',()=>{$(who+'w').value=''})}
+// From a point on a section: the rock there, the well there and a case that has such a well.
+function here(kind,p,f){
+ open();const c=model();if(!c)return;const inject=kind==='inject',who=inject?'rvI':'rvP',now=R.cases[val('rvCase')];if(inject&&!now.inject)$('rvCase').value='CO₂ injection';if(!inject&&!now.produce)$('rvCase').value='Gas production';
+ if(f.facies!==undefined)$('rvRocks').value='Simulated deposits';else{$('rvRocks').value='Layers';$('rvLayer').value=$('rvLast').value=f.layer+1}
+ $('rvTop').value=$('rvBase').value='';$(who+'w').value='';$(who+'x').value=(100*(p.x+.5)/c.nx).toFixed(1);if(c.ny>1)$(who+'y').value=(100*(p.y+.5)/c.ny).toFixed(1);plan();say((inject?'Injector':'Producer')+' placed. Press Run reservoir.');
+}
+// Wells in the largest body of connected rock: the injector where it is thickest, the producer in the thick rock farthest away. A producer of gas or oil stands above the contact.
+function best(){
+ const q=plan();if(!q)return false;const {c,o}=q,k=R.cases[val('rvCase')];let m;try{m=R.grid(c,o)}catch(e){say(e.message,true);return false}
+ const {nx,ny,nz}=m,L=nx*ny,n=L*nz,body=new Int32Array(n),todo=new Int32Array(n);let big=0,most=0,id=0;
+ for(let i=0;i<n;i++){if(!(m.phi[i]>0)||body[i])continue;id++;let a=0,b=1,sum=0;todo[0]=i;body[i]=id;while(a<b){const p=todo[a++],z=Math.floor(p/L),y=Math.floor(p%L/nx),x=p%nx;sum+=m.phi[p];const go=(on,r)=>{if(on&&m.phi[r]>0&&!body[r]){body[r]=id;todo[b++]=r}};go(x,p-1);go(x<nx-1,p+1);go(y,p-nx);go(y<ny-1,p+nx);go(z,p-L);go(z<nz-1,p+L)}if(sum>most){most=sum;big=id}}
+ const thick=(low,high)=>{const a=new Float64Array(L);for(let i=0;i<n;i++){const z=m.z0+(Math.floor(i/L)+.5)*m.dz;if(body[i]===big&&z>=low&&z<high)a[i%L]+=m.phi[i]}return a},edge=p=>{const x=p%nx;return x<.08*nx||x>.92*nx},pickAt=(a,far)=>{let top=0,at=-1,score=-1;for(let p=0;p<L;p++)if(!edge(p))top=Math.max(top,a[p]);for(let p=0;p<L;p++){if(edge(p)||a[p]<.55*top||!a[p])continue;const s=far<0?a[p]:Math.hypot((p%nx-far%nx)*m.dx,(Math.floor(p/nx)-Math.floor(far/nx))*m.dy)*Math.min(1,a[p]/top);if(s>score){score=s;at=p}}return at};
+ const put=(who,p)=>{$(who+'w').value='';$(who+'x').value=(100*(p%nx+.5)/nx).toFixed(1);if(ny>1)$(who+'y').value=(100*(Math.floor(p/nx)+.5)/ny).toFixed(1)};
+ let pro=-1;if(k.produce){pro=pickAt(k.start?thick(-1e9,o.contact):thick(-1e9,1e9),-1);if(pro<0)pro=pickAt(thick(-1e9,1e9),-1);if(pro>=0)put('rvP',pro)}
+ if(k.inject){const p=pickAt(thick(-1e9,1e9),pro);if(p>=0)put('rvI',p)}
+ say('Wells stand in the largest connected sand. Press Run reservoir.');return true;
+}
+$('rvBest').onclick=best;
+// The same case again in the present model.
+const again=()=>new Promise((done,fail)=>{const bad=why();if(bad)return fail(Error(bad));if(worker)return fail(Error('The reservoir is running.'));for(const who of ['rvI','rvP'])if($(who+'w').value)atWell(who);start();if(!worker)return fail(Error($('rvPlan').textContent||$('rvStatus').textContent));const wait=()=>{if(worker)return;document.removeEventListener('studio-reservoir',wait);run&&owner===D?done(run):fail(Error($('rvStatus').textContent||'The reservoir did not run.'))};document.addEventListener('studio-reservoir',wait)});
 $('rvForm').onsubmit=e=>{e.preventDefault();start()};$('rvStop').onclick=()=>stop();$('rvClose').onclick=()=>box.close();box.addEventListener('close',()=>{turn++;if(worker)stop()});
 $('rvForm').addEventListener('change',e=>{plan();if(['rvMixing','rvMineral','rvStress','rvScale'].includes(e.target.id))seismic();if(e.target.id==='rvNoise')draw()});
 $('rvDate').oninput=$('rvLine').oninput=()=>seismic();$('rvShow').onchange=draw;
 $('rvMap').onclick=e=>{const f=geo.rvMap;if(!run||!f||worker)return;const b=$('rvMap').getBoundingClientRect(),x=clip(100*(e.clientX-b.left-f.L)/f.W,0,100),y=clip(100*(e.clientY-b.top-f.T)/f.H,0,100),who=run.plan.produce&&(e.shiftKey||!run.plan.inject)?'rvP':'rvI';$(who+'x').value=x.toFixed(1);if(run.m.ny>1)$(who+'y').value=y.toFixed(1);say((who==='rvP'?'Producer':'Injector')+' moved. Press Run reservoir.')};
 $('rvApply').onclick=apply;$('rvVolumes').onclick=volumes;$('rvField').onclick=()=>{if(!run||owner!==D)return;if(!at()){say('Choose a later date first.',true);return}const n=at();box.close();studioFieldSurvey.open(n)};$('rvCsv').onclick=table;$('rvPng').onclick=picture;
 new ResizeObserver(()=>draw()).observe($('rvGrid'));document.addEventListener('studio-draw',()=>{if(box.open){plan();draw()}});
-return {open,get run(){return run},get lines(){return lines},pair,dated};
+return {open,here,again,best,forget(){if(worker)stop();run=lines=null;told()},get state(){return run?owner===D?'current':'old':'none'},get working(){return !!worker},get run(){return run},get lines(){return lines},pair,dated};
 })();
+window.studioReservoirWindow=studioReservoirWindow;

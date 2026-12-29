@@ -226,5 +226,6 @@ $('fsShot').onchange=shot;$('fsParts').onchange=shot;for(const id of ['fsLine','
 $('fsMap').onclick=e=>{const f=geo.fsMap;if(!run||!f||running)return;const b=$('fsMap').getBoundingClientRect(),x=1000*(f.x[0]+(e.clientX-b.left-f.L)/f.W*(f.x[1]-f.x[0])),y=run.o.Ly>0?1000*(f.y[0]+(e.clientY-b.top-f.T)/f.H*(f.y[1]-f.y[0])):0;$('fsShot').value=nearest(run.plan,x,y)+1;shot()};
 $('fsSave').onclick=()=>save(false);$('fsOne').onclick=()=>save(true);$('fsCsv').onclick=table;$('fsPng').onclick=picture;
 new ResizeObserver(()=>draw()).observe($('fsGrid'));document.addEventListener('studio-draw',()=>{if(box.open){plan();draw()}});
-return {open,get run(){return run},get shown(){return shown},get stack(){return piled}};
+return {open,get state(){return run?owner===D?'current':'old':'none'},get run(){return run},get shown(){return shown},get stack(){return piled}};
 })();
+window.studioFieldSurvey=studioFieldSurvey;

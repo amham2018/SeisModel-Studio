@@ -1,0 +1,10 @@
+<dialog id="startWindow" aria-labelledby="stTitle"><strong id="stTitle">New model</strong><button type="button" id="stClose">Close</button>
+<div class="stBody">
+<div class="stSize" role="radiogroup" aria-label="Size"><label><input type="radio" name="stSize" value="2D" checked> 2D line</label><label><input type="radio" name="stSize" value="3D"> 3D survey</label></div>
+<div id="stGoals"></div>
+<h3>Your own</h3>
+<div class="stOwn"><button type="button" id="stLayers">Flat layers</button><button type="button" id="stRegion">Region on the map</button><button type="button" id="stGrid">Import a grid</button><button type="button" id="stOpen">Open a project</button></div>
+</div>
+<p id="stNote" role="status">The new model replaces the one on view. Undo brings it back.</p>
+</dialog>
+<script>@@SEIS_INCLUDE:src/start.js@@</script>

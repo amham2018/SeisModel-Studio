@@ -5,7 +5,7 @@ const keepDesign=()=>{try{localStorage.setItem(designKey,JSON.stringify(designs)
 const pickFrom=(area,...names)=>names.map(n=>Object.values(area).flat().find(a=>a[0]===n)).filter(Boolean);
 /* Steps from the earth to the record: fields of the settings pages, and every command of the original ribbon. */
 const M=ribbon.Modelling,designSteps={
- earth:{name:'Earth',text:'What the ground is made of.',fields:[['structure','Structure'],['relief','Relief (m)'],['water','Water depth (m)']],tools:{Build:[...ribbon.Geology.Model,...ribbon.Geology.Structure],'Start from':ribbon.Survey.Workflow}},
+ earth:{name:'Earth',text:'What the ground is made of.',fields:[['structure','Structure'],['relief','Relief (m)'],['water','Water depth (m)']],tools:{'Start from':[['New model','inspired',()=>studioStart.open()],...ribbon.Survey.Workflow],Build:[...ribbon.Geology.Model,...ribbon.Geology.Structure]}},
  rock:{name:'Rock',text:'Velocity, density and the wells.',fields:[['earthProperty','Property on view'],['anisoMode','Anisotropy'],['qFactor','Attenuation Q']],tools:{Wells:ribbon.Geology.Well,Rock:[...pickFrom(functions,'Anisotropy'),...pickFrom(ribbon.Interpretation,'Rock physics','Prestack, AVO','Tuning')]}},
  source:{name:'Source',text:'The pulse sent into the ground.',fields:[['wave','Wavelet'],['freq','Frequency (Hz)'],['wavePhase','Phase (°)']],tools:{Source:[...pickFrom(M,'Wavelet','Ghosts'),...pickFrom(ribbon.Project,'Spectrum')]}},
  waves:{name:'Waves',text:'How the pulse travels.',fields:[['modelMethod','Method'],['domain','Vertical axis'],['dz','Depth interval (m)'],['dt','Time interval (ms)'],['multiples','Multiples (%)']],tools:{Method:[...pickFrom(M,'Method','Ray paths','Multiples'),...pickFrom(functions,'Compare methods')],'Full waves':pickFrom(M,'Wave equation','3D waves','Scientific lab','Compute')}},
@@ -50,6 +50,7 @@ function buildSteps(){
   if(key==='earth')box.append(make('div',{className:'ds-history'},make('h3',{textContent:'Geological history'}),dsEvents),make('h3',{textContent:'Layers'}),dsLayers);
   if(key==='reservoir')box.append(dsNote);
   for(const [name,items] of Object.entries(s.tools)){const title=make('h3',{textContent:name}),list=name==='Regional steps'?dsRegion:make('div',{className:'ds-tools'},...items.map(command));box.append(title,list)}
+  const n=chainSteps.indexOf(key);if(n>=0)box.append(make('div',{className:'ds-next'},...[n&&chainSteps[n-1],chainSteps[n+1]].filter(Boolean).map(k=>make('button',{type:'button',textContent:(chainSteps.indexOf(k)<n?'Back: ':'Next: ')+designSteps[k].name,onclick:()=>goStep(k,true)}))));
   dsPanel.append(box);dsBox[key]=box;
  }
  dsPanel.append(make('footer'));buildBlock();
@@ -63,7 +64,7 @@ function goStep(key,focus){
 const stepButton=(key,label=designSteps[key].name)=>{const b=make('button',{type:'button',textContent:label,onclick:()=>goStep(key)});b.dataset.dsStep=key;return b};
 const geologyEvents=()=>{try{const v=JSON.parse(by('geoHistory').value||'[]');return Array.isArray(v)?v:v.events||[]}catch{return []}};
 const eventName=e=>e.name||geologyHistory.types?.[e.type]?.label||geologyHistory.types?.[e.type]?.name||String(e.type||'Event');
-function eventRows(){const a=geologyEvents();return [make('button',{type:'button',textContent:regional()?'Regional horizons':D?.c.importGrid?'Imported grid':(D?.c.structure||'Layers'),onclick:press('geologyOpen')}),...a.map(e=>make('button',{type:'button',textContent:eventName(e),onclick:press('geologyOpen')})),make('button',{type:'button',className:'add',textContent:'Add event',onclick:press('geologyOpen')})]}
+function eventRows(){const a=geologyEvents();return [make('button',{type:'button',textContent:regional()?'Regional horizons':D?.c.importGrid?'Imported grid':(D?.c.structure||'Layers'),onclick:press('geologyOpen')}),...a.map((e,i)=>make('button',{type:'button',textContent:eventName(e),onclick:()=>studioGeology.open(i)})),make('button',{type:'button',className:'add',textContent:'Add event',onclick:press('geologyOpen')})]}
 function fillPanel(){
  if(!dsReady||designOn==='original')return;const c=D?.c,reason=why(c);
  dsPanel.dataset.region=String(regional());const steps=document.querySelectorAll('#regionalSteps button');dsRegion.previousElementSibling.hidden=dsRegion.hidden=!regional();
@@ -71,7 +72,7 @@ function fillPanel(){
  dsEvents.replaceChildren(...eventRows());
  const at=dsLayers.contains(document.activeElement);dsLayers.replaceChildren(...(reason?[make('p',{textContent:reason})]:c.layers.map((a,k)=>{const b=make('button',{type:'button',onclick:()=>pick(selected===k?-1:k)},make('i'),make('span',{textContent:'Layer '+(k+1)}),make('em',{textContent:Math.round(a[1]).toLocaleString('en')+' m/s'}));b.firstChild.style.background='rgb('+velocityColor(a[1]).slice(0,3).map(Math.round).join()+')';b.setAttribute('aria-pressed',String(k===selected));return b})));
  if(at)dsLayers.children[Math.max(0,selected)]?.focus({preventScroll:true});
- const r=window.studioReservoirWindow?.run;dsNote.textContent=r&&D&&r.c===D.c?'The last run ends after '+Number(r.r.frames.at(-1).t.toPrecision(3))+' years.':'No reservoir run for this model yet.';
+ const r=window.studioReservoirWindow?.run;dsNote.textContent=r&&D&&r.c===D.c?'The last run ends after '+Number(r.r.frames.at(-1).t.toPrecision(3))+' years.':r?'The last run belongs to an older model. Run it again.':'No reservoir run for this model yet.';
 }
 // A layer picked on a section opens its fields in the Earth step.
 new MutationObserver(()=>{if(designOn==='original'||!dsReady)return;[...dsLayers.children].forEach((b,k)=>b.setAttribute?.('aria-pressed',String(k===selected)));if(!edit.hidden&&selected>=0){if(step!=='earth')goStep('earth');dsLayers.children[selected]?.scrollIntoView({block:'nearest'})}}).observe(edit,{attributes:true,subtree:true,childList:true,attributeFilter:['hidden','class']});
@@ -107,7 +108,7 @@ function thumb(key,cv){
 function captions(){
  const c=D?.c;if(!c)return {};const picked=id=>by(id).selectedOptions?.[0]?.text||'',r=window.studioReservoirWindow?.run,n=num('noise');
  const l=modelLog();let lo=Infinity,hi=0;for(const v of l.vp){if(v>1510)lo=Math.min(lo,v);hi=Math.max(hi,v)}
- return {earth:earthTitle.textContent,rock:'Vp '+Math.round(Math.min(lo,hi)).toLocaleString('en')+' to '+Math.round(hi).toLocaleString('en')+' m/s',source:picked('wave')+(shownIn('freq')?', '+num('freq')+' Hz':''),waves:picked('modelMethod'),survey:(c.nx*c.ny).toLocaleString('en')+' traces, '+Number(c.dx.toPrecision(4))+' m',record:n?'Noise '+n+'%':'No random noise',reservoir:r&&r.c===c?'After '+Number(r.r.frames.at(-1).t.toPrecision(3))+' years':'Not run'};
+ return {earth:earthTitle.textContent,rock:'Vp '+Math.round(Math.min(lo,hi)).toLocaleString('en')+' to '+Math.round(hi).toLocaleString('en')+' m/s',source:picked('wave')+(shownIn('freq')?', '+num('freq')+' Hz':''),waves:picked('modelMethod'),survey:(c.nx*c.ny).toLocaleString('en')+' traces, '+Number(c.dx.toPrecision(4))+' m',record:n?'Noise '+n+'%':'No random noise',reservoir:window.studioReservoirWindow?.working?'Running…':r&&r.c===c?'After '+Number(r.r.frames.at(-1).t.toPrecision(3))+' years':r?'Older than the model':'Not run'};
 }
 function buildChain(){dsChain.replaceChildren(...chainSteps.map(k=>{const b=stepButton(k,'');b.append(make('canvas'),make('b',{textContent:designSteps[k].name}),make('small'));b.setAttribute('aria-label',designSteps[k].name);return b}))}
 let paintLater=0;
@@ -129,13 +130,15 @@ function buildBlock(){
  let grab=null;
  dsCanvas.onpointerdown=e=>{if(e.button)return;dsCanvas.setPointerCapture(e.pointerId);grab={x:e.clientX,y:e.clientY,yaw:blockAt.yaw,tilt:blockAt.tilt,far:false}};
  dsCanvas.onpointermove=e=>{if(!grab)return;const dx=e.clientX-grab.x,dy=e.clientY-grab.y;if(Math.hypot(dx,dy)>4)grab.far=true;if(!grab.far)return;blockAt.yaw=grab.yaw-dx*.4;blockAt.tilt=Math.max(4,Math.min(88,grab.tilt+dy*.3));drawBlock()};
- dsCanvas.onpointerup=e=>{const g=grab;grab=null;if(!g||g.far)return;const r=dsCanvas.getBoundingClientRect(),x=e.clientX-r.x,y=e.clientY-r.y;for(const f of [...blockFaces||[]].reverse()){const [o,a,b]=f.at,det=a[0]*b[1]-a[1]*b[0],u=((x-o[0])*b[1]-(y-o[1])*b[0])/det,v=(a[0]*(y-o[1])-a[1]*(x-o[0]))/det;if(u<0||u>1||v<0||v>1)continue;if(f.name!=='side'){wellAt=clamp01(f.from+u*(f.to-f.from));hover=null;queueLog();drawBlock();drawSideLog()}break}};
+ dsCanvas.onpointerup=e=>{const g=grab;grab=null;if(!g||g.far)return;const at=spotIn(e);if(!at)return;const c=D.c,y=Math.round(at[1]*(c.ny-1));if(c.ny>1&&y!==num('iy')){by('iy').value=y;for(const t of ['input','change'])by('iy').dispatchEvent(new Event(t,{bubbles:true}))}showPoint({x:Math.round(at[0]*(c.nx-1)),y,z:at[2]*c.maxDepth},e);drawBlock();drawSideLog()};
  dsCanvas.onpointercancel=()=>{grab=null};
  dsCanvas.addEventListener('wheel',e=>{e.preventDefault();blockAt.zoom=Math.max(.4,Math.min(4,blockAt.zoom*Math.exp(-e.deltaY*.0012)));drawBlock()},{passive:false});
  dsCanvas.ondblclick=()=>{Object.assign(blockAt,{yaw:-32,tilt:26,zoom:1});drawBlock()};
  dsCanvas.onkeydown=e=>{const d={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];if(!d)return;e.preventDefault();blockAt.yaw+=d[0];blockAt.tilt=Math.max(4,Math.min(88,blockAt.tilt+d[1]));drawBlock()};
- dsCanvas.oncontextmenu=e=>openMenu(e,null);new ResizeObserver(()=>drawBlock()).observe(dsBlock);
+ dsCanvas.oncontextmenu=e=>{const q=spotIn(e);openMenu(e,q&&{x:Math.round(q[0]*(D.c.nx-1)),y:Math.round(q[1]*(D.c.ny-1)),z:q[2]*D.c.maxDepth,cross:false})};new ResizeObserver(()=>drawBlock()).observe(dsBlock);
 }
+// Place in the model under the pointer, all from 0 to 1, or null beside the block.
+function spotIn(e){const r=dsCanvas.getBoundingClientRect(),x=e.clientX-r.x,y=e.clientY-r.y;for(const f of [...blockFaces||[]].reverse()){const [o,a,b]=f.at,det=a[0]*b[1]-a[1]*b[0],u=((x-o[0])*b[1]-(y-o[1])*b[0])/det,v=(a[0]*(y-o[1])-a[1]*(x-o[0]))/det;if(u>=0&&u<=1&&v>=0&&v<=1)return f.spot(u,v)}return null}
 let blockQueued=false;
 function drawBlock(){if(blockQueued||designOn!=='block'||blockView!=='block')return;blockQueued=true;requestAnimationFrame(()=>{blockQueued=false;if(designOn==='block'&&blockView==='block')paintBlock()})}
 function blockFace(name,at){
@@ -154,13 +157,14 @@ function paintBlock(){
  // Outline of the whole model behind the cut block.
  const wire=(points)=>{g.beginPath();points.forEach((p,i)=>g[i?'lineTo':'moveTo'](...P(...p)));g.stroke()};g.strokeStyle=line;g.lineWidth=1;
  if(cx||cy||cz)for(const v of [0,1]){wire([[0,0,v],[1,0,v],[1,1,v],[0,1,v],[0,0,v]]);wire([[v,0,0],[v,0,1]]);wire([[v,1,0],[v,1,1]])}
- blockFaces=[];const put=(name,cv,o,p,q,shade,crop,range)=>{const A=P(...o),U=P(...p),V=P(...q),u=[U[0]-A[0],U[1]-A[1]],v=[V[0]-A[0],V[1]-A[1]],[sx,sy,sw,sh]=crop;if(Math.abs(u[0]*v[1]-u[1]*v[0])<1)return;g.save();g.transform(u[0],u[1],v[0],v[1],A[0],A[1]);g.imageSmoothingEnabled=true;g.drawImage(cv,sx*cv.width,sy*cv.height,Math.max(.001,sw*cv.width),Math.max(.001,sh*cv.height),0,0,1,1);if(shade){g.fillStyle='rgba(0,0,0,'+shade+')';g.fillRect(0,0,1,1)}g.restore();g.beginPath();g.moveTo(...A);g.lineTo(...U);g.lineTo(U[0]+v[0],U[1]+v[1]);g.lineTo(...V);g.closePath();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.2;g.stroke();blockFaces.push({name,at:[A,u,v],from:range?.[0],to:range?.[1]})};
+ blockFaces=[];const put=(name,cv,o,p,q,shade,crop,range)=>{const A=P(...o),U=P(...p),V=P(...q),u=[U[0]-A[0],U[1]-A[1]],v=[V[0]-A[0],V[1]-A[1]],[sx,sy,sw,sh]=crop;if(Math.abs(u[0]*v[1]-u[1]*v[0])<1)return;g.save();g.transform(u[0],u[1],v[0],v[1],A[0],A[1]);g.imageSmoothingEnabled=true;g.drawImage(cv,sx*cv.width,sy*cv.height,Math.max(.001,sw*cv.width),Math.max(.001,sh*cv.height),0,0,1,1);if(shade){g.fillStyle='rgba(0,0,0,'+shade+')';g.fillRect(0,0,1,1)}g.restore();g.beginPath();g.moveTo(...A);g.lineTo(...U);g.lineTo(U[0]+v[0],U[1]+v[1]);g.lineTo(...V);g.closePath();g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.2;g.stroke();blockFaces.push({name,at:[A,u,v],spot:(s,t)=>o.map((q0,i)=>q0+s*(p[i]-q0)+t*(q[i]-q0))})};
  const dx=xr[1]-xr[0],dy=yr[1]-yr[0],dz=1-cz;
  put('top',blockFace('top',cz),[xr[0],yr[0],cz],[xr[1],yr[0],cz],[xr[0],yr[1],cz],0,[xr[0],yr[0],dx,dy],xr);
  put('side',blockFace('side',x0),[x0,yr[0],cz],[x0,yr[1],cz],[x0,yr[0],1],.24,[yr[0],cz,dy,dz]);
  put('front',blockFace('front',y0),[xr[0],y0,cz],[xr[1],y0,cz],[xr[0],y0,1],.06,[xr[0],cz,dx,dz],xr);
  // The well, on the front face and across the top.
  const f=wellAt;if(f>=xr[0]&&f<=xr[1]){g.setLineDash([5,4]);for(const [color,width] of [['#fff',3],['#000',1.5]]){g.strokeStyle=color;g.lineWidth=width;wire([[f,y0,cz],[f,y0,1]])}g.setLineDash([])}
+ front01=y0;markBlock(g,P);
  // Sizes along the three edges.
  g.fillStyle=ink;g.font='12px '+css.getPropertyValue('--font');g.textAlign='center';const km=m=>m>=1000?Number((m/1000).toPrecision(3))+' km':Math.round(m)+' m',name=(p,text,dx,dy)=>{const q=P(...p);g.fillText(text,q[0]+dx,q[1]+dy)},near=front;
  name([.5,near,1],'X '+km(Lx),0,20);name([side,.5,1],c.ny>1?'Y '+km(Ly):'2D line, drawn as a block',side?40:-40,c.ny>1?18:34);

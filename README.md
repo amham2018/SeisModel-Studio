@@ -1,4 +1,4 @@
-# SeisModel Studio 11.0.0
+# SeisModel Studio 11.1.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -19,6 +19,22 @@ The **Design** switch in the status bar changes the main window with one click. 
 
 ![Single sheet design](docs/v10/design-sheet.png)
 
+### Start, click, connect
+
+**New model** (first button in **Project**, and in the **Earth** step of the other designs) starts from what you want to study: a reservoir rock, a trap, or a change with time such as CO₂ storage. The pictures show the real geology of each choice. Undo brings the previous model back.
+
+![New model window with the geology of every choice](docs/v10/new-model.png)
+
+**What is here**: click the earth model, or right-click any section or the earth block. A card gives the rock, the event that made it, its velocities, density and porosity, and whether the bed is thick enough to resolve. The same point is marked on the seismic, the model, the log and the block, in depth and in time. From the card you can:
+
+- open the event or layer that made the rock,
+- add a fault, salt dome, river sands, dunes or other geology at that point, then drag it,
+- place a well, an injector or a producer there.
+
+![One point marked on the seismic and the earth model, with the card that describes the rock](docs/v10/what-is-here.png)
+
+**Results that follow the model.** When the model changes after a reservoir run or a field survey, the status bar says so and one click runs the reservoir again. **Run again when the model changes** does it for you. **Best positions** puts the wells in the largest connected sand, and an injector or producer can stand at a project well.
+
 ### Try an example
 
 Click a picture to open the model, then change anything.
@@ -30,6 +46,8 @@ Click a picture to open the model, then change anything.
 | [![Salt basin with diapirs: seismic section and velocity model](docs/examples/salt-basin-with-diapirs.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=salt-basin-with-diapirs)<br>[Salt basin with diapirs](https://amham2018.github.io/SeisModel-Studio/online.html?example=salt-basin-with-diapirs) | [![Rift basin with growth faults: seismic section and velocity model](docs/examples/rift-basin-with-growth-faults.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=rift-basin-with-growth-faults)<br>[Rift basin with growth faults](https://amham2018.github.io/SeisModel-Studio/online.html?example=rift-basin-with-growth-faults) |
 | [![Deepwater channels and lobes: seismic section and velocity model](docs/examples/deepwater-channels-and-lobes.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=deepwater-channels-and-lobes)<br>[Deepwater channels and lobes](https://amham2018.github.io/SeisModel-Studio/online.html?example=deepwater-channels-and-lobes) | [![Fold and thrust belt: seismic section and velocity model](docs/examples/fold-and-thrust-belt.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=fold-and-thrust-belt)<br>[Fold and thrust belt](https://amham2018.github.io/SeisModel-Studio/online.html?example=fold-and-thrust-belt) |
 | [![Inverted half-graben: seismic section and velocity model](docs/examples/inverted-half-graben.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=inverted-half-graben)<br>[Inverted half-graben](https://amham2018.github.io/SeisModel-Studio/online.html?example=inverted-half-graben) | [![CO₂ storage site: seismic section and velocity model](docs/examples/co2-storage-site.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=co2-storage-site)<br>[CO₂ storage site](https://amham2018.github.io/SeisModel-Studio/online.html?example=co2-storage-site) |
+| [![Barrier coast with a gas trap: seismic section and velocity model](docs/examples/barrier-coast-with-a-gas-trap.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=barrier-coast-with-a-gas-trap)<br>[Barrier coast with a gas trap](https://amham2018.github.io/SeisModel-Studio/online.html?example=barrier-coast-with-a-gas-trap) | [![Desert dunes sealed by salt: seismic section and velocity model](docs/examples/desert-dunes-sealed-by-salt.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=desert-dunes-sealed-by-salt)<br>[Desert dunes sealed by salt](https://amham2018.github.io/SeisModel-Studio/online.html?example=desert-dunes-sealed-by-salt) |
+| [![Tidal estuary cut by faults: seismic section and velocity model](docs/examples/tidal-estuary-cut-by-faults.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=tidal-estuary-cut-by-faults)<br>[Tidal estuary cut by faults](https://amham2018.github.io/SeisModel-Studio/online.html?example=tidal-estuary-cut-by-faults) | |
 
 ### Share and cite
 
@@ -216,9 +234,9 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Geological history
 
-**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 17 scenarios or add any of 51 events. See [events, order and limits](GEOLOGY.md#geological-history).
+**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 20 scenarios or add any of 54 events. See [events, order and limits](GEOLOGY.md#geological-history).
 
-**Simulated deposition** builds beds by running the process through time: meandering rivers, a delta with sea-level cycles, a deep-water fan, or a carbonate platform that grows with light. Every bed gets facies, clay and porosity, and from them density, Vp and Vs. Faults, folds, salt, sills and fluids then act on these beds like on any other rock. See [how the simulations work](GEOLOGY.md#simulated-deposition).
+**Simulated deposition** builds beds by running the process through time: meandering rivers, a delta with sea-level cycles, a coast with barrier islands, tidal channels, climbing desert dunes, a deep-water fan, or a carbonate platform that grows with light. Every bed gets facies, clay and porosity, and from them density, Vp and Vs. Faults, folds, salt, sills and fluids then act on these beds like on any other rock. See [how the simulations work](GEOLOGY.md#simulated-deposition).
 
 ![Rivers simulated through time in the geology builder: a depth slice of channel sands, levees and mud plugs, and the seismic of the faulted dome above them](docs/v10/simulated-rivers.png)
 

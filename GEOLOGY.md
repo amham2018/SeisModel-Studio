@@ -28,12 +28,12 @@ Open **Effects → Geology → Geological history → Open geology builder**. Th
 | Faults | Fault with slip and drag, Listric growth fault, Fault blocks, Relay ramp, Ramp-flat thrust, Imbricate thrust stack, Fault-propagation fold, Strike-slip flower structure, Tectonic inversion, Polygonal faults |
 | Salt & mobile shale | Diapir or salt wall, Salt pillow, Salt minibasins, Allochthonous salt sheet |
 | Erosion & deposition | Unconformity with new cover, Incised valley, Channel belt, Turbidite lobes, Prograding clinoforms, Sediment waves or drift, Cross-bedded dunes, Mass-transport complex, Marker beds, Pinch-out wedge |
-| Simulated deposition | Meandering rivers, Delta with sea-level cycles, Deep-water fan, Carbonate platform growth |
+| Simulated deposition | Meandering rivers, Delta with sea-level cycles, Deep-water fan, Shoreface and barrier islands, Tidal channels and bars, Wind-blown dune field, Carbonate platform growth |
 | Carbonates & karst | Carbonate platform, Pinnacle reefs, Paleocave collapse, Fault-zone alteration |
 | Igneous & basement | Sill complex, Dyke swarm, Seaward-dipping lavas, Buried volcano, Hydrothermal vents, Crystalline basement |
 | Fluids & rock properties | Oil and gas with flat contacts, CO₂ plume, Gas chimney, Gas hydrate and BSR, Fine layering, Sand and shale facies, Rock heterogeneity, Overpressure |
 
-Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Inverted half-graben, Rivers over a faulted dome, Delta cut by growth faults, Deep-water fan pierced by salt, Carbonate platform with intrusions, Rugged basement and buried hills.
+Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Inverted half-graben, Rivers over a faulted dome, Delta cut by growth faults, Deep-water fan pierced by salt, Barrier coast with a gas trap, Tidal estuary cut by faults, Desert dunes sealed by salt, Carbonate platform with intrusions, Rugged basement and buried hills.
 
 ### How it works
 
@@ -61,11 +61,14 @@ These events run a process in 10 to 120 time steps on a map of up to 24,000 cell
 | Meandering rivers | Banks migrate with curvature weighted upstream (Howard and Knutson, 1984). Loops that meet are cut off. The course jumps to low ground. Bends are about 12 channel widths long. |
 | Delta with sea-level cycles | The same sediment volume is laid down in every step on a graded top and an exponential front. Lobes choose the lowest direction. Rivers cut to their graded level when the sea falls. |
 | Deep-water fan | Flows follow the slope with inertia, cut channels, build levees and stop as lobes. Deposits are thinner on high ground. Slopes above 4° fail. |
+| Shoreface and barrier islands | The sea floor follows the equilibrium beach profile, depth = A · x^(2/3), after Dean (1977). The coast builds out in every cycle, steps back in a flooding, and the waves cut the old barrier to the same profile. Inlets move along the shore. Mud and coal fill the lagoon. |
+| Tidal channels and bars | Channel width falls inland by an exponential law, as measured in estuaries (Savenije, 2005). Channels swing sideways and leave bars with mud drapes. Flats fill up to high tide. |
+| Wind-blown dune field | Dunes move downwind while the ground rises. Each leaves a set of thickness spacing × rise ÷ migration (Rubin and Hunter, 1982). Wet periods lower the dunes and spread interdune beds. |
 | Carbonate platform growth | Growth = G · tanh(5 · exp(−0.1 · depth)), after Bosscher and Schlager (1992), up to sea level. Exposed limestone turns to karst. Slopes steeper than the limit shed debris. |
 
 **Rock properties.** Porosity falls with depth: φ = 0.49 e^(−0.27 z) for sand and 0.63 e^(−0.51 z) for shale, z in km (Sclater and Christie, 1980), and 0.4173 e^(−z/2.498) for limestone (Schmoker and Halley, 1982). Clay between grains lowers it further. Vp = (1−φ)² Vm + φ Vf (Raymer, Hunt and Gardner, 1980). Vs follows Greenberg and Castagna (1992). Pores hold brine. **Deepest burial below present** compacts rock that was once deeper. **Porosity** scales the trend.
 
-`node tests/stratigraphy.mjs` checks the sediment volume of every delta step, the front slope, the bend length, how evenly lobes fill the floor, one exposure per sea-level cycle, the rock laws, and the gas density in simulated sands.
+`node tests/stratigraphy.mjs` checks the beach profile, one shoreface sand per cycle, the width law of tidal channels, the thickness of dune sets, the sediment volume of every delta step, the front slope, the bend length, how evenly lobes fill the floor, one exposure per sea-level cycle, the rock laws, and the gas density in simulated sands.
 
 Limits: the deposits replace the layers between their top and base. Older beds follow the first surface. The processes are simplified: they do not solve the flow of water, and the amounts are relative to the chosen thickness, not to years. Beds thinner than the depth step may be missed. Sizes finer than about 1/200 of the survey length are not resolved.
 

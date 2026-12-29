@@ -1,5 +1,18 @@
 # Changelog
 
+## v11.1.0 — Richer deposits, connected views
+
+- Three new simulated deposits. **Shoreface and barrier islands**: a coast that builds out in cycles, with stacked sands, barriers, tidal inlets, lagoon mud and coal. **Tidal channels and bars**: channels that widen towards the sea, with mud drapes and tidal flats. **Wind-blown dune field**: climbing dunes with cross-bedded sets and wet periods.
+- Three new scenarios: barrier coast with a gas trap, tidal estuary cut by faults, desert dunes sealed by salt.
+- **New model** starts from what you want to study, with pictures of the real geology, as a 2D line or a 3D survey. The choices under **Change with time** also run the reservoir. Undo brings the previous model back.
+- **What is here**: one click gives the rock at a point, the event that made it, its properties and whether the bed can be resolved. The point is marked on the seismic, the model and the earth block at once.
+- **Add geology here** places a fault, salt, deposits or other events at the clicked point, ready to drag. Deposits go in before later folds and faults.
+- **Inject here** and **Produce here** open the reservoir window with the rock and the position filled in. Wells of the project can be the injector and the producer. **Best positions** uses the largest connected sand.
+- The status bar says when a reservoir run or field survey is older than the model. The reservoir can run again by itself after each change.
+- Geological events are listed in the model tree. A click opens the builder at that event.
+- In the new designs, every step leads to the next one.
+- Fixed: the reservoir step of the new designs did not show the last run.
+
 ## v11.0.0 — Four designs of the main window
 
 - The status bar has a **Design** switch: **Original**, **Signal chain**, **Single sheet** and **Earth block**. One click changes the window. The model, the settings and all windows stay as they are.
