@@ -1,5 +1,15 @@
 # Changelog
 
+## v12.2.0 — Maps, bodies and rays in 3D, and a 3D file for talks
+
+- **Maps along a bed**: amplitude, strongest nearby, energy nearby, or likeness of neighbouring traces. Move the map up and down, or run it part of the way between two beds.
+- **Grow a body** from a click on a section: everything connected to that point and like it, with its depth range and volume. Make it smaller or larger with one click. It works on seismic and on rock properties.
+- **Rays** from the shots to a clicked reflector and back up to the receivers, in space.
+- **Notes** on any point of the model.
+- **Light** from any side. Light from the side brings out small relief.
+- **Movie through the saved views**, with the camera and sections moving from one to the next.
+- **3D file (.glb)** of the sections, beds, maps, bodies, wells and rays, for presentation and 3D programs. Open corners are cut out of it. The see-through volume is not part of it.
+
 ## v12.1.0 — More to do in 3D, and larger surveys
 
 - **Sections anywhere**: click points on the model to cut a section between them, or run one through the wells. Keep copies of inlines, crosslines and depth slices to compare them.

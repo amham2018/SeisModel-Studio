@@ -1,4 +1,4 @@
-# SeisModel Studio 12.1.0
+# SeisModel Studio 12.2.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -17,6 +17,10 @@ Show it as a solid block, as beds and bodies, or as a volume with only the stron
 Cut a section between any points you click, or through the wells, and keep copies of sections to compare them. Click a bed or body for its depth, volume and velocity. **Measure** distances, look at the volume inside a box, save views, and record pictures or movies for a talk.
 
 ![Sections between chosen points and a kept depth slice](docs/v10/space-sections.png)
+
+Colour a bed with the amplitudes along it, grow a body from a click and read its volume, and see the rays that reach a reflector. **Record** makes a movie through your saved views, or a 3D file (.glb) that presentation and 3D programs open.
+
+![Amplitudes along a bed, and a body grown from one click](docs/v10/space-map.png)
 
 The memory budget goes up to 16 GiB. One volume can take about 8 GiB in most browsers.
 

@@ -82,7 +82,7 @@ const apply=(m,p)=>{const o=[0,0,0,0];for(let r=0;r<4;r++)o[r]=m[r]*p[0]+m[4+r]*
 const unit=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 
 function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
- const items=new Map(),view={yaw:-34,pitch:27,zoom:1,pan:[0,0,0],flat:false,tall:1,inset:0};let box={lo:[0,0,0],hi:[1,1,1]},M=null,I=null,eye=[0,0,0],size=[1,1],queued=0,dirty=false,settle=0,fly=0,last=null;
+ const items=new Map(),view={yaw:-34,pitch:27,zoom:1,pan:[0,0,0],flat:false,tall:1,inset:0,light:-.45};let box={lo:[0,0,0],hi:[1,1,1]},M=null,I=null,eye=[0,0,0],size=[1,1],queued=0,dirty=false,settle=0,fly=0,last=null;
  const scale=()=>{const s=1/Math.max(box.hi[0]-box.lo[0],box.hi[1]-box.lo[1],1e-9);return [s,s,s*view.tall]};
  // Directions of the camera in the scaled world: x along, y up, z towards larger y.
  function camera(){
@@ -143,7 +143,7 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
   for(const it of list)if(it.of!==g||!it.vao&&!it.vol)upload(it);
   const t=vol?target(w,h):null;gl.bindFramebuffer(gl.FRAMEBUFFER,t?t.f:null);gl.viewport(0,0,w,h);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);
   // The light comes over the left shoulder of the viewer.
-  const L=unit([0,1,2].map(i=>cam.back[i]*.75+cam.up[i]*.75-cam.right[i]*.45)),light=[L[0],L[2],-L[1]];
+  const L=unit([0,1,2].map(i=>(cam.back[i]+cam.up[i])*.75*(1-Math.max(0,Math.abs(view.light)-.45)*.75)+cam.right[i]*view.light)),light=[L[0],L[2],-L[1]];
   const mesh=it=>{
    const {p,u}=programs.mesh;gl.useProgram(p);gl.uniformMatrix4fv(u.uM,false,m32(M));gl.uniform3fv(u.uS,cam.S);gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uLight,light);gl.uniform3fv(u.uLo,it.lo||box.lo.map((v,i)=>v-1e-3*(box.hi[i]-v)-1e-6));gl.uniform3fv(u.uHi,it.hi||box.hi.map((v,i)=>v+1e-3*(v-box.lo[i])+1e-6));
    const byValue=!!it.image?.values;if(byValue){const t=table(it.lut);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u.uGain,it.gain??1)}gl.uniform1i(u.uLut,byValue?3:0);gl.uniform1i(u.uMode,byValue?3:it.map?1:it.tex?2:0);gl.uniform4fv(u.uColor,[...(it.color||[.7,.7,.7]),1]);if(it.map){gl.uniform4fv(u.uMapU,it.map[0]);gl.uniform4fv(u.uMapV,it.map[1])}if(it.tex){gl.bindTexture(gl.TEXTURE_2D,it.tex)}gl.uniform1i(u.uTex,0);

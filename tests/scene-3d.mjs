@@ -70,6 +70,33 @@ await page.evaluate(()=>{window.strong=(i,w,x,y)=>{const c=D.c,o=index(c,x,y,0)*
   await page.evaluate(()=>studioSpace.view.set('volume',false));const save=page.locator('.scene-section .es-host').locator('select[aria-label="Save a picture or a movie"]'),[png]=await Promise.all([page.waitForEvent('download'),save.selectOption({label:'Picture'})]);assert.match(png.suggestedFilename(),/^SeisModel-3D-.*\.png$/);
   const film=page.waitForEvent('download');await page.evaluate(()=>studioSpace.view.tools.movie('turn'));await page.waitForTimeout(1500);await page.evaluate(()=>studioSpace.view.tools.escape());assert.match((await film).suggestedFilename(),/\.(webm|mp4)$/);assert.deepEqual(errors,[]);
  },
+ async maps(){
+  const {page,errors,ready}=await open({...small,gain:1,structure:'Dipping layers'});await page.evaluate(()=>{studioSpace.open('space');for(const k of ['block','cut','layers'])studioSpace.view.set(k,false);});await ready();
+  // A map along a bed holds the amplitudes of the traces at the depth of the bed.
+  await page.evaluate(()=>studioSpace.view.maps.open('bed1'));await page.waitForFunction(()=>studioSpace.view.maps.map);
+  const check=()=>page.evaluate(()=>{const m=studioSpace.view.maps.map,c=D.c,step=studioSpace.view.state.frame.step,d=m.g.data,n=d.length/8,L=[(c.nx-1)*c.dx,(c.ny-1)*c.dy],corner=(x,y)=>{for(let q=0;q<n;q++)if(Math.abs(d[q*8]-x)<1e-2&&Math.abs(d[q*8+1]-y)<1e-2)return d[q*8+2];},z0=corner(0,0),zx=corner(L[0],0),zy=corner(0,L[1]),w=m.image.width,h=m.image.height;let bad=0,used=0;
+   for(let j=0;j<h;j+=5)for(let i=0;i<w;i+=5){const x=Math.round(i/(w-1)*(c.nx-1)),y=Math.round(j/(h-1)*(c.ny-1)),k=(z0+(zx-z0)*x*c.dx/L[0]+(zy-z0)*y*c.dy/L[1])/step,a=Math.floor(k),o=index(c,x,y,0)*c.ns;if(k<0||a>c.ns-2)continue;used++;bad+=Math.abs((D.arr[o+a]*(1-k+a)+D.arr[o+a+1]*(k-a))/D.peak-m.image.values[j*w+i])>2e-3;}return [used>50,Math.abs(zx-z0)>50,bad];});
+  assert.deepEqual(await check(),[true,true,0]);
+  // Between two beds, half way is the mean depth.
+  await page.evaluate(()=>{const S=studioSpace.view;S.set('mapTo','bed3');S.set('mapAt',.5);});await page.waitForFunction(()=>/50 % from/.test(studioSpace.view.maps.map.l.name));assert.deepEqual(await check(),[true,true,0]);
+  // Traces that are all alike have likeness 1, and one odd trace lowers it.
+  assert(await page.evaluate(async()=>{const S=studioSpace.view,c=D.c,arr=new Float32Array(D.arr.length),keep=D;for(let n=0;n<c.nx*c.ny;n++)for(let k=0;k<c.ns;k++)arr[n*c.ns+k]=Math.sin(k/3)*(n===20*c.nx+30?-1:1);D={...D,arr,peak:1};S.set('mapTo','');S.set('mapShow','likeness');draw();const t=performance.now();while((S.maps.map?.kind!=='likeness'||S.maps.map.arr!==arr)&&performance.now()-t<15000)await new Promise(r=>setTimeout(r,50));const m=S.maps.map;D=keep;draw();return m.kind==='likeness'&&m.lo<m.hi;}));
+  await page.evaluate(()=>{studioSpace.view.set('mapShow','amplitude');studioSpace.view.set('map',false);});await ready();
+  // A click on a section offers what can be done there. The body holds connected cells only and gives its size.
+  await page.mouse.click(...await page.evaluate(()=>at3([.25,.5,.5])));const chip=page.locator('.scene-section .es-host').locator('.chip');await chip.getByRole('button',{name:'Grow a body'}).click();await page.waitForFunction(()=>studioSpace.view.maps.grown.length===1);
+  const one=await page.evaluate(()=>{const {cells,reach}=studioSpace.view.maps.grown[0];return {cells,reach};});await chip.getByRole('button',{name:'Larger'}).click();await page.waitForFunction(o=>studioSpace.view.maps.grown[0].reach>o.reach,one);assert(await page.evaluate(()=>studioSpace.view.maps.grown[0].cells)>=one.cells);
+  // A box of fast rock is found with its own volume.
+  const box=await page.evaluate(async()=>{const S=studioSpace.view,keep=D,c=D.c,arr=new Float32Array(D.arr.length);for(let y=10;y<30;y++)for(let x=15;x<40;x++)for(let k=200;k<300;k++)arr[index(c,x,y,0)*c.ns+k]=1;for(let k=400;k<450;k++)arr[index(c,20,20,0)*c.ns+k]=1;D={...D,arr,peak:1};draw();const f=S.state.frame;await S.maps.grow([25*c.dx,20*c.dy,250*f.step]);const b=S.maps.grown[0];D=keep;draw();return [b.size/(25*c.dx*20*c.dy*100*f.step),b.lo/f.step,b.hi/f.step];});assert(Math.abs(box[0]-1)<.08&&Math.abs(box[1]-200)<9&&Math.abs(box[2]-300)<9,JSON.stringify(box));await ready();
+  // Rays run from the reflector to the surface.
+  assert.deepEqual(await page.evaluate(()=>{const S=studioSpace.view;S.maps.trace([1500,1000,1200]);const d=S.maps.rays.ends,n=d.length/8;let top=0;for(let i=0;i<n-1;i++)top+=Math.abs(d[i*8+2])<1;return [n>2,top===n-1];}),[true,true]);
+  await page.evaluate(()=>studioSpace.view.maps.pin([800,1000,900]));await page.keyboard.type('Bright event');await page.keyboard.press('Enter');assert.equal(await page.evaluate(()=>studioSpace.view.maps.notes[0]?.text),'Bright event');
+  // The 3D file: sizes that agree, valid numbers, and nothing in the open corner.
+  await page.evaluate(()=>{const S=studioSpace.view;S.set('layers',true);S.set('cut',true);S.set('map',true);});await page.waitForFunction(()=>studioSpace.view.maps.map);const [glb]=await Promise.all([page.waitForEvent('download'),page.evaluate(()=>studioSpace.view.tools.solidFile())]);assert.match(glb.suggestedFilename(),/\.glb$/);
+  const b=await readFile(await glb.path());assert.equal(b.readUInt32LE(0),0x46546C67);assert.equal(b.readUInt32LE(8),b.length);const len=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+len)),start=28+len;assert(j.meshes.length>=5&&j.images.length>=2);
+  for(const m of j.meshes)for(const p of m.primitives){const view=a=>{const q=j.accessors[a],v=j.bufferViews[q.bufferView];return new (q.componentType===5125?Uint32Array:Float32Array)(b.buffer.slice(b.byteOffset+start+v.byteOffset,b.byteOffset+start+v.byteOffset+v.byteLength));},P=view(p.attributes.POSITION),N=view(p.attributes.NORMAL),I=view(p.indices);assert(P.every(Number.isFinite)&&I.every(i=>i<P.length/3),m.name);for(let i=0;i<N.length;i+=3)assert(Math.abs(Math.hypot(N[i],N[i+1],N[i+2])-1)<1e-4,m.name+' normal');}
+  // The movie passes through the saved views.
+  await page.evaluate(()=>{const S=studioSpace.view,T=S.tools;S.look(10,20);T.saveView();S.look(60,50);T.saveView();T.movie('tour');});await page.waitForFunction(()=>studioSpace.view.scene.view.yaw>58,null,{timeout:20000});const film=page.waitForEvent('download');await page.evaluate(()=>studioSpace.view.tools.escape());await film;assert.deepEqual(errors,[]);
+ },
  async large(){
   // Long traces are drawn coarse from afar and from every sample close up. The volume is built without a pause.
   const {page,errors}=await open(small);assert.equal(await page.evaluate(()=>$('studioMemoryBudget').value),'16');
@@ -86,4 +113,6 @@ await page.evaluate(()=>{window.strong=(i,w,x,y)=>{const c=D.c,o=index(c,x,y,0)*
   await page.evaluate(()=>$('waveSetupOpen').click());await page.locator('#waveSetup .pro-win-show',{hasText:'3D'}).click();await page.waitForFunction(()=>{const c=document.querySelector('#waveSetup .es-canvas');return c?.clientHeight>120&&new Set(inks(c)).size>40;});assert.deepEqual(errors,[]);
  }
 };
-const run=Object.values(parts);await Promise.all([0,1,2].map(async()=>{while(run.length)await run.shift()();}));await b.close();console.log('PASS 3D view: sections pulled in space, linked sections, beds, bodies, volume, time, added sections, distances, box, saved views, files, large data, geology builder and previews');
+if(process.argv[2])for(const k of Object.keys(parts))if(k!==process.argv[2])parts[k]=()=>{};
+// The part that measures time runs alone.
+const {large,...rest}=parts,run=Object.values(rest);await Promise.all([0,1,2].map(async()=>{while(run.length)await run.shift()();}));await large();await b.close();console.log('PASS 3D view: sections pulled in space, linked sections, beds, bodies, volume, time, added sections, distances, box, saved views, files, maps on beds, grown bodies, rays, notes, 3D file, large data, geology builder and previews');

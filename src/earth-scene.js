@@ -4,7 +4,7 @@ const studioEarthScene=(()=>{
 'use strict';
 const KEY='seismodel.3d.v1',el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n},lim=(v,a,b)=>Math.max(a,Math.min(b,v)),clip=(v,n)=>lim(Math.round(v),0,n-1);
 let kept={};try{kept=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
-const START={fill:'seismic',out:'velocity',il:true,xl:true,z:false,cut:true,block:true,volume:false,layers:true,bodies:true,wells:true,survey:true,axes:true,surf:'rock',alpha:1,contour:true,flat:false,tall:0,back:'Automatic',thin:.35,dense:.5,from:0,to:1,tree:null,box:null,wellTone:'well'};
+const START={fill:'seismic',out:'velocity',il:true,xl:true,z:false,cut:true,block:true,volume:false,layers:true,bodies:true,wells:true,survey:true,axes:true,surf:'rock',alpha:1,contour:true,flat:false,tall:0,back:'Automatic',thin:.35,dense:.5,from:0,to:1,tree:null,box:null,wellTone:'well',map:false,mapBed:'',mapTo:'',mapShow:'amplitude',mapShift:0,mapAt:.5,mapNear:.3,light:-.45};
 const fills={seismic:'Seismic',velocity:'P velocity',shear:'S velocity',density:'Density',impedance:'Impedance',blend:'Seismic over velocity'};
 const surfaces={rock:'Rock velocity',depth:'Depth',thick:'Thickness',amplitude:'Amplitude',plain:'Grey'};
 const tones={il:[.88,.27,.21],xl:[.15,.6,.36],z:[.18,.47,.88]};
@@ -32,10 +32,10 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  // The windows around must not take these controls for their own settings.
  for(const t of ['input','change','click','submit'])host.addEventListener(t,e=>e.stopPropagation());
  const save=()=>{kept[name]={...S,off:undefined};try{localStorage.setItem(KEY,JSON.stringify(kept))}catch{}};
- let cost=0,rows=512,kindOf='',sorted=true,src=null,V=null,pos=[0,0,0],cols=null,run=0,hidden=new Set(),hot=null,marker=null,sweep=0,groups=[],oct='',wellNames=[],texts=[],barKey='',nowMoving=false,treeKey='';
+ let maps3=null,cost=0,rows=512,kindOf='',sorted=true,src=null,V=null,pos=[0,0,0],cols=null,run=0,hidden=new Set(),hot=null,marker=null,sweep=0,groups=[],oct='',wellNames=[],texts=[],barKey='',nowMoving=false,treeKey='';
  const shown=()=>host.isConnected&&canvas.checkVisibility()&&canvas.clientWidth>20;
  const seismic=()=>!!src?.arr,outside=()=>!seismic()&&(S.out==='seismic'||S.out==='blend')?'velocity':S.out==='same'?fill():S.out,fill=()=>seismic()?S.fill:S.fill==='seismic'||S.fill==='blend'?'velocity':S.fill;
- const scene=studioScene.create(canvas,{before,after});Object.assign(scene.view,{flat:S.flat});
+ const scene=studioScene.create(canvas,{before,after});Object.assign(scene.view,{flat:S.flat,light:S.light});
 
  /* Frame of the model. A 2D line is drawn as a strip, because its model does not change sideways. */
  function frame(){
@@ -195,7 +195,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   // Of many beds the ones with the largest change of velocity are shown first. All of them stay in the list.
   if(!sorted&&count>10){strength.map((v,k)=>[k,k?Math.abs(v-strength[k-1])||0:1e9]).sort((a,b)=>b[1]-a[1]).slice(8).forEach(([k])=>hidden.add('bed'+k));for(const g of groups)scene.patch(g.id,{show:!S.block&&S.layers&&!hidden.has(g.id)})}sorted=true;
   if(!c.importGrid)bodies(live2);
-  for(const id of [...scene.items.keys()])if(/^(bed|body)/.test(id)&&!live2.has(id))scene.set(id,null);cutting();fillTree();
+  for(const id of [...scene.items.keys()])if(/^(bed|body)/.test(id)&&!live2.has(id))scene.set(id,null);cutting();fillTree();maps3?.draw();
  }
  const strip=how=>{const t=how==='amplitude'?paletteLUT():colours(),o=new Uint8Array(1024).fill(255);for(let i=0;i<256;i++)for(let j=0;j<3;j++)o[i*4+j]=t[i*3+j];return o};
  function shape(id,name,f,nz,z0,dz,level,v,live2,more={}){
@@ -220,9 +220,9 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
 
  /* The whole cube */
  let cubeKey=null,cubeJob='';
- function* fillCube(signed,kind,[x,y,z]){
+ function* fillCube(signed,kind,[x,y,z],gain=1){
   const {c,arr}=src,values=new Uint8Array(x*y*z);let work=0;
-  if(signed){const off=offsetNow(),k0=127.5/(src.peak||1),edges=Array.from({length:z+1},(_,k)=>Math.min(c.ns,Math.floor(k*V.nz/z)));
+  if(signed){const off=offsetNow(),k0=127.5*gain/(src.peak||1),edges=Array.from({length:z+1},(_,k)=>Math.min(c.ns,Math.floor(k*V.nz/z)));
    for(let j=0;j<y;j++)for(let i=0;i<x;i++){const o=index3(clip(i*(c.nx-1)/(x-1),c.nx),V.line?0:clip(j*(c.ny-1)/(y-1),c.ny),off);let to=j*x+i;for(let k=0;k<z;k++,to+=x*y){let v=0;for(let q=edges[k],e=Math.max(q+1,edges[k+1]);q<e&&q<c.ns;q++){const s=arr[o+q];if((s<0?-s:s)>(v<0?-v:v))v=s}const b=127.5+v*k0;values[to]=b<0?0:b>255?255:b}if((work+=c.ns)>1e5){work=0;yield}}}
   else{const [lo,hi]=range(kind);for(let n=0;n<x*y;n++){for(let k=0;k<z;k++)values[k*y*x+n]=byte((earthProperty(kind,c,cols.raw[n],cols.clock[n].from((k+.5)/z*V.bottom))-lo)/(hi-lo||1));if(++work>20){work=0;yield}}}
   return values;
@@ -290,7 +290,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   const inside=q=>q.x>4&&q.x<w-4&&q.y>4&&q.y<h-4;
   for(const [t,p,low] of wellNames){const q=project(p);if(inside(q))say(t,q.x+(low?9:0),q.y-(low?0:9),low?'left':'center')}
   for(const a of [0,1,2])if(on(a)&&hot===a){const q=corners(a,at()[a]).map(project).sort((p,r)=>p.y-r.y)[0];say(label(a),lim(q.x,60,w-60),Math.max(12,q.y-12))}
-  tools3.text(g,project,say);if(marker){const q=project(marker.p);g.lineWidth=2;for(const [c,r] of [[halo,7.5],['#e8a200',6]]){g.strokeStyle=c;g.beginPath();g.arc(q.x,q.y,r,0,7);g.stroke()}}
+  tools3.text(g,project,say);maps3?.text(g,project,say,w,h);if(marker){const q=project(marker.p);g.lineWidth=2;for(const [c,r] of [[halo,7.5],['#e8a200',6]]){g.strokeStyle=c;g.beginPath();g.arc(q.x,q.y,r,0,7);g.stroke()}}
   // As many rows as the picture has on the screen, so that thin events keep their colours.
   if(seismic()&&!grab&&!sweep&&!scene.last?.moving){const a=project([V.Lx/2,(V.y0+V.y1)/2,0]),b=project([V.Lx/2,(V.y0+V.y1)/2,V.bottom]),px=Math.max(Math.hypot(a.x-b.x,a.y-b.y),40)*Math.min(devicePixelRatio||1,2),want=2**Math.ceil(Math.log2(px*.8));if(Math.min(want,V.nz)!==Math.min(rows,V.nz)){rows=want;setTimeout(()=>{if(src&&shown()){planes();block();tools3.redraw()}})}}
   if(!grab&&!sweep&&!scene.last?.moving&&!tools3.film)setTimeout(()=>{if(src&&shown()&&!grab&&!sweep)sharpen(w,h)});
@@ -320,8 +320,8 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   let t0=0,t1=1;for(let i=0;i<3;i++){const u=(lo[i]-a[i])/(d[i]||1e-12),v=(hi[i]-a[i])/(d[i]||1e-12);t0=Math.max(t0,Math.min(u,v));t1=Math.min(t1,Math.max(u,v))}
   if(t1>t0){
    if(S.block&&!inCut(point(t0+(t1-t0)*1e-4)))offer(t0+1e-9,{face:true});
-   if(!S.block&&S.layers&&S.alpha>.3&&cols)for(const b of groups){if(b.type!=='bed'||hidden.has(b.id))continue;const {gx,gy}=cols,H=q=>{const x=lim((q[0]-lo[0])/(hi[0]-lo[0])*(gx-1),0,gx-1.001),y=lim((q[1]-lo[1])/(hi[1]-lo[1])*(gy-1),0,gy-1.001),i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,z=b.z;if(b.gone[j*gx+i])return NaN;return (z[j*gx+i]*(1-f)+z[j*gx+i+1]*f)*(1-g)+(z[(j+1)*gx+i]*(1-f)+z[(j+1)*gx+i+1]*f)*g};
-    const end=best?Math.min(t1,best.t):t1,N=150;let was=NaN,wt=0;for(let k=0;k<=N;k++){const t=t0+(end-t0)*k/N,q=point(t),s=q[2]-H(q);if(was===was&&s===s&&was*s<=0){const at2=wt+(t-wt)*Math.abs(was)/((Math.abs(was)+Math.abs(s))||1);if(!inCut(point(at2))){offer(at2,{bed:b});break}}was=s;wt=t}}
+   const onMap=maps3?.surface;if(cols)for(const b of [...(!S.block&&S.layers&&S.alpha>.3?groups.filter(g=>g.type==='bed'&&!hidden.has(g.id)):[]),...(onMap&&onMap.z.length===cols.gx*cols.gy?[onMap]:[])]){const {gx,gy}=cols,H=q=>{const x=lim((q[0]-lo[0])/(hi[0]-lo[0])*(gx-1),0,gx-1.001),y=lim((q[1]-lo[1])/(hi[1]-lo[1])*(gy-1),0,gy-1.001),i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,z=b.z;if(b.gone[j*gx+i])return NaN;return (z[j*gx+i]*(1-f)+z[j*gx+i+1]*f)*(1-g)+(z[(j+1)*gx+i]*(1-f)+z[(j+1)*gx+i+1]*f)*g};
+    const end=best?Math.min(t1,best.t):t1,N=150;let was=NaN,wt=0;for(let k=0;k<=N;k++){const t=t0+(end-t0)*k/N,q=point(t),s=q[2]-H(q);if(was===was&&s===s&&was*s<=0){const at2=wt+(t-wt)*Math.abs(was)/((Math.abs(was)+Math.abs(s))||1);if(b===onMap||!inCut(point(at2))){offer(at2,{bed:b});break}}was=s;wt=t}}
   }
   return best;
  }
@@ -364,7 +364,11 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   if(e.ctrlKey||e.metaKey||e.altKey)return;const v=scene.view,k=e.key,go={ArrowLeft:()=>{v.yaw-=6},ArrowRight:()=>{v.yaw+=6},ArrowUp:()=>{v.pitch=Math.min(90,v.pitch+5)},ArrowDown:()=>{v.pitch=Math.max(-90,v.pitch-5)},'+':()=>{v.zoom=Math.min(60,v.zoom*1.2)},'=':()=>{v.zoom=Math.min(60,v.zoom*1.2)},'-':()=>{v.zoom=Math.max(.25,v.zoom/1.2)},Home:()=>api.fit(),...(tools3.mode||tools3.ruler||tools3.film?{Escape:()=>tools3.escape(),Enter:()=>tools3.double()}:{}),PageUp:()=>put(V?.line?0:1,pos[V?.line?0:1]-1),PageDown:()=>put(V?.line?0:1,pos[V?.line?0:1]+1)}[k];if(!go||!src)return;e.preventDefault();e.stopPropagation();go();scene.draw(true)});
 
  /* Added sections, measuring, views and movies */
- const tools3=studioEarthTools({el,S,scene,canvas,small,live,kept,save,say:note,get source(){return src},get frame(){return V},get pos(){return pos},get groups(){return groups},get hidden(){return hidden},sizes:()=>[src.c.nx,src.c.ny,V.nz],cutOf:(a,i)=>cutOf(a,i),picture:(n,q)=>picture(n,q,false),face,dress,label,list:()=>fillTree(true),showing:()=>showing(),sync:()=>sync(),shown,bring,sweep:v=>{if(!!sweep!==v)play()},open:p=>{const k=cutBox();return k&&p.every((v,i)=>v>k[0][i]&&v<k[1][i])},apply(){tall();scene.view.flat=S.flat;planes();block();volume();showing();fillTree(true);sync()}});
+ const tools3=studioEarthTools({el,S,scene,canvas,small,live,kept,save,say:note,get source(){return src},get frame(){return V},get pos(){return pos},get groups(){return groups},get hidden(){return hidden},sizes:()=>[src.c.nx,src.c.ny,V.nz],cutOf:(a,i)=>cutOf(a,i),picture:(n,q)=>picture(n,q,false),face,dress,label,list:()=>fillTree(true),showing:()=>showing(),sync:()=>sync(),shown,bring,get maps(){return maps3},sharp(){rows=2048;planes();block();tools3.redraw()},put:(a,v)=>put(a,v,true),sweep:v=>{if(!!sweep!==v)play()},open:p=>{const k=cutBox();return k&&p.every((v,i)=>v>k[0][i]&&v<k[1][i])},apply(){tall();scene.view.flat=S.flat;scene.view.light=S.light;planes();block();volume();showing();maps3?.draw();fillTree(true);sync()}});
+
+ // Maps along beds, grown bodies, rays and notes. The small views of the windows go without them.
+ maps3=small?null:studioEarthMaps({el,S,scene,canvas,save,say:note,get source(){return src},get frame(){return V},get cols(){return cols},get groups(){return groups},get hidden(){return hidden},fill:()=>fill(),offset:offsetNow,mapped,slowly,fillCube,spread,clock,shine,seismicColours:colourStrip,rockColours:()=>rockStrip(),lines:()=>nice(V.bottom,25),tell:tools3.tell,chip:tools3.chip,list:()=>fillTree(true),apply(){planes();block();showing();fillTree(true);sync()}});
+ let rocks=null,rocksKey='';const rockStrip=()=>{const k=val('vpPalette');if(k!==rocksKey){rocksKey=k;rocks=strip('')}return rocks};
 
  /* Position of the sections */
  let sent=0;
@@ -393,26 +397,26 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  function sliders(){if(!src)return;const {c}=src;for(const l of sliderRows){l.n.max=[c.nx,c.ny,V.nz][l.a]-1;l.n.value=pos[l.a];l.hidden=l.a===1&&V.line;l.o.value=l.a===1?c.il+pos[1]*c.step:l.a===0?c.xl+pos[0]*c.step:Math.round(pos[2]*V.step).toLocaleString('en')+' '+V.unit;if(l.a===2)l.firstChild.textContent=V.time?'Time':'Depth'}}
  function sync(){for(const b of bar.querySelectorAll('button'))if(b.state)b.setAttribute('aria-pressed',String(!!b.state()));tools3.refill();tree.hidden=!listed();scene.view.inset=listed()&&canvas.clientWidth>420?192:0;fillPick.value=fill();for(const o of fillPick.options)o.disabled=!seismic()&&(o.value==='seismic'||o.value==='blend');if(V){const t=S.tall||own();high.value=Math.log2(t/own());highOut.value='×'+Number(t.toPrecision(3))}}
  function fillTree(force){
-  const key=JSON.stringify([groups.map(g=>[g.id,g.name,g.color]),[...hidden],V?.line,S.volume,!!S.box,tools3.added.map(s=>s.id),seismic(),S.block,window.studioWells?.list.length]);if(key===treeKey&&!force){marks();return}treeKey=key;
+  const key=JSON.stringify([groups.map(g=>[g.id,g.name,g.color]),[...hidden],V?.line,S.volume,!!S.box,tools3.added.map(s=>s.id),seismic(),S.block,window.studioWells?.list.length,maps3?.key]);if(key===treeKey&&!force){marks();return}treeKey=key;
   const check=(text,get,set,color)=>{const n=el('input',{type:'checkbox',checked:get()});n.onchange=()=>{set(n.checked);save()};n.read=get;const l=el('label',{},n);if(color)l.append(Object.assign(el('i'),{style:'background:rgb('+color.map(v=>Math.round(v*255)).join()+')'}));l.append(el('span',{textContent:text,title:text}));return l},part=(k,text,then,color)=>check(text,()=>!!S[k],v=>{S[k]=v;then()},color);
-  const pickRow=(text,k,options,then)=>{const n=el('select',{},...Object.entries(options).map(([v,t])=>new Option(t,v)));n.value=S[k];n.setAttribute('aria-label',text);n.onchange=()=>{S[k]=n.value;save();then()};return el('label',{className:'f'},text,n)},slideRow=(text,k,then)=>{const n=el('input',{type:'range',min:0,max:1,step:.01,value:S[k]});n.setAttribute('aria-label',text);n.oninput=()=>{S[k]=Number(n.value);save();then()};return el('label',{className:'f'},text,n)};
+  const pickRow=(text,k,options,then)=>{const n=el('select',{},...Object.entries(options).map(([v,t])=>new Option(t,v)));n.value=S[k];n.setAttribute('aria-label',text);n.onchange=()=>{S[k]=n.value;save();then()};return el('label',{className:'f'},text,n)},slideRow=(text,k,then,min=0)=>{const n=el('input',{type:'range',min,max:1,step:.01,value:S[k]});n.setAttribute('aria-label',text);n.oninput=()=>{S[k]=Number(n.value);save();then()};return el('label',{className:'f'},text,n)};
   const some=(type,k,title2)=>{const list=groups.filter(g=>g.type===type);if(!list.length)return [];const all=()=>list.every(g=>!hidden.has(g.id)),b=el('button',{type:'button',textContent:all()&&S[k]?'None':'All'});b.onclick=()=>{const to=!(all()&&S[k]);S[k]=true;for(const g of list)to?hidden.delete(g.id):hidden.add(g.id);showing();fillTree(true)};return [el('h4',{},title2,b),...list.map(g=>check(g.name,()=>S[k]&&!hidden.has(g.id),v=>{S[k]=true;v?hidden.delete(g.id):hidden.add(g.id);showing()},g.color))]};
   tree.replaceChildren(el('h4',{},'Sections'),part('il',V?.line?'Line':'Inline',planes,tones.il),part('xl','Crossline',planes,tones.xl),part('z',V?.time?'Time slice':'Depth slice',planes,tones.z),
    ...(S.volume?[el('h4',{},'Volume'),...(fill()==='seismic'||fill()==='blend'?[slideRow('Strongest','thin',volume)]:[slideRow('From','from',volume),slideRow('To','to',volume)]),slideRow('Density','dense',volume),check('Only inside a box',()=>!!S.box,v=>{S.box=v?[.2,.8,.2,.8,.1,.9]:null;if(v&&V.line)S.box=[.2,.8,0,1,.1,.9];volume();note(v?'Pull the round handles to change the box.':hints)})]:[]),
-   ...tools3.rows(check),
+   ...tools3.rows(check),...(maps3?.rows({check,pickRow,slideRow})||[]),
    ...(S.block?[el('h4',{},'Block'),pickRow('Outside','out',{same:'As the sections',...fills},()=>{block();scene.draw()}),...(groups.length?[el('label',{className:'f one'},(()=>{const b=el('button',{type:'button',textContent:'Show the beds instead'});b.onclick=()=>{S.block=false;save();block();showing();fillTree(true);sync()};return b})())]:[])]:[]),...(S.block?[]:some('bed','layers','Beds')),...(S.block?[]:some('body','bodies','Bodies')),...(groups.length&&!S.block?[pickRow('Colour','surf',surfaces,shapes),slideRow('Bed opacity','alpha',()=>{for(const g of groups)if(g.type==='bed')scene.patch(g.id,{alpha:Math.max(.05,S.alpha)})}),part('contour','Contours',()=>{for(const g of groups)if(g.type==='bed')scene.patch(g.id,{contour:S.contour?nice(V.bottom,25):0})})]:[]),
-   el('h4',{},'Other'),...(live?[part('wells','Wells',wells),...(window.studioWells?.list.length?[pickRow('Well colour','wellTone',{well:'Each its own',rock:'By rock'},wells)]:[]),part('survey','Shots and receivers',wells)]:[]),part('axes','Axes and grid',()=>{oct='';scene.draw()}),part('flat','Parallel lines',()=>{scene.view.flat=S.flat;scene.draw()}));
+   el('h4',{},'Other'),...(live?[part('wells','Wells',wells),...(window.studioWells?.list.length?[pickRow('Well colour','wellTone',{well:'Each its own',rock:'By rock'},wells)]:[]),part('survey','Shots and receivers',wells)]:[]),part('axes','Axes and grid',()=>{oct='';scene.draw()}),part('flat','Parallel lines',()=>{scene.view.flat=S.flat;scene.draw()}),slideRow('Light','light',()=>{scene.view.light=S.light;scene.draw()},-1));
  }
  const marks=()=>{for(const n of tree.querySelectorAll('input[type=checkbox]'))if(n.read)n.checked=n.read()},showing=()=>{for(const g of groups)scene.patch(g.id,{show:!S.block&&S[g.type==='bed'?'layers':'bodies']&&!hidden.has(g.id)});scene.draw()};
 
  /* Data in, and changes of the colours */
  let looked='';
- function refresh(force){if(!src)return;const k=lookKey()+fill()+document.documentElement.dataset.theme+S.back;if(k===looked&&!force)return sync();const beds2=looked&&k!==looked;looked=k;scene.view.back=S.back;oct='';planes();tools3.redraw();if(S.block)block();if(S.volume)volume();if(S.wellTone==='rock')wells();if(beds2)shapes();fillTree(true);sync()}
+ function refresh(force){if(!src)return;const k=lookKey()+fill()+document.documentElement.dataset.theme+S.back;if(k===looked&&!force)return sync();const beds2=looked&&k!==looked;looked=k;scene.view.back=S.back;oct='';planes();tools3.redraw();maps3?.paint();if(S.block)block();if(S.volume)volume();if(S.wellTone==='rock')wells();if(beds2)shapes();fillTree(true);sync()}
  function show(next){
   if(!next){src=null;run++;scene.clear();cols=null;groups=[];fillTree(true);return}
   if(src&&src.c===next.c&&src.arr===next.arr)return;const was=src&&{nx:src.c.nx,ny:src.c.ny,nz:V.nz,Lx:V.Lx,bottom:V.bottom},fresh2=!was||was.nx!==next.c.nx||was.ny!==next.c.ny;src=next;stopSweep();marker=null;pictures.clear();cache.clear();polished.clear();cubeKey=null;cubeJob='';jobs.clear();kept3.clear();run++;cols=null;frame();
   const mid=[src.c.nx,src.c.ny,V.nz].map(n=>(n-1)>>1);if(next.pos)pos=next.pos.map((v,a)=>v??(fresh2?mid[a]:pos[a]));else if(fresh2)pos=mid;pos=pos.map((v,a)=>clip(v,[src.c.nx,src.c.ny,V.nz][a]));if(fresh2||V.bottom!==was?.bottom)oct='';
-  scene.view.back=S.back;looked=lookKey()+fill()+document.documentElement.dataset.theme+S.back;planes();block();volume();wells();sliders();tools3.reset();sync();fillTree(true);beds();
+  scene.view.back=S.back;looked=lookKey()+fill()+document.documentElement.dataset.theme+S.back;planes();block();volume();wells();sliders();tools3.reset();maps3?.fresh();sync();fillTree(true);beds();
  }
  const link=studioDisplays.linked;
  studioDisplays.add(canvas,{name:title,fit:()=>api.fit(),fields:()=>[link('palette','Palette'),link('gain','Gain'),link('polarity','Polarity'),link('vpPalette','Property palette'),
@@ -423,7 +427,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  const api={host,canvas,scene,show,refresh,wells,facts:(x,y)=>{const h=hit(x,y);return h&&{...facts(h),axis:h.axis,bed:h.bed?.name}},fit(){scene.turn({zoom:1,pan:[0,0,0],yaw:scene.view.yaw})},look:(yaw,pitch)=>scene.turn({yaw,pitch}),
   // Positions that come from outside do not go back there.
   place(p){if(!src||nowMoving||grab)return;const q=p.map((v,a)=>v===null||v===undefined?pos[a]:clip(v,[src.c.nx,src.c.ny,V.nz][a]));if(q.some((v,a)=>v!==pos[a])){pos=q;planes();sliders()}},
-  set(k,v){S[k]=v;save();planes();block();volume();showing();wells();tools3.redraw();oct='';fillTree(true);sync();scene.draw()},get tools(){return tools3},get detail(){return names.filter(n=>scene.items.get(n+'D'))},get state(){return {...S,pos:[...pos],source:src,frame:V,groups:groups.map(g=>g.name),fine:!!cols?.full,fill:fill()}},get shown(){return shown()}};
+  set(k,v){S[k]=v;save();planes();block();volume();showing();wells();tools3.redraw();maps3?.draw();scene.view.light=S.light;oct='';fillTree(true);sync();scene.draw()},get maps(){return maps3},get tools(){return tools3},get detail(){return names.filter(n=>scene.items.get(n+'D'))},get state(){return {...S,pos:[...pos],source:src,frame:V,groups:groups.map(g=>g.name),fine:!!cols?.full,fill:fill()}},get shown(){return shown()}};
  sync();return api;
 }
 return {create,fills};
