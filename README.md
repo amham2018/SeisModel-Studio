@@ -1,8 +1,23 @@
-# SeisModel Studio 10.38.0
+# SeisModel Studio 11.0.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
 **[Open the app](https://amham2018.github.io/SeisModel-Studio/online.html)** · [Cite it](#share-and-cite) · [How it was checked](VALIDATION.md)
+
+### Choose a design
+
+The **Design** switch in the status bar changes the main window with one click. The model, settings and tools are the same in all four.
+
+- **Original**: command bar, model tree and sections.
+- **Signal chain**: the steps from earth to record as live pictures.
+- **Single sheet**: seismic, well and velocity on one sheet.
+- **Earth block**: the model as a solid that you turn and cut.
+
+![Signal chain design](docs/v10/design-chain.png)
+
+![Earth block design](docs/v10/design-block.png)
+
+![Single sheet design](docs/v10/design-sheet.png)
 
 ### Try an example
 
@@ -661,7 +676,7 @@ The two former SRAC/SCAD controls are replaced by a single **Surface-consistent 
 
 ## Main window · 10.0
 
-The header holds the workspaces: Project, Survey, Geology, Modelling, Processing, Interpretation and View. Each one shows its own command bar. A **Layer** workspace appears while a layer is selected.
+In the original design, the header holds the workspaces: Project, Survey, Geology, Modelling, Processing, Interpretation and View. Each one shows its own command bar. A **Layer** workspace appears while a layer is selected.
 
 - **Model tree** (left): survey, layers with their Vp, geological events, faults, bodies, wavelet and seismic display switches.
 - **Edit layers in the section**: click a layer in the earth model, then drag its top up or down, or type its top, Vp, density and Vs in the settings panel. Split and Delete are beside the fields. Layers of imported grids, regional models and geological histories are edited in their own tools.

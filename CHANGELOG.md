@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.0.0 — Four designs of the main window
+
+- The status bar has a **Design** switch: **Original**, **Signal chain**, **Single sheet** and **Earth block**. One click changes the window. The model, the settings and all windows stay as they are.
+- **Signal chain** shows the steps from earth to record as pictures of the current model. A step opens its settings and tools beside the sections.
+- **Single sheet** lists the steps on the left and puts seismic, well and velocity on one sheet.
+- **Earth block** shows the model as a solid. Drag it to turn it, cut it along, across and from the top, and fill it with velocity, density, impedance or the seismic. A click on its front face moves the well.
+- Every command of the original window is in a step of the new designs.
+- Each design keeps its own layout and colours, and the last design opens again next time.
+
 ## v10.38.0 — Ocean-bottom nodes and repeated surveys
 
 - **Field survey** has ocean-bottom nodes: node and shot grids, farthest offset, hydrophone or vertical component, clock errors, and SEG-Y sorted by node.

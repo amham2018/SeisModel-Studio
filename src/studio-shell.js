@@ -262,7 +262,8 @@ function refreshPanels(){
  showRail(!narrow.matches&&preferences.explorer!==false);
  parameters(!narrow.matches&&preferences.docked===true);
 }
-window.studioShell={parameters,showRail,layout,step,float,reveal,docked:inspectorVisible,narrow:()=>narrow.matches};
+const ratio=v=>{if(v===undefined)return preferences.ratio??null;if(v===null)delete preferences.ratio;else preferences.ratio=v;sizes();persist();resize()};
+window.studioShell={ratio,parameters,showRail,layout,step,float,reveal,docked:inspectorVisible,narrow:()=>narrow.matches};
 function selections(){
  const i=steps.findIndex(b=>b.getAttribute('aria-selected')==='true');
  for(const [button,index] of toolActions)button.setAttribute('aria-current',String(i===index));
@@ -331,7 +332,7 @@ grip(inspector,'wsInspectorGrip','Resize inspector','width',e=>{
 });
 grip(explorer,'wsExplorerGrip','Resize explorer','rail',e=>e.clientX);
 const splitter=grip(article,'wsSplitGrip','Resize plots','ratio',e=>{
- const r=article.getBoundingClientRect();return 100*(root.dataset.inspectorSide==='middle'?(e.clientX-r.x-3)/(r.width-12-inspector.offsetWidth):root.dataset.layout==='stack'?(e.clientY-r.y-deck.offsetHeight)/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
+ const r=article.getBoundingClientRect();return 100*(root.dataset.inspectorSide==='middle'?(e.clientX-r.x-3)/(r.width-12-inspector.offsetWidth):root.dataset.layout==='stack'?(e.clientY-r.y-(root.dataset.design?0:deck.offsetHeight))/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
 });
 function layout(value,activate=true){
  if(!Object.hasOwn(layoutButtons,value))value='split';

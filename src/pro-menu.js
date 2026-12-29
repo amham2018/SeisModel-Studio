@@ -42,6 +42,8 @@ menu.addEventListener('contextmenu',e=>e.preventDefault());
 // The strip above a main section, or the same settings above its preview in a window.
 function viewSettings(cv){
  if(cv.matches('.pro-preview-plot'))return studioDisplays.settings(cv);
+ // The earth block takes its colours from the sections.
+ if(cv.id==='dsCanvas'){studioDesign.view('sections');cv=studioDesign.block.show==='seismic'?seismic:earth}
  const n=strips[cv===earth?1:0];if(paired())foldDisplay(true);else{n.open=true;states()}n.scrollIntoView({block:'nearest'});n.querySelector('summary').focus({preventScroll:true});
 }
 // at: position on the section, {x, y} in bins, z in m on a depth section or the model, s the sample on the seismic.

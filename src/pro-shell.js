@@ -390,4 +390,6 @@ new MutationObserver(()=>{const on=by('wsMeasure').getAttribute('aria-pressed')=
 root.dataset.proPage='settings';ribbonTab('Project');root.classList.add('pro-log');choose('select');fill();grow();mark();states();redraw();
 for(const id of ['liveUpdate','rayVisible','seisVpOverlay','surveyGrid'])by(id).addEventListener('change',()=>{states();grow()});
 new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{attributes:true,attributeFilter:['data-modeling-workflow']});
+@@SEIS_INCLUDE:src/pro-designs.js@@
+wearDesign();
 })();
