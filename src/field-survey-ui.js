@@ -2,7 +2,7 @@
 const studioFieldSurvey=(()=>{
 'use strict';
 const box=$('fieldSurvey'),F=fieldSurveyLibrary(),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=(v,d=3)=>Number(v.toPrecision(d)).toLocaleString('en-US'),css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),all=q=>[...box.querySelectorAll(q)],wait=()=>new Promise(r=>setTimeout(r));
-const NUMBERS='Cables CableGap ReceiverLineGap LiveLines Channels Group SourceLineGap ShotGap Near Guns SourceDepth CableDepth Slant Feather Scatter Multiples Refraction Roll RollHz RollSlow RollFast Scatterers Air Relief ReliefSize Weather WeatherSize V0 V1 Ambient Swell SwellShare Tug Ship Wind Power Mains Pump Strength Dead Reversed Spikes NodeLineGap NodeGap ShotLineGap Reach Clock MissShot MissNode Tide'.split(' ');
+const NUMBERS='Cables CableGap ReceiverLineGap LiveLines Channels Group SourceLineGap ShotGap Near Guns SourceDepth CableDepth Slant Feather Scatter Multiples Refraction Roll RollHz RollSlow RollFast Scatterers Air Relief ReliefSize Weather WeatherSize V0 V1 Ambient Swell SwellShare Tug Ship Wind Power Mains Pump Strength Dead Reversed Spikes NodeLineGap NodeGap ShotLineGap Reach Halo HaloY Clock MissShot MissNode Tide'.split(' ');
 let run=null,job=0,running=false,shown=null,asked=0,owner=null,sized=null,piled=null;
 const say=(t,bad)=>{$('fsStatus').textContent=t;$('fsStatus').style.color=bad?'var(--ws-danger)':''};
 const why=()=>!D?'Generate a model first.':busy||liveDirty?'Wait until the model is up to date.':'';
@@ -49,14 +49,15 @@ const parts=()=>Object.fromEntries(all('[data-part]').map(b=>[b.dataset.part,b.c
 function rows(){
  dates();const kind=val('fsKind'),land=kind==='Land',node=kind==='Ocean-bottom nodes',k=land?'L':node?'N':'T',wide=!!D&&D.c.ny>1,two=!!again();
  for(const n of all('[data-in],[data-wide],[data-many],[data-again]'))n.hidden=!!(n.dataset.in&&!n.dataset.in.includes(k)||!wide&&(n.matches('[data-wide]')||n.matches('[data-many]'))||n.matches('[data-again]')&&!two);
- $('fsDelays').parentElement.hidden=k==='T'&&!two;$('fsDelays').textContent=land?'Near-surface delays':node?'Water changes and clocks':'Water changes';$('fsShotName').textContent=node?'Node':'Shot';$('fsChannelsName').textContent=land?'Channels per line':'Channels per cable';if(!two)$('fsWhich').value='0';if(!land&&val('fsLower')==='ground')$('fsLower').value='spectrum';$('fsLower').querySelector('[value=ground]').disabled=!land;
+ $('fsDelays').parentElement.hidden=k==='T'&&!two;$('fsDelays').textContent=land?'Near-surface delays':node?'Water changes and clocks':'Water changes';const who=land?'Receivers':'Shots';$('fsHaloName').textContent=who+' past the ends (m)';$('fsHaloYName').textContent=who+' past the sides (m)';$('fsShotName').textContent=node?'Node':'Shot';$('fsChannelsName').textContent=land?'Channels per line':'Channels per cable';if(!two)$('fsWhich').value='0';if(!land&&val('fsLower')==='ground')$('fsLower').value='spectrum';$('fsLower').querySelector('[value=ground]').disabled=!land;
 }
 // Sizes that suit the model.
 function suit(){
- const c=D.c,Lx=(c.nx-1)*c.dx,Ly=(c.ny-1)*c.dy,step=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return p*(m<1.5?1:m<3.5?2.5:m<7.5?5:10)},g=step(clip(c.dx,5,50));const land=val('fsKind')==='Land',spread=Math.min(land?.7*Lx:Math.max(.6*Lx,Math.min(3000,Lx)),6000);
+ const c=D.c,Lx=(c.nx-1)*c.dx,Ly=(c.ny-1)*c.dy,step=v=>{const p=10**Math.floor(Math.log10(v)),m=v/p;return p*(m<1.5?1:m<3.5?2.5:m<7.5?5:10)},g=step(clip(c.dx,5,50));const base=c.maxDepth||c.max||3000,land=val('fsKind')==='Land',far=100*Math.round(clip(2*base,1000,6000)/100),spread=land?Math.min(2*far,8000):far;
+ $('fsHalo').value=land?spread/2:Math.max(0,Math.round(far-Lx/2));$('fsHaloY').value=land?0:Math.min(500,num('fsHalo'));$('fsReach').value=far;
  $('fsGroup').value=g;$('fsChannels').value=clip(Math.round(spread/num('fsGroup')),24,480);$('fsShotGap').value=val('fsKind')==='Ocean-bottom nodes'?g:2*g;
- if(Ly>0){const gap=step(clip(Ly/12,25,300));$('fsReceiverLineGap').value=gap;$('fsLiveLines').value=clip(Math.round(.6*Ly/gap),2,12);$('fsSourceLineGap').value=1.5*gap;$('fsCableGap').value=step(clip(Ly/20,25,100));$('fsCables').value=6;$('fsNodeLineGap').value=step(clip(Ly/6,50,500));$('fsShotLineGap').value=step(clip(Ly/50,12.5,100))}$('fsNodeGap').value=step(clip(Lx/10,50,500));$('fsReach').value=step(clip(Math.min(4000,.7*Math.hypot(Lx,Ly)),500,5000));
- const base=c.maxDepth||c.max||3000;let t=0;try{const f=pre46Column(c,c.nx>>1,c.ny>>1,true).at(-1);t=pre46Ray(f.layers,0,'PP').t}catch{t=base/1200}$('fsLength').value=Math.min(8000,Math.ceil((1.25*t+.4)*5)*200);
+ if(Ly>0){const gap=step(clip(Ly/12,25,300));$('fsReceiverLineGap').value=gap;$('fsLiveLines').value=clip(Math.round(.6*Ly/gap),2,12);$('fsSourceLineGap').value=1.5*gap;$('fsCableGap').value=step(clip(Ly/20,25,100));$('fsCables').value=6;$('fsNodeLineGap').value=step(clip(Ly/6,50,500));$('fsShotLineGap').value=step(clip(Ly/30,12.5,100))}$('fsNodeGap').value=step(clip(Lx/10,50,500));
+ let t=0;try{const f=pre46Column(c,c.nx>>1,c.ny>>1,true).at(-1);t=pre46Ray(f.layers,0,'PP').t}catch{t=base/1200}$('fsLength').value=Math.min(8000,Math.ceil(Math.max(1.25*t+.4,1.1*Math.hypot(t,far/2500))*5)*200);
 }
 function plan(){
  const bad=why();rows();$('fsRun').disabled=!!bad||running;if(bad){$('fsPlan').textContent=bad;return null}
@@ -139,7 +140,7 @@ function change(a,b,o,edge){const {ns,dt}=o,of=(from,to)=>{let d=0,p=0,q=0;for(l
 
 /* Plots */
 const look=studioLook(()=>draw());studioDisplays.add('#fsRecord',{name:'Shot record',fields:look.fields});const geo={};
-function frame(id,title,{x,y,xlabel,ylabel,L=54,R=12,T=22,B=34,xt}){
+function frame(id,title,{x,y,xlabel,ylabel,L=54,R=18,T=22,B=34,xt}){
  const {ctx:g,w,h}=studioPlotCanvas($(id)),W=Math.max(20,w-L-R),H=Math.max(20,h-T-B);g.clearRect(0,0,w,h);g.fillStyle=css('--text');g.textAlign='left';g.font='600 12px '+css('--font');g.fillText(title,L,14);
  const f=geo[id]={g,L,T,W,H,x,y,X:v=>L+(v-x[0])/(x[1]-x[0])*W,Y:v=>T+(v-y[0])/(y[1]-y[0])*H};return Object.assign(f,{axes(){g.strokeStyle=css('--line2')||css('--line');g.lineWidth=1;g.strokeRect(L+.5,T+.5,W-1,H-1);g.font='11px '+css('--font');g.fillStyle=css('--muted');g.textAlign='center';for(const t of studioTicks(Math.min(...x),Math.max(...x),Math.max(2,W/70))){const p=f.X(t);if(p<L-1||p>L+W+1)continue;g.fillRect(p,T+H,1,4);g.fillText(t,p,T+H+15)}g.fillText(xlabel,L+W/2,T+H+28);g.textAlign='right';for(const t of studioTicks(Math.min(...y),Math.max(...y),Math.max(2,H/34))){const p=f.Y(t);if(p<T-1||p>T+H+1)continue;g.fillRect(L-4,p,4,1);g.fillText(t,L-7,p+4)}g.save();g.translate(11,T+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(ylabel,0,0);g.restore()}});
 }
@@ -147,10 +148,11 @@ const ramp=v=>{const a=[[241,245,243],[122,180,165],[20,96,96],[10,44,66]],p=cli
 function map(){
  const {o,plan:p,fold}=run,km=v=>v/1000,flat=!(o.Ly>0),{nx,ny,a}=fold;let top=0;for(const v of a)top=Math.max(top,v);const unit=run.unit;
  if(flat){const f=frame('fsMap','Fold along the line',{x:[0,km(o.Lx)],y:[top*unit*1.1||1,0],xlabel:'Distance (km)',ylabel:'Traces per midpoint'}),{g}=f;f.axes();g.fillStyle='rgb('+ramp(.5)+')';for(let i=0;i<nx;i++){const x=f.L+i/nx*f.W,y=f.Y(a[i]*unit);g.fillRect(x,y,Math.max(1,f.W/nx),f.T+f.H-y)}if(shown){g.strokeStyle='#c2410c';g.lineWidth=2;const x=f.X(km(shown.q.x));g.beginPath();g.moveTo(x,f.T);g.lineTo(x,f.T+f.H);g.stroke()}return}
- const pad=.04*o.Lx,W0=o.Lx+2*pad,H0=o.Ly+2*pad,c=$('fsMap'),b=c.getBoundingClientRect(),iw=Math.max(40,b.width-66),ih=Math.max(40,b.height-56),s=Math.min(iw/W0,ih/H0),ex=(iw/s-W0)/2,ey=(ih/s-H0)/2,f=frame('fsMap',(nodal(o)?'Fold, shots and nodes':'Fold and shots')+(fold.exact?'':', estimated'),{x:[km(-pad-ex),km(o.Lx+pad+ex)],y:[km(-pad-ey),km(o.Ly+pad+ey)],xlabel:'Along inline (km)',ylabel:'Across inlines (km)'}),{g}=f,cv=document.createElement('canvas');
+ const out=o.kind!=='Towed streamer',pad=.04*o.Lx+(out?o.halo:0),padY=.04*o.Lx+(out?o.haloY:0),W0=o.Lx+2*pad,H0=o.Ly+2*padY,c=$('fsMap'),b=c.getBoundingClientRect(),iw=Math.max(40,b.width-66),ih=Math.max(40,b.height-56),s=Math.min(iw/W0,ih/H0),ex=(iw/s-W0)/2,ey=(ih/s-H0)/2,f=frame('fsMap',(nodal(o)?'Fold, shots and nodes':'Fold and shots')+(fold.exact?'':', estimated'),{x:[km(-pad-ex),km(o.Lx+pad+ex)],y:[km(-padY-ey),km(o.Ly+padY+ey)],xlabel:'Along inline (km)',ylabel:'Across inlines (km)'}),{g}=f,cv=document.createElement('canvas');
  cv.width=nx;cv.height=ny;const m=new ImageData(nx,ny);for(let i=0;i<nx*ny;i++)m.data.set([...ramp(a[i]/(top||1)),255],4*i);cv.getContext('2d').putImageData(m,0,0);g.imageSmoothingEnabled=false;g.drawImage(cv,f.X(0),f.Y(0),f.X(km(o.Lx))-f.X(0),f.Y(km(o.Ly))-f.Y(0));g.save();g.beginPath();g.rect(f.L,f.T,f.W,f.H);g.clip();
  g.fillStyle='rgba(194,65,12,.55)';const dots=nodal(o)?p.guns.x.length:p.shots.length,jump=Math.max(1,Math.ceil(dots/6000));for(let i=0;i<dots;i+=jump){const x=nodal(o)?p.guns.x[i]:p.shots[i].x,y=nodal(o)?p.guns.y[i]:p.shots[i].y;g.fillRect(f.X(km(x))-.7,f.Y(km(y))-.7,1.4,1.4)}if(nodal(o)){g.fillStyle='#fff';g.strokeStyle='#0a2c42';g.lineWidth=1.2;for(const q of p.shots){const x=f.X(km(q.x)),y=f.Y(km(q.y));g.fillRect(x-2.5,y-2.5,5,5);g.strokeRect(x-2.5,y-2.5,5,5)}}
  if(shown){const {spread:r,q,spread2:r2}=shown;if(r2){g.fillStyle='#e09f1f';for(let k=0;k<r2.n;k++)if(!nodal(o)||r2.line[k]===num('fsLine'))g.fillRect(f.X(km(r2.x[k]))-.8,f.Y(km(r2.y[k]))-.8,1.6,1.6)}for(let k=0;k<r.n;k++){if(nodal(o)&&r.line[k]!==num('fsLine'))continue;g.fillStyle=r.line[k]===num('fsLine')?'#1d4ed8':'rgba(29,78,216,.45)';g.fillRect(f.X(km(r.x[k]))-.8,f.Y(km(r.y[k]))-.8,1.6,1.6)}g.fillStyle='#c2410c';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.arc(f.X(km(q.x)),f.Y(km(q.y)),5,0,7);g.fill();g.stroke()}
+ if(out&&(o.halo||o.haloY)){g.strokeStyle=css('--text');g.lineWidth=1;g.setLineDash([5,3]);g.strokeRect(f.X(0),f.Y(0),f.X(km(o.Lx))-f.X(0),f.Y(km(o.Ly))-f.Y(0));g.setLineDash([])}
  g.restore();f.axes();const w=84,x=f.L+f.W-w-8,y=f.T+f.H-14;g.globalAlpha=.9;g.fillStyle=css('--bg')||'#fff';g.fillRect(x-6,y-15,w+12,26);g.globalAlpha=1;for(let i=0;i<w;i++){g.fillStyle='rgb('+ramp(i/w)+')';g.fillRect(x+i,y+1,1.5,7)}g.fillStyle=css('--text');g.font='10px '+css('--font');g.textAlign='left';g.fillText('Fold 0',x,y-3);g.textAlign='right';g.fillText(fmt(top*unit,2),x+w,y-3);
 }
 // Traces of the chosen line, or of all lines side by side when Line is empty.
@@ -158,6 +160,8 @@ const chosen=()=>{const l=num('fsLine'),out=[];shown.spread.line.forEach((v,k)=>
 const named=()=>shown.second?[', first survey',', repeat',', repeat − first'][['0','1','d'].indexOf(val('fsWhich'))]:'';
 function image(f,s,n,ns){const {g}=f;return {paint(level){const {image,left,top}=studioRaster(g,f.L,f.T,f.W,f.H),field=studioInterpolate((i,j)=>s[i*ns+j],Array.from({length:image.width},(_,i)=>clip((i+.5)*n/image.width-.5,0,n-1)),Array.from({length:image.height},(_,j)=>clip((j+.5)*ns/image.height-.5,0,ns-1)),n,ns);studioRecolor(image,field,look.scale/level,look.lut||grey());g.putImageData(image,left,top);f.axes()}}}
 const loud=s=>{const pick=[];for(let i=0;i<s.length;i+=11)if(s[i])pick.push(Math.abs(s[i]));pick.sort((a,b)=>a-b);return pick[Math.floor(.96*pick.length)]||1};
+// Colour range of a record: the usual strength of a trace, so a few noisy traces do not hide the others.
+const usual=(s,ns)=>{const list=[],step=Math.max(1,Math.ceil(s.length/ns/300))*ns;for(let t=0;t<s.length;t+=step){const v=loud(s.subarray(t,t+ns));if(v!==1)list.push(v)}list.sort((a,b)=>a-b);return list[list.length>>1]||1};
 function record(){
  const {o}=run,ns=o.ns,end=(ns-1)*o.dt*1000,gain=val('fsGain');
  if(val('fsView')==='stack'){
@@ -166,7 +170,8 @@ function record(){
   if(piled.edge){g.save();g.beginPath();g.rect(f.L,f.T,f.W,f.H);g.clip();g.strokeStyle='#c2410c';g.lineWidth=1.4;g.setLineDash([6,4]);for(const k of [0,1]){g.beginPath();piled.edge.forEach((e,i)=>g[i?'lineTo':'moveTo'](f.X(i*run.grid.sx/1000),f.Y(1000*e[k])));g.stroke()}g.restore()}return;
  }
  const k=chosen(),land=o.kind!=='Towed streamer',take=b=>{const a=new Float32Array(k.length*ns);k.forEach((t,i)=>a.set(b.subarray(t*ns,(t+1)*ns),i*ns));return a},by=take(shown.by),diff=shown.second&&val('fsWhich')==='d',a=take(shown.a),s=F.levelled(a,ns,o.dt,gain,diff?by:a),signed=k.map(t=>land?Math.sign(shown.spread.x[t]-shown.q.x||1)*shown.offset[t]:shown.offset[t]);
- const f=frame('fsRecord',(nodal(o)?'Node ':'Shot ')+(shown.i+1)+(o.Ly>0?', '+(nodal(o)?'shot line ':land?'receiver line ':'cable ')+num('fsLine'):'')+named(),{x:[1,k.length],y:[0,end],xlabel:(nodal(o)?'Shot':'Channel')+'. Offsets '+fmt(signed[0])+' to '+fmt(signed.at(-1))+' m',ylabel:'Time (ms)'});image(f,s,k.length,ns).paint(loud(diff?F.levelled(by,ns,o.dt,gain):s));
+ const along=land?k.map(t=>shown.spread.x[t]-shown.q.x):signed,one=k.length>1&&along.at(-1)>along[0]&&new Set(k.map(t=>shown.spread.line[t])).size===1;
+ const f=frame('fsRecord',(nodal(o)?'Node ':'Shot ')+(shown.i+1)+(o.Ly>0?', '+(nodal(o)?'shot line ':land?'receiver line ':'cable ')+num('fsLine'):'')+named(),{x:one?[along[0],along.at(-1)]:[1,k.length],y:[0,end],xlabel:one?(land?'Distance along the line from the '+(nodal(o)?'node':'shot')+' (m)':'Offset (m)'):(nodal(o)?'Shot':'Channel')+'. Offsets '+fmt(signed[0])+' to '+fmt(signed.at(-1))+' m',ylabel:'Time (ms)'});image(f,s,k.length,ns).paint(usual(diff?F.levelled(by,ns,o.dt,gain):s,ns));
 }
 let tone=null;const grey=()=>tone||(tone=(()=>{const p=paletteLUT(),n=p.length/ (p.length%3?4:3),w=p.length/n,a=p.slice();for(let i=0;i<n;i++)for(let j=0;j<3;j++)a[i*w+j]=Math.round(255-255*i/(n-1));return a})());
 function spectrum(a,ns){let n=2;while(n<ns)n*=2;const sum=new Float64Array(n/2),step=Math.max(ns,ns*Math.ceil(a.length/ns/80));for(let s=0;s<a.length;s+=step){const r=new Float64Array(n),i=new Float64Array(n);r.set(a.subarray(s,s+ns));qFFT(r,i);for(let k=0;k<n/2;k++)sum[k]+=r[k]**2+i[k]**2}return {sum,n}}

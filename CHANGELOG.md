@@ -1,5 +1,13 @@
 # Changelog
 
+## v11.1.1 — Long offsets in field surveys
+
+- Shots over ocean-bottom nodes and receivers on land now go past the edges of the model, so records reach their full offset. **Shots past the ends** and **past the sides** set how far. The rock at the edge of the model continues there.
+- Suggested offsets follow the depth of the model, up to 6 km. The record length follows the offset.
+- Records open with a gain that grows with time and no longer with automatic gain, so amplitudes keep their relation and noise ahead of the first arrivals stays weak. Automatic gain is still in the list.
+- A few noisy traces no longer wash out the whole record.
+- The record axis shows offset in metres. The map shows the outline of the model.
+
 ## v11.1.0 — Richer deposits, connected views
 
 - Three new simulated deposits. **Shoreface and barrier islands**: a coast that builds out in cycles, with stacked sands, barriers, tidal inlets, lagoon mud and coal. **Tidal channels and bars**: channels that widen towards the sea, with mud drapes and tidal flats. **Wind-blown dune field**: climbing dunes with cross-bedded sets and wet periods.

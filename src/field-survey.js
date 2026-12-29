@@ -16,7 +16,8 @@ function fieldSurveyLibrary(){
  // Returns {shots:[{x,y,source}], spread(i) → {n,x,y,z,line,station}}.
  function layout(o){
   // A repeat has its own turn: other currents, and points that miss the first ones a little.
-  const {Lx,Ly}=o,flat=!(Ly>0),shots=[],R=random(o.seed,1),again=o.turn?random(o.turn,1):null,off=(v,size,top)=>again&&size>0?clamp(v+size*gauss(again),0,top):v;
+  // halo, haloY: how far shots over nodes, or land receivers, go past the model.
+  const {Lx,Ly}=o,flat=!(Ly>0),hx=o.halo||0,hy=flat?0:o.haloY||0,shots=[],R=random(o.seed,1),again=o.turn?random(o.turn,1):null,off=(v,size,top,past=0)=>again&&size>0?clamp(v+size*gauss(again),-past,top+past):v;
   if(o.kind==='Towed streamer'){
    const cables=flat?1:o.cables,guns=flat?1:o.guns,half=(cables-1)/2*o.cableGap,width=max(1,cables)*o.cableGap/2,lines=flat?1:max(1,floor((Ly+1e-6)/max(1,width))),back=(o.channels-1)*o.group+o.near;
    for(let l=0;l<lines;l++){
@@ -30,18 +31,19 @@ function fieldSurveyLibrary(){
   }
   if(o.kind==='Ocean-bottom nodes'){
    // One gather for each node, with a channel for each shot within reach. Shot lines follow the inline.
-   const steps=(L,gap)=>L>0?floor(L/gap+1e-6)+1:1,place=(L,gap,n,i)=>L>0?(L-(n-1)*gap)/2+i*gap:0,na=steps(Lx,o.nodeGap),nb=steps(Ly,o.nodeLineGap),ga=steps(Lx,o.shotGap),gb=steps(Ly,o.shotLineGap),guns={x:new Float64Array(ga*gb),y:new Float64Array(ga*gb)};
+   const steps=(L,gap)=>L>0?floor(L/gap+1e-6)+1:1,place=(L,gap,n,i)=>L>0?(L-(n-1)*gap)/2+i*gap:0,na=steps(Lx,o.nodeGap),nb=steps(Ly,o.nodeLineGap),ga=steps(Lx+2*hx,o.shotGap),gb=flat?1:steps(Ly+2*hy,o.shotLineGap),guns={x:new Float64Array(ga*gb),y:new Float64Array(ga*gb)};
    if(na*nb>2e4||ga*gb>5e5)throw Error('Too many nodes or shots. Use wider spacings.');
    for(let l=0;l<nb;l++)for(let i=0;i<na;i++)shots.push({x:off(clamp(place(Lx,o.nodeGap,na,i)+(o.scatter||0)*gauss(R),0,Lx),o.missNode,Lx),y:flat?0:off(clamp(place(Ly,o.nodeLineGap,nb,l)+(o.scatter||0)*gauss(R),0,Ly),o.missNode,Ly),source:1,line:l+1,point:i+1});
-   for(let l=0,k=0;l<gb;l++)for(let i=0;i<ga;i++,k++){guns.x[k]=off(place(Lx,o.shotGap,ga,i),o.missShot,Lx);guns.y[k]=flat?0:off(place(Ly,o.shotLineGap,gb,l),o.missShot,Ly);}
+   for(let l=0,k=0;l<gb;l++)for(let i=0;i<ga;i++,k++){guns.x[k]=off(place(Lx,o.shotGap,ga,i),o.missShot,Lx,hx);guns.y[k]=flat?0:off(place(Ly,o.shotLineGap,gb,l),o.missShot,Ly,hy);}
    // The planned places decide which shots a node records, so repeats have the same traces.
-   const live=i=>{const q=shots[i],a0=place(Lx,o.nodeGap,na,(q.point-1)),b0=place(Ly,o.nodeLineGap,nb,q.line-1),list=[];for(let l=0,k=0;l<gb;l++)for(let j=0;j<ga;j++,k++)if(hypot(place(Lx,o.shotGap,ga,j)-a0,place(Ly,o.shotLineGap,gb,l)-b0)<=o.reach)list.push(k);return list;};
-   let total=0,most=0;for(let i=0;i<shots.length;i++){let n=0;if(shots.length*ga*gb<2e7||!i)n=live(i).length;else n=most;total+=n;most=max(most,n);}
+   const within=(i,use)=>{const q=shots[i],a0=place(Lx,o.nodeGap,na,q.point-1),b0=place(Ly,o.nodeLineGap,nb,q.line-1),x0=place(Lx,o.shotGap,ga,0);for(let l=0;l<gb;l++){const c=o.reach**2-(place(Ly,o.shotLineGap,gb,l)-b0)**2;if(c<0)continue;const h=sqrt(c),from=max(0,ceil((a0-h-x0)/o.shotGap-1e-6)),to=min(ga-1,floor((a0+h-x0)/o.shotGap+1e-6));if(to>=from)use(l*ga+from,l*ga+to);}},
+    live=i=>{const list=[];within(i,(a,b)=>{for(let k=a;k<=b;k++)list.push(k);});return list;};
+   let total=0,most=0;for(let i=0;i<shots.length;i++){let n=0;within(i,(a,b)=>{n+=b-a+1;});total+=n;most=max(most,n);}
    return {shots,most,total,marine:true,nodes:true,guns,cols:ga,rows:gb,spread(i){const list=live(i),n=list.length,x=new Float64Array(n),y=new Float64Array(n),z=new Float64Array(n),line=new Int32Array(n),station=new Int32Array(n),gun=Int32Array.from(list);list.forEach((g,k)=>{x[k]=guns.x[g];y[k]=guns.y[g];z[k]=o.sourceDepth;line[k]=floor(g/ga)+1;station[k]=g%ga+1;});return {n,x,y,z,line,station,gun};}};
   }
   // Land: receiver lines along the inline and source lines across them. Points miss their mark a little, as in the field.
-  const rows=flat?1:floor(Ly/o.receiverLineGap+1e-6)+1,cols=floor(Lx/o.group+1e-6)+1,ry=flat?0:(Ly-(rows-1)*o.receiverLineGap)/2,rx=(Lx-(cols-1)*o.group)/2,rec=new Float64Array(rows*cols*2);
-  for(let j=0,k=0;j<rows;j++)for(let i=0;i<cols;i++,k++){rec[2*k]=off(clamp(rx+i*o.group+o.scatter*gauss(R),0,Lx),o.missNode,Lx);rec[2*k+1]=flat?0:off(clamp(ry+j*o.receiverLineGap+o.scatter*gauss(R),0,Ly),o.missNode,Ly);}
+  const rows=flat?1:floor((Ly+2*hy)/o.receiverLineGap+1e-6)+1,cols=floor((Lx+2*hx)/o.group+1e-6)+1,ry=flat?0:(Ly-(rows-1)*o.receiverLineGap)/2,rx=(Lx-(cols-1)*o.group)/2,rec=new Float64Array(rows*cols*2);
+  for(let j=0,k=0;j<rows;j++)for(let i=0;i<cols;i++,k++){rec[2*k]=off(clamp(rx+i*o.group+o.scatter*gauss(R),-hx,Lx+hx),o.missNode,Lx,hx);rec[2*k+1]=flat?0:off(clamp(ry+j*o.receiverLineGap+o.scatter*gauss(R),-hy,Ly+hy),o.missNode,Ly,hy);}
   const sl=flat?1:floor(Lx/o.sourceLineGap+1e-6)+1,sn=flat?floor(Lx/o.shotGap+1e-6)+1:floor(Ly/o.shotGap+1e-6)+1,sx=flat?0:(Lx-(sl-1)*o.sourceLineGap)/2,sy=((flat?Lx:Ly)-(sn-1)*o.shotGap)/2;
   for(let l=0;l<sl;l++)for(let i=0;i<sn&&shots.length<=2e5;i++){const a=flat?sy+i*o.shotGap:sx+l*o.sourceLineGap,b=flat?0:sy+i*o.shotGap;shots.push({x:off(clamp(a+o.scatter*gauss(R),0,Lx),o.missShot,Lx),y:flat?0:off(clamp(b+o.scatter*gauss(R),0,Ly),o.missShot,Ly),source:1,line:l+1,point:i+1});}
   const nl=min(rows,flat?1:o.liveLines),nc=min(cols,o.channels),N=nl*nc;

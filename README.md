@@ -1,4 +1,4 @@
-# SeisModel Studio 11.1.0
+# SeisModel Studio 11.1.1
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -250,7 +250,7 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Field survey
 
-**Modelling → Field survey** shoots a whole survey over your model, as it would be recorded in the field: a towed streamer spread or ocean-bottom nodes at sea, or orthogonal lines on land. Click the map to look at any shot, and switch each part of the record on and off. **Save survey** writes every shot to SEG-Y with full geometry, and a matching file with clean reflections if you want one. See [how the records are made and their limits](FORWARD-MODELLING.md#field-survey).
+**Modelling → Field survey** shoots a whole survey over your model, as it would be recorded in the field: a towed streamer spread or ocean-bottom nodes at sea, or orthogonal lines on land. Shots over nodes and land receivers go past the edges of the model, for full offsets on every side. Click the map to look at any shot, and switch each part of the record on and off. **Save survey** writes every shot to SEG-Y with full geometry, and a matching file with clean reflections if you want one. See [how the records are made and their limits](FORWARD-MODELLING.md#field-survey).
 
 ![Land shot record with refracted waves, ground roll, near-surface delays and noise, beside the fold map and the weathered layer](docs/v10/field-land.png)
 
