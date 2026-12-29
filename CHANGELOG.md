@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.4.0 — Diffractions in the elastic response
+
+- The elastic method has a **Diffractions** option. **Unmigrated** shows diffractions, bow ties and shifted dips at the angles you choose, for P waves and converted waves, with multiples. **Migrated** collapses them again, in time or depth.
+- P and S legs have their own velocities, so converted-wave diffractions have their true shape.
+- Works with angle stacks, intercept, gradient and A + B.
+- Two new setups under **Start from**: elastic with diffractions, and migrated converted waves.
+- Fixed: multiples in converted-wave sections were cut just below the model.
+- A converted-wave section with conversions switched off was empty. The window now says what to change.
+
 ## v11.3.1 — Browsers that block storage
 
 - Fixed: the results panel and its model tree list did not load in browsers that block site storage.

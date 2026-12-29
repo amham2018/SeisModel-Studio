@@ -1,12 +1,12 @@
 // Several modelling methods on one line of the generated model, side by side.
 const studioMethodCompare=(()=>{
 'use strict';
-const box=$('methodCompare'),names={convolution:'1D convolution',...engineNames},kind=m=>engineUnmigrated(m)?'Unmigrated':'Migrated position',order=['convolution','reflectivity','elastic','psf','ermmig','oneway','kirchhoff','erm'],L=54,T=20,B=30,GAP=12;
+const box=$('methodCompare'),names={convolution:'1D convolution',...engineNames},kind=m=>engineUnmigrated(m,D?.c)?'Unmigrated':'Migrated position',order=['convolution','reflectivity','elastic','psf','ermmig','oneway','kirchhoff','erm'],L=54,T=20,B=30,GAP=12;
 let runs=[],owner=null,job=0,view={x:0,y:0,zx:1,zy:1},boxes=[],fields={},palette='',level=1,shape={cols:1,rows:1};
 const chosen=()=>[...box.querySelectorAll('#mcList input:checked')].map(n=>n.value),say=t=>$('mcStatus').textContent=t;
 // The settings of the generated section, for another method.
 function setup(method){const c={...D.c,modelMethod:method,engineBackend:'CPU',engineDims:'Each inline'};if(c.psfKernel==='Modelled'||c.psfKernel==='Loaded')c.psfKernel='Band-limited';return c}
-function blocked(m){if(anisotropic(D.c)&&!anisoMethods.includes(m))return 'This method is isotropic.';if(engineUnmigrated(m)&&D.c.domain==='Depth')return 'An unmigrated section needs the time domain.';return ''}
+function blocked(m){if(anisotropic(D.c)&&!anisoMethods.includes(m))return 'This method is isotropic.';if(engineUnmigrated(m,D.c)&&D.c.domain==='Depth')return 'An unmigrated section needs the time domain.';return ''}
 async function model(c,row,stopped,tick){
  const arr=new Float32Array(c.nx*c.ns);
  if(c.modelMethod==='convolution'){for(let i=0;i<c.nx;i+=16){const end=Math.min(c.nx,i+16);arr.set(traceBlock(c,row*c.nx+i,row*c.nx+end),i*c.ns);tick(end/c.nx);await new Promise(r=>setTimeout(r));if(stopped())return null}return arr}

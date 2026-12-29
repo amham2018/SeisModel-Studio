@@ -106,6 +106,7 @@
 <fieldset data-for="elastic"><legend>Waves</legend><div class="setupGrid">
 <div><label for="elWave">Recorded wave</label><select id="elWave"><option value="PP">P wave (PP)</option><option value="PS">Converted wave (PS)</option></select></div>
 <div data-ps><label for="elTime">Time axis</label><select id="elTime"><option value="PP">P-wave time, matches PP</option><option value="PS">Converted-wave time</option></select></div>
+<div><label for="elDiffraction">Diffractions</label><select id="elDiffraction"><option value="Off">Off, flat layers</option><option value="Unmigrated">On, unmigrated section</option><option value="Migrated">On, migrated section</option></select></div>
 <div><label for="elConversions">Conversions on the way</label><select id="elConversions"><option>On</option><option>Off</option></select></div>
 </div></fieldset>
 <fieldset data-for="reflectivity elastic"><legend>Layered response</legend><div class="setupGrid">
@@ -125,11 +126,11 @@
 <fieldset><legend>Frequency and grid</legend><div class="setupGrid">
 <div><label for="engineHigh">Highest frequency (Hz, 0 = automatic)</label><input id="engineHigh" type="number" min="0" max="500" value="0"/></div>
 <div><label for="engineThreshold">Band edge (% of spectral peak, 0 = automatic)</label><input id="engineThreshold" type="number" min="0" max="20" step="any" data-low="0.1" value="0"/></div>
-<div data-for="psf kirchhoff oneway erm ermmig"><label for="engineLateral">Lateral node spacing (× alias limit, 0 = automatic)</label><input id="engineLateral" type="number" min="0" max="2.5" step="any" data-low="0.3" value="0"/></div>
-<div data-for="psf kirchhoff oneway erm ermmig"><label for="engineVertical">Vertical node spacing (× shortest wavelength, 0 = automatic)</label><input id="engineVertical" type="number" min="0" max="0.45" step="any" data-low="0.1" value="0"/></div>
+<div data-for="psf kirchhoff oneway erm ermmig scatter"><label for="engineLateral">Lateral node spacing (× alias limit, 0 = automatic)</label><input id="engineLateral" type="number" min="0" max="2.5" step="any" data-low="0.3" value="0"/></div>
+<div data-for="psf kirchhoff oneway erm ermmig scatter"><label for="engineVertical">Vertical node spacing (× shortest wavelength, 0 = automatic)</label><input id="engineVertical" type="number" min="0" max="0.45" step="any" data-low="0.1" value="0"/></div>
 <div data-for="base-kirchhoff base-erm base-oneway"><label for="engineSmooth">Velocity smoothing (m)</label><input id="engineSmooth" type="number" min="0" max="1000" value="0"/></div>
-<div data-for="base-kirchhoff base-erm base-oneway"><label for="enginePad">Edge padding (m)</label><input id="enginePad" type="number" min="0" max="5000" value="600"/></div>
-<div data-for="base-kirchhoff base-erm base-oneway"><label for="enginePeriod">Time padding (% of record, 0 = automatic)</label><input id="enginePeriod" type="number" min="0" max="200" step="any" data-low="2" value="0"/></div>
+<div data-for="base-kirchhoff base-erm base-oneway scatter"><label for="enginePad">Edge padding (m)</label><input id="enginePad" type="number" min="0" max="5000" value="600"/></div>
+<div data-for="base-kirchhoff base-erm base-oneway scatter"><label for="enginePeriod">Time padding (% of record, 0 = automatic)</label><input id="enginePeriod" type="number" min="0" max="200" step="any" data-low="2" value="0"/></div>
 </div></fieldset>
 <fieldset data-for="psf"><legend>Point response</legend><div class="setupGrid">
 <div><label for="psfEdge">Survey aperture</label><select id="psfEdge"><option>Off</option><option>Survey edges</option></select></div>
@@ -137,7 +138,7 @@
 <div><label for="psfBlur">Extra lateral blur (m)</label><input id="psfBlur" type="number" min="0" max="2000" value="0"/></div>
 <div><label for="psfSize">Kernel half-width (wavelengths)</label><input id="psfSize" type="number" min="3" max="20" value="6"/></div>
 </div></fieldset>
-<fieldset data-for="psf base-oneway mig-oneway"><legend>Reference velocities</legend><div class="setupGrid">
+<fieldset data-for="psf base-oneway mig-oneway scatter"><legend>Reference velocities</legend><div class="setupGrid">
 <div><label for="engineRatio">Step between references (%, 0 = automatic)</label><input id="engineRatio" type="number" min="0" max="50" step="any" data-low="3" value="0"/></div>
 <div id="engineDimsBox"><label for="engineDims">3D surveys</label><select id="engineDims"><option value="Each inline">Each inline</option><option value="Full 3D">Full 3D</option></select></div>
 </div></fieldset>

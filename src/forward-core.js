@@ -283,6 +283,8 @@ function engineOneWay(line,g,o){
  const {nx,ny=1,nz,hx,hy=1,dz}=g,rad=Math.PI/180,limit=o.angle*rad,soft=Math.min(15*rad,limit/2),M=nx*ny;if(engineSize(nx)!==nx||engineSize(ny)!==ny)throw Error('Lateral size must be a power of two.');
  let smin=Infinity,smax=0;for(const s of line.slow){if(s<smin)smin=s;if(s>smax)smax=s;}
  const ratio=o.refRatio||1.2,nref=Math.max(1,Math.ceil(Math.log(smax/smin)/Math.log(ratio)-1e-6)+1),refs=Array.from({length:nref},(_,k)=>nref>1?smin*(smax/smin)**(k/(nref-1)):smin),lnStep=nref>1?Math.log(smax/smin)/(nref-1):1;
+ // Two legs of different slowness and a ray parameter between them, for converted waves and for reflections at an angle.
+ const legs=o.legs?o.legs(refs):null,widest=legs?Math.max(...legs.map(q=>(q[0]+q[1])/2)):smax,ray=o.ray||0;
  const spectra=(a,b)=>{ // lateral spectra per depth, as [re, im] planes of size M
   const re=new Float32Array(nz*M),im=new Float32Array(nz*M),filled=new Uint8Array(nz),x=new Float64Array(M),y=new Float64Array(M);
   for(let k=0;k<nz;k++){let any=false;for(let i=0;i<M;i++){const v=b?a[i*nz+k]*b[i*nz+k]:a[i*nz+k];x[i]=v;if(v)any=true;}if(!any)continue;filled[k]=1;y.fill(0);engineFFTn(x,y,[ny,nx]);re.set(x,k*M);im.set(y,k*M);}
@@ -302,12 +304,20 @@ function engineOneWay(line,g,o){
  const pick=s=>{if(nref<2)return [0,0,1];const u=Math.max(0,Math.min(nref-1,Math.log(s/smin)/lnStep)),k=Math.min(nref-2,Math.floor(u));return [k,k+1,1-(s-refs[k])/(refs[k+1]-refs[k])];};
  // Tables for one frequency: H = exp(−2πi·kz·dz) and the source weights 1 and kx/kz inside the aperture.
  const setup=(f,eps,migrate)=>{
-  const reach=2*f*smax*Math.sin(Math.min(90*rad,limit+10*rad))*1.05,mx=Math.min(nx,Math.max(16,engineSize(2*reach*nx*hx))),my=ny>1?Math.min(ny,Math.max(8,engineSize(2*reach*ny*hy))):1,L=level(mx,my),n=L.n;
+  const reach=2*f*widest*Math.sin(Math.min(90*rad,limit+10*rad))*1.05,mx=Math.min(nx,Math.max(16,engineSize(2*reach*nx*hx))),my=ny>1?Math.min(ny,Math.max(8,engineSize(2*reach*ny*hy))):1,L=level(mx,my),n=L.n;
   const hr=[],hi=[],q0=[],qx=[],qy=[];
-  for(const s of refs){
-   const a=new Float64Array(n),b=new Float64Array(n),w=new Float64Array(n),tx=new Float64Array(n),ty=ny>1?new Float64Array(n):null,k=2*f*s,kl=-2*eps/(2*Math.PI)*s;
+  for(const [turn,s] of refs.entries()){
+   const pair=legs?.[turn],a=new Float64Array(n),b=new Float64Array(n),w=new Float64Array(n),tx=new Float64Array(n),ty=ny>1?new Float64Array(n):null,k=pair?f*(pair[0]+pair[1]):2*f*s,kl=-2*eps/(2*Math.PI)*s;
    for(let y=0;y<my;y++)for(let x=0;x<mx;x++){
     const i=y*mx+x,kx=(x<=mx/2?x:x-mx)/(nx*hx),ky=ny>1?(y<=my/2?y:y-my)/(ny*hy):0,kh=Math.hypot(kx,ky);
+    if(pair){
+     const [u,v]=pair,m=kx/f,x1=ray+m/2,x2=m/2-ray,A=u*u-x1*x1,B=v*v-x2*x2,A0=Math.sqrt(Math.max(.04*u*u,u*u-ray*ray)),B0=Math.sqrt(Math.max(.04*v*v,v*v-ray*ray)),free=Math.min(A/u/u,B/v/v);if(migrate&&free<=0)continue;
+     const qa=Math.sqrt(Math.max(0,A)),qb=Math.sqrt(Math.max(0,B)),kz=2*s+qa+qb-A0-B0-m*ray/2*(1/B0-1/A0);let g=1;
+     if(!migrate){const ga=Math.max(.1*u,qa),gb=Math.max(.1*v,qb);g=Math.exp(-eps*dz*Math.max(0,2*s+qa+x1*m/2/ga+qb+x2*m/2/gb-A0-B0)-2*Math.PI*f*dz*(Math.sqrt(Math.max(0,-A))+Math.sqrt(Math.max(0,-B))));}
+     const p=-2*Math.PI*f*kz*dz;a[i]=g*Math.cos(p);b[i]=g*Math.sin(p);
+     if(kh<k&&free>.02){const sin=kh/k,cos=Math.sqrt(1-sin*sin),t=engineTaper(Math.asin(sin),limit,soft)*(free>=.12?1:Math.sin(Math.PI/2*(free-.02)/.1)**2);if(t){w[i]=t;tx[i]=t*kx/(k*cos);}}
+     continue;
+    }
     // kz² = (2(f − iε/2π)s)² − kx². Evanescent parts decay. Migration drops them instead of letting them grow.
     const re=k*k-kl*kl-kh*kh,im=2*k*kl,m=Math.hypot(re,im);let kr=Math.sqrt(Math.max(0,(m+re)/2)),ki=-Math.sqrt(Math.max(0,(m-re)/2));
     if(migrate){if(re<=0)continue;ki=0;}

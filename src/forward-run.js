@@ -1,7 +1,7 @@
 // Plans and jobs of the forward engines. Every job is a pure function of its message, so the same
 // code runs in workers, on the main thread and in Node.
 const engineNames={reflectivity:'Full 1D reflectivity',elastic:'Elastic layered response',psf:'Adaptive PSF',kirchhoff:'Zero-offset Kirchhoff',erm:'Acoustic exploding reflector',oneway:'One-way wave equation',ermmig:'Exploding reflector + migration'};
-const engineUnmigrated=m=>m==='kirchhoff'||m==='erm'||m==='oneway';
+const engineUnmigrated=(m,c)=>m==='kirchhoff'||m==='erm'||m==='oneway'||m==='elastic'&&c?.elDiffraction==='Unmigrated';
 const engineLevels={Fast:{threshold:.05,lateral:1.6,vertical:.42,ratio:1.3,period:1.08,table:1.6,velocities:1.18},Balanced:{threshold:.02,lateral:1.2,vertical:.36,ratio:1.2,period:1.2,table:1,velocities:1.1},Accurate:{threshold:.005,lateral:1,vertical:.3,ratio:1.1,period:1.5,table:.6,velocities:1.06}};
 
 // Settings of a model configuration, with automatic values for anything left at zero.
@@ -10,7 +10,7 @@ function engineOptions(c){
  const own={};if(c.engineThreshold>0)own.threshold=c.engineThreshold/100;if(c.engineLateral>0)own.lateral=c.engineLateral;if(c.engineVertical>0)own.vertical=c.engineVertical;if(c.enginePeriod>0)own.period=1+c.enginePeriod/100;
  return {method:c.modelMethod,...a,...own,stations:c.engineStations||0,points:c.enginePoints||0,courant:(c.engineCourant||0)/100,refRatio:c.engineRatio>0?1+c.engineRatio/100:c.modelMethod==='psf'?a.velocities:a.ratio,high:c.engineHigh||0,angle:c.engineAngle||60,constant:c.engineDensity!=='Model',smooth:c.engineSmooth||0,pad:c.enginePad??600,order:Number(c.engineOrder)||8,pml:Number(c.enginePML)||20,
   kernel:{'Gaussian':'gaussian','Modelled':'modelled','Loaded':'loaded'}[c.psfKernel]||'aperture',tilt:c.psfTilt||0,edge:c.psfEdge==='Survey edges',blur:c.psfBlur||0,size:c.psfSize||6,
-  multiples:c.rfMultiples!=='None',transmission:c.rfTransmission!=='Off',surface:(c.rfSurface||0)/100,seabed:c.rfSeabed==='On',wave:c.elWave||'PP',axis:c.elTime||'PP',conversions:c.elConversions!=='Off',stack:c.angleStack||'Off',from:c.angleFrom||0,to:Math.max(c.angleFrom||0,c.angleTo||0),level:c.engineAccuracy||'Balanced',
+  multiples:c.rfMultiples!=='None',transmission:c.rfTransmission!=='Off',surface:(c.rfSurface||0)/100,seabed:c.rfSeabed==='On',wave:c.elWave||'PP',axis:c.elTime||'PP',conversions:c.elConversions!=='Off',scatter:c.modelMethod==='elastic'&&c.elDiffraction&&c.elDiffraction!=='Off'?c.elDiffraction:null,stack:c.angleStack||'Off',from:c.angleFrom||0,to:Math.max(c.angleFrom||0,c.angleTo||0),level:c.engineAccuracy||'Balanced',
   migScale:(c.migVelocity||100)/100,migSmooth:c.migSmooth||0,migAngle:c.migAngle||0,spacing:c.migSpacing||0,noise:(c.migNoise||0)/100,inside:c.migRecord==='Survey only',oblique:c.kirOblique!=='Off',spread:c.kirSpread==='Point source',base:c.engineBase||'oneway',migration:c.engineMigration||'oneway',volume:c.engineDims==='Full 3D'&&c.ny>1,damping:1,compiled:c.engineCompiled!==false,backend:c.engineBackend||'Automatic'};
 }
 // Velocity range, vertical times and depth, sampled across the survey.
@@ -21,9 +21,9 @@ function engineSurvey(c,o){
  const out={vmin,vmax,tmax,vtop,depth};cache.set(c,out);return out;
 }
 function enginePlan(c,o=engineOptions(c),workers=1){
- const s=engineSurvey(c,o),wave=engineWavelet(c,o.threshold,o.high),W=(c.nx-1)*c.dx,sin=Math.sin((o.method==='ermmig'?Math.max(o.angle,o.migAngle):o.angle)*Math.PI/180),depthOut=c.domain==='Depth',notes=[];
+ const s=o.survey||engineSurvey(c,o),wave=engineWavelet(c,o.threshold,o.high),W=(c.nx-1)*c.dx,sin=Math.sin((o.method==='ermmig'?Math.max(o.angle,o.migAngle):o.angle)*Math.PI/180),depthOut=c.domain==='Depth',notes=[];
  if(!(o.angle>=10&&o.angle<=80))throw Error('Aperture angle must be 10–80°.');
- if(engineUnmigrated(o.method)&&depthOut)throw Error('An unmigrated zero-offset section has no depth axis. Set the output domain to Time, or choose Exploding reflector + migration.');
+ if(engineUnmigrated(o.method,{elDiffraction:o.scatter})&&depthOut)throw Error('An unmigrated zero-offset section has no depth axis. Set the output domain to Time, or choose Exploding reflector + migration.');
  if(o.method==='elastic')return engineElasticPlan(c,o,s,wave,workers);
  if(o.method==='reflectivity')return engineReflectivityPlan(c,o,s,wave,workers);
  const slowest=o.method==='ermmig'?s.vmin*Math.min(1,o.migScale):s.vmin,fastest=o.method==='ermmig'?s.vmax*Math.max(1,o.migScale):s.vmax;
@@ -44,7 +44,7 @@ function enginePlan(c,o=engineOptions(c),workers=1){
   return {o,s,patches,bytes:(cells*16+Math.min(1.5e8,cells*8*(Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+2)))*Math.min(workers,patches.length),seconds:cells*(Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+1)*2.1e-7*Math.ceil(patches.length/workers),notes,grid:{hx:c.dx/rx,hy:c.ny>1?c.dy/ry:0,dv:dv/rv}};
  }
  // Zero-offset engines share one fine grid, so that all methods see the same reflectors.
- const migrated=o.method==='ermmig',model=migrated?o.base:o.method,record=migrated?s.tmax*1.12+Math.min(wave.half,.5):Math.min((c.ns-1)*c.dt/1000,Math.ceil((s.tmax/Math.cos(o.angle*Math.PI/180)+.3)*1000/c.dt)*c.dt/1000),m=refine(c.dx,slowest/(4*wave.high*sin)*o.lateral,64);
+ const migrated=o.method==='ermmig',model=migrated?o.base:o.method,record=migrated?s.tmax*1.12+Math.min(wave.half,.5):Math.min((c.ns-1)*c.dt/1000,Math.ceil((s.tmax/Math.cos(o.angle*Math.PI/180)+.3)*1000/c.dt)*c.dt/1000),m=refine(c.dx,(s.vside||slowest)/(4*wave.high*sin)*o.lateral,64);
  let dz=o.vertical*slowest/(2*wave.high);if(depthOut)dz=c.dz>dz?c.dz/Math.ceil(c.dz/dz):c.dz*Math.floor(dz/c.dz);
  const hx=c.dx/m,depth=Math.min(depthOut||!migrated?s.depth:engineReach(c,o,s),fastest*record/2),needX=Math.round(W/hx)+1+2*Math.ceil(o.pad/hx),power=model==='oneway'||migrated&&o.migration!=='kirchhoff'&&o.migration!=='rtm';
  const nx=power?engineSize(needX):needX,left=Math.floor((nx-Math.round(W/hx)-1)/2),nz=Math.ceil(depth/dz)+7;let my=1,ny=1,top=0;
@@ -227,6 +227,9 @@ function enginePSFJob(c,p,patch,kernels){const o=kernels?{...p.o,kernels:engineF
 async function engineCompute(c,{workers=1,run=null,kernels=null,progress=()=>{},solve=null,extrapolate=null,row=null}={}){
  const p=enginePlan(c,row===null?engineOptions(c):{...engineOptions(c),volume:false},workers),{o}=p,first=row??0,out=new Float32Array(c.nx*(row===null?c.ny:1)*c.ns),call=run||(async(kind,args,slot,tick)=>engineJob(kind,args,tick)),stats={plan:p,banks:0,backend:'CPU'};
  if(row!==null){p.lines=1;if(p.patches)p.patches=p.patches.filter(a=>a.iy0===0).map(a=>({...a,iy0:row,iy1:row+1}));}
+ if(p.scatter){
+  for(let y=0;y<p.lines;y++)out.set(await engineElasticLineRun(c,p,y+first,call,workers,v=>progress((y+v)/p.lines)),y*c.nx*c.ns);return {data:out,stats};
+ }
  if(p.reflectivity){
   const n=c.nx*p.lines,block=Math.max(1,Math.min(64,Math.ceil(n/workers/2))),jobs=Math.ceil(n/block);let done=0;
   await Promise.all(Array.from({length:jobs},async(_,k)=>{const from=k*block,to=Math.min(n,from+block),r=await call(p.elastic?'elastic':'reflectivity',{c,p,from:from+first*c.nx,to:to+first*c.nx},k,()=>{});out.set(r.data,from*c.ns);progress(++done/jobs);}));
@@ -260,7 +263,8 @@ async function engineCompute(c,{workers=1,run=null,kernels=null,progress=()=>{},
 function engineJob(kind,a,progress=()=>{}){
  if(kind==='psf')return enginePSFJob(a.c,a.p,a.patch,a.kernels);
  if(kind==='reflectivity')return engineReflectivityJob(a.c,a.p,a.from,a.to,progress);
- if(kind==='elastic')return engineElasticJob(a.c,a.p,a.from,a.to,progress);
+ if(kind==='elastic')return engineElasticJob(a.c,a.own||a.p,a.from,a.to,progress);
+ if(kind==='elasticWave')return engineElasticWaveJob(a.c,a.own,a,progress);
  if(kind==='calibrate')return engineCalibrate(a.c,a.p,0,progress);
  if(kind==='model')return engineModelJob(a.c,a.p,a.y,a.part,progress);
  if(kind==='migrate')return engineMigrateJob(a.c,a.p,a.y,a.part,a.data,progress,a);

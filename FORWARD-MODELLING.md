@@ -53,9 +53,26 @@ with *r, t* the exact displacement coefficients for waves from above and *r′, 
 - **Conversions on the way: Off** keeps P waves only, with the same coefficients.
 - Angles fade out before the critical angle of the fastest layer above.
 - For S waves, 1/Q is that of pure shear loss: *Q_S = 4/3 (V_S/V_P)² Q_P*.
-- **Free-surface multiples** act on P waves. Layers are flat below each trace, so there are no diffractions.
+- **Free-surface multiples** act on P waves. Layers are flat below each trace unless **Diffractions** is on.
 
 Checks (`tests/elastic-layers.mjs`): the coefficients agree with a separate 4 × 4 solution and conserve energy to 1e-9 at 0 to 88°, including angles past the critical one. At vertical incidence the method equals full 1D reflectivity. Amplitudes of one bed at 10 to 40° are within 0.1 % of the exact coefficients.
+
+### Diffractions in the elastic response
+
+**Diffractions: On** takes the layered response, before the wavelet, as sources at true positions. One-way waves carry it to the surface with the vertical slowness of both legs, for offset ray parameter *p* and midpoint slowness *m = kₓ/f*:
+
+*q(m) = √(1/v_P² − (p + m/2)²) + √(1/v² − (m/2 − p)²)*,  *v = v_P* for PP and *v_S* for PS
+
+- *q(0)* is replaced by the vertical time, so flat beds stay at zero-offset time (or PS time). For PS, *q′(0)* is taken out, so events lie at their conversion points.
+- Every sample keeps its own *p*. The angle range is covered by 2, 3 or 5 passes (Fast, Balanced, Accurate) and each sample is shared between the nearest two.
+- **Unmigrated** shows diffractions, bow ties, focusing and shifted dips. It needs the time domain. **Migrated** sends the same section back down with the true velocity, in time or depth.
+- 3D surveys are modelled inline by inline.
+- The wavelet is applied to the recorded wave, so in P-wave time a PS section does not have the compressed wavelet of the flat response.
+- In time sections, multiples are carried to 1.5 times the two-way time of the model.
+
+Limits: multiples and conversions diffract with the velocity at the place where the layered response puts them. Reflection coefficients are those of the angle stack, not of the local dip. There are no turning waves and no diffractions that change wave type at the edge. For PS sections each velocity uses its mean Vp/Vs along the line.
+
+Checks (`tests/elastic-diffractions.mjs`): the diffraction from the end of a bed is within about 5 ms of the exact double-square-root time out to 600 m, for PP at 0 and 30° and PS at 25°. At vertical incidence, primaries agree with the one-way method (misfit 0.04). Flat layers keep the amplitude of the layered response within 4 %. After migration the bed keeps its amplitude within 2 %.
 
 ## Angle stacks
 
