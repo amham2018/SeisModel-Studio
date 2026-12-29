@@ -233,7 +233,7 @@ function catalog(){
         for(const stage of stages)add(text(stage),'Regional modeling',by(stage.getAttribute('aria-controls')),{stage,workflow:true});
     }
     {
-        add('Method','Modelling',null,{run:()=>by('methodSetupOpen').click(),alias:'forward modelling sampling'});
+        add('Method','Modelling',null,{run:()=>by('methodSetupOpen').click(),alias:'forward modelling sampling illumination shadow salt survey checks platform gap offset'});
         add('Wavelet','Modelling',null,{run:()=>by('waveSetupOpen').click(),alias:'source signature pulse'});
         add('Output set','Modelling',null,{run:()=>studioOutputs.open(),alias:'final outputs deliverables package near mid far stacks intercept gradient fluid impedance avo inversion zip'});
         add('Training data','Project',null,{run:()=>studioTrainingSet.open(),alias:'machine learning deep learning ai dataset labels patches numpy npz segmentation mask synthetic batch classes salt u-net pytorch recipe blind test'});

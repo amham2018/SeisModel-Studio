@@ -1,4 +1,4 @@
-# SeisModel Studio 11.6.0
+# SeisModel Studio 11.7.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -50,6 +50,14 @@ When a field survey, wave-equation shots, 3D waves, a prestack line or a reservo
 The **Method** window shows each method on your line before you apply it, and lists what the section holds. **Elastic layered response** models P and S waves at any angle, with converted waves, all internal multiples and, if you choose, diffractions. Any angle method can also make intercept and gradient sections.
 
 ![Method window with an elastic far-angle section and the list of what it holds](docs/v10/method-elastic.png)
+
+**What the survey illuminates**: with the point response **From the survey**, rays decide which beds the shots and receivers can see. Shadows below salt, weak ends of the line, a platform gap and the stretch of far offsets appear in the image, and a map shows the recorded share for any dip. **Checks** compare the settings with your model and repair them with one click.
+
+![Image of a salt canopy as a streamer survey would see it, with the map of illumination and the checks](docs/v10/method-illumination.png)
+
+**Compare methods** also runs one setting at several values, side by side.
+
+![The same salt model with four gaps in the survey](docs/v10/method-sweep.png)
 
 ### What you get, and how to use it
 

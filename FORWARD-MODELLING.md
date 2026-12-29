@@ -93,7 +93,21 @@ The image is a sum of point responses, *I(x) = Σ R(x′) h(x − x′; x′)*. 
 
 Velocity, time and position take a small set of reference values. Each reflector is shared between the nearest references with linear weights that sum to one, so the response changes smoothly. Each reference needs one filter. Large surveys are split into overlapping patches. Splitting changes the result by about 0.2%.
 
-**These responses are analytical approximations.** They describe an ideal migration with the correct velocity. They contain no migration artefacts, no overburden focusing and no shadow zones. The wavelet is stretched by the velocity above the interface on both sides of it, as in convolution.
+**These responses are analytical approximations.** They describe an ideal migration with the correct velocity. They contain no migration artefacts, and unless the response comes **from the survey**, no overburden focusing and no shadow zones. The wavelet is stretched by the velocity above the interface on both sides of it, as in convolution.
+
+### Response from the survey
+
+**Point response → From the survey, with rays** replaces the taper by what a survey records. From points along the line, rays leave at every angle and come up through the model, smoothed over half a wavelength. A bed of dip *d* at incidence angle *g* is recorded if the rays at *d* + *g* and *d* − *g* come up at a shot and a receiver: inside the survey, within the offset range, on the side where the streamer trails, and outside a gap. The response of that dip is the mean over the recorded angles:
+
+*H(d, q) = Σ_g s(d, g) · W(q / cos g) / cos g*,  q = v|k|/2
+
+- Beds below salt, at the ends of the line, next to a gap or too steep for the offsets become weak or disappear.
+- 1/cos *g* gives the longer wavelet of far offsets.
+- **As recorded** divides by the best flat bed at the same time, so shadows stay visible. **Balanced** divides each dip by its own fold.
+- With an angle stack, only the angles of the stack are used.
+- The Method window maps the recorded share for any dip.
+
+Rays stay in the plane of each inline. They carry no amplitude focusing, no diffraction around salt and no multiples, and the image is that of a correct velocity model. For those effects use full prestack modelling and migration.
 
 **Modelled** responses are different: isolated scatterers are modelled with the one-way engine, migrated with PSPI, and the images are used as local kernels. They include the overburden and the aperture. They work in 2D kernels and in depth, and they are least reliable next to strong velocity contrasts. **Export modelled PSFs** writes a `seismodel-psf` JSON file and **PSF file** reads one, so measured kernels can be supplied.
 
@@ -194,6 +208,8 @@ The converted-wave section needs the elastic method and an isotropic model. The 
 
 **Compare methods** in the Method section runs the selected methods on one inline with the settings of the generated section. The first method, or the chosen reference, is compared with the others of the same kind: correlation, misfit (RMS difference over RMS of the reference) and amplitude ratio. Migrated and unmigrated sections are different data and get no numbers. Modelled and loaded PSFs are replaced by the analytical one.
 
+**One setting, several values** keeps the method and changes one setting, such as frequency, incidence angle, migration velocity, aperture, longest offset or a gap in the survey. **Use** takes that value to the model.
+
 ## Operators and gradients
 
 In code, `engineOperator(config, inline)` returns one interface for the Kirchhoff and one-way engines:
@@ -231,6 +247,16 @@ Diffraction arrival times are within 2.2 ms of the exact hyperbola. The adjoint 
 | Four flat layers in time, migration velocity 80%, 115% and 130%, 2 km edge padding | At most 0.6% change |
 | Point diffractor, migration velocity 90% and 110% | Peak falls to 41% and 39% |
 | Angle stack 20–30°, PSF and migrated, against Zoeppritz | Within 0.2% |
+
+`node tests/method-illumination.mjs` checks the response from the survey:
+
+| Check | Result |
+|---|---|
+| Ray exit where velocity grows with depth, against exact arcs | 0.2 m |
+| Recorded pairs in constant velocity, against geometry, 216,000 cases | No difference |
+| Complete survey at vertical incidence, against the plain response | 0.01% |
+| Flat bed, angles to 40°: amplitude / wavelet against the exact stack | 0.1% / 0.2% |
+| Dipping bed whose rays leave the line | 10% of its amplitude remains |
 
 ### Nine models
 

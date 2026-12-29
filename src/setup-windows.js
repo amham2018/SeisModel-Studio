@@ -84,6 +84,10 @@ function paintWaveSetup(error){
 const methodPresets={
  'Quick look':{modelMethod:'psf',engineAccuracy:'Fast'},
  'Interpretation section':{modelMethod:'psf',engineDensity:'Model'},
+ 'Image of a streamer survey':{modelMethod:'psf',psfKernel:'Survey',engineDensity:'Model'},
+ 'Short streamer, no shots beyond the line':{modelMethod:'psf',psfKernel:'Survey',engineDensity:'Model',illFar:2500,illExtra:0},
+ 'Platform gap in the survey':{modelMethod:'psf',psfKernel:'Survey',engineDensity:'Model',illFar:4000,illGap:1500},
+ 'Far angles of a survey, 25–35°':{modelMethod:'psf',psfKernel:'Survey',engineDensity:'Model',angleStack:'On',angleFrom:25,angleTo:35},
  'Internal multiples':{modelMethod:'reflectivity',engineDensity:'Model'},
  'Marine multiples, free surface':{modelMethod:'reflectivity',engineDensity:'Model',rfSurface:95,rfSeabed:'On'},
  'Elastic far angles, all multiples':{modelMethod:'elastic',engineDensity:'Model',angleStack:'On',angleFrom:20,angleTo:35},
@@ -112,14 +116,17 @@ function methodHolds(c){
   ['Transmission losses',m==='elastic'||m==='reflectivity'&&(c.rfMultiples!=='None'||c.rfTransmission!=='Off')||wave],
   ['Converted waves',m==='elastic'&&(c.elWave==='PS'||stack&&c.elConversions!=='Off')||m==='convolution'&&!!c.converted],
   ['Diffractions and bow ties',engineUnmigrated(m,c)],
+  ['Shadows and gaps of the survey',m==='psf'&&c.psfKernel==='Survey'],
   ['Limited dip and lateral resolution',m==='psf'||m==='ermmig'||m==='elastic'&&c.elDiffraction==='Migrated'],
   ['Migration artefacts',m==='ermmig'],
   ['Absorption (Q)',on(c.qFactor)]];
 }
-function paintMethodSetup(error){
+@@SEIS_INCLUDE:src/method-checks.js@@
+function paintMethodSetup(error,refresh=()=>{}){
  const m=val('modelMethod');$('methodSetupTitle').textContent='Method — '+(engineNames[m]||methodNames[m]);$('engineAdvanced').hidden=!engineNames[m];$('methodSetup').querySelector('.setupReset').hidden=!engineNames[m]&&m!=='convolution';
  $('methodSetupText').textContent=engineNames[m]?'What this section holds, and estimates for these settings.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Full 1D reflectivity adds exact internal multiples and transmission losses. Use the Wavelet window for the signature and Effects for ghosts, multiples and lateral smoothing.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
  {let c=null;try{c=config(true)}catch{}$('methodHolds').replaceChildren(...(c?methodHolds(c):[]).map(([t,yes])=>{const n=document.createElement('li');n.textContent=t;n.className=yes?'':'no';n.setAttribute('aria-label',t+(yes?': yes':': no'));return n;}));}
+ {let c=null;try{if(D&&!error)c=engineNames[m]?engineTrial():{...config(true),maxDepth:D.c.maxDepth}}catch{}if(c&&c.regional)c=null;paintMethodChecks(c,refresh);methodLight.paint(c);}
  const rows=[];let note='';
  if(engineNames[m]&&!error)try{
   const c=engineTrial(),p=forwardEngines.enginePlan(c,undefined,cpuCount()),g=p.g,w=forwardEngines.engineWavelet(c,p.o.threshold,p.o.high);
@@ -139,10 +146,10 @@ function engineTrial(){const c=config(true);c.maxDepth=D?D.c.maxDepth:3000;if(c.
   borrow:[[()=>[wrap('wave'),wrap('freq'),$('ormsbyControls'),$('klauderControls'),...document.querySelectorAll('#step2 [data-wave]'),wrap('wavePhaseType'),wrap('wavePhase')],'waveSetupPulse']],
   paint:paintWaveSetup,check:()=>signatureOf(setupReading()),reset:list=>defaults(list.filter(n=>n.id in sourceDefaults))}),
  method=setupWindow('methodSetup',{borrow:[[()=>[wrap('modelMethod'),$('depthSampling'),$('timeSamples'),$('timeInterval'),wrap('seed')],'methodSetupBasic']],
-  paint:paintMethodSetup,check:()=>{if(engineNames[val('modelMethod')])engineTrial();else engineValidate({modelMethod:val('modelMethod'),angleStack:val('angleStack'),angleFrom:num('angleFrom'),angleTo:num('angleTo')});},reset:list=>{defaults(list.filter(n=>n.closest('#engineAdvanced,#methodStack')));engineUI();}});
+  paint:text=>paintMethodSetup(text,()=>method.refresh()),check:()=>{if(engineNames[val('modelMethod')])engineTrial();else engineValidate({modelMethod:val('modelMethod'),angleStack:val('angleStack'),angleFrom:num('angleFrom'),angleTo:num('angleTo')});},reset:list=>{defaults(list.filter(n=>n.closest('#engineAdvanced,#methodStack')));engineUI();}});
  for(const name of Object.keys(methodPresets))$('methodSetupPreset').add(new Option(name,name));
- $('methodSetupPreset').onchange=()=>{const p=methodPresets[val('methodSetupPreset')];if(!p)return;for(const [k,v] of Object.entries({...engineDefaults,...p}))$(k).value=String(v);$('modelMethod').dispatchEvent(new Event('change'));$('methodStackRange').value='';engineUI();method.refresh();};
- $('methodStackRange').onchange=()=>{const a=val('methodStackRange').split(',');if(a[1]){$('angleFrom').value=a[0];$('angleTo').value=a[1];method.refresh();}};for(const id of ['angleFrom','angleTo'])$(id).addEventListener('input',()=>{$('methodStackRange').value='';});for(const id of ['angleStack','rfMultiples','elWave','elDiffraction'])$(id).addEventListener('change',engineUI);
+ $('methodSetupPreset').onchange=()=>{const p=methodPresets[val('methodSetupPreset')];if(!p)return;for(const [k,v] of Object.entries({...engineDefaults,...p}))$(k).value=String(v);if(p.illGap&&D)$('illGapAt').value=String(Math.round((D.c.nx-1)*D.c.dx/2));$('modelMethod').dispatchEvent(new Event('change'));$('methodStackRange').value='';engineUI();method.refresh();};
+ $('methodStackRange').onchange=()=>{const a=val('methodStackRange').split(',');if(a[1]){$('angleFrom').value=a[0];$('angleTo').value=a[1];method.refresh();}};for(const id of ['angleFrom','angleTo'])$(id).addEventListener('input',()=>{$('methodStackRange').value='';});for(const id of ['psfKernel','angleStack','rfMultiples','elWave','elDiffraction'])$(id).addEventListener('change',engineUI);
  $('methodCompareOpen').onclick=()=>studioMethodCompare.open();
  $('waveSetupOpen').onclick=()=>{$('waveSetupPreset').value='';wave.open();};$('methodSetupOpen').onclick=()=>{$('methodSetupPreset').value='';$('methodStackRange').value='';method.open();};
  for(const name of Object.keys(sourcePresets))$('waveSetupPreset').add(new Option(name,name));

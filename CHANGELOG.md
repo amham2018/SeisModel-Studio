@@ -1,5 +1,14 @@
 # Changelog
 
+## v11.7.0 — What the survey illuminates
+
+- **Point response from the survey** in the adaptive PSF method. Rays through your model find which dips the shots and receivers record. Salt shadows, weak ends of the line, gaps, steep beds that are missed and the longer wavelet of far offsets appear in the image.
+- Set the layout, offsets, largest angle, shots beyond the line and a gap such as a platform. Amplitudes stay as recorded or are balanced.
+- **Illumination map** in the Method window, for any dip of the beds.
+- **Checks** in the Method window compare the settings with your model: sampling, aperture, record length, dips, density and run time. Most have a button that repairs them.
+- **One setting, several values** in Compare methods: frequency, angle, Q, aperture, offset, gap, migration velocity, accuracy and more, side by side.
+- Four new setups under **Start from**: streamer survey, short streamer, platform gap, and far angles of a survey.
+
 ## v11.6.0 — Training data
 
 - **Training data** is now a window of its own. **Show examples** draws the first models of the dataset with their labels, and any of them opens in the main window.

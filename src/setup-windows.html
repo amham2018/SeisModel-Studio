@@ -21,6 +21,7 @@
 .setupWindow dd{margin:0;text-align:right}
 #methodSetupOpen,#waveSetupOpen{margin:6px 0 10px}
 #methodSetup :is(#methodSetupOpen,#methodCompareOpen){display:none}#methodSetupBasic>.wide{grid-column:1/-1}#methodSetupBasic label:has(>input[type=checkbox]){display:flex;align-items:center;gap:6px}#methodSetupBasic label>input[type=checkbox]{width:auto;margin:0}
+#methodChecks,#methodIllumination{margin:12px 0;font-size:12px}#methodChecksList{list-style:none;margin:5px 0;padding:0;display:grid;gap:5px}#methodChecksList li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;line-height:1.4}#methodChecksList li::before{content:"✓";font-weight:700;color:var(--accent,#0a6b45)}#methodChecksList li.warn::before{content:"!";color:#b45309}#methodChecksList li.note::before{content:"i";color:var(--muted)}#methodChecksList button{width:auto;margin:0 0 0 8px;min-height:24px;padding:2px 9px;font-size:12px;white-space:nowrap}#illMap{display:block;width:100%;height:170px;margin:5px 0;border:0;background:none}#methodIllumination label{display:grid;grid-template-columns:auto 40px 1fr;gap:6px;align-items:center}#methodIllumination input{margin:0;width:100%}#methodIllumination .note{margin:4px 0}
 #methodHolds{list-style:none;margin:8px 0;padding:0;font-size:12px;display:grid;gap:3px}#methodHolds li::before{content:"✓";display:inline-block;width:18px;font-weight:700;color:var(--accent,#0a6b45)}#methodHolds li.no{color:var(--muted)}#methodHolds li.no::before{content:"–";color:inherit}
 .sourceChips{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
 .sourceChips label{display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
@@ -132,6 +133,16 @@
 <div data-for="base-kirchhoff base-erm base-oneway scatter"><label for="enginePad">Edge padding (m)</label><input id="enginePad" type="number" min="0" max="5000" value="600"/></div>
 <div data-for="base-kirchhoff base-erm base-oneway scatter"><label for="enginePeriod">Time padding (% of record, 0 = automatic)</label><input id="enginePeriod" type="number" min="0" max="200" step="any" data-low="2" value="0"/></div>
 </div></fieldset>
+<fieldset data-for="kernel-Survey"><legend>Survey that illuminates the model</legend><div class="setupGrid">
+<div><label for="illSpread">Layout</label><select id="illSpread"><option>Streamer, trailing left</option><option>Streamer, trailing right</option><option>Split spread</option></select></div>
+<div><label for="illNear">Nearest offset (m)</label><input id="illNear" type="number" min="0" max="5000" step="any" value="150"/></div>
+<div><label for="illFar">Longest offset (m)</label><input id="illFar" type="number" min="50" max="30000" step="any" value="6000"/></div>
+<div data-mute><label for="illMute">Largest incidence angle (°)</label><input id="illMute" type="number" min="1" max="60" step="any" value="40"/></div>
+<div><label for="illExtra">Shots beyond each end of the line (m)</label><input id="illExtra" type="number" min="0" max="30000" step="any" value="3000"/></div>
+<div><label for="illGap">Gap without shots and receivers (m, 0 = none)</label><input id="illGap" type="number" min="0" max="20000" step="any" value="0"/></div>
+<div><label for="illGapAt">Centre of the gap (m along the line)</label><input id="illGapAt" type="number" min="0" max="1000000" step="any" value="0"/></div>
+<div><label for="illAmp">Amplitudes</label><select id="illAmp"><option value="As recorded">As recorded, weak where few rays arrive</option><option value="Balanced">Balanced where any ray arrives</option></select></div>
+</div></fieldset>
 <fieldset data-for="psf"><legend>Point response</legend><div class="setupGrid">
 <div><label for="psfEdge">Survey aperture</label><select id="psfEdge"><option>Off</option><option>Survey edges</option></select></div>
 <div><label for="psfTilt">Illumination tilt (°)</label><input id="psfTilt" type="number" min="-45" max="45" value="0"/></div>
@@ -156,7 +167,7 @@
 </div></fieldset>
 <fieldset><legend>Computer</legend><div class="setupGrid"><div><label for="engineThreads">CPU threads</label><select id="engineThreads" data-mirror="cpuThreads"></select></div></div></fieldset>
 </div></div><div>
-<p id="methodSetupText"></p><ul id="methodHolds" aria-label="What the section holds"></ul><dl id="methodSetupFacts"></dl><p id="methodSetupNote" role="status"></p>
+<p id="methodSetupText"></p><ul id="methodHolds" aria-label="What the section holds"></ul><div id="methodIllumination" hidden><strong>What the survey illuminates</strong><canvas id="illMap" role="img" aria-label="Share of the angles that the survey records, along the line and with depth"></canvas><label>Dip of the bed <output id="illDipOut">0°</output><input type="range" id="illDip" min="-70" max="70" step="1" value="0"></label><p id="illText" class="note"></p></div><div id="methodChecks" hidden><strong>Checks</strong><ul id="methodChecksList"></ul></div><dl id="methodSetupFacts"></dl><p id="methodSetupNote" role="status"></p>
 </div></div>
 <p class="setupError" role="alert"></p>
 <div class="setupBar"><button type="button" class="setupReset">Reset advanced</button><button type="button" class="setupCancel">Cancel</button><button type="submit" class="primary">Apply</button></div>

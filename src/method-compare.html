@@ -9,11 +9,13 @@
 #mcTable th{font-weight:600;color:var(--muted)}
 #mcTable :is(th,td):nth-child(-n+2){text-align:left}
 #mcTable button{width:auto;margin:0;min-height:24px;padding:2px 10px;font-size:12px}
-#mcProgress{width:100%}
+#mcProgress{width:100%}#methodCompare [hidden]{display:none!important}
 </style>
 <dialog id="methodCompare" aria-labelledby="mcTitle"><strong id="mcTitle">Compare methods</strong><button type="button" id="mcClose">Close</button>
 <div class="rsMain"><div class="rsSide">
-<h3>Methods</h3><div id="mcList"></div>
+<h3>Compare</h3><div class="rsGrid"><label class="wide">What changes<select id="mcMode"><option value="methods">The method</option><option value="sweep">One setting, several values</option></select></label></div>
+<h3 id="mcWhat">Methods</h3><div id="mcList"></div>
+<div id="mcSweep" class="rsGrid" hidden><label class="wide">Method<select id="mcMethod"></select></label><label class="wide">Setting<select id="mcSet"></select></label><label data-range>From<input type="number" id="mcFrom" step="any"></label><label data-range>To<input type="number" id="mcTo" step="any"></label><label class="wide" data-range>Sections<input type="number" id="mcCount" min="2" max="8" step="1" value="4"></label></div>
 <div class="rsGrid"><label class="wide" id="mcLineRow">Inline<input type="number" id="mcLine" step="1"></label>
 <label class="wide">Reference<select id="mcReference"></select></label></div>
 <button type="button" id="mcRun" class="primary">Run</button><button type="button" id="mcStop" hidden>Stop</button><progress id="mcProgress" max="1" value="0" hidden></progress>

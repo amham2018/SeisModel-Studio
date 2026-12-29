@@ -9,7 +9,7 @@ function engineOptions(c){
  const a=engineLevels[c.engineAccuracy]||engineLevels.Balanced;
  const own={};if(c.engineThreshold>0)own.threshold=c.engineThreshold/100;if(c.engineLateral>0)own.lateral=c.engineLateral;if(c.engineVertical>0)own.vertical=c.engineVertical;if(c.enginePeriod>0)own.period=1+c.enginePeriod/100;
  return {method:c.modelMethod,...a,...own,stations:c.engineStations||0,points:c.enginePoints||0,courant:(c.engineCourant||0)/100,refRatio:c.engineRatio>0?1+c.engineRatio/100:c.modelMethod==='psf'?a.velocities:a.ratio,high:c.engineHigh||0,angle:c.engineAngle||60,constant:c.engineDensity!=='Model',smooth:c.engineSmooth||0,pad:c.enginePad??600,order:Number(c.engineOrder)||8,pml:Number(c.enginePML)||20,
-  kernel:{'Gaussian':'gaussian','Modelled':'modelled','Loaded':'loaded'}[c.psfKernel]||'aperture',tilt:c.psfTilt||0,edge:c.psfEdge==='Survey edges',blur:c.psfBlur||0,size:c.psfSize||6,
+  kernel:{'Gaussian':'gaussian','Modelled':'modelled','Loaded':'loaded','Survey':'survey'}[c.psfKernel]||'aperture',tilt:c.psfTilt||0,edge:c.psfEdge==='Survey edges',blur:c.psfBlur||0,size:c.psfSize||6,lit:c.modelMethod==='psf'&&c.psfKernel==='Survey'?{spread:c.illSpread||'Streamer, trailing left',near:c.illNear??150,far:c.illFar??6000,extra:c.illExtra??3000,gap:c.illGap||0,at:c.illGapAt||0,balanced:c.illAmp==='Balanced',angles:c.angleStack&&c.angleStack!=='Off'?[c.angleFrom||0,Math.max(c.angleFrom||0,c.angleTo||0)]:[0,c.illMute??40]}:null,
   multiples:c.rfMultiples!=='None',transmission:c.rfTransmission!=='Off',surface:(c.rfSurface||0)/100,seabed:c.rfSeabed==='On',wave:c.elWave||'PP',axis:c.elTime||'PP',conversions:c.elConversions!=='Off',scatter:c.modelMethod==='elastic'&&c.elDiffraction&&c.elDiffraction!=='Off'?c.elDiffraction:null,stack:c.angleStack||'Off',from:c.angleFrom||0,to:Math.max(c.angleFrom||0,c.angleTo||0),level:c.engineAccuracy||'Balanced',
   migScale:(c.migVelocity||100)/100,migSmooth:c.migSmooth||0,migAngle:c.migAngle||0,spacing:c.migSpacing||0,noise:(c.migNoise||0)/100,inside:c.migRecord==='Survey only',oblique:c.kirOblique!=='Off',spread:c.kirSpread==='Point source',base:c.engineBase||'oneway',migration:c.engineMigration||'oneway',volume:c.engineDims==='Full 3D'&&c.ny>1,damping:1,compiled:c.engineCompiled!==false,backend:c.engineBackend||'Automatic'};
 }
@@ -29,19 +29,21 @@ function enginePlan(c,o=engineOptions(c),workers=1){
  const slowest=o.method==='ermmig'?s.vmin*Math.min(1,o.migScale):s.vmin,fastest=o.method==='ermmig'?s.vmax*Math.max(1,o.migScale):s.vmax;
  const refine=(step,target,max=64)=>Math.min(max,Math.max(1,Math.ceil(step/target-1e-6)));
  if(o.method==='psf'){
+  // Rays stay in the plane of a line, so every inline is a run of its own.
+  const wide=c.ny>1&&!o.lit;
   if(o.kernel==='modelled'||o.kernel==='loaded')if(!depthOut)throw Error('Modelled and loaded PSFs work in depth. Set the output domain to Depth.');
-  const target=s.vmin/(4*wave.high*sin)*o.lateral,dv=depthOut?c.dz:c.dt/1000,rv=refine(dv,depthOut?o.vertical*s.vmin/(2*wave.high):o.vertical/wave.high,16);let rx=refine(c.dx,target,32),ry=c.ny>1?refine(c.dy,target,32):1;
+  const target=s.vmin/(4*wave.high*sin)*o.lateral,dv=depthOut?c.dz:c.dt/1000,rv=refine(dv,depthOut?o.vertical*s.vmin/(2*wave.high):o.vertical/wave.high,16);let rx=refine(c.dx,target,32),ry=wide?refine(c.dy,target,32):1;
   const lambda=(s.vmin+s.vmax)/2/(2*effectFreq(c)),halo=Math.min(W+c.dx,o.size*lambda/2+c.dx),nv=(c.ns-1)*rv+1,padv=Math.ceil(Math.min(depthOut?engineTail(c,wave,s.vmax*1.0001,halo)/(dv/rv):wave.half/(dv/rv),(c.ns-1)*rv/2+64)),Nv=engineSize(nv+2*padv),band=engineBandCells(depthOut,s.vmin,wave.high,Nv,dv/rv),budget=6e6;let bx,by,cells;
   for(;;){
    // Of the transform sizes that fit the budget, take the one that finishes first on these workers.
-   const px=Math.ceil(halo*rx/c.dx),py=c.ny>1?Math.ceil(halo*ry/c.dy):0,sizes=(n,r,p)=>{const all=[];for(let m=engineSize(2*p+1);m<=65536;m*=2){const q=Math.min(n,Math.floor((m-2*p-1)/r)+1);if(q<1)continue;all.push([m,q]);if(q===n)break;}return all;};let best=Infinity,least=Infinity;
-   for(const [mx,qx] of sizes(c.nx,rx,px))for(const [my,qy] of c.ny>1?sizes(c.ny,ry,py):[[1,1]]){const size=mx*my*band;least=Math.min(least,size);if(size>budget)continue;const cost=Math.ceil(Math.ceil(c.nx/qx)*Math.ceil(c.ny/qy)/workers)*mx*my*Math.log2(mx*my*Nv);if(cost<best*.98){best=cost;bx=qx;by=qy;cells=size;}}
+   const px=Math.ceil(halo*rx/c.dx),py=wide?Math.ceil(halo*ry/c.dy):0,sizes=(n,r,p)=>{const all=[];for(let m=engineSize(2*p+1);m<=65536;m*=2){const q=Math.min(n,Math.floor((m-2*p-1)/r)+1);if(q<1)continue;all.push([m,q]);if(q===n)break;}return all;};let best=Infinity,least=Infinity;
+   for(const [mx,qx] of sizes(c.nx,rx,px))for(const [my,qy] of wide?sizes(c.ny,ry,py):[[1,1]]){const size=mx*my*band;least=Math.min(least,size);if(size>budget)continue;const cost=Math.ceil(Math.ceil(c.nx/qx)*Math.ceil(c.ny/qy)/workers)*mx*my*Math.log2(mx*my*Nv);if(cost<best*.98){best=cost;bx=qx;by=qy;cells=size;}}
    if(best<Infinity)break;if(rx===1&&ry===1)throw Error('The PSF patches do not fit in memory. Lower the maximum frequency or the kernel half-width.');
    if(rx>1&&rx/c.dx>=ry/c.dy||ry===1)rx--;else ry--;
   }
-  const clean=Math.asin(Math.min(1,s.vmin/(4*effectFreq(c)*Math.max(c.dx/rx,c.ny>1?c.dy/ry:0))))*180/Math.PI;if(clean<o.angle)notes.push('Lateral sampling was reduced to fit memory. Dips above '+Math.floor(clean)+'° in the slowest layer may alias.');
-  const patches=[];for(let y=0;y<c.ny;y+=by)for(let x=0;x<c.nx;x+=bx)patches.push({ix0:x,ix1:Math.min(c.nx,x+bx),iy0:y,iy1:Math.min(c.ny,y+by),rx,ry,rv,halo,vmin:s.vmin,vmax:s.vmax*1.0001,tmax:s.tmax});
-  return {o,s,patches,bytes:(cells*16+Math.min(1.5e8,cells*8*(Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+2)))*Math.min(workers,patches.length),seconds:cells*(Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+1)*2.1e-7*Math.ceil(patches.length/workers),notes,grid:{hx:c.dx/rx,hy:c.ny>1?c.dy/ry:0,dv:dv/rv}};
+  const clean=Math.asin(Math.min(1,s.vmin/(4*effectFreq(c)*Math.max(c.dx/rx,wide?c.dy/ry:0))))*180/Math.PI;if(clean<o.angle)notes.push('Lateral sampling was reduced to fit memory. Dips above '+Math.floor(clean)+'° in the slowest layer may alias.');
+  const patches=[];if(!wide)by=1;for(let y=0;y<c.ny;y+=by)for(let x=0;x<c.nx;x+=bx)patches.push({ix0:x,ix1:Math.min(c.nx,x+bx),iy0:y,iy1:Math.min(c.ny,y+by),rx,ry,rv,halo,vmin:s.vmin,vmax:s.vmax*1.0001,tmax:s.tmax});
+  return {o,s,patches,bytes:(cells*16+Math.min(1.5e8,cells*8*(Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+2)))*Math.min(workers,patches.length),seconds:(o.lit?.4*c.ny/workers:0)+cells*(Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+1)*(o.lit?5:1)*2.1e-7*Math.ceil(patches.length/workers),notes,grid:{hx:c.dx/rx,hy:wide?c.dy/ry:0,dv:dv/rv}};
  }
  // Zero-offset engines share one fine grid, so that all methods see the same reflectors.
  const migrated=o.method==='ermmig',model=migrated?o.base:o.method,record=migrated?s.tmax*1.12+Math.min(wave.half,.5):Math.min((c.ns-1)*c.dt/1000,Math.ceil((s.tmax/Math.cos(o.angle*Math.PI/180)+.3)*1000/c.dt)*c.dt/1000),m=refine(c.dx,(s.vside||slowest)/(4*wave.high*sin)*o.lateral,64);
@@ -269,6 +271,7 @@ function engineJob(kind,a,progress=()=>{}){
  if(kind==='model')return engineModelJob(a.c,a.p,a.y,a.part,progress);
  if(kind==='migrate')return engineMigrateJob(a.c,a.p,a.y,a.part,a.data,progress,a);
  if(kind==='traces'){if(a.columns)geologyHistory.hold(a.c,a.from,a.columns);return {data:traceBlock(a.own?geologyHistory.share(a.c,{...a.own,layers:a.c.layers}):a.c,a.from,a.to)};}
+ if(kind==='illumination'){const {nx,nt,dips,fold,best,z,W,step,top}=engineIllumination(a.c,engineOptions(a.c),a.y);return {nx,nt,dips,fold:fold.slice(),best:best.slice(),z:z.slice(),W,step,top,depth:engineSurvey(a.c,engineOptions(a.c)).depth};}
  if(kind==='grid')return engineGridJob(a.c,a.p,a.from,a.to);
  if(kind==='effects')return {data:engineEffects(a.c,a.data,a.start)};
  throw Error('Unknown engine job.');

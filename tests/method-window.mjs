@@ -52,5 +52,22 @@ const compare=async()=>{
  await p.set({domain:'Depth'});await p.idle();await p.evaluate(()=>studioMethodCompare.open());assert(await p.isDisabled('#mcList input[value=erm]'));assert(await p.isEnabled('#mcList input[value=psf]'));
  assert.deepEqual(p.errors,[]);await p.close();
 };
-const results=await Promise.allSettled([window_(),compare()]);await browser.close();for(const r of results)if(r.status==='rejected'){console.error(r.reason);process.exitCode=1}
+const survey=async()=>{
+ const p=await start();await p.set({dim:'2D',lx:6000,dx:25,dz:12,domain:'Depth',noise:0,structure:'Anticline + fault',relief:350,freq:20,engineDensity:'Constant'});await p.idle();await p.keep();
+ const open=()=>p.evaluate(()=>$('methodSetupOpen').click()),checks=()=>p.$$eval('#methodChecksList li',a=>a.map(n=>n.textContent)),lit=()=>p.waitForFunction(()=>/On average/.test($('illText').textContent)),fix=t=>p.locator('#methodChecksList button',{hasText:t}).click();
+ // Checks name a coarse depth interval and constant density, and their buttons repair them.
+ await open();await p.selectOption('#methodSetupPreset','Quick look');await p.waitForFunction(()=>$('methodChecksList').children.length>1);assert((await checks()).some(t=>/samples of 12 m are too coarse/.test(t)),(await checks()).join());await fix(/^Use \d/);await fix('Use model density');await p.waitForFunction(()=>/resolves/.test($('methodChecksList').textContent)&&!/Density is constant/.test($('methodChecksList').textContent));assert(await p.evaluate(()=>num('dz')<10&&val('engineDensity')==='Model'));
+ // The survey response: its fields, the map of what is recorded, a refused gap, and the section.
+ assert(!await p.isVisible('#illFar'));await p.selectOption('#methodSetupPreset','Platform gap in the survey');assert(await p.isVisible('#illFar'));assert.equal(await p.inputValue('#illGapAt'),'3000');await lit();const first=await p.textContent('#illText');await p.evaluate(()=>{$('illDip').value=40;$('illDip').dispatchEvent(new Event('input',{bubbles:true}))});assert.notEqual(await p.textContent('#illText'),first);assert(await p.$$eval('#methodHolds li:not(.no)',a=>a.some(n=>/Shadows/.test(n.textContent))));
+ await p.fill('#illGapAt','9000');await p.click('#methodSetup [type=submit]');assert.match(await p.textContent('#methodSetup .setupError'),/outside the line/);await p.fill('#illGapAt','3000');await p.click('#methodSetup [type=submit]');await p.idle();assert.deepEqual(await p.evaluate(()=>[D.c.modelMethod,D.c.psfKernel,D.c.illGap,D.c.illGapAt]),['psf','Survey',1500,3000]);
+ // Shallow beds are weak below the gap, away from it they are not.
+ const [mid,side]=await p.evaluate(()=>[120,40].map(x=>{let e=0;const n=Math.round(600/D.c.dz);for(let j=0;j<n;j++)e=Math.max(e,Math.abs(D.arr[x*D.c.ns+j]));return e}));assert(mid<.6*side,mid+' '+side);
+ const wait=p.waitForEvent('download');await p.evaluate(()=>studioProjects.save());const saved=JSON.parse(await readFile(await (await wait).path()));assert.equal(saved.illGap,1500);assert.equal(saved.psfKernel,'Survey');
+ // One setting at several values. Use takes one of them to the model.
+ await p.evaluate(()=>studioMethodCompare.open());await p.selectOption('#mcMode','sweep');await p.selectOption('#mcMethod','psf');await p.selectOption('#mcSet','gap');await p.fill('#mcCount','3');await p.click('#mcRun');await p.waitForFunction(()=>$('mcStop').hidden);const runs=await p.evaluate(()=>studioMethodCompare.runs.map(q=>[q.id,q.c.illGap,q.a.reduce((s,v)=>s+v*v,0)]));assert.deepEqual(runs.map(r=>r.slice(0,2)),[['0',0],['1500',1500],['3000',3000]]);assert(runs[0][2]>runs[1][2]&&runs[1][2]>runs[2][2]);
+ await p.locator('#mcTable tbody tr').nth(2).locator('button').click();await p.idle();assert.equal(await p.evaluate(()=>D.c.illGap),3000);
+ await p.evaluate(()=>studioMethodCompare.open());await p.selectOption('#mcSet','kernel');assert(!await p.isVisible('#mcFrom'));await p.click('#mcRun');await p.waitForFunction(()=>$('mcStop').hidden);assert.deepEqual(await p.evaluate(()=>studioMethodCompare.runs.map(q=>q.name)),['Dip-dependent','From the survey','Gaussian']);await p.selectOption('#mcSet','aperture');await p.fill('#mcCount','1');await p.click('#mcRun');assert.match(await p.textContent('#mcStatus'),/2 to 8/);
+ assert.deepEqual(p.errors,[]);await p.close();
+};
+const results=await Promise.allSettled([window_(),compare(),survey()]);await browser.close();for(const r of results)if(r.status==='rejected'){console.error(r.reason);process.exitCode=1}
 if(!process.exitCode)console.log('Method window and comparison passed');

@@ -144,14 +144,14 @@ const engineTail=(c,wave,vmax,halo)=>waveSourceActive(c)?Math.max(halo,Math.min(
 // Vertical frequencies up to the top of the band, for a column of Nv samples of dv.
 const engineBandCells=(depth,vmin,high,Nv,dv)=>Math.min(Nv>>1,Math.ceil((depth?2/vmin:1)*high*1.2*Nv*dv)+2);
 function enginePSF(c,o,p){
- const wave=engineWavelet(c,o.threshold,o.high),depth=c.domain==='Depth',dv=(depth?c.dz:c.dt/1000)/p.rv,hx=c.dx/p.rx,hy=c.dy/p.ry,d3=c.ny>1;
+ const wave=engineWavelet(c,o.threshold,o.high),depth=c.domain==='Depth',dv=(depth?c.dz:c.dt/1000)/p.rv,hx=c.dx/p.rx,hy=c.dy/p.ry,d3=c.ny>1&&!o.lit;
  const padx=Math.ceil(p.halo/hx),pady=d3?Math.ceil(p.halo/hy):0,cx=(p.ix1-p.ix0-1)*p.rx+1,cy=(p.iy1-p.iy0-1)*p.ry+1;
  const Nx=engineSize(cx+2*padx),Ny=d3?engineSize(cy+2*pady):1,padv=Math.ceil(Math.min(depth?engineTail(c,wave,p.vmax,p.halo)/dv:wave.half/dv,(c.ns-1)*p.rv/2+64)),nv=(c.ns-1)*p.rv+1,Nv=engineSize(nv+2*padv);
  const total=Nx*Ny*Nv,rad=Math.PI/180,limit=o.angle*rad,soft=Math.min(15*rad,limit/2),tilt=(o.tilt||0)*rad;
  const kernels=o.kernels||null,refs=[],banks=new Map(),W=(c.nx-1)*c.dx,H=(c.ny-1)*c.dy;
  // Reference velocities a fixed ratio apart, reference times and lateral anchors.
  const vlo=p.vmin,ratio=o.refRatio,nref=Math.max(1,Math.ceil(Math.log(p.vmax/vlo)/Math.log(ratio))+1);for(let k=0;k<nref;k++)refs.push(vlo*ratio**k);
- const decays=c.qFactor>0||c.freqDecay>0,edge=!!o.edge,levels=decays||edge?9:1,tend=p.tmax,anchors=edge?9:1;
+ const decays=c.qFactor>0||c.freqDecay>0,edge=!!o.edge,basis=o.lit?engineSurveyBasis(c,o,wave,p.iy0):null,levels=basis?1:decays||edge?9:1,tend=p.tmax,anchors=basis?basis.n:edge?9:1,mix=new Float64Array(anchors);
  // Each bank lists its events as column, sample, tap row and amplitude, in column order.
  const add=(key,...e)=>{let b=banks.get(key);if(!b)banks.set(key,b=[]);b.push(...e);},table=engineTaps();
  const hat=(x,n)=>{if(n===1)return [[0,1]];const u=Math.max(0,Math.min(n-1,x)),i=Math.min(n-2,Math.floor(u));return u===i?[[i,1]]:[[i,1-u+i],[i+1,u-i]];};
@@ -165,12 +165,13 @@ function enginePSF(c,o,p){
    const gain=(1+t/(c.fxSpreadTime||.3))**-(c.divergence||0)*(1-(c.gainDecay||0)/100*Math.min(1,t/tend)),pos=(depth?last:t)/dv+padv;if(pos<4||pos>=Nv-5||pos>nv+2*padv)continue;
    const parts=[];
    if(kernels)for(const [a,u] of hat((X-kernels.x0)/kernels.stepX,kernels.nx))for(const [b,w] of hat((last-kernels.z0)/kernels.stepZ,kernels.nz))parts.push([a*kernels.nz+b,u*w]);
+   else if(basis){basis.weigh(X,t,mix);for(const [a,u] of hat(Math.log(col.v[k]/vlo)/Math.log(ratio),nref))for(let b=0;b<anchors;b++)if(mix[b])parts.push([a*anchors+b,u*mix[b]]);}
    else for(const [a,u] of hat(Math.log(col.v[k]/vlo)/Math.log(ratio),nref))for(const [b,w] of hat(t/tend*(levels-1),levels))for(const [e,s] of hat(X/W*(anchors-1),anchors))parts.push([(a*levels+b)*anchors+e,u*w*s]);
    const i=Math.floor(pos),q=Math.round((pos-i)*256)*8;
    for(const [key,w] of parts)if(w)add(key,column,i,q,R*gain*w);
   }
  }
- const keys=[...banks.keys()];
+ const keys=[...banks.keys()];if(basis)keys.sort((a,b)=>a-b);
  const wrap=(k,n)=>k<=n/2?k:k-n;
  // Filter of one bank at wavenumbers (cycles per metre) and vertical frequency.
  const filter=key=>{
@@ -202,8 +203,19 @@ function enginePSF(c,o,p){
  const inRe=new Float32Array(cells),inIm=new Float32Array(cells),outRe=new Float32Array(cells),outIm=new Float32Array(cells),value=new Float64Array(2);
  // Filters depend on the grid, not on the patch, so one run shares them.
  const store=enginePSF.filters??={owner:null,map:new Map(),bytes:0};if(store.owner!==c){store.owner=c;store.map.clear();store.bytes=0;}
+ // Tables of the survey share all geometry, so one pass over the cells fills those of a reference velocity.
+ let group=-1,planes=null;
+ const surveyed=key=>{
+  const a=Math.floor(key/anchors);if(a!==group){
+   group=a;planes=[0,1].map(()=>Array.from({length:anchors},()=>new Float32Array(cells)));const v=refs[a],scale=depth?v/(2*dv):1/dv,blur=(o.blur||0)/2.355,smear=c.psfSigma||0;
+   for(let y=0;y<Ny;y++)for(let x=0;x<Nx;x++){if(x===Nx/2)continue;const kx=wrap(x,Nx)/(Nx*hx),h2=kx*kx,flat=scale*(blur?Math.exp(-2*(Math.PI*blur)**2*h2):1)*(smear?Math.exp(-2*(Math.PI*smear*kx*c.dx)**2):1);
+    for(let k=1;k<=B;k++){const kv=k/(Nv*dv),kz=depth?kv:kv*2/v;if(Math.abs(kx)>kz*8)continue;const kk=Math.sqrt(h2+kz*kz),dip=Math.atan(-kx/kz)-tilt,t=engineTaper(Math.abs(dip),limit,Math.min(soft,limit/2));if(t)basis.read(dip,v*kk/2,flat*t*kk/kz,planes[0],planes[1],(k-1)*L+y*Nx+x);}}
+  }
+  return [planes[0][key%anchors],planes[1][key%anchors]];
+ };
  const response=key=>{
-  const id=[key,Nx,Ny,Nv,!!kernels].join();if(store.map.has(id))return store.map.get(id);const f=filter(key),a=new Float32Array(cells),b=new Float32Array(cells);
+  if(basis)return surveyed(key);
+  const id=[key,Nx,Ny,Nv,!!kernels,basis?p.iy0:''].join();if(store.map.has(id))return store.map.get(id);const f=filter(key),a=new Float32Array(cells),b=new Float32Array(cells);
   for(let y=0;y<Ny;y++)for(let x=0;x<Nx;x++){if(x===Nx/2||Ny>1&&y===Ny/2)continue;const ky=wrap(y,Ny)/(Ny*hy),kx=wrap(x,Nx)/(Nx*hx);for(let k=1;k<=B;k++){f(kx,ky,k/(Nv*dv),(y*Nx+x)*Nv+k,value);const q=(k-1)*L+y*Nx+x;a[q]=value[0];b[q]=value[1];}}
   const out=[a,b];if(store.bytes+cells*8<=1.5e8){store.map.set(id,out);store.bytes+=cells*8;}return out;
  };
