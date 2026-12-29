@@ -1,5 +1,16 @@
 # Changelog
 
+## v11.6.0 — Training data
+
+- **Training data** is now a window of its own. **Show examples** draws the first models of the dataset with their labels, and any of them opens in the main window.
+- **More geology**: 20 geological scenarios that vary from model to model, random structures, both together, or variations of your own model.
+- **More answers**: rock class, deposit, gas, oil or CO₂, horizons, reflectivity and a fault mask of any width, next to layers, relative age and rock properties. All of them are on the samples of the seismic.
+- **Varied recording**: frequency, phase, wavelet, attenuation, dead traces and field noise change with each model. Choose the seismic method, and add near, mid and far stacks.
+- **Goals** select the files for rock and salt, fluids, impedance, velocity, relative age, noise removal or faults.
+- **Patches**, amplitude scaling, your own train, validation and test shares, NumPy, NPZ or SEG-Y, and writing straight into a folder.
+- Each dataset has a description, statistics, a loader, a small PyTorch U-Net, a scoring script and a **recipe** that makes it again.
+- 1D convolution uses all processor cores here.
+
 ## v11.5.0 — One model, one set of outputs
 
 - **Output set** (Modelling, or **Use in…** above the seismic) makes everything a model can give in one run, on the same traces and samples: near, mid, far and full stacks, converted waves, an unmigrated section, intercept, gradient, a fluid section, relative impedance, and the true Vp, Vs, density, impedance, Vp/Vs, reflectivity and layers.

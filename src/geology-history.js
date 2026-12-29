@@ -305,6 +305,10 @@ function geologyHistoryLibrary(){
    if(abs(a.v-v)>.01||abs(a.r-r)>1e-5||a.q)bodies.push({top:water+a.top,base:water+a.base,strength:1,v:a.v,r:a.r,absolute:true,history:true,owner:{vs:a.s,qp:a.q,name:a.name,label:a.name}});}
   col={bounds,bodies,parts,deep,bottom:water+max(5,parts.length>1?parts.at(-1).top:end-20),water};if(m.columns.size>3000)m.columns.clear();m.columns.set(key,col);return col;
  }
+ // Two settings of one geology, such as with and without noise, use the same columns.
+ const share=(from,to)=>{if(on(from)&&on(to)&&from.geoHistory===to.geoHistory&&from.layers===to.layers)models.set(to,models.get(from)||model(from));return to;};
+ // Finished columns, first trace number from. A worker that holds them does not build the geology again.
+ const hold=(c,from,list)=>{let m=models.get(c);if(!m)models.set(c,m={c,columns:new Map()});list.forEach((col,i)=>m.columns.set(((from+i)%c.nx)*4096+floor((from+i)/c.nx)*1e9,col));};
  // Vp and density at a depth below the sea surface.
  function material(col,z){const a=col.parts,d=z-col.water;let l=0,h=a.length;while(h-l>1){const m=(l+h)>>1;if(a[m].top<=d+1e-9)l=m;else h=m;}return a[l];}
  // Deepest interface from up to 400 columns.
@@ -343,6 +347,6 @@ function geologyHistoryLibrary(){
    for(const [k,v] of Object.entries(own))p[k]=typeof v==='function'?v(e,top):v;list.push(create(type,c,p));}
   return list;
  };
- return {strata,pays,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,material,bottom,slowest,scene};
+ return {strata,pays,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,share,hold,material,bottom,slowest,scene};
 }
 const geologyHistory=geologyHistoryLibrary();

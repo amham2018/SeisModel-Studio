@@ -43,10 +43,10 @@ async function varied(){
    const seen=[...new Set(f.a)].filter(Boolean).sort((x,y)=>x-y);let bad=0,moved=0,n=0;
    // Away from faults, layers get older downwards, except where a fold is overturned at a fault tip; across a fault, the age jumps between neighbours.
    for(let x=2;x<D.c.nx-2;x++)for(let j=60;j<ns-60;j++){const i=x*ns+j;if(f.a[i]){n++;if(Math.abs(a.a[i-2*ns]-a.a[i+2*ns])>.03)moved++;}else if(!f.a[i-1]&&!f.a[i+1]&&a.a[i+1]<a.a[i]-1e-6)bad++;}
-   return {id,kind:meta.fault_class,types:meta.faults.map(q=>q.type),throws:meta.faults.map(q=>Math.abs(q.throw_m)),dips:meta.faults.map(q=>q.dip_deg),depth:meta.configuration.layers.at(-1)[0],seen,ids:meta.faults.map(q=>q.id),shapes:[f,l,a,s,clean].map(q=>q.shape.join()),same:v.shape.join(),dtype:f.type+l.type+a.type,bad,moved:n?moved/n:1,noise:meta.configuration.noise,water:l.a[0],layers:l.a.every(v=>v<100)||meta.configuration.geoHistory.includes('unconformity')}});
-  return {models,names:names.length,survey:[D.c.nx,D.c.ns].join(),status:$('rdStatus').textContent};
+   return {id,kind:Object.entries(studioTraining.classes).find(q=>q[1]===meta.class)[0],types:meta.faults.map(q=>q.type),throws:meta.faults.map(q=>Math.abs(q.throw_m)),dips:meta.faults.map(q=>q.dip_deg),depth:meta.configuration.layers.at(-1)[0],seen,ids:meta.faults.map(q=>q.id),shapes:[f,l,a,s,clean].map(q=>q.shape.join()),same:v.shape.join(),dtype:f.type+l.type+a.type,bad,moved:n?moved/n:1,noise:meta.configuration.noise,water:l.a[0],layers:l.a.every(v=>v<100)||meta.configuration.geoHistory.includes('unconformity')}});
+  return {models,names:names.length,survey:[D.c.nx,D.c.ns].join(),status:$('tdStatus').textContent};
  });
- assert.deepEqual(r.models.map(m=>m.kind).sort(),['horst and graben','listric','negative flower','normal','polygonal','positive flower','reverse','tectonic inversion','thrust','unfaulted']);assert.equal(r.names,10*11+1);
+ assert.deepEqual(r.models.map(m=>m.kind).sort(),['horst and graben','listric','negative flower','normal','polygonal','positive flower','reverse','tectonic inversion','thrust','unfaulted']);assert.equal(r.names,10*16+7);
  const group={normal:'normal',reverse:'reverse',thrust:'thrust',listric:'listric','horst and graben':'normal',polygonal:'polygonal','tectonic inversion':'inversion','positive flower':'positive flower','negative flower':'negative flower'};
  for(const m of r.models){assert(m.shapes.every(s=>s===r.survey)&&m.same===r.survey,m.shapes.join(' '));assert.equal(m.dtype,'i2i2f4');assert.deepEqual(m.seen,m.ids,m.kind);assert(m.types.every(t=>t===group[m.kind]),m.kind+' '+m.types);assert.equal(m.water,0);assert(m.layers);assert(m.noise>=2&&m.noise<=15);
   if(!['thrust','reverse','unfaulted'].includes(m.kind))assert(m.bad<=(m.kind==='tectonic inversion'?40:0),m.kind+' ages '+m.bad);assert(m.kind==='unfaulted'?!m.ids.length:m.ids.length,m.kind);
@@ -59,12 +59,12 @@ async function varied(){
  assert.equal(b.ids.length,4);assert.equal(b.test,8);assert.deepEqual(b.files,['seismic.npy','survey.json']);assert(b.ids.every(i=>/^S_[A-Z0-9]{7}$/.test(i)));assert(!/fault|seed|class|normal|thrust|noise|history/i.test(b.text),b.text);assert(b.answers&&b.csv&&!b.leak);
  // The preview shows faults, a bad range is explained, and Cancel keeps finished models.
  const q=await p.evaluate(async()=>{
-  const out={};await $('rdPreview').onclick();out.note=$('rdPreviewNote').textContent;out.size=[$('rdPreviewPlot').width,$('rdPreviewPlot').height].join();
-  put('rdThrowMin',15);put('rdThrowMax',4);await $('rdML').onclick();out.range=$('rdStatus').textContent;put('rdThrowMin',2);put('rdThrowMax',8);
-  $('rdClasses').querySelectorAll('input').forEach(b=>b.checked=false);await $('rdML').onclick();out.none=$('rdStatus').textContent;$('rdClasses').querySelector('input').checked=true;
-  put('rdBlind',false);put('rdCount',30);saved.length=0;const run=$('rdML').onclick();while(!/Generated 2/.test($('rdStatus').textContent))await new Promise(r=>setTimeout(r,5));$('rdCancel').onclick();await run;const csv=new TextDecoder().decode(unzip((await saved.at(-1))[1])['index.csv']).trim().split('\n').length-1;out.kept=csv;out.after=$('rdStatus').textContent;return out;
+  const out={};await $('rdPreview').onclick();const card=studioTrainingSet.cards[0];out.note=card.el.querySelector('p').textContent;out.size=[card.c.nx,card.c.ns].join();
+  put('rdThrowMin',15);put('rdThrowMax',4);await $('rdML').onclick();out.range=$('tdStatus').textContent;put('rdThrowMin',2);put('rdThrowMax',8);
+  $('rdClasses').querySelectorAll('input').forEach(b=>b.checked=false);await $('rdML').onclick();out.none=$('tdStatus').textContent;$('rdClasses').querySelector('input').checked=true;
+  put('rdBlind',false);put('rdCount',30);saved.length=0;const run=$('rdML').onclick();while(!/Model 3 of/.test($('tdStatus').textContent))await new Promise(r=>setTimeout(r,5));$('rdCancel').onclick();await run;const csv=new TextDecoder().decode(unzip((await saved.at(-1))[1])['index.csv']).trim().split('\n').length-1;out.kept=csv;out.after=$('tdStatus').textContent;return out;
  });
- assert.match(q.note,/dip|no faults/);assert.equal(q.size,r.survey);assert.match(q.range,/range from/);assert.match(q.none,/at least one/);assert(q.kept>=2&&q.kept<30);assert.match(q.after,/cancel/i);assert.deepEqual(errors,[]);await p.close();
+ assert.match(q.note,/Hz, noise .*fault/);assert.equal(q.size,r.survey);assert.match(q.range,/range from/);assert.match(q.none,/at least one/);assert(q.kept>=2&&q.kept<30);assert.match(q.after,/Stopped/);assert.deepEqual(errors,[]);await p.close();
 }
 async function gallery(){
  const {p,errors}=await start(),run=n=>p.evaluate(n=>studioMenu.functions.Geology.find(a=>a[0]===n)[2](),n),drawn=()=>p.waitForFunction(()=>!$('fgSave').disabled);await run('Fault gallery');await drawn();
@@ -80,7 +80,7 @@ async function gallery(){
 async function current(){
  const {p,errors}=await start();
  // A drawn fault on flat layers, in depth and in time.
- await p.evaluate(()=>{put('structure','Flat layers');put('noise',0);labFaults.push({x:3000,y:0,strike:270,dip:60,throw:160,width:0});requestLive()});await settle(p);
+ await p.evaluate(()=>{put('structure','Flat layers');put('noise',0);put('rdGeology','current');labFaults.push({x:3000,y:0,strike:270,dip:60,throw:160,width:0});requestLive()});await settle(p);
  const one=()=>p.evaluate(async()=>{const files=await batch({rdCount:1}),f=k=>npy(files['training_data_part_01.zip|realization_0001/'+k]),id=f('fault_id.npy'),l=f('layer.npy'),c=D.c,meta=JSON.parse(new TextDecoder().decode(files['training_data_part_01.zip|realization_0001/metadata.json']));const at=[];for(let j=0;j<c.ns;j++){const x=[...Array(c.nx).keys()].filter(x=>id.a[x*c.ns+j]);if(x.length)at.push([j,x[0]])}
   return {at,split:meta.split,faults:meta.faults,notes:meta.notes,dx:c.dx,dz:c.dz,dt:c.dt,water:c.water,columns:[20,c.nx-20].map(x=>{const col=earthColumn(c,x,0),out=[];for(let j=1;j<c.ns;j++)if(l.a[x*c.ns+j]!==l.a[x*c.ns+j-1])out.push(j);return {rows:out,bounds:col.bounds}})}});
  const d=await one();assert.equal(d.split,'train');assert.equal(d.faults.length,1);assert.deepEqual([d.faults[0].type,d.faults[0].dip_direction_deg_from_inline,d.faults[0].throw_m],['normal',0,160]);assert.deepEqual(d.notes,[]);
@@ -95,7 +95,7 @@ async function current(){
  // A preset with faults of its own says so, and a 3D batch has all labels.
  await p.evaluate(()=>{labFaults.length=0;put('structure','Marmousi-inspired');});await settle(p);assert.match((await one()).notes[0],/built-in faults/);
  await p.evaluate(()=>{put('domain','Depth');put('structure','Flat layers');put('dim','3D');put('nx',40);put('ny',12);put('lx',3900);put('ly',1100)});await settle(p);
- const v=await p.evaluate(async()=>{put('rdGeology','varied');$('rdClasses').querySelectorAll('input').forEach(b=>b.checked=b.value==='normal');const files=await batch({rdCount:1}),a=npy(files['training_data_part_01.zip|model_0001/fault_id.npy']),c=D.c;const lines=[];for(let y=0;y<c.ny;y++)lines.push(a.a.subarray(y*c.nx*c.ns,(y+1)*c.nx*c.ns).some(Boolean));return {shape:a.shape,want:[c.ny,c.nx,c.ns],lines,status:$('rdStatus').textContent}});
+ const v=await p.evaluate(async()=>{put('rdGeology','varied');$('rdClasses').querySelectorAll('input').forEach(b=>b.checked=b.value==='normal');const files=await batch({rdCount:1}),a=npy(files['training_data_part_01.zip|model_0001/fault_id.npy']),c=D.c;const lines=[];for(let y=0;y<c.ny;y++)lines.push(a.a.subarray(y*c.nx*c.ns,(y+1)*c.nx*c.ns).some(Boolean));return {shape:a.shape,want:[c.ny,c.nx,c.ns],lines,status:$('tdStatus').textContent}});
  assert.deepEqual(v.shape,v.want,v.status);assert(v.want[0]>1&&v.lines.every(Boolean));assert.deepEqual(errors,[]);await p.close();
 }
 await Promise.all([varied(),current(),gallery()]);await browser.close();console.log('Training data checks passed');

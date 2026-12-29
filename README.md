@@ -1,4 +1,4 @@
-# SeisModel Studio 11.5.0
+# SeisModel Studio 11.6.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -669,28 +669,39 @@ The tectonic inversion example after **Use in my model**: the beds that filled t
 
 ### ML dataset generation
 
-Open **Project → Training data** and choose 1–1000 models. The files arrive as ZIP archives of about 130 MB each, with one folder per model and an `index.csv`.
+**Project → Training data** makes 1–1000 models with their seismic and the true answer for every sample.
+
+![Training data window with six examples from different geological scenarios and the rock class drawn over the seismic](docs/v10/training-data.png)
+
+1. Choose a **goal**, such as rock and salt, gas, impedance, velocity, relative age, noise removal or faults. It selects the files.
+2. Choose the **geology**: 20 geological scenarios that vary, random structures, both, variations of your own model, or your model with new noise only.
+3. **Show examples** draws the first models of the dataset with their labels. **Open this model** takes one to the main window.
+4. **Generate dataset** saves ZIP files, or choose **Generate into a folder** for large sets.
 
 | File | Content |
 |---|---|
-| `noisy.npy`, `clean.npy` | Seismic with all effects, and the reference without them |
-| `fault_id.npy` | 0 away from faults, otherwise the number of the fault in `metadata.json` |
-| `layer.npy` | 0 water, 1 uppermost layer and so on. 101 and up is rock made by a geological event |
-| `relative_age.npy` | Layer number plus the fraction of its thickness. Larger is older |
-| `velocity`, `shear`, `density`, `impedance`, `body_mask` | Rock properties and bodies on the depth grid |
-| `metadata.json` | Type, dip, dip direction and throw of every fault, the split and all settings |
+| `noisy`, `clean` | Seismic with all effects, and the reference without them |
+| `near`, `mid`, `far` | Angle stacks, if chosen |
+| `rock_class` | Water, layered beds, sand, mud, carbonate, coal, salt, igneous rock or basement, channel, delta or other body |
+| `deposit`, `fluid` | Deposit inside a simulated system, and gas, oil or CO₂ |
+| `layer`, `horizons`, `relative_age` | Layer number, the sample where a layer starts, and age that grows downwards |
+| `fault_mask`, `fault_id` | Faults as wide as you choose, and the number of each fault |
+| `velocity`, `shear`, `density`, `impedance`, `reflectivity` | True rock properties |
+| JSON file of each model | Survey, faults with dip and throw, scale, split and all settings |
 
-Fault, layer and age labels have the same axes and samples as the seismic, in depth or in two-way time. A fault is one or two samples wide.
+All labels have the axes and samples of the seismic, in depth or in two-way time.
 
-**Current model** keeps the geology and changes the noise. Labels cover faults drawn by hand and faults of the geological history. Faults that are built into a preset are not labelled, and the metadata says so. Imported grids have no labels.
+**Vary wavelet and field noise** draws the frequency, phase, wavelet type, attenuation, dead traces and one or two noise types for every model, so that a network does not learn a single recording. The seismic can come from 1D convolution, adaptive PSF, exploding reflector with migration, or the elastic method.
 
-**Random faulted models** draws new geology for every model: layers, folds, tilt and one of ten classes (normal, reverse, thrust, listric, positive and negative flower, horst and graben, tectonic inversion, polygonal, no faults). Classes appear in equal numbers and in random order. Set the range of throw, dip and noise. Every tenth model is marked for testing and the one before it for validation.
+**Patches** of 64, 128 or 256 samples are cut from the same place in every file. For rock, fluid and fault goals, half of them hold the target. In 3D they are cubes where the survey has enough lines. All patches of a model stay in the same part of the split.
 
-For a fault of a **tectonic inversion**, `throw_m` is the normal throw below the rift beds and `upper_throw_m` the reverse throw above them.
+Every dataset comes with a `README.md` that describes it, statistics, `index.csv`, and Python: `load_dataset.py` reads it, `train_unet.py` trains a small U-Net with PyTorch, `score.py` scores predictions. `recipe.json` makes the same dataset again, or a larger one that starts with the same models.
 
 **Blind test** gives each model a random name. `blind_test` holds only the seismic and the survey. `answer_key` holds everything else.
 
-The random models are geometric, not mechanical, simulations. Test on field data before drawing conclusions about field data.
+Labels cover faults drawn by hand and faults of the geological history. Faults and bodies that are built into a preset are not labelled as such, and the metadata says so. Imported grids have rock properties but no labels. For a fault of a **tectonic inversion**, `throw_m` is the normal throw below the rift beds and `upper_throw_m` the reverse throw above them.
+
+The models are geometric, not mechanical, simulations. Test on field data before drawing conclusions about field data.
 
 ### Performance and validation
 

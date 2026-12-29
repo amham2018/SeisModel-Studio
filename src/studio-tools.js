@@ -236,6 +236,7 @@ function catalog(){
         add('Method','Modelling',null,{run:()=>by('methodSetupOpen').click(),alias:'forward modelling sampling'});
         add('Wavelet','Modelling',null,{run:()=>by('waveSetupOpen').click(),alias:'source signature pulse'});
         add('Output set','Modelling',null,{run:()=>studioOutputs.open(),alias:'final outputs deliverables package near mid far stacks intercept gradient fluid impedance avo inversion zip'});
+        add('Training data','Project',null,{run:()=>studioTrainingSet.open(),alias:'machine learning deep learning ai dataset labels patches numpy npz segmentation mask synthetic batch classes salt u-net pytorch recipe blind test'});
         for(const tab of tabs)if(tab.dataset.step!=='2'&&!(regional()&&tab.dataset.step<2))add(text(tab.querySelector('span')||tab),'Workflow',by('step'+tab.dataset.step),{tab,workflow:true});
     }
     add('Save project (.json)','Project',regional()?by('save'):save);

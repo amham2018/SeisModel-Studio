@@ -88,8 +88,8 @@ const studioTraining=(()=>{
   c.maxDepth=depthDomain?(base.ns-1)*base.dz:Math.ceil((water+1.15*usable)/(base.dz||5))*(base.dz||5);
   c.geoHistory=JSON.stringify(events(c,type,o,stream(seed),L,H));return c;
  }
- // Classes in equal numbers, in random order.
- function schedule(list,count,seed){const R=random(seed^0x5bd1e995),out=Array.from({length:count},(_,i)=>list[i%list.length]);for(let i=count-1;i>0;i--){const j=Math.floor(R()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+ // Classes in equal numbers: every block holds each class once, in random order. A longer list starts like a shorter one.
+ function schedule(list,count,seed){const out=[];for(let b=0;out.length<count;b++){const R=random((seed^0x5bd1e995)+Math.imul(b,0x9e3779b1)),a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}out.push(...a);}return out.slice(0,count);}
  // Random names that tell nothing about the model.
  function names(count){const set=new Set(),letters='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';while(set.size<count)set.add('S_'+Array.from(crypto.getRandomValues(new Uint8Array(7)),v=>letters[v%32]).join(''));return [...set];}
  // A drawn model whose faults cross the section. Rare misses are drawn again.
@@ -97,5 +97,76 @@ const studioTraining=(()=>{
   for(let n=0;n<8;n++){const c=draw(base,type,o,(seed+Math.imul(n,0x9e3779b1))>>>0),found=await labels(c,opts),seen=found.faults.reduce((a,f)=>a+f.samples,0);if(type==='unfaulted'||seen>=.15*c.ns)return {c,found};}
   throw Error('No '+type+' model fits this survey. Widen the survey or change the ranges.');
  }
- return {classes,random,events,stream,labels,labelParts,draw,check,schedule,names,varied};
+ // NumPy file of any shape, float32 or int16.
+ function npy(shape,a){
+  const dict="{'descr': '"+(a instanceof Int16Array?'<i2':'<f4')+"', 'fortran_order': False, 'shape': ("+shape.join(', ')+(shape.length<2?',':'')+"), }",head=new TextEncoder().encode(dict+' '.repeat((64-(10+dict.length+1)%64)%64)+'\n'),start=new Uint8Array(10);
+  start.set([147,78,85,77,80,89,1,0]);new DataView(start.buffer).setUint16(8,head.length,true);return [start,head,a];
+ }
+ // ── Rock labels ──
+ const rockClasses=['Water','Layered beds','Sand','Mud','Carbonate','Coal','Salt','Igneous rock or basement','Channel, delta or other body'],fluidTypes=['fluid','state','plume','leak'];
+ const bodyClass={diapir:6,pillow:6,minibasins:6,sheet:6,sills:7,dykes:7,sdr:7,volcano:7,basement:7,platform:4,reefs:4,unconformity:1,markers:1};
+ const depositClass=(a)=>{const f=geologyHistory.strata.facies[a.facies];return f.name==='Coal'?5:f.lime?4:a.clay<=.4?2:3;};
+ // Rock class, deposit (1 = first of the list of deposits) and fluid of every sample. Fluids are found against the same rock without its fluid events.
+ async function deposits(c,{line=null,tick=null}={}){
+  if(c.importGrid)return null;
+  const rows=line===null?c.ny:1,{nx,ns}=c,N=rows*nx*ns,rock=new Int16Array(N),facies=new Int16Array(N),fluid=new Int16Array(N),z=new Float64Array(ns),on=geologyHistory.on(c),types=new Map();let dry=null;
+  if(on){const list=JSON.parse(c.geoHistory);for(const e of geologyHistory.read(c))types.set(e.name,e.type);if(list.some(e=>e.on!==false&&fluidTypes.includes(e.type)))dry={...c,geoHistory:JSON.stringify(list.filter(e=>!fluidTypes.includes(e.type)))};}
+  for(let r=0;r<rows;r++)for(let x=0;x<nx;x++){
+   const y=r+(line??0),col=earthColumn(c,x,y),sea=col.water??c.water,own=on?geologyHistory.column(c,x,y):null,base=dry&&geologyHistory.on(dry)?geologyHistory.column(dry,x,y):null;sampleDepths(c,col,z);
+   for(let j=0;j<ns;j++){
+    if(z[j]<sea)continue;const i=(r*nx+x)*ns+j;rock[i]=1;
+    if(own){const a=geologyHistory.material(own,z[j]);if(a.facies>=0){facies[i]=a.facies+1;rock[i]=depositClass(a);}else if(a.k===-2)rock[i]=bodyClass[types.get(a.name)]||8;if(base){const b=geologyHistory.material(base,z[j]);if(Math.abs(a.v-b.v)>.5||Math.abs(a.r-b.r)>1e-4)fluid[i]=1;}}
+    else if(col.bodies.some(b=>z[j]>=b.top&&z[j]<b.base))rock[i]=8;
+   }
+   if(tick&&x%16===0)await tick((r+x/nx)/rows);
+  }
+  return {rock,facies,fluid};
+ }
+ // Layer boundaries: the number of the layer below, on its first sample.
+ function horizons(layer,ns){const out=new Int16Array(layer.length);for(let i=0;i<layer.length;i++)if(i%ns&&layer[i]!==layer[i-1]&&layer[i]<100&&layer[i])out[i]=layer[i];return out;}
+ // Faults as a mask that is width traces wide.
+ function mask(fault,ns,nx,width){const out=new Int16Array(fault.length),h=width-1>>1,size=nx*ns;for(let i=0;i<fault.length;i++)if(fault[i]){const o=Math.floor(i/size)*size,x=Math.floor((i-o)/ns),j=i%ns;for(let q=Math.max(0,x-h);q<=Math.min(nx-1,x+width-1-h);q++)out[o+q*ns+j]=1;}return out;}
+ // ── Geology that varies ──
+ const layersOf=(base,o,seed)=>draw(base,'unfaulted',o,seed);
+ // Numbers of every event change by up to share. Fluids keep their place in the trap, and choices stay.
+ function jitter(c,list,share,R){
+  const {types}=geologyHistory,U=()=>2*R()-1,fixed=new Set(['layer','last','on']);
+  return list.map(e=>{const p={...e.p};if(fluidTypes.includes(e.type)||e.data)return e;for(const f of types[e.type].fields){const v=p[f.key];if(f.options||typeof v!=='number'||fixed.has(f.key))continue;let w;if(f.key==='seed')w=Math.floor(R()*9999);else if(f.key==='x'||f.key==='y')w=v+60*share*U();else if(f.key==='az')w=c.ny>1?v+90*share*U():v;else if(['vp','rho','vs'].includes(f.key))w=v*(1+.2*share*U());else w=v*(1+share*U());
+    w=Math.max(f.low,Math.min(f.high,w));p[f.key]=Number.isInteger(v)&&f.key!=='rho'?Math.round(w):+w.toPrecision(5);}return {...e,p};});
+ }
+ function tried(c,list,share,R){for(let n=0;n<8;n++){const text=JSON.stringify(jitter(c,list,share/(1+n>>1||1),R)),q={...c,geoHistory:text};try{geologyHistory.model(q);geologyHistory.column(q,c.nx>>1,c.ny>>1);return q;}catch{}}return {...c,geoHistory:JSON.stringify(list)};}
+ // A geological scenario on random layers.
+ function scene(base,name,o,seed){const c=layersOf(base,o,seed);return tried(c,geologyHistory.scenario(name,c),o.share,stream(seed^0x51ed27));}
+ // The model on screen with other thicknesses, velocities and events.
+ function near(base,o,seed){
+  if(base.importGrid||base.regional)throw Error('Variations need a layered model. Imported grids and regional models have fixed geology.');
+  const R=random(seed),U=()=>2*R()-1;let z=0,last=0;const layers=base.layers.map(a=>{z+=(a[0]-last)*(1+o.share*U());last=a[0];const k=1+o.share/4*U(),vp=Math.round(Math.max(1500,a[1]*k));return [+z.toFixed(1),vp,+(a[2]*(1+o.share/12*U())).toFixed(3),...(a.length>3?[a[3]?Math.round(Math.min(a[3]*k,.8*vp)):a[3]]:[])];}),end=base.layers.at(-1)[0]/z;for(const a of layers)a[0]=+(a[0]*end).toFixed(1);
+  const c={...base,seed:seed%2147483647,layers,relief:base.relief*(1+o.share*U()),fault:base.fault*(1+o.share*U()),noise:+(o.noise[0]+(o.noise[1]-o.noise[0])*R()).toFixed(1),customBodies:(base.customBodies||[]).map(b=>({...b})),customFaults:(base.customFaults||[]).map(f=>({...f,throw:f.throw*(1+o.share*U()),...(Number.isFinite(f.x)?{x:f.x+.2*o.share*(base.nx-1)*base.dx*U()}:{})}))};
+  return geologyHistory.on(c)?tried(c,JSON.parse(c.geoHistory),o.share,stream(seed)):c;
+ }
+ // ── Recording that varies ──
+ const waves=['Ricker','Ormsby','Butterworth','Gaussian derivative','Klauder'],noises={bandNoise:'Band-limited',swellNoise:'Swell',humNoise:'Power line',groundRoll:'Ground roll',interferenceNoise:'Seismic interference',scatterNoise:'Scattered',machineNoise:'Machinery'};
+ function recording(c,o,seed){
+  const R=random(seed^0x2f6b1d),U=(a,b)=>a+(b-a)*R(),q={...c},f=+U(...o.freq).toFixed(1);if(o.waves&&c.wave!=='Custom')q.wave=waves[Math.floor(R()*waves.length)];
+  Object.assign(q,{freq:f});const k=(name,v)=>{q[name]=+v.toFixed(2);};
+  if(c.wave==='Ormsby'&&!o.waves){const s=f/((c.f2+c.f3)/2);for(const n of ['f1','f2','f3','f4'])k(n,c[n]*s);}else{k('f1',.25*f);k('f2',.5*f);k('f3',1.5*f);k('f4',2.1*f);}
+  k('bandLow',.4*f);k('bandHigh',1.6*f);k('sweepLow',.4*f);k('sweepHigh',1.6*f);q.wavePhase=Math.round((c.wavePhase||0)+U(-o.phase,o.phase));
+  if(o.mix>0){const list=Object.keys(noises);for(const n of list)q[n]=0;for(let i=0,n=1+Math.floor(R()*2);i<n;i++)q[list[Math.floor(R()*list.length)]]=+U(.2*o.mix,o.mix).toFixed(1);}
+  if(o.q>0)q.qFactor=R()<.5?Math.round(U(o.q,4*o.q)):0;if(o.dead>0)q.deadTraces=+U(0,o.dead).toFixed(1);return q;
+ }
+ // ── Patches ──
+ // Places of patches: every second one is centred on the target when there is any.
+ function places(c,size,count,target,seed){
+  const R=random(seed^0x77e1a3),cube=c.ny>=size,I=n=>Math.floor(R()*(n+1)),hits=[];if(c.nx<size||c.ns<size)throw Error('Patches of '+size+' need at least '+size+' traces and samples. This survey has '+c.nx+' traces and '+c.ns+' samples.');
+  if(target){const jump=Math.max(1,Math.floor(target.length/2e6));for(let i=0;i<target.length;i+=jump)if(target[i])hits.push(i);}
+  return Array.from({length:count},(_,n)=>{let y=cube?I(c.ny-size):I(c.ny-1),x=I(c.nx-size),z=I(c.ns-size);if(n%2===0&&hits.length){const i=hits[Math.floor(R()*hits.length)],t=Math.floor(i/c.ns),px=t%c.nx,py=Math.floor(t/c.nx),near=(p,n)=>Math.max(0,Math.min(n-size,p-Math.floor(size*(.25+.5*R()))));x=near(px,c.nx);z=near(i%c.ns,c.ns);y=cube?near(py,c.ny):py;}return {x,y,z,flip:R()<.5,cube};});
+ }
+ function cut(a,c,size,list,flips){
+  const cube=list[0].cube,rows=cube?size:1,out=new a.constructor(list.length*rows*size*size);let p=0;
+  for(const q of list)for(let r=0;r<rows;r++)for(let x=0;x<size;x++){const s=flips&&q.flip?size-1-x:x,o=((q.y+r)*c.nx+q.x+s)*c.ns+q.z;out.set(a.subarray(o,o+size),p);p+=size;}
+  return {a:out,shape:cube?[list.length,size,size,size]:[list.length,size,size]};
+ }
+ // Train, validation and test: the next model goes to the part that is furthest behind its share.
+ function splits(count,shares){const names=['train','validation','test'],sum=shares.reduce((a,b)=>a+b,0),got=[0,0,0];return Array.from({length:count},(_,i)=>{let k=0,best=-1;shares.forEach((s,n)=>{const d=s/sum*(i+1)-got[n];if(s>0&&d>best+1e-9){best=d;k=n;}});got[k]++;return names[k];});}
+ return {classes,random,events,stream,labels,labelParts,draw,check,schedule,names,varied,npy,rockClasses,deposits,horizons,mask,scene,near,recording,waves,noises,places,cut,splits};
 })();
