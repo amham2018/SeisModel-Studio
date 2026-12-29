@@ -21,6 +21,7 @@
 .setupWindow dd{margin:0;text-align:right}
 #methodSetupOpen,#waveSetupOpen{margin:6px 0 10px}
 #methodSetup :is(#methodSetupOpen,#methodCompareOpen){display:none}#methodSetupBasic>.wide{grid-column:1/-1}#methodSetupBasic label:has(>input[type=checkbox]){display:flex;align-items:center;gap:6px}#methodSetupBasic label>input[type=checkbox]{width:auto;margin:0}
+#methodHolds{list-style:none;margin:8px 0;padding:0;font-size:12px;display:grid;gap:3px}#methodHolds li::before{content:"✓";display:inline-block;width:18px;font-weight:700;color:var(--accent,#0a6b45)}#methodHolds li.no{color:var(--muted)}#methodHolds li.no::before{content:"–";color:inherit}
 .sourceChips{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;margin:6px 0}
 .sourceChips label{display:flex;align-items:center;gap:6px;font-size:12px;margin:0}
 .sourceChips input{width:auto;margin:0}
@@ -96,13 +97,18 @@
 <div class="setupMain"><div>
 <fieldset id="methodSetupBasicBox"><legend>Method and sampling</legend><div id="methodSetupBasic" class="setupGrid"></div></fieldset>
 <fieldset id="methodStack"><legend>Reflection coefficients</legend><div class="setupGrid">
-<div><label for="angleStack">Section</label><select id="angleStack"><option value="Off">Zero offset</option><option value="On">Angle stack</option></select></div>
+<div><label for="angleStack">Section</label><select id="angleStack"><option value="Off">Zero offset</option><option value="On">Angle stack</option><option value="Intercept">Intercept A</option><option value="Gradient">Gradient B</option><option value="Poisson">A + B, change of Poisson’s ratio</option></select></div>
 <div data-stack><label for="angleFrom">From angle (°)</label><input id="angleFrom" type="number" min="0" max="60" step="any" value="5"/></div>
 <div data-stack><label for="angleTo">To angle (°)</label><input id="angleTo" type="number" min="0" max="60" step="any" value="15"/></div>
 <div data-stack><label for="methodStackRange">Range</label><select id="methodStackRange"><option value="">Own angles</option><option value="5,15">Near, 5–15°</option><option value="15,25">Mid, 15–25°</option><option value="25,35">Far, 25–35°</option><option value="35,45">Ultra far, 35–45°</option></select></div>
 </div></fieldset>
 <div id="engineAdvanced">
-<fieldset data-for="reflectivity"><legend>Layered response</legend><div class="setupGrid">
+<fieldset data-for="elastic"><legend>Waves</legend><div class="setupGrid">
+<div><label for="elWave">Recorded wave</label><select id="elWave"><option value="PP">P wave (PP)</option><option value="PS">Converted wave (PS)</option></select></div>
+<div data-ps><label for="elTime">Time axis</label><select id="elTime"><option value="PP">P-wave time, matches PP</option><option value="PS">Converted-wave time</option></select></div>
+<div><label for="elConversions">Conversions on the way</label><select id="elConversions"><option>On</option><option>Off</option></select></div>
+</div></fieldset>
+<fieldset data-for="reflectivity elastic"><legend>Layered response</legend><div class="setupGrid">
 <div><label for="rfMultiples">Internal multiples</label><select id="rfMultiples"><option value="All">All orders</option><option value="None">None</option></select></div>
 <div data-loss><label for="rfTransmission">Transmission losses</label><select id="rfTransmission"><option>On</option><option>Off</option></select></div>
 <div><label for="rfSurface">Free-surface multiples (%)</label><input id="rfSurface" type="number" min="0" max="100" step="any" value="0"/></div>
@@ -149,7 +155,7 @@
 </div></fieldset>
 <fieldset><legend>Computer</legend><div class="setupGrid"><div><label for="engineThreads">CPU threads</label><select id="engineThreads" data-mirror="cpuThreads"></select></div></div></fieldset>
 </div></div><div>
-<p id="methodSetupText"></p><dl id="methodSetupFacts"></dl><p id="methodSetupNote" role="status"></p>
+<p id="methodSetupText"></p><ul id="methodHolds" aria-label="What the section holds"></ul><dl id="methodSetupFacts"></dl><p id="methodSetupNote" role="status"></p>
 </div></div>
 <p class="setupError" role="alert"></p>
 <div class="setupBar"><button type="button" class="setupReset">Reset advanced</button><button type="button" class="setupCancel">Cancel</button><button type="submit" class="primary">Apply</button></div>

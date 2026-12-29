@@ -1,4 +1,4 @@
-# SeisModel Studio 11.2.0
+# SeisModel Studio 11.3.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -44,6 +44,12 @@ When a field survey, wave-equation shots, 3D waves, a prestack line or a reservo
 - **Results** in the model tree changes between the model seismic and each run.
 - **Keep** holds a copy, to compare with the next run.
 - **Settings…** opens the window of the run again.
+
+### Choose how the seismic is made
+
+The **Method** window shows each method on your line before you apply it, and lists what the section holds. **Elastic layered response** models P and S waves at any angle, with converted waves and all internal multiples. Any angle method can also make intercept and gradient sections.
+
+![Method window with an elastic far-angle section and the list of what it holds](docs/v10/method-elastic.png)
 
 ### Try an example
 

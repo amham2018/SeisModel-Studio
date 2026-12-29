@@ -17,7 +17,9 @@ function range(c){
 // The GPU is opened once and kept. Automatic leaves software adapters alone, because the CPU engine is faster.
 const onGPU=()=>val('w3Device')==='GPU'||val('w3Device')==='Automatic'&&gpuReady,gpuLimits=(aniso,lossy)=>({cells:gpu?volumeGPUCells(gpu,aniso,lossy):volumeGPULimits.cells,work:volumeGPULimits.work}),solidLimits=(lossy,tilt)=>({cells:gpu?volumeElasticCells(gpu,lossy,tilt):volumeElasticLimits.cells,work:volumeElasticLimits.work,edge:volumeElasticLimits.edge}),solid=()=>$('w3Mode').value==='shot'&&$('w3Physics').value==='elastic';
 async function openGPU(){if(gpu?.lost)gpu=null;return gpu||=await volumeGPUOpen()}
-async function probe(){try{if(!gpuReady&&await engineRealGPU()){await openGPU();gpuReady=true;if(D&&!busy&&!liveDirty&&!running()&&!live)reset();describe()}}catch{gpuReady=false}}
+// Values typed while the GPU starts stay.
+let typed=false;for(const t of ['input','change'])box.addEventListener(t,()=>{typed=true},true);
+async function probe(){try{if(!gpuReady&&await engineRealGPU()){await openGPU();gpuReady=true;if(!typed&&D&&!busy&&!liveDirty&&!running()&&!live)reset();describe()}}catch{gpuReady=false}}
 // One session per run. Without a working GPU the run moves to the CPU, on the same grid.
 async function session(p,model,options){try{const g=await openGPU();return model.c33?await volumeElasticSession(g,p,model):await volumeGPUSession(g,p,model,options)}catch(e){if(/Invalid (velocity|elastic)/.test(e.message))throw e;return {failed:e.message}}}
 const onCPU=(p,q)=>{const c=volumePlan({...q,limits:null,threads:cpuCount(),grid:p});c.vmax=p.vmax;return c};
@@ -312,7 +314,7 @@ for(const id of ['w3Mode','w3Physics','w3Device'])$(id).addEventListener('input'
 $('w3Form').addEventListener('input',describe);for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 $('w3Segy').onclick=()=>imaging()?segyImage():segy();$('w3Movie').onclick=movie;$('w3Png').onclick=()=>$('w3Cube').toBlob(b=>download(imaging()?'image-3d.png':'wavefield-3d.png',[b],'image/png'));
 box.addEventListener('close',()=>{play(false);if(running())stop()});new ResizeObserver(()=>draw()).observe(box);
-return {open(){if(!box.open)box.showModal();probe();if(D&&!busy&&!liveDirty&&seen!==D.c){seen=D.c;if(live&&live.s.c!==D.c){live=result=image=null;views()}reset()}say('');choices();imageNote();buttons();describe();draw()},get result(){return result},get live(){return live},get image(){return image},panels:output,get state(){return result?.records?.[shown]?result.s.c===D?.c?'current':'old':'none'},
+return {open(){if(!box.open){box.showModal();typed=false}probe();if(D&&!busy&&!liveDirty&&seen!==D.c){seen=D.c;if(live&&live.s.c!==D.c){live=result=image=null;views()}reset()}say('');choices();imageNote();buttons();describe();draw()},get result(){return result},get live(){return live},get image(){return image},panels:output,get state(){return result?.records?.[shown]?result.s.c===D?.c?'current':'old':'none'},
  controls:()=>[{name:'Show',options:[['x','Along X'],['y','Along Y'],['both','Both ways'],['map','Slice']],get:()=>mainWay,set:v=>{mainWay=v}},...(image?['w3Mode2']:[]),...(!imaging()&&result?.s.shots.length>1?[...($('w3Sort').value==='shot'?['w3Which']:[]),'w3Sort']:[]),...(result?.s.elastic&&!imaging()?['w3Part']:[]),...(imaging()||mainWay==='map'?['w3Frame']:[])],
  marks(){if(!result||imaging()||result.s.zero||mainWay!=='x')return null;const {s}=result,p=s.plan,q=s.shots[shown];return q?{sources:[{x:s.x0+q.x*p.hx,z:0}],receivers:Array.from(s.rx,x=>({x:s.x0+x*p.hx,z:0}))}:null}};
 })();

@@ -72,7 +72,7 @@ function engineWavelet(c,threshold=.01,limit=0,eps=0){
 // Layer boundaries, interval velocities and reflection coefficients at any position, x and y in bins.
 // They are those of the convolutional method. Grids are interpolated linearly between bins.
 function engineColumn(c,x,y,constant=false){
- const angles=c.angleStack==='On'&&(c.modelMethod==='psf'||c.modelMethod==='ermmig'),pp=(v1,s1,r1,v2,s2,r2)=>angleStackMean(c,a=>elasticCoefficients(v1,s1,r1,v2,s2,r2,a)).pp;
+ const angles=!!c.angleStack&&c.angleStack!=='Off'&&(c.modelMethod==='psf'||c.modelMethod==='ermmig'),pp=(v1,s1,r1,v2,s2,r2)=>angleStackMean(c,a=>elasticCoefficients(v1,s1,r1,v2,s2,r2,a)).pp;
  const z=[],v=[],r=[],push=(depth,above,coefficient)=>{z.push(depth);v.push(above);r.push(coefficient);};
  x=Math.max(0,Math.min(c.nx-1,x));y=Math.max(0,Math.min(c.ny-1,y));
  if(c.importGrid){

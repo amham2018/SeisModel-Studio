@@ -1,5 +1,15 @@
 # Changelog
 
+## v11.3.0 — Elastic method, converted waves and AVO sections
+
+- New method, **Elastic layered response**: P and S waves in the layers below every trace at the incidence angles you choose. Exact reflection coefficients, conversions, transmission losses and internal multiples with their own moveout. Time or depth, with Q, water layer and free surface.
+- **Converted-wave (PS) sections**, in P-wave time to compare with PP, or in converted-wave time.
+- **Intercept, gradient and A + B sections** for the 1D, PSF, migrated and elastic methods.
+- The Method window **previews every method on the line before Apply**. Runs longer than a few seconds show their time instead.
+- The window lists **what the section holds and what it leaves out**: multiples, conversions, diffractions, migration effects and more.
+- Four new setups under **Start from**: elastic far angles, converted waves, AVO intercept and AVO gradient. **Compare methods** includes the elastic method.
+- Fixed: in the 3D wave window, values typed while the graphics card started could be replaced by automatic ones.
+
 ## v11.2.0 — Results in the main window
 
 - When a field survey, wave-equation shots, 3D waves, a prestack line or a reservoir run is ready, its window closes and the result fills the seismic panel of the main window, beside the earth model.

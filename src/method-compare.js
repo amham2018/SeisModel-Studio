@@ -1,7 +1,7 @@
 // Several modelling methods on one line of the generated model, side by side.
 const studioMethodCompare=(()=>{
 'use strict';
-const box=$('methodCompare'),names={convolution:'1D convolution',...engineNames},kind=m=>engineUnmigrated(m)?'Unmigrated':'Migrated position',order=['convolution','reflectivity','psf','ermmig','oneway','kirchhoff','erm'],L=54,T=20,B=30,GAP=12;
+const box=$('methodCompare'),names={convolution:'1D convolution',...engineNames},kind=m=>engineUnmigrated(m)?'Unmigrated':'Migrated position',order=['convolution','reflectivity','elastic','psf','ermmig','oneway','kirchhoff','erm'],L=54,T=20,B=30,GAP=12;
 let runs=[],owner=null,job=0,view={x:0,y:0,zx:1,zy:1},boxes=[],fields={},palette='',level=1,shape={cols:1,rows:1};
 const chosen=()=>[...box.querySelectorAll('#mcList input:checked')].map(n=>n.value),say=t=>$('mcStatus').textContent=t;
 // The settings of the generated section, for another method.
@@ -70,6 +70,6 @@ $('mcPng').onclick=()=>$('mcPlot').toBlob(b=>download('method-comparison.png',[b
 $('mcCsv').onclick=()=>{const ref=reference(),rows=['method,section,reference,correlation,misfit_percent,amplitude_ratio,seconds'];for(const q of runs){const n=kind(q.method)===kind(ref.method)?numbers(q.a,ref.a):null;rows.push([names[q.method],kind(q.method),names[ref.method],...(n?[n.r.toFixed(4),(100*n.misfit).toFixed(2),n.ratio.toFixed(4)]:['','','']),q.seconds.toFixed(2)].join(','))}download('method-comparison.csv',[rows.join('\n')+'\n'],'text/csv')};
 for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 box.addEventListener('close',()=>{if(!$('mcStop').hidden)stop()});new ResizeObserver(()=>{if(box.open)draw()}).observe($('mcPlot'));
-return {open(){if(owner!==D){runs=[];owner=D;fields={};view={x:0,y:0,zx:1,zy:1}}if(D){$('mcLine').min=D.c.il;$('mcLine').value=D.c.il+Math.min(D.c.ny-1,Math.max(0,num('iy')||0))*D.c.step;$('mcLine').step=D.c.step}if(!box.open)box.showModal();list();table();draw();$('mcNote').textContent='Uses the settings of the generated section. Each method keeps its own options from the Method window. Migrated and unmigrated sections are different data and are not compared by numbers.';say(D?'':'Generate a model first.')},get runs(){return runs}};
+return {open(){if(owner!==D){runs=[];owner=D;fields={};view={x:0,y:0,zx:1,zy:1}}if(D){$('mcLine').min=D.c.il;$('mcLine').value=D.c.il+Math.min(D.c.ny-1,Math.max(0,num('iy')||0))*D.c.step;$('mcLine').step=D.c.step}if(!box.open)box.showModal();list();table();draw();$('mcNote').textContent='Uses the settings of the generated section. Each method keeps its own options from the Method window. Migrated and unmigrated sections are different data and are not compared by numbers.';say(D?'':'Generate a model first.')},get runs(){return runs},line:model};
 })();
 window.studioMethodCompare=studioMethodCompare;

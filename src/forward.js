@@ -2,6 +2,7 @@
 function engineLibrary(){
 @@SEIS_INCLUDE:src/forward-core.js@@
 @@SEIS_INCLUDE:src/forward-options.js@@
+@@SEIS_INCLUDE:src/forward-elastic.js@@
 @@SEIS_INCLUDE:src/forward-run.js@@
 return {engineNames,engineUnmigrated,engineLine,engineEikonal,engineOptions,enginePlan,engineCompute,engineJob,engineCache,engineBackgroundKey,engineReadKernels,engineOperator,engineWavelet,engineLineFor,engineNodes,engineHalfVelocity,engineERMSource,engineResample,engineCalibrate};
 }
@@ -50,16 +51,18 @@ async function generateEngine(c,arr,cancelled,progress){
  finally{clearInterval(timer);studioPerf.workers=0;studioPerf.workerLimit=0;studioPerf.workerBytes=0;engineSummary();}
 }
 // Settings checked before a run.
-const engineFields=['engineThreshold','engineLateral','engineVertical','enginePeriod','engineRatio','engineStations','enginePoints','engineCourant','engineAccuracy','engineDensity','engineHigh','engineAngle','engineSmooth','enginePad','engineDims','engineOrder','enginePML','engineBackend','engineBase','engineMigration','psfKernel','psfTilt','psfEdge','psfSize','psfBlur','kirOblique','kirSpread','rfMultiples','rfTransmission','rfSurface','rfSeabed','migVelocity','migSmooth','migAngle','migSpacing','migNoise','migRecord'];
+const engineFields=['engineThreshold','engineLateral','engineVertical','enginePeriod','engineRatio','engineStations','enginePoints','engineCourant','engineAccuracy','engineDensity','engineHigh','engineAngle','engineSmooth','enginePad','engineDims','engineOrder','enginePML','engineBackend','engineBase','engineMigration','psfKernel','psfTilt','psfEdge','psfSize','psfBlur','kirOblique','kirSpread','elWave','elTime','elConversions','rfMultiples','rfTransmission','rfSurface','rfSeabed','migVelocity','migSmooth','migAngle','migSpacing','migNoise','migRecord'];
 function engineValidate(c){
- if(c.angleStack==='On'&&engineStacks(c.modelMethod)&&!(c.angleFrom>=0&&c.angleTo<=60&&c.angleFrom<=c.angleTo))throw Error('Check the angle stack: angles from 0 to 60°, smallest first.');
+ const stack=c.angleStack&&c.angleStack!=='Off'&&engineStacks(c.modelMethod);if(c.modelMethod==='elastic'&&c.elWave==='PS'){if(c.angleStack!=='On')throw Error('Converted waves need an angle: they vanish at vertical incidence. Set Section to Angle stack.');if(!(c.angleTo>0))throw Error('Converted waves vanish at 0°. Choose a larger angle.');}
+ if(stack&&c.angleStack!=='On'&&!(c.angleTo-c.angleFrom>=5))throw Error('Intercept and gradient need a range of at least 5°.');
+ if(stack&&!(c.angleFrom>=0&&c.angleTo<=60&&c.angleFrom<=c.angleTo))throw Error('Check the angle stack: angles from 0 to 60°, smallest first.');
  if(!engineNames[c.modelMethod])return;
  for(const id of engineFields){const n=$(id);if(n.type==='number'&&(!n.value||!n.checkValidity()))throw Error('Check '+n.labels[0].textContent+': '+n.min+' to '+n.max+'.');if(n.dataset.low&&+n.value>0&&+n.value<+n.dataset.low)throw Error('Check '+n.labels[0].textContent+': 0, or '+n.dataset.low+' to '+n.max+'.');}
  if(engineUnmigrated(c.modelMethod)){c.stage='Unmigrated zero-offset';if(c.domain==='Depth')throw Error('An unmigrated zero-offset section has no depth axis. Set Vertical domain to Time, or choose Exploding reflector + migration.');}
- else c.stage=c.modelMethod==='reflectivity'?'1D layered response':c.modelMethod==='psf'?'Approximate migrated':c.domain==='Depth'?'Depth migrated':c.engineMigration==='kirchhoff'?'Time migrated':'Depth migrated, vertical time';
+ else c.stage=c.modelMethod==='elastic'?(c.elWave==='PS'?'Converted-wave layered response'+(c.elTime==='PS'&&c.domain!=='Depth'?', PS time':''):'Elastic layered response'):c.modelMethod==='reflectivity'?'1D layered response':c.modelMethod==='psf'?'Approximate migrated':c.domain==='Depth'?'Depth migrated':c.engineMigration==='kirchhoff'?'Time migrated':'Depth migrated, vertical time';
 }
 // Methods whose reflection coefficients can be those of an angle stack.
-const engineStacks=m=>m==='convolution'||m==='psf'||m==='ermmig';
+const engineStacks=m=>m==='convolution'||m==='psf'||m==='ermmig'||m==='elastic';
 const engineTimer={value:0};
 function engineUI(){
  const m=val('modelMethod'),box=$('enginePanel');box.hidden=!engineNames[m];
@@ -67,8 +70,8 @@ function engineUI(){
  for(const n of document.querySelectorAll('#enginePanel [data-for],#engineAdvanced [data-for]'))n.hidden=!n.dataset.for.split(' ').some(k=>active.has(k));
  $('engineDimsBox').hidden=val('dim')!=='3D'||!(m==='oneway'||m==='ermmig'&&base==='oneway'&&val('engineMigration')==='oneway');
  for(const n of document.querySelectorAll('#enginePanel [data-mirror],#engineAdvanced [data-mirror]'))if(document.activeElement!==n)n.value=$(n.dataset.mirror).value;
- $('methodStack').hidden=!engineStacks(m);for(const n of document.querySelectorAll('[data-stack]'))n.hidden=val('angleStack')!=='On';for(const n of document.querySelectorAll('[data-loss]'))n.hidden=val('rfMultiples')!=='None';
- const text={reflectivity:'Exact response of the layers below every trace: primaries, all internal multiples and transmission losses, with an optional free surface. Vertical paths, no diffractions or dips.',psf:'Migrated section. Each reflection is imaged with a point response that follows local velocity, dip, frequency and Q. The responses are analytical unless you choose modelled ones.',kirchhoff:'Unmigrated zero-offset section. First-arrival times from an eikonal solver, single scattering. No multiples, later arrivals or shadow-zone energy.',erm:'Unmigrated zero-offset section from the full acoustic wave equation at half velocity. The most complete engine and the slowest.',oneway:'Unmigrated zero-offset section by phase-shift extrapolation. Includes diffractions, focusing and later arrivals. Beds steeper than the aperture, turning waves and backscatter are left out.',ermmig:'Models a zero-offset section, then migrates it. '+(num('migVelocity')===100&&!num('migSmooth')?'Both steps use the same velocity.':'The migration velocity differs from the true one.')};
+ $('methodStack').hidden=!engineStacks(m);for(const n of document.querySelectorAll('[data-stack]'))n.hidden=val('angleStack')==='Off';for(const n of document.querySelectorAll('[data-ps]'))n.hidden=val('elWave')!=='PS'||val('domain')==='Depth';for(const n of document.querySelectorAll('[data-loss]'))n.hidden=m==='elastic'||val('rfMultiples')!=='None';
+ const text={elastic:'P and S waves in the layers below every trace, at the incidence angles you choose: exact reflection coefficients, conversions, transmission losses and internal multiples with their own moveout. Records P waves or converted waves. Flat layers below each trace, no diffractions.',reflectivity:'Exact response of the layers below every trace: primaries, all internal multiples and transmission losses, with an optional free surface. Vertical paths, no diffractions or dips.',psf:'Migrated section. Each reflection is imaged with a point response that follows local velocity, dip, frequency and Q. The responses are analytical unless you choose modelled ones.',kirchhoff:'Unmigrated zero-offset section. First-arrival times from an eikonal solver, single scattering. No multiples, later arrivals or shadow-zone energy.',erm:'Unmigrated zero-offset section from the full acoustic wave equation at half velocity. The most complete engine and the slowest.',oneway:'Unmigrated zero-offset section by phase-shift extrapolation. Includes diffractions, focusing and later arrivals. Beds steeper than the aperture, turning waves and backscatter are left out.',ermmig:'Models a zero-offset section, then migrates it. '+(num('migVelocity')===100&&!num('migSmooth')?'Both steps use the same velocity.':'The migration velocity differs from the true one.')};
  $('engineNote').textContent=text[m]||'';clearTimeout(engineTimer.value);engineTimer.value=setTimeout(engineSummary,250);
 }
 const engineSkipped=c=>['ghost','receiverGhost','multiples','internalMultiples','converted','waterMultiple','diffStrength','gasStrength','karstStrength','impStrength','swings','geoTransmission','geoTail','geoShadow','geoScatter'].some(k=>Number(c[k])>0||c[k]===true||c[k]==='On')?' Ghosts, multiples, converted waves and event-based geological effects are set but do not apply to this method.':'';

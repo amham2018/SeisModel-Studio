@@ -6,6 +6,7 @@
 |---|---|---|---|---|
 | Conventional 1D convolution | Migrated, time or depth | Vertical traces, no lateral resolution limit | 1 | Quick checks, thin beds, flat geology. The default, unchanged |
 | Full 1D reflectivity | Migrated positions, time or depth | Exact layered response of every trace: internal multiples, transmission losses, optional free surface | Low | Multiples, thin-layer tuning, well-tie studies |
+| Elastic layered response | Migrated positions, time or depth | P and S waves in the layers of every trace at chosen angles: exact coefficients, conversions, transmission losses and internal multiples | Low to medium | AVO, far angles with multiples, converted-wave (PS) sections |
 | Adaptive 2D/3D PSF | Migrated, time or depth | Local point response that follows velocity, dip limit, frequency and Q | Low | **Recommended** fast migrated section |
 | Exploding reflector + migration | Time or depth migrated | Zero-offset modelling, then PSPI, phase-shift, Kirchhoff or reverse-time migration | Medium to high | Migration effects, aperture, salt flanks, reference images |
 | Eikonal / zero-offset Kirchhoff | Unmigrated, time | First-arrival rays and single scattering | Medium | Diffractions and bow ties, ray-based studies |
@@ -38,9 +39,27 @@ with *τ* the two-way time of the layer and *U′* the response from below. This
 - Paths are vertical. There are no diffractions, and dipping beds sit at their true positions.
 - The depth section is the time trace stretched with the true velocity, so multiples appear at false depths.
 
+## Elastic layered response
+
+Every trace is the plane-wave response of the layers below it, for P and vertically polarised S waves. The 2 × 2 reflection matrix **R** follows from the deepest interface to the surface:
+
+***R** = r + t′ X t,  X = R′ (I − r′ R′)⁻¹,  R′ = E R₋ E*,  E = diag(exp(−iωη_P h), exp(−iωη_S h)),  η = √(1/v² − p²)
+
+with *r, t* the exact displacement coefficients for waves from above and *r′, t′* for waves from below.
+
+- **Section → Angle stack** sets the incidence angles. At every time the ray parameter is *p = sin θ / v*, with *v* the mean velocity over the 300 ms above. Each trace is modelled for 6, 10 or 16 values of *p* (Fast, Balanced, Accurate), flattened along the primary reflections and combined.
+- Primaries sit at their zero-offset time or depth. Multiples and conversions keep their residual moveout, and the wavelet stretches with angle, as in processed gathers.
+- **Converted wave (PS)** goes down as P and comes up as S. In water it is recorded on the seabed. The section can use P-wave time, to compare with PP, or converted-wave time.
+- **Conversions on the way: Off** keeps P waves only, with the same coefficients.
+- Angles fade out before the critical angle of the fastest layer above.
+- For S waves, 1/Q is that of pure shear loss: *Q_S = 4/3 (V_S/V_P)² Q_P*.
+- **Free-surface multiples** act on P waves. Layers are flat below each trace, so there are no diffractions.
+
+Checks (`tests/elastic-layers.mjs`): the coefficients agree with a separate 4 × 4 solution and conserve energy to 1e-9 at 0 to 88°, including angles past the critical one. At vertical incidence the method equals full 1D reflectivity. Amplitudes of one bed at 10 to 40° are within 0.1 % of the exact coefficients.
+
 ## Angle stacks
 
-Convolution, PSF and exploding reflector + migration can replace the normal-incidence coefficient of each interface with the mean Zoeppritz PP coefficient of five incidence angles between **From** and **To**. Angles beyond the critical angle are left out. The Vs of the model is used. Angles are those at the interface. Offset-dependent stretch, traveltime and spreading are not modelled. Prestack gathers cover those.
+Convolution, PSF and exploding reflector + migration can replace the normal-incidence coefficient of each interface with the mean Zoeppritz PP coefficient of five incidence angles between **From** and **To**. Angles beyond the critical angle are left out. **Intercept A**, **Gradient B** and **A + B** fit *R = A + B sin²θ* to the same coefficients and make sections of the result. The Vs of the model is used. Angles are those at the interface. Offset-dependent stretch, traveltime and spreading are not modelled. Prestack gathers cover those.
 
 ## Adaptive PSF
 

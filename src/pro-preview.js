@@ -7,7 +7,7 @@ const views=new Map(),css=n=>getComputedStyle(n);
 // Windows that draw the seismic themselves start with the panel closed. The others start with it open.
 const windows={waveSetup:1,methodSetup:1,geologyBuilder:1,fxLab:1,traceInspector:1,surveyDesigner:1,tuneDialog:1,transformLab:0,waveLab:0,waveVolume:0,scienceLab:0,modelLab:0,wellTie:0,quality:0,qStudy:0,runComparison:0,geoQC:0,regionalMapDialog:0,volumeView:0};
 // Settings that a window has not applied yet. They are modelled on the displayed line only.
-const drafts=new Set(['waveSetup','geologyBuilder']),quick=c=>c.modelMethod==='convolution';
+const drafts=new Set(['waveSetup','geologyBuilder','methodSetup']),quick=c=>c.modelMethod==='convolution';
 
 function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  const bar=w.querySelector(':scope>.pro-win'),tools=bar.querySelector('.pro-win-tools'),pane=make('div',{className:'pro-preview',hidden:true}),state={x:0,y:0,zx:1,zy:1};
@@ -59,7 +59,14 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  // Unapplied settings: model the displayed line in short steps so that typing stays smooth.
  const later=()=>{if(!drafts.has(w.id)||!active()||busy)return;clearTimeout(wait);wait=setTimeout(modelDraft,220)};
  async function modelDraft(){
-  const id=++run,p=line();if(!p||!active())return;let c;try{c=config(true);effectsConfig(c);waveValidate(c);if(quick(c)){if(c.regional&&D.c.regional){c.maxDepth=D.c.maxDepth;c.regional.qc=D.c.regional.qc;if(c.domain!=='Depth')c.ns=regionalTimeSamples(c)}else c.maxDepth=await modelBottomAsync(c,liveRevision);if(id!==run||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;validate(c)}}catch{if(id===run){draft=null;queue()}return}
+  const id=++run,p=line();if(!p||!active())return;let c;try{c=config(true);effectsConfig(c);waveValidate(c);if(quick(c)||engineNames[c.modelMethod]){if(c.regional&&D.c.regional){c.maxDepth=D.c.maxDepth;c.regional.qc=D.c.regional.qc;if(c.domain!=='Depth')c.ns=regionalTimeSamples(c)}else c.maxDepth=await modelBottomAsync(c,liveRevision);if(id!==run||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;validate(c)}}catch(e){if(id===run){draft=w.id==='methodSetup'?{error:e.message}:null;queue()}return}
+  // The forward engines model the displayed inline, when that takes a few seconds at most.
+  if(engineNames[c.modelMethod]&&!p.cross&&c.nx===p.c.nx&&c.ny===p.c.ny)try{
+   if(['Modelled','Loaded'].includes(c.psfKernel))c.psfKernel='Band-limited';Object.assign(c,{engineBackend:'CPU',engineDims:'Each inline'});const plan=forwardEngines.enginePlan(c,undefined,cpuCount()),seconds=plan.seconds/(c.ny||1);
+   if(seconds>8){draft={blocked:true,text:'About '+Math.round(seconds)+' s for this line. Press Apply to model it.'};queue();return}
+   draft={...(draft?.a?draft:{}),busy:true};queue();const a=await studioMethodCompare.line(c,p.at,()=>id!==run||!active()||busy,()=>{});if(!a||id!==run)return;let peak=0;for(const v of a)peak=Math.max(peak,Math.abs(v));const vp=new Map(),scale=c.domain==='Depth'?c.dz:c.dt/1000;
+   draft={a,c,w:p.w,h:c.ns,at:p.at,cross:false,peak,vp:(i,j)=>{let q=vp.get(i);if(!q)vp.set(i,q=overlayVelocityColumn(c,i,p.at));return overlayVelocityAt(q,j*scale,c.domain==='Depth')}};queue();return;
+  }catch(e){if(id!==run)return;draft={error:e.message};queue();return}
   if(!quick(c)||c.nx!==p.c.nx||c.ny!==p.c.ny){draft={blocked:true};queue();return}
   try{
    draft={busy:true,...(draft?.a?draft:{})};draft.busy=true;queue();const a=new Float32Array(p.w*c.ns),peak={v:0};
@@ -77,7 +84,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  function current(){const p=line();if(!p)return null;if(held&&same(first,p))return {...p,get:(i,j)=>first.a[i*p.h+j],label:'Before'};if(draft?.a&&draft.at===p.at&&draft.cross===p.cross){const d=draft;return {...p,c:d.c,h:d.h,get:(i,j)=>d.a[i*d.h+j],vp:d.vp,peak:d.peak,y:j=>j*verticalStep(d.c),label:'Preview of these settings'}}return {...p,label:''}}
  function paint(){
   const p=current();title.textContent=p?p.plane:'No seismic yet';before.disabled=!p||!same(first,line())||first.arr===line().arr&&!draft?.a;
-  note.textContent=!p?'Press Generate to model the section.':draft?.busy?'Updating…':busy||liveDirty&&canLiveUpdate()?'Updating…':draft?.error||(draft?.blocked?'This method previews after Apply.':p.label||(liveDirty?'Press Generate to update.':['methodSetup','fxLab','surveyDesigner','tuneDialog'].includes(w.id)?'Updates after Apply.':''));
+  note.textContent=!p?'Press Generate to model the section.':draft?.busy?'Updating…':busy||liveDirty&&canLiveUpdate()?'Updating…':draft?.error||(draft?.blocked?draft.text||'This method previews after Apply.':p.label||(liveDirty?'Press Generate to update.':['methodSetup','fxLab','surveyDesigner','tuneDialog'].includes(w.id)?'Updates after Apply.':''));
   if(document.activeElement!==gain)gain.value=val('gain');gain.title='Display gain '+val('gain')+'×';
   if(!p)return;labels.seismic.textContent='Seismic';labels.velocity.textContent='Vp, 1.5–5.5 km/s';
   for(const k of ['seismic','velocity'])if(shown[k])plot(plots[k],p,k);

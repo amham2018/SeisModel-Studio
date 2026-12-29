@@ -86,6 +86,10 @@ const methodPresets={
  'Interpretation section':{modelMethod:'psf',engineDensity:'Model'},
  'Internal multiples':{modelMethod:'reflectivity',engineDensity:'Model'},
  'Marine multiples, free surface':{modelMethod:'reflectivity',engineDensity:'Model',rfSurface:95,rfSeabed:'On'},
+ 'Elastic far angles, all multiples':{modelMethod:'elastic',engineDensity:'Model',angleStack:'On',angleFrom:20,angleTo:35},
+ 'Converted waves (PS), 10–30°':{modelMethod:'elastic',engineDensity:'Model',elWave:'PS',angleStack:'On',angleFrom:10,angleTo:30},
+ 'AVO intercept, 0–30°':{modelMethod:'psf',engineDensity:'Model',angleStack:'Intercept',angleFrom:0,angleTo:30},
+ 'AVO gradient, 0–30°':{modelMethod:'psf',engineDensity:'Model',angleStack:'Gradient',angleFrom:0,angleTo:30},
  'Near angle stack, 5–15°':{modelMethod:'psf',engineDensity:'Model',angleStack:'On',angleFrom:5,angleTo:15},
  'Far angle stack, 25–35°':{modelMethod:'psf',engineDensity:'Model',angleStack:'On',angleFrom:25,angleTo:35},
  'Unmigrated, with diffractions':{modelMethod:'oneway',engineDensity:'Model'},
@@ -95,14 +99,30 @@ const methodPresets={
  'Reference image, reverse time':{modelMethod:'ermmig',engineDensity:'Model',engineBase:'erm',engineMigration:'rtm'}
 };
 const methodNames={convolution:'Conventional 1D convolution',ray:'Ray tracing',eikonal:'Eikonal / fast sweeping',fmm:'Eikonal / fast marching',dijkstra:'Dijkstra / shortest paths'};
+// What a section made with these settings holds, and what it leaves out.
+function methodHolds(c){
+ const m=c.modelMethod,ray=['ray','eikonal','fmm','dijkstra'].includes(m),layered=m==='reflectivity'||m==='elastic',wave=m==='erm'||m==='ermmig'&&c.engineBase==='erm',on=v=>Number(v)>0,stack=c.angleStack&&c.angleStack!=='Off'&&engineStacks(m);
+ return [
+  ['Primary reflections',true],
+  ['Amplitude change with angle',stack||m==='convolution'&&c.elasticMode==='zoeppritz'||ray],
+  ['Internal multiples',layered&&c.rfMultiples!=='None'||wave||m==='convolution'&&on(c.internalMultiples)],
+  ['Free-surface multiples',layered&&on(c.rfSurface)&&c.elWave!=='PS'||m==='reflectivity'&&on(c.rfSurface)||m==='convolution'&&on(c.multiples)],
+  ['Transmission losses',m==='elastic'||m==='reflectivity'&&(c.rfMultiples!=='None'||c.rfTransmission!=='Off')||wave],
+  ['Converted waves',m==='elastic'&&(c.elWave==='PS'||stack&&c.elConversions!=='Off')||m==='convolution'&&!!c.converted],
+  ['Diffractions and bow ties',engineUnmigrated(m)],
+  ['Limited dip and lateral resolution',m==='psf'||m==='ermmig'],
+  ['Migration artefacts',m==='ermmig'],
+  ['Absorption (Q)',on(c.qFactor)]];
+}
 function paintMethodSetup(error){
  const m=val('modelMethod');$('methodSetupTitle').textContent='Method — '+(engineNames[m]||methodNames[m]);$('engineAdvanced').hidden=!engineNames[m];$('methodSetup').querySelector('.setupReset').hidden=!engineNames[m]&&m!=='convolution';
- $('methodSetupText').textContent=engineNames[m]?'Estimates for the settings in this window.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Full 1D reflectivity adds exact internal multiples and transmission losses. Use the Wavelet window for the signature and Effects for ghosts, multiples and lateral smoothing.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
+ $('methodSetupText').textContent=engineNames[m]?'What this section holds, and estimates for these settings.':m==='convolution'?'Each trace is the sum of its reflections convolved with the wavelet. There is no grid, aperture or migration to set. Full 1D reflectivity adds exact internal multiples and transmission losses. Use the Wavelet window for the signature and Effects for ghosts, multiples and lateral smoothing.':'Traces reflected rays through the overburden and stacks them at migrated positions. More angles, stations and smaller cells improve accuracy and take longer.';
+ {let c=null;try{c=config(true)}catch{}$('methodHolds').replaceChildren(...(c?methodHolds(c):[]).map(([t,yes])=>{const n=document.createElement('li');n.textContent=t;n.className=yes?'':'no';n.setAttribute('aria-label',t+(yes?': yes':': no'));return n;}));}
  const rows=[];let note='';
  if(engineNames[m]&&!error)try{
   const c=engineTrial(),p=forwardEngines.enginePlan(c,undefined,cpuCount()),g=p.g,w=forwardEngines.engineWavelet(c,p.o.threshold,p.o.high);
   rows.push(['Modelled band',w.low.toFixed(1)+'–'+w.high.toFixed(1)+' Hz'],['Velocity range',p.s.vmin.toFixed(0)+'–'+p.s.vmax.toFixed(0)+' m/s'],['Lateral resolution, about',(p.s.vmin/(4*effectFreq(c)*Math.sin(p.o.angle*Math.PI/180))).toFixed(0)+' m']);
-  if(p.reflectivity)rows.splice(2,1,['Interfaces, up to',String(p.layers)],['Frequencies',String(p.nf)]);
+  if(p.reflectivity)rows.splice(2,1,['Interfaces, up to',String(p.layers)],['Frequencies',String(p.nf)],...(p.elastic?[['Plane waves per trace',String(p.waves)]]:[]));
   else if(g)rows.push(['Grid',g.nx+(g.ny>1?' × '+g.ny:'')+' × '+g.nz],['Node spacing',g.hx.toFixed(1)+' × '+g.dz.toFixed(1)+' m'],['Record',(p.record*1000).toFixed(0)+' ms'],...(p.model==='oneway'?[['Frequencies',String(p.nf)]]:[]));else rows.push(['Lateral node spacing',p.grid.hx.toFixed(1)+' m'],['Patches',String(p.patches.length)]);
   if(p.erm)rows.push(['Finite-difference cell',p.erm.h.toFixed(2)+' m'],['Finite-difference cells',(p.erm.cells/1e6).toFixed(2)+' million'],['Time step',(p.erm.dt*1000).toFixed(3)+' ms'],['Time steps',String(p.erm.nt)],['Points per shortest wavelength',p.erm.points.toFixed(1)]);
   rows.push(['Memory, estimated',Math.max(1,Math.round(p.bytes/1048576))+' MiB'],['CPU time, estimated',p.seconds<1?'under 1 s':p.seconds<90?Math.round(p.seconds)+' s':Math.round(p.seconds/60)+' min']);note=p.notes.join(' ')+engineSkipped(c);
@@ -120,7 +140,7 @@ function engineTrial(){const c=config(true);c.maxDepth=D?D.c.maxDepth:3000;if(c.
   paint:paintMethodSetup,check:()=>{if(engineNames[val('modelMethod')])engineTrial();else engineValidate({modelMethod:val('modelMethod'),angleStack:val('angleStack'),angleFrom:num('angleFrom'),angleTo:num('angleTo')});},reset:list=>{defaults(list.filter(n=>n.closest('#engineAdvanced,#methodStack')));engineUI();}});
  for(const name of Object.keys(methodPresets))$('methodSetupPreset').add(new Option(name,name));
  $('methodSetupPreset').onchange=()=>{const p=methodPresets[val('methodSetupPreset')];if(!p)return;for(const [k,v] of Object.entries({...engineDefaults,...p}))$(k).value=String(v);$('modelMethod').dispatchEvent(new Event('change'));$('methodStackRange').value='';engineUI();method.refresh();};
- $('methodStackRange').onchange=()=>{const a=val('methodStackRange').split(',');if(a[1]){$('angleFrom').value=a[0];$('angleTo').value=a[1];method.refresh();}};for(const id of ['angleFrom','angleTo'])$(id).addEventListener('input',()=>{$('methodStackRange').value='';});for(const id of ['angleStack','rfMultiples'])$(id).addEventListener('change',engineUI);
+ $('methodStackRange').onchange=()=>{const a=val('methodStackRange').split(',');if(a[1]){$('angleFrom').value=a[0];$('angleTo').value=a[1];method.refresh();}};for(const id of ['angleFrom','angleTo'])$(id).addEventListener('input',()=>{$('methodStackRange').value='';});for(const id of ['angleStack','rfMultiples','elWave'])$(id).addEventListener('change',engineUI);
  $('methodCompareOpen').onclick=()=>studioMethodCompare.open();
  $('waveSetupOpen').onclick=()=>{$('waveSetupPreset').value='';wave.open();};$('methodSetupOpen').onclick=()=>{$('methodSetupPreset').value='';$('methodStackRange').value='';method.open();};
  for(const name of Object.keys(sourcePresets))$('waveSetupPreset').add(new Option(name,name));
