@@ -1,5 +1,16 @@
 # Changelog
 
+## v10.38.0 — Ocean-bottom nodes and repeated surveys
+
+- **Field survey** has ocean-bottom nodes: node and shot grids, farthest offset, hydrophone or vertical component, clock errors, and SEG-Y sorted by node.
+- Node traces use the shorter way up to the seabed, for times and for the place where they reflect. Water repeats follow the free-surface series of each component.
+- **Repeat** records a second survey over the same rock, or over the reservoir at a date of the last run. Shots and receivers miss their first places, and feathering, water velocity, tide, weathered layer and noise change.
+- The reservoir window has **Shoot field surveys**, which opens both dates.
+- View the first survey, the repeat or the difference. **Stacked line** adds every trace that reflects on a line, marks the reservoir, and gives the NRMS above it and in it.
+- Several files are saved together into one folder. Files that are there already are kept.
+- The incidence angle at a reflector now uses the velocity just above it. Reflection strengths at far offsets change slightly.
+- Checked against exact ray times to nodes, their reflection points, and the strengths of the water repeats.
+
 ## v10.37.0 — Whole field surveys
 
 - **Modelling → Field survey** is a new window. It lays out a towed streamer or land survey over the model, shows its fold, and records every shot.

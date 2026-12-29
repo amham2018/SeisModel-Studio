@@ -34,7 +34,7 @@ function start(){
  worker.onmessage=({data})=>{if('v' in data){$('rvProgress').value=data.v;return}end();if(data.error){say(data.error,true);return}
   if(D?.c!==c){say('The model changed during the run. Run again.',true);return}
   run={m,o,own,c,r:data.r,plan:plan2,seconds:(performance.now()-from)/1000};owner=D;lines=null;$('rvDate').max=run.r.frames.length-1;$('rvDate').value=run.r.frames.length-1;$('rvDate').disabled=false;
-  const well=run.r.inj||run.r.pro;$('rvLine').max=Math.max(0,c.ny-1);$('rvLine').value=c.ny>1?Math.round((well[1]+.5)*m.dy/c.dy):0;for(const id of ['rvVolumes','rvApply','rvCsv','rvPng'])$(id).disabled=false;
+  const well=run.r.inj||run.r.pro;$('rvLine').max=Math.max(0,c.ny-1);$('rvLine').value=c.ny>1?Math.round((well[1]+.5)*m.dy/c.dy):0;for(const id of ['rvVolumes','rvField','rvApply','rvCsv','rvPng'])$(id).disabled=false;
   say(fmt(m.nx*m.ny*m.nz,6)+' cells in '+run.seconds.toFixed(1)+' s.');seismic()};
  worker.postMessage({m,o:own});
 }
@@ -122,14 +122,14 @@ function volumes(){if(!run||owner!==D)return;if(!at()){say('Choose a later date 
 function table(){const {r,plan}=run,rows=[['years','injected_m3','produced_'+r.fluid.toLowerCase().replace('₂','2')+'_m3','produced_water_m3','in_place_m3','left_the_model_m3','highest_pressure_change_MPa','producer_pressure_change_MPa','water_cut'],...r.log.map(a=>[a.t,a.injected,a.oil,a.water,a.stored,a.left,a.rise/1e6,a.fall/1e6,a.cut].map(v=>+v.toPrecision(7)))];download('reservoir.csv',[rows.map(a=>a.join(',')).join('\n')+'\n'],'text/csv')}
 function picture(){const list=['rvMap','rvFlow','rvCurve','rvOne','rvTwo','rvDiff'].map($),w=Math.max(...list.map(c=>c.width)),h=Math.max(...list.map(c=>c.height)),cv=document.createElement('canvas');cv.width=3*w;cv.height=2*h;const g=cv.getContext('2d');g.fillStyle=css('--bg')||'#fff';g.fillRect(0,0,cv.width,cv.height);list.forEach((c,i)=>g.drawImage(c,(i%3)*w,Math.floor(i/3)*h));cv.toBlob(b=>download('reservoir.png',[b],'image/png'))}
 function open(){
- if(!box.open)box.showModal();const c=model();if(c&&owner!==D){run=lines=null;for(const id of ['rvVolumes','rvApply','rvCsv','rvPng','rvDate'])$(id).disabled=true;const has=geologyHistory.on(c)&&geologyHistory.model({...c,geoHistory:JSON.stringify(events(c))}).events.some(a=>a.strata);$('rvRocks').value=has?'Simulated deposits':'Layers';$('rvMineral').value=37;if(!has){$('rvLayer').value=$('rvLast').value=Math.min(c.layers.length,Math.max(2,Math.ceil(c.layers.length/2)))}say('')}
+ if(!box.open)box.showModal();const c=model();if(c&&owner!==D){run=lines=null;for(const id of ['rvVolumes','rvField','rvApply','rvCsv','rvPng','rvDate'])$(id).disabled=true;const has=geologyHistory.on(c)&&geologyHistory.model({...c,geoHistory:JSON.stringify(events(c))}).events.some(a=>a.strata);$('rvRocks').value=has?'Simulated deposits':'Layers';$('rvMineral').value=37;if(!has){$('rvLayer').value=$('rvLast').value=Math.min(c.layers.length,Math.max(2,Math.ceil(c.layers.length/2)))}say('')}
  plan();draw();
 }
 $('rvForm').onsubmit=e=>{e.preventDefault();start()};$('rvStop').onclick=()=>stop();$('rvClose').onclick=()=>box.close();box.addEventListener('close',()=>{turn++;if(worker)stop()});
 $('rvForm').addEventListener('change',e=>{plan();if(['rvMixing','rvMineral','rvStress','rvScale'].includes(e.target.id))seismic();if(e.target.id==='rvNoise')draw()});
 $('rvDate').oninput=$('rvLine').oninput=()=>seismic();$('rvShow').onchange=draw;
 $('rvMap').onclick=e=>{const f=geo.rvMap;if(!run||!f||worker)return;const b=$('rvMap').getBoundingClientRect(),x=clip(100*(e.clientX-b.left-f.L)/f.W,0,100),y=clip(100*(e.clientY-b.top-f.T)/f.H,0,100),who=run.plan.produce&&(e.shiftKey||!run.plan.inject)?'rvP':'rvI';$(who+'x').value=x.toFixed(1);if(run.m.ny>1)$(who+'y').value=y.toFixed(1);say((who==='rvP'?'Producer':'Injector')+' moved. Press Run reservoir.')};
-$('rvApply').onclick=apply;$('rvVolumes').onclick=volumes;$('rvCsv').onclick=table;$('rvPng').onclick=picture;
+$('rvApply').onclick=apply;$('rvVolumes').onclick=volumes;$('rvField').onclick=()=>{if(!run||owner!==D)return;if(!at()){say('Choose a later date first.',true);return}const n=at();box.close();studioFieldSurvey.open(n)};$('rvCsv').onclick=table;$('rvPng').onclick=picture;
 new ResizeObserver(()=>draw()).observe($('rvGrid'));document.addEventListener('studio-draw',()=>{if(box.open){plan();draw()}});
 return {open,get run(){return run},get lines(){return lines},pair,dated};
 })();

@@ -1,11 +1,11 @@
 # SeisModel Studio — development roadmap
 
-## After v10.37
+## After v10.38
 
 | Priority | Next development |
 |---|---|
-| 1 | More deposits: shoreface, tidal and wind-blown sands |
-| 2 | Field surveys with ocean-bottom nodes, and repeated surveys over a reservoir |
+| 1 | A main window with its own layout |
+| 2 | More deposits: shoreface, tidal and wind-blown sands |
 | 3 | Several wells per reservoir run, and overburden that stretches above a depleted reservoir |
 
 The sections below are the history of earlier versions.
