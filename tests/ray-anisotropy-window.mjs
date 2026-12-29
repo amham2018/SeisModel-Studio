@@ -20,7 +20,7 @@ try{
  const set=v=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){$(k).value=x;$(k).dispatchEvent(new Event('change',{bubbles:true}));}},v);
  await set({anisoMode:'TTI',anisoSource:'Uniform',anisoEps:.2,anisoDelta:.08,domain:'Depth'});
  for(const m of ['ray','eikonal','fmm','dijkstra']){
-  await set({modelMethod:m});await p.evaluate(()=>generate());await p.waitForFunction(m=>!busy&&!liveDirty&&D?.c.modelMethod===m&&D.c.anisoMode==='TTI',m);
+  await set({modelMethod:m});await p.evaluate(()=>{generate();});await p.waitForFunction(m=>!busy&&!liveDirty&&D?.c.modelMethod===m&&D.c.anisoMode==='TTI',m);
   const q=await p.evaluate(async()=>{const c=config(),start=Math.floor(c.nx/2),end=start+3,want=traceBlock(c,start,end),worker=new Worker(URL.createObjectURL(new Blob([workerSource()]))),block=await new Promise((ok,no)=>{worker.onmessage=e=>ok(e.data);worker.onerror=e=>no(Error(e.message));worker.postMessage({c,start,end});});worker.terminate();const got=new Float32Array(block.buffer);const o=overlayPaths(D.c,Math.round(num('rayBin')*(D.c.nx-1)/100),0);return {same:got.length===want.length&&got.some(Boolean)&&got.every((v,i)=>v===want[i]&&Number.isFinite(v)),pairs:o.pairs.length};});
   assert(q.same,m+' worker');assert(q.pairs>0,m+' overlay');console.log(m+' section, '+q.pairs+' pairs shown');
  }
