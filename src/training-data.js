@@ -104,8 +104,8 @@ const studioTraining=(()=>{
  }
  // ── Rock labels ──
  const rockClasses=['Water','Layered beds','Sand','Mud','Carbonate','Coal','Salt','Igneous rock or basement','Channel, delta or other body'],fluidTypes=['fluid','state','plume','leak'];
- const bodyClass={diapir:6,pillow:6,minibasins:6,sheet:6,sills:7,dykes:7,sdr:7,volcano:7,basement:7,platform:4,reefs:4,unconformity:1,markers:1};
- const depositClass=(a)=>{const f=geologyHistory.strata.facies[a.facies];return f.name==='Coal'?5:f.lime?4:a.clay<=.4?2:3;};
+ const bodyClass={diapir:6,pillow:6,minibasins:6,sheet:6,sills:7,dykes:7,sdr:7,volcano:7,basement:7,platform:4,reefs:4,injectites:2,unconformity:1,markers:1};
+ const depositClass=(a)=>{const f=geologyHistory.strata.facies[a.facies];return f.name==='Coal'?5:['Rock salt','Gypsum'].includes(f.name)?6:f.lime?4:a.clay<=.4?2:3;};
  // Rock class, deposit (1 = first of the list of deposits) and fluid of every sample. Fluids are found against the same rock without its fluid events.
  async function deposits(c,{line=null,tick=null}={}){
   if(c.importGrid)return null;

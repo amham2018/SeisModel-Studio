@@ -1,4 +1,4 @@
-# SeisModel Studio 11.7.0
+# SeisModel Studio 11.8.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -275,9 +275,15 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Geological history
 
-**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 20 scenarios or add any of 54 events. See [events, order and limits](GEOLOGY.md#geological-history).
+**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 23 scenarios or add any of 59 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](GEOLOGY.md#geological-history).
 
-**Simulated deposition** builds beds by running the process through time: meandering rivers, a delta with sea-level cycles, a coast with barrier islands, tidal channels, climbing desert dunes, a deep-water fan, or a carbonate platform that grows with light. Every bed gets facies, clay and porosity, and from them density, Vp and Vs. Faults, folds, salt, sills and fluids then act on these beds like on any other rock. See [how the simulations work](GEOLOGY.md#simulated-deposition).
+**Traps** finds where a reservoir closes, down to the spill point, and fills it with gas, oil or CO₂. **Another like this** gives a new model of the same kind of geology.
+
+![Geology builder with a glaciated shelf: tunnel valleys and push ridges, the list of events and the seismic](docs/v10/geology-ice.png)
+
+![Traps of a faulted dome in 3D: the depth map of the reservoir with closures in green](docs/v10/geology-traps.png)
+
+**Simulated deposition** builds beds by running the process through time: meandering rivers, a delta with sea-level cycles, a coast with barrier islands, tidal channels, climbing desert dunes, a deep-water fan, a carbonate platform that grows with light, ice sheets with tunnel valleys, or a rift lake that dries out to salt. Every bed gets facies, clay and porosity, and from them density, Vp and Vs. Faults, folds, salt, sills and fluids then act on these beds like on any other rock. See [how the simulations work](GEOLOGY.md#simulated-deposition).
 
 ![Rivers simulated through time in the geology builder: a depth slice of channel sands, levees and mud plugs, and the seismic of the faulted dome above them](docs/v10/simulated-rivers.png)
 
@@ -682,7 +688,7 @@ The tectonic inversion example after **Use in my model**: the beds that filled t
 ![Training data window with six examples from different geological scenarios and the rock class drawn over the seismic](docs/v10/training-data.png)
 
 1. Choose a **goal**, such as rock and salt, gas, impedance, velocity, relative age, noise removal or faults. It selects the files.
-2. Choose the **geology**: 20 geological scenarios that vary, random structures, both, variations of your own model, or your model with new noise only.
+2. Choose the **geology**: 23 geological scenarios that vary, random structures, both, variations of your own model, or your model with new noise only.
 3. **Show examples** draws the first models of the dataset with their labels. **Open this model** takes one to the main window.
 4. **Generate dataset** saves ZIP files, or choose **Generate into a folder** for large sets.
 

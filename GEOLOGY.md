@@ -27,13 +27,27 @@ Open **Effects → Geology → Geological history → Open geology builder**. Th
 | Folds & relief | Fold train, Dome or basin, Regional tilt, Irregular relief, Monocline |
 | Faults | Fault with slip and drag, Listric growth fault, Fault blocks, Relay ramp, Ramp-flat thrust, Imbricate thrust stack, Fault-propagation fold, Strike-slip flower structure, Tectonic inversion, Polygonal faults |
 | Salt & mobile shale | Diapir or salt wall, Salt pillow, Salt minibasins, Allochthonous salt sheet |
-| Erosion & deposition | Unconformity with new cover, Incised valley, Channel belt, Turbidite lobes, Prograding clinoforms, Sediment waves or drift, Cross-bedded dunes, Mass-transport complex, Marker beds, Pinch-out wedge |
-| Simulated deposition | Meandering rivers, Delta with sea-level cycles, Deep-water fan, Shoreface and barrier islands, Tidal channels and bars, Wind-blown dune field, Carbonate platform growth |
+| Erosion & deposition | Unconformity with new cover, Incised valley, Channel belt, Turbidite lobes, Prograding clinoforms, Sediment waves or drift, Cross-bedded dunes, Mass-transport complex, Marker beds, Pinch-out wedge, Sand injections |
+| Simulated deposition | Meandering rivers, Delta with sea-level cycles, Deep-water fan, Shoreface and barrier islands, Tidal channels and bars, Wind-blown dune field, Carbonate platform growth, Ice sheets and tunnel valleys, Rift lake that dries out |
 | Carbonates & karst | Carbonate platform, Pinnacle reefs, Paleocave collapse, Fault-zone alteration |
 | Igneous & basement | Sill complex, Dyke swarm, Seaward-dipping lavas, Buried volcano, Hydrothermal vents, Crystalline basement |
-| Fluids & rock properties | Oil and gas with flat contacts, CO₂ plume, Gas chimney, Gas hydrate and BSR, Fine layering, Sand and shale facies, Rock heterogeneity, Overpressure |
+| Fluids & rock properties | Oil and gas with flat contacts, CO₂ plume, Gas chimney, Gas hydrate and BSR, Fine layering, Sand and shale facies, Rock heterogeneity, Overpressure, Burial and uplift, Opal to quartz front |
 
-Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Inverted half-graben, Rivers over a faulted dome, Delta cut by growth faults, Deep-water fan pierced by salt, Barrier coast with a gas trap, Tidal estuary cut by faults, Desert dunes sealed by salt, Carbonate platform with intrusions, Rugged basement and buried hills.
+Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Inverted half-graben, Rivers over a faulted dome, Delta cut by growth faults, Deep-water fan pierced by salt, Barrier coast with a gas trap, Tidal estuary cut by faults, Desert dunes sealed by salt, Carbonate platform with intrusions, Rugged basement and buried hills, Glaciated shelf with tunnel valleys, Salt lake in a rift, Injected sands under an opal front.
+
+### Working in the window
+
+- **Click a rock** in the section to select the event that made it. The line below names the rock, its depth and its values.
+- **Play history** shows the earth after each event. The slider stops at any moment.
+- **Another like this** keeps the events and rocks, and changes shapes, sizes and places by up to 25%. Fluids go to the new traps.
+- **Checks** name events that change nothing, lie outside the survey, or are out of order, such as a fold after a flat contact. Most have a button that repairs them.
+- **Traps** finds closures of a layer or of simulated sands, and fills them.
+
+### Traps
+
+The top of the reservoir is followed from each crest downwards. A trap ends at its spill point, where the path first reaches the edge of the survey or a trap that is already open. Two crests inside one closure count as one trap. Across a fault the reservoir leaks only where its two sides face each other (Allan, 1989), or never if you choose **Always seal**. Where salt, erosion or an intrusion removes the reservoir, it ends and seals.
+
+**Fill** adds *Oil and gas with flat contacts* at the chosen share of the closure. The fluid lies above a level contact inside a circle around the trap, so a neighbour inside that circle can fill too. Every cover is taken as tight. In 2D a trap is closed only along the line. In 3D the search uses up to about 2,000 positions.
 
 ### How it works
 
@@ -65,10 +79,14 @@ These events run a process in 10 to 120 time steps on a map of up to 24,000 cell
 | Tidal channels and bars | Channel width falls inland by an exponential law, as measured in estuaries (Savenije, 2005). Channels swing sideways and leave bars with mud drapes. Flats fill up to high tide. |
 | Wind-blown dune field | Dunes move downwind while the ground rises. Each leaves a set of thickness spacing × rise ÷ migration (Rubin and Hunter, 1982). Wet periods lower the dunes and spread interdune beds. |
 | Carbonate platform growth | Growth = G · tanh(5 · exp(−0.1 · depth)), after Bosscher and Schlager (1992), up to sea level. Exposed limestone turns to karst. Slopes steeper than the limit shed debris. |
+| Ice sheets and tunnel valleys | Ice advances and melts back. Its thickness follows the plastic profile √(2τx/ρg) with τ = 50 kPa (Nye, 1952). Thicker ice cuts deeper and leaves less till. Meltwater under pressure cuts valleys whose floors rise and fall. They fill with sand, then mud. |
+| Rift lake that dries out | The lake area is inflow divided by evaporation, and swings with climate. The salt in the water is kept in balance. Gypsum forms at 3.5 times and rock salt at 10 times the concentration of the full lake, and both fill the lows to a level surface. |
 
-**Rock properties.** Porosity falls with depth: φ = 0.49 e^(−0.27 z) for sand and 0.63 e^(−0.51 z) for shale, z in km (Sclater and Christie, 1980), and 0.4173 e^(−z/2.498) for limestone (Schmoker and Halley, 1982). Clay between grains lowers it further. Vp = (1−φ)² Vm + φ Vf (Raymer, Hunt and Gardner, 1980). Vs follows Greenberg and Castagna (1992). Pores hold brine. **Deepest burial below present** compacts rock that was once deeper. **Porosity** scales the trend.
+**Rock properties.** Porosity falls with depth: φ = 0.49 e^(−0.27 z) for sand and 0.63 e^(−0.51 z) for shale, z in km (Sclater and Christie, 1980), and 0.4173 e^(−z/2.498) for limestone (Schmoker and Halley, 1982). Clay between grains lowers it further. Vp = (1−φ)² Vm + φ Vf (Raymer, Hunt and Gardner, 1980). Vs follows Greenberg and Castagna (1992). Pores hold brine. Till has 70% of the porosity, because ice pressed on it. Rock salt has 4500 m/s and 2.16 g/cm³. Gypsum turns to anhydrite below 1000 m. **Deepest burial below present** compacts rock that was once deeper. **Porosity** scales the trend.
 
 `node tests/stratigraphy.mjs` checks the beach profile, one shoreface sand per cycle, the width law of tidal channels, the thickness of dune sets, the sediment volume of every delta step, the front slope, the bend length, how evenly lobes fill the floor, one exposure per sea-level cycle, the rock laws, and the gas density in simulated sands.
+
+`node tests/geology-tools.mjs` checks the ice profile, one advance per cycle, valleys that are deepest inside and hold sand below mud, the balance of salt in the lake to 1 in 10⁹, uplift against the trends, a level opal front across dipping beds, and the angle of injected sands. For traps it compares the spill point of a tilted dome within 3 m, the area above a contact within 6%, and faults that seal or leak by their throw.
 
 Limits: the deposits replace the layers between their top and base. Older beds follow the first surface. The processes are simplified: they do not solve the flow of water, and the amounts are relative to the chosen thickness, not to years. Beds thinner than the depth step may be missed. Sizes finer than about 1/200 of the survey length are not resolved.
 

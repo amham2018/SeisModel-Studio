@@ -997,6 +997,7 @@ function palettePreview(){let cv=$('paletteBar'),ctx=cv.getContext('2d'),lut=pal
 @@SEIS_INCLUDE:src/wavelets.js@@
 @@SEIS_INCLUDE:src/wavelet-preview.js@@
 @@SEIS_INCLUDE:src/setup-windows.js@@
+@@SEIS_INCLUDE:src/geology-tools.js@@
 @@SEIS_INCLUDE:src/geology-builder.js@@
 function dimensionUI(){geometryUI();let two=val('dim')==='2D',viewTwo=two||(D&&D.c.dim==='2D');for(let k of ['ny','dy','ly']){$(k).disabled=two;$(k).parentElement.classList.toggle('disabled-field',two)}for(let k of ['ix','iy','slice']){$(k).disabled=!!viewTwo;$(k).parentElement.classList.toggle('disabled-field',!!viewTwo)}for(let o of $('display').options)if(['Crossline section','Time slice'].includes(o.value))o.disabled=!!viewTwo;if($('display').selectedOptions[0].disabled)$('display').value='Inline section';}
 for(let k of ['wave',...wavePreviewParameters])$(k).addEventListener('input',updateWave);for(let k of ['dim','lx','ly','dx','dy','il','xl','step','az','x0','y0','water'])$(k).addEventListener('change',()=>{dimensionUI();$('modelnote').textContent='Geometry changes pending. Regenerate model to update preview.';$('status').textContent='Geometry changed. Generate again.';});for(const k of ['lx','ly','dx','dy'])$(k).addEventListener('input',geometryUI);$('palette').addEventListener('input',palettePreview);updateWave();dimensionUI();palettePreview();

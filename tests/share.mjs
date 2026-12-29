@@ -33,7 +33,7 @@ async function links(){
  await p.click('#shCopyBib');await p.waitForFunction(()=>/BibTeX/.test($('shNote').textContent));assert((await p.evaluate(()=>navigator.clipboard.readText())).includes('version = {'+version+'}'));assert.deepEqual(errors,[]);await close();
 }
 async function examples(){
- const {p,close}=await open(),names=await p.evaluate(()=>[...studioShare.examples]);assert.equal(names.length,20);await close();
+ const {p,close}=await open(),names=await p.evaluate(()=>[...studioShare.examples]);assert.equal(names.length,23);await close();
  await Promise.all([names[1],names[9]].map(async([key,title])=>{const {p,errors,close}=await open('online.html?example='+key);await p.waitForFunction(t=>D?.c.geoHistory&&studioProjects.identity().projectName===t&&!busy&&!liveDirty,title);assert.equal(await p.evaluate(()=>D.c.structure),'Flat layers');assert.deepEqual(errors,[]);await close()}));
  // Every example opens through the same path.
  const all=await open();for(const [key,title] of names){await all.p.evaluate(k=>{history.replaceState(null,'','?example='+k);studioShare.arrive.example=false;return studioShare.arrive()},key);assert.equal(await all.p.evaluate(()=>studioProjects.identity().projectName),title,await all.p.textContent('#status'))}await all.close();

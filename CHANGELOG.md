@@ -1,5 +1,16 @@
 # Changelog
 
+## v11.8.0 — Ice, salt lakes and traps
+
+- **Trap finder** in the geology builder: closures of a layer or of simulated sands, their spill points, height and area. **Fill** puts gas, oil or CO₂ in them. In 3D a depth map shows them in green. Faults leak or seal by which rocks face each other.
+- **Two new simulated deposits**: ice sheets with tunnel valleys, and a rift lake that dries out to gypsum and rock salt.
+- **Three new events**: sand injections, burial and uplift, and an opal to quartz front.
+- **Play history** shows the earth after each event.
+- **Click a rock** to select the event that made it, and read its values under the pointer.
+- **Checks** find events that do nothing, lie outside the survey or are out of order, and repair them.
+- **Another like this** makes a new model of the same kind of geology, and moves the fluids to the new traps.
+- Three new scenarios: glaciated shelf, salt lake in a rift, and injected sands under an opal front.
+
 ## v11.7.0 — What the survey illuminates
 
 - **Point response from the survey** in the adaptive PSF method. Rays through your model find which dips the shots and receivers record. Salt shadows, weak ends of the line, gaps, steep beds that are missed and the longer wavelet of far offsets appear in the image.

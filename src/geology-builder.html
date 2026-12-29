@@ -3,6 +3,7 @@
 #geologyBuilder .setupMain{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
 #geologyBuilder form{height:92dvh}
 #geologyBuilder .setupMain{flex:1}
+#geoTraps .setupGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#geoTrapFind{width:auto;margin:8px 0 0}
 .geoAdd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .geoAdd button{width:auto;min-height:30px}
 #geoEvents{list-style:none;margin:8px 0 12px;padding:0;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:8px;max-height:34vh;overflow:auto}
@@ -14,10 +15,20 @@
 #geoEvents input{width:auto;margin:0}
 .geoViews{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;align-items:end;margin-bottom:8px}
 #geologyBuilder #geoView{height:auto;aspect-ratio:3/2;cursor:move;touch-action:none}
+.geoTime{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:6px 0;font-size:12px}
+.geoTime button{width:auto;min-height:26px;margin:0;padding:2px 12px}.geoTime input{margin:0;width:100%}
+#geoUnder{min-height:18px;font-size:12px;margin:4px 0}
+#geoVary{width:auto;margin:0}
+#geoChecks,#geoTraps{margin:12px 0 0;font-size:12px}
+#geoChecksList,#geoTrapList{list-style:none;margin:5px 0;padding:0;display:grid;gap:5px}
+#geoChecksList li,#geoTrapList li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;line-height:1.4}
+#geoTrapList li{grid-template-columns:minmax(0,1fr) auto}
+#geoChecksList li::before{content:"✓";font-weight:700;color:var(--accent,#0a6b45)}#geoChecksList li.warn::before{content:"!";color:#b45309}#geoChecksList li.note::before{content:"i";color:var(--muted)}
+#geoChecksList button,#geoTrapList button{width:auto;margin:0 0 0 8px;min-height:24px;padding:2px 9px;font-size:12px;white-space:nowrap}
 .geoOrder{font-size:12px;opacity:.8;margin:8px 0 0}
 </style>
 <dialog class="setupWindow" id="geologyBuilder" aria-labelledby="geologyBuilderTitle"><form novalidate><input id="geoHistory" type="hidden" value=""/>
-<div class="setupBar"><strong id="geologyBuilderTitle">Geology builder</strong><label>Start from <select id="geoScenario"><option value="">Choose a scenario…</option></select></label></div>
+<div class="setupBar"><strong id="geologyBuilderTitle">Geology builder</strong><label>Start from <select id="geoScenario"><option value="">Choose a scenario…</option></select></label><button type="button" id="geoVary" title="Same events with other shapes, sizes and places. Fluids go to the new traps.">Another like this</button></div>
 <div class="setupMain"><div>
 <div class="geoAdd"><label>New event<select id="geoType"></select></label><button type="button" id="geoAddEvent" data-ui-role="positive">Add event</button></div>
 <p id="geoTypeText"></p>
@@ -25,9 +36,13 @@
 <ol id="geoEvents" aria-label="Geological events, oldest first"></ol>
 <fieldset id="geoFieldsBox" hidden><legend id="geoFieldsTitle"></legend><p id="geoFieldsText"></p><div class="setupGrid" id="geoFields"></div></fieldset>
 </div><div>
-<div class="geoViews"><label>View<select id="geoViewMode"><option value="x">Section along inline</option><option value="y">Section across inlines</option><option value="z">Depth slice</option></select></label><label>Property<select id="geoViewProperty"><option value="v">Vp</option><option value="r">Density</option><option value="s">Vs</option><option value="facies">Facies (simulated)</option><option value="phi">Porosity (simulated)</option><option value="clay">Clay (simulated)</option></select></label><label><span id="geoViewLabel">Position (%)</span><input id="geoViewAt" type="range" min="0" max="100" step="1" value="50"/></label></div>
+<div class="geoViews"><label>View<select id="geoViewMode"><option value="x">Section along inline</option><option value="y">Section across inlines</option><option value="z">Depth slice</option><option value="m">Reservoir depth map</option></select></label><label>Property<select id="geoViewProperty"><option value="v">Vp</option><option value="r">Density</option><option value="s">Vs</option><option value="facies">Facies (simulated)</option><option value="phi">Porosity (simulated)</option><option value="clay">Clay (simulated)</option></select></label><label><span id="geoViewLabel">Position (%)</span><input id="geoViewAt" type="range" min="0" max="100" step="1" value="50"/></label></div>
 <canvas id="geoView" width="600" height="400" role="img" aria-label="Preview of the geological model"></canvas>
-<p id="geoViewNote" role="status"></p><p>Drag in the section to move the selected event. The body editor and Features are added after this history and are not drawn here.</p>
+<p id="geoUnder" role="status"></p>
+<div class="geoTime"><button type="button" id="geoPlay" title="Show the earth after each event">Play history</button><input id="geoWhen" type="range" min="0" max="0" step="1" value="0" aria-label="Show the earth after this event"/><output id="geoWhenText"></output></div>
+<p id="geoViewNote" role="status"></p><p>Click a rock to select the event that made it. Drag to move the selected event. The body editor and Features are added after this history and are not drawn here.</p>
+<div id="geoChecks" hidden><strong>Checks</strong><ul id="geoChecksList"></ul></div>
+<fieldset id="geoTraps"><legend>Traps</legend><p>Finds where the reservoir closes under a tight cover, and fills it down to the spill point.</p><div class="setupGrid"><label>Reservoir<select id="geoTrapRocks"><option>Layers</option><option>Simulated deposits</option></select></label><label>First layer<select id="geoTrapLayer"></select></label><label>Last layer<select id="geoTrapLast"></select></label><label>Faults<select id="geoTrapFaults"><option value="Facing">Leak where the reservoir faces itself</option><option value="Seal">Always seal</option></select></label><label>Fluid<select id="geoTrapFluid"><option>Gas</option><option>Oil</option><option value="Both">Gas over oil</option><option>CO₂</option></select></label><label>Fill (% of the closure)<input id="geoTrapShare" type="number" min="1" max="100" step="1" value="100"/></label></div><button type="button" id="geoTrapFind">Find traps</button><p id="geoTrapNote" role="status"></p><ol id="geoTrapList" aria-label="Traps, largest first"></ol></fieldset>
 </div></div>
 <p class="setupError" role="alert"></p>
 <div class="setupBar"><button type="button" class="setupReset">Remove all events</button><button type="button" class="setupCancel">Cancel</button><button type="submit" class="primary">Apply</button></div>

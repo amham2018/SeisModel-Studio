@@ -94,7 +94,7 @@ document.addEventListener('seismodel-generated',()=>{if(linkState.at){const c=D.
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pointCard.hidden&&!document.querySelector('dialog[open]')&&!menu.matches(':popover-open')&&tool==='select')hidePoint()});
 
 /* Geology added at a point. Values follow the usual defaults of the event; only its place is set. */
-const hereTypes=[['Salt dome','diapir'],['Fault','fault'],['Dome or trap','dome'],['River sands','rivers'],['Coastal sands','shore'],['Tidal sands','tidal'],['Desert dunes','erg'],['Delta','deltaic'],['Deep-water fan','fan'],['Carbonate platform','growth'],['Channel belt','channels'],['Incised valley','valley'],['Volcanic sill','sills'],['Slump','slump'],['Gas, flat contact','fluid'],['Erosion surface','unconformity']];
+const hereTypes=[['Salt dome','diapir'],['Fault','fault'],['Dome or trap','dome'],['River sands','rivers'],['Coastal sands','shore'],['Tidal sands','tidal'],['Desert dunes','erg'],['Delta','deltaic'],['Deep-water fan','fan'],['Carbonate platform','growth'],['Channel belt','channels'],['Incised valley','valley'],['Volcanic sill','sills'],['Slump','slump'],['Ice age deposits','glacial'],['Salt lake','lake'],['Sand injections','injectites'],['Gas, flat contact','fluid'],['Erosion surface','unconformity']];
 function chooseHere(p,f){
  const box=make('div',{className:'pt-pick'},...hereTypes.map(([label,type])=>make('button',{type:'button',textContent:label,onclick:()=>addHere(type,p,f)})));
  if(pointCard.hidden)showPoint(p,earth);const acts=pointCard.querySelector('.pt-acts');acts.replaceChildren(make('h3',{textContent:'Add here'}),box,make('button',{type:'button',className:'pt-back',textContent:'Back',onclick:()=>fillPoint()}));box.firstChild.focus();

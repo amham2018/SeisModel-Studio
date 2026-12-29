@@ -1,11 +1,11 @@
 # SeisModel Studio — development roadmap
 
-## After v11.7
+## After v11.8
 
 | Priority | Next development |
 |---|---|
 | 1 | Several wells per reservoir run, and overburden that stretches above a depleted reservoir |
-| 2 | Glacial deposits, and lakes that dry out |
+| 2 | Traps that fill from a source and spill from one to the next |
 
 The sections below are the history of earlier versions.
 

@@ -142,6 +142,12 @@ function geologyHistoryLibrary(){
   const s=seedOf(p,e);return {down:0,tint(q,o){if(o.k!==round(p.layer)-2)return;const t=o.t-p.first,i=floor(t/p.space);if(i<0||i>=p.count||t-i*p.space>=p.thick)return;if(p.gaps&&(noise(q.x/p.length,q.y/p.length,i*3.3,s)+1)/2<p.gaps/100)return;const k=o.k;fillRock(o,p);o.k=k;}};});
  add('wedge',g,'Pinch-out wedge','Bed that thins to nothing, for tuning and trap studies.',[X(),Y,AZ(0,'Direction of thinning (°)'),f('top','Top depth (m)',e=>round(.45*e.H),0,30000),f('thick','Largest thickness (m)',e=>round(.04*e.H),1,3000),f('long','Length to pinch-out (m)',e=>round(.4*e.L),10,2e5),f('wide','Width (m, 0 = endless)',0,0,2e5),f('dip','Dip of top (°)',0,-45,45),near('top',.88),QP],(p,e)=>{
   const F=frame(p,e),t=tan(p.dip*rad);return {down:0,fill(q,o){const u=F.u(q),a=.5-u/p.long;if(a<=0||a>1||p.wide&&abs(F.v(q))>p.wide/2)return false;const z=q.z-p.top-u*t;return z>=0&&z<p.thick*a&&fillRock(o,p);}};});
+ add('injectites',g,'Sand injections','Sand forced up into mud from a buried sand body: wings that climb from its edges, and thin steep dykes above it.',[X(),Y,AZ(),f('top','Top of the sand body (m)',e=>round(.42*e.H),1,30000),f('body','Thickness of the sand body (m)',e=>max(10,round(.035*e.H)),0,2000),f('radius','Radius of the sand body (m)',e=>round(.12*e.L),10,50000),f('ratio','Length / width',1.6,1,30),f('dip','Dip of the wings (°)',28,5,75),f('climb','Height of the wings (m)',e=>round(.09*e.H),0,3000),f('wing','Thickness of the wings (m)',e=>max(8,round(.01*e.H)),1,300),f('count','Dykes',5,0,40),SEED,rock('Sandstone'),QP],(p,e)=>{
+  const F=frame(p,e),s=seedOf(p,e),r=rng(s),t=tan(p.dip*rad),wide=p.radius/p.ratio,list=Array.from({length:round(p.count)},()=>({x:(1.5*r()-.75)*p.radius,a:(r()-.5)*1.1,h:p.climb*(.4+.7*r()),w:p.wing*(.4+.5*r()),y:(r()-.5)*wide,l:wide*(.3+.5*r())}));
+  return {down:0,fill(q,o){const z=q.z-p.top,u=F.u(q),v=F.v(q);if(z>p.body||z<-1.2*p.climb-p.wing)return false;const n=1+.18*noise(u/p.radius*2.2,v/p.radius*2.2,0,s),m=hypot(u/p.radius,v/wide)/n,out=(m-1)*min(p.radius,wide)*n;
+   if(z>=0&&m<1&&z<p.body*sqrt(1-m*m*.9))return fillRock(o,p);const rise=out*t,most=p.climb*(.75+.25*noise(u/p.radius*3,v/p.radius*3,4,s));
+   if(out>=0&&rise<most&&abs(-z-rise)<p.wing/2/cos(p.dip*rad)*(1-.5*rise/max(1,p.climb)))return fillRock(o,p);
+   for(const l of list)if(z<0&&-z<l.h&&abs(u-l.x+z*l.a+.3*l.w*noise(z/40,l.x,1,s))<l.w/2&&(!e.W||abs(v-l.y)<l.l))return fillRock(o,p);return false;}};});
 
  // ── Carbonates and karst ──
  g='Carbonates & karst';
@@ -174,6 +180,8 @@ function geologyHistoryLibrary(){
  simulated('tidal','Tidal channels and bars','Channels that widen towards the sea swing over tidal flats. Leaves bars with mud drapes, sand and mud flats and marsh coals.',[f('count','Channels',2,1,8),f('width','Channel width at the mouth (m)',e=>round(.12*e.L),10,50000),f('shrink','Distance over which the width falls to 37% (% of survey)',45,8,500),f('deep','Channel depth (m)',(e,p)=>max(4,round(.16*p.thick)),1,500),f('move','Sideways movement (% of a third of the width per step)',35,0,100),f('jumps','Jumps to a new course',4,0,40),f('sand','Sand in the channels (%)',85,20,100),f('drapes','Mud drapes (%)',45,0,100),WAVES(4,'Spring and neap cycles')]);
  simulated('erg','Wind-blown dune field','Dunes move downwind and climb over each other. Leaves cross-bedded sets between bounding surfaces, with interdune beds that are wetter in some periods.',[f('length','Dune spacing (m)',e=>round(.11*e.L),10,50000),f('high','Dune height (m)',(e,p)=>max(4,round(.17*p.thick)),1,500),f('move','Migration per step (% of the spacing)',22,2,60),f('bend','Curvature of the crests (%)',45,0,100),f('vary','Variation in height (%)',45,0,100),f('sand','Sand in the dunes (%)',95,40,100),WAVES(3,'Wet periods'),f('swing','Strength of the wet periods (%)',60,0,95)]);
  simulated('growth','Carbonate platform growth','Reefs and shoals grow with light and stop at sea level. Low sea level leaves karst, and the margins shed debris.',[f('style','Setting','Isolated platform',0,0,['Isolated platform','Shelf margin']),f('size','Width (% of survey)',50,10,95),f('growth','Growth rate (% of subsidence)',180,20,600),f('slope','Steepest slope (°)',25,3,50),WAVES(5),f('sea','Sea-level swing (m)',e=>max(3,round(.006*e.H)),0,150)]);
+ simulated('glacial','Ice sheets and tunnel valleys','Ice advances and melts back. Leaves till, push ridges, outwash sand and mud, and deep tunnel valleys filled in stages.',[f('reach','Reach of the ice (% of survey)',75,5,150),f('valleys','Tunnel valleys in each cycle',3,0,12),f('width','Valley width (m)',e=>round(.05*e.L),5,20000),f('deep','Valley depth (m)',(e,p)=>max(5,round(.42*p.thick)),0,2000),f('push','Height of push ridges (%)',60,0,200),f('scours','Iceberg marks per step',2,0,12),f('sand','Sand in the outwash (%)',88,20,100),WAVES(3,'Ice advances')]);
+ simulated('lake','Rift lake that dries out','A closed lake along a border fault grows and shrinks with climate. Leaves organic shale when full, and gypsum and rock salt when it dries out.',[f('full','Lake area when full (% of basin)',85,20,100),f('dry','Lake area when dry (% of basin)',12,2,100),f('salt','Salt supply (%)',50,0,100),f('fans','Deltas at the border fault',2,0,8),f('fan','Length of these deltas (% of survey)',22,2,70),f('sand','Sand in the deltas and beaches (%)',80,20,100),WAVES(3,'Wet and dry cycles')]);
 
  // ── Igneous and basement ──
  g='Igneous & basement';
@@ -231,6 +239,13 @@ function geologyHistoryLibrary(){
   const s=seedOf(p,e),w=2**-p.hurst,n=max(1,round((p.levels-1)/2));return {down:0,tint(q,o){if(p.layer&&o.k!==round(p.layer)-2)return;let x=q.x/p.rx,y=q.y/p.ry,z=q.z/p.rz,a=1,t=0,m=0;for(let i=0;i<4;i++){t+=a*noise(x,y,z,s+i*7919);m+=a*a;a*=w;x=2*x+3.7;y*=2;z=2*z+1.3;}const v=clamp(t/sqrt(m)/.45,-2.5,2.5);scale(o,p.std/100*2.5*round(v/2.5*n)/n);}};});
  add('pressure',g,'Overpressure','Velocity drop below an uneven top of overpressure.',[f('top','Top depth (m)',e=>round(.55*e.H),0,30000),f('ramp','Transition thickness (m)',e=>round(.06*e.H),1,3000),f('base','Base depth (m, 0 = none)',0,0,30000),f('soft','Vp reduction (%)',14,0,50),f('relief','Relief of the top (m)',e=>round(.04*e.H),0,3000),f('length','Relief length (m)',e=>round(.3*e.L),20,1e5),SEED],(p,e)=>{
   const s=seedOf(p,e);return {down:0,tint(q,o){if(o.k===-2||p.base&&q.z>p.base)return;const t=(q.z-p.top-p.relief*rough(q.x/p.length,q.y/p.length,0,s,2))/p.ramp;if(t<=0)return;const a=p.soft/100*min(6,floor(t*6)+1)/6;scale(o,-a,-.2*a,-1.3*a);}};});
+ // Rock keeps the compaction of its deepest burial. The change is the ratio of the published trends at both depths, in steps of 1%.
+ const trend=z=>{const a={},b={};strata.rock(a,strata.F.channel,1,z);strata.rock(b,strata.F.shale,0,z);return [(a.v+b.v)/2,(a.r+b.r)/2,(a.s+b.s)/2];};
+ add('uplift',g,'Burial and uplift','Rock that was once deeper stays compacted, so it is faster and denser than its present depth suggests.',[X(),Y,f('amount','Uplift and erosion (m)',e=>round(.25*e.H),0,6000),f('radius','Only within radius (m, 0 = everywhere)',0,0,1e6),f('layer','First layer affected (1 = uppermost, 0 = all)',0,0,200)],(p,e)=>{
+  const F=frame(p,e,0),kept=new Map(),step=max(20,e.H/16),at=(i,j)=>{const key=i*100+j;let r=kept.get(key);if(!r){const z=(i+.5)*step,a=trend(z),b=trend(z+p.amount*j/20);kept.set(key,r=a.map((v,n)=>round(100*b[n]/v)/100-1));}return r;};
+  return {down:0,tint(q,o){if(o.k===-2&&!(o.phi>0)||o.k>=0&&p.layer&&o.k<round(p.layer)-2||o.k===-1&&p.layer>1)return;const j=round(20*(p.radius?bell(hypot(F.u(q),F.v(q))/p.radius):1));if(!j)return;const [a,b,c]=at(max(0,floor(q.z/step)),j);scale(o,a,b,c);}};});
+ add('front',g,'Opal to quartz front','Silica-rich mud hardens at a temperature. The sharp front follows the seabed or the heat, and cuts across the beds.',[f('depth','Depth of the front (m)',e=>round(.22*e.H),5,10000),f('up','Vp increase below it (%)',18,0,80),f('dense','Density increase below it (%)',9,0,40),f('second','Second front below it (m, 0 = none)',e=>round(.12*e.H),0,10000),f('relief','Relief from uneven heat (m)',e=>round(.025*e.H),0,2000),f('length','Relief length (m)',e=>round(.4*e.L),20,1e5),f('layer','Only in layer (0 = all)',0,0,200),SEED],(p,e)=>{
+  const s=seedOf(p,e);return {down:0,tint(q,o){if(o.k===-2&&!(o.phi>0)||p.layer&&o.k!==round(p.layer)-2)return;const z=q.z-p.depth-p.relief*rough(q.x/p.length,q.y/p.length,0,s,2);if(z<0)return;const a=p.second&&z>=p.second?1.5:1;scale(o,a*p.up/100,a*p.dense/100,1.3*a*p.up/100);}};});
 
  // ── Evaluation ──
  const on=c=>!!c.geoHistory&&!c.importGrid&&!c.regional,models=new WeakMap();
@@ -268,7 +283,7 @@ function geologyHistoryLibrary(){
  function trace(m,x,y,z,o,home){
   const {events,q,saved}=m;q.x=x;q.y=y;q.z=z;let i=events.length-1;o.t=0;
   for(;i>=0;i--){const a=events[i];if(a.tint){const s=saved[i];s.x=q.x;s.y=q.y;s.z=q.z;}if(a.fill&&a.fill(q,o)){o.name=a.name;break;}a.map?.(q);}
-  if(i<0){original(m,q,o,home);o.name='';}
+  o.event=i;if(i<0){original(m,q,o,home);o.name='';}
   for(let j=i+1;j<events.length;j++)events[j].tint?.(saved[j],o);
   o.v=clamp(o.v,340,9000);o.r=clamp(o.r,.5,5);if(o.s>=o.v*.86)o.s=o.v*.8;return o;
  }
@@ -339,6 +354,9 @@ function geologyHistoryLibrary(){
   'Barrier coast with a gas trap':[['layering',{}],['shore',{top:H(.32),thick:H(.18),az:0}],['dome',{height:H(.06),rx:S(.24)}],['fluid',{rocks:'Simulated deposits',contact:H(.31),radius:S(.26),fluid:'Gas'}]],
   'Tidal estuary cut by faults':[['layering',{}],['tidal',{top:H(.3),thick:H(.16)}],['blocks',{style:'Steps',count:3,x:25,space:S(.24),slip:H(.03),dip:65}],['unconformity',{depth:H(.14),relief:H(.01)}]],
   'Desert dunes sealed by salt':[['layering',{}],['erg',{top:H(.46),thick:H(.2)}],['blocks',{style:'Domino',count:4,x:18,space:S(.2),slip:H(.05)}],['pillow',{base:H(.45),height:H(.1),rx:S(.2)}]],
+  'Glaciated shelf with tunnel valleys':[['layering',{}],['blocks',{count:4,slip:H(.05)}],['uplift',{amount:H(.2)}],['glacial',{top:H(.06),thick:H(.2)}]],
+  'Salt lake in a rift':[['layering',{}],['blocks',{style:'Domino',count:4,slip:H(.07)}],['lake',{top:H(.3),thick:H(.26)}],['fault',{x:74,slip:H(.03),dip:62}],['unconformity',{depth:H(.16),relief:H(.015)}]],
+  'Injected sands under an opal front':[['layering',{noise:3,contrast:-6}],['polygonal',{top:H(.2),base:H(.4),throw:H(.006)}],['injectites',{}],['front',{depth:H(.2)}],['relief',{amp:H(.01)}]],
   'Rugged basement and buried hills':[['layering',{}],['basement',{depth:H(.72),relief:H(.18)}],['dykes',{x:10,count:4,space:S(.2)}],['tilt',{dip:3}]]
  };
  // Later events can read the shape that earlier ones made: top(n) is the highest point of layer n near the middle.
