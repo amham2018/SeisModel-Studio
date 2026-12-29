@@ -1,4 +1,4 @@
-# SeisModel Studio 12.0.0
+# SeisModel Studio 12.1.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -13,6 +13,12 @@ The model stands in the main window beside its sections. Drag to turn it, use th
 Show it as a solid block, as beds and bodies, or as a volume with only the strongest events. Wells, shots and receivers stand in place.
 
 ![Beds as surfaces around a salt diapir, with seismic sections](docs/v10/space-beds.png)
+
+Cut a section between any points you click, or through the wells, and keep copies of sections to compare them. Click a bed or body for its depth, volume and velocity. **Measure** distances, look at the volume inside a box, save views, and record pictures or movies for a talk.
+
+![Sections between chosen points and a kept depth slice](docs/v10/space-sections.png)
+
+The memory budget goes up to 16 GiB. One volume can take about 8 GiB in most browsers.
 
 The geology builder and the pop-up windows have the same 3D view.
 

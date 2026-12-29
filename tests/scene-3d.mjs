@@ -47,6 +47,37 @@ const parts={
   await page.waitForFunction(()=>D&&!busy&&!liveDirty&&/diapir/.test(D.c.geoHistory));await ready();await page.evaluate(()=>studioSpace.view.set('block',false));
   await page.waitForFunction(()=>studioSpace.view.state.groups.some(g=>/diapir/i.test(g)));assert(await page.evaluate(()=>studioSpace.view.state.groups.filter(g=>/^Top of|^Seabed/.test(g)).length)>10);assert.deepEqual(errors,[]);
  },
+ async tools(){
+  const {page,errors,ready}=await open({...small,gain:1});await page.evaluate(()=>{studioSpace.open('space');for(const [k,v] of Object.entries({block:false,cut:false}))studioSpace.view.set(k,v);});await ready();
+  // The picture of a section holds the amplitudes themselves. A new gain keeps it.
+await page.evaluate(()=>{window.strong=(i,w,x,y)=>{const c=D.c,o=index(c,x,y,0)*c.ns,span=studioSpace.view.state.frame.nz-1;let bad=0,n=0;for(let j=0;j<i.height;j+=5){const a=Math.round(j/(i.height-1)*span),b=j<i.height-1?Math.round((j+1)/(i.height-1)*span):a+1;let top=0;for(let k=a;k<Math.min(b,c.ns);k++)top=Math.max(top,Math.abs(D.arr[o+k]));bad+=Math.abs(i.values[j*i.width+w])<top/D.peak-1e-5;n++;}return n>40?bad:1e6;};});
+  assert.equal(await page.evaluate(()=>{const S=studioSpace.view,i=S.scene.items.get('il').image,y=S.state.pos[1];let bad=i.width===D.c.nx?0:1e6;for(let x=0;x<D.c.nx;x+=7)bad+=strong(i,x,x,y);return bad;}),0);
+  assert(await page.evaluate(async()=>{const S=studioSpace.view,a=S.scene.items.get('il').image;set3({gain:2.5});await new Promise(r=>setTimeout(r,300));const b=S.scene.items.get('il');return a===b.image&&b.gain===2.5;}));
+  // A section between points takes the nearest traces, and stays when the others move.
+  await page.evaluate(()=>{const T=studioSpace.view.tools;T.along([[0,0],[3000,2000]],'Diagonal');T.keep(1);});
+  assert.equal(await page.evaluate(()=>{const S=studioSpace.view,l=S.tools.added[0].legs[0],i=S.scene.items.get(l.key).image,c=D.c;let bad=0;for(const u of [0,.25,.5,1]){const [x,y]=l.at(u),w=Math.round(u*(i.width-1)),[X,Y]=l.at(w/(i.width-1));bad+=strong(i,w,X,Y);if(u===1&&(x!==c.nx-1||y!==c.ny-1))bad++;}return bad+(S.tools.added.length!==2);}),0);
+  // The menu draws a section from clicks.
+  await page.evaluate(()=>{studioSpace.view.tools.added.forEach(s=>s.show=false);studioSpace.view.tools.redraw();studioSpace.view.set('layers',true);});const menu=page.locator('.scene-section .es-host').locator('select[aria-label="Add sections to the view"]');await menu.selectOption({label:'Section between points…'});
+  await page.mouse.click(...await page.evaluate(()=>at3([.3,.8,.03])));await page.mouse.dblclick(...await page.evaluate(()=>at3([.8,.8,.03])));await page.waitForFunction(()=>studioSpace.view.tools.added.length===3);
+  // Distances are those of the model.
+  await page.evaluate(()=>{const T=studioSpace.view.tools;T.measure();T.click({p:[100,200,300]});T.click({p:[400,600,1500]});});assert.match(await page.evaluate(()=>studioSpace.view.tools.ruler.text),/^1,300 m long, 500 m across, 1,200 m down, 67° from level/);await page.evaluate(()=>studioSpace.view.tools.escape());
+  // The box follows its handles.
+  await page.evaluate(()=>{for(const [k,v] of Object.entries({il:false,xl:false,box:[.2,.8,.2,.8,.1,.9],volume:true}))studioSpace.view.set(k,v);});await page.waitForFunction(()=>studioSpace.view.scene.items.get('volume'));
+  const a=await page.evaluate(()=>at3([.8,.5,.5])),z=await page.evaluate(()=>at3([.6,.5,.5]));await page.mouse.move(...a);await page.mouse.down();await page.mouse.move(...z,{steps:5});await page.mouse.up();
+  const box=await page.evaluate(()=>[studioSpace.view.state.box[1],studioSpace.view.scene.items.get('volume').hi[0]/3000]);assert(Math.abs(box[0]-.6)<.08&&Math.abs(box[1]-box[0])<1e-6,JSON.stringify(box));
+  // A saved view brings everything back. Pictures and movies are files.
+  await page.evaluate(()=>{const S=studioSpace.view;S.look(20,40);S.tools.saveView();S.set('volume',false);S.look(-90,10);S.tools.openView(JSON.parse(localStorage['seismodel.3d.v1']).views.at(-1));});await page.waitForFunction(()=>{const S=studioSpace.view;return S.state.volume&&Math.abs(S.scene.view.yaw-20)<.01&&Math.abs(S.scene.view.pitch-40)<.01;});
+  await page.evaluate(()=>studioSpace.view.set('volume',false));const save=page.locator('.scene-section .es-host').locator('select[aria-label="Save a picture or a movie"]'),[png]=await Promise.all([page.waitForEvent('download'),save.selectOption({label:'Picture'})]);assert.match(png.suggestedFilename(),/^SeisModel-3D-.*\.png$/);
+  const film=page.waitForEvent('download');await page.evaluate(()=>studioSpace.view.tools.movie('turn'));await page.waitForTimeout(1500);await page.evaluate(()=>studioSpace.view.tools.escape());assert.match((await film).suggestedFilename(),/\.(webm|mp4)$/);assert.deepEqual(errors,[]);
+ },
+ async large(){
+  // Long traces are drawn coarse from afar and from every sample close up. The volume is built without a pause.
+  const {page,errors}=await open(small);assert.equal(await page.evaluate(()=>$('studioMemoryBudget').value),'16');
+  await page.evaluate(()=>{studioSpace.open('space');const nx=400,ny=200,ns=4000,arr=new Float32Array(nx*ny*ns),t=Float32Array.from({length:ns},(_,k)=>k%50?0:1);for(let n=0;n<nx*ny;n++)arr.set(t,n*ns);D={...D,c:{...D.c,nx,ny,ns,dx:10,dy:10,dz:D.c.maxDepth/(ns-1)},arr,n:nx*ny,peak:1};for(const [id,v] of [['ix',nx],['iy',ny]]){$(id).max=v-1;$(id).value=v>>1}draw();studioSpace.view.set('block',false);studioSpace.view.look(0,8);});
+  await page.waitForTimeout(500);assert.deepEqual(await page.evaluate(()=>studioSpace.view.detail),[]);await page.evaluate(()=>{const S=studioSpace.view;S.set('xl',false);S.scene.view.zoom=14;S.scene.draw();});await page.waitForFunction(()=>studioSpace.view.detail.includes('il'));
+  assert(await page.evaluate(()=>{const S=studioSpace.view,n=S.scene.items.get('ilD').image,rows=S.scene.items.get('il').image.height;return n.height*14>1.5*rows&&Math.max(...n.values.slice(0,n.width*200))===1;}));
+  const long=await page.evaluate(async()=>{let long=0,l=performance.now(),on=true;(async()=>{while(on){await new Promise(r=>setTimeout(r));const t=performance.now();long=Math.max(long,t-l);l=t}})();const S=studioSpace.view;S.scene.view.zoom=1;S.set('volume',true);const t=performance.now();while(!S.scene.items.get('volume')&&performance.now()-t<20000)await new Promise(r=>setTimeout(r,10));on=false;return S.scene.items.get('volume')?long:Infinity;});assert(long<1500,'Longest pause '+long);assert.deepEqual(errors,[]);
+ },
  async windows(){
   const {page,errors}=await open(small);await page.evaluate(()=>{$('geologyOpen').click();const s=$('geoScenario');s.value=[...s.options].find(o=>/salt basin/i.test(o.text)).value;s.onchange();set3({geoViewMode:'b'});});
   await page.waitForFunction(()=>!$('geoSpace').hidden&&$('geoView').hidden&&$('geoSpace').querySelector('.es-canvas'));
@@ -55,4 +86,4 @@ const parts={
   await page.evaluate(()=>$('waveSetupOpen').click());await page.locator('#waveSetup .pro-win-show',{hasText:'3D'}).click();await page.waitForFunction(()=>{const c=document.querySelector('#waveSetup .es-canvas');return c?.clientHeight>120&&new Set(inks(c)).size>40;});assert.deepEqual(errors,[]);
  }
 };
-await Promise.all(Object.values(parts).map(f=>f()));await b.close();console.log('PASS 3D view: sections pulled in space, linked sections, beds, bodies, volume, time, geology builder and previews');
+const run=Object.values(parts);await Promise.all([0,1,2].map(async()=>{while(run.length)await run.shift()();}));await b.close();console.log('PASS 3D view: sections pulled in space, linked sections, beds, bodies, volume, time, added sections, distances, box, saved views, files, large data, geology builder and previews');

@@ -9,6 +9,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({acceptDownloads:true});
 await page.emulateMedia({reducedMotion:'reduce'}); // deterministic theme color checks, without transitional frames
+await page.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 await page.route('**/static.cloudflareinsights.com/**',r=>r.abort());

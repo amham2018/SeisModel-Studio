@@ -15,3 +15,7 @@ function studioTraceWorkerBytes(c) {
     const block = Math.max(1,Math.min(64,Math.floor(262144/c.ns)));
     return copies + (parallel ? count : 1)*(block*c.ns*4 + c.ns*16);
 }
+// One volume is one block of memory. Browsers limit the size of a block, whatever the budget.
+function studioVolumeArray(samples){try{return new Float32Array(samples)}catch{throw Error('The browser could not reserve '+(samples*4/1073741824).toFixed(1)+' GiB in one piece. Most browsers allow about 8 GiB for one volume, if that much is free. Use a smaller survey, a coarser sampling, or Large-volume mode, which writes straight to a file.')}}
+// The default is 16 GiB, and less on computers that report little memory.
+{const n=$('studioMemoryBudget'),has=Number(navigator.deviceMemory)||8;n.value=has>=8?'16':has>=4?'4':'2'}

@@ -45,7 +45,7 @@ function settings(){
  s.live=s.shots.map(q=>{const a=[];s.rx.forEach((i,b)=>s.ry.forEach((j,d)=>{if(!q||Math.hypot((i-q.x)*p.hx,(j-q.y)*p.hy)<=s.far+1e-6)a.push(b*s.ry.length+d)}));return Int32Array.from(a)});if(s.live.some(a=>!a.length))throw Error('A shot has no receiver within the largest offset.');
  const traces=s.traces=s.live.reduce((a,q)=>a+q.length,0);if(traces*p.ns*4*s.parts>1.5e9)throw Error('The records need '+(traces*p.ns*4*s.parts/1e9).toFixed(1)+' GB. Use fewer shots, a wider trace spacing or a smaller largest offset.');
  s.slices=s.shot?{x:s.shot.x,y:s.shot.y,z:p.nz>>1}:{x:p.nx>>1,y:p.ny>>1,z:p.nz>>1};// Shots run side by side where memory allows. Every team of workers takes one shot at a time.
- const budget=Number($('studioMemoryBudget').value)*1073741824*.7,store=traces*p.ns*4*s.parts+p.nx*p.ny*p.nz*((elastic?tilt?44:32:tilt?24:aniso?16:8)+(lossy?elastic?8:4:0))+FRAMES*4*3*65536;s.teams=1;s.bytes=(s.gpu?0:p.bytes)+store+s.live[0].length*p.ns*4;
+ const budget=Math.min(8,Number($('studioMemoryBudget').value))*1073741824*.7,store=traces*p.ns*4*s.parts+p.nx*p.ny*p.nz*((elastic?tilt?44:32:tilt?24:aniso?16:8)+(lossy?elastic?8:4:0))+FRAMES*4*3*65536;s.teams=1;s.bytes=(s.gpu?0:p.bytes)+store+s.live[0].length*p.ns*4;
  if(!s.gpu)for(let t=Math.min(shots,all);t>1;t--){const q=volumePlan({...request,threads:Math.floor(all/t)}),bytes=q.bytes*t+store+t*s.live[0].length*p.ns*4;if(bytes<budget){s.teams=t;s.plan=q;s.bytes=bytes;break}}
  return s;
 }

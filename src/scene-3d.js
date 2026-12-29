@@ -7,13 +7,14 @@ const HEAD='#version 300 es\nprecision highp float;precision highp int;precision
 const shaders={
  mesh:[`in vec3 aP;in vec3 aN;in vec2 aV;uniform mat4 uM;uniform vec3 uS;out vec3 vP;out vec3 vN;out vec2 vV;
 void main(){vP=aP;vN=aN/uS;vV=aV;gl_Position=uM*vec4(aP,1.);}`,
- `in vec3 vP;in vec3 vN;in vec2 vV;uniform int uMode;uniform vec4 uColor;uniform sampler2D uTex;uniform vec3 uEye,uLight,uLo,uHi,uS;uniform vec4 uMapU,uMapV;uniform vec3 uCutA,uCutB;uniform float uLines,uAlpha,uMatte;uniform bool uCut,uFlat;out vec4 o;
+ `in vec3 vP;in vec3 vN;in vec2 vV;uniform int uMode;uniform vec4 uColor;uniform sampler2D uTex,uLut;uniform float uGain;uniform vec3 uEye,uLight,uLo,uHi,uS;uniform vec4 uMapU,uMapV;uniform vec3 uCutA,uCutB;uniform float uLines,uAlpha,uMatte;uniform bool uCut,uFlat;out vec4 o;
 void main(){
  if(vV.y>.5)discard;
  if(any(lessThan(vP,uLo))||any(greaterThan(vP,uHi)))discard;
  if(uCut&&all(greaterThan(vP,uCutA))&&all(lessThan(vP,uCutB)))discard;
  vec3 c=uColor.rgb;
  if(uMode==1)c=texture(uTex,vec2(dot(vec4(vP,1.),uMapU),dot(vec4(vP,1.),uMapV))).rgb;
+ else if(uMode==3){float v=texture(uTex,vec2(dot(vec4(vP,1.),uMapU),dot(vec4(vP,1.),uMapV))).r*uGain;c=texture(uLut,vec2((clamp(v,-1.,1.)*.5+.5)*.996+.002,.5)).rgb;}
  else if(uMode==2)c=texture(uTex,vec2(clamp(vV.x,0.,1.)*.996+.002,.5)).rgb;
  if(!uFlat){
   vec3 n=normalize(vN),e=normalize((uEye-vP)*uS);if(dot(n,e)<0.)n=-n;
@@ -66,7 +67,7 @@ function gpu(){
  };
  for(const [name,src] of Object.entries(shaders)){let made;Object.defineProperty(programs,name,{get:()=>made||(made=build(name,src))})}
  const slow=/swiftshader|llvmpipe|software/i.test(String(gl.getParameter(gl.RENDERER))+(()=>{const e=gl.getExtension('WEBGL_debug_renderer_info');return e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):''})());
- G={cv,gl,programs,slow,aniso:gl.getExtension('EXT_texture_filter_anisotropic'),empty:gl.createVertexArray(),target:null};
+ G={cv,gl,programs,slow,aniso:gl.getExtension('EXT_texture_filter_anisotropic'),floats:!!gl.getExtension('EXT_color_buffer_float'),cube:gl.getParameter(gl.MAX_3D_TEXTURE_SIZE),luts:new Map(),empty:gl.createVertexArray(),target:null};
  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();G=null;for(const s of alive)s.lost()});
  return G;
 }
@@ -108,14 +109,16 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
    buffer(gl.ARRAY_BUFFER,new Float32Array([0,-1,1,-1,0,1,1,1]));const l=programs.line.at('aQ');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);it.count=n;gl.bindVertexArray(null)}
   if(it.kind==='point'){it.vao=gl.createVertexArray();gl.bindVertexArray(it.vao);buffer(gl.ARRAY_BUFFER,it.data);[['aP',3,0],['aC',4,12],['aW',1,28]].forEach(([a,n,o])=>{const l=programs.point.at(a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,32,o)});it.count=it.data.length/8;gl.bindVertexArray(null)}
   if(it.image){
-   const {width:w,height:h,data}=it.image;it.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,it.tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
-   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const fine=h>1&&!G.slow;if(fine)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,fine?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);if(fine&&G.aniso)gl.texParameterf(gl.TEXTURE_2D,G.aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);
+   const {width:w,height:h,data,values}=it.image;it.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,it.tex);if(values)gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,w,h,0,gl.RED,gl.FLOAT,values);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+   for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);const fine=h>1&&!G.slow&&(!values||G.floats);if(fine)gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,fine?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);if(fine&&G.aniso)gl.texParameterf(gl.TEXTURE_2D,G.aniso.TEXTURE_MAX_ANISOTROPY_EXT,8);
   }
   if(it.kind==='volume'){
    const [x,y,z]=it.dims;it.vol=gl.createTexture();gl.bindTexture(gl.TEXTURE_3D,it.vol);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage3D(gl.TEXTURE_3D,0,gl.R8,x,y,z,0,gl.RED,gl.UNSIGNED_BYTE,it.values);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
    for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T,gl.TEXTURE_WRAP_R])gl.texParameteri(gl.TEXTURE_3D,k,gl.CLAMP_TO_EDGE);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_3D,k,gl.LINEAR);it.done=[it.vol];
   }
  }
+ // Colour tables are shared by all pictures that use them.
+ function table(lut){const {gl,luts}=G;let t=luts.get(lut);if(!t){if(luts.size>15)for(const [k,v] of [...luts].slice(0,8)){gl.deleteTexture(v);luts.delete(k)}t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,lut.length/4,1,0,gl.RGBA,gl.UNSIGNED_BYTE,lut);for(const [k,v] of [[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,k,v);luts.set(lut,t)}return t}
  // Changes that keep the geometry only replace the properties of an item.
  function set(id,spec){
   const old=items.get(id);if(!spec){if(old){drop(old);items.delete(id);draw()}return}
@@ -130,9 +133,9 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
   const c=tex(gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE),d=tex(gl.DEPTH_COMPONENT24,gl.DEPTH_COMPONENT,gl.UNSIGNED_INT),f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,c,0);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,d,0);gl.bindFramebuffer(gl.FRAMEBUFFER,null);return G.target={w,h,f,c,d};
  }
  const m32=m=>new Float32Array(m);
- function render(moving){
+ function render(moving,sharp=0){
   const w0=canvas.clientWidth,h0=canvas.clientHeight;if(w0<20||h0<20)return;size=[w0,h0];const cam=camera();before(cam);const ctx=canvas.getContext('2d'),g=gpu(),list=[...items.values()].filter(i=>i.show),vol=list.some(i=>i.kind==='volume');
-  const full=Math.min(devicePixelRatio||1,2),ratio=vol&&(moving||g?.slow)?Math.min(full,g?.slow?moving?.3:.55:.8):g?.slow?1:full,w=Math.max(2,Math.round(w0*ratio)),h=Math.max(2,Math.round(h0*ratio)),W=Math.round(w0*full),H=Math.round(h0*full);
+  const full=sharp||Math.min(devicePixelRatio||1,2),ratio=sharp?full:vol&&(moving||g?.slow)?Math.min(full,g?.slow?moving?.3:.55:.8):g?.slow?1:full,w=Math.max(2,Math.round(w0*ratio)),h=Math.max(2,Math.round(h0*ratio)),W=Math.round(w0*full),H=Math.round(h0*full);
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}ctx.setTransform(1,0,0,1,0,0);
   const css=getComputedStyle(canvas),dark=document.documentElement.dataset.theme==='dark',back=ctx.createLinearGradient(0,0,0,H);const own=view.back;for(const [q,c] of own==='Black'?[[0,'#000'],[1,'#000']]:own==='White'?[[0,'#fff'],[1,'#fff']]:dark?[[0,'#2b333d'],[1,'#12161b']]:[[0,'#dfe6ec'],[1,'#fafbfc']])back.addColorStop(q,c);ctx.fillStyle=back;ctx.fillRect(0,0,W,H);
   if(!g){ctx.setTransform(full,0,0,full,0,0);ctx.fillStyle=css.color;ctx.font='13px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(failed,w0/2,h0/2);return}
@@ -143,7 +146,7 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
   const L=unit([0,1,2].map(i=>cam.back[i]*.75+cam.up[i]*.75-cam.right[i]*.45)),light=[L[0],L[2],-L[1]];
   const mesh=it=>{
    const {p,u}=programs.mesh;gl.useProgram(p);gl.uniformMatrix4fv(u.uM,false,m32(M));gl.uniform3fv(u.uS,cam.S);gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uLight,light);gl.uniform3fv(u.uLo,it.lo||box.lo.map((v,i)=>v-1e-3*(box.hi[i]-v)-1e-6));gl.uniform3fv(u.uHi,it.hi||box.hi.map((v,i)=>v+1e-3*(v-box.lo[i])+1e-6));
-   gl.uniform1i(u.uMode,it.map?1:it.tex?2:0);gl.uniform4fv(u.uColor,[...(it.color||[.7,.7,.7]),1]);if(it.map){gl.uniform4fv(u.uMapU,it.map[0]);gl.uniform4fv(u.uMapV,it.map[1])}if(it.tex){gl.bindTexture(gl.TEXTURE_2D,it.tex)}gl.uniform1i(u.uTex,0);
+   const byValue=!!it.image?.values;if(byValue){const t=table(it.lut);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u.uGain,it.gain??1)}gl.uniform1i(u.uLut,byValue?3:0);gl.uniform1i(u.uMode,byValue?3:it.map?1:it.tex?2:0);gl.uniform4fv(u.uColor,[...(it.color||[.7,.7,.7]),1]);if(it.map){gl.uniform4fv(u.uMapU,it.map[0]);gl.uniform4fv(u.uMapV,it.map[1])}if(it.tex){gl.bindTexture(gl.TEXTURE_2D,it.tex)}gl.uniform1i(u.uTex,0);
    gl.uniform1f(u.uLines,it.contour||0);gl.uniform1f(u.uAlpha,it.alpha);gl.uniform1i(u.uFlat,it.flat?1:0);gl.uniform1f(u.uMatte,it.matte?1:0);gl.uniform1i(u.uCut,it.cut?1:0);if(it.cut){gl.uniform3fv(u.uCutA,it.cut[0]);gl.uniform3fv(u.uCutB,it.cut[1])}
    gl.bindVertexArray(it.vao);if(it.lift){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(it.lift,it.lift)}
    if(it.alpha<1&&it.closed){gl.enable(gl.CULL_FACE);for(const f of [gl.FRONT,gl.BACK]){gl.cullFace(f);gl.drawElements(gl.TRIANGLES,it.count,gl.UNSIGNED_INT,0)}gl.disable(gl.CULL_FACE)}else gl.drawElements(gl.TRIANGLES,it.count,gl.UNSIGNED_INT,0);gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -153,7 +156,7 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
   const away=it=>{const p=it.at||box.lo.map((v,i)=>(v+box.hi[i])/2);return apply(M,p)[3]*1e3+apply(M,p)[2]};gl.depthMask(false);for(const it of list.filter(i=>i.kind==='mesh'&&i.alpha<1&&i.alpha>0).sort((a,b)=>away(b)-away(a)))mesh(it);gl.depthMask(true);
   if(t){
    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.DEPTH_TEST);gl.useProgram(programs.full.p);gl.bindVertexArray(g.empty);gl.bindTexture(gl.TEXTURE_2D,t.c);gl.uniform1i(programs.full.u.uTex,0);gl.drawArrays(gl.TRIANGLES,0,3);
-   for(const it of list)if(it.kind==='volume'){const {p,u}=programs.volume;gl.useProgram(p);gl.uniformMatrix4fv(u.uI,false,m32(I));gl.uniform3fv(u.uS,cam.S);gl.uniform3fv(u.uLight,light);gl.uniform3fv(u.uLo,it.lo);gl.uniform3fv(u.uHi,it.hi);gl.uniform3fv(u.uOrigin,it.origin);gl.uniform3fv(u.uSize,it.size);gl.uniform2fv(u.uWin,it.window);gl.uniform1f(u.uOpacity,it.opacity);gl.uniform1f(u.uGain,it.gain||1);gl.uniform1i(u.uSigned,it.signed?1:0);gl.uniform1i(u.uSteps,g.slow?moving?40:110:moving?120:320);gl.uniform1i(u.uCut,it.cut?1:0);if(it.cut){gl.uniform3fv(u.uCutA,it.cut[0]);gl.uniform3fv(u.uCutB,it.cut[1])}
+   for(const it of list)if(it.kind==='volume'){const {p,u}=programs.volume;gl.useProgram(p);gl.uniformMatrix4fv(u.uI,false,m32(I));gl.uniform3fv(u.uS,cam.S);gl.uniform3fv(u.uLight,light);gl.uniform3fv(u.uLo,it.lo);gl.uniform3fv(u.uHi,it.hi);gl.uniform3fv(u.uOrigin,it.origin);gl.uniform3fv(u.uSize,it.size);gl.uniform2fv(u.uWin,it.window);gl.uniform1f(u.uOpacity,it.opacity);gl.uniform1f(u.uGain,it.gain||1);gl.uniform1i(u.uSigned,it.signed?1:0);gl.uniform1i(u.uSteps,sharp?400:g.slow?moving?40:110:moving?120:320);gl.uniform1i(u.uCut,it.cut?1:0);if(it.cut){gl.uniform3fv(u.uCutA,it.cut[0]);gl.uniform3fv(u.uCutB,it.cut[1])}
     gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_3D,it.vol);gl.uniform1i(u.uVol,1);gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,t.d);gl.uniform1i(u.uDepth,2);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,it.tex);gl.uniform1i(u.uLut,0);gl.drawArrays(gl.TRIANGLES,0,3)}
   }
   gl.disable(gl.DEPTH_TEST);for(const it of list)if((it.kind==='line'||it.kind==='point')&&it.over)thin(it);gl.bindVertexArray(null);
@@ -167,6 +170,8 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
  const me={view,items,set,patch,draw,turn,project,ray,get box(){return box},set box(b){box=b;draw()},get eye(){return eye},get size(){return size},get last(){return last},camera,
   measure(){size=[Math.max(1,canvas.clientWidth),Math.max(1,canvas.clientHeight)];camera()},
   lost(){for(const it of items.values()){it.of=null;it.vao=it.tex=it.vol=null}setTimeout(()=>draw(),300)},
+  // One picture at a finer scale than the screen.
+  async shoot(scale){cancelAnimationFrame(queued);queued=0;render(false,scale);const b=await new Promise(r=>canvas.toBlob(r,'image/png'));draw();return b},
   clear(){for(const it of items.values())drop(it);items.clear();draw()},
   // Move the view with the pointer: the point in the middle of the box follows it.
   shift(dx,dy){const {S,right,up,half}=camera(),k=2*half/size[1],m=[0,1,2].map(i=>(-dx*right[i]+dy*up[i])*k);view.pan[0]+=m[0]/S[0];view.pan[2]-=m[1]/S[2];view.pan[1]+=m[2]/S[1];draw(true)},

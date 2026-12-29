@@ -1,5 +1,17 @@
 # Changelog
 
+## v12.1.0 — More to do in 3D, and larger surveys
+
+- **Sections anywhere**: click points on the model to cut a section between them, or run one through the wells. Keep copies of inlines, crosslines and depth slices to compare them.
+- **Click a bed or body** to read its depth range, volume and velocity, then hide it or show only it.
+- **Measure** the distance, depth difference, angle and direction between two points.
+- **Volume inside a box** that you change by pulling its handles.
+- **Wells coloured by rock.**
+- **Views** saves the direction, sections and settings, and brings them back. **Record** saves a picture, a large picture, or a movie of a full turn or of the moving section.
+- **Memory budget up to 16 GiB**, which is now the default on computers that report at least 8 GiB. One volume is one block of memory, and most browsers allow about 8 GiB for a block. A clear message says so when the browser refuses.
+- **Large surveys move better**: big pictures appear coarse at once and sharpen in short steps, colours and gain are applied by the graphics card, and the volume is built without stopping the window. Close up, a section is drawn from every trace and sample on the screen. On a 3.4 GiB survey a step of the depth slice went from 166 to 44 ms, and the 1 s pause for the volume is gone.
+- Thinned sections no longer miss a sample between two rows.
+
 ## v12.0.0 — The model in 3D
 
 - **3D view in the main window**, beside the seismic and the earth model, or alone. It opens on the first visit. Choose **3D and sections**, **3D only** or a flat layout in the toolbar.

@@ -4,7 +4,7 @@ const studioEarthScene=(()=>{
 'use strict';
 const KEY='seismodel.3d.v1',el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n},lim=(v,a,b)=>Math.max(a,Math.min(b,v)),clip=(v,n)=>lim(Math.round(v),0,n-1);
 let kept={};try{kept=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
-const START={fill:'seismic',out:'velocity',il:true,xl:true,z:false,cut:true,block:true,volume:false,layers:true,bodies:true,wells:true,survey:true,axes:true,surf:'rock',alpha:1,contour:true,flat:false,tall:0,back:'Automatic',thin:.35,dense:.5,from:0,to:1,tree:null};
+const START={fill:'seismic',out:'velocity',il:true,xl:true,z:false,cut:true,block:true,volume:false,layers:true,bodies:true,wells:true,survey:true,axes:true,surf:'rock',alpha:1,contour:true,flat:false,tall:0,back:'Automatic',thin:.35,dense:.5,from:0,to:1,tree:null,box:null,wellTone:'well'};
 const fills={seismic:'Seismic',velocity:'P velocity',shear:'S velocity',density:'Density',impedance:'Impedance',blend:'Seismic over velocity'};
 const surfaces={rock:'Rock velocity',depth:'Depth',thick:'Thickness',amplitude:'Amplitude',plain:'Grey'};
 const tones={il:[.88,.27,.21],xl:[.15,.6,.36],z:[.18,.47,.88]};
@@ -21,6 +21,7 @@ select{height:26px;max-width:150px;padding:0 5px;border:1px solid var(--line2);b
 .tree .f{display:grid;grid-template-columns:72px minmax(0,1fr);cursor:default;min-height:25px}.tree .f select{width:100%;height:23px}.tree .one{display:block}.tree .one button{width:100%;height:25px;border:1px solid var(--line2);border-radius:4px;background:none;color:inherit;cursor:pointer}
 input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:var(--accent)}input[type=range]{width:100%;min-width:36px;height:18px;margin:0;accent-color:var(--accent)}
 .foot label{display:flex;align-items:center;gap:6px;flex:1 1 130px;max-width:230px;white-space:nowrap}.foot output{min-width:52px;font-variant-numeric:tabular-nums}
+.chip{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100% - 20px);padding:5px 6px 5px 11px;border:1px solid var(--line2);border-radius:6px;background:var(--panel);box-shadow:0 2px 10px #0003;z-index:2}.chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip button{flex:none;height:24px;padding:0 9px;border:1px solid var(--line2);border-radius:4px;background:none;color:inherit;cursor:pointer}.menu{max-width:96px;border-color:transparent;background:none;cursor:pointer}.menu:hover{background:var(--ws-hover,#8882)}
 .read{flex:1 0 100%;min-height:17px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-variant-numeric:tabular-nums;color:var(--muted)}`;
 let made=0;
 function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},centre=()=>{},extras=()=>({}),tools=[],small=false}={}){
@@ -53,26 +54,44 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  /* Pictures of the sections */
  const range=k=>earthRanges[k]||[0,1];let table=null,tableKey='';
  const colours=()=>{const k=val('vpPalette');if(k!==tableKey){tableKey=k;table=Uint8Array.from({length:768},(_,i)=>velocityColor(1500+4100*Math.floor(i/3)/255)[i%3])}return table};
- const tone=()=>({lut:paletteLUT(),scale:num('gain')*Number(val('polarity'))/(src.peak||1)});
+ const tone=()=>({lut:paletteLUT(),scale:num('gain')*Number(val('polarity'))/(src.peak||1)}),shine=()=>num('gain')*Number(val('polarity'));
+ let ramp=null,rampKey='';const colourStrip=()=>{const t=paletteLUT(),k=val('palette')+t.slice(0,3)+t.slice(-3)+t[384];if(k!==rampKey){rampKey=k;ramp=new Uint8Array(1024).fill(255);for(let i=0;i<256;i++)for(let j=0;j<3;j++)ramp[i*4+j]=t[i*3+j]}return ramp};
  const lookKey=()=>[val('palette'),num('gain'),val('polarity'),val('vpPalette'),JSON.stringify(earthRanges),num('io')].join();
- function raster(axis,index,kind,rough){
-  if(axis===2&&kind!=='seismic'&&!cols)return null;
-  const {c,arr}=src,seis=kind==='seismic'||kind==='blend',prop=kind==='seismic'?null:kind==='blend'?'velocity':kind,ny=c.ny,off=c.nout>1?clip(num('io')||0,c.nout):0;
-  const nu=axis===0?ny:c.nx,nv=axis===2?ny:V.nz,grid=!!prop&&!!cols&&(axis===2||cost*Math.min(nu,420)>(rough?25:260)),w=Math.max(2,Math.min(nu,prop?rough?90:axis===2?160:grid&&!polished.has(axis+'/'+index)?200:grid?420:Math.max(40,Math.min(420,260/cost)):2048)|0),h=Math.max(2,Math.min(axis===2?nv:prop&&!seis?Math.max(nv,300):Math.min(nv,seis?rows:nv),prop?rough?130:axis===2?160:420:2048)),data=new Uint8Array(w*h*4).fill(255),{lut,scale}=tone(),map=colours(),[lo,hi]=prop?range(prop):[0,1],thick=axis===2?1:Math.ceil(nv/h);
+ /* A section is a list of columns: an inline, a crossline, or a line between any two points. */
+ function cutOf(axis,i){const {c}=src;return {axis,i,key:axis+'/'+i,n:axis===2?c.nx:axis?c.nx:c.ny,rows:axis===2?c.ny:V.nz,at:axis===2?null:axis?u=>[clip(u*(c.nx-1),c.nx),i]:u=>[i,V.line?0:clip(u*(c.ny-1),c.ny)]}}
+ const offsetNow=()=>src.c.nout>1?clip(num('io')||0,src.c.nout):0;
+ // Size of the picture of a section. Rough pictures follow the pointer.
+ function sized(q,kind,rough){
+  const seis=kind==='seismic'||kind==='blend',prop=kind!=='seismic',flat=q.axis===2,nu=q.n,nv=q.rows,grid=prop&&!!cols&&(flat||cost*Math.min(nu,420)>(rough?25:260));
+  return {grid,w:Math.max(2,Math.min(nu,prop?rough?90:flat?160:grid&&!polished.has(q.key)?200:grid?420:Math.max(40,Math.min(420,260/cost)):rough?flat?320:512:2048)|0),h:Math.max(2,Math.min(flat?nv:prop&&!seis?Math.max(nv,300):Math.min(nv,seis?rows:nv),prop?rough?130:flat?160:420:rough?flat?320:512:2048)|0)};
+ }
+ // Seismic pictures hold amplitudes, and the graphics card colours them. A part of a section is u0, u1, v0, v1.
+ function* paint(q,kind,{w,h,grid},part=[0,1,0,1]){
+  const {c,arr}=src,flat=q.axis===2,ny=c.ny,off=offsetNow(),[u0,u1,v0,v1]=part;
+  if(kind==='seismic'){
+   const values=new Float32Array(w*h),k0=1/(src.peak||1),ns=c.ns;let work=0;
+   if(flat){const k=q.i;if(k<ns)for(let j=0;j<h;j++){const y=clip((v0+j/(h-1)*(v1-v0))*(ny-1),ny);for(let i=0;i<w;i++)values[j*w+i]=arr[index3(clip((u0+i/(w-1)*(u1-u0))*(c.nx-1),c.nx),y,off)+k]*k0;if((work+=w)>3e4){work=0;yield}}}
+   else{const first=v0*V.bottom/V.step,span=(v1-v0)*V.bottom/V.step,thick=Math.max(1,Math.ceil(span/(h-1)-1e-9));
+    for(let i=0;i<w;i++){const [x,y]=q.at(u0+i/(w-1)*(u1-u0)),a=index3(x,y,off);for(let j=0;j<h;j++){const k=Math.round(first+j/(h-1)*span);if(k>=ns)break;let s=arr[a+k];if(thick>1)for(let m=k+1,e=Math.min(ns,k+thick);m<e;m++){const t=arr[a+m];if((t<0?-t:t)>(s<0?-s:s))s=t}values[j*w+i]=s*k0}if((work+=h*thick)>2e5){work=0;yield}}}
+   return {width:w,height:h,values};
+  }
+  const seis=kind==='blend',prop=seis?'velocity':kind,data=new Uint8Array(w*h*4).fill(255),{scale}=tone(),map=colours(),[lo,hi]=range(prop),thick=flat?1:Math.max(1,Math.ceil((q.rows-1)/(h-1)-1e-9));
   for(let i=0;i<w;i++){
-   const u=clip(i*(nu-1)/(w-1),nu),at0of=y=>index3(axis===0?index:u,y,off);let at0=seis?at0of(axis===0?u:axis===1?index:0):0,col=null,t=null,last=-1;
+   const u=u0+i/(w-1)*(u1-u0),here=flat?null:q.at(u);let at0=seis&&!flat?index3(here[0],here[1],off):0,col=null,t=null,last=-1;
    for(let j=0;j<h;j++){
-    const v=j/(h-1),x=axis===0?index:u,y=axis===2?clip(v*(ny-1),ny):axis===0?u:index,z=axis===2?index*V.step:v*V.bottom,o=(j*w+i)*4;if(seis&&axis===2)at0=at0of(y);let r=235,g=238,b=241;
-    if(prop){
-     if(y!==last){last=y;const mine=cache.get(y*c.nx+x);if(mine){col=mine.col;t=mine.t}else if(grid){const n=(V.line?0:clip(y/Math.max(1,ny-1)*(cols.gy-1),cols.gy))*cols.gx+clip(x/Math.max(1,c.nx-1)*(cols.gx-1),cols.gx);col=cols.raw[n];t=cols.clock[n]}else{col=column(x,y);t=clock(x,y)}}
-     const q=byte((earthProperty(prop,c,col,t.from(z))-lo)/(hi-lo||1))*3;r=map[q];g=map[q+1];b=map[q+2];
-    }
-    if(seis){const k=Math.round(z/V.step);if(k<c.ns){let s=arr[at0+k];if(thick>1){const e=Math.min(c.ns,k+thick);for(let q=k+1;q<e;q++)if(Math.abs(arr[at0+q])>Math.abs(s))s=arr[at0+q]}const a=lim(s*scale,-1,1);if(prop){const m=Math.abs(a)*.85,e=a>0?20:250;r+=(e-r)*m;g+=(e-g)*m;b+=(e-b)*m}else{const q=Math.round(127.5+127.5*a)*3;r=lut[q];g=lut[q+1];b=lut[q+2]}}}
+    const v=v0+j/(h-1)*(v1-v0),x=flat?clip(u*(c.nx-1),c.nx):here[0],y=flat?clip(v*(ny-1),ny):here[1],z=flat?q.i*V.step:v*V.bottom,o=(j*w+i)*4;if(seis&&flat)at0=index3(x,y,off);
+    if(y!==last){last=y;const mine=cache.get(y*c.nx+x);if(mine){col=mine.col;t=mine.t}else if(grid){const n=(V.line?0:clip(y/Math.max(1,ny-1)*(cols.gy-1),cols.gy))*cols.gx+clip(x/Math.max(1,c.nx-1)*(cols.gx-1),cols.gx);col=cols.raw[n];t=cols.clock[n]}else{col=column(x,y);t=clock(x,y)}}
+    const m3=byte((earthProperty(prop,c,col,t.from(z))-lo)/(hi-lo||1))*3;let r=map[m3],g=map[m3+1],b=map[m3+2];
+    if(seis){const k=Math.round(z/V.step);if(k<c.ns){let s=arr[at0+k];if(thick>1){const e=Math.min(c.ns,k+thick);for(let m=k+1;m<e;m++)if(Math.abs(arr[at0+m])>Math.abs(s))s=arr[at0+m]}const a=lim(s*scale,-1,1),m=Math.abs(a)*.85,e=a>0?20:250;r+=(e-r)*m;g+=(e-g)*m;b+=(e-b)*m}}
     data[o]=r;data[o+1]=g;data[o+2]=b;
    }
+   yield;
   }
   return {width:w,height:h,data};
  }
+ const finish=g=>{let q;do q=g.next();while(!q.done);return q.value};
+ // Long work in short steps, so that the view keeps moving. It stops as soon as its result is no longer wanted.
+ async function slowly(g,wanted){let last=performance.now();for(;;){const q=g.next();if(q.done)return wanted()?q.value:null;if(performance.now()-last>9){await rest();if(!wanted())return null;last=performance.now()}}}
  // Columns that take long to find are found while nothing else happens, first for the sections and faces on view.
  const cache=new Map(),polished=new Set();
  async function polish(id){
@@ -81,22 +100,37 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   if(cache.size>4000){cache.clear();polished.clear()}return done;
  }
  const index3=(x,y,o)=>index(src.c,x,y,o)*src.c.ns;
- const pictures=new Map(),span=(a,b,n)=>[(n-1)/n/((b-a)||1),.5/n-a*(n-1)/n/((b-a)||1)];
- function picture(axis,i,rough,kind=fill()){
-  const seis=kind==='seismic'||kind==='blend',key=[axis,i,kind,lookKey(),kind==='seismic'?'':[!!cols,cols?.stage,polished.has(axis+'/'+i)],seis&&axis!==2?rows:''].join('|'),name=axis+(rough?'r':''),k=pictures.get(name);if(k?.key===key&&k.arr===src.arr&&k.c===src.c)return k;
-  const image=raster(axis,i,kind,rough);if(!image)return null;const {width:w,height:h}=image,X=span(0,V.Lx,w),Y=span(V.y0,V.y1,axis===2?h:w),Z=span(0,V.bottom,h);
-  const map=axis===0?[[0,Y[0],0,Y[1]],[0,0,Z[0],Z[1]]]:axis===1?[[X[0],0,0,X[1]],[0,0,Z[0],Z[1]]]:[[X[0],0,0,X[1]],[0,Y[0],0,Y[1]]];
-  const r={key,arr:src.arr,c:src.c,image,map};pictures.set(name,r);return r;
+ const pictures=new Map(),jobs=new Map(),span=(a,b,n)=>[(n-1)/n/((b-a)||1),.5/n-a*(n-1)/n/((b-a)||1)];
+ const mapped=(q,w,h,[u0,u1,v0,v1]=[0,1,0,1])=>{
+  const X=(n)=>span(u0*V.Lx,u1*V.Lx,n),W=V.y1-V.y0,Y=(n,a,b)=>span(V.y0+a*W,V.y0+b*W,n),Z=span(v0*V.bottom,v1*V.bottom,h);
+  if(q.axis===2)return [[X(w)[0],0,0,X(w)[1]],[0,Y(h,v0,v1)[0],0,Y(h,v0,v1)[1]]];if(q.axis===0)return [[0,Y(w,u0,u1)[0],0,Y(w,u0,u1)[1]],[0,0,Z[0],Z[1]]];if(q.axis===1)return [[X(w)[0],0,0,X(w)[1]],[0,0,Z[0],Z[1]]];
+  // Along any line: the share of the way from its first to its second end.
+  const [a,b]=q.ends,d=[b[0]-a[0],b[1]-a[1]],l=d[0]*d[0]+d[1]*d[1]||1,s=span(u0,u1,w);return [[s[0]*d[0]/l,s[0]*d[1]/l,0,s[1]-s[0]*(a[0]*d[0]+a[1]*d[1])/l],[0,0,Z[0],Z[1]]];
+ };
+ function picture(name,q,rough,kind=fill()){
+  if(q.axis===2&&kind!=='seismic'&&!cols)return null;
+  const seis=kind==='seismic'||kind==='blend',size=sized(q,kind,rough),key=[q.key,kind,kind==='seismic'?num('io'):lookKey(),kind==='seismic'?'':[!!cols,cols?.stage,polished.has(q.key)],seis?[size.w,size.h]:''].join('|'),k=pictures.get(name),wide={n:q.n,rows:q.rows};
+  if(k?.key===key&&k.arr===src.arr&&k.c===src.c){if(!rough)jobs.delete(name);return k}
+  const keep=image=>{const r={key,q:q.key,kind,arr:src.arr,c:src.c,image,map:mapped(q,image.width,image.height),wide};pictures.set(name,r);return r},run=()=>paint(q,kind,size);
+  // A large picture is drawn coarse at once and replaced when it is ready.
+  if(!rough&&kind==='seismic'&&(q.axis===2?size.w*size.h*4:size.w*q.rows)>8e5){
+   if(jobs.get(name)!==key){jobs.set(name,key);const now=src;slowly(run(),()=>jobs.get(name)===key&&src===now).then(image=>{if(!image||jobs.get(name)!==key||src!==now)return;keep(image);planes();block();tools3?.redraw()})}
+   if(k?.q===q.key&&k.kind===kind&&k.arr===src.arr&&k.c===src.c)return k;return picture(name+'r',q,true,kind);
+  }
+  if(!rough)jobs.delete(name);return keep(finish(run()));
  }
- // Several places share one property image, so the outer faces of the block are kept by their place.
- function outer(axis,i){const n='o'+axis,k=pictures.get(n),r=(()=>{const keep=pictures.get(String(axis));pictures.delete(String(axis));if(k)pictures.set(String(axis),k);const p=picture(axis,i,false,outside());if(keep)pictures.set(String(axis),keep);else pictures.delete(String(axis));return p})();if(r)pictures.set(n,r);return r}
+ // How the picture of a section is coloured.
+ const dress=pic=>pic.image.values?{lut:colourStrip(),gain:shine()}:{};
+ const outer=(axis,i)=>picture('o'+axis,cutOf(axis,i),false,outside());
+ // Faces that stay where they are keep their place in the memory of the graphics card.
+ const kept3=new Map(),face=(id,q)=>{const k=q.flat().join(),o=kept3.get(id);if(o?.k===k)return o.f;const f=studioScene.faces([q]);kept3.set(id,{k,f});return f};
  const corners=(axis,p)=>{const {lo,hi}=scene.box;return axis===0?[[p,lo[1],lo[2]],[p,hi[1],lo[2]],[p,hi[1],hi[2]],[p,lo[1],hi[2]]]:axis===1?[[lo[0],p,lo[2]],[hi[0],p,lo[2]],[hi[0],p,hi[2]],[lo[0],p,hi[2]]]:[[lo[0],lo[1],p],[hi[0],lo[1],p],[hi[0],hi[1],p],[lo[0],hi[1],p]]};
  const names=['xl','il','z'],on=a=>S[names[a]];
  function planes(rough=false){
   if(!src)return;const p=at();
   for(const a of [0,1,2]){
-   const id=names[a];if(!on(a)){scene.set(id,null);scene.set(id+'f',null);continue}
-   const pic=picture(a,pos[a],rough&&fill()!=='seismic'),q=corners(a,p[a]);if(!pic){scene.set(id,null);edge(a,q);continue}const {image,map}=pic,f=studioScene.faces([q]);scene.set(id,{kind:'mesh',...f,image,map,flat:true,at:p,lift:1});edge(a,q);
+   const id=names[a];if(!on(a)){scene.set(id,null);scene.set(id+'f',null);scene.set(id+'D',null);continue}
+   const cut=cutOf(a,pos[a]),pic=picture(String(a),cut,rough),q=corners(a,p[a]);if(!pic){scene.set(id,null);edge(a,q);continue}const {image,map}=pic,D3=scene.items.get(id+'D');scene.set(id,{kind:'mesh',...face(id,q),image,map,...dress(pic),flat:true,at:p,lift:1});if(D3)D3.mark?.startsWith(detailKey(cut))?Object.assign(D3,dress(D3)):scene.set(id+'D',null);edge(a,q);
   }
   cutting();
  }
@@ -125,7 +159,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  }
  function block(n=near){
   for(const a of [0,1,2])if(!S.block||!src)scene.set('face'+a,null);if(!S.block||!src)return;const {c}=src,{lo,hi}=scene.box,side=[n[0]>0,n[1]>0,!(n[2]>0)];
-  for(const a of [0,1,2]){const last=[c.nx,c.ny,V.nz][a]-1,i=side[a]?last:0,pic=outer(a,i),q=corners(a,side[a]?hi[a]:lo[a]);if(!pic)continue;const {image,map}=pic;scene.set('face'+a,{kind:'mesh',...studioScene.faces([q]),image,map,matte:true,open:1,cut:cutBox()})}
+  for(const a of [0,1,2]){const last=[c.nx,c.ny,V.nz][a]-1,i=side[a]?last:0,pic=outer(a,i),q=corners(a,side[a]?hi[a]:lo[a]);if(!pic)continue;const {image,map}=pic;scene.set('face'+a,{kind:'mesh',...face('face'+a,q),image,map,...dress(pic),matte:true,open:1,cut:cutBox()})}
  }
 
  /* Columns of the earth model: a coarse grid at once, then a finer one in short steps. */
@@ -164,9 +198,9 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   for(const id of [...scene.items.keys()])if(/^(bed|body)/.test(id)&&!live2.has(id))scene.set(id,null);cutting();fillTree();
  }
  const strip=how=>{const t=how==='amplitude'?paletteLUT():colours(),o=new Uint8Array(1024).fill(255);for(let i=0;i<256;i++)for(let j=0;j<3;j++)o[i*4+j]=t[i*3+j];return o};
- function shape(id,name,f,nz,z0,dz,level,v,live2){
+ function shape(id,name,f,nz,z0,dz,level,v,live2,more={}){
   const {gx,gy,X,Y}=cols,g=studioScene.solid(f,gx,gy,nz,level,([i,j,k])=>[X(lim(i,0,gx-1)),Y(lim(j,0,gy-1)),z0+(k+.5)*dz]);if(!g||!g.index.length)return;
-  const [lo,hi]=range('velocity'),q=byte((v-lo)/(hi-lo))*3,t=colours(),color=[t[q]/255,t[q+1]/255,t[q+2]/255];groups.push({id,name,color,type:'body',v});live2.add(id);scene.set(id,{kind:'mesh',...g,color,closed:true,open:1,alpha:1,show:!S.block&&S.bodies&&!hidden.has(id)});
+  const [lo,hi]=range('velocity'),q=byte((v-lo)/(hi-lo))*3,t=colours(),color=[t[q]/255,t[q+1]/255,t[q+2]/255];groups.push({id,name,color,type:'body',v,...more});live2.add(id);scene.set(id,{kind:'mesh',...g,color,closed:true,open:1,alpha:1,show:!S.block&&S.bodies&&!hidden.has(id)});
  }
  const known=new Set(),spread=(f,gx,gy,nz)=>{for(const [n,s,other,o] of [[gx,nz,gy,gx*nz],[gy,gx*nz,gx,nz]]){if(n<4)continue;const t=new Float32Array(n);for(let b=0;b<other;b++)for(let k=0;k<nz;k++){const from=b*o+k;for(let i=0;i<n;i++)t[i]=f[from+i*s];for(let i=0;i<n;i++)f[from+i*s]=.25*t[Math.max(0,i-1)]+.5*t[i]+.25*t[Math.min(n-1,i+1)]}}return f};
  function bodies(live2){
@@ -175,7 +209,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   const list=[...sets.values()].filter(g=>g.w>0).sort((a,b)=>b.w-a.w).slice(0,14);
   list.forEach((g,i)=>{const id='body:'+g.name;if(g.w>.22*gx*gy*V.bottom){if(!known.has(id))hidden.add(id)}known.add(id);const pad=(g.hi-g.lo)*.03+1e-3,nz=cols.full?Math.round(lim(5e5/(gx*gy),24,72)):24,z0=g.lo-pad,dz=(g.hi-g.lo+2*pad)/nz,f=new Float32Array(gx*gy*nz);
    for(const [n,a,b] of g.list)for(let k=Math.max(0,Math.floor((a-z0)/dz));k<=Math.min(nz-1,Math.floor((b-z0)/dz));k++)f[n*nz+k]+=lim((Math.min(b,z0+(k+1)*dz)-Math.max(a,z0+k*dz))/dz,0,1);
-   if(cols.full)spread(f,gx,gy,nz);shape(id,g.name,f,nz,z0,dz,.38,g.v/g.w,live2)});
+   if(cols.full)spread(f,gx,gy,nz);shape(id,g.name,f,nz,z0,dz,.38,g.v/g.w,live2,{lo:g.lo,hi:g.hi,size:g.w/(gx*gy)*V.Lx*(V.line?1:V.y1-V.y0)})});
  }
  // A grid has no beds: its fast rock, such as salt, is drawn as a body.
  function cubes(live2){
@@ -185,25 +219,56 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  }
 
  /* The whole cube */
- let cubeKey=null;
+ let cubeKey=null,cubeJob='';
+ function* fillCube(signed,kind,[x,y,z]){
+  const {c,arr}=src,values=new Uint8Array(x*y*z);let work=0;
+  if(signed){const off=offsetNow(),k0=127.5/(src.peak||1),edges=Array.from({length:z+1},(_,k)=>Math.min(c.ns,Math.floor(k*V.nz/z)));
+   for(let j=0;j<y;j++)for(let i=0;i<x;i++){const o=index3(clip(i*(c.nx-1)/(x-1),c.nx),V.line?0:clip(j*(c.ny-1)/(y-1),c.ny),off);let to=j*x+i;for(let k=0;k<z;k++,to+=x*y){let v=0;for(let q=edges[k],e=Math.max(q+1,edges[k+1]);q<e&&q<c.ns;q++){const s=arr[o+q];if((s<0?-s:s)>(v<0?-v:v))v=s}const b=127.5+v*k0;values[to]=b<0?0:b>255?255:b}if((work+=c.ns)>1e5){work=0;yield}}}
+  else{const [lo,hi]=range(kind);for(let n=0;n<x*y;n++){for(let k=0;k<z;k++)values[k*y*x+n]=byte((earthProperty(kind,c,cols.raw[n],cols.clock[n].from((k+.5)/z*V.bottom))-lo)/(hi-lo||1));if(++work>20){work=0;yield}}}
+  return values;
+ }
+ // The box in which the volume is shown, as shares of the model.
+ const probe=()=>S.box||[0,1,0,1,0,1],probeBox=()=>{const {lo,hi}=scene.box,b=probe();return [0,1].map(e=>lo.map((v,i)=>v+b[2*i+e]*(hi[i]-v)))};
+ function knobs(){if(!S.volume||!S.box||!src)return [];const [a,b]=probeBox(),m=a.map((v,i)=>(v+b[i])/2);return [0,1,2,3,4,5].filter(k=>!(V.line&&(k>>1)===1)).map(k=>{const p=[...m];p[k>>1]=(k&1?b:a)[k>>1];return [k,p]})}
+ function probing(){
+  if(!S.volume||!S.box||!src){scene.set('probe',null);scene.set('knobs',null);return}const [a,b]=probeBox(),seg=[];for(let i=0;i<3;i++)for(const s of [0,1])for(const t of [0,1]){const p=[...a],q=[...a],j=(i+1)%3,k=(i+2)%3;q[i]=b[i];p[j]=q[j]=s?b[j]:a[j];p[k]=q[k]=t?b[k]:a[k];seg.push([p,q,[.9,.55,.1],1.3])}
+  scene.set('probe',{kind:'line',data:studioScene.lines(seg),push:1e-3});scene.set('knobs',{kind:'point',data:studioScene.points(knobs().map(([,p])=>[p,[.95,.6,.05],13])),over:true});
+ }
  function volume(){
-  if(!S.volume||!src){scene.set('volume',null);cubeKey=null;return}
-  const {c,arr}=src,kind=fill()==='blend'?'seismic':fill(),signed=kind==='seismic',key=[kind,!!cols?.full,JSON.stringify(earthRanges),num('io')],same=cubeKey&&cubeKey.arr===arr&&cubeKey.c===c&&cubeKey.key.join()===key.join();let it=scene.items.get('volume');
-  if(!same||!it){
-   const slow=studioScene.gpu()?.slow,cap=slow?72:200,off=c.nout>1?clip(num('io')||0,c.nout):0;let x=Math.min(c.nx,cap),y=V.line?2:Math.min(c.ny,cap),z=Math.min(V.nz,slow?96:256),values;
-   if(signed){values=new Uint8Array(x*y*z);const s=127.5/(src.peak||1);for(let j=0;j<y;j++)for(let i=0;i<x;i++){const o=index3(clip(i*(c.nx-1)/(x-1),c.nx),V.line?0:clip(j*(c.ny-1)/(y-1),c.ny),off);for(let k=0;k<z;k++){const a=Math.floor(k*V.nz/z),b=Math.max(a+1,Math.floor((k+1)*V.nz/z));let v=0;for(let q=a;q<b&&q<c.ns;q++)if(Math.abs(arr[o+q])>Math.abs(v))v=arr[o+q];values[(k*y+j)*x+i]=lim(127.5+v*s,0,255)}}}
-   else{if(!cols){return}x=cols.gx;y=cols.gy;z=128;values=new Uint8Array(x*y*z);const [lo,hi]=range(kind);for(let n=0;n<x*y;n++)for(let k=0;k<z;k++)values[k*y*x+n]=byte((earthProperty(kind,c,cols.raw[n],cols.clock[n].from((k+.5)/z*V.bottom))-lo)/(hi-lo||1))}
-   cubeKey={arr,c,key};it={values,dims:[x,y,z]};
+  probing();if(!S.volume||!src){scene.set('volume',null);cubeKey=null;cubeJob='';return}
+  const {c,arr}=src,kind=fill()==='blend'?'seismic':fill(),signed=kind==='seismic',key=[kind,signed?'':cols?.stage,signed?'':JSON.stringify(earthRanges),num('io')].join('|'),it=scene.items.get('volume');
+  if(cubeKey&&cubeKey.key===key&&cubeKey.arr===arr&&cubeKey.c===c)return showCube(cubeKey,signed);if(!signed&&!cols)return;
+  if(it&&(cubeKey?.arr!==arr||cubeKey?.c!==c||cubeKey.signed!==signed))scene.set('volume',null);
+  if(cubeJob===key)return;cubeJob=key;const g=studioScene.gpu(),cap=Math.min(g?.slow?72:288,g?.cube||256),dims=signed?[Math.min(c.nx,cap),V.line?2:Math.min(c.ny,cap),Math.min(V.nz,g?.slow?96:Math.min(320,g?.cube||256))]:[cols.gx,cols.gy,128],now=src;
+  if(!it)note('Preparing the volume…');slowly(fillCube(signed,kind,dims),()=>cubeJob===key&&src===now&&S.volume).then(values=>{if(cubeJob===key)cubeJob='';if(!values)return;cubeKey={key,arr,c,signed,values,dims};showCube(cubeKey,signed);note(hints)});
+ }
+ function showCube({values,dims},signed){
+  const {lo,hi}=scene.box,[a,b]=probeBox(),lut=signed?colourStrip():pictures.get('lut')?.mark===val('vpPalette')?pictures.get('lut').data:strip('');if(!signed)pictures.set('lut',{mark:val('vpPalette'),data:lut});const old=scene.items.get('volume')?.image,image=old?.data===lut?old:{width:256,height:1,data:lut};
+  scene.set('volume',{kind:'volume',values,dims,lo:a,hi:b,origin:lo,size:hi.map((v,i)=>v-lo[i]),signed,window:signed?[S.thin*.9,1]:[Math.min(S.from,S.to),Math.max(S.from,S.to)],opacity:(signed?1.6:6)*10**(2*S.dense-1),gain:signed?shine():1,image,...(S.box?{cut:null,open:undefined}:{open:1,cut:cutBox()})});
+ }
+
+ /* Close up, the part of a section on the screen is drawn from every trace and sample */
+ const detailKey=q=>[q.key,num('io'),src.arr.length].join('|')+'|';
+ function sharpen(w,h){
+  if(!seismic()||fill()!=='seismic')return;const dpr=Math.min(devicePixelRatio||1,2),{lo,hi}=scene.box,p=at();
+  for(const a of [0,1,2])if(on(a)){
+   const id=names[a]+'D',q=cutOf(a,pos[a]),base=pictures.get(String(a));if(!base||base.q!==q.key||base.kind!=='seismic')continue;const U=a===0?1:0,W=a===2?1:2;let part=[1,0,1,0];
+   for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const r=scene.ray(i/10*w,j/10*h),k=(p[a]-r.a[a])/(r.d[a]||1e-12);if(!(k>0&&k<=1.0001))continue;const u=(r.a[U]+k*r.d[U]-lo[U])/(hi[U]-lo[U]),v=(r.a[W]+k*r.d[W]-lo[W])/(hi[W]-lo[W]);part=[Math.min(part[0],u),Math.max(part[1],u),Math.min(part[2],v),Math.max(part[3],v)]}
+   const grow=[(part[1]-part[0])*.06,(part[3]-part[2])*.06];part=[part[0]-grow[0],part[1]+grow[0],part[2]-grow[1],part[3]+grow[1]].map(v=>Math.round(lim(v,0,1)*500)/500);
+   const du=part[1]-part[0],dv=part[3]-part[2],size=[[du*(q.n-1)+1,w*dpr*1.1],[dv*(q.rows-1)+1,h*dpr*1.1]].map(v=>Math.max(2,Math.round(Math.min(...v,1800)))),have=[base.image.width*du,base.image.height*dv];
+   if(!(du>0&&dv>0)||du*dv>.6||size[0]<1.3*have[0]&&size[1]<1.3*have[1]){if(jobs.has(id))jobs.delete(id);scene.set(id,null);continue}
+   const mark=detailKey(q)+[...part,...size].join();if(scene.items.get(id)?.mark===mark||jobs.get(id)===mark)continue;jobs.set(id,mark);const now=src;
+   slowly(paint(q,'seismic',{w:size[0],h:size[1]},part),()=>jobs.get(id)===mark&&src===now&&!grab).then(image=>{if(jobs.get(id)===mark)jobs.delete(id);if(!image||pos[a]!==q.i||!on(a)||fill()!=='seismic')return;
+    const L=[...lo],H=[...hi];L[U]=lo[U]+part[0]*(hi[U]-lo[U]);H[U]=lo[U]+part[1]*(hi[U]-lo[U]);L[W]=lo[W]+part[2]*(hi[W]-lo[W]);H[W]=lo[W]+part[3]*(hi[W]-lo[W]);const quad=corners(a,p[a]).map(v=>v.map((x,i)=>i===a?x:x===lo[i]?L[i]:H[i]));
+    scene.set(id,{kind:'mesh',...studioScene.faces([quad]),image,map:mapped(q,image.width,image.height,part),lut:colourStrip(),gain:shine(),flat:true,mark})});
   }
-  const {lo,hi}=scene.box,t=signed?paletteLUT():colours(),lut=pictures.get('lut'),mark=signed?val('palette'):val('vpPalette'),image=lut?.mark===mark+signed?lut.image:{width:256,height:1,data:strip(signed?'amplitude':'')};pictures.set('lut',{mark:mark+signed,image});
-  scene.set('volume',{kind:'volume',values:it.values,dims:it.dims,lo,hi,origin:lo,size:hi.map((v,i)=>v-lo[i]),signed,window:signed?[S.thin*.9,1]:[Math.min(S.from,S.to),Math.max(S.from,S.to)],opacity:(signed?1.6:6)*10**(2*S.dense-1),gain:signed?num('gain')*Number(val('polarity')):1,image,open:1,cut:cutBox()});
  }
 
  /* Wells, and the shots and receivers of the record on view */
  function wells(){
   wellNames=[];const seg=[],tops=[],W=window.studioWells,colour=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255);
-  if(src&&live&&S.wells&&W)W.list.forEach((w,i)=>{if(!w.show)return;const end=W.endOf(w),n=w.survey.length?90:24,tone=colour(studioSeries()[i%4]),spot=md=>{const p=W.spot(w,md,src.c);return [p.u,V.line?0:p.v,V.time?W.twt(w,p,src.c):p.z]},list=[];for(let k=0;k<=n;k++){const p=spot(end*k/n);if(p[2]>=-1e-6&&p[2]<=V.bottom&&p.every(Number.isFinite))list.push(p)}
-   if(list.length<2)return;const top=[...list[0]];top[2]=-.05*V.bottom;seg.push([top,list[0],[.5,.5,.5],2.2]);for(let k=1;k<list.length;k++)seg.push([list[k-1],list[k],tone,3.2]);wellNames.push([w.name,top]);for(const [name,md] of w.tops){const p=spot(md);if(p[2]>=0&&p[2]<=V.bottom){tops.push([p,[.1,.1,.1],9]);wellNames.push([name,p,true])}}});
+  if(src&&live&&S.wells&&W)W.list.forEach((w,i)=>{if(!w.show)return;const end=W.endOf(w),n=S.wellTone==='rock'?240:w.survey.length?90:24,tone=colour(studioSeries()[i%4]),spot=md=>{const p=W.spot(w,md,src.c);return [p.u,V.line?0:p.v,V.time?W.twt(w,p,src.c):p.z]},list=[];for(let k=0;k<=n;k++){const p=spot(end*k/n);if(p[2]>=-1e-6&&p[2]<=V.bottom&&p.every(Number.isFinite))list.push(p)}
+   if(list.length<2)return;const top=[...list[0]];top[2]=-.05*V.bottom;seg.push([top,list[0],[.5,.5,.5],2.2]);const kind=fill()==='seismic'||fill()==='blend'?'velocity':fill(),[from,to]=range(kind),map=colours(),known2=new Map(),rock=p=>{const x=clip(p[0]/src.c.dx,src.c.nx),y=V.line?0:clip(p[1]/src.c.dy,src.c.ny),k=y*src.c.nx+x;if(!known2.has(k))known2.set(k,{col:column(x,y),t:clock(x,y)});const m=known2.get(k),q=byte((earthProperty(kind,src.c,m.col,m.t.from(p[2]))-from)/(to-from||1))*3;return [map[q]/255,map[q+1]/255,map[q+2]/255]};for(let k=1;k<list.length;k++)seg.push([list[k-1],list[k],S.wellTone==='rock'?rock(list[k].map((v,i)=>(v+list[k-1][i])/2)):tone,S.wellTone==='rock'?5:3.2]);wellNames.push([w.name,top]);for(const [name,md] of w.tops){const p=spot(md);if(p[2]>=0&&p[2]<=V.bottom){tops.push([p,[.1,.1,.1],9]);wellNames.push([name,p,true])}}});
   const q=src&&extras();if(src&&q?.well){const [x,y]=q.well,p=[x,V.line?0:y];seg.push([[...p,-.05*V.bottom],[...p,V.bottom],[.95,.72,.1],1.6]);wellNames.push(['Well log',[...p,-.05*V.bottom]])}
   scene.set('wells',seg.length?{kind:'line',data:studioScene.lines(seg),round:true,push:1.2e-3}:null);scene.set('tops',tops.length?{kind:'point',data:studioScene.points(tops),push:1.6e-3}:null);
   const m=S.survey&&q?.marks,pts=[];if(m){const y=v=>V.line?0:v??at()[1],z=(d,x)=>V.time?0:Math.max(0,d||0);for(const r of m.area||m.receivers||[])pts.push([[r.x,y(r.y),z(r.z)],[.04,.5,.36],5]);for(const r of m.sources||[])pts.push([[r.x,y(r.y),z(r.z)],[.85,.28,.1],12])}
@@ -225,9 +290,10 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   const inside=q=>q.x>4&&q.x<w-4&&q.y>4&&q.y<h-4;
   for(const [t,p,low] of wellNames){const q=project(p);if(inside(q))say(t,q.x+(low?9:0),q.y-(low?0:9),low?'left':'center')}
   for(const a of [0,1,2])if(on(a)&&hot===a){const q=corners(a,at()[a]).map(project).sort((p,r)=>p.y-r.y)[0];say(label(a),lim(q.x,60,w-60),Math.max(12,q.y-12))}
-  if(marker){const q=project(marker.p);g.lineWidth=2;for(const [c,r] of [[halo,7.5],['#e8a200',6]]){g.strokeStyle=c;g.beginPath();g.arc(q.x,q.y,r,0,7);g.stroke()}}
+  tools3.text(g,project,say);if(marker){const q=project(marker.p);g.lineWidth=2;for(const [c,r] of [[halo,7.5],['#e8a200',6]]){g.strokeStyle=c;g.beginPath();g.arc(q.x,q.y,r,0,7);g.stroke()}}
   // As many rows as the picture has on the screen, so that thin events keep their colours.
-  if(seismic()&&!grab&&!sweep&&!scene.last?.moving){const a=project([V.Lx/2,(V.y0+V.y1)/2,0]),b=project([V.Lx/2,(V.y0+V.y1)/2,V.bottom]),px=Math.max(Math.hypot(a.x-b.x,a.y-b.y),40)*Math.min(devicePixelRatio||1,2),want=2**Math.ceil(Math.log2(px*.8));if(Math.min(want,V.nz)!==Math.min(rows,V.nz)){rows=want;setTimeout(()=>{if(src&&shown()){planes();block()}})}}
+  if(seismic()&&!grab&&!sweep&&!scene.last?.moving){const a=project([V.Lx/2,(V.y0+V.y1)/2,0]),b=project([V.Lx/2,(V.y0+V.y1)/2,V.bottom]),px=Math.max(Math.hypot(a.x-b.x,a.y-b.y),40)*Math.min(devicePixelRatio||1,2),want=2**Math.ceil(Math.log2(px*.8));if(Math.min(want,V.nz)!==Math.min(rows,V.nz)){rows=want;setTimeout(()=>{if(src&&shown()){planes();block();tools3.redraw()}})}}
+  if(!grab&&!sweep&&!scene.last?.moving&&!tools3.film)setTimeout(()=>{if(src&&shown()&&!grab&&!sweep)sharpen(w,h)});
   if(w>240&&h>170)cube(g,w,cam,dark);legend(g,w,h,say);
  }
  const label=a=>{const {c}=src;return a===1?V.line?'Line':'Inline '+(c.il+pos[1]*c.step):a===0?'Crossline '+(c.xl+pos[0]*c.step):(V.time?'Time ':'Depth ')+Math.round(pos[2]*V.step).toLocaleString('en')+' '+V.unit};
@@ -250,6 +316,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  function hit(px,py){
   if(!src)return null;scene.measure();const {a,d}=scene.ray(px,py),{lo,hi}=scene.box,p=at(),cut=cutBox(),inCut=q=>cut&&q.every((v,i)=>v>cut[0][i]&&v<cut[1][i]),point=t=>a.map((v,i)=>v+t*d[i]),held=q=>q.every((v,i)=>v>=lo[i]-1e-3*(hi[i]-lo[i])&&v<=hi[i]+1e-3*(hi[i]-lo[i]));let best=null;const offer=(t,o)=>{if(t>0&&t<=1&&(!best||t<best.t))best={t,p:point(t),...o}};
   for(const k of [0,1,2])if(on(k)&&Math.abs(d[k])>1e-12){const t=(p[k]-a[k])/d[k],q=point(t);q[k]=p[k];if(held(q))offer(t,{axis:k})}
+  const other=tools3.meets(a,d);if(other)offer(other.t,{extra:true});
   let t0=0,t1=1;for(let i=0;i<3;i++){const u=(lo[i]-a[i])/(d[i]||1e-12),v=(hi[i]-a[i])/(d[i]||1e-12);t0=Math.max(t0,Math.min(u,v));t1=Math.min(t1,Math.max(u,v))}
   if(t1>t0){
    if(S.block&&!inCut(point(t0+(t1-t0)*1e-4)))offer(t0+1e-9,{face:true});
@@ -273,7 +340,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  let grab=null,far=false;const spot=e=>{const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
  const heat=a=>{if(a===hot)return;const old=hot;hot=a;for(const q of [old,a])if(q!==null&&q!==undefined&&on(q))edge(q);scene.draw();canvas.style.setProperty('cursor',a===null?'grab':'move','important')};
  canvas.addEventListener('pointerdown',e=>{
-  if(e.button>1||!src)return;const [x,y]=spot(e);if(e.button===1)e.preventDefault();canvas.setPointerCapture(e.pointerId);far=false;const face=cubeFaces.find(f=>within(f.q,x,y));if(face){grab={cube:face.to};return}
+  if(e.button>1||!src)return;const [x,y]=spot(e);if(!e.button&&!e.shiftKey){scene.measure();const k=knobs().map(([k,p])=>{const q=scene.project(p);return [k,p,Math.hypot(q.x-x,q.y-y)]}).filter(q=>q[2]<13).sort((a,b)=>a[2]-b[2])[0];if(k){const a=k[0]>>1,L=scene.box.hi[a]-scene.box.lo[a],q=[...k[1]];q[a]+=.02*L;const P=scene.project(k[1]),Q=scene.project(q);canvas.setPointerCapture(e.pointerId);far=false;grab={x,y,knob:k[0],start:probe()[k[0]],dir:[(Q.x-P.x)/.02,(Q.y-P.y)/.02]};return}}if(e.button===1)e.preventDefault();canvas.setPointerCapture(e.pointerId);far=false;const face=cubeFaces.find(f=>within(f.q,x,y));if(face){grab={cube:face.to};return}
   const a=e.button||e.shiftKey?null:grip(x,y);stopSweep();
   if(a!==null){const p=at(),h=hit(x,y),from=h?.axis===a?h.p:scene.box.lo.map((v,i)=>(v+scene.box.hi[i])/2);from[a]=p[a];const q=[...from],s=(scene.box.hi[a]-scene.box.lo[a])*.02;q[a]+=s;const P=scene.project(from),Q=scene.project(q);grab={x,y,a,start:p[a],dir:[(Q.x-P.x)/s,(Q.y-P.y)/s]}}
   else grab={x,y,pan:e.button===1||e.shiftKey,yaw:scene.view.yaw,pitch:scene.view.pitch,lx:x,ly:y};canvas.style.setProperty('cursor',a!==null?'move':'grabbing','important');
@@ -282,18 +349,22 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  let hover=0;
  canvas.addEventListener('pointermove',e=>{
   const [x,y]=spot(e);if(grab){if(grab.cube)return;const dx=x-grab.x,dy=y-grab.y;if(!far&&Math.hypot(dx,dy)<4)return;far=true;
+   if(grab.knob!==undefined){const [u,v]=grab.dir,l=u*u+v*v,k=grab.knob,b=[...probe()];if(l>1e-9){b[k]=lim(grab.start+(dx*u+dy*v)/l,k&1?b[k-1]+.02:0,k&1?1:b[k+1]-.02);S.box=b;volume()}return}
    if(grab.a!==undefined&&grab.dir){const [u,v]=grab.dir,l=u*u+v*v;if(l>1e-12)put(grab.a,(grab.start+(dx*u+dy*v)/l)/[src.c.dx,src.c.dy,V.step][grab.a],true)}
    else if(grab.pan){scene.shift(x-grab.lx,y-grab.ly);grab.lx=x;grab.ly=y}else{scene.view.yaw=grab.yaw-dx*.42;scene.view.pitch=lim(grab.pitch+dy*.32,-90,90);scene.draw(true)}return}
   cancelAnimationFrame(hover);hover=requestAnimationFrame(()=>{if(!src||grab)return;heat(grip(x,y));const h=hit(x,y);note(h?facts(h).text:hints)});
  });
- canvas.addEventListener('pointerup',e=>{const q=grab;grab=null;canvas.style.setProperty('cursor','grab','important');if(!q)return;if(q.cube){scene.turn({yaw:q.cube[0],pitch:q.cube[1]});return}if(far){if(q.a!==undefined&&q.dir)put(q.a,pos[q.a],false);scene.draw();return}
-  if(e.button||q.dir&&q.a!==undefined&&!hit(...spot(e)))return;const h=hit(...spot(e));marker=h&&{p:h.p};if(h){const f=facts(h);note(f.text);pick(f)}scene.draw()});
+ canvas.addEventListener('pointerup',e=>{const q=grab;grab=null;canvas.style.setProperty('cursor','grab','important');if(!q)return;if(q.cube){scene.turn({yaw:q.cube[0],pitch:q.cube[1]});return}if(far){if(q.knob!==undefined)save();else if(q.a!==undefined&&q.dir)put(q.a,pos[q.a],false);scene.draw();return}
+  if(e.button||q.knob!==undefined||q.dir&&q.a!==undefined&&!hit(...spot(e)))return;const h=hit(...spot(e));if(tools3.click(h)){marker=null;scene.draw();return}tools3.choose(h,...spot(e));marker=h&&{p:h.p};if(h){const f=facts(h);note(f.text);pick(f)}scene.draw()});
  canvas.addEventListener('pointercancel',()=>{grab=null});canvas.addEventListener('pointerleave',()=>{if(!grab){heat(null);note(hints)}});
- canvas.addEventListener('dblclick',e=>{const h=hit(...spot(e));if(!h){scene.turn({zoom:1,pan:[0,0,0]});return}const f=facts(h);bring([f.x,f.y,Math.round(h.p[2]/V.step)]);centre(f)});
+ canvas.addEventListener('dblclick',e=>{if(tools3.double())return;const h=hit(...spot(e));if(!h){scene.turn({zoom:1,pan:[0,0,0]});return}const f=facts(h);bring([f.x,f.y,Math.round(h.p[2]/V.step)]);centre(f)});
  const bring=p=>{for(const a of [0,1,2])if(!(a===1&&V.line))put(a,p[a],false)};
  canvas.addEventListener('wheel',e=>{e.preventDefault();scene.measure();scene.zoomAt(Math.exp(-lim(e.deltaY,-240,240)*.0014),...spot(e))},{passive:false});
  canvas.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey)return;const v=scene.view,k=e.key,go={ArrowLeft:()=>{v.yaw-=6},ArrowRight:()=>{v.yaw+=6},ArrowUp:()=>{v.pitch=Math.min(90,v.pitch+5)},ArrowDown:()=>{v.pitch=Math.max(-90,v.pitch-5)},'+':()=>{v.zoom=Math.min(60,v.zoom*1.2)},'=':()=>{v.zoom=Math.min(60,v.zoom*1.2)},'-':()=>{v.zoom=Math.max(.25,v.zoom/1.2)},Home:()=>api.fit(),PageUp:()=>put(V?.line?0:1,pos[V?.line?0:1]-1),PageDown:()=>put(V?.line?0:1,pos[V?.line?0:1]+1)}[k];if(!go||!src)return;e.preventDefault();e.stopPropagation();go();scene.draw(true)});
+  if(e.ctrlKey||e.metaKey||e.altKey)return;const v=scene.view,k=e.key,go={ArrowLeft:()=>{v.yaw-=6},ArrowRight:()=>{v.yaw+=6},ArrowUp:()=>{v.pitch=Math.min(90,v.pitch+5)},ArrowDown:()=>{v.pitch=Math.max(-90,v.pitch-5)},'+':()=>{v.zoom=Math.min(60,v.zoom*1.2)},'=':()=>{v.zoom=Math.min(60,v.zoom*1.2)},'-':()=>{v.zoom=Math.max(.25,v.zoom/1.2)},Home:()=>api.fit(),...(tools3.mode||tools3.ruler||tools3.film?{Escape:()=>tools3.escape(),Enter:()=>tools3.double()}:{}),PageUp:()=>put(V?.line?0:1,pos[V?.line?0:1]-1),PageDown:()=>put(V?.line?0:1,pos[V?.line?0:1]+1)}[k];if(!go||!src)return;e.preventDefault();e.stopPropagation();go();scene.draw(true)});
+
+ /* Added sections, measuring, views and movies */
+ const tools3=studioEarthTools({el,S,scene,canvas,small,live,kept,save,say:note,get source(){return src},get frame(){return V},get pos(){return pos},get groups(){return groups},get hidden(){return hidden},sizes:()=>[src.c.nx,src.c.ny,V.nz],cutOf:(a,i)=>cutOf(a,i),picture:(n,q)=>picture(n,q,false),face,dress,label,list:()=>fillTree(true),showing:()=>showing(),sync:()=>sync(),shown,bring,sweep:v=>{if(!!sweep!==v)play()},open:p=>{const k=cutBox();return k&&p.every((v,i)=>v>k[0][i]&&v<k[1][i])},apply(){tall();scene.view.flat=S.flat;planes();block();volume();showing();fillTree(true);sync()}});
 
  /* Position of the sections */
  let sent=0;
@@ -314,32 +385,34 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  const listed=()=>S.tree??(!small&&canvas.clientWidth>860),sweepBtn=button('Sweep','Move the section through the model',play);
  bar.append(button('Objects','List of everything in the view',()=>{S.tree=!listed();save();sync();scene.draw()},()=>listed()),fillPick,el('hr'),
   button('Open corner','Take away the corner in front of the sections',flag('cut',()=>{cutting();scene.draw()}),()=>S.cut),button('Block','Show the model as a solid block, or its beds',flag('block',()=>{block();showing();fillTree(true)}),()=>S.block),button('Volume','Look through the whole cube',flag('volume',()=>{volume();fillTree(true)}),()=>S.volume),el('hr'),
-  sweepBtn,button('Fit','Show the whole model again (Home)',()=>api.fit()),...tools.map(([t,tip,f,state])=>button(t,tip,f,state)));
+  sweepBtn,...(small?[]:[button('Measure','Distance between two points',()=>tools3.measure(),()=>tools3.mode==='measure'),...tools3.menus]),button('Fit','Show the whole model again (Home)',()=>api.fit()),...tools.map(([t,tip,f,state])=>button(t,tip,f,state)));
+ stage.append(tools3.chip);
  const slide=(a,text)=>{const n=el('input',{type:'range',min:0,step:1}),o=el('output'),l=el('label',{},text,n,o);n.setAttribute('aria-label',text);n.oninput=()=>{stopSweep();if(!on(a)){S[names[a]]=true;save();fillTree(true)}put(a,Number(n.value),true)};n.onchange=()=>put(a,Number(n.value),false);l.n=n;l.o=o;l.a=a;return l},sliderRows=[slide(1,'Inline'),slide(0,'Crossline'),slide(2,'Depth')];
  const high=el('input',{type:'range',min:-1.5,max:1.5,step:.05}),highOut=el('output'),highBox=el('label',{},'Vertical scale',high,highOut);high.setAttribute('aria-label','Vertical scale');high.oninput=()=>{S.tall=Number((own()*2**Number(high.value)).toPrecision(3));save();tall();sync();scene.draw(true)};
  foot.append(...sliderRows,...(small?[]:[highBox]),read);note(hints);
  function sliders(){if(!src)return;const {c}=src;for(const l of sliderRows){l.n.max=[c.nx,c.ny,V.nz][l.a]-1;l.n.value=pos[l.a];l.hidden=l.a===1&&V.line;l.o.value=l.a===1?c.il+pos[1]*c.step:l.a===0?c.xl+pos[0]*c.step:Math.round(pos[2]*V.step).toLocaleString('en')+' '+V.unit;if(l.a===2)l.firstChild.textContent=V.time?'Time':'Depth'}}
- function sync(){for(const b of bar.querySelectorAll('button'))if(b.state)b.setAttribute('aria-pressed',String(!!b.state()));tree.hidden=!listed();scene.view.inset=listed()&&canvas.clientWidth>420?192:0;fillPick.value=fill();for(const o of fillPick.options)o.disabled=!seismic()&&(o.value==='seismic'||o.value==='blend');if(V){const t=S.tall||own();high.value=Math.log2(t/own());highOut.value='×'+Number(t.toPrecision(3))}}
+ function sync(){for(const b of bar.querySelectorAll('button'))if(b.state)b.setAttribute('aria-pressed',String(!!b.state()));tools3.refill();tree.hidden=!listed();scene.view.inset=listed()&&canvas.clientWidth>420?192:0;fillPick.value=fill();for(const o of fillPick.options)o.disabled=!seismic()&&(o.value==='seismic'||o.value==='blend');if(V){const t=S.tall||own();high.value=Math.log2(t/own());highOut.value='×'+Number(t.toPrecision(3))}}
  function fillTree(force){
-  const key=JSON.stringify([groups.map(g=>[g.id,g.name,g.color]),[...hidden],V?.line,S.volume,seismic(),S.block,window.studioWells?.list.length]);if(key===treeKey&&!force){marks();return}treeKey=key;
+  const key=JSON.stringify([groups.map(g=>[g.id,g.name,g.color]),[...hidden],V?.line,S.volume,!!S.box,tools3.added.map(s=>s.id),seismic(),S.block,window.studioWells?.list.length]);if(key===treeKey&&!force){marks();return}treeKey=key;
   const check=(text,get,set,color)=>{const n=el('input',{type:'checkbox',checked:get()});n.onchange=()=>{set(n.checked);save()};n.read=get;const l=el('label',{},n);if(color)l.append(Object.assign(el('i'),{style:'background:rgb('+color.map(v=>Math.round(v*255)).join()+')'}));l.append(el('span',{textContent:text,title:text}));return l},part=(k,text,then,color)=>check(text,()=>!!S[k],v=>{S[k]=v;then()},color);
   const pickRow=(text,k,options,then)=>{const n=el('select',{},...Object.entries(options).map(([v,t])=>new Option(t,v)));n.value=S[k];n.setAttribute('aria-label',text);n.onchange=()=>{S[k]=n.value;save();then()};return el('label',{className:'f'},text,n)},slideRow=(text,k,then)=>{const n=el('input',{type:'range',min:0,max:1,step:.01,value:S[k]});n.setAttribute('aria-label',text);n.oninput=()=>{S[k]=Number(n.value);save();then()};return el('label',{className:'f'},text,n)};
   const some=(type,k,title2)=>{const list=groups.filter(g=>g.type===type);if(!list.length)return [];const all=()=>list.every(g=>!hidden.has(g.id)),b=el('button',{type:'button',textContent:all()&&S[k]?'None':'All'});b.onclick=()=>{const to=!(all()&&S[k]);S[k]=true;for(const g of list)to?hidden.delete(g.id):hidden.add(g.id);showing();fillTree(true)};return [el('h4',{},title2,b),...list.map(g=>check(g.name,()=>S[k]&&!hidden.has(g.id),v=>{S[k]=true;v?hidden.delete(g.id):hidden.add(g.id);showing()},g.color))]};
   tree.replaceChildren(el('h4',{},'Sections'),part('il',V?.line?'Line':'Inline',planes,tones.il),part('xl','Crossline',planes,tones.xl),part('z',V?.time?'Time slice':'Depth slice',planes,tones.z),
-   ...(S.volume?[el('h4',{},'Volume'),...(fill()==='seismic'||fill()==='blend'?[slideRow('Strongest','thin',volume)]:[slideRow('From','from',volume),slideRow('To','to',volume)]),slideRow('Density','dense',volume)]:[]),
+   ...(S.volume?[el('h4',{},'Volume'),...(fill()==='seismic'||fill()==='blend'?[slideRow('Strongest','thin',volume)]:[slideRow('From','from',volume),slideRow('To','to',volume)]),slideRow('Density','dense',volume),check('Only inside a box',()=>!!S.box,v=>{S.box=v?[.2,.8,.2,.8,.1,.9]:null;if(v&&V.line)S.box=[.2,.8,0,1,.1,.9];volume();note(v?'Pull the round handles to change the box.':hints)})]:[]),
+   ...tools3.rows(check),
    ...(S.block?[el('h4',{},'Block'),pickRow('Outside','out',{same:'As the sections',...fills},()=>{block();scene.draw()}),...(groups.length?[el('label',{className:'f one'},(()=>{const b=el('button',{type:'button',textContent:'Show the beds instead'});b.onclick=()=>{S.block=false;save();block();showing();fillTree(true);sync()};return b})())]:[])]:[]),...(S.block?[]:some('bed','layers','Beds')),...(S.block?[]:some('body','bodies','Bodies')),...(groups.length&&!S.block?[pickRow('Colour','surf',surfaces,shapes),slideRow('Bed opacity','alpha',()=>{for(const g of groups)if(g.type==='bed')scene.patch(g.id,{alpha:Math.max(.05,S.alpha)})}),part('contour','Contours',()=>{for(const g of groups)if(g.type==='bed')scene.patch(g.id,{contour:S.contour?nice(V.bottom,25):0})})]:[]),
-   el('h4',{},'Other'),...(live?[part('wells','Wells',wells),part('survey','Shots and receivers',wells)]:[]),part('axes','Axes and grid',()=>{oct='';scene.draw()}),part('flat','Parallel lines',()=>{scene.view.flat=S.flat;scene.draw()}));
+   el('h4',{},'Other'),...(live?[part('wells','Wells',wells),...(window.studioWells?.list.length?[pickRow('Well colour','wellTone',{well:'Each its own',rock:'By rock'},wells)]:[]),part('survey','Shots and receivers',wells)]:[]),part('axes','Axes and grid',()=>{oct='';scene.draw()}),part('flat','Parallel lines',()=>{scene.view.flat=S.flat;scene.draw()}));
  }
  const marks=()=>{for(const n of tree.querySelectorAll('input[type=checkbox]'))if(n.read)n.checked=n.read()},showing=()=>{for(const g of groups)scene.patch(g.id,{show:!S.block&&S[g.type==='bed'?'layers':'bodies']&&!hidden.has(g.id)});scene.draw()};
 
  /* Data in, and changes of the colours */
  let looked='';
- function refresh(force){if(!src)return;const k=lookKey()+fill()+document.documentElement.dataset.theme+S.back;if(k===looked&&!force)return sync();const beds2=looked&&k!==looked;looked=k;scene.view.back=S.back;oct='';planes();if(S.block)block();if(S.volume)volume();if(beds2)shapes();fillTree(true);sync()}
+ function refresh(force){if(!src)return;const k=lookKey()+fill()+document.documentElement.dataset.theme+S.back;if(k===looked&&!force)return sync();const beds2=looked&&k!==looked;looked=k;scene.view.back=S.back;oct='';planes();tools3.redraw();if(S.block)block();if(S.volume)volume();if(S.wellTone==='rock')wells();if(beds2)shapes();fillTree(true);sync()}
  function show(next){
   if(!next){src=null;run++;scene.clear();cols=null;groups=[];fillTree(true);return}
-  if(src&&src.c===next.c&&src.arr===next.arr)return;const was=src&&{nx:src.c.nx,ny:src.c.ny,nz:V.nz,Lx:V.Lx,bottom:V.bottom},fresh2=!was||was.nx!==next.c.nx||was.ny!==next.c.ny;src=next;stopSweep();marker=null;pictures.clear();cache.clear();polished.clear();cubeKey=null;run++;cols=null;frame();
+  if(src&&src.c===next.c&&src.arr===next.arr)return;const was=src&&{nx:src.c.nx,ny:src.c.ny,nz:V.nz,Lx:V.Lx,bottom:V.bottom},fresh2=!was||was.nx!==next.c.nx||was.ny!==next.c.ny;src=next;stopSweep();marker=null;pictures.clear();cache.clear();polished.clear();cubeKey=null;cubeJob='';jobs.clear();kept3.clear();run++;cols=null;frame();
   const mid=[src.c.nx,src.c.ny,V.nz].map(n=>(n-1)>>1);if(next.pos)pos=next.pos.map((v,a)=>v??(fresh2?mid[a]:pos[a]));else if(fresh2)pos=mid;pos=pos.map((v,a)=>clip(v,[src.c.nx,src.c.ny,V.nz][a]));if(fresh2||V.bottom!==was?.bottom)oct='';
-  scene.view.back=S.back;looked=lookKey()+fill()+document.documentElement.dataset.theme+S.back;planes();block();volume();wells();sliders();sync();fillTree(true);beds();
+  scene.view.back=S.back;looked=lookKey()+fill()+document.documentElement.dataset.theme+S.back;planes();block();volume();wells();sliders();tools3.reset();sync();fillTree(true);beds();
  }
  const link=studioDisplays.linked;
  studioDisplays.add(canvas,{name:title,fit:()=>api.fit(),fields:()=>[link('palette','Palette'),link('gain','Gain'),link('polarity','Polarity'),link('vpPalette','Property palette'),
@@ -350,7 +423,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  const api={host,canvas,scene,show,refresh,wells,facts:(x,y)=>{const h=hit(x,y);return h&&{...facts(h),axis:h.axis,bed:h.bed?.name}},fit(){scene.turn({zoom:1,pan:[0,0,0],yaw:scene.view.yaw})},look:(yaw,pitch)=>scene.turn({yaw,pitch}),
   // Positions that come from outside do not go back there.
   place(p){if(!src||nowMoving||grab)return;const q=p.map((v,a)=>v===null||v===undefined?pos[a]:clip(v,[src.c.nx,src.c.ny,V.nz][a]));if(q.some((v,a)=>v!==pos[a])){pos=q;planes();sliders()}},
-  set(k,v){S[k]=v;save();planes();block();volume();showing();wells();oct='';fillTree(true);sync();scene.draw()},get state(){return {...S,pos:[...pos],source:src,frame:V,groups:groups.map(g=>g.name),fine:!!cols?.full,fill:fill()}},get shown(){return shown()}};
+  set(k,v){S[k]=v;save();planes();block();volume();showing();wells();tools3.redraw();oct='';fillTree(true);sync();scene.draw()},get tools(){return tools3},get detail(){return names.filter(n=>scene.items.get(n+'D'))},get state(){return {...S,pos:[...pos],source:src,frame:V,groups:groups.map(g=>g.name),fine:!!cols?.full,fill:fill()}},get shown(){return shown()}};
  sync();return api;
 }
 return {create,fills};
