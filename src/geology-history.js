@@ -3,6 +3,7 @@
 // Folds, faults, erosion, salt, intrusions and fluids therefore act on everything older than themselves.
 // Kept in one function because trace workers receive its source text.
 function geologyHistoryLibrary(){
+ const strata=stratigraphyLibrary();
  const rad=Math.PI/180,types={},{sin,cos,tan,atan2,abs,max,min,exp,floor,sqrt,hypot,round,sign}=Math,TAU=2*Math.PI;
  const clamp=(v,a,b)=>max(a,min(b,v)),ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t);},bell=t=>exp(-t*t);
  const hash=(i,j,k,s)=>{let h=s^Math.imul(i,0x9e3779b1)^Math.imul(j,0x85ebca6b)^Math.imul(k,0xc2b2ae35);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return ((h^h>>>15)>>>0)/4294967296;};
@@ -17,7 +18,7 @@ function geologyHistoryLibrary(){
  const near=(at,k)=>[f('vp','Vp (m/s)',(e,p)=>round(e.V(p[at])*k/10)*10,340,9000),f('rho','Density (g/cm³)',(e,p)=>+(.31*p.vp**.25).toFixed(2),.5,4),f('vs','Vs (m/s, 0 = from Vp/Vs)',0,0,6000)];
  const add=(id,group,name,text,fields,build)=>{types[id]={id,group,name,text,fields:fields.flat(),build};};
  const frame=(p,e,az=p.az||0)=>{const C=cos(az*rad),S=sin(az*rad),cx=e.L*(p.x??50)/100,cy=e.W*(p.y??50)/100;return {u:q=>(q.x-cx)*C+(q.y-cy)*S,v:q=>-(q.x-cx)*S+(q.y-cy)*C,move(q,u,v){q.x+=u*C-v*S;q.y+=u*S+v*C;}};};
- const put=(o,v,r,s=0,q=0)=>{o.k=-2;o.v=v;o.r=r;o.s=s;o.q=q;return true;},fillRock=(o,p,a=0)=>put(o,p.vp*(1+a),p.rho*(1+.25*a),(p.vs||0)*(1+a),p.qp||0);
+ const put=(o,v,r,s=0,q=0)=>{o.k=-2;o.v=v;o.r=r;o.s=s;o.q=q;o.phi=o.facies=-1;o.clay=-1;return true;},fillRock=(o,p,a=0)=>put(o,p.vp*(1+a),p.rho*(1+.25*a),(p.vs||0)*(1+a),p.qp||0);
  const scale=(o,a,b=.25*a,c=a)=>{o.v*=1+a;o.r*=1+b;o.s*=1+c;};
  const grown=(p,size)=>p.grow>0?max(p.grow,1.6*size):0,growth=(z,g)=>g>0?ease(z/g):1;
  const seedOf=(p,e)=>(e.seed*31+(p.seed||0)*7919)|0,rng=s=>{let n=0;return()=>hash(++n,17,5,s);};
@@ -157,6 +158,20 @@ function geologyHistoryLibrary(){
  add('dolomite',g,'Fault-zone alteration','Dolomite, cement or damage around a fault plane, widest in one layer or everywhere.',[X(),Y,STRIKE,f('dip','Dip (°)',70,10,90),f('width','Half width (m)',e=>round(.03*e.L),1,10000),f('layer','Only in layer (0 = all)',0,0,200),f('change','Vp change (%)',12,-60,60),f('dense','Density change (%)',4,-30,30),f('steps','Zones',3,1,8),SEED],(p,e)=>{
   const F=frame(p,e),s=seedOf(p,e),c=p.dip>89.9?0:1/tan(p.dip*rad),S=sin(p.dip*rad),n=round(p.steps);return {down:0,tint(q,o){if(p.layer&&o.k!==round(p.layer)-2)return;const d=abs(F.u(q)-q.z*c)*S/(p.width*(1+.5*noise(q.y/p.width/2,q.z/p.width/2,3,s)));if(d>=1)return;const a=(n-floor(d*n))/n;scale(o,p.change/100*a,p.dense/100*a);}};});
 
+ // ── Simulated deposition ──
+ // The simulation runs once per set of values. A point is then looked up in its beds, so every later event acts on them.
+ g='Simulated deposition';
+ const PACK=[f('top','Top depth (m)',e=>round(.28*e.H),0,30000),f('thick','Largest thickness (m)',e=>max(20,round(.16*e.H)),5,5000),f('steps','Time steps',60,10,120)],LATE=[f('burial','Deepest burial below present (m)',0,0,8000),f('porous','Porosity (% of the compaction trend)',100,30,150),SEED,QP],WAVES=(n,label='Sea-level cycles')=>f('cycles',label,n,0,30),FLOW=AZ(0,'Direction of transport (°)');
+ const simulated=(kind,name,text,fields)=>add(kind,g,name,text,[...PACK.map(a=>({...a})),FLOW,...fields,...LATE],(p,e)=>{
+  const r=strata.build(kind,p,e),C=cos(p.az*rad),S=sin(p.az*rad),b={},to=q=>{const x=q.x-e.L/2,y=q.y-e.W/2;return [x*C+y*S+r.lu/2,-x*S+y*C+r.lv/2];};
+  return {down:0,strata:r,fill(q,o){if(q.z<p.top||q.z>=p.top+r.deepest)return false;const [u,v]=to(q);if(!strata.find(r,u,v,q.z-p.top,b))return false;put(o,1,1,0,p.qp);strata.rock(o,b.kind,b.share,p.top+b.mid+p.burial,p.porous/100*b.vary);return true;},
+   // Older beds follow the first surface. Channels cut into them.
+   map(q){if(q.z<p.top)return;const [u,v]=to(q);strata.find(r,u,v,1e9,b);if(q.z>=p.top+b.base)q.z+=r.flat-b.floor;}};});
+ simulated('rivers','Meandering rivers','River bends migrate, cut off and jump to new courses while the plain builds up. Leaves point bars, levees and mud plugs.',[f('width','Channel width (m)',e=>round(.028*e.L),5,20000),f('deep','Channel depth (m)',(e,p)=>max(3,round(.07*p.thick)),1,500),f('move','Bank migration per step (% of width)',30,0,100),f('avulsions','Jumps to a new course',9,0,60),f('sand','Sand in the channels (%)',85,20,100),WAVES(2,'Cycles of floodplain growth'),f('swing','Strength of the cycles (%)',50,0,90)]);
+ simulated('deltaic','Delta with sea-level cycles','Lobes build out into the sea, switch to low areas and drown when the sea rises. Leaves clinoforms, mouth bars, coals and incised valleys.',[f('start','First shoreline (% along transport)',8,-20,90),f('reach','Advance of the delta (% of survey)',60,5,150),f('slope','Front slope along the lobe (°)',3,.3,20),f('lobes','Lobe switches',14,0,60),f('sand','Sand in the supply (%)',70,10,100),WAVES(2.5),f('sea','Sea-level swing (% of a quarter of the thickness)',50,0,150)]);
+ simulated('fan','Deep-water fan','Sand flows follow the slope through channels with levees. Lobes stack in the lows between older ones.',[f('width','Channel width (m)',e=>round(.02*e.L),5,20000),f('reach','Run-out (% of survey)',55,10,120),f('lobe','Lobe length (% of survey)',25,4,80),f('avulsions','Jumps to a new course',24,0,100),f('sand','Sand in the lobes (%)',70,10,100),WAVES(2,'Supply cycles'),f('sea','Strength of the cycles (%)',60,0,100)]);
+ simulated('growth','Carbonate platform growth','Reefs and shoals grow with light and stop at sea level. Low sea level leaves karst, and the margins shed debris.',[f('style','Setting','Isolated platform',0,0,['Isolated platform','Shelf margin']),f('size','Width (% of survey)',50,10,95),f('growth','Growth rate (% of subsidence)',180,20,600),f('slope','Steepest slope (°)',25,3,50),WAVES(5),f('sea','Sea-level swing (m)',e=>max(3,round(.006*e.H)),0,150)]);
+
  // ── Igneous and basement ──
  g='Igneous & basement';
  add('sills',g,'Sill complex','Saucer sills that lift the beds above by their thickness, with baked margins.',[f('top','Shallowest depth (m)',e=>round(.45*e.H),0,30000),f('base','Deepest depth (m)',e=>round(.85*e.H),1,30000),f('count','Sills',4,1,25),f('radius','Radius (m)',e=>round(.16*e.L),10,50000),f('thick','Thickness (m)',e=>max(8,round(.015*e.H)),1,1000),f('rise','Climb of the rim (m)',e=>round(.06*e.H),0,3000),f('bake','Vp increase in baked zone (%)',8,0,40),SEED,rock('Dolerite'),QP],(p,e)=>{
@@ -181,8 +196,8 @@ function geologyHistoryLibrary(){
  const fluids={Gas:[.06,.2],Oil:[1.2,.78],'CO₂':[.09,.65]};
  // Gassmann: replace part of the brine. Moduli in GPa, velocities in km/s inside.
  const substitute=(o,e,fluid,sat,phi,K0)=>{const v=o.v/1000,s=(o.s||o.v/e.vpvs)/1000,G=o.r*s*s,K=o.r*v*v-4/3*G,Kb=2.6,[Kh,Rh]=fluids[fluid],Kf=1/((1-sat)/Kb+sat/Kh),term=f=>f/(phi*(K0-f)),x=K/(K0-K)-term(Kb)+term(Kf);if(!(K>0&&K<K0))return;const dry=max(.05*K,x/(1+x)*K0),K2=x>0?dry:.35*K,r=o.r+phi*sat*(Rh-1.04);o.v=1000*sqrt((K2+4/3*G)/r);o.s=1000*sqrt(G/r);o.r=r;};
- add('fluid',g,'Oil and gas with flat contacts','Replaces brine in the reservoir layers above level contacts by Gassmann. Place it after the folds and faults that form the trap.',[X(),Y,{...layerField,label:'First layer (1 = uppermost)'},f('last','Last layer',(e,p)=>p.layer,1,200),f('contact','Hydrocarbon–water contact depth (m)',e=>round(.5*e.H),1,30000),f('cap','Gas–oil contact depth (m, 0 = no oil)',0,0,30000),f('radius','Only within radius (m, 0 = everywhere)',0,0,1e5),f('fluid','Main fluid','Gas',0,0,['Gas','Oil','CO₂']),f('sat','Saturation (%)',80,1,100),f('phi','Porosity (%)',25,3,45),f('mineral','Mineral bulk modulus (GPa)',37,20,95),QP],(p,e)=>{
-  const F=frame(p,e,0);return {down:0,tint(q,o){if(o.k<round(p.layer)-2||o.k>round(p.last)-2||o.k<-1||q.z>=p.contact||p.radius&&hypot(F.u(q),F.v(q))>p.radius)return;substitute(o,e,p.cap>0?q.z<p.cap?'Gas':'Oil':p.fluid,p.sat/100,p.phi/100,p.mineral);if(p.qp)o.q=p.qp;}};});
+ add('fluid',g,'Oil and gas with flat contacts','Replaces brine in the reservoir above level contacts by Gassmann. The reservoir is a range of layers, or the sands and porous limestones of simulated deposits with their own porosity. Place it after the folds and faults that form the trap.',[X(),Y,f('rocks','Reservoir','Layers',0,0,['Layers','Simulated deposits']),{...layerField,label:'First layer (1 = uppermost)'},f('last','Last layer',(e,p)=>p.layer,1,200),f('contact','Hydrocarbon–water contact depth (m)',e=>round(.5*e.H),1,30000),f('cap','Gas–oil contact depth (m, 0 = no oil)',0,0,30000),f('radius','Only within radius (m, 0 = everywhere)',0,0,1e5),f('fluid','Main fluid','Gas',0,0,['Gas','Oil','CO₂']),f('sat','Saturation (%)',80,1,100),f('phi','Porosity (%)',25,3,45),f('mineral','Mineral bulk modulus (GPa)',37,20,95),QP],(p,e)=>{
+  const F=frame(p,e,0);return {down:0,tint(q,o){const own=p.rocks!=='Layers';if(own?!(o.phi>=.08&&o.clay<=.4):o.k<round(p.layer)-2||o.k>round(p.last)-2||o.k<-1)return;if(q.z>=p.contact||p.radius&&hypot(F.u(q),F.v(q))>p.radius)return;substitute(o,e,p.cap>0?q.z<p.cap?'Gas':'Oil':p.fluid,p.sat/100,own?o.phi:p.phi/100,own&&strata.facies[o.facies]?.lime?max(p.mineral,65):p.mineral);if(p.qp)o.q=p.qp;}};});
  add('plume',g,'CO₂ plume','Stack of thin gas layers under shale baffles, as at storage sites.',[X(),Y,f('top','Top layer depth (m)',e=>round(.35*e.H),0,30000),f('space','Spacing (m)',e=>round(.03*e.H),2,1000),f('count','Layers',7,1,30),f('radius','Widest radius (m)',e=>round(.14*e.L),5,50000),f('thick','Layer thickness (m)',e=>max(6,round(.011*e.H)),1,200),f('fluid','Fluid','CO₂',0,0,['CO₂','Gas']),f('sat','Saturation (%)',70,1,100),f('phi','Porosity (%)',34,3,45),SEED],(p,e)=>{
   const F=frame(p,e,0),s=seedOf(p,e);return {down:0,tint(q,o){const u=F.u(q),v=F.v(q),d=hypot(u,v),z=q.z-p.top-.15*p.space*noise(q.x/p.radius*2,q.y/p.radius*2,0,s),i=floor(z/p.space);if(i<0||i>=p.count)return;const R=p.radius*(.45+.55*hash(i,1,1,s))*(1+.25*noise(u/p.radius*3,v/p.radius*3,i*2.7,s)),r=d/R;if(r<1&&z-i*p.space<p.thick*sqrt(1-r*r))substitute(o,e,p.fluid,p.sat/100,p.phi/100,37);}};});
  add('leak',g,'Gas chimney','Leakage zone with patchy gas that lowers velocity above a trap.',[X(),Y,f('top','Top depth (m)',e=>round(.12*e.H),0,30000),f('base','Base depth (m)',e=>round(.55*e.H),1,30000),f('radius','Radius (m)',e=>round(.06*e.L),5,20000),f('soft','Vp reduction (%)',14,0,60),f('patch','Patch size (m)',e=>round(.02*e.L),5,5000),f('cover','Gas-bearing part (%)',65,5,100),SEED,f('qp','Qp (0 = none)',35,0,5000)],(p,e)=>{
@@ -229,7 +244,7 @@ function geologyHistoryLibrary(){
   // Between bins the beds are straight, except across a fault.
   const at=k=>!b2?b[k]:abs(b2[k]-b[k])>1.2*c.dx?(u<.5?b[k]:b2[k]):b[k]*(1-u)+b2[k]*u;
   let k=-1,l=layers.length;while(l-k>1){const m=(k+l)>>1;if(q.z<at(m))l=m;else k=m;}const top=k<0?0:at(k);
-  o.k=k;o.t=q.z-top;o.next=k<layers.length-1?at(k+1):0;if(k<0){o.v=2000;o.r=2;}else{o.v=layers[k][1];o.r=layers[k][2];o.s=layers[k][3]||0;}
+  o.phi=o.facies=o.clay=-1;o.k=k;o.t=q.z-top;o.next=k<layers.length-1?at(k+1):0;if(k<0){o.v=2000;o.r=2;}else{o.v=layers[k][1];o.r=layers[k][2];o.s=layers[k][3]||0;}
  }
  function trace(m,x,y,z,o,home){
   const {events,q,saved}=m;q.x=x;q.y=y;q.z=z;let i=events.length-1;o.t=0;
@@ -249,7 +264,7 @@ function geologyHistoryLibrary(){
   original(m,q,o,{x:x*c.dx,y:y*c.dy,b:layersAt(m,x,y)});
   const L=c.layers,k=o.k,thick=k<0?L[0][0]:k<L.length-1?L[k+1][0]-L[k][0]:L.at(-1)[0]/L.length;o.layer=k+2;o.age=k+2+clamp(o.t/max(1,o.next?o.next-(q.z-o.t):thick),0,.999);return o;
  }
- const same=(a,b)=>a.k===b.k&&abs(a.v-b.v)<.01&&abs(a.r-b.r)<1e-5,copy=o=>({k:o.k,v:o.v,r:o.r,s:o.s,q:o.q,name:o.name});
+ const same=(a,b)=>a.k===b.k&&abs(a.v-b.v)<.01&&abs(a.r-b.r)<1e-5,copy=o=>({k:o.k,v:o.v,r:o.r,s:o.s,q:o.q,name:o.name,phi:o.phi,clay:o.clay,facies:o.facies});
  // Vertical profile at a bin: interfaces, and intervals where the rock is not the layer that the interfaces imply.
  function column(c,x,y){
   const m=model(c),key=x*4096+y*1e9;let col=m.columns.get(key);if(col)return col;
@@ -294,6 +309,10 @@ function geologyHistoryLibrary(){
   'CO₂ storage site':[['layering',{noise:3}],['facies',{layer:0,sand:55,contrast:-5,dense:-2}],['dome',{height:H(.03),rx:S(.3)}],['plume',{thick:H(.016),radius:S(.17)}]],
   'Inverted basin with flower structure':[['layering',{}],['blocks',{count:4}],['flower',{}],['unconformity',{depth:H(.16),relief:H(.04),style:'Drape'}],['trishear',{x:72,slip:H(.08)}]],
   'Inverted half-graben':[['layering',{}],['tilt',{dip:-2}],['inversion',{}],['unconformity',{depth:H(.08),relief:H(.015)}]],
+  'Rivers over a faulted dome':[['layering',{}],['rivers',{}],['dome',{height:H(.05),rx:S(.28)}],['fault',{x:72,slip:H(.03),dip:65}]],
+  'Delta cut by growth faults':[['layering',{}],['deltaic',{thick:H(.24),top:H(.24)}],['listric',{x:44,slip:H(.05),base:H(.72)}],['unconformity',{depth:H(.12),relief:H(.015)}]],
+  'Deep-water fan pierced by salt':[['layering',{}],['fan',{top:H(.34),thick:H(.2)}],['diapir',{x:46}],['relief',{amp:H(.01)}]],
+  'Carbonate platform with intrusions':[['layering',{}],['growth',{thick:H(.24),top:H(.34)}],['sills',{top:H(.72),base:H(.95),count:3}],['dykes',{x:12,count:2,space:S(.7),top:H(.45)}]],
   'Rugged basement and buried hills':[['layering',{}],['basement',{depth:H(.72),relief:H(.18)}],['dykes',{x:10,count:4,space:S(.2)}],['tilt',{dip:3}]]
  };
  // Later events can read the shape that earlier ones made: top(n) is the highest point of layer n near the middle.
@@ -302,6 +321,6 @@ function geologyHistoryLibrary(){
    for(const [k,v] of Object.entries(own))p[k]=typeof v==='function'?v(e,top):v;list.push(create(type,c,p));}
   return list;
  };
- return {types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,material,bottom,slowest,scene};
+ return {strata,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,material,bottom,slowest,scene};
 }
 const geologyHistory=geologyHistoryLibrary();

@@ -1,5 +1,18 @@
 # Changelog
 
+## v10.35.0 — Geology built by simulating deposition
+
+- **Geology builder → Simulated deposition** has four new events that run a process through time instead of drawing a shape:
+  - **Meandering rivers**: bends migrate, cut off and jump to new courses. Leaves point bars, levees and mud plugs.
+  - **Delta with sea-level cycles**: lobes build out, switch and drown. Leaves clinoforms, mouth bars, coals and incised valleys.
+  - **Deep-water fan**: channels with levees feed lobes that stack in the lows between older ones.
+  - **Carbonate platform growth**: reefs and shoals grow with light up to sea level. Low sea level leaves karst, and the margins shed debris.
+- Each bed has facies, clay and porosity. Density, Vp and Vs follow from published compaction and rock laws, so rock changes inside a layer and with depth.
+- Later events act on the beds: folds, faults, salt, sills, dykes and erosion. All modelling methods use them.
+- **Oil and gas with flat contacts** can fill the simulated sands and porous limestones, using their own porosity.
+- The builder preview shows **Facies**, **Porosity** and **Clay**, in sections and depth slices.
+- Four new scenarios: rivers over a faulted dome, a delta cut by growth faults, a fan pierced by salt, and a platform with intrusions.
+
 ## v10.34.0 — Velocity analysis on the gathers
 
 - **Prestack line → Corner → Velocity semblance** shows the semblance of the chosen gather over velocity and time. Circles mark the moveout velocity of the model. Click to try a velocity: the gather shows its moveout. It works for local layers, unmigrated shot gathers and migrated gathers.

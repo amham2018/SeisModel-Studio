@@ -1,4 +1,4 @@
-# SeisModel Studio 10.34.0
+# SeisModel Studio 10.35.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -10,6 +10,8 @@ Click a picture to open the model, then change anything.
 
 | | |
 |---|---|
+| [![Carbonate platform with intrusions: seismic section and velocity model](docs/examples/carbonate-platform-with-intrusions.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=carbonate-platform-with-intrusions)<br>[Carbonate platform with intrusions](https://amham2018.github.io/SeisModel-Studio/online.html?example=carbonate-platform-with-intrusions) | [![Rivers over a faulted dome: seismic section and velocity model](docs/examples/rivers-over-a-faulted-dome.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=rivers-over-a-faulted-dome)<br>[Rivers over a faulted dome](https://amham2018.github.io/SeisModel-Studio/online.html?example=rivers-over-a-faulted-dome) |
+| [![Deep-water fan pierced by salt: seismic section and velocity model](docs/examples/deep-water-fan-pierced-by-salt.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=deep-water-fan-pierced-by-salt)<br>[Deep-water fan pierced by salt](https://amham2018.github.io/SeisModel-Studio/online.html?example=deep-water-fan-pierced-by-salt) | [![Delta cut by growth faults: seismic section and velocity model](docs/examples/delta-cut-by-growth-faults.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=delta-cut-by-growth-faults)<br>[Delta cut by growth faults](https://amham2018.github.io/SeisModel-Studio/online.html?example=delta-cut-by-growth-faults) |
 | [![Salt basin with diapirs: seismic section and velocity model](docs/examples/salt-basin-with-diapirs.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=salt-basin-with-diapirs)<br>[Salt basin with diapirs](https://amham2018.github.io/SeisModel-Studio/online.html?example=salt-basin-with-diapirs) | [![Rift basin with growth faults: seismic section and velocity model](docs/examples/rift-basin-with-growth-faults.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=rift-basin-with-growth-faults)<br>[Rift basin with growth faults](https://amham2018.github.io/SeisModel-Studio/online.html?example=rift-basin-with-growth-faults) |
 | [![Deepwater channels and lobes: seismic section and velocity model](docs/examples/deepwater-channels-and-lobes.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=deepwater-channels-and-lobes)<br>[Deepwater channels and lobes](https://amham2018.github.io/SeisModel-Studio/online.html?example=deepwater-channels-and-lobes) | [![Fold and thrust belt: seismic section and velocity model](docs/examples/fold-and-thrust-belt.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=fold-and-thrust-belt)<br>[Fold and thrust belt](https://amham2018.github.io/SeisModel-Studio/online.html?example=fold-and-thrust-belt) |
 | [![Inverted half-graben: seismic section and velocity model](docs/examples/inverted-half-graben.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=inverted-half-graben)<br>[Inverted half-graben](https://amham2018.github.io/SeisModel-Studio/online.html?example=inverted-half-graben) | [![CO₂ storage site: seismic section and velocity model](docs/examples/co2-storage-site.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=co2-storage-site)<br>[CO₂ storage site](https://amham2018.github.io/SeisModel-Studio/online.html?example=co2-storage-site) |
@@ -199,7 +201,13 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Geological history
 
-**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 13 scenarios or add any of 47 events. See [events, order and limits](GEOLOGY.md#geological-history).
+**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 17 scenarios or add any of 51 events. See [events, order and limits](GEOLOGY.md#geological-history).
+
+**Simulated deposition** builds beds by running the process through time: meandering rivers, a delta with sea-level cycles, a deep-water fan, or a carbonate platform that grows with light. Every bed gets facies, clay and porosity, and from them density, Vp and Vs. Faults, folds, salt, sills and fluids then act on these beds like on any other rock. See [how the simulations work](GEOLOGY.md#simulated-deposition).
+
+![Rivers simulated through time in the geology builder: a depth slice of channel sands, levees and mud plugs, and the seismic of the faulted dome above them](docs/v10/simulated-rivers.png)
+
+![A simulated carbonate platform with reefs and karst, sills and dykes below it, and its seismic, velocity and well logs](docs/v10/simulated-carbonate.png)
 
 ### Transform processing
 

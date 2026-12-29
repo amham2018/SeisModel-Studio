@@ -1,7 +1,7 @@
 // Geological events against exact geometry, then every event and scenario in 2D and 3D.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const src=readFileSync(new URL('../src/geology-history.js',import.meta.url),'utf8');
+const src=['stratigraphy','geology-history'].map(f=>readFileSync(new URL('../src/'+f+'.js',import.meta.url),'utf8')).join('\n');
 const G=new Function('const layerGap=()=>1,depth=(c,k)=>c.layers[k][0];'+src+';return geologyHistory')();
 const layers=[[600,2300,2.1,1100],[1200,2800,2.25,1500],[1900,3400,2.4,1900],[2600,4200,2.55,2400]];
 const base={nx:201,ny:1,dx:25,dy:25,water:100,seed:4,layers,vpvs:1.8,dz:5};

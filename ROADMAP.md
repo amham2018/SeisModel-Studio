@@ -1,12 +1,12 @@
 # SeisModel Studio — development roadmap
 
-## After v10.34
+## After v10.35
 
 | Priority | Next development |
 |---|---|
-| 1 | Denoising and multiple removal on prestack gathers |
-| 2 | 3D imaging that restores attenuation |
-| 3 | Reverse time migration of the 2D shots, for steep dips and salt |
+| 1 | Reservoir and time-lapse (4D) modelling: fluids and pressure that change with production or CO₂ injection, and the synthetics before and after |
+| 2 | Field-like synthetic surveys from the 3D model: acquisition layouts, noise and near-surface effects together |
+| 3 | More deposits: shoreface, tidal and wind-blown sands |
 
 The sections below are the history of earlier versions.
 
