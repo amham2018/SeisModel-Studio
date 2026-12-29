@@ -49,7 +49,7 @@ jobs:
           - tests/wave-volume-elastic-tti-layers.mjs
           - tests/wave-volume-elastic-tti-loss.mjs
           - tests/wave-volume-attenuation.mjs tests/wave-volume-attenuation-gpu.mjs tests/wave-volume-attenuation-elastic.mjs tests/wave-volume-attenuation-window.mjs
-          - tests/wave-browser.mjs tests/shot-line.mjs tests/shot-migration.mjs tests/prestack-survey.mjs tests/wave-layouts.mjs tests/wave-rays-anisotropy-window.mjs
+          - tests/wave-browser.mjs tests/shot-line.mjs tests/shot-migration.mjs tests/velocity-analysis.mjs tests/prestack-survey.mjs tests/wave-layouts.mjs tests/wave-rays-anisotropy-window.mjs
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

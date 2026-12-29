@@ -1,5 +1,12 @@
 # Changelog
 
+## v10.34.0 — Velocity analysis on the gathers
+
+- **Prestack line → Corner → Velocity semblance** shows the semblance of the chosen gather over velocity and time. Circles mark the moveout velocity of the model. Click to try a velocity: the gather shows its moveout. It works for local layers, unmigrated shot gathers and migrated gathers.
+- **Velocity change** maps, along the line, by how much the migration velocity should change to flatten the gathers.
+- **Update velocity from the gathers** picks the velocity automatically, builds a new interval velocity model from it and migrates the same shots again. **Back to the start velocity** undoes it. In the test, gathers migrated 8% too slow end within 1% after one update.
+- **Save velocities (CSV)** writes RMS and interval velocities and the flattening velocity for every midpoint. SEG-Y headers state the number of updates.
+
 ## v10.33.0 — Migration of the gathers sorted from shots
 
 - **Prestack line → Migration** adds prestack depth migration to gathers from ray-traced or wave-equation shots. Dipping beds and diffractions move to their place, and the stacks, AVO sections and SEG-Y files use the migrated gathers.

@@ -232,6 +232,19 @@ Limits:
 - Near the ends of the line the far offsets lack traces and fade, so gradients there are not reliable.
 - In VTI and TTI rock the times are anisotropic, while the weights are those of isotropic rock.
 
+### Velocity analysis
+
+A wrong migration velocity Vₘ leaves the residual moveout t² = t₀² + x² (1/V² − 1/Vₘ²) in a gather. The semblance (Σa)² / (N Σa²) along these curves is highest at the velocity V that flattens the gather. Unmigrated gathers use t² = t₀² + x²/V².
+
+1. Every migrated gather is scanned from 78 to 128% of Vₘ. Peaks of energy times semblance become picks, weighted by their sharpness. Side lobes and picks more than 6% from their neighbours are left out.
+2. The picks are smoothed over 0.2 s and 300 m, or three midpoints if that is more.
+3. Dix's formula turns the new RMS velocity into interval velocities, which change by a quarter at most in one update.
+4. The same shots are migrated with the new velocity.
+
+`node tests/velocity-analysis.mjs` migrates a dome at 92% of its velocity. The mean velocity starts 9.3% below that of the model and ends 1.5% above it after one update, and the picks drop from 12% to 0.9% off.
+
+The method assumes level beds below each midpoint. Curved and dipping beds shift the picks by a few percent, so further updates may be needed. It needs offsets about as large as the depth, and at least three traces that are not muted. Picks above the first and below the last reflection are held constant.
+
 ## Limits
 
 VTI and TTI runs use at least six points per shortest wavelength. Up to 6 million cells and 60 billion cell updates per run. The time estimate improves after the first run. Closing the panel keeps a run going. The wavefield animation is stored for the first shot only. Results stay in memory until the next run or reload, so export what you need.

@@ -2,8 +2,8 @@
 const studioPrestackLine=(()=>{
 'use strict';
 const box=$('prestackLine'),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=(v,d=3)=>String(Number(v.toPrecision(d))),css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),say=(t,bad)=>{$('plStatus').textContent=t;$('plStatus').style.color=bad?'#c0392b':''},pause=()=>new Promise(r=>setTimeout(r));
-const VIEWS={full:['Full stack','Mean of all live traces'],near:['Near','Mean of the near angles'],mid:['Mid','Mean of the middle angles'],far:['Far','Mean of the far angles'],change:['Far − near','Far stack minus near stack'],A:['Intercept','Amplitude at normal incidence, from a line fitted to amplitude against sin²θ at every time'],B:['Gradient','Change of amplitude with sin²θ'],fluid:['Fluid factor','Distance of intercept and gradient from the background trend of the whole line']},KEPT=['full','near','mid','far','A','B'],STRIP=20;
-let owner=null,line=null,job=0,running=false,view='full',zoom={x:0,y:0,zx:1,zy:1},pick={i:0,k:-1},geo={},field=null,timer=0,shown=null,seconds=null,derived={};
+const VIEWS={full:['Full stack','Mean of all live traces'],near:['Near','Mean of the near angles'],mid:['Mid','Mean of the middle angles'],far:['Far','Mean of the far angles'],change:['Far − near','Far stack minus near stack'],A:['Intercept','Amplitude at normal incidence, from a line fitted to amplitude against sin²θ at every time'],B:['Gradient','Change of amplitude with sin²θ'],fluid:['Fluid factor','Distance of intercept and gradient from the background trend of the whole line'],speed:['Velocity change','Change of the migration velocity that would flatten the gathers. Blue and red mark a velocity that is too fast or too slow.']},KEPT=['full','near','mid','far','A','B'],STRIP=20;
+let owner=null,line=null,job=0,running=false,view='full',zoom={x:0,y:0,zx:1,zy:1},pick={i:0,k:-1},geo={},field=null,timer=0,shown=null,trial=null,seconds=null,derived={};
 const taps=lineTaps();
 {const roots=studioPerf.prestackRoots;studioPerf.prestackRoots=()=>[...roots(),line,shown];}
 
@@ -102,10 +102,30 @@ function sorter(run,stopped){
 async function migrate(run,want,stopped){
  const {c,places,o,raw,moves}=run,bins=places.map(p=>p.x*c.dx),p=studioShotMigration.plan({...want,c,y:places[0].y,geometry:run.run.geometry,bins,ns:o.ns,dt:o.dt,freq:run.wave.freq});studioCheckAllocation(p.bytes+raw.byteLength,'Prestack migration');
  const rock=places.map(p=>column(c,p)),K=rock.map((e,i)=>e.map((q,k)=>({t:moves[i].t0[k],z:q.z,v:q.a.vp}))),strength=rock.map(e=>{const l=e[0].layers[0];return o.fluid||l.fluid?1:1/(1-(l.vs/l.vp)**2)});
- const {image,sine}=await studioShotMigration.run(p,{raw,reflectors:K,strength,stopped,say(text,f){if(stopped())return;say(text);$('plProgress').value=f}});
- return {want,raw:image,moves:moves.map((m,i)=>{const s=m.sine.map((v,q)=>Number.isFinite(v)&&Number.isFinite(sine[i][q])?sine[i][q]:v),{gain,...rest}=m;return {...rest,sine:s,flat:true}})};
+ const {image,sine,interval,levels,every}=await studioShotMigration.run(p,{raw,reflectors:K,strength,stopped,say(text,f){if(stopped())return;say(text);$('plProgress').value=f}});
+ return {want,interval,levels,every,mean:velocityMean(interval,levels),raw:image,moves:moves.map((m,i)=>{const s=m.sine.map((v,q)=>Number.isFinite(v)&&Number.isFinite(sine[i][q])?sine[i][q]:v),{gain,...rest}=m;return {...rest,sine:s,flat:true}})};
 }
 const same=(a,b)=>!!a&&!!b&&['scale','smooth','limit'].every(k=>a[k]===b[k]);
+// A field of levels read at a sample.
+const between=(a,image,i,j)=>{const p=Math.min(image.levels-1.001,j/image.every),m=Math.floor(p),f=p-m,o=i*image.levels+m;return a[o]*(1-f)+a[o+1]*f};
+// Picks of the velocity along the line, once for every image.
+async function analyse(run,stopped=()=>false){
+ const {image,o,places}=run;if(image.study?.mute===o.mute)return image.study;const picks=[];let last=performance.now();
+ for(let i=0;i<places.length;i++){picks.push(velocityPicks(lineProcess(...madeOf(i,run),o,taps).gather,{...o,mute:0,half:Math.max(3,Math.round(.5/run.wave.freq/o.dt))},j=>between(image.mean,image,i,j)));if(performance.now()-last>24){say('Velocity analysis: '+(i+1)+' of '+places.length);await pause();last=performance.now();if(stopped()||line!==run||run.image!==image)return null}}
+ const step=(places[1].x-places[0].x)*run.c.dx,off=velocityOff(picks);
+ return image.study={mute:o.mute,picks,off,count:picks.flat().length,ratio:velocityField(picks,{...image,dt:o.dt,step,along:Math.max(300,3*step)})};
+}
+const percent=v=>fmt(100*v,2)+'%';
+// The velocity that flattens the gathers becomes the migration velocity.
+async function update(back=false){
+ if(!line?.image||running||studying)return;studying=true;try{await renew(back)}catch(e){say(e.message,true)}finally{studying=false;draw()}
+}
+async function renew(back){
+ const run=line,image=run.image,{turn,field,...base}=image.want;let want=base,before=null;
+ if(!back){before=await analyse(run);if(!before)return;if(before.count<run.places.length/2)return say('Too few clear reflections with at least three traces. Use more traces per gather or a wider stretch mute.',true);want={...base,turn:(turn||0)+1,field:velocityUpdate(image.interval,before.ratio,image.levels)}}
+ if(!await remigrate(run,want))return;run.image=run.made;if(!await restack(run,run.o))return;if(back)return say('Image updated with the start velocity.');
+ const after=await analyse(run);if(after)say('Velocity updated. The gathers were off by '+percent(before.off)+' of velocity, now by '+percent(after.off)+'.');draw();
+}
 const blank=(n,ns)=>Object.fromEntries(KEPT.map(k=>[k,new Float32Array(n*ns)]));
 async function go(){
  if(running)return;if(busy||liveDirty||largeProcessing||labJobActive||traceExportBusy)return say('Wait until the model and other tasks are finished.',true);
@@ -153,16 +173,19 @@ let redo=0;
 async function reprocess(){
  if(!line||running)return;const id=++redo,run=line;let p,want=null;try{p=processing();if(run.run)want=imaging(run.source)}catch{return}
  if(!line.raw){line.stale=true;say('Press Run to use the new settings.');return}
- if(want&&!same(run.made?.want,want)){
-  // Only one task at a time uses the workers and the memory.
-  if(busy||largeProcessing||labJobActive||traceExportBusy)return say('Wait until the other tasks are finished, then choose the image again.',true);
-  if(run.places.length<8)return say('Migration needs at least 8 gathers.',true);
-  const task=++job,stopped=()=>task!==job;running=true;$('plStop').hidden=$('plProgress').hidden=false;$('plProgress').value=0;buttons();
-  try{run.made=await migrate(run,want,stopped)}catch(e){want=run.image?.want||null;say(stopped()?'Stopped. The image is unchanged.':e.message,!stopped());$('plImage').value=want?'kirchhoff':'none';if(want){$('plVelocity').value=fmt(100*want.scale,5);$('plSmooth').value=want.smooth;$('plDip').value=want.limit}return}
-  finally{running=false;$('plStop').hidden=$('plProgress').hidden=true;buttons();plan()}
- }
+ if(want&&!same(run.made?.want,want)&&!await remigrate(run,want))return;
  run.image=want?run.made:null;
  if(await restack(run,{...run.o,...p},()=>id!==redo||line!==run||running))say(want?'Image updated.':'Stacks updated.');
+}
+// Migrates the shots of the line again. The image on show changes only when it succeeds.
+async function remigrate(run,want){
+  // Only one task at a time uses the workers and the memory.
+  if(busy||largeProcessing||labJobActive||traceExportBusy){say('Wait until the other tasks are finished, then choose the image again.',true);return false}
+  if(run.places.length<8){say('Migration needs at least 8 gathers.',true);return false}
+  const task=++job,stopped=()=>task!==job;running=true;$('plStop').hidden=$('plProgress').hidden=false;$('plProgress').value=0;buttons();
+  try{run.made=await migrate(run,want,stopped)}catch(e){want=run.image?.want||null;say(stopped()?'Stopped. The image is unchanged.':e.message,!stopped());$('plImage').value=want?'kirchhoff':'none';if(want){$('plVelocity').value=fmt(100*want.scale,5);$('plSmooth').value=want.smooth;$('plDip').value=want.limit}return false}
+  finally{running=false;$('plStop').hidden=$('plProgress').hidden=true;buttons();plan()}
+  return true;
 }
 // Stacks and attributes of all gathers with new settings. Returns false when dropped.
 async function restack(run,o,dropped=()=>false){
@@ -186,7 +209,7 @@ function tableOf(those){
 // The background trend comes from the whole line, or from gathers spread over the survey.
 const trend=()=>derived.trend??=lineTrend((line.grid?tableOf(Array.from({length:Math.min(400,line.done)},(_,i,n=Math.min(400,line.done))=>Math.floor((i+.5)*line.done/n))):table()).map(q=>[q.A,q.B]));
 // One sample of a section without a copy of the whole volume.
-function value(name=view){const s=line.stacks,{ns}=line.o;if(KEPT.includes(name)){const a=s[name];return (i,j)=>a[i*ns+j]}if(name==='change')return (i,j)=>s.far[i*ns+j]-s.near[i*ns+j];const t=trend(),r=Math.hypot(1,t);return (i,j)=>(s.B[i*ns+j]-t*s.A[i*ns+j])/r}
+function value(name=view){const s=line.stacks,{ns}=line.o;if(KEPT.includes(name)){const a=s[name];return (i,j)=>a[i*ns+j]}if(name==='speed'){const image=line.image,a=image?.study?.ratio;return a?(i,j)=>between(a,image,i,j)-1:()=>0}if(name==='change')return (i,j)=>s.far[i*ns+j]-s.near[i*ns+j];const t=trend(),r=Math.hypot(1,t);return (i,j)=>(s.B[i*ns+j]-t*s.A[i*ns+j])/r}
 function section(name=view){
  const s=line.stacks;if(KEPT.includes(name))return s[name];if(derived[name])return derived[name];
  if(name==='change')return derived[name]=s.far.map((v,i)=>v-s.near[i]);const t=trend(),r=Math.hypot(1,t);return derived[name]=s.B.map((v,i)=>(v-t*s.A[i])/r);
@@ -245,18 +268,21 @@ const across=p=>line.c.xl+p.x*line.c.step,inline=p=>line.c.il+p.y*line.c.step,nu
 // Line numbers under the midpoints.
 function numbers(f,a,b){const n=row().map(i=>line.places[i]),first=number_(n[0]),by=n.length>1?number_(n[1])-first:1;return studioTicks(first+(a-.5)*by,first+(b-.5)*by,Math.max(2,f.W/75)).filter(Number.isInteger).map(t=>[t,f.L+((t-first)/by+.5-a)/(b-a)*f.W])}
 function drawSection(){
- const f=frame('plSection',VIEWS[view][0]+(view==='near'||view==='mid'||view==='far'?', '+[[0,0],[0,1],[1,2]][['near','mid','far'].indexOf(view)].map((q,i)=>i?line.o.angles[q]:view==='near'?0:line.o.angles[q]).join('–')+'°':'')+(line.cross?', crossline '+across(line.places[pick.i]):', inline '+inline(line.places[pick.i]))),{g,L,T,W,H}=f,{ns,dt}=line.o,those=row(),n=those.length,a=value(),[x0,x1]=ends(),[t0,t1]=times(),{image,left,top}=studioRaster(g,L,T,W,H),rw=image.width,rh=image.height;
+ const f=frame('plSection',VIEWS[view][0]+(view==='speed'?' that flattens the gathers, colours to ±'+fmt(100*speedTop(),2)+'%':'')+(view==='near'||view==='mid'||view==='far'?', '+[[0,0],[0,1],[1,2]][['near','mid','far'].indexOf(view)].map((q,i)=>i?line.o.angles[q]:view==='near'?0:line.o.angles[q]).join('–')+'°':'')+(line.cross?', crossline '+across(line.places[pick.i]):', inline '+inline(line.places[pick.i]))),{g,L,T,W,H}=f,{ns,dt}=line.o,those=row(),n=those.length,a=value(),[x0,x1]=ends(),[t0,t1]=times(),{image,left,top}=studioRaster(g,L,T,W,H),rw=image.width,rh=image.height;
  field=studioField(field,[view,line.stacks,those,line.done,x0,x1,t0,t1,rw,rh],()=>studioInterpolate((i,j)=>a(those[i],j),Array.from({length:rw},(_,i)=>clip(x0+(i+.5)*(x1-x0)/rw-.5,0,n-1)),Array.from({length:rh},(_,j)=>clip((t0+(j+.5)*(t1-t0)/rh)/dt,0,ns-1)),n,ns));
- studioRecolor(image,field.data,look.scale/level(view),colours());g.putImageData(image,left,top);
+ studioRecolor(image,field.data,view==='speed'?1/speedTop():look.scale/level(view),colours());g.putImageData(image,left,top);
  const X=i=>L+(i+.5-x0)/(x1-x0)*W,Y=t=>T+(t-t0)/(t1-t0)*H;g.save();g.beginPath();g.rect(L,T,W,H);g.clip();
  const list=follow();for(const [colour,width] of [['#fff',3.5],['#111',1.4]]){g.strokeStyle=colour;g.lineWidth=width;g.beginPath();let on=false;those.forEach((q,i)=>{const k=list[q];if(k<0){on=false;return}g[on?'lineTo':'moveTo'](X(i),Y(line.moves[q].t0[k]));on=true});g.stroke()}
  g.strokeStyle='#111';g.lineWidth=1.2;g.setLineDash([5,4]);g.beginPath();{const x=X(those.indexOf(pick.i));g.moveTo(x,T);g.lineTo(x,T+H)}g.stroke();g.restore();
  rule(f,null,[1000*t0,1000*t1],line.cross?'Inline':'Crossline','Two-way time (ms)',numbers(f,x0,x1));
 }
+// The colours of the velocity change reach at least 2%.
+const speedTop=()=>Math.max(.02,1.15*level('speed'));
 function drawGather(){
  const early=before(),q=gather(pick.i),{count,ns,max,axis}=line.o,f=frame('plGather',(early?line.image?'Before migration, ':'Before correction, ':line.image?'Migrated gather, ':'Gather, ')+label(line.places[pick.i]).toLowerCase()),a=early?q.raw:q.gather;
  traces(f,u=>[a,Math.min(count-1,Math.floor(u*count))*ns],rough());const [t0,t1]=times(),m=q.moves,half=.5*max/(count-1);
  if(pick.k>=0){const {g,L,T,W,H}=f;g.save();g.beginPath();g.rect(L,T,W,H);g.clip();g.strokeStyle='#111';g.setLineDash([5,4]);g.beginPath();let on=false;for(let i=0;i<count;i++){const u=m.out[pick.k*count+i],x=max*i/(count-1),t=early?Math.sqrt(m.t0[pick.k]**2+x*x*u):m.t0[pick.k];if(!Number.isFinite(t)){on=false;continue}g[on?'lineTo':'moveTo'](L+(i+.5)/count*W,T+(t-t0)/(t1-t0)*H);on=true}g.stroke();g.restore()}
+ if(axis==='offset'&&trial?.i===pick.i&&$('plCorner').value==='speed'){const {g,L,T,W,H}=f,c=1/trial.v**2-(early?0:used(trial.t));g.save();g.beginPath();g.rect(L,T,W,H);g.clip();g.strokeStyle='#d9731a';g.lineWidth=2.2;g.beginPath();for(let i=0;i<count;i++){const x=max*i/(count-1),u=trial.t**2+x*x*c;if(u<0)break;g[i?'lineTo':'moveTo'](L+(i+.5)/count*W,T+(Math.sqrt(u)-t0)/(t1-t0)*H)}g.stroke();g.restore()}
  rule(f,[-half,max+half],[1000*t0,1000*t1],axis==='angle'?'Incidence angle (°)':'Offset (m)','Time (ms)');
 }
 function strip(){const [a,b]=ends(),i0=Math.max(0,Math.ceil(a-.5)),those=row().filter(i=>i<line.done),i1=Math.min(those.length-1,Math.floor(b-.5)),n=Math.min(STRIP,i1-i0+1);return n<1?[]:Array.from({length:n},(_,k)=>those[Math.round(n>1?i0+k*(i1-i0)/(n-1):(i0+i1)/2)])}
@@ -281,6 +307,25 @@ function drawMap(){
  g.putImageData(image,left,top);const X=L+(pick.i%nx+.5)/nx*W,Y=T+(ny-Math.floor(pick.i/nx)-.5)/ny*H;for(const [colour,width] of [['#fff',3],['#111',1.2]]){g.strokeStyle=colour;g.lineWidth=width;g.beginPath();if(line.cross){g.moveTo(X,T);g.lineTo(X,T+H)}else{g.moveTo(L,Y);g.lineTo(L+W,Y)}g.stroke();g.beginPath();g.arc(X,Y,4,0,7);g.stroke()}
  const a=line.places[0],b=line.places[nx*ny-1],ex=nx>1?(across(b)-across(a))/(nx-1)/2:.5,ey=ny>1?(inline(b)-inline(a))/(ny-1)/2:.5;rule(f,[across(a)-ex,across(b)+ex],[inline(b)+ey,inline(a)-ey],'Crossline','Inline');geo.plStrip.map=true;
 }
+// Curvature that the migration has taken out at a time below the chosen midpoint, as 1/V².
+const used=t=>line.image?1/between(line.image.mean,line.image,pick.i,t/line.o.dt)**2:0;
+// Semblance of the chosen gather over velocity. Unmigrated gathers show the stacking velocity.
+function drawSpeed(){
+ const f=frame('plCross',(line.image?'Semblance, RMS velocity':'Semblance, stacking velocity')),{g,L,T,W,H}=f;if(line.o.axis!=='offset'){g.fillStyle=css('--muted');g.textAlign='center';g.fillText('For gathers in offset only',L+W/2,T+H/2);return}
+ const {image,o}=line,q=gather(pick.i),m=line.moves[pick.i],{dt,ns}=o,[t0,t1]=times();let s=derived.speed;
+ if(s?.of!==q){
+  const known=[...m.near].filter(v=>v>0).map(v=>1/Math.sqrt(v));if(image)for(let j=0;j<last()/dt;j+=20)known.push(between(image.mean,image,pick.i,j));const lo=.8*Math.min(...known),hi=1.2*Math.max(...known),n=96;
+  if(!(hi>lo))return;s=derived.speed={of:q,lo,hi,n,...velocityScan(image?q.gather:q.raw,{...o,mute:image?0:o.mute,half:Math.max(3,Math.round(.5/line.wave.freq/dt))},(j,k)=>1/(lo+(k+.5)*(hi-lo)/n)**2-used(j*dt),n,2)};
+ }
+ const {image:px,left,top}=studioRaster(g,L,T,W,H),w=px.width,h=px.height,lut=paletteLUT('viridis');
+ for(let y=0;y<h;y++){const r=clip((t0+(y+.5)*(t1-t0)/h)/dt/s.every,0,s.rows-1.001),a=Math.floor(r),e=r-a;for(let x=0;x<w;x++){const v=clip((x+.5)*s.n/w-.5,0,s.n-1.001),b=Math.floor(v),u=v-b,at=k=>s.out[k*s.n+b]*(1-u)+s.out[k*s.n+b+1]*u,c=3*Math.round(255*clip(at(a)*(1-e)+at(a+1)*e,0,1)),p=4*(y*w+x);px.data[p]=lut[c];px.data[p+1]=lut[c+1];px.data[p+2]=lut[c+2];px.data[p+3]=255}}
+ g.putImageData(px,left,top);const X=v=>L+(v-s.lo)/(s.hi-s.lo)*W,Y=t=>T+(t-t0)/(t1-t0)*H,path=(at,colour,dash=[])=>{for(const [c,b] of [['#0009',4],[colour,2]]){g.strokeStyle=c;g.lineWidth=b;g.setLineDash(dash);g.beginPath();for(let k=0;k<=80;k++){const t=t0+(t1-t0)*k/80;g[k?'lineTo':'moveTo'](X(at(t)),Y(t))}g.stroke()}g.setLineDash([])};
+ g.save();g.beginPath();g.rect(L,T,W,H);g.clip();if(image){path(t=>between(image.mean,image,pick.i,t/dt),'#fff',[6,4]);const r=image.study?.ratio;if(r)path(t=>between(image.mean,image,pick.i,t/dt)*between(r,image,pick.i,t/dt),'#ff9d3c')}
+ // Moveout velocity of the rock at each reflector.
+ m.t0.forEach((t,k)=>{if(!(m.near[k]>0))return;g.beginPath();g.arc(X(1/Math.sqrt(m.near[k])),Y(t),4,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#111';g.lineWidth=1.3;g.stroke()});
+ if(trial?.i===pick.i){g.strokeStyle='#ff9d3c';g.lineWidth=2.5;const x=X(trial.v),y=Y(trial.t);g.beginPath();g.moveTo(x-7,y);g.lineTo(x+7,y);g.moveTo(x,y-7);g.lineTo(x,y+7);g.stroke()}
+ g.restore();geo.plCross={...f,speed:s};rule(f,[s.lo,s.hi],[1000*t0,1000*t1],'○ model'+(image?'   – – used':'')+(image?.study?'   — picked':'')+'   Velocity (m/s)','Time (ms)');
+}
 function drawCross(){
  const f=frame('plCross','Intercept and gradient of the reflectors'),{g,L,T,W,H}=f;if(line.o.mode!=='PP'){g.fillStyle=css('--muted');g.textAlign='center';g.fillText('For PP waves only',L+W/2,T+H/2);return}
  const all=table().filter(q=>q.A||q.B),size=k=>1.08*all.reduce((a,q)=>Math.max(a,Math.abs(q[k])),1e-6),a=size('A'),b=size('B'),X=v=>L+(v/a+1)/2*W,Y=v=>T+(1-v/b)/2*H,list=follow(),dot=(q,r)=>{g.beginPath();g.arc(X(q.A),Y(q.B),r,0,7);g.fill()},every=Math.ceil(all.length/6000);
@@ -294,22 +339,25 @@ function drawCross(){
 const avoClass=(A,B)=>A>.02&&B<0?'class I':Math.abs(A)<=.02&&B<0?'class II':A<-.02&&B<0?'class III':A<-.02&&B>0?'class IV':'';
 function read(){
  if(!line||pick.k<0||!line.moves[pick.i]){$('plRead').textContent='';return}const m=line.moves[pick.i],k=pick.k,q=tableOf([pick.i]).find(q=>q.k===k),pp=line.o.mode==='PP';
+ if(trial?.i===pick.i&&$('plCorner').value==='speed'&&derived.speed){const s=derived.speed,r=clip(Math.round(trial.t/line.o.dt/s.every),0,s.rows-1),v=clip(Math.floor((trial.v-s.lo)/(s.hi-s.lo)*s.n),0,s.n-1),u=used(trial.t);$('plRead').textContent=label(line.places[pick.i])+', '+Math.round(1000*trial.t)+' ms: '+Math.round(trial.v)+' m/s has a semblance of '+fmt(s.out[r*s.n+v],2)+(u?'. The migration used '+Math.round(1/Math.sqrt(u))+' m/s, which is '+Math.abs(100*(1/Math.sqrt(u)/trial.v-1)).toFixed(1)+'% '+(trial.v**2*u>1?'less':'more'):'')+'. The orange curve shows its moveout.';return}
  $('plRead').textContent=label(line.places[pick.i])+', reflector '+(k+1)+' of '+m.t0.length+' at '+Math.round(m.z[k])+' m, '+Math.round(1000*m.t0[k])+' ms'+(pp&&q?': intercept '+fmt(q.A)+' and gradient '+fmt(q.B)+' from the gathers'+(Number.isFinite(m.A[k])?', '+fmt(m.A[k])+' and '+fmt(m.B[k])+' from the rock'+(avoClass(m.A[k],m.B[k])?' (like a '+avoClass(m.A[k],m.B[k])+' sand top)':''):''):'')+'.';
 }
-let asked=0;function draw(){cancelAnimationFrame(asked);asked=requestAnimationFrame(paint)}
+let asked=0,studying=false;function draw(){cancelAnimationFrame(asked);asked=requestAnimationFrame(paint)}
 function paint(){
- if(!box.open)return;for(const b of $('plViews').children){b.setAttribute('aria-pressed',String(b.dataset.view===view));b.disabled=!!line&&line.o.mode==='PS'&&['A','B','fluid'].includes(b.dataset.view)}
+ if(!box.open)return;for(const b of $('plViews').children){b.setAttribute('aria-pressed',String(b.dataset.view===view));b.disabled=!!line&&line.o.mode==='PS'&&['A','B','fluid'].includes(b.dataset.view);if(b.dataset.view==='speed')b.hidden=!line?.image}
+ if(view==='speed'&&!line?.image)view='full';for(const e of box.querySelectorAll('[data-imaged]'))e.hidden=!line?.image;$('plRevert').hidden=!line?.image?.want.turn;$('plSpeeds').hidden=!line?.image||$('plCorner').value!=='speed';
+ if(line?.image&&!running&&line.image.study?.mute!==line.o.mute&&(view==='speed'||$('plCorner').value==='speed')&&!studying){studying=true;const run=line;analyse(run).then(r=>{studying=false;if(r&&line===run){derived={};field=null;say('Velocity analysis finished. The gathers are off by '+percent(r.off)+' of velocity in the median.')}draw()},e=>{studying=false;say(e.message,true)})}
  $('plBeforeName').textContent='Gathers before '+(line?.image?'migration':'correction');$('plBefore').disabled=!!line&&line.o.axis==='angle';
  if(!line||!line.done){for(const id of ['plSection','plGather','plStrip','plCross']){const {ctx:g,w,h}=studioPlotCanvas($(id));g.clearRect(0,0,w,h);if(id==='plSection'){g.fillStyle=css('--muted');g.textAlign='center';g.font='13px '+css('--font');g.fillText(running?'The section grows while the gathers are modelled.':D?'Press Run line.':'Generate a model first.',w/2,h/2)}}read();return}
  if(line.o.mode==='PS'&&['A','B','fluid'].includes(view))view='full';if(pick.i>=line.done)pick={i:line.done-1,k:-1};
  if(line.grid){$('plSliceWay').value=line.cross?'crossline':'inline';const n=$('plSliceAt'),p=line.places[pick.i];if(document.activeElement!==n)n.value=line.cross?across(p):inline(p);n.step=(line.grid.nx>1&&line.cross?line.places[1].x-line.places[0].x:line.grid.ny>1?line.places[line.grid.nx].y-line.places[0].y:1)*line.c.step}
- drawSection();drawGather();if(line.grid&&$('plLow').value!=='gathers')drawMap();else drawStrip();drawCross();read();
+ drawSection();drawGather();if(line.grid&&$('plLow').value!=='gathers')drawMap();else drawStrip();if($('plCorner').value==='speed')drawSpeed();else drawCross();read();
 }
-function buttons(){const on=!!line&&!running;$('plRun').hidden=running;for(const id of ['plSegy','plStack','plCsv','plPng'])$(id).disabled=!on;$('plCsv').disabled=!on||line.o.mode!=='PP';$('plStack').textContent=line?.grid?'Save volume (SEG-Y)':'Save section (SEG-Y)'}
+function buttons(){const on=!!line&&!running;$('plRun').hidden=running;for(const id of ['plSegy','plStack','plCsv','plPng','plUpdate','plRevert','plSpeeds'])$(id).disabled=!on;$('plCsv').disabled=!on||line.o.mode!=='PP';$('plStack').textContent=line?.grid?'Save volume (SEG-Y)':'Save section (SEG-Y)'}
 
 /* Files */
 const VERSION=()=>document.querySelector('meta[name=version]').content;
-function heading(what,extra){const {c,o,wave,source,image}=line,shots=source!=='local';return [what,'SEISMODEL STUDIO '+VERSION(),...(shots?[(source==='rays'?'RAY-TRACED ':'FINITE-DIFFERENCE ')+(o.fluid?'ACOUSTIC':'ELASTIC')+' SHOTS SORTED TO MIDPOINTS'+(image?'':', UNMIGRATED'),...(image?['PRESTACK KIRCHHOFF DEPTH MIGRATION OF EACH OFFSET, IN VERTICAL TWO-WAY TIME','MIGRATION VELOCITY '+fmt(100*image.want.scale,5)+' PERCENT OF MODEL, SMOOTHED '+image.want.smooth+' M, DIP '+image.want.limit+' DEG']:[]),'LINE SOURCE, 45 DEGREE PHASE REMOVED / PRESSURE / DIRECT WAVE LEFT OUT',line.free?'FREE SURFACE / SOURCE '+line.depths[0]+' M, RECEIVERS '+line.depths[1]+' M DEEP':'ABSORBING SURFACE / SOURCE AND RECEIVERS AT 0 M']:['LEVEL LAYERS BELOW EACH MIDPOINT, PRIMARIES, EXACT PLANE-WAVE COEFFICIENTS']),...(anisotropic(c)?[c.anisoMode+' ROCK'+(shots?'':' WITH LEVEL INTERFACES')]:[]),...extra,'WAVELET '+String(wave.wave).toUpperCase()+' '+wave.freq+' HZ'+(shots?', ZERO TIME AT ITS PEAK':' / NOISE '+o.noise+' RMS')]}
+function heading(what,extra){const {c,o,wave,source,image}=line,shots=source!=='local';return [what,'SEISMODEL STUDIO '+VERSION(),...(shots?[(source==='rays'?'RAY-TRACED ':'FINITE-DIFFERENCE ')+(o.fluid?'ACOUSTIC':'ELASTIC')+' SHOTS SORTED TO MIDPOINTS'+(image?'':', UNMIGRATED'),...(image?['PRESTACK KIRCHHOFF DEPTH MIGRATION OF EACH OFFSET, IN VERTICAL TWO-WAY TIME','MIGRATION VELOCITY '+fmt(100*image.want.scale,5)+' PERCENT OF MODEL, SMOOTHED '+image.want.smooth+' M, DIP '+image.want.limit+' DEG',...(image.want.turn?['VELOCITY UPDATED FROM THE GATHERS '+image.want.turn+(image.want.turn>1?' TIMES':' TIME')]:[])]:[]),'LINE SOURCE, 45 DEGREE PHASE REMOVED / PRESSURE / DIRECT WAVE LEFT OUT',line.free?'FREE SURFACE / SOURCE '+line.depths[0]+' M, RECEIVERS '+line.depths[1]+' M DEEP':'ABSORBING SURFACE / SOURCE AND RECEIVERS AT 0 M']:['LEVEL LAYERS BELOW EACH MIDPOINT, PRIMARIES, EXACT PLANE-WAVE COEFFICIENTS']),...(anisotropic(c)?[c.anisoMode+' ROCK'+(shots?'':' WITH LEVEL INTERFACES')]:[]),...extra,'WAVELET '+String(wave.wave).toUpperCase()+' '+wave.freq+' HZ'+(shots?', ZERO TIME AT ITS PEAK':' / NOISE '+o.noise+' RMS')]}
 const spot=(p,d)=>{const q=geom(line.c,p.x+d/line.c.dx,p.y,0);return [q.mx,q.my]},numbered=(p,i=0)=>{const q=geom(line.c,p.x,p.y,0);return {il:q.il,xl:q.xl,cdp:line.grid?i+1:line.cross?q.il:q.xl}};
 async function target(name){
  if(typeof showSaveFilePicker==='function')try{const w=await (await showSaveFilePicker({suggestedName:name})).createWritable();return {write:b=>w.write(b),close:()=>w.close(),drop:()=>w.abort()}}catch(e){if(e.name==='AbortError')return null}
@@ -347,6 +395,12 @@ async function saveSection(){
  if(!grid)return download('prestack_'+name+'.sgy',[block(0,places.length)]);
  await saving(out,places.length.toLocaleString('en')+' traces saved.',async(stopped,tell)=>{for(let i=0;i<places.length;i+=64){if(stopped())return false;const b=block(i,Math.min(places.length,i+64));if(!i)new DataView(b).setInt16(3212,Math.min(32767,grid.nx));await out.write(new Uint8Array(b,i?3600:0));await tell(i,places.length,'Saving traces')}return true});
 }
+// Migration velocities of every midpoint, and the ones that flatten its gather.
+async function saveSpeeds(){
+ if(!line?.image||running)return;const run=line,study=await analyse(run);if(!study)return;const {image,places,o}=run,rows=['inline,crossline,x_m,y_m,time_ms,rms_velocity_m_s,interval_velocity_m_s,flattening_rms_velocity_m_s'];
+ places.forEach((p,i)=>{const h=numbered(p,i),[x,y]=spot(p,0);for(let m=0;m<image.levels&&m*image.every*o.dt<=last();m++){const q=i*image.levels+m;rows.push([h.il,h.xl,x.toFixed(2),y.toFixed(2),(1000*m*image.every*o.dt).toFixed(1),image.mean[q].toFixed(1),image.interval[q].toFixed(1),(image.mean[q]*study.ratio[q]).toFixed(1)].join(','))}});
+ download('migration_velocity.csv',[rows.join('\n')+'\n'],'text/csv');
+}
 async function saveTable(){
  if(!line||running)return;const run=line,{places,moves,grid}=run,list=follow(),v=a=>Number.isFinite(a)?a.toPrecision(5):'',head='inline,crossline,x_m,y_m,reflector,depth_m,time_ms,intercept,gradient,rock_intercept,rock_gradient,chosen\n';
  const block=(from,to)=>tableOf(Array.from({length:to-from},(_,i)=>from+i)).map(q=>{const p=places[q.i],h=numbered(p,q.i),[x,y]=spot(p,0),m=moves[q.i];return [h.il,h.xl,x.toFixed(2),y.toFixed(2),q.k+1,m.z[q.k].toFixed(2),(1000*m.t0[q.k]).toFixed(3),v(q.A),v(q.B),v(m.A[q.k]),v(m.B[q.k]),list[q.i]===q.k?1:0].join(',')+'\n'}).join('');
@@ -368,7 +422,7 @@ const timeAt=v=>{const [a,b]=times();return a+v*(b-a)};
  cv.addEventListener('keydown',e=>{const d=(e.key==='ArrowRight')-(e.key==='ArrowLeft');if(!d||!line?.done)return;e.preventDefault();{const those=row();move(those[clip(those.indexOf(pick.i)+d*(e.shiftKey?10:1),0,those.length-1)])}})}
 $('plGather').onclick=e=>{const q=at('plGather',e);if(q)take(pick.i,timeAt(q.v))};
 $('plStrip').onclick=e=>{const q=at('plStrip',e);if(q?.f.map){const {nx,ny}=line.grid;return move((ny-1-Math.floor(q.v*ny))*nx+Math.floor(q.u*nx))}const list=q&&strip();if(q&&list.length)take(list[Math.min(list.length-1,Math.floor(q.u*list.length))],timeAt(q.v))};
-$('plCross').onclick=e=>{const q=at('plCross',e);if(!q?.f.all)return;let best=null,d=14;for(const r of q.f.all){const h=Math.hypot(q.f.X(r.A)-q.p.x,q.f.Y(r.B)-q.p.y);if(h<d){d=h;best=r}}if(best){pick={i:best.i,k:best.k};draw()}};
+$('plCross').onclick=e=>{const q=at('plCross',e);if(q?.f.speed){const {lo,hi}=q.f.speed;trial={i:pick.i,t:timeAt(q.v),v:lo+q.u*(hi-lo)};return draw()}if(!q?.f.all)return;let best=null,d=14;for(const r of q.f.all){const h=Math.hypot(q.f.X(r.A)-q.p.x,q.f.Y(r.B)-q.p.y);if(h<d){d=h;best=r}}if(best){pick={i:best.i,k:best.k};draw()}};
 for(const [k,[name,title]] of Object.entries(VIEWS)){const b=document.createElement('button');b.type='button';b.textContent=name;b.title=title;b.dataset.view=k;b.onclick=()=>{view=k;draw()};$('plViews').append(b)}
 // Start values that keep a run short. Every one can be changed.
 function suggest(){const kind=$('plSource').value,n=D?D.c.nx:1;if(D)$('plFreq').value=fmt(effectFreq(D.c)||25,3);$('plStep').value=kind==='local'?1:Math.max(1,Math.ceil(n/(kind==='waves'?50:120)));$('plCount').value=kind==='local'?30:kind==='rays'?20:12;$('plDt').value=kind==='local'?2:4}
@@ -378,7 +432,7 @@ let wait=0;const PROCESS=['plNear','plMid','plFar','plMute','plCorrect','plImage
 $('plForm').onsubmit=e=>{e.preventDefault();go()};$('plForm').addEventListener('input',e=>{if(e.target.id==='plAxis')$('plMax').value=e.target.value==='angle'?40:3000;if(e.target.id==='plWay')range(true);if(e.target.id==='plSource')suggest();plan();if(PROCESS.includes(e.target.id)){clearTimeout(wait);wait=setTimeout(reprocess,250)}});
 // Migration takes a while, so its numbers count once they are entered.
 $('plForm').addEventListener('change',e=>{if(IMAGE.includes(e.target.id)&&line?.run&&$('plImage').value!=='none'){clearTimeout(wait);wait=setTimeout(reprocess,50)}});
-$('plStop').onclick=()=>{job++;say('Stopping…')};$('plClose').onclick=()=>box.close();$('plFit').onclick=()=>{zoom={x:0,y:0,zx:1,zy:1};draw()};$('plBefore').onchange=draw;$('plSegy').onclick=saveGathers;$('plStack').onclick=saveSection;$('plCsv').onclick=saveTable;$('plPng').onclick=savePicture;
+$('plStop').onclick=()=>{job++;say('Stopping…')};$('plClose').onclick=()=>box.close();$('plFit').onclick=()=>{zoom={x:0,y:0,zx:1,zy:1};draw()};$('plBefore').onchange=draw;$('plSegy').onclick=saveGathers;$('plStack').onclick=saveSection;$('plCsv').onclick=saveTable;$('plSpeeds').onclick=saveSpeeds;$('plUpdate').onclick=()=>update();$('plRevert').onclick=()=>update(true);$('plCorner').onchange=draw;$('plPng').onclick=savePicture;
 for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 box.addEventListener('close',()=>{job++;clearTimeout(timer)});new ResizeObserver(()=>{if(box.open)draw()}).observe($('plGrid'));
 $('palette').addEventListener('input',()=>{if(box.open)draw()});

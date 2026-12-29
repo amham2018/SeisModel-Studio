@@ -1,12 +1,12 @@
 # SeisModel Studio — development roadmap
 
-## After v10.33
+## After v10.34
 
 | Priority | Next development |
 |---|---|
-| 1 | Velocity analysis: semblance and residual moveout of migrated gathers |
+| 1 | Denoising and multiple removal on prestack gathers |
 | 2 | 3D imaging that restores attenuation |
-| 3 | Denoising of prestack gathers |
+| 3 | Reverse time migration of the 2D shots, for steep dips and salt |
 
 The sections below are the history of earlier versions.
 

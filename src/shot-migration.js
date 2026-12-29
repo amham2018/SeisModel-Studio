@@ -95,11 +95,16 @@ const studioShotMigration=(()=>{
  }
  // Migration velocity: slowness smoothed in both directions, so vertical times are kept.
  function model(p){
-  const {c,y,nx,nz,h,x0,scale,smooth,bins,levels,every,dt}=p,parts=5,dz=h/parts,fine=nz*parts,line=forwardEngines.engineLine(c,{smooth,scatter:[]},{nx,nz:fine,hx:h,dz,x0},y).slow,slow=new Float64Array(nx*nz),upright=new Float64Array(nx*nz).fill(1),bent=anisotropic(c),eps=bent?{e:new Float32Array(nx*nz),d:new Float32Array(nx*nz),tilt:new Float32Array(nx*nz)}:null;
+  const {c,y,nx,nz,h,x0,scale,smooth,bins,levels,every,dt,field}=p,parts=5,dz=h/parts,fine=nz*parts,line=forwardEngines.engineLine(c,{smooth,scatter:[]},{nx,nz:fine,hx:h,dz,x0},y).slow,slow=new Float64Array(nx*nz),upright=new Float64Array(nx*nz).fill(1),bent=anisotropic(c),eps=bent?{e:new Float32Array(nx*nz),d:new Float32Array(nx*nz),tilt:new Float32Array(nx*nz)}:null;
   for(let i=0;i<nx;i++){
    const X=clamp01(i*h+x0,p.width)/c.dx,col=eps&&(c.importGrid?{x:X,y}:earthColumn(c,X,y));
    for(let j=0;j<nz;j++){const a=Math.max(0,j*parts-(parts>>1)),b=Math.min(fine,j*parts+(parts>>1)+1),q=i*nz+j;let s=0;for(let k=a;k<b;k++)s+=line[i*fine+k];slow[q]=s/(b-a)/scale;
     if(eps){const [e,d,t]=anisoValues(c,col,Math.min(p.depth,j*h)),P=Math.sin(t)**2,Q=1-P,A=(1+2*e)*P+Q;eps.e[q]=e;eps.d[q]=d;eps.tilt[q]=t;upright[q]=1/Math.sqrt((A+Math.sqrt(Math.max(0,A*A-8*(e-d)*P*Q)))/2);}}
+  }
+  if(field){
+   // Interval velocities of the vertical, given in time at the midpoints, in place of those of the model.
+   const from=(bins[0]-x0)/h,gap=p.step/h;
+   for(let i=0;i<nx;i++){const x=clamp01((i-from)/gap,bins.length-1),a=Math.min(bins.length-2,Math.floor(x)),u=x-a,v=m=>(1-u)*field[a*levels+m]+u*field[(a+1)*levels+m];let m=0,z=0,d=every*dt/2*(v(0)+v(1))/2;for(let j=0;j<nz;j++){while(z+d<j*h&&m<levels-2){z+=d;m++;d=every*dt/2*(v(m)+v(m+1))/2;}const f=clamp01((j*h-z)/d,1),q=i*nz+j;slow[q]=1/(((1-f)*v(m)+f*v(m+1))*upright[q]);}}
   }
   // Depth of every image level below each midpoint.
   const columns=bins.map(x=>(x-x0)/h),depths=new Float32Array(bins.length*levels);
@@ -107,12 +112,14 @@ const studioShotMigration=(()=>{
    for(let m=0;m<levels;m++){const want=m*every*dt/2;for(;j<nz-1;j++){const n=at(j+1),d=h*(s+n)/2;if(t+d>=want)break;t+=d;s=n;}if(j>=nz-1){depths[k*levels+m]=Infinity;continue;}const n=at(j+1),left=want-t,b=(n-s)/h;depths[k*levels+m]=j*h+(Math.abs(b*left)<1e-9*s*s?left/s:(Math.sqrt(s*s+2*b*left)-s)/b);}});
   // Smoothed slowness at a depth, to refer angles to the rock above a reflector.
   const slowness=(k,z)=>{const i=Math.min(nx-2,Math.floor(columns[k])),u=columns[k]-i,a=Math.min(nz-1.001,z/h),j=Math.floor(a),v=a-j,q=i*nz+j;return (1-u)*((1-v)*slow[q]+v*slow[q+1])+u*((1-v)*slow[q+nz]+v*slow[q+nz+1]);};
-  return {slow,eps,columns,depths,slowness,v0:Array.from({length:p.points},(_,k)=>1/slow[(p.start+k*p.each)*nz]/scale)};
+  // Vertical interval velocity at the levels, which stays constant below the model.
+  const interval=new Float32Array(bins.length*levels);columns.forEach((x,k)=>{const i=Math.min(nx-2,Math.floor(x)),u=x-i;for(let m=0;m<levels;m++){const o=k*levels+m,a=Math.min(nz-1.001,depths[o]/h),j=Math.floor(a),v=a-j,at=(i,j)=>slow[i*nz+j]*upright[i*nz+j];interval[o]=1/((1-u)*((1-v)*at(i,j)+v*at(i,j+1))+u*((1-v)*at(i+1,j)+v*at(i+1,j+1)));}});
+  return {slow,eps,columns,depths,interval,slowness,v0:Array.from({length:p.points},(_,k)=>1/slow[(p.start+k*p.each)*nz]/(field?1:scale))};
  }
  const clamp01=(v,b)=>Math.max(0,Math.min(b,v));
  // raw: gathers [midpoint][offset][sample], NaN where nothing was recorded. reflectors: [{t, z, v}] of every midpoint.
  async function run(p,{raw,reflectors,strength,stopped,say}){
-  const {bins,geometry:g,ns,dt,points,levels,every,start,each,x0,h}=p,n=bins.length,count=g.count,m=model(p),knots=reflectors.map(a=>a.map(q=>q.t)),bend=reflectors.map((a,i)=>a.map(q=>q.v*p.scale*m.slowness(i,q.z))),crew=Math.max(1,Math.min(8,cpuCount(),Math.max(points,count))),url=URL.createObjectURL(new Blob([migrationWorkerSource()],{type:'text/javascript'})),workers=Array.from({length:crew},()=>new Worker(url)),high=3*p.freq;let watch=0,done=0;
+  const {bins,geometry:g,ns,dt,points,levels,every,start,each,x0,h}=p,n=bins.length,count=g.count,m=model(p),knots=reflectors.map(a=>a.map(q=>q.t)),bend=reflectors.map((a,i)=>a.map(q=>q.v*(p.field?1:p.scale)*m.slowness(i,q.z))),crew=Math.max(1,Math.min(8,cpuCount(),Math.max(points,count))),url=URL.createObjectURL(new Blob([migrationWorkerSource()],{type:'text/javascript'})),workers=Array.from({length:crew},()=>new Worker(url)),high=3*p.freq;let watch=0,done=0;
   const ask=(w,message,move=[])=>new Promise((ok,no)=>{w.onmessage=({data})=>data.error?no(Error(data.error)):ok(data);w.onerror=e=>no(Error(e.message||'The worker failed.'));w.postMessage(message,move);}),halt=new Promise((_,no)=>{watch=setInterval(()=>{if(stopped())no(Error('Cancelled'));},60);}),share=async(total,f)=>{let next=0;await Promise.all(workers.map(async w=>{while(next<total)await f(w,next++);}));};halt.catch(()=>{});
   const work=async()=>{
    const shared={slow:m.slow,eps:m.eps,nx:p.nx,nz:p.nz,h,columns:m.columns,depths:m.depths,levels};await Promise.all(workers.map(w=>ask(w,{kind:'shared',shared})));
@@ -129,7 +136,7 @@ const studioShotMigration=(()=>{
      for(let c=q.from;c<q.to;c++){if(!live[c])continue;image.set(r.image.subarray((c-q.from)*ns,(c-q.from+1)*ns),(c*count+k)*ns);r.sine[c-q.from].forEach((v,z)=>{sine[c][z*count+k]=Math.min(1,v*bend[c][z]);});}}));
     say('Migrating offset '+(k+1)+' of '+count,.85+.15*(k+1)/count);
    }
-   return {image,sine};
+   return {image,sine,interval:m.interval,levels,every};
   };
   try{return await Promise.race([halt,work()]);}finally{clearInterval(watch);for(const w of workers)w.terminate();URL.revokeObjectURL(url);}
  }
