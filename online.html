@@ -27728,7 +27728,8 @@ function openMenu(e,at){
   }
   if(at.zoomIn)menuItems.push(['Zoom in here','zoomin',at.zoomIn]);
  }
- menuFind.value='';fillMenu();menu.hidePopover();const box=e.target.getBoundingClientRect(),x=e.clientX||box.left+box.width/2,y=e.clientY||box.top+box.height/2;
+ menuFind.value='';fillMenu();menu.hidePopover();const box=e.target.getBoundingClientRect(),x=(e.clientX||box.left+box.width/2)-6,y=(e.clientY||box.top+box.height/2)-6;
+ // The pointer is inside the menu, so letting go of the button does not close it.
  menu.showPopover();const r=menu.getBoundingClientRect();studioWindows.place(menu,{left:Math.max(4,Math.min(innerWidth-r.width-4,x))+'px',top:Math.max(4,Math.min(innerHeight-r.height-4,y))+'px'});(menuList.querySelector('button')||menuFind).focus({preventScroll:true});
 }
 const zoomTo=(z,u,v,redrawPlot)=>()=>{const x=z.x+u/z.zx,y=z.y+v/z.zy;z.zx=Math.min(20,z.zx*3);z.zy=Math.min(20,z.zy*3);z.x=Math.max(0,Math.min(1-1/z.zx,x-.5/z.zx));z.y=Math.max(0,Math.min(1-1/z.zy,y-.5/z.zy));redrawPlot()};

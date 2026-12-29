@@ -8,6 +8,7 @@
 - **Earth block** shows the model as a solid. Drag it to turn it, cut it along, across and from the top, and fill it with velocity, density, impedance or the seismic. A click on its front face moves the well.
 - Every command of the original window is in a step of the new designs.
 - Each design keeps its own layout and colours, and the last design opens again next time.
+- The right-click menu no longer closes when the button is released in some browsers.
 
 ## v10.38.0 — Ocean-bottom nodes and repeated surveys
 
