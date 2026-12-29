@@ -1,5 +1,9 @@
 # Changelog
 
+## v11.3.1 — Browsers that block storage
+
+- Fixed: the results panel and its model tree list did not load in browsers that block site storage.
+
 ## v11.3.0 — Elastic method, converted waves and AVO sections
 
 - New method, **Elastic layered response**: P and S waves in the layers below every trace at the incidence angles you choose. Exact reflection coefficients, conversions, transmission losses and internal multiples with their own moveout. Time or depth, with Q, water layer and free surface.

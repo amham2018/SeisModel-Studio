@@ -66,7 +66,8 @@ function resultMarks(){
 }
 new MutationObserver(()=>{if(resultOn)resultMarks()}).observe(earth.parentElement.querySelector('.studio-native-axes'),{childList:true});
 // Runs that end while their window is open close it and show their result. The tick beside each Run button turns this off.
-const toMain=()=>localStorage.getItem('studio-results-main')!=='off';
+let mainOff=false;try{mainOff=localStorage.getItem('studio-results-main')==='off'}catch{}
+const toMain=()=>!mainOff;
 function mainButton(foot,id,wait){const b=make('button',{type:'button',textContent:'Show in main window',disabled:true});b.dataset.toMain=id;b.onclick=()=>{foot.closest('dialog').close();showResult(id)};foot.prepend(b);wait.push(b)}
 const mainButtons=[];
 window.studioResults={
@@ -84,7 +85,7 @@ document.addEventListener('seismodel-generated',()=>{if(resultOn==='reservoir'&&
 const plainAxis=(x0,x1,n)=>i=>n>1?x0+i*(x1-x0)/(n-1):x0;
 // The windows come later in the page than this frame.
 const startResults=()=>{
- for(const id of ['fsRun','waveRun','w3Run','plRun','rvRun']){const b=by(id);if(!b)continue;const label=make('label',{className:'mr-tick',title:'When a run ends, its window closes and the result fills the seismic panel. Settings… opens the window again.'}),tick=make('input',{type:'checkbox',checked:toMain()});tick.dataset.mainTick='';tick.onclick=e=>e.stopPropagation();tick.onchange=e=>{e.stopPropagation();try{localStorage.setItem('studio-results-main',tick.checked?'on':'off')}catch{}document.querySelectorAll('[data-main-tick]').forEach(t=>{t.checked=tick.checked})};label.append(tick,' Show the result in the main window');b.after(label)}
+ for(const id of ['fsRun','waveRun','w3Run','plRun','rvRun']){const b=by(id);if(!b)continue;const label=make('label',{className:'mr-tick',title:'When a run ends, its window closes and the result fills the seismic panel. Settings… opens the window again.'}),tick=make('input',{type:'checkbox',checked:toMain()});tick.dataset.mainTick='';tick.onclick=e=>e.stopPropagation();tick.onchange=e=>{e.stopPropagation();mainOff=!tick.checked;try{localStorage.setItem('studio-results-main',tick.checked?'on':'off')}catch{}document.querySelectorAll('[data-main-tick]').forEach(t=>{t.checked=tick.checked})};label.append(tick,' Show the result in the main window');b.after(label)}
  studioResults.add({id:'field',name:'Field survey',icon:'designer',dialog:'fieldSurvey',open:()=>studioFieldSurvey.open(),save:()=>by('fsOne').click(),state:()=>studioFieldSurvey.shown?studioFieldSurvey.state:'none',controls:()=>['fsShot','fsLine','fsView','fsWhich','fsGain'],panels:()=>studioFieldSurvey.panels(),marks:()=>studioFieldSurvey.marks()});
  studioResults.add({id:'wave',name:'Wave-equation shots',icon:'wave',dialog:'waveLab',open:()=>studioWaveLab.open(),save:()=>by('waveExport').click(),state:()=>studioWaveLab.state,controls:()=>[...(studioWaveLab.zero?[]:['waveSort','waveShot']),...(studioWaveLab.elastic?['waveComponent']:[]),'waveTGain'],panels:()=>studioWaveLab.panels(),marks:()=>studioWaveLab.marks()});
  studioResults.add({id:'waves3',name:'3D waves',icon:'cube',dialog:'waveVolume',open:()=>studioWaveVolume.open(),save:()=>by('w3Segy').click(),state:()=>studioWaveVolume.state,controls:()=>studioWaveVolume.controls(),panels:()=>studioWaveVolume.panels(),marks:()=>studioWaveVolume.marks()});
