@@ -1,4 +1,4 @@
-# SeisModel Studio 10.35.0
+# SeisModel Studio 10.36.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -208,6 +208,12 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 ![Rivers simulated through time in the geology builder: a depth slice of channel sands, levees and mud plugs, and the seismic of the faulted dome above them](docs/v10/simulated-rivers.png)
 
 ![A simulated carbonate platform with reefs and karst, sills and dykes below it, and its seismic, velocity and well logs](docs/v10/simulated-carbonate.png)
+
+### Reservoir and 4D seismic
+
+**Modelling → Reservoir, 4D** runs CO₂ injection, a waterflood or gas production in the rock of your own model, and shows the seismic before and after. Porosity comes from the simulated deposits, or from layers that you choose. Move **Date** to follow the plume and its 4D difference. **Make 4D volumes** models baseline and monitor for the whole survey. **Put this date in my model** lets every modelling method see it. See [the flow, the rock physics and the limits](GEOLOGY.md#reservoir-and-4d).
+
+![CO₂ injected into simulated river sands: map and section of the plume, stored mass and pressure, and the baseline, monitor and difference sections](docs/v10/reservoir-4d.png)
 
 ### Transform processing
 

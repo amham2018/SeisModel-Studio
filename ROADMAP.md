@@ -1,12 +1,12 @@
 # SeisModel Studio — development roadmap
 
-## After v10.35
+## After v10.36
 
 | Priority | Next development |
 |---|---|
-| 1 | Reservoir and time-lapse (4D) modelling: fluids and pressure that change with production or CO₂ injection, and the synthetics before and after |
-| 2 | Field-like synthetic surveys from the 3D model: acquisition layouts, noise and near-surface effects together |
-| 3 | More deposits: shoreface, tidal and wind-blown sands |
+| 1 | Field-like synthetic surveys from the 3D model: acquisition layouts, noise and near-surface effects together |
+| 2 | More deposits: shoreface, tidal and wind-blown sands |
+| 3 | Several wells per reservoir run, and overburden that stretches above a depleted reservoir |
 
 The sections below are the history of earlier versions.
 

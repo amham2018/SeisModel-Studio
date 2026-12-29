@@ -50,7 +50,7 @@ function geologySummary(){
  const builder=setupWindow('geologyBuilder',{paint:view,check:()=>{trial=survey();geologyHistory.read({...trial,geoHistory:val('geoHistory')||'[]'});trial.geoHistory=val('geoHistory')||'[]';},reset:()=>{list=[];picked=-1;paintAll();}});
  const start=()=>{list=geologyEvents();picked=list.length-1;$('geoScenario').value='';builder.open();paintList();paintFields();};
  $('geologyOpen').onclick=start;
- for(const group of new Set(Object.values(types).map(t=>t.group))){const g=el('optgroup',{label:group});for(const t of Object.values(types))if(t.group===group)g.append(new Option(t.name,t.id));$('geoType').append(g);}
+ for(const group of new Set(Object.values(types).map(t=>t.group))){const g=el('optgroup',{label:group});for(const t of Object.values(types))if(t.group===group&&!t.data)g.append(new Option(t.name,t.id));$('geoType').append(g);}
  const about=()=>{$('geoTypeText').textContent=types[val('geoType')].text;};$('geoType').onchange=about;about();
  $('geoAddEvent').onclick=()=>{if(list.length>=60)return;let c;try{c=survey();}catch(e){$('geologyBuilder').querySelector('.setupError').textContent=e.message;return;}list.splice(picked+1,0,geologyHistory.create(val('geoType'),c));picked++;paintAll();$('geoEvents').children[picked].scrollIntoView({block:'nearest'});};
  for(const id of ['geoScenario','geoQuick'])for(const name of Object.keys(scenarios))$(id).add(new Option(name,name));

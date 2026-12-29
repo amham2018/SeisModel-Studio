@@ -35,7 +35,7 @@ const at=(c,x)=>G.column(c,x,0),vp=(c,x,z)=>G.material(at(c,x),z+c.water).v;
 {const c=conf([['facies',{layer:3,sand:30}]]);let sand=0,n=0;for(let x=0;x<201;x+=3)for(let z=1210;z<1890;z+=7){n++;sand+=vp(c,x,z)<2799;}near(sand/n,.3,.09,'Sand share');}
 // Everything at its own defaults, with finite rock values, sorted intervals and speed.
 const slow=[];
-for(const o of [{},{ny:41,nx:121}])for(const [name,list] of [...Object.values(G.types).map(t=>[t.name,t.id==='layering'?[[t.id]]:[['layering'],[t.id]]]),...Object.keys(G.scenarios).map(s=>[s,s])]){
+for(const o of [{},{ny:41,nx:121}])for(const [name,list] of [...Object.values(G.types).filter(t=>!t.data).map(t=>[t.name,t.id==='layering'?[[t.id]]:[['layering'],[t.id]]]),...Object.keys(G.scenarios).map(s=>[s,s])]){
  const c=typeof list==='string'?{...base,...o}:conf(list,o),ref=conf(list[1]?.[0]&&typeof list!=='string'?[['layering']]:[],o);if(typeof list==='string')c.geoHistory=JSON.stringify(G.scenario(list,c));
  let changed=0,n=0;const from=performance.now();
  for(let i=0;i<60;i++){const x=Math.round(i*(c.nx-1)/59),y=o.ny?(i*7)%o.ny:0,col=G.column(c,x,y);n++;let last=-1;for(const p of col.parts){assert(p.top>last-1e-6&&p.base>p.top&&[p.v,p.r,p.s,p.q].every(Number.isFinite)&&p.v>=340&&p.v<=9000,name+' '+JSON.stringify(p));last=p.top;}

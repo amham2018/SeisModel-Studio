@@ -1,5 +1,14 @@
 # Changelog
 
+## v10.36.0 — Reservoir and 4D seismic
+
+- **Modelling → Reservoir, 4D** is a new window. It simulates CO₂ injection, a waterflood or gas production in the porosity of your own model, and models the seismic at each date.
+- Two fluids flow with gravity, relative permeability and compressibility between wells that you place on the map. The rock can be simulated deposits or chosen layers. Wells slow down before the pressure becomes unsafe.
+- Fluid changes follow Gassmann with uniform or patchy mixing. Pressure changes soften or stiffen the rock frame.
+- Shows the plume as a map and a section, volumes and pressure with time, and baseline, monitor and difference on any line, with NRMS and time shift.
+- **Make 4D volumes** models the whole survey for both dates with your method, with noise that does not repeat if you want it. **Put this date in my model** adds the date to the geological history.
+- The flow matches the Buckley–Leverett front within 7%, and the injected volume is accounted for within 3%.
+
 ## v10.35.0 — Geology built by simulating deposition
 
 - **Geology builder → Simulated deposition** has four new events that run a process through time instead of drawing a shape:

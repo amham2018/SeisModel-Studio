@@ -198,6 +198,21 @@ function geologyHistoryLibrary(){
  const substitute=(o,e,fluid,sat,phi,K0)=>{const v=o.v/1000,s=(o.s||o.v/e.vpvs)/1000,G=o.r*s*s,K=o.r*v*v-4/3*G,Kb=2.6,[Kh,Rh]=fluids[fluid],Kf=1/((1-sat)/Kb+sat/Kh),term=f=>f/(phi*(K0-f)),x=K/(K0-K)-term(Kb)+term(Kf);if(!(K>0&&K<K0))return;const dry=max(.05*K,x/(1+x)*K0),K2=x>0?dry:.35*K,r=o.r+phi*sat*(Rh-1.04);o.v=1000*sqrt((K2+4/3*G)/r);o.s=1000*sqrt(G/r);o.r=r;};
  add('fluid',g,'Oil and gas with flat contacts','Replaces brine in the reservoir above level contacts by Gassmann. The reservoir is a range of layers, or the sands and porous limestones of simulated deposits with their own porosity. Place it after the folds and faults that form the trap.',[X(),Y,f('rocks','Reservoir','Layers',0,0,['Layers','Simulated deposits']),{...layerField,label:'First layer (1 = uppermost)'},f('last','Last layer',(e,p)=>p.layer,1,200),f('contact','Hydrocarbon–water contact depth (m)',e=>round(.5*e.H),1,30000),f('cap','Gas–oil contact depth (m, 0 = no oil)',0,0,30000),f('radius','Only within radius (m, 0 = everywhere)',0,0,1e5),f('fluid','Main fluid','Gas',0,0,['Gas','Oil','CO₂']),f('sat','Saturation (%)',80,1,100),f('phi','Porosity (%)',25,3,45),f('mineral','Mineral bulk modulus (GPa)',37,20,95),QP],(p,e)=>{
   const F=frame(p,e,0);return {down:0,tint(q,o){const own=p.rocks!=='Layers';if(own?!(o.phi>=.08&&o.clay<=.4):o.k<round(p.layer)-2||o.k>round(p.last)-2||o.k<-1)return;if(q.z>=p.contact||p.radius&&hypot(F.u(q),F.v(q))>p.radius)return;substitute(o,e,p.cap>0?q.z<p.cap?'Gas':'Oil':p.fluid,p.sat/100,own?o.phi:p.phi/100,own&&strata.facies[o.facies]?.lime?max(p.mineral,65):p.mineral);if(p.qp)o.q=p.qp;}};});
+ // Rock that can hold the moving fluid: sands and porous limestones of simulated deposits, or whole layers.
+ const pays=(o,p)=>p.rocks!=='Layers'?o.phi>=.08&&o.clay<=.4:o.k>=round(p.layer)-2&&o.k<=round(p.last)-2&&o.k>=-1;
+ const unpack=(text,n)=>{const s=atob(text),a=new Uint8Array(n);let i=0;for(let j=0;j+1<s.length;j+=2){a.fill(s.charCodeAt(j+1),i,i+s.charCodeAt(j));i+=s.charCodeAt(j);}return a;};
+ // Saturation and pressure of a flow simulation at one date. Gassmann (1951) for the fluid, and a dry frame that stiffens with effective pressure as in MacBeth (2004).
+ function charge(o,e,p,S,dp,depth){
+  const own=p.rocks!=='Layers',phi=own?o.phi:p.phi/100,lime=own&&strata.facies[o.facies]?.lime,K0=lime?max(p.mineral,65):p.mineral,v=o.v/1000,s=(o.s||o.v/e.vpvs)/1000,G0=o.r*s*s,K=o.r*v*v-4/3*G0,Kb=2.6,[Kh0,Rh0]=fluids[p.fluid];if(!(K>0&&K<K0))return;
+  const p0=.0101*(depth+e.water),gas=p.fluid==='Gas'?clamp(1+dp/p0,.1,3):1,Kh=Kh0*gas,Rh=Rh0*gas,term=f=>f/(phi*(K0-f)),x=K/(K0-K)-term(Kb),dry0=x>0?max(.05*K,x/(1+x)*K0):.05*K;
+  const Pe=max(.5,.0116*depth),stiff=q=>1/(1+p.stress*exp(-max(.1,q)/p.scale)),m=stiff(Pe-dp)/stiff(Pe),dry=dry0*m,G=G0*m,wet=Kf=>{const y=dry/(K0-dry)+term(Kf);return y/(1+y)*K0;};
+  const base=x>0?0:K-wetOf(dry0,term(Kb),K0),k=p.mixing==='Patchy'?1/((1-S)/(wet(Kb)+4/3*G)+S/(wet(Kh)+4/3*G))-4/3*G:wet(1/((1-S)/Kb+S/Kh)),r=o.r+phi*S*(Rh-1.03);
+  o.v=1000*sqrt(max(.1,k+base+4/3*G)/r);o.s=1000*sqrt(G/r);o.r=r;
+ }
+ const wetOf=(dry,t,K0)=>{const y=dry/(K0-dry)+t;return y/(1+y)*K0;};
+ add('state',g,'Reservoir at a date','Saturation and pressure from the reservoir window. Keep it as the youngest event.',[f('rocks','Reservoir','Simulated deposits',0,0,['Layers','Simulated deposits']),f('layer','First layer (1 = uppermost)',2,1,200),f('last','Last layer',(e,p)=>p.layer,1,200),f('fluid','Fluid','CO₂',0,0,['Gas','Oil','CO₂']),f('mixing','Fluid mixing','Uniform',0,0,['Uniform','Patchy']),f('phi','Porosity of layers (%)',25,3,45),f('mineral','Mineral bulk modulus (GPa)',37,20,95),f('stress','Stress sensitivity of the frame',.4,0,3),f('scale','Pressure scale (MPa)',7,1,60)],(p,e,data)=>{
+  if(!data)return {down:0};const {nx,ny,nz,dx,dy,dz,x0,y0,z0}=data,n=nx*ny*nz,s=unpack(data.s,n),q8=unpack(data.p,n);
+  return {down:0,tint(q,o){if(q.z<z0||q.z>=z0+nz*dz||!pays(o,p))return;const i=clamp(floor((q.x-x0)/dx),0,nx-1),j=ny>1?clamp(floor((q.y-y0)/dy),0,ny-1):0,c=(floor((q.z-z0)/dz)*ny+j)*nx+i,S=s[c]/100,dp=(q8[c]-128)*data.step/1e6;if(S||abs(dp)>.05)charge(o,e,p,S,dp,z0+(floor((q.z-z0)/dz)+.5)*dz);}};});types.state.data=true;
  add('plume',g,'CO₂ plume','Stack of thin gas layers under shale baffles, as at storage sites.',[X(),Y,f('top','Top layer depth (m)',e=>round(.35*e.H),0,30000),f('space','Spacing (m)',e=>round(.03*e.H),2,1000),f('count','Layers',7,1,30),f('radius','Widest radius (m)',e=>round(.14*e.L),5,50000),f('thick','Layer thickness (m)',e=>max(6,round(.011*e.H)),1,200),f('fluid','Fluid','CO₂',0,0,['CO₂','Gas']),f('sat','Saturation (%)',70,1,100),f('phi','Porosity (%)',34,3,45),SEED],(p,e)=>{
   const F=frame(p,e,0),s=seedOf(p,e);return {down:0,tint(q,o){const u=F.u(q),v=F.v(q),d=hypot(u,v),z=q.z-p.top-.15*p.space*noise(q.x/p.radius*2,q.y/p.radius*2,0,s),i=floor(z/p.space);if(i<0||i>=p.count)return;const R=p.radius*(.45+.55*hash(i,1,1,s))*(1+.25*noise(u/p.radius*3,v/p.radius*3,i*2.7,s)),r=d/R;if(r<1&&z-i*p.space<p.thick*sqrt(1-r*r))substitute(o,e,p.fluid,p.sat/100,p.phi/100,37);}};});
  add('leak',g,'Gas chimney','Leakage zone with patchy gas that lowers velocity above a trap.',[X(),Y,f('top','Top depth (m)',e=>round(.12*e.H),0,30000),f('base','Base depth (m)',e=>round(.55*e.H),1,30000),f('radius','Radius (m)',e=>round(.06*e.L),5,20000),f('soft','Vp reduction (%)',14,0,60),f('patch','Patch size (m)',e=>round(.02*e.L),5,5000),f('cover','Gas-bearing part (%)',65,5,100),SEED,f('qp','Qp (0 = none)',35,0,5000)],(p,e)=>{
@@ -226,10 +241,11 @@ function geologyHistoryLibrary(){
    const p={};for(const d of t.fields){const v=a.p[d.key]??(typeof d.value==='function'?d.value(scene(c),p):d.value);if(d.options?!d.options.includes(v):!(Number.isFinite(v)&&v>=d.low&&v<=d.high))throw Error(at+': '+d.label+(d.options?' is not an available choice.':' must be '+d.low+' to '+d.high+'.'));p[d.key]=v;}
    if(p.vs&&p.vs>=p.vp*sqrt(.75))throw Error(at+': Vs must be below 0.87 × Vp.');
    if(p.base!==undefined&&p.top!==undefined&&!(p.base>p.top)&&!(a.type==='pressure'&&!p.base))throw Error(at+': the base must be deeper than the top.');
-   return {type:a.type,name:a.name||t.name,on:a.on!==false,p};});
+   let data;if(t.data&&a.data){const d=a.data,size=d.nx*d.ny*d.nz;if(![d.nx,d.ny,d.nz].every(v=>Number.isInteger(v)&&v>0&&v<=200)||size>2e5||![d.dx,d.dy,d.dz,d.step].every(v=>v>0&&Number.isFinite(v))||![d.x0,d.y0,d.z0].every(Number.isFinite)||![d.s,d.p].every(v=>typeof v==='string'&&v.length<6e5&&/^[A-Za-z0-9+/=]*$/.test(v)))throw Error(at+': the reservoir data are damaged.');data=d;}
+   return {type:a.type,name:a.name||t.name,on:a.on!==false,p,data};});
  }
  function model(c){
-  let m=models.get(c);if(m)return m;const e=scene(c),list=read(c).filter(a=>a.on),events=list.map(a=>({name:a.name,...types[a.type].build(a.p,e)}));
+  let m=models.get(c);if(m)return m;const e=scene(c),list=read(c).filter(a=>a.on),events=list.map(a=>({name:a.name,...types[a.type].build(a.p,e,a.data)}));
   m={e,c,events,down:events.reduce((s,a)=>s+(a.down||0),0),bounds:new Map(),columns:new Map(),saved:events.map(()=>({x:0,y:0,z:0})),q:{x:0,y:0,z:0}};
   // All columns are followed to one depth, below the deepest layer anywhere.
   let deep=0;const n=c.nx*c.ny,jump=max(1,floor(n/800));for(let i=0;i<n;i+=jump)deep=max(deep,layersAt(m,i%c.nx,floor(i/c.nx)).at(-1));m.end=deep+m.down+200;models.set(c,m);return m;
@@ -321,6 +337,6 @@ function geologyHistoryLibrary(){
    for(const [k,v] of Object.entries(own))p[k]=typeof v==='function'?v(e,top):v;list.push(create(type,c,p));}
   return list;
  };
- return {strata,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,material,bottom,slowest,scene};
+ return {strata,pays,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,material,bottom,slowest,scene};
 }
 const geologyHistory=geologyHistoryLibrary();

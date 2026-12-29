@@ -142,6 +142,7 @@ const studioHelpEntries = [
   ["Rock physics & 4D", "Uncertainty ensemble", "m′ = m[1+(2U−1)p/100]", "Uniform random draws U perturb depth, Vp, density, fault throw, frequency and noise.", ""],
   ["Rock physics & 4D", "Percentiles P10, P50 and P90", "k = p(N−1), Qp = (1−u)a⌊k⌋ + u a⌈k⌉", "Sort each sample across realizations and interpolate using u = fractional part of k.", ""],
   ["Structure & geomechanics", "Simulated deposition", "z(t+Δt) = z(t) − subsidence − erosion + deposition", "Rivers, deltas, deep-water fans and carbonate platforms built step by step. Facies, clay and compaction give the porosity, density, Vp and Vs of every bed.", ""],
+  ["Structure & geomechanics", "Reservoir and 4D", "φ ∂S/∂t + ∇·u = q,  u = −k λ (∇p − ρg)", "Brine and CO₂, oil or gas flow through the porous rock of the model. Saturation and pressure change Vp, Vs and density, and with them the monitor seismic.", ""],
   ["Structure & geomechanics", "Geological history", "m(x) = m₀(F₁⁻¹(F₂⁻¹(… Fₙ⁻¹(x))))", "Follow each point back through the events, youngest first, until a rock is found. Later events cut and move earlier ones.", ""],
   ["Structure & geomechanics", "Fault slip in the history", "throw = slip × sin δ, heave = slip × cos δ", "Positive slip is normal and negative slip is reverse. A reverse fault repeats beds.", ""],
   ["Structure & geomechanics", "Flat fluid contacts", "z < zcontact → Gassmann(brine → fluid)", "The contact is level in depth, so it cuts across folded beds. Shear modulus stays fixed.", ""],

@@ -69,6 +69,20 @@ These events run a process in 10 to 120 time steps on a map of up to 24,000 cell
 
 Limits: the deposits replace the layers between their top and base. Older beds follow the first surface. The processes are simplified: they do not solve the flow of water, and the amounts are relative to the chosen thickness, not to years. Beds thinner than the depth step may be missed. Sizes finer than about 1/200 of the survey length are not resolved.
 
+## Reservoir and 4D
+
+**Modelling → Reservoir, 4D** takes a grid of up to 64 × 48 × 18 cells (120 × 30 on a 2D line) from the model.
+
+- **Rock.** Sands with at least 8% porosity and at most 40% clay, and porous limestones, of the simulated deposits. Or whole layers with one porosity. Permeability in mD is 10^(12φ − 0.5) times the factor, and lower in shaly sand.
+- **Flow.** Brine and one other fluid, with implicit pressure and explicit saturation. Relative permeabilities are squares of the mobile saturation. 20% of the brine does not move, nor does 20% of the oil in a waterflood. CO₂ enters the lower half of the injector's reservoir. Gas and oil start above a level contact in all the chosen rock, whether or not a trap closes. A well keeps its rate until its pressure reaches 1.6 times the start (injector) or 0.3 times (producer). Then it holds that pressure and the rate drops.
+- **Fluids.** Brine 1030 kg/m³ and 0.6 mPa·s, CO₂ 650 and 0.05, oil 780 and 2, gas 200 and 0.02. Volumes are at reservoir conditions.
+- **Rock physics.** Gassmann (1951). Uniform mixing averages the fluids; patchy mixing averages the rock. The dry frame changes with effective pressure P as 1 / (1 + S e^(−P/P₀)), the form used by MacBeth (2004). S and P₀ are settings, not measurements of your rock.
+- **Seismic.** The line in the window uses convolution. **Make 4D volumes** uses your modelling method.
+
+`node tests/reservoir.mjs` checks a fluid at rest, the Buckley–Leverett front, the balance of volumes, symmetry, a sealing shale, and the velocities against Gassmann. It also checks that wells in a small closed sand stop at their pressure limit.
+
+Limits: CO₂ does not dissolve, react or stay trapped behind the plume. There are no faults that seal unless the rock is offset. The overburden does not stretch. Cells are coarser than thin beds, so fingers and thin plumes are smoothed. Use it to design and teach 4D, not to forecast a field.
+
 ## Body editor
 
 Dimensions are radii in metres. Dip moves the centre depth along the rotated local X axis. Reef relief is asymmetric, the sill has constant vertical thickness and the fan widens and thins toward positive local X. Duplicate starts at the same position. Change the copy and press **Update selected**. Later objects override earlier overlaps. Hide retains an object for future runs.
