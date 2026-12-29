@@ -3,6 +3,7 @@ const studioFieldSurvey=(()=>{
 'use strict';
 const box=$('fieldSurvey'),F=fieldSurveyLibrary(),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=(v,d=3)=>Number(v.toPrecision(d)).toLocaleString('en-US'),css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),all=q=>[...box.querySelectorAll(q)],wait=()=>new Promise(r=>setTimeout(r));
 const NUMBERS='Cables CableGap ReceiverLineGap LiveLines Channels Group SourceLineGap ShotGap Near Guns SourceDepth CableDepth Slant Feather Scatter Multiples Refraction Roll RollHz RollSlow RollFast Scatterers Air Relief ReliefSize Weather WeatherSize V0 V1 Ambient Swell SwellShare Tug Ship Wind Power Mains Pump Strength Dead Reversed Spikes NodeLineGap NodeGap ShotLineGap Reach Halo HaloY Clock MissShot MissNode Tide'.split(' ');
+const live=()=>box.open||!!window.studioResults?.live('field');
 let run=null,job=0,running=false,shown=null,asked=0,owner=null,sized=null,piled=null;
 const say=(t,bad)=>{$('fsStatus').textContent=t;$('fsStatus').style.color=bad?'var(--ws-danger)':''};
 const why=()=>!D?'Generate a model first.':busy||liveDirty?'Wait until the model is up to date.':'';
@@ -90,7 +91,7 @@ async function start(){
   if(two){const o2=repeat(q.o);if(second&&!(same&&old.rock===rock)){say('Reading the reservoir…');await prepare(made,1,second,o2,v=>progress(same?v:.5+v/2),stopped)}await set(1,o2,made.ref,second?1:0);made.o2=o2;made.plan2=F.layout(o2)}
   made.rock=rock;made.res=res;if(stopped())throw null;
   const bin=nodal(o)?o.shotGap/2:o.group/2,cell=Math.max(bin,o.Lx/150),by=binY(o),cy=Math.max(by,o.Ly/100);made.fold=F.fold(p,{Lx:o.Lx,Ly:o.Ly,bin:cell,binY:cy});made.unit=bin/cell*(o.Ly>0?by/cy:1);
-  made.surfaces=[o,made.o2].map(o=>o?.kind==='Land'?F.ground(o):null);made.surface=made.surfaces[0];if(!old||old.o.kind!==o.kind)$('fsLine').value='';if(two&&!old?.plan2&&res)$('fsWhich').value='d';run=made;owner=D;$('fsShot').max=p.shots.length;$('fsShot').value=middle+1;busyUi(false);say('Ready in '+((performance.now()-from)/1000).toFixed(1)+' s. Click the map to choose a '+(nodal(o)?'node.':'shot.'));await shot();
+  made.surfaces=[o,made.o2].map(o=>o?.kind==='Land'?F.ground(o):null);made.surface=made.surfaces[0];if(!old||old.o.kind!==o.kind)$('fsLine').value='';if(two&&!old?.plan2&&res)$('fsWhich').value='d';run=made;owner=D;$('fsShot').max=p.shots.length;$('fsShot').value=middle+1;busyUi(false);say('Ready in '+((performance.now()-from)/1000).toFixed(1)+' s. Click the map to choose a '+(nodal(o)?'node.':'shot.'));await shot();window.studioResults?.deliver('field');
  }catch(e){if(made&&run!==made&&!same)made.pool.close();else if(same){run=old;for(const [s,o] of [[0,old.o],[1,old.o2]])if(o)await old.pool.every('settings',{s,from:s&&old.rock!=='same'?1:0,e:{o,ref:old.ref}}).catch(()=>{});if(old.rock!==rock&&second)old.rock=null}busyUi(false);if(stopped()||e===null)say('Stopped.');else say(e.message,true)}
 }
 // The zero-offset field of one model, in all workers.
@@ -127,7 +128,7 @@ function timeTo(c,x,y,depth){const f=pre46Column(c,x,y,true).at(-1),end=earthCol
 let piling=0;
 async function pile(){
  if(!run||!shown||running)return;const now=run,id=++piling,on=parts(),y=shown.q.y,mark=[y,JSON.stringify(on)].join();if(piled?.run===now&&piled.mark===mark)return draw();
- const {o,plan:p,grid,res}=now,half=Math.max(grid.sy/2,binY(o)/2),share=o.Ly>0?Math.min(1,2*half/(o.Ly+2*half)):1,keep=Math.min(1,4e4/(p.total*share)),n=p.shots.length,lot=Math.max(1,Math.ceil(n/160)),size=grid.nx*o.ns,sums=[0,1].map(()=>({sum:new Float32Array(size),fold:new Float32Array(size)})),stopped=()=>id!==piling||run!==now||!box.open;let done=0,last=0,edge=null;piled=null;
+ const {o,plan:p,grid,res}=now,half=Math.max(grid.sy/2,binY(o)/2),share=o.Ly>0?Math.min(1,2*half/(o.Ly+2*half)):1,keep=Math.min(1,4e4/(p.total*share)),n=p.shots.length,lot=Math.max(1,Math.ceil(n/160)),size=grid.nx*o.ns,sums=[0,1].map(()=>({sum:new Float32Array(size),fold:new Float32Array(size)})),stopped=()=>id!==piling||run!==now||!live();let done=0,last=0,edge=null;piled=null;
  try{
   if(res){const {top,base}=res.o,j=o.Ly>0?clip(Math.round(y/now.c.dy),0,now.c.ny-1):0;edge=Array.from({length:grid.nx},(_,i)=>{const x=Math.min(now.c.nx-1,i*grid.sx/now.c.dx);return [timeTo(now.c,x,j,top),timeTo(now.c,x,j,base)]})}
   const time=edge?(edge[grid.nx>>1][0]+edge[grid.nx>>1][1])/2:.5*(o.ns-1)*o.dt;
@@ -173,6 +174,15 @@ function record(){
  const along=land?k.map(t=>shown.spread.x[t]-shown.q.x):signed,one=k.length>1&&along.at(-1)>along[0]&&new Set(k.map(t=>shown.spread.line[t])).size===1;
  const f=frame('fsRecord',(nodal(o)?'Node ':'Shot ')+(shown.i+1)+(o.Ly>0?', '+(nodal(o)?'shot line ':land?'receiver line ':'cable ')+num('fsLine'):'')+named(),{x:one?[along[0],along.at(-1)]:[1,k.length],y:[0,end],xlabel:one?(land?'Distance along the line from the '+(nodal(o)?'node':'shot')+' (m)':'Offset (m)'):(nodal(o)?'Shot':'Channel')+'. Offsets '+fmt(signed[0])+' to '+fmt(signed.at(-1))+' m',ylabel:'Time (ms)'});image(f,s,k.length,ns).paint(usual(diff?F.levelled(by,ns,o.dt,gain):s,ns));
 }
+// The record or the stacked line on view, for the main window.
+function output(){
+ if(!run||!shown)return null;const {o}=run,ns=o.ns,gain=val('fsGain'),base={h:ns,ylabel:'Time (ms)',y:j=>j*o.dt*1000,sy:o.dt*1000,uy:'ms',ux:'m',unit:'relative amplitude'};
+ if(val('fsView')==='stack'){if(!piled||piled.run!==run)return null;const w=piled.second?val('fsWhich'):'0',a=F.levelled(w==='d'?minus(piled.second,piled.first):w==='1'?piled.second:piled.first,ns,o.dt,gain,piled.first),top=loud(F.levelled(piled.first,ns,o.dt,gain));return [{...base,w:run.grid.nx,get:(i,j)=>a[i*ns+j],lo:-top,hi:top,title:'Stacked line through '+(nodal(o)?'node ':'shot ')+(shown.i+1)+named(),xlabel:'Distance (m)',ylabel:'Two-way time (ms)',x:i=>Math.round(i*run.grid.sx),sx:run.grid.sx}]}
+ const k=chosen(),n=k.length,land=o.kind!=='Towed streamer',take=b=>{const a=new Float32Array(n*ns);k.forEach((t,i)=>a.set(b.subarray(t*ns,(t+1)*ns),i*ns));return a},by=take(shown.by),diff=shown.second&&val('fsWhich')==='d',a=F.levelled(take(shown.a),ns,o.dt,gain,diff?by:undefined),top=usual(diff?F.levelled(by,ns,o.dt,gain):a,ns),along=k.map(t=>land?shown.spread.x[t]-shown.q.x:shown.offset[t]);
+ return [{...base,w:n,get:(i,j)=>a[i*ns+j],lo:-top,hi:top,title:(nodal(o)?'Node ':'Shot ')+(shown.i+1)+(o.Ly>0?', '+(nodal(o)?'shot line ':land?'receiver line ':'cable ')+num('fsLine'):'')+named(),xlabel:land?'Distance from the '+(nodal(o)?'node':'shot')+' (m)':'Offset (m)',x:i=>Math.round(along[i]),sx:n>1?Math.abs(along.at(-1)-along[0])/(n-1):0}];
+}
+// Places of the record on view, in metres of the model.
+function marks(){if(!run||!shown||val('fsView')==='stack')return null;const node=nodal(run.o),bed=node?earthColumn(run.c,clip(shown.q.x/run.c.dx,0,run.c.nx-1),run.c.ny>1?clip(shown.q.y/run.c.dy,0,run.c.ny-1):0).water:0;return {sources:[{x:shown.q.x,z:bed}],receivers:chosen().map(t=>({x:shown.spread.x[t],z:0}))}}
 let tone=null;const grey=()=>tone||(tone=(()=>{const p=paletteLUT(),n=p.length/ (p.length%3?4:3),w=p.length/n,a=p.slice();for(let i=0;i<n;i++)for(let j=0;j<3;j++)a[i*w+j]=Math.round(255-255*i/(n-1));return a})());
 function spectrum(a,ns){let n=2;while(n<ns)n*=2;const sum=new Float64Array(n/2),step=Math.max(ns,ns*Math.ceil(a.length/ns/80));for(let s=0;s<a.length;s+=step){const r=new Float64Array(n),i=new Float64Array(n);r.set(a.subarray(s,s+ns));qFFT(r,i);for(let k=0;k<n/2;k++)sum[k]+=r[k]**2+i[k]**2}return {sum,n}}
 function below(){
@@ -185,8 +195,11 @@ function below(){
  g.font='11px '+css('--font');g.textAlign='right';let x=f.L+f.W;for(const [name,c] of [['Clean reflections','#0f8a6b'],['Record',css('--text')]]){g.fillStyle=css('--text');g.fillText(name,x,f.T-8);x-=g.measureText(name).width+17;g.fillStyle=c;g.fillRect(x,f.T-13,12,2.5);x-=10}
 }
 function draw(){
- if(!box.open)return;if(!run||!shown||owner!==D){for(const id of ['fsMap','fsRecord','fsBelow']){const {ctx,w,h}=studioPlotCanvas($(id));ctx.clearRect(0,0,w,h)}$('fsRead').textContent='';return}
- map();record();below();const {o,plan:p,plan2:p2}=run,dead=shown.first.dead.reduce((a,v)=>a+v,0);let e=0,d=0;for(let i=0;i<shown.a.length;i++){e+=shown.clean[i]**2;d+=shown.first.a[i]**2}const late=[...shown.to].map((v,k)=>1000*(v+shown.from[k])),n=p.total*(p2?2:1);let miss=0;if(p2){const {q,q2,spread:r,spread2:s}=shown;for(let k=0;k<r.n;k++)miss+=(Math.hypot(q.x-q2.x,q.y-q2.y)+Math.hypot(r.x[k]-s.x[k],r.y[k]-s.y[k]))/r.n}const v=val('fsView')==='stack'&&piled?.run===run&&piled.nrms;
+ window.studioResults?.changed('field');if(!live())return;if(!box.open){if(run&&shown)readOut();return}if(!run||!shown||owner!==D){for(const id of ['fsMap','fsRecord','fsBelow']){const {ctx,w,h}=studioPlotCanvas($(id));ctx.clearRect(0,0,w,h)}$('fsRead').textContent='';return}
+ map();record();below();readOut();
+}
+function readOut(){
+ const {o,plan:p,plan2:p2}=run,dead=shown.first.dead.reduce((a,v)=>a+v,0);let e=0,d=0;for(let i=0;i<shown.a.length;i++){e+=shown.clean[i]**2;d+=shown.first.a[i]**2}const late=[...shown.to].map((v,k)=>1000*(v+shown.from[k])),n=p.total*(p2?2:1);let miss=0;if(p2){const {q,q2,spread:r,spread2:s}=shown;for(let k=0;k<r.n;k++)miss+=(Math.hypot(q.x-q2.x,q.y-q2.y)+Math.hypot(r.x[k]-s.x[k],r.y[k]-s.y[k]))/r.n}const v=val('fsView')==='stack'&&piled?.run===run&&piled.nrms;
  $('fsRead').textContent=(v?(v.all!==undefined?'NRMS of the stacks '+fmt(v.all)+'%. ':'NRMS of the stacks: '+fmt(v.above)+'% above the reservoir, '+fmt(v.in)+'% in it. '):'')+(p2?'Shots and receivers of a trace moved '+fmt(miss,2)+' m in total. ':'')+'Clean reflections hold '+fmt(100*Math.min(1,e/(d||1)),2)+'% of the energy.'+(dead?' '+dead+' dead '+(nodal(o)?'traces.':'channels.'):'')+(o.kind==='Land'?' Near-surface delays '+fmt(Math.min(...late),2)+' to '+fmt(Math.max(...late),2)+' ms.':'')+(run.speed?(p2?' Both surveys take about ':' The whole survey takes about ')+time(run.speed*n/run.pool.count/1000)+' to save.':'');
 }
 const time=s=>s<60?Math.max(1,Math.round(s))+' s':s<5400?Math.round(s/60)+' min':fmt(s/3600,2)+' h';
@@ -231,6 +244,6 @@ $('fsShot').onchange=shot;$('fsParts').onchange=shot;for(const id of ['fsLine','
 $('fsMap').onclick=e=>{const f=geo.fsMap;if(!run||!f||running)return;const b=$('fsMap').getBoundingClientRect(),x=1000*(f.x[0]+(e.clientX-b.left-f.L)/f.W*(f.x[1]-f.x[0])),y=run.o.Ly>0?1000*(f.y[0]+(e.clientY-b.top-f.T)/f.H*(f.y[1]-f.y[0])):0;$('fsShot').value=nearest(run.plan,x,y)+1;shot()};
 $('fsSave').onclick=()=>save(false);$('fsOne').onclick=()=>save(true);$('fsCsv').onclick=table;$('fsPng').onclick=picture;
 new ResizeObserver(()=>draw()).observe($('fsGrid'));document.addEventListener('studio-draw',()=>{if(box.open){plan();draw()}});
-return {open,get state(){return run?owner===D?'current':'old':'none'},get run(){return run},get shown(){return shown},get stack(){return piled}};
+return {open,get state(){return run?owner===D?'current':'old':'none'},get run(){return run},get shown(){return shown},get stack(){return piled},panels:output,marks};
 })();
 window.studioFieldSurvey=studioFieldSurvey;

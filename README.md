@@ -1,4 +1,4 @@
-# SeisModel Studio 11.1.1
+# SeisModel Studio 11.2.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -34,6 +34,16 @@ The **Design** switch in the status bar changes the main window with one click. 
 ![One point marked on the seismic and the earth model, with the card that describes the rock](docs/v10/what-is-here.png)
 
 **Results that follow the model.** When the model changes after a reservoir run or a field survey, the status bar says so and one click runs the reservoir again. **Run again when the model changes** does it for you. **Best positions** puts the wells in the largest connected sand, and an injector or producer can stand at a project well.
+
+### Every result in the main window
+
+When a field survey, wave-equation shots, 3D waves, a prestack line or a reservoir run is ready, it fills the seismic panel beside the earth model. Choose the shot, line, gather or date above the panel. The source and the receivers are drawn on the model.
+
+![A shot record of a faulted delta beside its earth model, with the source and receivers marked](docs/v10/results-main.png)
+
+- **Results** in the model tree changes between the model seismic and each run.
+- **Keep** holds a copy, to compare with the next run.
+- **Settings…** opens the window of the run again.
 
 ### Try an example
 

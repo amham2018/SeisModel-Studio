@@ -154,7 +154,7 @@ async function go(){
   derived={};pick.i=s.grid?Math.floor(run.grid.ny/2)*run.grid.nx+(run.grid.nx>>1):run.done>>1;choose();
   say((all?'':'Stopped. ')+run.done.toLocaleString('en')+(run.done===1?' gather':' gathers')+(run.image?', migrated,':'')+' in '+(seconds<90?fmt(seconds,2)+' s':span(seconds))+'.'+trouble+(wrote?' The file holds '+wrote.toLocaleString('en')+' gathers.':'')+(keep?'':s.grid?' Stacks are in memory. Gathers are modelled again when you open or save them.':' The gathers do not fit in the memory budget. They are modelled again when you open or save them.'));
  }catch(e){line=null;say(e.message,true);try{await out?.drop()}catch{}}
- finally{running=false;largeProcessing=false;$('plStop').hidden=$('plProgress').hidden=true;derived={};field=null;plan();buttons();draw()}
+ finally{running=false;largeProcessing=false;$('plStop').hidden=$('plProgress').hidden=true;derived={};field=null;plan();buttons();draw();if(line?.done&&!stopped())window.studioResults?.deliver('prestack')}
 }
 const span=t=>t<90?Math.ceil(t)+' s':t<5400?Math.ceil(t/60)+' min':fmt(t/3600,2)+' h';
 // After a stop, the finished part of the line stays, or the finished inlines of a survey.
@@ -342,7 +342,15 @@ function read(){
  if(trial?.i===pick.i&&$('plCorner').value==='speed'&&derived.speed){const s=derived.speed,r=clip(Math.round(trial.t/line.o.dt/s.every),0,s.rows-1),v=clip(Math.floor((trial.v-s.lo)/(s.hi-s.lo)*s.n),0,s.n-1),u=used(trial.t);$('plRead').textContent=label(line.places[pick.i])+', '+Math.round(1000*trial.t)+' ms: '+Math.round(trial.v)+' m/s has a semblance of '+fmt(s.out[r*s.n+v],2)+(u?'. The migration used '+Math.round(1/Math.sqrt(u))+' m/s, which is '+Math.abs(100*(1/Math.sqrt(u)/trial.v-1)).toFixed(1)+'% '+(trial.v**2*u>1?'less':'more'):'')+'. The orange curve shows its moveout.';return}
  $('plRead').textContent=label(line.places[pick.i])+', reflector '+(k+1)+' of '+m.t0.length+' at '+Math.round(m.z[k])+' m, '+Math.round(1000*m.t0[k])+' ms'+(pp&&q?': intercept '+fmt(q.A)+' and gradient '+fmt(q.B)+' from the gathers'+(Number.isFinite(m.A[k])?', '+fmt(m.A[k])+' and '+fmt(m.B[k])+' from the rock'+(avoClass(m.A[k],m.B[k])?' (like a '+avoClass(m.A[k],m.B[k])+' sand top)':''):''):'')+'.';
 }
-let asked=0,studying=false;function draw(){cancelAnimationFrame(asked);asked=requestAnimationFrame(paint)}
+// The section and the gather on view, for the main window.
+let mainView='both';
+function output(){
+ if(!line?.done)return null;if(pick.i>=line.done)pick={i:line.done-1,k:-1};const {ns,dt,count,max,axis}=line.o,those=row().filter(q=>q<line.done),out=[],base={h:ns,y:j=>j*dt*1000,sy:dt*1000,uy:'ms'};
+ if(mainView!=='gather'){const v=view==='speed'&&!line.image?'full':view,a=value(v),top=v==='speed'?speedTop():level(v);out.push({...base,w:those.length,get:(i,j)=>a(those[i],j),lo:-top,hi:top,title:VIEWS[v][0],short:'Section',xlabel:line.cross?'Inline':'Crossline',ylabel:'Two-way time (ms)',x:i=>number_(line.places[those[i]]),sx:0})}
+ if(mainView!=='section'){const early=before(),q=gather(pick.i),a=early?q.raw:q.gather,top=rough();out.push({...base,w:count,get:(i,j)=>a[i*ns+j],lo:-top,hi:top,title:'Gather, '+label(line.places[pick.i]).toLowerCase(),short:'Gather',xlabel:axis==='angle'?'Incidence angle (°)':'Offset (m)',ylabel:'Time (ms)',x:i=>Number((max*i/(count-1)).toPrecision(5)),sx:axis==='angle'?0:max/(count-1),ux:'m'})}
+ return out;
+}
+let asked=0,studying=false;function draw(){window.studioResults?.changed('prestack');cancelAnimationFrame(asked);asked=requestAnimationFrame(paint)}
 function paint(){
  if(!box.open)return;for(const b of $('plViews').children){b.setAttribute('aria-pressed',String(b.dataset.view===view));b.disabled=!!line&&line.o.mode==='PS'&&['A','B','fluid'].includes(b.dataset.view);if(b.dataset.view==='speed')b.hidden=!line?.image}
  if(view==='speed'&&!line?.image)view='full';for(const e of box.querySelectorAll('[data-imaged]'))e.hidden=!line?.image;$('plRevert').hidden=!line?.image?.want.turn;$('plSpeeds').hidden=!line?.image||$('plCorner').value!=='speed';
@@ -440,6 +448,10 @@ $('palette').addEventListener('input',()=>{if(box.open)draw()});
 function range(keep){const c=D.c,cross=$('plWay').value==='crossline'&&c.ny>1,n=cross?c.ny:c.nx,first=cross?c.il:c.xl,row=clip(Math.round(num(cross?'ix':'iy')||0),0,(cross?c.nx:c.ny)-1);$('plAt').value=(cross?c.xl:c.il)+row*c.step;$('plFrom').value=first;$('plTo').value=first+(n-1)*c.step;$('plFromY').value=c.il;$('plToY').value=c.il+(c.ny-1)*c.step;for(const id of ['plAt','plFrom','plTo','plFromY','plToY'])$(id).step=c.step}
 document.addEventListener('seismodel-generated',()=>{if(D!==owner&&!running&&line){line=shown=null;derived={}}if(box.open&&D){range();plan();buttons();draw()}});
 $('prestackLineOpen').onclick=()=>window.studioPrestackLine.open();
-return {open(){if(owner!==D&&!running){line=shown=null;derived={};owner=D;if(D){$('plWay').value=val('display')==='Crossline section'&&D.c.ny>1?'crossline':'inline';range()}}if(!box.open)box.showModal();if(!line)say(D?'':'Generate a model first.');plan();buttons();draw()},get line(){return line},get pick(){return pick},get zoom(){return zoom},section,table,follow,trend,gather,value,row,get map(){return derived.map}};
+return {open(){if(owner!==D&&!running){line=shown=null;derived={};owner=D;if(D){$('plWay').value=val('display')==='Crossline section'&&D.c.ny>1?'crossline':'inline';range()}}if(!box.open)box.showModal();if(!line)say(D?'':'Generate a model first.');plan();buttons();draw()},get line(){return line},get pick(){return pick},get zoom(){return zoom},section,table,follow,trend,gather,value,row,get map(){return derived.map},panels:output,choose:(i,j)=>{if(!line?.done||mainView==='gather')return;const those=row().filter(q=>q<line.done);if(i<those.length)take(those[i],j*line.o.dt)},
+ marks(){if(!line?.done||line.cross)return null;const p=line.places[pick.i],{max,axis,count}=line.o,x=p.x*line.c.dx;return axis==='offset'?{sources:[{x,z:0}],receivers:Array.from({length:count},(_,i)=>[-1,1].map(s=>({x:x+s*max*i/(count-1)/2,z:0}))).flat()}:{sources:[{x,z:0}]}},
+ controls(){const n=line?row().filter(q=>q<line.done):[],at=n.indexOf(pick.i);return [{name:'Show',options:[['both','Section and gather'],['section','Section'],['gather','Gather']],get:()=>mainView,set:v=>{mainView=v;draw()}},
+  {name:'Section',options:Object.entries(VIEWS).filter(([k])=>!(k==='speed'&&!line?.image)&&!(line?.o.mode==='PS'&&['A','B','fluid'].includes(k))).map(([k,v])=>[k,v[0]]),get:()=>view,set:v=>{view=v;field=null;draw()}},
+  {name:'Gather at',options:n.map((q,i)=>[String(i),label(line.places[q])]),get:()=>String(at),set:v=>{const those=row().filter(q=>q<line.done);if(those[v]!==undefined){pick={i:those[v],k:-1};choose();draw()}}},...(line?.grid?['plSliceWay','plSliceAt']:[])]}};
 })();
 window.studioPrestackLine=studioPrestackLine;

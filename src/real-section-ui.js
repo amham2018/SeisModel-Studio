@@ -9,7 +9,7 @@ const data=s=>{let d=opened.get(s.data);if(!d)opened.set(s.data,d=R.unpack(s.dat
 const guard=fn=>async(...a)=>{try{await fn(...a)}catch(e){say(e.message,true)}};
 
 /* Changes. A section is replaced, never changed, and its samples are shared between versions. */
-function told(edited=true){if(edited)window.studioProjects?.changed();document.dispatchEvent(new Event('studio-wells'));if(box.open){paint();later()}}
+function told(edited=true){window.studioResults?.changed('real');if(edited)window.studioProjects?.changed();document.dispatchEvent(new Event('studio-wells'));if(box.open){paint();later()}}
 function replace(s,patch){set={...set,list:set.list.map(q=>q.id===s.id?{...q,...patch}:q)};told()}
 const place=patch=>{const s=current();if(s)replace(s,{place:{...s.place,...patch}})},tune=patch=>{const s=current();if(s)replace(s,{match:{...s.match,...patch}})};
 function add(raw,{name,source,domain}){
@@ -155,8 +155,15 @@ function trace(id,x,y){
 }
 /* Project: the running journal holds a reference to the samples, files hold the samples. */
 const swap=(text,fn)=>{if(!text||!text.includes('"realSections":'))return text;const o=JSON.parse(text);if(o.realSections)o.realSections.list=o.realSections.list.map(s=>({...s,data:fn(s.data)}));return JSON.stringify(o)};
+// Real section, model and difference, for the main window.
+let mainPart='two';
+function output(){
+ const s=current()||set.list[0];if(!s)return null;picked=s.id;let bad=false;try{compute()}catch{bad=true}const d=data(s),q=bad?null:result,top=level||strong(d),make=(a,title,short)=>({w:d.n,h:d.ns,get:(i,j)=>a[i*d.ns+j]||0,lo:-top,hi:top,title,short,xlabel:'Trace',ylabel:s.domain==='Depth'?'Depth (m)':'Two-way time (ms)',x:i=>i+1,y:j=>d.t0+j*d.step,sx:0,sy:d.step,uy:s.domain==='Depth'?'m':'ms'}),real=make(d.values,s.name,'Real');
+ if(!q||mainPart==='real')return [real];const model=make(q.synthetic,'Model','Model'),rest=make(q.difference,'Difference','Difference');return mainPart==='two'?[real,model]:mainPart==='three'?[real,model,rest]:[rest];
+}
+const controls=()=>[{name:'Section',options:set.list.map(s=>[s.id,s.name]),get:()=>current()?.id||'',set:v=>{picked=v;view={x:0,y:0,zx:1,zy:1}}},{name:'Show',options:[['two','Real and model'],['real','Real'],['three','Real, model, difference'],['d','Difference']],get:()=>mainPart,set:v=>{mainPart=v}}];
 return {
- open,add,find,trace,data,get list(){return set.list},get result(){return result},
+ panels:output,controls,choose(id){if(find(id))picked=id},open,add,find,trace,data,get list(){return set.list},get result(){return result},
  record:()=>set.list.length?{list:set.list.map(s=>({...s,data:{id:s.data.id}}))}:undefined,
  validate:q=>R.validate(q,id=>pool.get(id)),
  restore(next){set=next;for(const s of set.list)pool.set(s.data.id,s.data);if(!find(picked))picked=null;told(false)},

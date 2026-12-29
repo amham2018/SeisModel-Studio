@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({viewport:{width:1500,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);
+const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({storageState:{cookies:[],origins:[{origin:'http://localhost',localStorage:[{name:'studio-results-main',value:'off'}]}]},viewport:{width:1500,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);
 await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');const ready=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty);await ready();
 const text=id=>p.textContent('#'+id),status=t=>p.waitForFunction(t=>new RegExp(t).test($('rvStatus').textContent),t),open=()=>p.evaluate(()=>studioReservoirWindow.open()),done=()=>p.waitForFunction(()=>$('rvStop').hidden&&studioReservoirWindow.run&&studioReservoirWindow.lines?.made.has(Number($('rvDate').value)));
 const set=async list=>{await p.evaluate(list=>{for(const [k,v] of Object.entries({noise:0,dim:'3D',lx:1500,ly:1000,dx:25,dy:50,domain:'Time',structure:'Flat layers'}))$(k).value=v;updateDomain();dimensionUI();$('geoHistory').value=JSON.stringify(list.map(([t,o])=>geologyHistory.create(t,config(true),o)));setupChanged($('geoHistory'))},list);await ready()};

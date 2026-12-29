@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({viewport:{width:1500,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);
+const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({storageState:{cookies:[],origins:[{origin:'http://localhost',localStorage:[{name:'studio-results-main',value:'off'}]}]},viewport:{width:1500,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);
 await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');const ready=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty);await ready();await p.evaluate(()=>{window.showSaveFilePicker=window.showDirectoryPicker=undefined});
 const model=async o=>{await p.evaluate(o=>{for(const [k,v] of Object.entries({noise:0,dim:'3D',lx:1000,ly:600,dx:25,dy:50,domain:'Time',structure:'Flat layers',...o}))$(k).value=v;updateDomain();dimensionUI();$('geoHistory').value=JSON.stringify([geologyHistory.create('dome',config(true),{height:120,rx:300,ry:300})]);setupChanged($('noise'))},o);await ready()};
 const text=id=>p.textContent('#'+id),shoot=async()=>{await p.evaluate(()=>{window.was=studioFieldSurvey.shown});await p.click('#fsRun');await p.waitForFunction(()=>$('fsStop').hidden&&($('fsStatus').style.color||studioFieldSurvey.shown&&studioFieldSurvey.shown!==was));assert.equal(await p.evaluate(()=>$('fsStatus').style.color),'',await text('fsStatus'))};

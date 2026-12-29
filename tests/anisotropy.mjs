@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
 const near=(a,b,tol,name)=>assert(Math.abs(a-b)<=tol,name+': '+a+' vs '+b);
 try{
- const p=await browser.newPage({viewport:{width:1366,height:850},acceptDownloads:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);
+ const p=await browser.newPage({storageState:{cookies:[],origins:[{origin:'http://localhost',localStorage:[{name:'studio-results-main',value:'off'}]}]},viewport:{width:1366,height:850},acceptDownloads:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);
  const html=await readFile(new URL('../index.html',import.meta.url));
  await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
  await p.goto('http://localhost/');await p.evaluate(()=>window.studioShell?.parameters(true));

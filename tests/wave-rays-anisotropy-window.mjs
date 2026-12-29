@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE});
 try{
- const p=await browser.newPage({viewport:{width:1366,height:850},acceptDownloads:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(200000);
+ const p=await browser.newPage({storageState:{cookies:[],origins:[{origin:'http://localhost',localStorage:[{name:'studio-results-main',value:'off'}]}]},viewport:{width:1366,height:850},acceptDownloads:true}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(200000);
  const html=await readFile(new URL('../index.html',import.meta.url));await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
  await p.goto('http://localhost/');await p.evaluate(()=>window.studioShell?.parameters(true));const idle=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty);await idle();
  const set=v=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){$(k).value=x;$(k).dispatchEvent(new Event('change',{bubbles:true}));}},v);

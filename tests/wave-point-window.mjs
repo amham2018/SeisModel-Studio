@@ -2,7 +2,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({viewport:{width:1500,height:950}}),errors=[];
+const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({storageState:{cookies:[],origins:[{origin:'http://localhost',localStorage:[{name:'studio-results-main',value:'off'}]}]},viewport:{width:1500,height:950}}),errors=[];
 p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
 const idle=async()=>{await p.waitForTimeout(400);await p.waitForFunction(()=>D&&!busy&&!liveDirty)},set=v=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){const e=$(k);if(e.type==='checkbox')e.checked=x;else e.value=x;for(const t of ['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}))}},v);
 const run=async()=>{await p.click('#waveRun');await p.waitForFunction(()=>$('waveProgress').hidden);assert.match(await p.textContent('#waveStatus'),/^Complete/);const w=p.waitForEvent('download');await p.click('#waveExport');return readFile(await (await w).path())};

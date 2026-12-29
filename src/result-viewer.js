@@ -73,7 +73,7 @@ function studioPaletteSelect(change){
  return n;
 }
 const studioResultViews=[];
-function studioResultView({name,canvases,before,survey=false,color=true,seismic=true,dark=false,ratio='',watch=true,onPick=null,onPlane=null,onChange=null,enlarge=null}){
+function studioResultView({name,canvases,before,survey=false,color=true,seismic=true,dark=false,ratio='',watch=true,main=true,onPick=null,onPlane=null,onChange=null,enlarge=null}){
  const fresh=()=>({gain:1,style:'density',palette:'',polarity:1,x:0,y:0,zx:1,zy:1,only:-1,grid:false,vp:false,opacity:35,skip:0,width:.8,pen:1,alpha:100,paper:true,positive:'#17232d',negative:'#bd4545',line:'#18232d',yaw:-28,pitch:24,scale:1,relief:.5});
  const s=fresh(),el=(tag,cls,parent,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;parent?.append(n);return n};
  const surfaces=canvases.map(id=>{
@@ -110,6 +110,7 @@ function studioResultView({name,canvases,before,survey=false,color=true,seismic=
  const linkButton=act('Link','Follow the main seismic section and share its position and zoom',()=>{linked=!linked;press(linkButton,linked);if(linked)pull()},'M10 14l4-4M9 7l2-2a4 4 0 0 1 6 6l-2 2M15 17l-2 2a4 4 0 0 1-6-6l2-2');
  const ruler=act('Measure','Measure distance (M)',()=>measure(),'M2 15L15 2l7 7L9 22zM6 11l3 3M9 8l2 2M12 5l3 3');
  act('Image','Save image (PNG)',saveImage,'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6');
+ if(main)act('To main window','Keep a copy and show it in the main seismic panel',()=>window.studioResults?.send(name,surfaces.flatMap(f=>f.shown)));
  press(linkButton,false);press(ruler,false);press(traceButton,false);if(enlarge)press(large,false);
  // Less common settings.
  const more=el('details','rv-more',bar);el('summary','',more,'Advanced display');

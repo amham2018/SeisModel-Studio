@@ -35,9 +35,10 @@ function start(){
   if(D?.c!==c){say('The model changed during the run. Run again.',true);return}
   run={m,o,own,c,r:data.r,plan:plan2,seconds:(performance.now()-from)/1000};owner=D;lines=null;$('rvDate').max=run.r.frames.length-1;$('rvDate').value=run.r.frames.length-1;$('rvDate').disabled=false;
   const well=run.r.inj||run.r.pro;$('rvLine').max=Math.max(0,c.ny-1);$('rvLine').value=c.ny>1?Math.round((well[1]+.5)*m.dy/c.dy):0;for(const id of ['rvVolumes','rvField','rvApply','rvCsv','rvPng'])$(id).disabled=false;
-  say(fmt(m.nx*m.ny*m.nz,6)+' cells in '+run.seconds.toFixed(1)+' s.');seismic()};
+  say(fmt(m.nx*m.ny*m.nz,6)+' cells in '+run.seconds.toFixed(1)+' s.');arrived=box.open;seismic()};
  worker.postMessage({m,o:own});
 }
+const live=()=>box.open||!!window.studioResults?.live('reservoir');
 let stop=()=>{};
 const told=()=>document.dispatchEvent(new Event('studio-reservoir'));
 const busyUi=on=>{$('rvRun').hidden=on;$('rvStop').hidden=$('rvProgress').hidden=!on;$('rvProgress').value=0;if(!on)plan()};
@@ -53,10 +54,18 @@ const rockKey=()=>['rvMixing','rvMineral','rvStress','rvScale'].map(val).join();
 async function seismic(){
  if(!run)return;const id=++turn,y=lineAt(),n=at(),key=[y,rockKey()].join();draw();
  try{
-  const make=async c=>{geologyHistory.read({...c,geoHistory:c.geoHistory||'[]'});const a=new Float32Array(c.nx*c.ns),t0=new Float32Array(c.nx);for(let x=0;x<c.nx;x+=8){const e=Math.min(c.nx,x+8);a.set(traceBlock(c,y*c.nx+x,y*c.nx+e),x*c.ns);for(let i=x;i<e;i++)t0[i]=down(c,i,y);await new Promise(r=>setTimeout(r));if(id!==turn||!box.open)throw null}return {a,t0}};
-  if(lines?.key!==key)lines={key,made:new Map()};const keep=lines;for(const k of [0,n])if(!keep.made.has(k))keep.made.set(k,await make(dated(k)));if(id===turn)draw();
+  const make=async c=>{geologyHistory.read({...c,geoHistory:c.geoHistory||'[]'});const a=new Float32Array(c.nx*c.ns),t0=new Float32Array(c.nx);for(let x=0;x<c.nx;x+=8){const e=Math.min(c.nx,x+8);a.set(traceBlock(c,y*c.nx+x,y*c.nx+e),x*c.ns);for(let i=x;i<e;i++)t0[i]=down(c,i,y);await new Promise(r=>setTimeout(r));if(id!==turn||!live())throw null}return {a,t0}};
+  if(lines?.key!==key)lines={key,made:new Map()};const keep=lines;for(const k of [0,n])if(!keep.made.has(k))keep.made.set(k,await make(dated(k)));if(id===turn)draw();window.studioResults?.changed('reservoir');if(arrived&&id===turn){arrived=false;window.studioResults?.deliver('reservoir')}
  }catch(e){if(e)say(e.message,true)}
 }
+let arrived=false,mainPart='d';
+// Baseline, monitor and their difference, for the main window.
+function output(){
+ const p=run&&pair();if(!p)return null;read(p);const c=run.c,step=verticalStep(c),depth=c.domain==='Depth',y=lineAt(),n=Math.min(4e4,p.A.length),s=Float32Array.from({length:n},(_,i)=>Math.abs(p.A[Math.floor(i*p.A.length/n)])).sort(),top=s[Math.floor(.985*(n-1))]||1,make=(a,title,short)=>({w:c.nx,h:c.ns,get:(i,j)=>a[i*c.ns+j],lo:-top,hi:top,title,short,xlabel:'Crossline',ylabel:depth?'Depth (m)':'Two-way time (ms)',x:i=>c.xl+i*c.step,y:j=>j*step,sx:c.dx,ux:'m',sy:step,uy:depth?'m':'ms'}),when=fmt(frame().t)+' years',list={a:make(p.A,'Before'+(c.ny>1?', inline '+(c.il+y*c.step):''),'Before'),b:make(p.B,'After '+when,'After'),d:make(p.d,'Change after '+when+', same scale','Change')};
+ return mainPart==='all'?[list.a,list.b,list.d]:mainPart==='two'?[list.a,list.b]:[list[mainPart]];
+}
+const controls=()=>[{name:'Show',options:[['d','Change'],['a','Before'],['b','After'],['two','Before and after'],['all','All three']],get:()=>mainPart,set:v=>{mainPart=v}},{name:'Date',options:run?run.r.frames.map((f,i)=>[String(i),fmt(f.t)+' years']):[],get:()=>$('rvDate').value,set:v=>{$('rvDate').value=v;$('rvDate').oninput()}},...(run?.c.ny>1?['rvLine']:[])];
+const marks=()=>{if(!run)return null;const x=q=>(q[0]+.5)*run.m.dx;return {sources:[run.r.inj,run.r.pro].filter(Boolean).map(q=>({x:x(q),z:run.c.water+(run.o.top+run.o.base)/2}))}};
 // Two-way time to the base of the reservoir.
 function down(c,x,y){const col=earthColumn(c,x,y),end=c.water+run.o.base,step=Math.max(1,(run.o.base-run.o.top)/60);let t=0;for(let z=c.water+run.o.top+step/2;z<end;z+=step)t+=2*step/earthMaterial(c,col,z)[0];return t}
 function pair(){
@@ -156,6 +165,6 @@ $('rvDate').oninput=$('rvLine').oninput=()=>seismic();$('rvShow').onchange=draw;
 $('rvMap').onclick=e=>{const f=geo.rvMap;if(!run||!f||worker)return;const b=$('rvMap').getBoundingClientRect(),x=clip(100*(e.clientX-b.left-f.L)/f.W,0,100),y=clip(100*(e.clientY-b.top-f.T)/f.H,0,100),who=run.plan.produce&&(e.shiftKey||!run.plan.inject)?'rvP':'rvI';$(who+'x').value=x.toFixed(1);if(run.m.ny>1)$(who+'y').value=y.toFixed(1);say((who==='rvP'?'Producer':'Injector')+' moved. Press Run reservoir.')};
 $('rvApply').onclick=apply;$('rvVolumes').onclick=volumes;$('rvField').onclick=()=>{if(!run||owner!==D)return;if(!at()){say('Choose a later date first.',true);return}const n=at();box.close();studioFieldSurvey.open(n)};$('rvCsv').onclick=table;$('rvPng').onclick=picture;
 new ResizeObserver(()=>draw()).observe($('rvGrid'));document.addEventListener('studio-draw',()=>{if(box.open){plan();draw()}});
-return {open,here,again,best,forget(){if(worker)stop();run=lines=null;told()},get state(){return run?owner===D?'current':'old':'none'},get working(){return !!worker},get run(){return run},get lines(){return lines},pair,dated};
+return {open,here,again,best,controls,marks,panels:output,forget(){if(worker)stop();run=lines=null;told()},get state(){return run?owner===D?'current':'old':'none'},get working(){return !!worker},get run(){return run},get lines(){return lines},pair,dated};
 })();
 window.studioReservoirWindow=studioReservoirWindow;

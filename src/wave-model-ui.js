@@ -230,7 +230,7 @@
   stop();describe();$('waveSortBox').hidden=s.zero;if(s.zero)$('waveSort').value='shot';choices();$('waveExport').disabled=false;
   $('waveComponentBox').hidden=!s.plan.elastic;if(s.plan.elastic)$('waveComponent').value=s.type==='force'||s.layout.stations.every(r=>!r.bed&&(r.node??r.z)===0)?1:0;
   $('waveFrame').max=Math.max(0,frames-1);$('waveFrame').value=Math.floor(frames/3);$('waveFrame').disabled=$('wavePlay').disabled=!frames;
-  paint();status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.traces+' traces'+extra);
+  paint();queueMicrotask(()=>window.studioResults?.deliver('wave'));status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.traces+' traces'+extra);
  }
  const byReceiver=()=>result&&!result.s.zero&&$('waveSort').value==='receiver';
  // Fill the list with shots, or with receivers that recorded something.
@@ -262,7 +262,7 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   g.putImageData(im,Math.round(L*d),Math.round(T*d));
  }
  studioSpectrum.register('waveLab',()=>{if(!result)return [];const list=gather(),ns=result.s.plan.ns,data=new Float32Array(list.length*ns);list.forEach((t,i)=>data.set(t.data,i*ns));return [{name:'Modelled gather',data,w:list.length,h:ns,step:result.s.plan.sample}]});
- let viewer=null,tint='';
+ let viewer=null,tint='',shownPanel=null;
  const waveLook=studioLook(()=>{if(result)paintMovie()},{gain:false,name:'Wave palette'}),rockLook=studioLook(()=>{if(result)paintMovie()},{velocity:true});
  studioDisplays.add('#waveMovie',{name:'Wavefield over velocity',fields:()=>[studioDisplays.linked('waveGain','Wave gain'),...waveLook.fields(),...rockLook.fields()]});
  function paintGather(){
@@ -276,9 +276,9 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   const first=list[0].x,last=list[count-1].x,even=count>1&&last>first&&list.every((t,i)=>Math.abs(t.x-first-i*(last-first)/(count-1))<.02*(last-first)/(count-1)),smooth=even&&count>12;
   viewer??=studioResultView({name:'Modelled gather',canvases:['waveGather'],watch:false,onChange:v=>{if(v.palette!==tint){tint=v.palette;paintMovie();}},enlarge:()=>lab.querySelector('.wavePlots').classList.toggle('waveLarge')});
   const known=component(),names=byReceiver()?'Shot':'Receiver';
-  viewer.show([[{w:count,h:p.ns,get,title:s.zero?'Zero-offset section':(p.elastic?components[known][0]+' / ':'')+count+(count===1?' trace':' traces'),lo:-clip,hi:clip,nearest:!smooth,unit:power?'with time gain':'relative amplitude',
+  shownPanel={w:count,h:p.ns,get,title:s.zero?'Zero-offset section':(p.elastic?components[known][0]+' / ':'')+count+(count===1?' trace':' traces'),lo:-clip,hi:clip,nearest:!smooth,unit:power?'with time gain':'relative amplitude',
    color:t=>{const q=Math.round(t*255)*3;return [lut[q],lut[q+1],lut[q+2]];},xlabel:(s.zero?'Distance':names+' X')+' (m)',ylabel:s.zero?'Two-way time (s)':'Time (s)',
-   x:i=>list[i].x,y:j=>j*step,sx:count>1?(last-first)/(count-1):0,ux:'m',sy:step,uy:'s'}]]);
+   x:i=>list[i].x,y:j=>j*step,sx:count>1?(last-first)/(count-1):0,ux:'m',sy:step,uy:'s'};if(lab.open)viewer.show([[shownPanel]]);window.studioResults?.changed('wave');
   $('waveGatherTitle').textContent=s.zero?'Zero-offset section / Inline '+s.line+' / unmigrated':(p.elastic?components[component()][0]:byReceiver()?'Receiver gather':'Shot gather')+' / Inline '+s.line+' / '+(byReceiver()?'Receiver':'Source')+' X '+fmt(s.layout[byReceiver()?'stations':'shots'][Number($('waveShot').value)||0].x,5)+' m';
  }
  // Sources and receivers of the first shot, drawn on the model.
@@ -375,5 +375,7 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  new ResizeObserver(paint).observe($('waveGather'));
  document.addEventListener('seismodel-generated',()=>{if(lab.open&&!workers.length)mode();});
  // Parts that the shots of a prestack line share with this window.
+ window.studioWaveLab={open,get state(){return result?result.s.c===D?.c?'current':'old':'none'},get zero(){return !!result?.s.zero},get elastic(){return !!result?.s.plan.elastic},panels:()=>result&&shownPanel?[shownPanel]:null,
+  marks(){if(!result||result.s.zero)return null;const {shots,stations,live}=result.s.layout,i=Number($('waveShot').value)||0,at=p=>({x:p.x,z:p.z});return byReceiver()?{sources:shots.filter((_,k)=>live[k].includes(i)).map(at),receivers:[at(stations[i])]}:{sources:[at(shots[i])],receivers:live[i].map(r=>at(stations[r]))}}};
  window.studioWaveParts={extents,range,build,raySettings,runRays,rate,kind,gpu:()=>gpuReady,speed:v=>v?gpuSpeed=v:gpuSpeed,async probe(){await probe();return gpuReady;}};
 })();

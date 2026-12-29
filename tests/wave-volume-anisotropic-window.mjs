@@ -2,7 +2,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({viewport:{width:1600,height:950}}),errors=[];
+const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({storageState:{cookies:[],origins:[{origin:'http://localhost',localStorage:[{name:'studio-results-main',value:'off'}]}]},viewport:{width:1600,height:950}}),errors=[];
 p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(100000);await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
 const idle=async()=>{await p.waitForTimeout(300);await p.waitForFunction(()=>D&&!busy&&!liveDirty)},set=v=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){$(k).value=x;for(const t of ['input','change'])$(k).dispatchEvent(new Event(t,{bubbles:true}))}},v),run=async(b='#w3Run')=>{await p.click(b);await p.waitForFunction(()=>$('w3Stop').hidden)},status=()=>p.textContent('#w3Status');
 await idle();await set({dim:'3D',lx:800,ly:800,dx:25,dy:25,structure:'Dome',relief:120,noise:0,water:0,anisoMode:'TTI',anisoSource:'Uniform',anisoEps:.2,anisoDelta:.08,anisoTiltMode:'Follow bedding'});await idle();

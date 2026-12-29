@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';import {chromium} from 'playwright';import {readFileSync} from 'node:fs';import {resolve} from 'node:path';
 const b=await chromium.launch(),p=await b.newPage({viewport:{width:1400,height:860}}),errors=[];p.setDefaultTimeout(120000);p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
-await p.addInitScript(()=>{delete window.showSaveFilePicker});await p.goto('file://'+resolve('index.html'));
+await p.addInitScript(()=>{delete window.showSaveFilePicker;localStorage.setItem('studio-results-main','off')});await p.goto('file://'+resolve('index.html'));
 const settled=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty);await settled();
 await p.evaluate(()=>{for(const [k,x] of Object.entries({dim:'3D',lx:2000,dx:100,ly:1500,dy:100,structure:'Dome'})){$(k).value=x;for(const t of ['input','change'])$(k).dispatchEvent(new Event(t,{bubbles:true}))}});await p.waitForTimeout(600);await settled();
 const set=v=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){const e=$(k);if(e.type==='checkbox')e.checked=x;else e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}))}},v);

@@ -153,8 +153,9 @@ function branch(){
    {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),kids:named2(c?.customBodies,'Body')}]},
   {name:'Seismic modelling',icon:'method',run:press('methodSetupOpen'),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Effects and noise',icon:'effects',run:page(3)}]},
   {name:'Seismic',icon:'seismic',run:()=>show('display'),kids:[{name:'Wiggle traces',check:{on:toggled('toggleWiggle'),set:press('toggleWiggle')}},{name:'Velocity overlay',check:flag('seisVpOverlay')},{name:'Ray paths',check:flag('rayVisible')},{name:'Reference grid',check:flag('surveyGrid')}]},
+  ...(window.studioResults?resultTree():[]),
   {name:'Wells',icon:'well',run:()=>studioWells.open(),info:String(window.studioWells?.list.length||''),kids:(window.studioWells?.list||[]).map(w=>({name:w.name,check:{on:()=>w.show,set:()=>studioWells.toggle(w.id)}}))},
-  {name:'Real sections',icon:'seismic',run:()=>studioSections.open(),info:String(window.studioSections?.list.length||''),kids:(window.studioSections?.list||[]).map(s=>({name:s.name,icon:'seismic',run:()=>studioSections.open(s.id)}))},
+  {name:'Real sections',icon:'seismic',run:()=>studioSections.open(),info:String(window.studioSections?.list.length||''),kids:(window.studioSections?.list||[]).map(s=>({name:s.name,icon:'seismic',run:()=>{studioSections.choose(s.id);studioResults.show('real')}}))},
   {name:'Processing workflow',icon:'flow',run:page(6)},{name:'Interpretation',icon:'pick',run:page(9)}];
 }
 function grow(){
@@ -165,7 +166,7 @@ function grow(){
   const twist=make('b',{textContent:nest?(closed.has(key)?'▸':'▾'):''});row.append(twist);
   if(n.check){const box=make('input',{type:'checkbox',checked:n.check.on(),tabIndex:-1});box.setAttribute('aria-label',n.name);row.append(box);box.onclick=e=>{e.stopPropagation();n.check.set();setTimeout(grow,60)};row.onclick=()=>box.click()}
   else{row.insertAdjacentHTML('beforeend',icon(n.icon));row.onclick=()=>n.run()}
-  row.append(make('span',{textContent:n.name}));if(n.info)row.append(make('em',{textContent:n.info}));
+  row.append(make('span',{textContent:n.name}));if(n.info)row.append(make('em',{textContent:n.info}));if(n.remove){const x=make('button',{type:'button',textContent:'×',title:'Remove '+n.name,tabIndex:-1,className:'mr-remove',onclick:e=>{e.stopPropagation();n.remove()}});x.setAttribute('aria-label','Remove '+n.name);row.append(x)}
   const flip=()=>{closed.has(key)?closed.delete(key):closed.add(key);grow()};row.flip=nest?flip:null;twist.onclick=e=>{if(nest){e.stopPropagation();flip()}};row.ondblclick=()=>nest&&flip();
   tree.append(row);if(at===key)row.focus({preventScroll:true});
   if(nest&&!closed.has(key)){if(n.list)tree.append(list);else place(n.kids,level+1,key)}
@@ -392,5 +393,6 @@ for(const id of ['liveUpdate','rayVisible','seisVpOverlay','surveyGrid'])by(id).
 new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{attributes:true,attributeFilter:['data-modeling-workflow']});
 @@SEIS_INCLUDE:src/pro-designs.js@@
 @@SEIS_INCLUDE:src/pro-links.js@@
+@@SEIS_INCLUDE:src/pro-results.js@@
 wearDesign();
 })();

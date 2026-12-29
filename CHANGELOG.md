@@ -1,5 +1,16 @@
 # Changelog
 
+## v11.2.0 — Results in the main window
+
+- When a field survey, wave-equation shots, 3D waves, a prestack line or a reservoir run is ready, its window closes and the result fills the seismic panel of the main window, beside the earth model.
+- The choices of the window stand above the panel: shot, line, component, gather, date, baseline, monitor and change. **Settings…** opens the window again, and **Save** writes the result.
+- The source and the receivers of the record are drawn on the earth model.
+- The model tree has a **Results** list. One click changes between the seismic of the model and each result. **Keep** holds a copy for this session, to compare with the next run.
+- A result that is older than the model says so.
+- Real sections open in the main window too, beside the synthetic of the model.
+- Other result plots have **To main window**.
+- To keep a window open after its run, clear **Show the result in the main window** beside its Run button.
+
 ## v11.1.1 — Long offsets in field surveys
 
 - Shots over ocean-bottom nodes and receivers on land now go past the edges of the model, so records reach their full offset. **Shots past the ends** and **past the sides** set how far. The rock at the edge of the model continues there.

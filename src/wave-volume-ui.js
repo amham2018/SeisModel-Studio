@@ -97,7 +97,7 @@ async function go(){
    const k=order[next++],tell=f=>{part[k]=f;tick()};let traces=null;if(on)try{traces=await onGPUShot(on,s,k,stopped,tell)}catch(e){if(stopped())throw Error(engineCancelled);if(/unstable/.test(e.message))throw e;away(e.message)}traces||=await propagate(s,k,model,url,stopped,tell);if(stopped())throw Error(engineCancelled);
    records[k]=traces;part[k]=1;done++;if(!result){result=Object.assign(live,{records,done,run:id});scale();shown=k;chosen=false}else if(k===s.filmed&&!chosen)shown=k;result.done=done;choices();draw();tick();
   }}));
-  const speed=p.work*s.cost[s.gpu?1:0]*s.shots.length/(performance.now()-begun)/1000;if(s.elastic)solidRate=clip(speed,.5,1e5);else if(s.gpu)gpuRate=clip(speed,5,1e5);else if(!note)rate=clip(speed/(p.slabs*s.teams),5,2000);finish();say((s.zero?'Zero-offset volume':s.elastic?'Elastic 3D '+(s.shots.length>1?'survey of '+s.shots.length+' shots':'shot'):s.shots.length>1?'3D survey of '+s.shots.length+' shots':'3D shot')+' with '+s.traces+' traces in '+lasts2((performance.now()-started)/1000)+(s.gpu?' on the GPU.':'.')+note+(s.raised>5e-5?' Epsilon raised to delta in '+fmt(100*s.raised,2)+'% of cells.':''));
+  const speed=p.work*s.cost[s.gpu?1:0]*s.shots.length/(performance.now()-begun)/1000;if(s.elastic)solidRate=clip(speed,.5,1e5);else if(s.gpu)gpuRate=clip(speed,5,1e5);else if(!note)rate=clip(speed/(p.slabs*s.teams),5,2000);finish();say((s.zero?'Zero-offset volume':s.elastic?'Elastic 3D '+(s.shots.length>1?'survey of '+s.shots.length+' shots':'shot'):s.shots.length>1?'3D survey of '+s.shots.length+' shots':'3D shot')+' with '+s.traces+' traces in '+lasts2((performance.now()-started)/1000)+(s.gpu?' on the GPU.':'.')+note+(s.raised>5e-5?' Epsilon raised to delta in '+fmt(100*s.raised,2)+'% of cells.':''));window.studioResults?.deliver('waves3');
  }catch(e){if(id===job){finish();if(!result)live=live?.frames.length?live:null;say(e.message===engineCancelled?'Stopped, because the model changed.'+kept(id):e.message+kept(id),e.message!==engineCancelled)}}
  finally{on?.close?.();if(url)URL.revokeObjectURL(url)}
 }
@@ -201,7 +201,16 @@ function film(m){
 }
 function peak(list){const a=[];for(const q of list){const step=Math.max(1,Math.floor(q.length/4000));for(let i=0;i<q.length;i+=step)if(q[i])a.push(Math.abs(q[i]))}if(!a.length)return 1;a.sort((x,y)=>x-y);return a[Math.floor(a.length*.985)]||a.at(-1)||1}
 function buttons(){$('w3Play').disabled=$('w3Frame').disabled=!live?.frames.length;$('w3Segy').disabled=!result||running();$('w3Segy').textContent=imaging()?'Save image volume (SEG-Y)':'Save record (SEG-Y)';$('w3Png').disabled=!live?.frames.length;$('w3Movie').disabled=!live?.frames.length||running()||recording||!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream}
-function draw(){if(!box.open)return;cube();records()}
+function draw(){window.studioResults?.changed('waves3');if(!box.open)return;cube();records()}
+// Records or the image on view, for the main window.
+let mainWay='x';
+function output(){
+ if(!result||!result.records[shown])return null;const t0=gather(),{s}=result,p=s.plan,deep=!!t0.image,level=deep?image.level:result.level,ns=t0.rows||p.ns,dt=t0.step||p.sample,{xs,ys,at,from,line:l}=t0,power=deep?0:num('w3Power'),one=(i,q,t)=>{const o=at(i,q);return o<0?0:from(i,q)[o+t]*(t*dt/1000)**power},where=v=>fmt(v/1000,4),X=i=>s.x0+xs[i]*p.hx,Y=i=>s.y0+ys[i]*p.hy,name=deep?'Image':s.zero?'Zero offset':t0.xs===s.sx?'Receiver gather':'Shot '+(shown+1);
+ const side=x=>({w:x?xs.length:ys.length,h:ns,get:x?(i,t)=>one(i,l.y,t):(i,t)=>one(l.x,i,t),lo:-level,hi:level,title:name+(x?' along X, Y '+where(Y(l.y)):' along Y, X '+where(X(l.x)))+' km',short:x?'Along X':'Along Y',xlabel:x?'X (m)':'Y (m)',ylabel:deep?'Depth (m)':s.zero?'Two-way time (ms)':'Time (ms)',x:x?i=>Math.round(X(i)):i=>Math.round(Y(i)),y:j=>j*dt,sx:x&&xs.length>1?(X(xs.length-1)-X(0))/(xs.length-1):ys.length>1?(Y(ys.length-1)-Y(0))/(ys.length-1):0,ux:'m',sy:dt,uy:deep?'m':'ms'});
+ if(mainWay==='map'){const j=slot(),q=[];for(let i=0;i<xs.length;i++)for(let k=0;k<ys.length;k++)q.push(Math.abs(one(i,k,j)));q.sort((a,b)=>a-b);const top=q[Math.floor(.98*q.length)]||1;return [{w:xs.length,h:ys.length,get:(i,k)=>one(i,k,j),lo:-top,hi:top,vertical:false,title:name+(deep?', depth ':', time ')+Math.round(j*dt)+(deep?' m':' ms'),xlabel:'X (m)',ylabel:'Y (m)',x:i=>Math.round(X(i)),y:i=>Math.round(Y(i)),sx:0,sy:0}]}
+ return mainWay==='both'&&ys.length>1?[side(true),side(false)]:[side(mainWay!=='y')];
+}
+
 
 /* Three planes in space, drawn from back to front */
 const waveLook=studioLook(()=>cube(),{gain:false,name:'Wave palette'}),rockLook=studioLook(()=>cube(),{velocity:true});
@@ -241,6 +250,7 @@ function cube(target){
 function scale(){const {s}=result,all=result.records[shown]||result.records.find(Boolean),size=all.length/s.parts,part=s.elastic?Number($('w3Part').value):0,traces=all.subarray(part*size,(part+1)*size),ns=s.plan.ns,a=[],step=Math.max(1,Math.floor(traces.length/60000))|1,power=num('w3Power');for(let i=0;i<traces.length;i+=step){const q=Math.abs(traces[i])*((i%ns)*s.plan.sample/1000)**power;if(q)a.push(q)}a.sort((x,y)=>x-y);result.level=a[Math.floor(a.length*.98)]||1}
 const slot=()=>{if(imaging())return Number($('w3Frame').value);const {s,frames}=live,f=frames[Number($('w3Frame').value)];return f?clip(Math.round(f.time/s.plan.sample),0,s.plan.ns-1):0};
 function records(){
+ window.studioResults?.changed('waves3');
  const css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim(),t0=result&&gather();
  for(const id of ['w3InX','w3InY','w3Slice']){
   const {ctx:g,w:W0,h:H0}=studioPlotCanvas($(id));g.clearRect(0,0,W0,H0);g.font='11px '+v('--font');g.fillStyle=v('--muted');if(!result){if(id==='w3InY'){g.textAlign='center';g.fillText(running()?'The record appears when the first shot ends.':'The record appears here.',W0/2,H0/2)}continue}
@@ -302,6 +312,8 @@ for(const id of ['w3Mode','w3Physics','w3Device'])$(id).addEventListener('input'
 $('w3Form').addEventListener('input',describe);for(const type of ['input','change'])box.addEventListener(type,e=>e.stopPropagation());
 $('w3Segy').onclick=()=>imaging()?segyImage():segy();$('w3Movie').onclick=movie;$('w3Png').onclick=()=>$('w3Cube').toBlob(b=>download(imaging()?'image-3d.png':'wavefield-3d.png',[b],'image/png'));
 box.addEventListener('close',()=>{play(false);if(running())stop()});new ResizeObserver(()=>draw()).observe(box);
-return {open(){if(!box.open)box.showModal();probe();if(D&&!busy&&!liveDirty&&seen!==D.c){seen=D.c;if(live&&live.s.c!==D.c){live=result=image=null;views()}reset()}say('');choices();imageNote();buttons();describe();draw()},get result(){return result},get live(){return live},get image(){return image}};
+return {open(){if(!box.open)box.showModal();probe();if(D&&!busy&&!liveDirty&&seen!==D.c){seen=D.c;if(live&&live.s.c!==D.c){live=result=image=null;views()}reset()}say('');choices();imageNote();buttons();describe();draw()},get result(){return result},get live(){return live},get image(){return image},panels:output,get state(){return result?.records?.[shown]?result.s.c===D?.c?'current':'old':'none'},
+ controls:()=>[{name:'Show',options:[['x','Along X'],['y','Along Y'],['both','Both ways'],['map','Slice']],get:()=>mainWay,set:v=>{mainWay=v}},...(image?['w3Mode2']:[]),...(!imaging()&&result?.s.shots.length>1?[...($('w3Sort').value==='shot'?['w3Which']:[]),'w3Sort']:[]),...(result?.s.elastic&&!imaging()?['w3Part']:[]),...(imaging()||mainWay==='map'?['w3Frame']:[])],
+ marks(){if(!result||imaging()||result.s.zero||mainWay!=='x')return null;const {s}=result,p=s.plan,q=s.shots[shown];return q?{sources:[{x:s.x0+q.x*p.hx,z:0}],receivers:Array.from(s.rx,x=>({x:s.x0+x*p.hx,z:0}))}:null}};
 })();
 window.studioWaveVolume=studioWaveVolume;
