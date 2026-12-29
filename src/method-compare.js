@@ -7,13 +7,14 @@ const chosen=()=>[...box.querySelectorAll('#mcList input:checked')].map(n=>n.val
 // The settings of the generated section, for another method.
 function setup(method){const c={...D.c,modelMethod:method,engineBackend:'CPU',engineDims:'Each inline'};if(c.psfKernel==='Modelled'||c.psfKernel==='Loaded')c.psfKernel='Band-limited';return c}
 function blocked(m){if(anisotropic(D.c)&&!anisoMethods.includes(m))return 'This method is isotropic.';if(engineUnmigrated(m,D.c)&&D.c.domain==='Depth')return 'An unmigrated section needs the time domain.';return ''}
+// row null models the whole survey.
 async function model(c,row,stopped,tick){
- const arr=new Float32Array(c.nx*c.ns);
- if(c.modelMethod==='convolution'){for(let i=0;i<c.nx;i+=16){const end=Math.min(c.nx,i+16);arr.set(traceBlock(c,row*c.nx+i,row*c.nx+end),i*c.ns);tick(end/c.nx);await new Promise(r=>setTimeout(r));if(stopped())return null}return arr}
+ const n=c.nx*(row===null?c.ny:1),from=(row??0)*c.nx,arr=new Float32Array(n*c.ns);
+ if(c.modelMethod==='convolution'){for(let i=0;i<n;i+=16){const end=Math.min(n,i+16);arr.set(traceBlock(c,from+i,from+end),i*c.ns);tick(end/n);await new Promise(r=>setTimeout(r));if(stopped())return null}return arr}
  const threads=cpuCount(),run=++enginePool.run,timer=setInterval(()=>{if(stopped())enginePool.fail(Error(engineCancelled))},60);
  try{
   enginePool.start(threads);const r=await forwardEngines.engineCompute(c,{workers:threads,row,progress:tick,run:(k,args,slot,t)=>enginePool.call(k,args,slot,t||(()=>{}),run)});if(stopped())return null;
-  return (await enginePool.call('effects',{c,p:r.stats.plan,data:r.data,start:row*c.nx},0,()=>{},run)).data;
+  return (await enginePool.call('effects',{c,p:r.stats.plan,data:r.data,start:from},0,()=>{},run)).data;
  }catch(e){if(stopped())return null;throw e}finally{clearInterval(timer)}
 }
 function numbers(a,b){let x=0,y=0,z=0,e=0;for(let i=0;i<a.length;i++){x+=a[i]*b[i];y+=a[i]*a[i];z+=b[i]*b[i];e+=(a[i]-b[i])**2}return y&&z?{r:x/Math.sqrt(y*z),misfit:Math.sqrt(e/z),ratio:Math.sqrt(y/z)}:null}

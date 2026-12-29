@@ -174,6 +174,22 @@ The window shows the resulting grid, time step, memory and time before you apply
 - Q and spreading are applied to unmigrated sections as functions of time.
 - Event isolation, direct-to-disk export and other trace-by-trace tools need convolution. They say so.
 
+## Output set
+
+**Output set** models near, mid and far angle stacks with one method and derives the rest from them, so that all sections agree with each other. Density is always that of the model. If the generated section has a method without angles, the set starts with adaptive PSF, or with 1D convolution where PSF would take over a minute.
+
+- **Full stack**: the mean of the three stacks.
+- **Intercept A and gradient B**: least-squares fit of R = A + B·sin²θ to the three stacks. Each stack stands at the mean of sin²θ over its five angles.
+- **Background**: B = m·A, the main axis of the A–B cloud of the whole set, found in four passes. The axis is taken between the mean of the stacks and the scaled gradient, where noise of equal strength in the stacks counts equally, so that noise does not steepen the slope. Samples more than 1.5 standard deviations from the line are left out of the later passes.
+- **Fluid section**: A·cos χ + B·sin χ. The automatic angle has tan χ = −1/m, which gives zero for every reflection on the background. χ = 0 is the intercept.
+- **Relative impedance**: running sum of the full stack, less a moving average of about 1.2 periods applied twice. It has no absolute level and assumes a wavelet close to zero phase.
+- **True rock**: the value of the model at the depth or vertical two-way time of each sample. Reflectivity is the normal-incidence coefficient of each boundary, put on the nearest sample.
+- **Noise**: the noise settings of the model with a different seed for each stack.
+
+On the opening model the fitted gradient correlates at 0.99 with the gradient that the same method models directly, and the relative impedance at 0.82 with the true impedance in the same band. Run `node tests/output-set.mjs`.
+
+The converted-wave section needs the elastic method and an isotropic model. The unmigrated section needs the time domain. Angles above 35° leave the range where two terms describe the reflection well.
+
 ## Compare methods
 
 **Compare methods** in the Method section runs the selected methods on one inline with the settings of the generated section. The first method, or the chosen reference, is compared with the others of the same kind: correlation, misfit (RMS difference over RMS of the reference) and amplitude ratio. Migrated and unmigrated sections are different data and get no numbers. Modelled and loaded PSFs are replaced by the analytical one.

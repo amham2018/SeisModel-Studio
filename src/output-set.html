@@ -1,0 +1,35 @@
+<style>
+#outputSet{width:min(1500px,98vw);height:min(940px,97dvh);max-width:none;max-height:none;padding:0;overflow:hidden}
+#outputSet[open]{display:flex;flex-direction:column}
+#osForm{padding:10px 12px}
+#osMake h3{margin:12px 0 4px}.osMake{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px}
+#osForm .osMake label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;margin:0!important;font-size:12.5px;text-align:left!important}
+#osForm .osMake input{width:15px!important;height:15px!important;min-height:0!important;margin:0!important;flex:none!important}
+#osAngles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#osPlan{padding:8px 10px;margin:10px 0;border-radius:5px;background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--text)!important;line-height:1.5}
+#osProgress{width:100%}
+#osGrid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);gap:6px 14px}
+#osGrid>div{min-height:0;min-width:0;display:flex;flex-direction:column;gap:4px;position:relative}#osGrid .rv-frame{flex:1;min-height:150px;position:relative;width:100%}
+#osGrid canvas#osPlot{position:absolute;inset:0;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important}#osCross{flex:1;min-height:150px;width:100%}
+#osGrid .note{margin:0;font-size:12px}
+#osUses{flex:0 1 34%;min-height:130px;overflow:auto;border-top:1px solid var(--line)}
+#osTable{width:100%;border-collapse:collapse;font-size:12.5px}#osTable :is(th,td){padding:3px 8px;text-align:left;border-bottom:1px solid var(--line);color:var(--text);background:none}#osTable th{font-weight:600;color:var(--muted);position:sticky;top:0;background:var(--panel);z-index:1}#osTable td:first-child{white-space:nowrap;font-weight:600}
+#osTable select{width:auto;margin:0;min-height:26px;padding:2px 6px;font-size:12px}
+#osEmpty{margin:auto;max-width:560px;text-align:center;line-height:1.6;color:var(--muted)}
+#outputSet [hidden]{display:none!important}
+</style>
+<dialog id="outputSet" aria-labelledby="osTitle"><strong id="osTitle">Output set</strong><button type="button" id="osClose">Close</button>
+<div class="rsMain"><form class="rsSide" id="osForm">
+<h3>Angle stacks</h3><div class="rsGrid"><label class="wide">Method<select id="osMethod"></select></label></div>
+<div id="osAngles"><label>From (°)<input type="number" id="osA" min="0" max="50" step="any" value="5"></label><label>Near to<input type="number" id="osB" min="0" max="50" step="any" value="15"></label><label>Mid to<input type="number" id="osC" min="0" max="50" step="any" value="25"></label><label>Far to<input type="number" id="osD" min="0" max="50" step="any" value="35"></label></div>
+<div class="rsGrid"><label class="wide" title="Each stack has noise of its own, as in separate data.">Noise<select id="osNoise"><option value="model">As in the model</option><option value="none">None</option></select></label></div>
+<div id="osMake"></div>
+<p id="osPlan" role="status"></p><button type="submit" id="osRun" class="primary" data-ui-role="primary">Make the set</button><button type="button" id="osStop" hidden>Stop</button><progress id="osProgress" max="1" value="0" hidden></progress></form>
+<div class="rsPlots"><div class="rsView"><label>Show<select id="osShow"></select></label><label id="osLineRow" data-short="Line">Line<input type="range" id="osLine" min="0" max="0" step="1" value="0"></label><span id="osChiRow"><label title="Rotates the crossplot. At the fluid angle the background disappears.">Fluid angle χ<input type="range" id="osChi" min="-90" max="90" step="1" value="0"></label><output id="osChiOut"></output><button type="button" id="osAuto" title="The angle that removes the background of this data">Automatic</button></span></div>
+<p id="osEmpty">One model gives a set of files on the same traces and samples: the seismic that a survey would record, sections made from it, and the true rock as the answer. Use them for interpretation, AVO, inversion, processing tests and machine learning.</p>
+<div id="osGrid" hidden><div><canvas id="osPlot" role="img" aria-label="Sections of the output set"></canvas></div><div><canvas id="osCross" role="img" aria-label="Crossplot of intercept and gradient"></canvas><p class="note" id="osCrossNote"></p></div></div>
+<div id="osUses"><table id="osTable"><thead><tr><th>Output</th><th>What it is good for</th><th></th></tr></thead><tbody></tbody></table></div></div></div>
+<div class="rsFoot"><span id="osStatus" role="status" style="flex:1;font-size:12px"></span><button type="button" id="osSave" class="primary" disabled title="SEG-Y files, horizons, all settings and a guide in one ZIP file">Save the set (ZIP)</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/output-set.js@@
+@@SEIS_INCLUDE:src/output-set-ui.js@@</script>

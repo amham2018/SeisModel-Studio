@@ -1,4 +1,4 @@
-# SeisModel Studio 11.4.1
+# SeisModel Studio 11.5.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -50,6 +50,23 @@ When a field survey, wave-equation shots, 3D waves, a prestack line or a reservo
 The **Method** window shows each method on your line before you apply it, and lists what the section holds. **Elastic layered response** models P and S waves at any angle, with converted waves, all internal multiples and, if you choose, diffractions. Any angle method can also make intercept and gradient sections.
 
 ![Method window with an elastic far-angle section and the list of what it holds](docs/v10/method-elastic.png)
+
+### What you get, and how to use it
+
+**Output set** turns one model into a set of files on the same traces and samples: the seismic that a survey would record, sections made from it, and the true rock as the answer.
+
+![Output set with a fluid section beside the full stack, an AVO crossplot, and what each output is good for](docs/v10/output-set.png)
+
+| Use | Files |
+|---|---|
+| Practise or teach interpretation | Pick on the full stack, check against the true horizons |
+| Test AVO and rock-fluid workflows | Near, mid and far stacks with their intercept, gradient and fluid section |
+| Test an inversion | Angle stacks in, true impedance and Vp/Vs as the answer |
+| Train machine learning | Seismic as input, layers and rock properties as labels |
+| Test migration and denoise | Unmigrated section with diffractions |
+| Compare with real data | Any stack beside your own SEG-Y line, or in a well tie |
+
+**Use in…** beside each output opens it in the other tools. **Save the set (ZIP)** writes SEG-Y files that interpretation software reads, with horizons, settings and a Python script that plots them.
 
 ### Try an example
 

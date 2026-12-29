@@ -10,6 +10,7 @@
 #mainResult canvas#mainResultCanvas{flex:1;width:100%!important;height:100%!important;min-height:0!important;aspect-ratio:auto!important;position:absolute;inset:0}
 .pro-pick.mr-marks rect{fill:#0a7d5a;stroke:#fff;stroke-width:.5}.pro-pick.mr-marks circle{fill:#d9481c;stroke:#fff;stroke-width:1.5}
 .mr-tick{display:flex!important;flex-direction:row!important;align-items:center!important;gap:6px!important;margin:8px 0 0!important;font-size:12px}.mr-tick input{width:15px!important;height:15px!important;min-height:0!important;margin:0!important;flex:none!important}
+#mrUse{width:auto!important;max-width:88px;margin:0 6px!important;min-height:0!important;padding:1px 4px!important;font-size:12px}
 #mrSwitch{width:auto!important;max-width:170px;margin:0 6px!important;min-height:0!important;padding:1px 4px!important;font-size:12px}
 .mr-remove{width:18px!important;min-height:0!important;padding:0!important;margin:0 0 0 auto!important;border:0!important;background:none!important;color:var(--muted)!important}
 #mainResult .rv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin:0;padding:0;border:0;background:none}#mainResult .rv-row{flex:0 1 auto;margin:0;gap:4px}#mainResult .rv-row :is(button,select){min-height:26px!important;height:26px;padding-block:0!important}#mainResult .rv-row .rv-palette{max-width:120px}

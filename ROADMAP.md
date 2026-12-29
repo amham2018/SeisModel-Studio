@@ -1,6 +1,6 @@
 # SeisModel Studio — development roadmap
 
-## After v11.4
+## After v11.5
 
 | Priority | Next development |
 |---|---|

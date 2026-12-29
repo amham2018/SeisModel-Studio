@@ -213,7 +213,7 @@ by('abClose').onclick=()=>dialog.close();
 by('abSave').onclick=()=>snapshot(by('abName').value);
 dialog.onclose=()=>{active=null;panels.replaceChildren();};
 document.addEventListener('seismodel-generated',()=>{if(dialog.open)populate();});
-window.studioComparison={open:()=>open(),snapshot};
+window.studioComparison={open:()=>open(),show(a,b){open();populate(a,b)},snapshot};
 const compareButton=button('Compare saved runs',()=>open());
 compareButton.className='wide';
 by('labSnapCompare').after(compareButton);

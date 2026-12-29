@@ -1,5 +1,13 @@
 # Changelog
 
+## v11.5.0 — One model, one set of outputs
+
+- **Output set** (Modelling, or **Use in…** above the seismic) makes everything a model can give in one run, on the same traces and samples: near, mid, far and full stacks, converted waves, an unmigrated section, intercept, gradient, a fluid section, relative impedance, and the true Vp, Vs, density, impedance, Vp/Vs, reflectivity and layers.
+- **Fluid section**: A·cos χ + B·sin χ. The angle that removes the background is found for you, and a slider changes it. An AVO crossplot marks the peaks away from the background.
+- **Use in…** takes any output to the main window, comparison, well tie, a real section, the spectrum or a SEG-Y file. The same list above the main seismic also leads to horizons, attributes and denoise.
+- **Save the set** writes one ZIP: SEG-Y files, horizons in depth and time, all settings, a guide to each file, and a Python script that plots the set.
+- Each stack has noise of its own, as in separate data.
+
 ## v11.4.1 — Memory budget within reach
 
 - The **model memory budget**, CPU threads and the memory estimate are now in the **Compute** window, next to the memory in use. They were in a panel that no button opened.

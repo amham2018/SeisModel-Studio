@@ -391,7 +391,7 @@ async function lateralProcess(c,arr,isCancelled=()=>false){const steps=lateralPr
 function lateralVariant(d,kind){if(!d.lateral)throw Error('Generate dataset first');let arr=new Float32Array(d.arr.length),{rawGain,applied}=d.lateral;for(let i=0;i<d.n;i++){let factor=1/applied[i]/(kind==='reference'?rawGain[i]:1);for(let j=0;j<d.c.ns;j++)arr[i*d.c.ns+j]=d.arr[i*d.c.ns+j]*factor;}return {...d,arr};}
 
 
-function traceRandom(c,i){return rng((c.seed+Math.imul(i,0x9e3779b1))>>>0)}
+function traceRandom(c,i){return rng((c.seed+(c.noiseRun||0)+Math.imul(i,0x9e3779b1))>>>0)}
 function traceBlock(c,start,end){if(['reflectivity','elastic','psf','kirchhoff','erm','oneway','ermmig'].includes(c.modelMethod))throw Error('This tool works trace by trace. Choose Conventional 1D convolution for it.');const a=new Float32Array((end-start)*c.ns);for(let i=start;i<end;i++)imageTrace(c,i%c.nx,Math.floor(i/c.nx),traceRandom(c,i),a.subarray((i-start)*c.ns,(i-start+1)*c.ns));return a;}
 
 function cpuCount(){const n=Math.max(1,navigator.hardwareConcurrency||2),v=$('cpuThreads').value;return typeof compute81Workers==='function'?compute81Workers(n,v,window.studioComputeWorkerCap?.()??n):v==='auto'?Math.max(1,n-1):v==='all'?n:Math.min(n,Math.max(1,Number(v)||1));}
