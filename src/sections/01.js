@@ -605,6 +605,8 @@ function studioEventPreview(c,mode,x,y,o,s,arr){
 @@SEIS_INCLUDE:src/seismic-display.js@@
 @@SEIS_INCLUDE:src/display-menu.js@@
 @@SEIS_INCLUDE:src/result-viewer.js@@
+@@SEIS_INCLUDE:src/scene-3d.js@@
+@@SEIS_INCLUDE:src/earth-scene.js@@
 // Interpolated samples of the section on display. Gain, polarity and palette only recolour them.
 let sectionField=null;
 function studioField(keep,key,make){if(keep&&keep.key.length===key.length&&keep.key.every((v,i)=>v===key[i]))return keep;return {key,data:make()}}

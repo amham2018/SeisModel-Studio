@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright'),browser=await chromium.launch(),html=await readFile(new URL('../index.html',import.meta.url)),context=await browser.newContext({viewport:{width:1500,height:900}}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(20000);
-await context.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
+await p.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await context.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
 const ready=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty),load=async()=>{await p.goto('http://localhost/');await ready()},to=async n=>{await p.click('#dsSwitch [data-design='+n+']');await p.waitForFunction(n=>studioDesign.now===n,n);await p.waitForTimeout(250)};
 const ink=(s,area=[0,0,1,1])=>p.evaluate(([s,a])=>{const c=document.querySelector(s),d=c.getContext('2d').getImageData(a[0]*c.width,a[1]*c.height,a[2]*c.width,a[3]*c.height).data,seen=new Set();for(let i=0;i<d.length;i+=4)if(d[i+3])seen.add(d[i]<<16|d[i+1]<<8|d[i+2]);return seen.size},[s,area]);
 const change=async f=>{await p.evaluate(()=>{window.before=D});await f();await p.waitForFunction(()=>D!==before&&!busy&&!liveDirty)};

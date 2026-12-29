@@ -3,7 +3,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const near=(a,b,e,m='')=>assert(Math.abs(a-b)<=e,m+' '+a+' against '+b),html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch();
-const open=async()=>{const p=await browser.newPage({viewport:{width:1600,height:950}}),errors=[];p.errors=errors;p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');await idle(p);return p},idle=p=>p.waitForFunction(()=>D&&!busy&&!liveDirty);
+const open=async()=>{const p=await browser.newPage({viewport:{width:1600,height:950}}),errors=[];p.errors=errors;p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);await p.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');await idle(p);return p},idle=p=>p.waitForFunction(()=>D&&!busy&&!liveDirty);
 const set=(p,v)=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){$(k).value=x;for(const t of ['input','change'])$(k).dispatchEvent(new Event(t,{bubbles:true}))}},v),saved=async(p,act)=>{const w=p.waitForEvent('download');await act();return readFile(await (await w).path())};
 try{
  const p=await open();await set(p,{dim:'3D',ny:21,dy:50,domain:'Time',az:30,noise:0});await idle(p);

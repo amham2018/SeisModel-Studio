@@ -8,7 +8,7 @@ try{
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});
  p.setDefaultTimeout(8000);
  const html=await readFile(new URL('../index.html',import.meta.url));
- await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
+ await p.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
  const shot=async(name,dialog=false)=>{
   if(!process.env.SHOTS)return;
   await p.waitForTimeout(400);

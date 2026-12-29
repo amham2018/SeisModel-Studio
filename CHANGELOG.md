@@ -1,5 +1,16 @@
 # Changelog
 
+## v12.0.0 — The model in 3D
+
+- **3D view in the main window**, beside the seismic and the earth model, or alone. It opens on the first visit. Choose **3D and sections**, **3D only** or a flat layout in the toolbar.
+- **Pull a section by its coloured frame** to move it through the survey. The inline, crossline and depth section beside it follow, and the other way round. Double-click brings all of them to one point.
+- **Open corner, solid block, volume**: cut the model open, turn it, or look through the seismic with only the strongest events showing.
+- **Beds and bodies as surfaces** with light and depth contours, coloured by rock, depth, thickness or amplitude. Of many beds the ones with the largest change of velocity are shown first.
+- **Wells, shots and receivers** stand in the model, with axes, a compass cube, vertical scale and the rock under the pointer.
+- **Geology builder**: choose **3D model** under View. Play history runs in 3D, and a click on a rock selects its event.
+- **3D button in the pop-up windows**, beside Seismic and Velocity.
+- 2D lines are drawn as a strip, and two-way time to its own scale. Right-click for the view settings.
+
 ## v11.8.0 — Ice, salt lakes and traps
 
 - **Trap finder** in the geology builder: closures of a layer or of simulated sands, their spill points, height and area. **Fill** puts gas, oil or CO₂ in them. In 3D a depth map shows them in green. Faults leak or seal by which rocks face each other.

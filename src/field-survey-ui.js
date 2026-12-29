@@ -182,7 +182,7 @@ function output(){
  return [{...base,w:n,get:(i,j)=>a[i*ns+j],lo:-top,hi:top,title:(nodal(o)?'Node ':'Shot ')+(shown.i+1)+(o.Ly>0?', '+(nodal(o)?'shot line ':land?'receiver line ':'cable ')+num('fsLine'):'')+named(),xlabel:land?'Distance from the '+(nodal(o)?'node':'shot')+' (m)':'Offset (m)',x:i=>Math.round(along[i]),sx:n>1?Math.abs(along.at(-1)-along[0])/(n-1):0}];
 }
 // Places of the record on view, in metres of the model.
-function marks(){if(!run||!shown||val('fsView')==='stack')return null;const node=nodal(run.o),bed=node?earthColumn(run.c,clip(shown.q.x/run.c.dx,0,run.c.nx-1),run.c.ny>1?clip(shown.q.y/run.c.dy,0,run.c.ny-1):0).water:0;return {sources:[{x:shown.q.x,z:bed}],receivers:chosen().map(t=>({x:shown.spread.x[t],z:0}))}}
+function marks(){if(!run||!shown||val('fsView')==='stack')return null;const node=nodal(run.o),bed=node?earthColumn(run.c,clip(shown.q.x/run.c.dx,0,run.c.nx-1),run.c.ny>1?clip(shown.q.y/run.c.dy,0,run.c.ny-1):0).water:0;return {sources:[{x:shown.q.x,y:shown.q.y,z:bed}],receivers:chosen().map(t=>({x:shown.spread.x[t],y:shown.spread.y?.[t],z:0}))}}
 let tone=null;const grey=()=>tone||(tone=(()=>{const p=paletteLUT(),n=p.length/ (p.length%3?4:3),w=p.length/n,a=p.slice();for(let i=0;i<n;i++)for(let j=0;j<3;j++)a[i*w+j]=Math.round(255-255*i/(n-1));return a})());
 function spectrum(a,ns){let n=2;while(n<ns)n*=2;const sum=new Float64Array(n/2),step=Math.max(ns,ns*Math.ceil(a.length/ns/80));for(let s=0;s<a.length;s+=step){const r=new Float64Array(n),i=new Float64Array(n);r.set(a.subarray(s,s+ns));qFFT(r,i);for(let k=0;k<n/2;k++)sum[k]+=r[k]**2+i[k]**2}return {sum,n}}
 function below(){

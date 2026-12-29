@@ -382,7 +382,7 @@ function drawViews(){
 }
 const actions=[
  ['Project',[['Projects and recovery','wsName'],['Open project','workflowLoad'],['Save project','wsSave'],['Dataset library',openLibrary],['Export data',()=>studioShell.step(4)]]],
- ['View',[['Linked sections',()=>openViews(current(),'Current run')],['Side by side',()=>studioShell.layout('split')],['Stacked',()=>studioShell.layout('stack')],['3D survey','openVolume'],['Display settings','wsPreferences']]],
+ ['View',[['Linked sections',()=>openViews(current(),'Current run')],['Side by side',()=>studioShell.layout('split')],['Stacked',()=>studioShell.layout('stack')],['3D and sections',()=>studioSpace.open('trio')],['3D only',()=>studioSpace.open('space')],['Display settings','wsPreferences']]],
  ['Analysis',[['Processing',()=>studioShell.step(6)],['Interpretation',()=>studioShell.step(9)],['Compare runs','wsCompare'],['Advanced QC','openQuality'],['Activity','wsActivity'],['Help','studioHelpTab']]]
 ];
 function execute(fn){

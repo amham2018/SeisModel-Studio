@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),errors=[],OUT=process.env.OUT;
 async function start(three){
- const p=await browser.newPage({viewport:{width:1500,height:900}});p.setDefaultTimeout(90000);p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
+ const p=await browser.newPage({viewport:{width:1500,height:900}});p.setDefaultTimeout(90000);p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
  const ready=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty&&!studioProjectLoading);await ready();
  await p.evaluate(three=>{for(const [k,v] of Object.entries({dim:three?'3D':'2D',lx:1200,ly:600,dx:25,dy:50,water:120,noise:0,structure:'Flat layers'}))$(k).value=v;dimensionUI();$('geoHistory').value=JSON.stringify([geologyHistory.create('dome',config(true),{height:120,rx:300,ry:300})]);setupChanged($('noise'))},three);await ready();
  const fill=o=>p.evaluate(o=>{for(const [k,v] of Object.entries(o)){const e=$(k);if(e.type==='checkbox')e.checked=v;else e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}},o),

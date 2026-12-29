@@ -1,8 +1,20 @@
-# SeisModel Studio 11.8.0
+# SeisModel Studio 12.0.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
 **[Open the app](https://amham2018.github.io/SeisModel-Studio/online.html)** · [Cite it](#share-and-cite) · [How it was checked](VALIDATION.md)
+
+### Work in 3D
+
+The model stands in the main window beside its sections. Drag to turn it, use the wheel to zoom, and pull the coloured frame of a section to move it through the survey. The seismic and the earth model follow.
+
+![The model cut open in 3D, beside the seismic and the earth model](docs/v10/space-main.png)
+
+Show it as a solid block, as beds and bodies, or as a volume with only the strongest events. Wells, shots and receivers stand in place.
+
+![Beds as surfaces around a salt diapir, with seismic sections](docs/v10/space-beds.png)
+
+The geology builder and the pop-up windows have the same 3D view.
 
 ### Choose a design
 

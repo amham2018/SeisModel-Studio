@@ -243,6 +243,7 @@ dialog.setupWindow[open]{display:flex!important;flex-direction:column!important;
 .pro-preview-head button:disabled{opacity:.45!important;cursor:default!important}
 .pro-preview-name{flex:none!important;font:600 12px var(--font)!important;color:var(--muted)!important}
 .pro-preview-plot{flex:1 1 0!important;width:100%!important;height:0!important;min-height:0!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--panel)!important;color:var(--text)!important;touch-action:none!important;cursor:crosshair!important}
+.pro-preview-space{flex:1.5 1 0!important;min-height:0!important;border:1px solid var(--line2)!important;border-radius:3px!important;overflow:hidden!important}
 .pro-preview-foot{display:flex!important;justify-content:space-between!important;gap:8px!important;flex:none!important;height:16px!important;font:11px/16px var(--font)!important;color:var(--muted)!important;white-space:nowrap!important;overflow:hidden!important}
 .pro-preview-foot output{font:inherit!important;color:inherit!important;margin:0!important;padding:0!important;overflow:hidden!important;text-overflow:ellipsis!important}
 #workspace>aside>.pro-win{margin:0!important;position:relative!important;top:0!important}

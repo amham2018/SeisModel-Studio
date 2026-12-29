@@ -12,7 +12,7 @@ resultHead.append(resultTools);by('palette').addEventListener('input',()=>{if(re
 resultPick.onchange=()=>showResult(resultPick.value==='model'?null:resultPick.value);
 function showResult(id){
  const r=id&&resultOf(id);resultOn=r&&resultState(r)!=='none'?id:null;mainResult.hidden=!resultOn;root.classList.toggle('pro-result',!!resultOn);resultSignature='';
- if(resultOn){if(root.dataset.layout==='earth'||by('seismicFlatFrame').closest('.seismic-section').getBoundingClientRect().width<40)shell.layout('split');if(designOn==='block')showBlock('sections')}
+ if(resultOn){if(['earth','space'].includes(root.dataset.layout)||by('seismicFlatFrame').closest('.seismic-section').getBoundingClientRect().width<40)shell.layout(root.dataset.layout==='space'?'trio':'split');if(designOn==='block')showBlock('sections')}
  by('status').textContent=resultOn?'Now in the seismic panel: '+r.name+'.'+(r.open?' Settings… opens its window.':''):'The seismic panel shows the model.';
  paintResult();grow();resultMarks();
 }

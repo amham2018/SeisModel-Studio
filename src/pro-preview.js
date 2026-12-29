@@ -18,9 +18,14 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  pane.append(make('div',{className:'pro-preview-head'},title,from,kind,pos,make('span',{textContent:'Gain'}),gain,before,fit),labels.seismic,plots.seismic,labels.velocity,plots.velocity,make('div',{className:'pro-preview-foot'},read,note));w.append(pane);
  // The window must not take the panel's own controls for one of its settings.
  for(const type of ['input','change','submit','click','keydown'])pane.addEventListener(type,e=>{if(type!=='keydown'||e.key!=='Escape')e.stopPropagation()});
- const shown={seismic:on,velocity:false};Object.assign(shown,saved[name()]);
- const buttons=Object.fromEntries([['seismic','Seismic'],['velocity','Velocity']].map(([k,text])=>{const b=make('button',{type:'button',className:'pro-win-show',title:'Show or hide the '+text.toLowerCase()+' section',innerHTML:studioWindows.icon(k==='seismic'?'seismic':'earth')+'<span>'+text+'</span>'});b.onclick=()=>{shown[k]=!shown[k];saved[name()]={...shown};try{localStorage.setItem(key,JSON.stringify(saved))}catch{}layout(true)};return [k,b]}));
- tools.prepend(buttons.seismic,buttons.velocity);
+ const shown={seismic:on,velocity:false,space:false};Object.assign(shown,saved[name()]);
+ const buttons=Object.fromEntries([['seismic','Seismic'],['velocity','Velocity'],['space','3D']].map(([k,text])=>{const b=make('button',{type:'button',className:'pro-win-show',title:k==='space'?'Show or hide the model in 3D':'Show or hide the '+text.toLowerCase()+' section',innerHTML:studioWindows.icon({seismic:'seismic',velocity:'earth',space:'cube'}[k])+'<span>'+text+'</span>'});b.onclick=()=>{shown[k]=!shown[k];saved[name()]={...shown};try{localStorage.setItem(key,JSON.stringify(saved))}catch{}layout(true)};return [k,b]}));
+ tools.prepend(buttons.seismic,buttons.velocity,buttons.space);
+ let space=null;
+ function solid(){
+  if(!space){space=studioEarthScene.create({name:'window',title:'3D model',small:true,live:true,move:(a,i)=>{if(a===2||kind.value!==(a?'inline':'crossline'))return;pos.value=i;pos.oninput()}});space.host.classList.add('pro-preview-space');pane.lastChild.before(space.host)}
+  space.host.hidden=!shown.space;if(!shown.space||!D||busy)return;const c=D.c,at=Number(pos.value)||0,cross=kind.value==='crossline';space.show({c,arr:D.arr?.length>=c.nx*c.ny*c.ns?D.arr:null,peak:Math.abs(D.peak)||0});space.place([cross?at:null,!cross&&c.ny>1?at:null,null]);space.refresh();
+ }
  const fields={};let queued=false,first=null,held=false,draft=null,run=0,base=0,wait=0,pads=0;
  const open=()=>w.localName==='dialog'?w.open:w.matches(':popover-open'),active=()=>open()&&!pane.hidden;
  const processed=()=>studioLabSources.runs().find(r=>r.id==='processed')?.data;
@@ -38,7 +43,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
 
  // Geometry: the panel takes the right side of the window, which is widened to make room.
  function layout(grow){
-  const any=shown.seismic||shown.velocity,was=!pane.hidden;for(const [k,b] of Object.entries(buttons)){b.setAttribute('aria-pressed',shown[k]);plots[k].hidden=labels[k].hidden=!shown[k]}
+  const any=shown.seismic||shown.velocity||shown.space,was=!pane.hidden;for(const [k,b] of Object.entries(buttons)){b.setAttribute('aria-pressed',shown[k]);if(plots[k])plots[k].hidden=labels[k].hidden=!shown[k]}if(space)space.host.hidden=!shown.space;
   pane.hidden=!any||innerWidth<900;if(!open())return;
   if(pane.hidden){w.classList.remove('has-preview');w.style.removeProperty('--preview');if(was&&base&&!w.classList.contains('pro-max'))studioWindows.place(w,{width:base+'px'});base=0;window.dispatchEvent(new Event('resize'));return}
   if(!was||!w.classList.contains('has-preview')){
@@ -86,7 +91,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
   const p=current();title.textContent=p?p.plane:'No seismic yet';before.disabled=!p||!same(first,line())||first.arr===line().arr&&!draft?.a;
   note.textContent=!p?'Press Generate to model the section.':draft?.busy?'Updating…':busy||liveDirty&&canLiveUpdate()?'Updating…':draft?.error||(draft?.blocked?draft.text||'This method previews after Apply.':p.label||(liveDirty?'Press Generate to update.':['methodSetup','fxLab','surveyDesigner','tuneDialog'].includes(w.id)?'Updates after Apply.':''));
   if(document.activeElement!==gain)gain.value=val('gain');gain.title='Display gain '+val('gain')+'×';
-  if(!p)return;labels.seismic.textContent='Seismic';labels.velocity.textContent='Vp, 1.5–5.5 km/s';
+  if(!p)return;if(shown.space||space)solid();labels.seismic.textContent='Seismic';labels.velocity.textContent='Vp, 1.5–5.5 km/s';
   for(const k of ['seismic','velocity'])if(shown[k])plot(plots[k],p,k);
  }
  function plot(cv,p,k){
@@ -119,7 +124,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  before.onpointerdown=()=>{held=true;queue()};for(const t of ['pointerup','pointerleave','blur','keyup'])before.addEventListener(t,()=>{if(held){held=false;queue()}});before.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){held=true;queue()}});
  gain.oninput=()=>{const n=document.getElementById('gain');n.value=gain.value;for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))};
  kind.onchange=()=>{sections();pos.value=num(kind.value==='crossline'?'ix':'iy')||0;draft=null;keep();queue();later()};pos.oninput=()=>{draft=null;keep();queue();later()};
- const view={fresh(){for(const k in fields)delete fields[k]},name,layout,begin,place,queue,later,plots,spot,shown,get draft(){return draft},open(){Object.assign(shown,{seismic:on,velocity:false},saved[name()]);pane.hidden=true;begin();layout(!w.style.width);place()},close(){run++;pane.hidden=true;w.classList.remove('has-preview');w.style.removeProperty('--preview');base=0;first=draft=null}};
+ const view={fresh(){for(const k in fields)delete fields[k]},name,layout,begin,place,queue,later,plots,spot,shown,get draft(){return draft},open(){Object.assign(shown,{seismic:on,velocity:false,space:false},saved[name()]);pane.hidden=true;begin();layout(!w.style.width);place()},close(){run++;pane.hidden=true;w.classList.remove('has-preview');w.style.removeProperty('--preview');base=0;first=draft=null}};
  views.set(w,view);return view;
 }
 for(const id of ['vpPalette','earthMin','earthMax','earthRangeReset'])document.getElementById(id).addEventListener(id==='earthRangeReset'?'click':'change',()=>{for(const v of views.values())v.queue()});

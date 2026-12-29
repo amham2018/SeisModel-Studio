@@ -14,6 +14,7 @@
 #geoEvents li>.geoPick{flex:1;width:auto;text-align:left;background:none;border:0;padding:0 6px;font-size:13px;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #geoEvents input{width:auto;margin:0}
 .geoViews{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;align-items:end;margin-bottom:8px}
+#geoSpace{height:min(56vh,560px);border:1px solid var(--line2);border-radius:4px;overflow:hidden}#geoSpace[hidden],#geologyBuilder #geoView[hidden]{display:none!important}#geoSpace>.es-host{height:100%}
 #geologyBuilder #geoView{height:auto;aspect-ratio:3/2;cursor:move;touch-action:none}
 .geoTime{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:6px 0;font-size:12px}
 .geoTime button{width:auto;min-height:26px;margin:0;padding:2px 12px}.geoTime input{margin:0;width:100%}
@@ -36,9 +37,9 @@
 <ol id="geoEvents" aria-label="Geological events, oldest first"></ol>
 <fieldset id="geoFieldsBox" hidden><legend id="geoFieldsTitle"></legend><p id="geoFieldsText"></p><div class="setupGrid" id="geoFields"></div></fieldset>
 </div><div>
-<div class="geoViews"><label>View<select id="geoViewMode"><option value="x">Section along inline</option><option value="y">Section across inlines</option><option value="z">Depth slice</option><option value="m">Reservoir depth map</option></select></label><label>Property<select id="geoViewProperty"><option value="v">Vp</option><option value="r">Density</option><option value="s">Vs</option><option value="facies">Facies (simulated)</option><option value="phi">Porosity (simulated)</option><option value="clay">Clay (simulated)</option></select></label><label><span id="geoViewLabel">Position (%)</span><input id="geoViewAt" type="range" min="0" max="100" step="1" value="50"/></label></div>
+<div class="geoViews"><label>View<select id="geoViewMode"><option value="x">Section along inline</option><option value="y">Section across inlines</option><option value="z">Depth slice</option><option value="m">Reservoir depth map</option><option value="b">3D model</option></select></label><label>Property<select id="geoViewProperty"><option value="v">Vp</option><option value="r">Density</option><option value="s">Vs</option><option value="facies">Facies (simulated)</option><option value="phi">Porosity (simulated)</option><option value="clay">Clay (simulated)</option></select></label><label><span id="geoViewLabel">Position (%)</span><input id="geoViewAt" type="range" min="0" max="100" step="1" value="50"/></label></div>
 <canvas id="geoView" width="600" height="400" role="img" aria-label="Preview of the geological model"></canvas>
-<p id="geoUnder" role="status"></p>
+<div id="geoSpace" hidden></div><p id="geoUnder" role="status"></p>
 <div class="geoTime"><button type="button" id="geoPlay" title="Show the earth after each event">Play history</button><input id="geoWhen" type="range" min="0" max="0" step="1" value="0" aria-label="Show the earth after this event"/><output id="geoWhenText"></output></div>
 <p id="geoViewNote" role="status"></p><p>Click a rock to select the event that made it. Drag to move the selected event. The body editor and Features are added after this history and are not drawn here.</p>
 <div id="geoChecks" hidden><strong>Checks</strong><ul id="geoChecksList"></ul></div>

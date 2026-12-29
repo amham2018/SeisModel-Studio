@@ -10,7 +10,7 @@ const inked=(p,s)=>p.locator(s).first().evaluate(cv=>{const d=cv.getContext('2d'
 // Every function of the menu opens a window, or changes the view, without an error.
 const everything=async()=>{
  const {p,errors}=await start(),names=await p.evaluate(()=>Object.entries(studioMenu.functions).filter(([g])=>!['View','Project'].includes(g)).flatMap(([g,a])=>a.map(([n],i)=>[g,i,n])));assert(names.length>55);
- const plain=new Set(['Ray paths','Capture baseline','Inspired models','Regional model']);
+ const plain=new Set(['Ray paths','Capture baseline','Inspired models','Regional model','3D view']);
  for(const [g,i,n] of names){
   if(n==='Regional model')continue;
   await p.evaluate(([g,i])=>studioMenu.functions[g][i][2](),[g,i]);if(!plain.has(n))await p.waitForFunction(()=>document.querySelector('dialog[open]')||spectrumWindow.matches(':popover-open')||document.documentElement.hasAttribute('data-tool-window'),null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(60);

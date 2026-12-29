@@ -34,13 +34,22 @@ function geologySummary(){
  const paintAll=()=>{write();paintList();paintFields();};
  // Preview by direct evaluation of points.
  const look=studioLook(()=>view(),{velocity:true,name:'Palette'});studioDisplays.add('#geoView',{name:'Geological model',fields:look.fields});
+ // The model of the settings on view, in space. A click selects the event that made the rock.
+ let space=null;
+ function inSpace(error){
+  $('geoViewAt').parentElement.style.visibility='hidden';if(error)return;if(!space){space=studioEarthScene.create({name:'geology',title:'Geological model in 3D',small:true,pick:f=>{const c=space.state.source.c,m=geologyHistory.model(c),z=f.depth-c.water,o=z>0?geologyHistory.trace(m,f.x*c.dx,f.y*c.dy,z,{}):{event:-1},i=o.event>=0?active()[o.event]:-1;if(i>=0&&i!==picked){picked=i;paintList();paintFields();$('geoEvents').children[i].scrollIntoView({block:'nearest'});}$('geoUnder').textContent=i>=0?(i+1)+'. '+o.name:'';}});$('geoSpace').append(space.host);}
+  const c={...upTo(trial),domain:'Depth'},key=[c.geoHistory,JSON.stringify(c.layers),c.nx,c.ny,c.dx,c.dy,c.water].join('|');if(key!==spaceKey){spaceKey=key;c.maxDepth=geologyHistory.model(c).e.H*1.12+c.water;const fill={v:'velocity',r:'density',s:'shear'}[val('geoViewProperty')]||'velocity';space.show({c,arr:null,peak:1});if(space.state.fill!==fill)space.set('fill',fill);}
+  $('geoViewNote').textContent=active().length+' active events. Drag to turn the model, wheel to zoom, click a rock to select its event.';
+ }
+ let spaceKey='';
  function view(error){
+  const solid=val('geoViewMode')==='b';$('geoSpace').hidden=!solid;$('geoView').hidden=solid;if(!solid)spaceKey='';
   const {ctx,w,h}=studioPlotCanvas($('geoView')),mode=val('geoViewMode'),flat=val('dim')==='2D',css=getComputedStyle($('geoView')),kinds=val('geoViewProperty')==='facies',own=['facies','phi','clay'].includes(val('geoViewProperty')),L=46,T=8,R=kinds?136:62,B=30,W=w-L-R,H=h-T-B;
-  for(const o of $('geoViewMode').options)o.disabled=flat&&o.value!=='x';if(flat&&mode!=='x'){$('geoViewMode').value='x';return view(error);}
+  for(const o of $('geoViewMode').options)o.disabled=flat&&!['x','b'].includes(o.value);if(flat&&!['x','b'].includes(mode)){$('geoViewMode').value='x';return view(error);}
   const n=active().length,old=when!==null&&when<n;$('geoWhen').max=n;$('geoWhen').value=old?when:n;$('geoWhenText').textContent=!n?'No events':old?when?'After '+when+'. '+(list[active()[when-1]].name||types[list[active()[when-1]].type].name):'Before the first event':'Today';$('geoPlay').disabled=!n;
   if(traps&&!sameBeds()){traps=null;$('geoTrapList').replaceChildren();$('geoTrapNote').textContent='The beds changed. Find traps again.';}
   shown=null;clearTimeout(later);if(!error&&!drag&&!playing)later=setTimeout(paintChecks,350);
-  $('geoViewAt').parentElement.style.visibility=flat?'hidden':'';ctx.fillStyle=css.getPropertyValue('--panel').trim()||'#fff';ctx.fillRect(0,0,w,h);if(error||W<20){$('geoViewNote').textContent='';return;}
+  if(solid)return inSpace(error);$('geoViewAt').parentElement.style.visibility=flat?'hidden':'';ctx.fillStyle=css.getPropertyValue('--panel').trim()||'#fff';ctx.fillRect(0,0,w,h);if(error||W<20){$('geoViewNote').textContent='';return;}
   const from=performance.now(),c=upTo(trial),m=geologyHistory.model(c),e=m.e,deep=(e.H*1.12+c.water),key=val('geoViewProperty'),at=num('geoViewAt')/100,fine=own||m.events.some(a=>a.strata)?1:2,nx=Math.min(fine>1?300:700,Math.round(W/fine)),ny=Math.min(fine>1?200:500,Math.round(H/fine)),o={},data=new Float32Array(nx*ny),level=at*(deep-c.water);
   if(mode==='m')return trapMap(ctx,w,h,e,css);
   for(let i=0;i<nx;i++)for(let j=0;j<ny;j++){const u=(i+.5)/nx,v=(j+.5)/ny,x=(mode==='y'?at:u)*e.L,y=(mode==='x'?at:mode==='y'?u:v)*e.W,z=mode==='z'?level:v*deep-c.water;if(z<0){data[j*nx+i]=own?-2:key==='v'?1500:key==='r'?1.03:0;continue;}geologyHistory.trace(m,x,y,z,o);data[j*nx+i]=key==='s'?o.s||o.v/e.vpvs:o[key];}

@@ -125,7 +125,7 @@ plots.addEventListener('pointermove',e=>{const i=[...plots.children].indexOf(e.t
 plots.addEventListener('pointerleave',()=>{if(cursor!==null){cursor=null;paint()}});
 function open(w=topDialog(),focus=true){
  host=w;(w||document.body).append(box);if(!box.matches(':popover-open'))box.showPopover();
- if(!placed&&!studioWindows.small()){const r=box.getBoundingClientRect();studioWindows.place(box,{left:Math.max(8,innerWidth-r.width-24)+'px',top:Math.max(8,innerHeight-r.height-40)+'px',right:'auto',bottom:'auto'});placed=true}
+ if(!placed&&!studioWindows.small()){const r=box.getBoundingClientRect();const q=document.getElementById('view').getBoundingClientRect(),room=q.left-16;if(q.width&&room>420&&room<innerWidth*.7&&q.left>innerWidth*.4&&r.width>room)box.style.width=(r.width=room)+'px';studioWindows.place(box,{left:Math.max(8,q.width&&q.left>innerWidth*.4&&r.width<=room?q.left-r.width-8:innerWidth-r.width-24)+'px',top:Math.max(8,innerHeight-r.height-40)+'px',right:'auto',bottom:'auto'});placed=true}
  if(w&&drawing)draw(false);if(focus)$('spView').focus({preventScroll:true});refresh();told();
 }
 function close(){if(drawing)draw(false);box.hidePopover();host=null;document.body.append(box);told()}

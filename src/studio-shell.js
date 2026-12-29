@@ -168,10 +168,10 @@ const picker=by('advancedToolsPicker');
 by('workspaceTab').options[0].textContent='Advanced tools';
 const layouts=node('div','wsLayouts');picker.after(layouts);
 const layoutButtons={};
-for(const [id,label,symbol] of [['split','Side by side','split'],['stack','Stacked','stack'],['seismic','Seismic only','single'],['earth','Earth only','layers']]){
+for(const [id,label,symbol] of [['split','Side by side','split'],['stack','Stacked','stack'],['seismic','Seismic only','single'],['earth','Earth only','layers'],['trio','3D and sections','cube'],['space','3D only','cube']]){
  layoutButtons[id]=button(layouts,null,label,symbol,()=>layout(id));
 }
-const preset=node('select','wsPreset',null,'<option value="split">Modeling</option><option value="stack">Stacked views</option><option value="seismic">Interpretation</option><option value="earth">Earth properties</option><option value="qc">Quality control</option><option value="volume">3D survey</option><option value="rock">Rock physics</option><option value="analysis">Analysis</option><option value="compare">Compare runs</option><option value="store">Save layout…</option><option value="custom">Custom layout</option>');
+const preset=node('select','wsPreset',null,'<option value="split">Modeling</option><option value="stack">Stacked views</option><option value="seismic">Interpretation</option><option value="earth">Earth properties</option><option value="trio">3D and sections</option><option value="space">3D only</option><option value="qc">Quality control</option><option value="volume">3D survey</option><option value="rock">Rock physics</option><option value="analysis">Analysis</option><option value="compare">Compare runs</option><option value="store">Save layout…</option><option value="custom">Custom layout</option>');
 preset.setAttribute('aria-label','Workspace preset');layouts.before(preset);
 const runbox=node('div','wsExecution',bar);bar.append(right);
 const live=by('liveUpdate').closest('label'), run=by('run'), cancel=by('studioCancelModel');

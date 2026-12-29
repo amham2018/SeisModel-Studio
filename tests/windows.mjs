@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 const {chromium}=createRequire(import.meta.url)('playwright'),browser=await chromium.launch(),html=await readFile(new URL('../index.html',import.meta.url));
-const start=async size=>{const p=await browser.newPage({viewport:size}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');await p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:60000});return {p,errors}};
+const start=async size=>{const p=await browser.newPage({viewport:size}),errors=[];p.on('pageerror',e=>errors.push(e.message));await p.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');await p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:60000});return {p,errors}};
 const near=(a,b,e,m)=>assert(Math.abs(a-b)<=e,m+': '+a+' against '+b);
 const steady=p=>p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:60000});
 const frames=async()=>{

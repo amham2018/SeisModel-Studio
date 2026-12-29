@@ -27,7 +27,7 @@ const ribbon={
  Project:{Project:[['New model','inspired',()=>studioStart.open()],['Open','open',press('workflowLoad')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')]],
   Data:[['Import grid','importing',()=>importGrid()],['Export','export',page(4)],['Output set','library',()=>studioOutputs.open()],['Share','link',()=>studioShare.open()],['Training data','library',()=>studioTrainingSet.open()]],
   Build:[['Earth model','earth',page(1)],['Geology','geology',press('geologyOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Effects','effects',page(3)]],
-  Results:[['Real sections','seismic',()=>studioSections.open()],['3D volume','cube',press('openVolume')],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
+  Results:[['Real sections','seismic',()=>studioSections.open()],['3D view','cube',()=>layoutSpace(),()=>inSpace()],['Compare','compare',press('wsCompare')],['Well tie','tie',()=>studioWellTie.open()],['Trace QC','trace',press('traceQC')],['Spectrum','spectrum',()=>studioSpectrum.open()]],
   Application:[['All commands','all',press('wsCommands')],['Preferences','gear',press('wsPreferences')],['Help','help',press('studioHelpTab')]]},
  Survey:{Geometry:[['Survey geometry','survey',page(0)],['Survey designer','designer',designer]],
   Workflow:[['Inspired models','inspired',press('chooseInspired'),()=>!regional()],['Regional model','regional',press('chooseRegional'),regional]],'Regional steps':[]},
@@ -42,7 +42,7 @@ const ribbon={
  Interpretation:{Interpret:[['Horizons','pick',page(9)],['Rock physics','rock',page(7)],['Prestack, AVO','prestack',page(13)],['Prestack line, 3D','flow',()=>studioPrestackLine.open()],['Attributes','fx',page(10)],['Tuning','wavelet',page(12)],['4D, uncertainty','time',page(8)],['Project lab','notes',page(11)]],
   Wells:[['Wells','well',()=>studioWells.open()],['Well tie','tie',()=>studioWellTie.open()]],
   Compare:[['Real sections','seismic',()=>studioSections.open()],['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')]],Quality:[['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Model summary','summary',press('wsSummary')]]},
- View:{Layout:[['Side by side','split',...view('split')],['Stacked','stack',...view('stack')],['Seismic only','seismic',...view('seismic')],['Earth only','earth',...view('earth')]],
+ View:{Layout:[['Side by side','split',...view('split')],['Stacked','stack',...view('stack')],['Seismic only','seismic',...view('seismic')],['Earth only','earth',...view('earth')],['3D and sections','trio',()=>layoutSpace('trio'),view('trio')[1]],['3D only','space',()=>layoutSpace('space'),view('space')[1]]],
   Display:[['Display settings','display',()=>displayPanel(),()=>displayShown()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Fit views','fit',fit],['Focus mode','focus',press('bFocus')]],
   Panels:[['Model tree','pane',treePane,treeShown],['Dock settings','gear',settingsPane,settingsShown]],Application:[['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],['Preferences','gear',press('wsPreferences')],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]},
  Layer:{Selection:[['Previous','up',()=>pick(Math.max(0,selected-1))],['Next','down',()=>pick(Math.min(list.children.length-1,selected+1))]],Edit:[['Split layer','cut',press('proSplit')],['Delete layer','remove',press('proDelete')]],Finish:[['Clear selection','close',()=>pick(-1)]]},
@@ -89,7 +89,7 @@ function choose(name){
  for(const b of toolbar.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
 }
 const add=(label,ic,run,name)=>{const b=make('button',{type:'button',title:label,innerHTML:icon(ic),onclick:run});b.setAttribute('aria-label',label);if(name)b.dataset.tool=name;toolbar.append(b);return b},rule=()=>toolbar.append(make('hr'));
-const windows=[['Side by side','split'],['Stacked','stack'],['Seismic only','seismic'],['Earth only','earth']].map(([label,key])=>{const b=add(label,key,()=>shell.layout(key));toggles.push([b,view(key)[1]]);return b});rule();toolbar.append(by('displayPosition'));{const r=make('hr'),box=by('displayPosition'),sync=()=>{r.hidden=box.hidden};toolbar.append(r);new MutationObserver(sync).observe(box,{attributes:true,attributeFilter:['hidden']});sync()}
+const windows=[['Side by side','split'],['Stacked','stack'],['Seismic only','seismic'],['Earth only','earth'],['3D and sections','trio'],['3D only','space']].map(([label,key])=>{const b=add(label,key,()=>{if(inSpace()||!['trio','space'].includes(key))flatLayout();['trio','space'].includes(key)?layoutSpace(key):shell.layout(key)});toggles.push([b,view(key)[1]]);return b});rule();toolbar.append(by('displayPosition'));{const r=make('hr'),box=by('displayPosition'),sync=()=>{r.hidden=box.hidden};toolbar.append(r);new MutationObserver(sync).observe(box,{attributes:true,attributeFilter:['hidden']});sync()}
 for(const [name,[label,ic]] of Object.entries(tools))add(label,ic,()=>choose(name),name);rule();
 const scale=z=>()=>{by(z>1?'zoomIn':'zoomOut').click();by(z>1?'vpPlus':'vpMinus').click()};
 add('Zoom in','zoomin',scale(2));add('Zoom out','zoomout',scale(.5));add('Fit views (F)','fit',fit);rule();
@@ -287,7 +287,7 @@ const curves={velocity:['Vp',1500,5500,1000],density:['Density',1.5,3,1],impedan
 // A log title in full, or its short name where the track is too narrow for it.
 const trackName=(g,key,width)=>{const full=key==='synthetic'?'Synthetic':curves[key][0];return g.measureText(full).width<=width?full:{Density:'Rho',Impedance:'AI',Synthetic:'Syn'}[full]||full};
 function logging(on=!root.classList.contains('pro-log')){root.classList.toggle('pro-log',on);redraw();states();drawLog()}
-function queueLog(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;drawLog()})}}
+function queueLog(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;drawLog();if(window.studioSpace?.on)window.studioSpace.view.wells()})}}
 function drawLog(){
  const on=D&&root.classList.contains('pro-log')&&logBox.checkVisibility(),inline=on&&val('display')==='Inline section'&&by('reliefOrbit').hidden;
  for(const m of wells){const {w,h}=studioPlotSizes.get(m.cv)||{},z=m.z(),u=on&&w?(wellX()/Math.max(1,D.c.nx-1)-z.x)*z.zx:-1;m.n.hidden=!(u>=0&&u<=1&&(m.cv===earth||inline));if(!m.n.hidden)Object.assign(m.n.style,{left:m.cv.offsetLeft+STUDIO_PLOT_LEFT+u*(w-STUDIO_PLOT_LEFT-m.right())+'px',top:m.cv.offsetTop+STUDIO_PLOT_TOP+'px',height:h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM+'px'})}
@@ -394,5 +394,6 @@ new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{att
 @@SEIS_INCLUDE:src/pro-designs.js@@
 @@SEIS_INCLUDE:src/pro-links.js@@
 @@SEIS_INCLUDE:src/pro-results.js@@
+@@SEIS_INCLUDE:src/pro-space.js@@
 wearDesign();
 })();

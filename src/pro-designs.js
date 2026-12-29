@@ -172,8 +172,8 @@ function paintBlock(){
  const k=dsScale.children[1],kg=k.getContext('2d'),seis=blockAt.show==='seismic',lut=seis&&paletteLUT(),range=seis?null:earthRanges[blockAt.show];for(let i=0;i<120;i++){const q=Math.round(i/119*255);kg.fillStyle='rgb('+(seis?[lut[q*3],lut[q*3+1],lut[q*3+2]]:rgb(propertyColor(blockAt.show,range[0]+i/119*(range[1]-range[0]))).map(Math.round)).join()+')';kg.fillRect(i,0,1,8)}
  dsScale.children[0].textContent=seis?'−':String(range[0]);dsScale.children[2].textContent=seis?'+':range[1]+({velocity:' m/s',shear:' m/s',density:' g/cm³'}[blockAt.show]||'');
 }
-function showBlock(view){blockView=root.dataset.blockView=view;for(const b of dsBlockTabs.children)b.setAttribute('aria-pressed',String(b.dataset.view===view));redraw();drawBlock()}
-const dsBlockTabs=make('div',{id:'dsViews'},...[['block','Block'],['sections','Sections']].map(([v,t])=>{const b=make('button',{type:'button',textContent:t,onclick:()=>showBlock(v)});b.dataset.view=v;return b}));dsBlockTabs.setAttribute('role','group');dsBlockTabs.setAttribute('aria-label','Middle of the window');
+function showBlock(view){blockView=root.dataset.blockView=view;for(const b of dsBlockTabs.children)b.setAttribute('aria-pressed',String(b.dataset.view===(view==='sections'&&inSpace()?'space':view)));redraw();drawBlock()}
+const dsBlockTabs=make('div',{id:'dsViews'},...[['block','Block'],['sections','Sections'],['space','3D']].map(([v,t])=>{const b=make('button',{type:'button',textContent:t,onclick:()=>{if(v==='space')return layoutSpace('space');if(v==='sections'&&inSpace())shell.layout('split');showBlock(v)}});b.dataset.view=v;return b}));dsBlockTabs.setAttribute('role','group');dsBlockTabs.setAttribute('aria-label','Middle of the window');
 /* Left column of the earth block: steps of the tab, the history, and the well */
 const sideLog=make('canvas'),sideTitle=make('h3');
 function fillSide(){
