@@ -8,10 +8,16 @@
 #w3Cube{cursor:grab}
 #w3Slice{cursor:crosshair}
 #waveVolume progress{width:100%}
+.wavesWay{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 10px}
+.wavesWay button{width:100%!important;margin:0}
+.wavesWay button[aria-pressed=true]{background:var(--ws-primary)!important;color:white!important}
+.w3Go{position:sticky;bottom:-10px;z-index:2;background:var(--panel);padding:8px 0 10px;border-top:1px solid var(--line)}
+.w3Go p{margin:4px 0 0}
+#w3Line:not([hidden]){width:100%;margin-bottom:6px}
 #w3Frame{flex:1;min-width:80px}
 #w3Time{min-width:62px;text-align:right;font-variant-numeric:tabular-nums}
 </style>
-<dialog id="waveVolume" aria-labelledby="w3Title"><strong id="w3Title">3D wave equation</strong><button type="button" id="w3Close">Close</button>
+<dialog id="waveVolume" aria-labelledby="w3Title"><strong id="w3Title">Wave equation / 3D volume</strong><button type="button" id="w3Close">Close</button>
 <div class="rsMain"><div class="rsSide"><form id="w3Form"><fieldset id="w3Fields">
 <div class="rsGrid"><label class="wide">Experiment<select id="w3Mode"><option value="shot">3D shot</option><option value="zero">Zero-offset volume (exploding reflectors)</option></select></label>
 <label class="w3Waves">Waves<select id="w3Physics"><option value="acoustic">Acoustic (P only)</option><option value="elastic">Elastic (P, S, surface)</option></select></label><label class="w3Waves w3Solid">Source<select id="w3Source"><option value="explosion">Explosion</option><option value="force">Vertical force</option></select></label></div>
@@ -34,7 +40,7 @@
 <label class="w3Line">Y from (m)<input type="number" id="w3Y0" min="0" step="any" required></label><label class="w3Line">Y to (m)<input type="number" id="w3Y1" min="0" step="any" required></label>
 <label class="wide" id="w3WidthRow" title="The 2D model continues unchanged across the line">Width across the line (m)<input type="number" id="w3Width" min="50" step="any" required></label>
 <label class="wide">Depth to (m)<input type="number" id="w3Depth" min="50" step="any" required></label></div></fieldset>
-<button type="submit" id="w3Run" class="primary">Run</button><button type="button" id="w3Stop" hidden>Stop</button><progress id="w3Progress" max="1" value="0" hidden></progress><p id="w3Plan"></p></form>
+<div class="w3Go"><button type="button" id="w3Line" title="The same shot along the line through it, with 3D amplitudes" hidden>Shoot this on a 2D line</button><button type="submit" id="w3Run" class="primary">Run</button><button type="button" id="w3Stop" hidden>Stop</button><progress id="w3Progress" max="1" value="0" hidden></progress><p id="w3Plan"></p></div></form>
 <div id="w3Image" hidden><h3>3D image from the shots</h3><div class="rsGrid"><label title="Velocity of the imaging, as a share of the true one">Velocity (%)<input type="number" id="w3Scale" min="85" max="115" step="any" value="100" required></label><label title="The true velocity is smoothed over this length, as in a real velocity model">Smoothing (m)<input type="number" id="w3Smooth" min="0" max="5000" step="any" value="100" required></label>
 <label class="wide" title="Time added to the mute of the direct wave">Longer mute (ms)<input type="number" id="w3Mute" min="0" max="5000" step="any" value="0" required></label></div><button type="button" id="w3Migrate" class="primary">Image the shots</button><p id="w3ImageNote"></p></div></div>
 <div class="rsPlots"><div class="w3Views"><div>
@@ -51,4 +57,5 @@
 @@SEIS_INCLUDE:src/wave-volume-gpu.js@@
 @@SEIS_INCLUDE:src/wave-volume-gpu-rock.js@@
 @@SEIS_INCLUDE:src/wave-volume-elastic.js@@
-@@SEIS_INCLUDE:src/wave-volume-ui.js@@</script>
+@@SEIS_INCLUDE:src/wave-volume-ui.js@@
+@@SEIS_INCLUDE:src/wave-switch.js@@</script>

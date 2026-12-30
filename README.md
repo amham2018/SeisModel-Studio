@@ -1,4 +1,4 @@
-# SeisModel Studio 14.0.0
+# SeisModel Studio 14.1.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -375,7 +375,7 @@ The **Method window** also sets angle stacks, a migration velocity that differs 
 
 ### Wave-equation modelling
 
-Generate a model, then open **Modeling → Wave equation**. Run acoustic or elastic shot gathers, with optional attenuation, and with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Record on fixed receivers, a moving streamer or land spread, ocean-bottom nodes, or a layout from a table or SPS files. Ray-based gathers give primaries, converted waves and diffractions without the multiples. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](WAVE-MODELLING.md) and [validation against SPECFEM2D and Devito](VALIDATION.md).
+Open **Modelling → Wave equation** and choose **2D line**. Run acoustic or elastic shot gathers, with optional attenuation, and with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Record on fixed receivers, a moving streamer or land spread, ocean-bottom nodes, or a layout from a table or SPS files. Ray-based gathers give primaries, converted waves and diffractions without the multiples. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](WAVE-MODELLING.md) and [validation against SPECFEM2D and Devito](VALIDATION.md).
 
 **Spreading → 3D, point source** gives the section the amplitudes and wave shapes of a real 3D shot. It adds up a few 2D runs, each with a little uniform fading, and needs no 3D grid. It works for acoustic and elastic waves, in isotropic, VTI and TTI models, with or without attenuation. [How it works](WAVE-MODELLING.md#point-source-from-2d-runs).
 
@@ -385,7 +385,7 @@ Models can be isotropic, VTI or TTI. See [VTI and TTI models](ANISOTROPY.md).
 
 ### 3D wave equation
 
-**Modelling → 3D wave equation** (also in the right-click menu) runs 3D acoustic or elastic shots, one or a whole grid, or an unmigrated zero-offset volume, through the generated model, in isotropic, VTI and TTI rock. Watch the wavefield inside the model, pick record sections, receiver gathers, time slices and fold, and save SEG-Y, WebM and PNG. **Attenuation** adds Q to the rock, so high frequencies fade with distance. **Image the shots** migrates them into a 3D depth image. The GPU does the work where the browser offers one. See [accuracy and limits](WAVE-MODELLING.md#3d-wave-equation).
+**Modelling → Wave equation → 3D volume** runs 3D acoustic or elastic shots, one or a whole grid, or an unmigrated zero-offset volume, through the generated model, in isotropic, VTI and TTI rock. Watch the wavefield inside the model, pick record sections, receiver gathers, time slices and fold, and save SEG-Y, WebM and PNG. **Attenuation** adds Q to the rock, so high frequencies fade with distance. **Image the shots** migrates them into a 3D depth image. The GPU does the work where the browser offers one. See [accuracy and limits](WAVE-MODELLING.md#3d-wave-equation).
 
 ![Wavefield of a 3D shot over a dome on three planes through the model, with record sections and a time slice](docs/v10/wave-3d.png)
 

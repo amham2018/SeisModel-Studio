@@ -5,7 +5,7 @@
  const components=[['Pressure','pressure',11],['Vertical velocity','vertical',12],['Horizontal velocity','horizontal',14]];
  const n=id=>{const el=$(id);if(!el.value||!el.checkValidity())throw Error('Check '+el.labels[0].firstChild.textContent.trim().toLowerCase()+'.');return Number(el.value);};
  const fmt=(v,d=3)=>Number(v.toPrecision(d));
- const status=(text,error)=>{$('waveStatus').textContent=text;$('waveStatus').toggleAttribute('data-error',!!error);};
+ const status=(text,error)=>{if(!lab.open&&(error||!$('waveProgress').hidden)&&text)$('status').textContent='Wave equation: '+text;$('waveStatus').textContent=text;$('waveStatus').toggleAttribute('data-error',!!error);};
  function dataset(){if(!D||busy||liveDirty)throw Error('Generate an up-to-date model first.');return D.c;}
  function extents(c){return {width:(c.nx-1)*c.dx,depth:c.importGrid?(c.importGrid.nz-1)*c.importGrid.dz:c.maxDepth};}
  // Column sampler at any distance along the inline, clamped to the survey.
@@ -98,8 +98,10 @@
  const onGPU=()=>$('waveDevice').value==='GPU'||$('waveDevice').value==='Automatic'&&gpuReady;
  async function probe(){if(!gpuReady&&await engineRealGPU().catch(()=>false)){gpuReady=true;describe();}}
  const threads=s=>Math.max(1,Math.min(s.runs,cpuCount())),canPoint=()=>$('waveMode').value==='shot',pointed=()=>!!D&&canPoint()&&$('waveShape').value==='point';
+ const running=()=>!$('waveProgress').hidden;
  function describe(){
-  if(workers.length)return;
+  if(running())return;
+  if(!studioModelCurrent()){$('wavePlanText').textContent='';$('waveRun').disabled=false;status('The model is not up to date. Run updates it first.');return;}
   try{
    const s=settings(),p=s.plan;
    if(p.rays){$('wavePlanText').textContent='Ray tracing and Kirchhoff summation / '+(p.elastic?'P and converted S waves / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.columns+' columns at '+fmt(p.h)+' m'+layoutText(s);$('waveRun').disabled=false;status('');return;}
@@ -108,6 +110,9 @@
    $('waveRun').disabled=false;status('');
   }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;status(e.message,true);}
  }
+ // Settings that fit the model. They return to defaults when the size of the survey changes.
+ const sizeOf=c=>[c.nx,c.ny,c.dx,c.il,c.step].join();
+ function adopt(always){if(!studioModelCurrent()||seen===D.c)return;const size=sizeOf(D.c);seen=D.c;if(always||size!==sized||!$('waveLine').value||!$('waveX').value)reset(D.c);sized=size;}
  // Average four sub-samples per cell: slowness of the layered medium uses
  // harmonic bulk modulus and mean density, so thin beds keep correct timing.
  async function build(s,tell){
@@ -173,8 +178,12 @@
  function stop(){job++;workers.forEach(w=>w.terminate());workers=[];$('waveFields').disabled=$('waveShotFields').disabled=false;$('waveRun').textContent='Run';$('waveProgress').hidden=true;}
  async function run(){
   if($('waveProgress').hidden===false){stop();describe();status('Cancelled');return;}
-  let s;try{s=settings();}catch(e){status(e.message,true);return;}
-  const id=++job,started=performance.now(),tell={get workers(){return workers;},stopped:()=>id!==job,say(text,f){status(text);$('waveProgress').value=f;}};let url;
+  const id=++job;let s;$('waveProgress').value=0;$('waveProgress').hidden=false;$('waveRun').textContent='Cancel';
+  try{
+   if(!studioModelCurrent()){status('Updating the model');if(!await studioModelReady(()=>id!==job)||id!==job)return;adopt();}
+   if($('waveDevice').value==='Automatic')await probe();if(id!==job)return;s=settings();
+  }catch(e){if(id===job){stop();describe();status(e.message,true);}return;}
+  const started=performance.now(),tell={get workers(){return workers;},stopped:()=>id!==job,say(text,f){status(text);$('waveProgress').value=f;}};let url;
   $('waveFields').disabled=$('waveShotFields').disabled=true;$('waveRun').textContent='Cancel';$('waveProgress').hidden=false;$('waveProgress').value=0;
   try{
    if(s.plan.rays){
@@ -230,7 +239,7 @@
   stop();describe();$('waveSortBox').hidden=s.zero;if(s.zero)$('waveSort').value='shot';choices();$('waveExport').disabled=false;
   $('waveComponentBox').hidden=!s.plan.elastic;if(s.plan.elastic)$('waveComponent').value=s.type==='force'||s.layout.stations.every(r=>!r.bed&&(r.node??r.z)===0)?1:0;
   $('waveFrame').max=Math.max(0,frames-1);$('waveFrame').value=Math.floor(frames/3);$('waveFrame').disabled=$('wavePlay').disabled=!frames;
-  paint();queueMicrotask(()=>window.studioResults?.deliver('wave'));status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.traces+' traces'+extra);
+  paint();queueMicrotask(()=>window.studioResults?.deliver('wave',true));status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.traces+' traces'+extra);
  }
  const byReceiver=()=>result&&!result.s.zero&&$('waveSort').value==='receiver';
  // Fill the list with shots, or with receivers that recorded something.
@@ -345,13 +354,19 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   // Layout defaults that fit this survey.
   $('waveGroup').value=fmt(Math.min(c.dx,width/8),6);$('waveChannels').value=Math.max(1,Math.min(96,Math.floor(width/3/$('waveGroup').value)));$('waveNear').value=fmt(Math.min(100,width/20),3);$('waveNodeStep').value=fmt(Math.max(c.dx,Math.round(width/10/c.dx)*c.dx),6);$('waveNodes').value=Math.floor(width/$('waveNodeStep').value+1e-9)+1;$('waveTable').value='';if($('waveSpread').value==='table')$('waveSpread').value='fixed';
  }
- let seen=null,before='fixed';
- function open(){lab.showModal();if(D&&!liveDirty&&!busy&&seen!==D.c){seen=D.c;reset(D.c);}mode();paint();}
- $('wsWave').addEventListener('click',open);$('wsWave').addEventListener('click',probe);
+ let seen=null,sized='',before='fixed',typed=false;
+ function open(){if(!lab.open)lab.showModal();if(!running())adopt(true);probe();mode();paint();}
+ $('wsWave').addEventListener('click',open);
  $('waveClose').onclick=()=>lab.close();
  lab.addEventListener('close',()=>play(false));
  $('waveForm').onsubmit=e=>{e.preventDefault();run();};
- $('waveForm').addEventListener('input',e=>{e.stopPropagation();if(['waveMode','wavePhysics','waveShape','waveQ','waveSpread'].includes(e.target.id))mode();else describe();});
+ $('waveForm').addEventListener('input',e=>{e.stopPropagation();if(['waveMode','wavePhysics','waveShape','waveQ','waveSpread'].includes(e.target.id))mode();else describe();
+  // Elastic grids are fine. A lower frequency keeps the first run short, unless one was typed.
+  if(e.target.id==='waveFreq')typed=true;
+  if(['waveMode','wavePhysics','waveShape'].includes(e.target.id)&&!typed&&studioModelCurrent()&&!running()&&$('waveMode').value==='shot'){
+   $('waveFreq').value=15;if(elasticOn())for(const q of [15,12,10,8,6,5]){$('waveFreq').value=q;try{const s=settings(),p=s.plan;if((onGPU()?p.cells*p.nt*s.runs*rate[kind(p)]/rate.acoustic/gpuSpeed:p.cells*p.nt*s.runs*rate[kind(p)]*1e-9/threads(s))<60)break;}catch{}}
+   describe();if($('waveFreq').value!=='15'&&!$('waveStatus').hasAttribute('data-error'))status('Peak frequency set to '+$('waveFreq').value+' Hz to keep the run short.');
+  }});
  $('waveForm').addEventListener('change',e=>e.stopPropagation());
  $('waveSort').onchange=e=>{e.stopPropagation();if(result){choices();paintGather();}};
  $('waveTableOpen').onclick=()=>$('waveTableFile').click();
@@ -373,9 +388,9 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  $('wavePlay').onclick=()=>play(!timer);
  $('waveExport').onclick=()=>{try{exportSegy();}catch(e){status(e.message,true);}};
  new ResizeObserver(paint).observe($('waveGather'));
- document.addEventListener('seismodel-generated',()=>{if(lab.open&&!workers.length)mode();});
+ document.addEventListener('seismodel-generated',()=>{if(lab.open&&!running()){adopt();mode();}});
  // Parts that the shots of a prestack line share with this window.
- window.studioWaveLab={open,get state(){return result?result.s.c===D?.c?'current':'old':'none'},get zero(){return !!result?.s.zero},get elastic(){return !!result?.s.plan.elastic},panels:()=>result&&shownPanel?[shownPanel]:null,
+ window.studioWaveLab={open,get busy(){return running()},get state(){return result?result.s.c===D?.c?'current':'old':'none'},get zero(){return !!result?.s.zero},get elastic(){return !!result?.s.plan.elastic},panels:()=>result&&shownPanel?[shownPanel]:null,
   marks(){if(!result||result.s.zero)return null;const {shots,stations,live}=result.s.layout,i=Number($('waveShot').value)||0,at=p=>({x:p.x,z:p.z});return byReceiver()?{sources:shots.filter((_,k)=>live[k].includes(i)).map(at),receivers:[at(stations[i])]}:{sources:[at(shots[i])],receivers:live[i].map(r=>at(stations[r]))}}};
  window.studioWaveParts={extents,range,build,raySettings,runRays,rate,kind,gpu:()=>gpuReady,speed:v=>v?gpuSpeed=v:gpuSpeed,async probe(){await probe();return gpuReady;}};
 })();

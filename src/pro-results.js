@@ -78,7 +78,7 @@ window.studioResults={
  add(r){resultList.push(r);const box=r.dialog&&by(r.dialog),foot=box?.querySelector('.rsFoot,footer')||(r.foot&&by(r.foot));if(foot)mainButton(foot,r.id,mainButtons);paintResult()},
  changed(id){for(const b of mainButtons)b.disabled=resultOf(b.dataset.toMain)?.state()==='none';resultChanged(id)},
  // Called by a window at the end of a run.
- deliver(id){this.changed(id);const box=by(resultOf(id)?.dialog);if(!box?.open||!toMain())return false;box.close();showResult(id);return true},
+ deliver(id,always){this.changed(id);const box=by(resultOf(id)?.dialog);if(!box||!box.open&&!always||!toMain())return false;if(box.open)box.close();showResult(id);return true},
  send(name,panels){const r=panels?.length&&keepPanels(name,panels);if(r){for(const d of document.querySelectorAll('dialog[open]'))d.close();showResult(r.id)}},
  live:id=>resultOn===id,show:showResult,keep:keepResult,remove:removeResult,get shown(){return resultOn},get list(){return resultsReady().map(r=>({id:r.id,name:r.name,state:resultState(r)}))},get panels(){return resultOn?resultOf(resultOn).panels():null}
 };

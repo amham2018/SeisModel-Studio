@@ -1,5 +1,15 @@
 # Changelog
 
+## v14.1.0 — One wave equation
+
+- **Wave equation** is one entry. Switch between a **2D line** and a **3D volume** inside the window. Waves, source, attenuation, depths and sampling go with the switch.
+- **Run always answers.** When the model is not up to date, Run updates it and then shoots. Before, the button stayed grey, also when the window was opened during an update.
+- A 3D run goes on when its window is closed or the model changes. The result comes to the main window.
+- 3D elastic waves need a GPU. Without one, **Shoot this on a 2D line** makes the same shot with 3D amplitudes. A GPU that was reset is tried once more.
+- A browser that does not answer the question for a GPU no longer holds up a run.
+- **Run** stays in view in the 3D window.
+- Elastic shots start with a lower frequency on slower computers, unless you typed one.
+
 ## v14.0.0 — From your own data to a report
 
 - **Model from data** builds a 3D earth model from imported surfaces, fault sticks and well tops. It fits the survey to the data, converts time to depth, measures the fault throw and ties the wells.
