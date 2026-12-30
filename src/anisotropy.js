@@ -15,7 +15,10 @@ function anisoValues(c,col,z){
  }
  let e=c.anisoEps,d=c.anisoDelta;
  if(c.anisoSource==='From grid'){if(!g?.epsValues)return [0,0,0];e=g.epsValues[at];d=g.deltaValues?g.deltaValues[at]:0;}
- else if(c.anisoSource==='By layer'&&!g){
+ else if(c.anisoSource==='By rock'){
+  // Share of the shale value for each rock of a detailed earth, in tenths from '0', in the order of earthModels.rocks.
+  if(!g?.rocks)return [0,0,0];const w=('0:111016000910036930005012500900'.charCodeAt(g.rocks[at])-48)/10;if(!(w>0))return [0,0,0];e*=w;d*=w;
+ }else if(c.anisoSource==='By layer'&&!g){
   let k=0;while(k<col.bounds.length&&z>=col.bounds[k])k++;
   [e,d=0]=anisoLayerList(c)[k]||[0,0];
  }else if(c.anisoSource!=='Uniform'){
@@ -109,6 +112,7 @@ function anisoValidate(c){
  if(!anisoMethods.includes(c.modelMethod))throw Error('This modelling method is isotropic. Choose Conventional 1D convolution, a ray or an eikonal method, or turn anisotropy off.');
  const fine=(e,d)=>Number.isFinite(e)&&Number.isFinite(d)&&e>-.3&&e<=1&&d>-.3&&d<=1;
  if(c.anisoSource==='From grid'){if(!c.importGrid?.epsValues)throw Error('Import epsilon and delta grids, or choose another anisotropy source.');}
+ else if(c.anisoSource==='By rock'&&!c.importGrid?.rocks)throw Error('Anisotropy by rock needs a detailed earth model. Choose a velocity range for other models.');
  else if(c.anisoSource==='By layer'){
   if(c.importGrid)throw Error('Layer anisotropy needs a layered model. Choose a velocity range for grids.');
   if(!anisoLayerList(c).length||anisoLayerList(c).some(r=>r.length>2||!fine(r[0],r[1]??0)))throw Error('Enter epsilon and delta for each layer, such as 0,0; 0.2,0.1.');
@@ -137,11 +141,12 @@ function anisoPreset(){
 }
 function anisoUI(){
  const mode=$('anisoMode').value,source=$('anisoSource').value,show=(id,on)=>{$(id).hidden=!on;};
- show('anisoBox',mode!=='None');show('anisoValueBox',source==='Uniform'||source==='Velocity range');show('anisoRangeBox',source==='Velocity range');
+ show('anisoBox',mode!=='None');show('anisoValueBox',source==='Uniform'||source==='Velocity range'||source==='By rock');show('anisoRangeBox',source==='Velocity range');
  show('anisoLayerBox',source==='By layer');show('anisoTiltBox',mode==='TTI');show('anisoAngleBox',$('anisoTiltMode').value==='Constant');
  $('anisoSummary').textContent=mode==='None'?'Off':mode;
  document.querySelectorAll('.anisoProperty').forEach(b=>{b.hidden=mode==='None';});
  if(mode==='None'&&anisoKinds.includes($('earthProperty').value)){$('earthProperty').value='velocity';$('earthProperty').dispatchEvent(new Event('change',{bubbles:true}));}
 }
+$('anisoMode').addEventListener('change',()=>{if($('anisoMode').value!=='None'&&$('anisoSource').value==='Velocity range'&&D?.c.importGrid?.rocks)$('anisoSource').value='By rock'});
 for(const id of ['anisoMode','anisoSource','anisoTiltMode'])$(id).addEventListener('change',anisoUI);
 document.addEventListener('seismodel-project-load',anisoUI);

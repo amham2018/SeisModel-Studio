@@ -32,7 +32,7 @@ function settings(){
  const lossy=q.mode!=='off',loss=lossy?elasticRelaxation(n('w3Freq')):null,s={c,zero,flat,elastic,aniso,tilt,q:lossy?q:null,light,cost:lossy?light.map((v,i)=>v*(elastic?2:i?1.6:tilt?1.3:1.8)):light,parts:elastic?4:1,x0,y0,depth,free:!zero&&$('w3Free').checked,freq:n('w3Freq')};
  const nsx=zero?1:n('w3NX'),nsy=zero?1:n('w3NY'),shots=nsx*nsy;if(shots>400)throw Error(shots+' shots are too many. The limit is 400.');
  // Rock is stiffer for the highest frequencies than at the peak.
- const least=c.customBodies?.some(b=>b.qp)?10:Math.max(10,q.qp||14*(vmax/1000)**2.2),firm=lossy?Math.sqrt(loss.factor(least)[0]):1;
+ const least=c.customBodies?.some(b=>b.qp)?10:Math.max(10,q.qp||(q.mode==='rock'?7:14)*(vmax/1000)**2.2),firm=lossy?Math.sqrt(loss.factor(least)[0]):1;
  const request={width,length,depth,dx:c.dx,dy,vmin:vmin*k*.99,vmax:vmax*k*1.05*firm,loss,freq:s.freq,record:n('w3Record'),sample:Number(val('w3Sample')),accuracy:val('w3Accuracy'),free:s.free,...(aniso&&!elastic?{aniso}:{}),tilt,...(elastic&&seabed<depth?{seabed}:{})},all=cpuCount();
  s.request=request;s.gpu=onGPU();if(s.gpu)request.limits=elastic?solidLimits(lossy,tilt):gpuLimits(aniso,lossy);s.plan=volumePlan({...request,threads:s.gpu?1:all});
  const p=s.plan,low=s.free&&!elastic?1:0,node=(v,h,m,what)=>{const i=Math.round(v/h);if(i<0||i>=m)throw Error(what+' lies outside the model area.');return i};

@@ -36,7 +36,7 @@
 <label class="wide">Experiment<select id="waveMode"><option value="shot">Shot gathers</option><option value="rays">Ray-based shot gathers (primaries)</option><option value="zero">Zero-offset section (unmigrated)</option></select></label>
 <label class="wide" id="wavePhysicsBox">Waves<select id="wavePhysics"><option value="acoustic">Acoustic (P only)</option><option value="elastic">Elastic (P, S and surface waves)</option></select></label>
 <label class="wide" id="waveShapeBox" title="Point: true 3D amplitudes and wave shape along the line, from a few 2D runs. Line: one 2D run, whose waves spread in the plane only.">Spreading<select id="waveShape"><option value="line">2D, line source (fastest)</option><option value="point">3D, point source</option></select></label>
-<label class="wide" id="waveQBox" hidden>Attenuation<select id="waveQ"><option value="off">Off</option><option value="uniform">Same Qp and Qs everywhere</option><option value="velocity">From P velocity</option></select></label>
+<label class="wide" id="waveQBox" hidden>Attenuation<select id="waveQ"><option value="off">Off</option><option value="uniform">Same Qp and Qs everywhere</option><option value="velocity">From P velocity</option><option value="rock">By rock (detailed earths)</option></select></label>
 <label id="waveQpBox" hidden>Qp<input type="number" id="waveQp" value="80" min="10" max="5000" step="any" required></label>
 <label id="waveQsBox" hidden>Qs<input type="number" id="waveQs" value="40" min="10" max="5000" step="any" required></label>
 <label class="wide" id="waveLineBox">Inline<input type="number" id="waveLine" required></label>

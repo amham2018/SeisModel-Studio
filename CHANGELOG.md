@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.22.0 — Anisotropy and attenuation by rock
+
+- Anisotropy by rock in the detailed earths: shale, slate, marl and coal are anisotropic, and sand, salt and granite hardly. Turning on VTI or TTI on such a model picks it.
+- Attenuation by rock in the 2D and 3D wave windows: gas, coal, peat and slumps absorb more, and salt and granite less.
+- Borehole seismic uses the anisotropy of the model and can include losses.
+
 ## v15.21.0 — Studies for storage, wind and minerals
 
 - Three new studies on the detailed earths: how small a CO₂ plume repeat surveys can see, which source a wind site needs, and whether seismic can find ore.

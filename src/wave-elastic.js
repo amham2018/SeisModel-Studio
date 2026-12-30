@@ -33,8 +33,9 @@ function elasticRelaxation(freq){
  return {w,y,real,imag,factor};
 }
 // Qp and Qs of rock at one point: its body's own value, one value everywhere, or Qp = 14 Vp^2.2 with Vp in km/s and half of it for Qs.
+// Mode 'rock' scales that by the rock of a detailed earth, in tenths from '0': low for gas, coal, peat and slumps, high for salt and granite.
 function waveQuality(c,col,z,v,rule){
- const body=c.importGrid?0:col.bodies?.findLast(b=>b.top<=z&&b.base>z)?.owner?.qp,same=rule.mode==='uniform',qp=body||(same?rule.qp:14*(v/1000)**2.2);return [Math.max(10,qp),Math.max(10,!body&&same?rule.qs:qp/2)];
+ const body=c.importGrid?0:col.bodies?.findLast(b=>b.top<=z&&b.base>z)?.owner?.qp,same=rule.mode==='uniform',at=g=>(Math.max(0,Math.min(g.ny-1,Math.round(col.y)))*g.nx+Math.max(0,Math.min(g.nx-1,Math.round(col.x))))*g.nz+Math.max(0,Math.min(g.nz-1,Math.floor(z/g.dz+1e-9))),share=rule.mode==='rock'&&c.importGrid?.rocks?(':7837=:9?DI56<?5625;:58:4637@=<D'.charCodeAt(c.importGrid.rocks[at(c.importGrid)])-48)/10:1,qp=body||(same?rule.qp:share*14*(v/1000)**2.2);return [Math.max(10,qp),Math.max(10,!body&&same?rule.qs:qp/2)];
 }
 // Material for elasticModel: [stiffness, density, stiffness loss]. qp and qs of 0 mean no attenuation.
 function elasticMaterial(vp,vs,rho,{eps=0,delta=0,dip=0,qp=0,qs=0,relaxation=null}={}){
