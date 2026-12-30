@@ -196,8 +196,16 @@ function below(){
  const A=spectrum(shown.a,o.ns),B=spectrum(shown.clean,o.ns),half=A.n/2,df=1/(A.n*dt),top=Math.max(...A.sum),db=v=>10*Math.log10(Math.max(1e-30,v/top)),end=Math.min(.5/dt,2*waveHigh(run.c)),f=frame('fsBelow','Amplitude spectrum (dB)',{x:[0,end],y:[3,-60],xlabel:'Frequency (Hz)',ylabel:'dB'}),{g}=f;f.axes();g.save();g.beginPath();g.rect(f.L,f.T,f.W,f.H);g.clip();for(const [s,c] of [[A.sum,'#1f2937'],[B.sum,'#0f8a6b']]){g.strokeStyle=c==='#1f2937'?css('--text'):c;g.lineWidth=1.6;g.beginPath();for(let k=0;k<half;k++){let v=0,m=0;for(let j=Math.max(0,k-2);j<=Math.min(half-1,k+2);j++){v+=s[j];m++}g[k?'lineTo':'moveTo'](f.X(k*df),f.Y(db(v/m)))}g.stroke()}g.restore();
  g.font='11px '+css('--font');g.textAlign='right';let x=f.L+f.W;for(const [name,c] of [['Clean reflections','#0f8a6b'],['Record',css('--text')]]){g.fillStyle=css('--text');g.fillText(name,x,f.T-8);x-=g.measureText(name).width+17;g.fillStyle=c;g.fillRect(x,f.T-13,12,2.5);x-=10}
 }
+// Before the first shot: the layout on the map, and the earth with the middle shot and its receivers.
+function first(){
+ const now=running?null:plan(),P=studioFirst,c=D.c,mid=now?.p.shots[now.p.shots.length>>1],s=mid&&now.p.spread(now.p.shots.length>>1),o=now?.o;
+ if(!P.earth($('fsRecord'),{note:running?'The first record is on its way.':'Press Shoot. Each record appears here.',line:c.ny>1?mid?mid.y/c.dy:c.ny>>1:null,title:'The earth below the middle shot',over:(f,g)=>{if(!s)return;const jump=Math.max(1,Math.ceil(s.n/60));for(let k=0;k<s.n;k+=jump)if(!(o.Ly>0)||Math.abs(s.y[k]-mid.y)<.1*o.Ly)P.spike(f,g,s.x[k],s.z[k]||0);P.star(f,g,mid.x,mid.z||0)}}))P.wait($('fsRecord'),'The earth','Wait until the model is up to date.');
+ P.wait($('fsBelow'),'Spectrum of the shot','');
+ if(!s)return P.wait($('fsMap'),'Survey map','');if(!(o.Ly>0)){P.seismic($('fsMap'),{title:'The seismic of the model now'});return}
+ const w=o.Lx,h=o.Ly,all=[-.02*w,1.02*w,-.04*h,1.04*h];for(let k=0;k<s.n;k++){all[0]=Math.min(all[0],s.x[k]);all[1]=Math.max(all[1],s.x[k]);all[2]=Math.min(all[2],s.y[k]);all[3]=Math.max(all[3],s.y[k])}
+ const f=studioKit.plot($('fsMap'),'The plan: '+now.p.shots.length.toLocaleString('en')+(nodal(o)?' nodes':' shots'),{x:[all[0]/1000,all[1]/1000],y:[all[2]/1000,all[3]/1000],xlabel:'Along inline (km)',ylabel:'Across inlines (km)'});f.inside(g=>{g.fillStyle='rgba(46,140,110,.28)';g.fillRect(f.X(0),f.Y(0),f.X(w/1000)-f.X(0),f.Y(h/1000)-f.Y(0));const q=now.p.shots,j=Math.max(1,Math.ceil(q.length/5000));g.fillStyle='#e0703a';for(let i=0;i<q.length;i+=j)g.fillRect(f.X(q[i].x/1000)-1,f.Y(q[i].y/1000)-1,2,2);g.fillStyle='#6fd3ff';const e=Math.max(1,Math.ceil(s.n/5000));for(let i=0;i<s.n;i+=e)g.fillRect(f.X(s.x[i]/1000)-1,f.Y(s.y[i]/1000)-1,2.4,2.4);g.fillStyle='#ffd23f';g.beginPath();g.arc(f.X(mid.x/1000),f.Y(mid.y/1000),5,0,7);g.fill()});f.axes();studioKit.names(f,[['Shots','#e0703a'],['Receivers of one shot','#6fd3ff']])}
 function draw(){
- window.studioResults?.changed('field');if(!live())return;if(!box.open){if(run&&shown)readOut();return}if(!run||!shown||owner!==D){for(const id of ['fsMap','fsRecord','fsBelow']){const {ctx,w,h}=studioPlotCanvas($(id));ctx.clearRect(0,0,w,h)}$('fsRead').textContent='';return}
+ window.studioResults?.changed('field');if(!live())return;if(!box.open){if(run&&shown)readOut();return}if(!run||!shown||owner!==D){for(const id of ['fsMap','fsRecord','fsBelow']){const {ctx,w,h}=studioPlotCanvas($(id));ctx.clearRect(0,0,w,h)}if(D)first();$('fsRead').textContent='';return}
  map();record();below();readOut();
 }
 function readOut(){

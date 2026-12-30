@@ -110,7 +110,7 @@
    if(p.rays){$('wavePlanText').textContent='Ray tracing and Kirchhoff summation / '+(p.elastic?'P and converted S waves / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.columns+' columns at '+fmt(p.h)+' m'+layoutText(s);$('waveRun').disabled=false;status('');return;}
    const seconds=onGPU()?p.cells*p.nt*s.runs*rate[kind(p)]/rate.acoustic/gpuSpeed+.5:p.cells*p.nt*s.runs*rate[kind(p)]*1e-9/threads(s);
    $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.elastic?'Elastic / '+(soft?'shear at least '+soft+' m/s / ':''):'')+(p.lossy?'Attenuation / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':layoutText(s))+(s.point?' / '+s.point.fades.length+' runs per shot for the point source':'')+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min')+(onGPU()?' on the GPU':'');
-   $('waveRun').disabled=false;status('');
+   $('waveRun').disabled=false;status('');if(!result)first();
   }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;const none=tooBig(e)&&!allowed();status(none?'This line is too long for '+(elasticOn()?'elastic waves':'the wave equation')+' at any useful frequency. '+(elasticOn()?'Choose acoustic waves, or r':'R')+'educe the length of the line.':e.message,true);if(!none)offer(e);}
  }
  // The highest peak frequency that the size limits allow, or 0. The settings stay as they are.
@@ -345,7 +345,13 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   $('waveTime').textContent=Math.round(f.time)+' ms';
   $('waveMovieTitle').textContent=s.zero?'Upgoing field / half-velocity experiment':(p.elastic?'Vertical velocity over velocity model':'Wavefield over velocity model')+(s.shots>1?' / first shot':'');
  }
- function paint(){if(result&&lab.open){paintGather();paintMovie();}}
+ function paint(){if(!lab.open)return;if(result){paintGather();paintMovie();}else first();}
+ // Before the first shot: the earth with the shots and the receivers of the plan.
+ function first(){
+  if(running())return;const P=studioFirst;let s=null;try{s=settings()}catch{}const L=s?.layout;
+  if(!P.earth($('waveMovie'),{line:s?s.y:null,title:s?.zero?'Every reflector explodes at once':'The earth with shots and receivers',note:'Press Run. The wave travels here.',over:(f,c)=>{if(!L||s.zero)return;const j=Math.max(1,Math.ceil(L.stations.length/70));for(let i=0;i<L.stations.length;i+=j)P.spike(f,c,L.stations[i].x,L.stations[i].z||0);const k=Math.max(1,Math.ceil(L.shots.length/25));for(let i=0;i<L.shots.length;i+=k)P.star(f,c,L.shots[i].x,L.shots[i].z||0)}}))P.wait($('waveMovie'),'The earth','Wait until the model is up to date.');
+  P.wait($('waveGather'),'What the receivers record','The record grows while the wave travels.');
+ }
  function play(on){clearInterval(timer);timer=0;$('wavePlay').textContent=on?'Pause':'Play';if(on)timer=setInterval(()=>{const f=$('waveFrame');f.value=(Number(f.value)+1)%(Number(f.max)+1);paintMovie();},110);}
  function exportSegy(){
   const {s}=result,{c,plan:p}=s,first=component(),part=components[first],traces=[],at=x=>{const q=geom(c,x/c.dx,s.y,0);return [q.mx,q.my];},{shots,stations,live}=s.layout,deep=q=>p.rays?q.z:q.node*p.hz;

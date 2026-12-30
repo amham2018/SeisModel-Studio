@@ -15,7 +15,7 @@ const all=()=>[...own,...K.report].filter(s=>{try{return !!D&&(!s.when||s.when()
 const W=K.dialog({id:'reportWindow',title:'Report',side:F.head('Report')+F.grid(F.text('rpTitle','Title','',{wide:true,max:120}),F.text('rpAuthor','Author','',{wide:true,max:120}),F.text('rpNote','Summary','',{wide:true,max:1500}))+F.head('Contents')+'<div id="rpParts" class="skList" style="max-height:none"></div>',
  main:'<iframe id="rpView" title="Preview of the report" style="flex:1;min-height:0;border:1px solid var(--line);background:var(--bg)"></iframe>',foot:F.button('rpMake','Preview')+F.button('rpSave','Save PDF',{main:true})});
 $('rpNote').outerHTML='<textarea id="rpNote" rows="5" maxlength="1500" style="width:100%;margin:0;resize:vertical"></textarea>';
-let off=new Set(),url='';
+let off=new Set(),url='',shown=null;
 function parts(){$('rpParts').replaceChildren(...all().map(s=>{const n=document.createElement('div'),t=document.createElement('input'),b=document.createElement('span');t.type='checkbox';t.checked=!off.has(s.id);t.setAttribute('aria-label',s.name);t.onchange=()=>t.checked?off.delete(s.id):off.add(s.id);b.textContent=s.name;n.append(t,b);n.onclick=e=>{if(e.target!==t)t.click()};return n}))}
 const jpeg=cv=>new Promise((ok,no)=>cv.toBlob(async b=>b?ok(new Uint8Array(await b.arrayBuffer())):no(Error('A figure could not be made.')),'image/jpeg',.92));
 async function make({title:name=$('rpTitle').value.trim()||title(),author=$('rpAuthor').value.trim(),note=$('rpNote').value.trim(),skip=off}={}){
@@ -33,9 +33,9 @@ async function make({title:name=$('rpTitle').value.trim()||title(),author=$('rpA
  }finally{making=false}
 }
 const told=r=>W.say(r.missing.length?'Left out: '+r.missing.join(' '):'');
-W.click('rpMake',async()=>{W.say('Making the report…');const r=await make();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([r.bytes],{type:'application/pdf'}));$('rpView').src=url;told(r)});
+W.click('rpMake',async()=>{W.say('Making the report…');const r=await make();if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([r.bytes],{type:'application/pdf'}));$('rpView').src=url;shown=D;told(r)});
 W.click('rpSave',async()=>{W.say('Making the report…');const r=await make();download(r.name.replace(/[^\w-]+/g,'_')+'_report.pdf',[r.bytes],'application/pdf');told(r);if(!r.missing.length)W.say('Report saved.')});
-W.hooks.open=()=>{if(!$('rpTitle').value&&D)$('rpTitle').value=title();parts();if(!D)W.say('Generate a model first.')};
+W.hooks.open=()=>{if(!$('rpTitle').value&&D)$('rpTitle').value=title();parts();if(!D)return W.say('Generate a model first.');if(shown!==D&&!busy&&!liveDirty&&!making)$('rpMake').click()};
 return {open:W.open,make,sections:all};
 })();
 window.studioReport=studioReport;

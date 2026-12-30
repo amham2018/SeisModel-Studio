@@ -122,6 +122,8 @@ function paint(){
 let marks=[];
 function paintMap(){
  const {ctx:g,w:W,h:H}=studioPlotCanvas($('wlMap')),css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim(),c=D?.c;g.clearRect(0,0,W,H);marks=[];if(!c)return;
+ // A single line has no map worth looking at, so the wells stand in its earth.
+ if(c.ny===1&&studioFirst.earth($('wlMap'),{title:'Wells along the line',note:set.list.length?'':'Import LAS files, or press Drill 5 wells.',over:(f,q)=>{set.list.forEach(w=>{const end=endOf(w),on=w.id===picked,list=Array.from({length:41},(_,i)=>{const p=spot(w,end*i/40);return {x:bin(p,c).x*c.dx,z:Math.max(0,p.z)}});studioFirst.path(f,q,list,'#fff',on?7:5);studioFirst.path(f,q,list,color(w),on?4:2.5);const [x,y]=f.at(list[0].x,list[0].z);studioKit.tag(q,w.name,x+8,y+16);marks.push({id:w.id,x,y:y+8})})}}))return;
  const corners=[[0,0],[c.nx-1,0],[c.nx-1,c.ny-1],[0,c.ny-1]].map(([i,j])=>mapAt(c,i*c.dx,j*c.dy)),tracks=set.list.map(w=>{const end=endOf(w),n=w.survey.length?80:1;return Array.from({length:n+1},(_,i)=>{const p=spot(w,end*i/n);return [p.X,p.Y]})}),all=[...corners,...tracks.flat()];
  let [x0,x1,y0,y1]=[Infinity,-Infinity,Infinity,-Infinity];for(const [x,y] of all){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}const k=Math.min((W-120)/Math.max(1,x1-x0),(H-70)/Math.max(1,y1-y0)),px=x=>W/2+(x-(x0+x1)/2)*k,py=y=>H/2-(y-(y0+y1)/2)*k,draw=a=>{g.beginPath();a.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](px(x),py(y)));g.stroke()};
  g.font='11px '+v('--font');g.strokeStyle=v('--muted');g.lineWidth=1.5;draw([...corners,corners[0]]);

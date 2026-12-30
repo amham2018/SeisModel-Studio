@@ -84,6 +84,6 @@ W.click('mvSave',video);W.click('mvGif',gif);W.click('mvStill',()=>{paint(at).to
 W.hooks.input=e=>{if(e.target.id==='mvAt'){playing=0;at=Number(e.target.value)}if(e.target.id==='mvTitle')typed=!!e.target.value;if(e.target.id==='mvRate')say();W.redraw()};W.hooks.change=e=>{if(e.target.id==='mvScene'){typed=false;load()}else W.redraw()};
 W.hooks.open=()=>{if(!film||film.of!==D)load()};W.hooks.close=()=>{playing=0;halt=true};
 function open(scene){if(!scene&&!film)scene=window.studioWaveLab?.state==='current'?'waves':D?.c.ny>4?'lines':'bands';if(scene){$('mvScene').value=scene;typed=false;film=null}W.open()}
-return {open,scenes,paint,video,gif,box:W.box,get film(){return film}};
+return {open,scenes,show,paint,video,gif,box:W.box,get film(){return film}};
 })();
 window.studioMovies=studioMovies;

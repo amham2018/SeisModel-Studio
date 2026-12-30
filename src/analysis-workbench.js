@@ -73,6 +73,8 @@ function refresh() {
         return;
     }
     if(a.id===b.id){
+        const now=document.createElement('div'),cv=document.createElement('canvas');now.style.cssText='display:grid;height:min(62vh,620px)';now.style.gridColumn='1/-1';cv.style.cssText='width:100%;height:100%;min-height:0;aspect-ratio:auto;background:none;border:0';cv.setAttribute('role','img');cv.setAttribute('aria-label','Seismic of the model now');now.append(cv);panels.append(now);
+        if(!studioFirst.seismic(cv,{line:Number(line.value),title:'The run you have now',note:'Press Capture current run, change the model, then compare.'}))now.remove();
         stats.textContent=runs.length>1?'Select two different runs.':'Capture a reference, then change the model and regenerate. You can also apply a processing operator.';
         return;
     }

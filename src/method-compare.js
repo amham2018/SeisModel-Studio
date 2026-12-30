@@ -80,6 +80,7 @@ function table(){
 }
 function draw(){
  const cv=$('mcPlot'),{ctx:g,w:W0,h:H0}=studioPlotCanvas(cv),css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim();g.clearRect(0,0,W0,H0);boxes=[];g.font='13px '+v('--font');
+ if(!runs.length&&D?.arr&&!busy){const c=D.c,row=c.ny>1?Math.round((num('mcLine')-c.il)/c.step):0;if(studioFirst.seismic(cv,{line:row,title:'The seismic of the model now',note:$('mcStop').hidden?'Choose what to compare on the left, then press Run.':'The first section is being made.'}))return}
  if(!runs.length){g.fillStyle=v('--muted');g.textAlign='center';g.fillText(D?'Choose what to compare and press Run.':'Generate a model first.',W0/2,H0/2);return}
  const c=runs[0].c,ref=reference(),diff=$('mcView').value==='difference',n=runs.length,cols=n<4?n:Math.ceil(n/2),rows=Math.ceil(n/cols),W=(W0-L-10-GAP*(cols-1))/cols,H=(H0-(T+B)*rows)/rows,nx=c.nx/view.zx,ny=c.ns/view.zy,x0=view.x*c.nx,y0=view.y*c.ns,gain=10**(num('mcGain')/20)/level/2,lut=paletteLUT(palette||undefined),step=verticalStep(c);shape={W,H};
  runs.forEach((q,k)=>{

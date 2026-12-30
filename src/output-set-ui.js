@@ -94,7 +94,7 @@ function panels(){
  });
 }
 function draw(){
- const list=parts();$('osShow').replaceChildren(...(list.length?list.map(p=>new Option(p[1],p[0])):[new Option('Run first','')]));$('osShow').value=list.some(p=>p[0]===part)?part:list[0]?.[0]||'';$('osLineRow').hidden=!set||set.c.ny<2;$('osChiRow').hidden=!set?.out.chi;$('osSave').disabled=!set;$('osEmpty').hidden=!!set;$('osGrid').hidden=!set;if(!set)return;
+ const list=parts();$('osShow').replaceChildren(...(list.length?list.map(p=>new Option(p[1],p[0])):[new Option('Run first','')]));$('osShow').value=list.some(p=>p[0]===part)?part:list[0]?.[0]||'';$('osLineRow').hidden=!set||set.c.ny<2;$('osChiRow').hidden=!set?.out.chi;$('osSave').disabled=!set;$('osEmpty').hidden=!!(set||D);$('osGrid').hidden=!set&&!D;if(!set){if(D&&box.open){if(!studioFirst.earth($('osPlot'),{kind:'impedance',title:'The earth of the set',note:'Tick what you need, then press Make the set.'}))studioFirst.wait('osPlot','The earth','Wait until the model is up to date.');studioFirst.wait('osCross','Intercept and gradient','A crossplot appears with near and far stacks.');$('osCrossNote').textContent=$('osEmpty').textContent}return}
  $('osLine').max=set.c.ny-1;$('osChi').value=chi;$('osChiOut').textContent=chi+'°';view??=studioResultView({name:'Output set',canvases:['osPlot'],main:false});
  const color=(()=>{const l=paletteLUT();return t=>{const q=Math.round(Math.max(0,Math.min(1,t))*255)*3;return [l[q],l[q+1],l[q+2]]}})(),p=panels();view.show([p.map(q=>q.color?q:{...q,color})]);cross();
 }

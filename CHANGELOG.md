@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.42.0 — Every window opens with your earth
+
+- **No more black windows.** Wave equation, Field survey, Prestack line, Borehole seismic, Compare methods, Compare runs, Output set, Training data, Test many models, Rocks and angles, Well panel and Surfaces open with your present earth, and with the plan of the run drawn on it: shots, receivers, wells and channels move as you change the settings.
+- **Wells** on a single line stand in their earth. A volume keeps its map.
+- **Report** makes its preview by itself.
+- **Rocks and angles** has a button that opens a detailed earth when the present one has no named rocks.
+- **Can it be seen?** The angle labels no longer lie on top of each other.
+
 ## v15.41.0 — Where would you drill?
 
 - Chances: sixty versions of one basin with uncertain heat, source rock, seals and sands show where oil or gas is likely

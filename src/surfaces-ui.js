@@ -56,7 +56,7 @@ W.hooks.draw=()=>{
  const c=D?.c&&!D.c.regional?D.c:null;if(!c)return;const at=Math.min(c.ny-1,Number($('sfLine').value)),s=current();$('sfLineAt').textContent=c.ny>1?'Inline '+(c.il+at*c.step):'';$('sfLine').disabled=c.ny<2||W.tab==='rock';
  if(W.tab==='map'){
   const f0={x:[0,(c.nx-1)*c.dx/1000],y:[Math.max(c.dy,(c.ny-1)*c.dy)/1000,0],xlabel:'Along inline (km)',ylabel:'Across inlines (km)'};
-  if(!s){const f=K.plot('sfMap','Surface',{x:[0,1],y:[1,0]});K.message(f,'Add surfaces, or make them from well tops or tracked horizons.');return}
+  if(!s){if(!studioFirst.earth('sfMap',{title:'The earth now',note:'Add surfaces, or make them from well tops or tracked horizons.'}))studioFirst.wait('sfMap','Map of the surface','Add surfaces, or make them from well tops or tracked horizons.');if(!studioFirst.earth('sfSection',{title:'The earth now'}))studioFirst.wait('sfSection','Section','');return}
   const g=onto(s,c);if(c.ny===1){const [lo,hi]=K.range(g.z),p=(hi-lo)*.1+5,f=K.plot('sfMap',s.name,{x:f0.x,y:[lo-p,hi+p],xlabel:f0.xlabel,ylabel:s.domain==='Time'?'Two-way time (ms)':'Depth (m)'});K.curve(f,g.gx,i=>f0.x[1]*i/(g.gx-1),i=>g.z[i],s.colour,2.5);f.axes();return}
   const f=K.plot('sfMap',s.name+(s.domain==='Time'?', ms':', m'),f0),[lo,hi]=look.span(...K.range(g.z)),tone=t=>{if(!look.lut)return K.earthy(t);const k=3*Math.round(255*K.clip(t,0,1));return [...look.lut.slice(k,k+3)]};K.cells(f,g.gx,g.gy,(i,j)=>tone((g.z[j*g.gx+i]-lo)/(hi-lo||1)),true);K.contours(f,g.z,g.gx,g.gy,studioTicks(lo,hi,9).map(Number));
   f.inside(g=>{g.strokeStyle='#17211b';g.setLineDash([5,4]);g.lineWidth=1;g.beginPath();g.moveTo(f.L,f.Y(at*c.dy/1000));g.lineTo(f.L+f.W,f.Y(at*c.dy/1000));g.stroke();g.setLineDash([]);

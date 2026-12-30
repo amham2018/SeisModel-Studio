@@ -356,12 +356,18 @@ function output(){
  if(mainView!=='section'){const early=before(),q=gather(pick.i),a=early?q.raw:q.gather,top=rough();out.push({...base,w:count,get:(i,j)=>a[i*ns+j],lo:-top,hi:top,title:'Gather, '+label(line.places[pick.i]).toLowerCase(),short:'Gather',xlabel:axis==='angle'?'Incidence angle (°)':'Offset (m)',ylabel:'Time (ms)',x:i=>Number((max*i/(count-1)).toPrecision(5)),sx:axis==='angle'?0:max/(count-1),ux:'m'})}
  return out;
 }
+// Before the first gathers: the seismic of the model with the part of the line that will be run.
+function first(){
+ if(!D||busy||liveDirty)return false;const P=studioFirst,c=D.c,cross=c.ny>1&&$('plWay').value==='crossline',row=c.ny>1&&$('plWay').value!=='survey'&&!cross?Math.round((number('plAt')-c.il)/c.step):null,a=(number('plFrom')-c.xl)/c.step*c.dx,b=(number('plTo')-c.xl)/c.step*c.dx;
+ if(!P.seismic($('plSection'),{line:row,title:cross?'The seismic of the model now':'The seismic of the model now, with the line to run',note:running?'The section grows while the gathers are modelled.':'Press Run line for gathers, angle stacks and AVO.',over:(f,g)=>{if(cross||!(b>a))return;const x=f.X(a*f.kx),y=f.X(b*f.kx);g.fillStyle='rgba(18,24,21,.45)';g.fillRect(f.L,f.T,x-f.L,f.H);g.fillRect(y,f.T,f.L+f.W-y,f.H);g.strokeStyle='#f0a32c';g.lineWidth=2;g.strokeRect(x,f.T+1,y-x,f.H-2)}}))return false;
+ P.wait($('plGather'),'Gather','The gather below the cursor');P.wait($('plStrip'),'Gathers along the line','');P.wait($('plCross'),'Amplitude with angle','');return true}
 let asked=0,studying=false;function draw(){window.studioResults?.changed('prestack');cancelAnimationFrame(asked);asked=requestAnimationFrame(paint)}
 function paint(){
  if(!box.open)return;for(const b of $('plViews').children){b.setAttribute('aria-pressed',String(b.dataset.view===view));b.disabled=!!line&&line.o.mode==='PS'&&['A','B','fluid'].includes(b.dataset.view);if(b.dataset.view==='speed')b.hidden=!line?.image}
  if(view==='speed'&&!line?.image)view='full';for(const e of box.querySelectorAll('[data-imaged]'))e.hidden=!line?.image;$('plRevert').hidden=!line?.image?.want.turn;$('plSpeeds').hidden=!line?.image||$('plCorner').value!=='speed';
  if(line?.image&&!running&&line.image.study?.mute!==line.o.mute&&(view==='speed'||$('plCorner').value==='speed')&&!studying){studying=true;const run=line;analyse(run).then(r=>{studying=false;if(r&&line===run){derived={};field=null;say('Velocity analysis finished. The gathers are off by '+percent(r.off)+' of velocity in the median.')}draw()},e=>{studying=false;say(e.message,true)})}
  $('plBeforeName').textContent='Gathers before '+(line?.image?'migration':'correction');$('plBefore').disabled=!!line&&line.o.axis==='angle';
+ if((!line||!line.done)&&first()){read();return}
  if(!line||!line.done){for(const id of ['plSection','plGather','plStrip','plCross']){const {ctx:g,w,h}=studioPlotCanvas($(id));g.clearRect(0,0,w,h);if(id==='plSection'){g.fillStyle=css('--muted');g.textAlign='center';g.font='13px '+css('--font');g.fillText(running?'The section grows while the gathers are modelled.':D?'Press Run line.':'Generate a model first.',w/2,h/2)}}read();return}
  if(line.o.mode==='PS'&&['A','B','fluid'].includes(view))view='full';if(pick.i>=line.done)pick={i:line.done-1,k:-1};
  if(line.grid){$('plSliceWay').value=line.cross?'crossline':'inline';const n=$('plSliceAt'),p=line.places[pick.i];if(document.activeElement!==n)n.value=line.cross?across(p):inline(p);n.step=(line.grid.nx>1&&line.cross?line.places[1].x-line.places[0].x:line.grid.ny>1?line.places[line.grid.nx].y-line.places[0].y:1)*line.c.step}

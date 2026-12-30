@@ -16,7 +16,7 @@
 #tdKey{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;min-height:18px;color:var(--text)}#tdKey i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 #tdStats{display:grid;grid-template-columns:1fr 1fr;gap:4px 26px;border-top:1px solid var(--line);padding-top:8px;max-height:30%;overflow:auto}#tdStats table{width:100%;border-collapse:collapse;font-size:12px}#tdStats caption{text-align:left;font-weight:600;padding-bottom:3px;color:var(--text)}
 #tdStats td{padding:1px 6px 1px 0;color:var(--text);border:0;background:none;white-space:nowrap}#tdStats td:last-child{text-align:right;width:56px}#tdStats td:nth-child(2){width:45%}#tdStats td div{height:9px;border-radius:0 3px 3px 0;background:var(--accent);min-width:1px}
-#tdEmpty{grid-column:1/-1;margin:60px auto;max-width:560px;text-align:center;line-height:1.6;color:var(--muted)}
+#tdEmpty{grid-column:1/-1;margin:0;text-align:center;line-height:1.6;color:var(--muted)}#trainingSet .tdNow{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:clamp(220px,48vh,460px);margin-bottom:14px}#trainingSet .tdNow canvas{width:100%;height:100%;min-height:0;aspect-ratio:auto}
 #trainingSet [hidden]{display:none!important}
 </style>
 <dialog id="trainingSet" aria-labelledby="tdTitle"><strong id="tdTitle">Training data</strong><button type="button" id="tdClose">Close</button>
@@ -43,7 +43,7 @@
 <label class="check"><input type="checkbox" id="rdBlind">Blind test: shuffled names, answers in separate files</label>
 <p id="tdPlan" role="status"></p><button type="submit" id="rdML" class="primary" data-ui-role="primary">Generate dataset</button><button type="button" id="rdCancel" hidden>Stop, keep finished models</button><progress id="tdProgress" max="1" value="0" style="width:100%" hidden></progress></form>
 <div class="rsPlots"><div class="rsView"><button type="button" id="rdPreview" class="primary">Show examples</button><label>Labels<select id="tdLayer"></select></label><label title="Strength of the label colours">Strength<input type="range" id="tdAlpha" min="0" max="100" value="55"></label><span id="rdPreviewNote" class="note" style="margin:0" aria-live="polite"></span></div><div id="tdKey"></div>
-<div id="tdCards"><p id="tdEmpty">Every model comes with its seismic and the true answer for every sample. <strong>Show examples</strong> draws the first six models of the dataset that your settings make.</p></div>
+<div id="tdCards"><div id="tdEmpty"><div class="tdNow"><canvas id="tdNowIn" role="img" aria-label="Seismic of the model now"></canvas><canvas id="tdNowOut" role="img" aria-label="Earth of the model now"></canvas></div>Every model comes with its seismic and the true answer for every sample. <strong>Show examples</strong> draws the first six models of the dataset that your settings make.</div></div>
 <div id="tdStats" hidden></div></div></div>
 <div class="rsFoot"><button type="button" id="tdFolder" hidden title="Writes the files as they are made, without ZIP archives. Best for large sets.">Generate into a folder…</button><span id="tdStatus" role="status" style="flex:1;font-size:12px"></span><button type="button" id="tdRecipe" title="All settings of this window and the base model. With the same version they give the same dataset.">Save recipe</button><button type="button" id="tdLoad">Load recipe</button><input type="file" id="tdFile" accept=".json" hidden></div>
 </dialog>
