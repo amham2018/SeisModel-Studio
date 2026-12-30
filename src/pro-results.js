@@ -14,7 +14,7 @@ const resultOf=id=>resultList.find(r=>r.id===id)||keptResults.find(r=>r.id===id)
 const mrButton=(text,title,fn)=>{const b=make('button',{type:'button',textContent:text,title,onclick:fn});resultHead.append(b);return b};
 resultHead.append(resultPick);
 const mrBack=mrButton('Model seismic','Show the seismic of the model again',()=>showResult(null)),mrOpen=mrButton('Settings…','Open the window that made this result',()=>resultOf(resultOn)?.open?.()),mrKeep=mrButton('Keep','Keep a copy in the project tree, to look at it after the next run',()=>keepResult()),mrSave=mrButton('Save','Save this result as SEG-Y',()=>resultOf(resultOn)?.save?.());
-resultHead.append(resultTools);by('palette').addEventListener('input',()=>{if(resultOn)resultChanged()});
+mrButton('Figure','Put these panels in a figure for a paper',()=>studioFigure.open(resultOf(resultOn)?.panels()));resultHead.append(resultTools);by('palette').addEventListener('input',()=>{if(resultOn)resultChanged()});
 resultPick.onchange=()=>showResult(resultPick.value==='model'?null:resultPick.value);
 function showResult(id){
  const r=id&&resultOf(id);resultOn=r&&resultState(r)!=='none'?id:null;mainResult.hidden=!resultOn;root.classList.toggle('pro-result',!!resultOn&&!four());resultSignature='';
@@ -87,7 +87,7 @@ window.studioResults={
  // Called by a window at the end of a run.
  deliver(id,always){this.changed(id);const box=by(resultOf(id)?.dialog);if(!box||!box.open&&!always||!toMain())return false;if(box.open)box.close();showResult(id);return true},
  send(name,panels){const r=panels?.length&&keepPanels(name,panels);if(r){for(const d of document.querySelectorAll('dialog[open]'))d.close();showResult(r.id)}},
- live:id=>resultOn===id,show:showResult,keep:keepResult,remove:removeResult,get shown(){return resultOn},get list(){return resultsReady().map(r=>({id:r.id,name:r.name,state:resultState(r)}))},get panels(){return resultOn?resultOf(resultOn).panels():null}
+ live:id=>resultOn===id,show:showResult,freeze:frozenPanel,all:()=>resultsReady().map(r=>({name:r.name,panels:()=>r.panels()||[]})),keep:keepResult,remove:removeResult,get shown(){return resultOn},get list(){return resultsReady().map(r=>({id:r.id,name:r.name,state:resultState(r)}))},get panels(){return resultOn?resultOf(resultOn).panels():null}
 };
 const resultTree=()=>{const list=resultsReady();return list.length?[{name:'Results',icon:'compare',run:()=>showResult(resultOn?null:list[0].id),info:String(list.length),kids:[{name:'Model seismic',icon:'seismic',run:()=>showResult(null),info:resultOn?'':'shown'},...list.map(r=>({name:r.name,icon:r.icon||'seismic',run:()=>showResult(r.id),info:resultOn===r.id?'shown':resultState(r)==='old'?'older':'',remove:r.kept?()=>removeResult(r.id):null}))]}]:[]};
 // New seismic of the model takes the panel back. The results stay in the tree.

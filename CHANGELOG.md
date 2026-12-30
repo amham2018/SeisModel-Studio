@@ -1,5 +1,14 @@
 # Changelog
 
+## v15.8.0 — Figures for papers
+
+- Figure for a paper: earth properties, sections, shots, images, 4D changes and the 3D view side by side, at the width of a journal column or a slide.
+- Panels can be drawn in colours, grey, wiggles or wiggles on colours, zoomed with the mouse, and marked with arrows, labels and boxes. One amplitude scale can serve all sections.
+- Files: PNG up to 1200 dpi that carries its size, PDF, and SVG with editable text and lines. The caption is drafted from the settings, with the citation on request.
+- A "Figure" button on every result brings its panels into the figure.
+- The 3D view goes into the figure on white paper and in high resolution.
+- The noise study shows the signal to noise of the shots and of the image, and says which noise stays.
+
 ## v15.7.0 — Studies
 
 - Studies: six questions on detailed earths that run by themselves. Gas, oil or brine? How thin a bed can you see? Can you watch a gas field empty? Where does the CO₂ go? What hides below salt? How much noise does imaging remove?

@@ -1,4 +1,4 @@
-# SeisModel Studio 15.7.0
+# SeisModel Studio 15.8.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -49,8 +49,8 @@ The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**
 | How thin a bed can you see? | the frequency | quarter wavelength and reflections per trace |
 | Can you watch a gas field empty? | rate and survey noise | recovery, pressure and 4D change |
 | Where does the CO₂ go? | rate and time | stored mass, pressure and 4D change |
-| What hides below salt? | noise and sea surface | match of the migrated image with the ideal section |
-| How much noise does imaging remove? | the kind of noise | the same, clean and noisy |
+| What hides below salt? | noise and sea surface | signal to noise, and match of the migrated image with the ideal section |
+| Which noise survives imaging? | the kind of noise | signal to noise of the shots and of the image |
 
 ![Four frequencies on a prograding shelf, with the table of the study](docs/v10/studies.png)
 
@@ -91,6 +91,12 @@ One press takes an earth to its finished seismic: shots with the wave equation, 
 - The table gives signal to noise in the shots and in the image, and how closely the image matches the ideal section. Save it as CSV.
 - **Save the data of every run** writes a ZIP file with shots and images in SEG-Y, the figure and the settings.
 - Open it with **Results → Earth to image**.
+
+### Figures for papers
+
+**Results → Figure for a paper** puts any earth property, section, shot, image, 4D change and the 3D view side by side, at the width of a journal column. Choose colours, grey, wiggles or both, zoom each panel, add arrows, labels and boxes, and put all sections on one amplitude scale. The caption is drafted from the settings. Files: PNG at up to 1200 dpi with its size inside, PDF, and SVG with editable text and lines. Every result has a **Figure** button that brings its panels here.
+
+![Velocity, seismic, density and the 3D view of a delta as one figure](docs/v10/figure.png)
 
 ### Noise in the shots
 

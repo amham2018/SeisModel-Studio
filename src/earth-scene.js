@@ -428,6 +428,8 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   // Positions that come from outside do not go back there.
   place(p){if(!src||nowMoving||grab)return;const q=p.map((v,a)=>v===null||v===undefined?pos[a]:clip(v,[src.c.nx,src.c.ny,V.nz][a]));if(q.some((v,a)=>v!==pos[a])){pos=q;planes();sliders()}},
   set(k,v){S[k]=v;save();planes();block();volume();showing();wells();tools3.redraw();maps3?.draw();scene.view.light=S.light;oct='';fillTree(true);sync();scene.draw()},get maps(){return maps3},get tools(){return tools3},get detail(){return names.filter(n=>scene.items.get(n+'D'))},get state(){return {...S,pos:[...pos],source:src,frame:V,groups:groups.map(g=>g.name),fine:!!cols?.full,fill:fill()}},get shown(){return shown()}};
+ // A sharp still on white or black for a figure. The view on the screen stays as it is.
+ api.still=async(back,scale)=>{if(!src||!shown())return null;const was=S.back;S.back=back;refresh(true);const c=canvas.style.color;canvas.style.color=back==='White'?'#111':'#eee';try{const b=await scene.shoot(scale);return b?await createImageBitmap(b):null}finally{canvas.style.color=c;S.back=was;refresh(true);scene.draw()}};
  sync();return api;
 }
 return {create,fills};

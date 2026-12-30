@@ -94,3 +94,4 @@ html[data-theme] #workspace article .pro-strip,html[data-theme] #workspace artic
 }
 @layer design{.stGrid.stStudies{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important}}
 @layer design{.dk-tab.dk-run>button:first-child::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--dk-wait)}}
+@layer design{#figureWindow .pfBar{padding:0!important;border:0!important;background:none!important}#figureWindow #pfInk{width:40px!important;height:26px!important;min-height:0!important;padding:2px!important}#figureWindow #pfWord{width:180px!important}}
