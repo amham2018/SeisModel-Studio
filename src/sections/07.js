@@ -64,12 +64,15 @@ function setGridPanel(grid){
  e('earthAnaloguePanel').hidden=grid;
 }
 const sourceNotice=document.createElement('div');
-sourceNotice.className='wide project-source';
+sourceNotice.className='wide project-source';sourceNotice.hidden=true;
 sourceNotice.innerHTML='<span></span><button type="button" id="studioUseAnalogue">Switch to analogue model</button>';
 e('earthAnaloguePanel').prepend(sourceNotice);
 e('studioUseAnalogue').onclick=clearGrid;
-const detailed=document.createElement('div');detailed.className='wide project-source';detailed.innerHTML='<button type="button" id="earthLibraryOpen">Detailed earth models</button><button type="button" id="earthLibraryEdit" hidden>Change this model</button><button type="button" id="earthEditOpen" title="Draw salt, gas, channels and other rocks on the present model">Earth editor</button>';
+const detailed=document.createElement('div');detailed.className='wide project-source';detailed.dataset.kind='tools';detailed.innerHTML='<button type="button" id="earthLibraryOpen">Detailed earth models</button><button type="button" id="earthLibraryEdit" hidden>Change this model</button><button type="button" id="earthEditOpen" title="Draw salt, gas, channels and other rocks on the present model">Earth editor</button>';
 (e('earthGridPanel').compareDocumentPosition(e('earthAnaloguePanel'))&4?e('earthGridPanel'):e('earthAnaloguePanel')).before(detailed);for(const id of ['earthLibraryOpen','earthLibraryEdit'])e(id).onclick=()=>studioEarthLibrary.open();
+// The active grid first, then the published grids, then import.
+const published=document.createElement('details');published.id='earthPublished';published.open=true;published.innerHTML='<summary>Published grids</summary>';
+{const panel=e('earthGridPanel'),list=[...panel.children],last=list.indexOf(e('earthBenchmarkLoad'));published.append(...list.slice(0,last+1));panel.prepend(e('earthGridStatus'),e('rdClearImport'),published)}
 // Offer the published grid where a procedural look-alike has one in the app.
 const publishedGrids={'Marmousi2-inspired':'marmousi2-vp-10m','SEG/EAGE Salt-inspired':'seg-eage-salt-vp','Overthrust-inspired':'seg-eage-overthrust-vp','BP 2004-inspired':'bp-2004-vp'};
 const gridOffer=document.createElement('div');
@@ -87,7 +90,7 @@ function showGridStatus(){
  sourceNotice.hidden=!researchGrid;e('earthLibraryEdit').hidden=!earthModels.parse(researchGrid?.benchmarkId);
  sourceNotice.firstElementChild.textContent=researchGrid?
    (researchGrid.name||'Imported grid')+' remains active. Switch source to use the analogue model.':'';
- e('rdClearImport').disabled=!researchGrid;
+ e('rdClearImport').disabled=!researchGrid;e('rdClearImport').hidden=!researchGrid;published.open=!researchGrid;
  for(const id of ['gridEps','gridDelta','gridDip'])e(id).disabled=true;
  if(!researchGrid){gridStatus('');return;}
  const {name,nx,ny,nz,dz}=researchGrid,extra=[['epsValues','ε'],['deltaValues','δ'],['dipValues','dip']].filter(([k])=>researchGrid[k]).map(r=>r[1]);

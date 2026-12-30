@@ -1,5 +1,14 @@
 # Changelog
 
+## v15.7.0 — Studies
+
+- Studies: six questions on detailed earths that run by themselves. Gas, oil or brine? How thin a bed can you see? Can you watch a gas field empty? Where does the CO₂ go? What hides below salt? How much noise does imaging remove?
+- Each study says what to look at and collects the measured answers of its variants in a table, which can be saved as CSV.
+- Studies stand on top of the New model window and in the File menu.
+- The panel for grids shows the active grid first. Published grids and import are folded below it.
+- "Switch to analogue model" shows only when a grid is active.
+- A run goes on when you switch to another tab or to the model, and its tab shows a light. Before, leaving the window stopped the run, which also ended Earth to image early. The close button of the tab stops it.
+
 ## v15.6.0 — Reservoirs in detailed earths
 
 - Reservoir and 4D seismic work on detailed earths, imported grids with rock types and earths from the Earth editor. The window finds the bodies of connected sand, their gas or oil and their contact.

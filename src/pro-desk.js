@@ -68,7 +68,11 @@ function paintTabs(){
  const tab=(text,on,run,close)=>{const b=make('div',{className:'dk-tab'},make('button',{type:'button',textContent:text,onclick:run}));b.firstChild.setAttribute('role','tab');b.firstChild.setAttribute('aria-selected',String(on));if(close){const x=make('button',{type:'button',innerHTML:icon('close'),title:'Close '+text,onclick:close});x.setAttribute('aria-label','Close '+text);b.append(x);b.title=text;b.onauxclick=e=>{if(e.button===1){e.preventDefault();close()}}}return b};
  dockTabs.replaceChildren(tab('Model',!now,()=>studioWindows.leave()),...list.map(w=>tab(studioWindows.nameOf(w),w===now,()=>studioWindows.bring(w),()=>studioWindows.shut(w))));
  if(list.length>1){const all=make('button',{id:'dkAll',type:'button',textContent:'Close all',title:'Close every window and show the model',onclick:()=>{for(const w of [...studioWindows.docked])studioWindows.shut(w)}});dockTabs.append(all)}
+ markRuns();
 }
+// A light on the tab of a window that is still calculating.
+function markRuns(){const tabs=dockTabs.querySelectorAll('.dk-tab');studioWindows.docked.forEach((w,i)=>{const on=studioWindows.running(w),t=tabs[i+1];if(t&&t.classList.contains('dk-run')!==on){t.classList.toggle('dk-run',on);t.title=studioWindows.nameOf(w)+(on?', running':'')}})}
+setInterval(()=>{if(studioWindows.docked.length&&!document.hidden)markRuns()},700);
 document.addEventListener('studio-dock',()=>{paintTabs();placeDock()});
 const placeDock=()=>{const r=by('workspace').getBoundingClientRect();for(const [k,v] of [['x',r.left],['y',r.top],['w',r.width],['h',r.height]])root.style.setProperty('--dock-'+k,Math.round(v)+'px')};
 new ResizeObserver(placeDock).observe(by('workspace'));new ResizeObserver(()=>requestAnimationFrame(placeDock)).observe(head);addEventListener('resize',placeDock);

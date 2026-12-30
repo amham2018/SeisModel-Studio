@@ -45,13 +45,16 @@ function frame(w){
 const inFront=new Set(['libraryPrompt','projectRelink','wsSettings','wsLog','wsInfo','commandMenu','stCommandDialog','studioProjects','tuneDialog','qFlat','qOrbit','qStudy','psLab','mappingWindow','shareWindow','startWindow','guidesWindow','studioHelp']),floatKey='seismodel.floating.v1',openers=new Map(),docked=[],modal=HTMLDialogElement.prototype.showModal;
 let loose=new Set(),front=null;try{loose=new Set(JSON.parse(localStorage.getItem(floatKey))||[])}catch{}
 const docks=w=>w.classList.contains('pro-window')&&!!w.id&&!inFront.has(w.id)&&!loose.has(w.id)&&innerWidth>950,tell=()=>document.dispatchEvent(new Event('studio-dock'));
+// A window that is left for another tab keeps its run. Only its own close button, or the one of its tab, ends it.
+const parked=new Set(),running=w=>[...w.querySelectorAll('button')].some(b=>/^stop$/i.test(b.textContent.trim())&&!b.disabled&&!b.closest('[hidden]')),park=w=>{if(running(w))parked.add(w);w.close()};
+addEventListener('close',e=>{if(!parked.delete(e.target))return;e.stopImmediatePropagation();if(e.target===front){front=null;tell()}document.dispatchEvent(new Event('studio-parked'))},true);
 const nameOf=w=>w.querySelector('.pro-win-title')?.textContent.trim()||'Window';
 HTMLDialogElement.prototype.showModal=function(){
  if(this.open)return;if(!docks(this)){this.classList.remove('pro-docked');modal.call(this);return}
- const was=front;front=this;if(was&&was!==this&&was.open)was.close();this.classList.remove('pro-max');this.classList.add('pro-docked');place(this,fresh);if(!docked.includes(this))docked.push(this);this.show();tell();
+ const was=front;front=this;if(was&&was!==this&&was.open)park(was);this.classList.remove('pro-max');this.classList.add('pro-docked');place(this,fresh);if(!docked.includes(this))docked.push(this);this.show();tell();
 };
 document.addEventListener('close',e=>{if(e.target===front){front=null;tell()}},true);
-const leave=()=>{front?.close()},shut=w=>{const i=docked.indexOf(w);if(i>=0)docked.splice(i,1);if(w.open)w.close();tell()};
+const leave=()=>{if(front)park(front)},shut=w=>{const i=docked.indexOf(w);if(i>=0)docked.splice(i,1);const busyThere=!w.open&&running(w);if(w.open)w.close();else if(busyThere)w.dispatchEvent(new Event('close'));tell()};
 const bring=w=>{if(w===front)return;const f=openers.get(w.id);f?.();if(front!==w&&!w.open)setTimeout(()=>{if(!w.open)w.showModal()},60)};
 // Called after a command: the command that opened a window brings it back later.
 const opened=f=>{if(front)openers.set(front.id,f)};
@@ -67,5 +70,5 @@ function all(){
 }
 new MutationObserver(list=>{for(const {target:w} of list)if(w.localName==='dialog'&&w.open){edges(w);if(small())place(w,fresh);else inside(w)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('resize',()=>{for(const w of document.querySelectorAll('.pro-window')){if(w.localName==='dialog'&&w.open)edges(w);inside(w)}});
-return {frame,all,icon,pin,place,small,inside,fresh,opened,leave,shut,bring,nameOf,get docked(){return docked},get front(){return front}};
+return {frame,all,icon,pin,place,small,inside,fresh,opened,leave,shut,bring,nameOf,running,get docked(){return docked},get front(){return front}};
 })();

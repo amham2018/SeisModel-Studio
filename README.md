@@ -1,4 +1,4 @@
-# SeisModel Studio 15.6.0
+# SeisModel Studio 15.7.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -38,6 +38,21 @@ The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**
 - **Settings** (right) belong to the stage or object you chose, while the sections stay in view.
 - Large tools open as **tabs** in the same window. The small panel button on a tool puts it in its own window.
 - Dark and light colours are in **View** and in **File → Preferences**.
+
+### Studies
+
+**File → Studies** opens six questions on detailed earths. Each one runs by itself, says what to look at, and collects the measured answers of its variants in a table that you can save.
+
+| Study | What it changes | What it measures |
+| --- | --- | --- |
+| Gas, oil or brine? | the fluid of every trap | brightness and reflection at the top of the traps |
+| How thin a bed can you see? | the frequency | quarter wavelength and reflections per trace |
+| Can you watch a gas field empty? | rate and survey noise | recovery, pressure and 4D change |
+| Where does the CO₂ go? | rate and time | stored mass, pressure and 4D change |
+| What hides below salt? | noise and sea surface | match of the migrated image with the ideal section |
+| How much noise does imaging remove? | the kind of noise | the same, clean and noisy |
+
+![Four frequencies on a prograding shelf, with the table of the study](docs/v10/studies.png)
 
 ### Detailed earth models
 

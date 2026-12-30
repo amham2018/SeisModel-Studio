@@ -29,6 +29,9 @@ async function start(name,plan){
   return true;
  }catch(e){say(e.message);return false}finally{for(const b of all)b.disabled=false}
 }
+{const head=document.createElement('h3'),grid=document.createElement('div');head.textContent='Studies';head.title='A question and the runs that answer it';grid.className='stGrid stStudies';
+ for(const [key,r] of Object.entries(studioStudies.studies)){const b=document.createElement('button'),cv=document.createElement('canvas'),t=document.createElement('b'),s=document.createElement('span');b.type='button';b.dataset.study=key;cv.width=240;cv.height=112;cv.dataset.earth=r.earth;cv.setAttribute('aria-hidden','true');t.textContent=r.name;s.textContent=r.text;b.append(cv,t,s);b.onclick=()=>{if(busy||studioStudies.working){say('Wait until the present run is ready.');return}box.close();studioStudies.open(key).catch(e=>{$('status').textContent=e.message})};grid.append(b)}
+ $('stGoals').append(head,grid);}
 {const head=document.createElement('h3'),grid=document.createElement('div');head.textContent='Detailed earths';grid.className='stGrid';
  for(const name of earthModels.ids){const r=earthModels.recipes[name],b=document.createElement('button'),cv=document.createElement('canvas'),t=document.createElement('b'),s=document.createElement('span');b.type='button';cv.width=240;cv.height=112;cv.dataset.earth=name;cv.setAttribute('aria-hidden','true');t.textContent=r.name;s.textContent=r.text.split('. ')[0].replace(/\.$/,'');b.append(cv,t,s);
   b.onclick=async()=>{const all=[...box.querySelectorAll('button')];for(const n of all)n.disabled=true;try{say('Building the model…');await studioEarthLibrary.build(name,{shape:size().dim==='3D'?'volume':'line',section:'psf'});box.close()}catch(e){say(e.message)}finally{for(const n of all)n.disabled=false}};grid.append(b)}

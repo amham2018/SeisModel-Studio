@@ -84,3 +84,13 @@ html[data-theme] #workspace article .pro-strip,html[data-theme] #workspace artic
 }
 /* The Lab and the other wide results use the whole centre. */
 @layer design{html:has(.studio-result-tabs button[aria-selected=true]:not([data-result=seismic])) #workspace article>.shot-section.shot-section.shot-section.shot-section{display:none!important}}
+@layer design{
+#studyCard{border-radius:3px!important;background:var(--panel)!important;border-color:var(--line3)!important}
+:is(#studyCard,#guideBar) button:not(.primary){background:var(--seg)!important;color:var(--text)!important;border:1px solid var(--line2)!important;border-radius:2px!important;font-size:12px!important;line-height:1.3!important;padding:3px 8px!important;min-height:24px!important}
+:is(#studyCard,#guideBar) button:not(.primary):hover{border-color:var(--line3)!important}#studyCard td button[aria-current]{border-left:3px solid var(--dk-done)!important}#studyCard button:disabled{opacity:.6!important}
+#studyCard table,#studyCard :is(th,td){border:0!important;background:none!important;font-size:12px!important}
+#workspace .project-source:not([hidden]){display:grid!important;gap:6px!important}#workspace .project-source[hidden]{display:none!important}
+#earthGridPanel>:is(details,p,button,div){margin:0 0 8px!important}
+}
+@layer design{.stGrid.stStudies{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))!important}}
+@layer design{.dk-tab.dk-run>button:first-child::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--dk-wait)}}
