@@ -1,4 +1,4 @@
-# SeisModel Studio 15.53.0
+# SeisModel Studio 15.54.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -266,6 +266,7 @@ The section below is the reflectivity with a Ricker pulse, in depth. Use the ear
 - **Where it starts**: the true velocity smoothed, a velocity that grows with depth, or the mean of every depth. Make it too fast or too slow on purpose.
 - **Records**: the number of shots, the largest offset, the lowest and the highest band, and noise. Without low frequencies the search can follow the wrong wiggle. The window counts how many arrivals start about half a cycle away or more.
 - **What is still wrong**, **Fit and error** and **Records** show where the velocity stays wrong, how the misfit falls, and what the records still hold.
+- **Movie** plays the steps one after another, to save as a video or a GIF.
 - **Take the result as my earth** opens the recovered velocity as a grid, for images or shots.
 
 The waves are 2D and acoustic with constant density. The gradient comes from running the wave equation backwards, and the steps are of a quasi-Newton search. The same wave equation makes and reads the records, and the water is known, so this is the best case. Real data are harder. Twice the highest frequency takes about eight times as long.

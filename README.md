@@ -43,7 +43,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 
 Full-waveform inversion in the browser. Shoot your earth, start from a smooth velocity, and watch the layers and faults come back band by band. Try fewer shots, shorter offsets, missing low frequencies or noise, and see what is lost. **Waves → Full-waveform inversion**
 
-![An earth, a smooth start, the recovered velocity and one profile](docs/v10/inversion.png)
+![The velocity comes back step by step, beside the true one](docs/v10/inversion.gif)
 
 ## Turn a picture into seismic
 

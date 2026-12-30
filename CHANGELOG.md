@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.54.0 — Inversion as a movie
+
+- **Full-waveform inversion** has a **Movie** button. It plays the velocity as it comes back, beside the true one, and saves it as a video or a GIF.
+- The same movie is in the list of **Results → Movie for a talk or post**.
+
 ## v15.53.0 — Full-waveform inversion
 
 - **Waves → Full-waveform inversion** is new. It shoots your earth, starts from a wrong velocity, and brings the layers and faults back band by band, on all cores of the processor. You see the velocity after every step.
