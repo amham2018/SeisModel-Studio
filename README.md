@@ -101,4 +101,4 @@ GitHub gives BibTeX under **Cite this repository**. **File → Share and cite** 
 
 ## Licence
 
-© 2026 Ameur Hamdane. All rights reserved. You may use the software through the hosted application. See [LICENSE](LICENSE). Published benchmark grids keep their own licences, [listed in the manual](docs/manual.md#published-benchmark-grids).
+© 2026 Ameur Hamdane. All rights reserved. You may use the software through the hosted application. See [LICENSE](LICENSE). Your models and files stay on your computer: [Privacy](https://amham2018.github.io/SeisModel-Studio/privacy.html). Published benchmark grids keep their own licences, [listed in the manual](docs/manual.md#published-benchmark-grids).

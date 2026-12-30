@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.60.0 — Privacy
+
+- **Help → Privacy**: a page that says what stays on your computer and what is sent. Models, SEG-Y files, wells and results are never uploaded. The one outside request of the program is the visit counter.
+
 ## v15.59.0 — Links to a design
 
 - A link can open the program in one design, for a post or a talk: `online.html?design=block`, or `original`, `chain`, `sheet`. The design you chose for yourself stays.
