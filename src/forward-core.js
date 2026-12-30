@@ -184,15 +184,14 @@ function enginePSF(c,o,p){
   const tstar=c.qFactor?t/c.qFactor:0,band=Math.max(.15,1-(c.freqDecay||0)/100*Math.min(1,t/tend)**(c.fxDecayPower||1)),x=e*W/Math.max(1,anchors-1);
   // A normal ray of dip a leaves the surface z·tan a updip. Dips that leave the survey are not recorded.
   const right=edge?Math.min(limit,Math.max(soft/2,Math.atan((W-x)/z))):limit,left=edge?Math.min(limit,Math.max(soft/2,Math.atan(x/z))):limit,scale=depth?v/(2*dv):1/dv,sigma=v/(4*effectFreq(c)*Math.max(.05,Math.sin(limit)))/2.355,blur=(o.blur||0)/2.355,gauss=o.kernel==='gaussian';
-  const smear=(c.psfSigma||0);
+  const smear=(c.psfSigma||0),widest=Math.max(left,right)+Math.abs(tilt),steepest=widest<1.44?Math.tan(widest)*(1+1e-9):8;
   return (kx,ky,kv,q,out)=>{
-   const kz=depth?kv:kv*2/v,kh=Math.hypot(kx,ky);if(kz<=0){out[0]=out[1]=0;return;}
-   let g=scale;const h2=kx*kx+ky*ky;if(blur)g*=Math.exp(-2*(Math.PI*blur)**2*h2);if(smear)g*=Math.exp(-2*(Math.PI*smear)**2*((kx*c.dx)**2+(ky*c.dy)**2));
+   const kz=depth?kv:kv*2/v,h2=kx*kx+ky*ky,kh=Math.sqrt(h2);if(kz<=0||!gauss&&kh>kz*steepest){out[0]=out[1]=0;return;}
+   let g=scale;if(blur)g*=Math.exp(-2*(Math.PI*blur)**2*h2);if(smear)g*=Math.exp(-2*(Math.PI*smear)**2*((kx*c.dx)**2+(ky*c.dy)**2));
    if(gauss){const w=wave.at(v*kz/2,tstar,band);g*=Math.exp(-2*(Math.PI*sigma)**2*h2);out[0]=w[0]*g;out[1]=w[1]*g;return;}
-   if(kh>kz*8){out[0]=out[1]=0;return;}
-   const k=Math.hypot(kh,kz),cos=kz/k;
+   const k=Math.sqrt(h2+kz*kz),cos=kz/k;
    // Support at −kx belongs to beds that deepen with x. Their normal rays leave towards +x.
-   const along=Math.atan2(-kx,kz)-tilt,across=Math.atan2(Math.abs(ky),kz),total=Math.hypot(along,across),lim=edge?(along>0?right:left):limit;
+   const along=Math.atan(-kx/kz)-tilt,across=ky?Math.atan(Math.abs(ky)/kz):0,total=ky?Math.sqrt(along*along+across*across):Math.abs(along),lim=edge?(along>0?right:left):limit;
    const a=engineTaper(total,lim,Math.min(soft,lim/2));if(!a){out[0]=out[1]=0;return;}
    const w=wave.at(v*k/2,tstar,band);g*=a/cos;out[0]=w[0]*g;out[1]=w[1]*g;
   };
@@ -216,7 +215,9 @@ function enginePSF(c,o,p){
  const response=key=>{
   if(basis)return surveyed(key);
   const id=[key,Nx,Ny,Nv,!!kernels,basis?p.iy0:''].join();if(store.map.has(id))return store.map.get(id);const f=filter(key),a=new Float32Array(cells),b=new Float32Array(cells);
-  for(let y=0;y<Ny;y++)for(let x=0;x<Nx;x++){if(x===Nx/2||Ny>1&&y===Ny/2)continue;const ky=wrap(y,Ny)/(Ny*hy),kx=wrap(x,Nx)/(Nx*hx);for(let k=1;k<=B;k++){f(kx,ky,k/(Nv*dv),(y*Nx+x)*Nv+k,value);const q=(k-1)*L+y*Nx+x;a[q]=value[0];b[q]=value[1];}}
+  // Without edge limits or a tilt the filter is the same for both signs of a wavenumber.
+  const even=!kernels&&!edge&&!tilt;
+  for(let y=0;y<Ny;y++)for(let x=0;x<Nx;x++){if(x===Nx/2||Ny>1&&y===Ny/2)continue;if(even&&(x>Nx/2||y>Ny/2)){const m=(y>Ny/2?Ny-y:y)*Nx+(x>Nx/2?Nx-x:x);for(let k=0;k<B;k++){const o=k*L;a[o+y*Nx+x]=a[o+m];b[o+y*Nx+x]=b[o+m];}continue;}const ky=wrap(y,Ny)/(Ny*hy),kx=wrap(x,Nx)/(Nx*hx);for(let k=1;k<=B;k++){f(kx,ky,k/(Nv*dv),(y*Nx+x)*Nv+k,value);const q=(k-1)*L+y*Nx+x;a[q]=value[0];b[q]=value[1];}}
   const out=[a,b];if(store.bytes+cells*8<=1.5e8){store.map.set(id,out);store.bytes+=cells*8;}return out;
  };
  for(const key of keys){

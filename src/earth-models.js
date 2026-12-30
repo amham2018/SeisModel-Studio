@@ -1,7 +1,7 @@
 // Detailed earth models, built as grids: rock properties follow lithology and burial, so salt can
 // overhang, thrusts can repeat beds and channels can cut older rock. Lengths are in metres.
 // make(id) returns one column-major grid of Vp, Vs, density and rock type. Pure code without page access.
-const earthModels=(()=>{
+function earthModelLibrary(){
 'use strict';
 const {exp,max,min,abs,floor,sqrt,sin,cos,PI}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,bump=(x,c,w)=>exp(-(((x-c)/w)**2)),smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const rocks=['Water','Shale','Sand','Gas sand','Oil sand','Limestone','Chalk','Marl','Dolomite','Anhydrite','Salt','Coal','Basalt','Intrusion','Basement','Slump deposit','Hydrate-bearing sediment','Gas cloud','Volcanic ash','Reef','Oceanic crust','Weathered layer','Siltstone'];
@@ -228,11 +228,23 @@ function column(e,ix,iy,vp,vs,rho,rk,at){
   let a=0,b=0,d=0;for(let n=0;n<parts;n++){cell(max(sea+.01,z+((n+.5)/parts-.5)*dz));a+=1/o[0];b+=1/o[1];d+=o[2];if(n===parts>>1)rk[i]=c.k}
   vp[i]=parts/a;vs[i]=parts/b;rho[i]=d/parts}
 }
+// The same columns first to last − 1, for a worker.
+function part(id,{size,y:at=mid},first,last){const e=Object.assign(open(id,size),{y:at}),n=(last-first)*e.nz,vp=new Float32Array(n),vs=new Float32Array(n),rho=new Float32Array(n),rk=new Uint8Array(n);for(let k=first;k<last;k++)column(e,k%e.nx,floor(k/e.nx),vp,vs,rho,rk,(k-first)*e.nz);return [vp,vs,rho,rk]}
+// Large models are shared among workers in the page. Every column is independent, so the result is the same.
+async function shared(id,e,options,into,step){
+ const count=e.nx*e.ny,threads=Math.min(8,globalThis.navigator?.hardwareConcurrency||1);if(typeof Worker==='undefined'||typeof document==='undefined'||threads<2||count*e.nz<4e5)return false;
+ const url=URL.createObjectURL(new Blob([earthModelLibrary+';const m=earthModelLibrary();self.onmessage=e=>{const [id,o,a,b]=e.data;try{const p=m.part(id,o,a,b);self.postMessage([a,p],p.map(v=>v.buffer))}catch(x){self.postMessage([x.message])}}'],{type:'text/javascript'})),block=Math.max(8,Math.ceil(count/(threads*12))),team=[];
+ try{let next=0,done=0,stopped=false;await new Promise((good,bad)=>{for(let i=0;i<threads;i++){const w=new Worker(url),give=()=>{if(stopped)return;if(next>=count){if(done>=count)good();return}w.postMessage([id,options,next,Math.min(count,next+=block)])};team.push(w);w.onerror=x=>bad(Error(x.message||'The model worker failed.'));w.onmessage=async x=>{const [a,p]=x.data;if(!p)return bad(Error(a));p.forEach((v,k)=>into[k].set(v,a*e.nz));done+=p[0].length/e.nz;give();if(step&&await step(done/count)===false){stopped=true;good()}};give()}});return stopped?null:true}
+ catch(x){return false}
+ finally{team.forEach(w=>w.terminate());URL.revokeObjectURL(url)}
+}
 async function make(id,{size,step,y:at=mid}={}){
  const e=Object.assign(open(id,size),{y:at}),n=e.nx*e.ny*e.nz,vp=new Float32Array(n),vs=new Float32Array(n),rho=new Float32Array(n),rk=new Uint8Array(n);let t=Date.now();
- for(let y=0,k=0;y<e.ny;y++)for(let x=0;x<e.nx;x++,k++){column(e,x,y,vp,vs,rho,rk,k*e.nz);if(step&&Date.now()-t>40){if(await step((k+1)/(e.nx*e.ny))===false)return null;t=Date.now()}}
+ const split=await shared(id,e,{size,y:at},[vp,vs,rho,rk],step);if(split===null)return null;
+ if(!split)for(let y=0,k=0;y<e.ny;y++)for(let x=0;x<e.nx;x++,k++){column(e,x,y,vp,vs,rho,rk,k*e.nz);if(step&&Date.now()-t>40){if(await step((k+1)/(e.nx*e.ny))===false)return null;t=Date.now()}}
  return {benchmarkId:id,name:e.rec.name,nx:e.nx,ny:e.ny,nz:e.nz,dx:e.dx,dy:e.dy,dz:e.dz,rho:2.2,values:vp,vsValues:vs,rhoValues:rho,rocks:rk};
 }
-return {recipes,ids,rocks,presets,defaults,idOf,parse,make,rock,L,W};
-})();
+return {recipes,ids,rocks,presets,defaults,idOf,parse,make,part,rock,L,W};
+}
+const earthModels=earthModelLibrary();
 if(typeof module!=='undefined')module.exports=earthModels;

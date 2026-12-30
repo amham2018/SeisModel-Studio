@@ -71,7 +71,7 @@ const studioShotLine=(()=>{
   if(await w.probe()){
    const begun=performance.now(),kind=p.elastic?'elastic':p.aniso?'aniso':'acoustic';let ran=0;
    try{for(;next<total;next++){const j=next,{model,options}=message(j),solve=q=>p.elastic?waveSolveElastic(p,model,{...q,prepare:true}):(p.aniso?waveSolveAniso:waveSolve)(p,model.vp,model.rho,{...(p.aniso?{eps:model.eps,delta:model.delta,dip:model.dip||null}:{}),...q,prepare:true}),r=await waveGPURun(kind,p,solve,[options],f=>{part[j]=f;progress(' on the GPU');},()=>{if(tell.stopped())throw Error('Cancelled');});part[j]=1;ran++;give(j,pressure(r.results[0],size(j)));}
-    w.speed(Math.max(1e7,p.cells*p.nt*ran*w.rate[w.kind(p)]/w.rate.acoustic/((performance.now()-begun)/1000)));return;}
+    w.speed(Math.max(1e7,p.cells*p.nt*ran*w.rate[w.kind(p)]/w.rate.acoustic/((performance.now()-begun)/1000)));w.keep();return;}
    catch(e){if(tell.stopped()||/unstable|non-finite/.test(e.message))throw e;}
   }
   const url=URL.createObjectURL(new Blob([waveWorkerSource()],{type:'text/javascript'})),begun=performance.now(),first=next,crew=Math.min(total-next,cpuCount());
@@ -82,7 +82,7 @@ const studioShotLine=(()=>{
    worker.onmessage=({data:m})=>{if(tell.stopped())return;if(m.error){reject(Error(m.error));return;}if(m.progress!==undefined){part[j]=m.progress;progress();return;}part[j]=1;try{give(j,pressure(m,size(j)));go();}catch(e){reject(e);}};
    go();
   })));}finally{URL.revokeObjectURL(url);}
-  w.rate[w.kind(p)]=Math.max(2,(performance.now()-begun)*1e6*crew/(p.cells*p.nt*(total-first)));
+  w.rate[w.kind(p)]=Math.max(2,(performance.now()-begun)*1e6*crew/(p.cells*p.nt*(total-first)));w.keep();
  }
  return {plan,seconds,run};
 })();

@@ -1,6 +1,8 @@
 (()=>{
  const lab=$('waveLab'),fields=['waveLine','waveFreq','waveRecord','waveSide'],shotFields=['waveX','waveSZ','waveShots','waveStep','waveRZ'];
- let result=null,job=0,workers=[],timer=0,known=null,gpuReady=false,gpuSpeed=3e9;const rate={acoustic:5,anisotropic:12,elastic:14,elasticTilt:45,elasticLossy:45,elasticTiltLossy:85,elasticPoint:60,elasticTiltPoint:90,elasticLossyPoint:120,elasticTiltLossyPoint:180},kind=p=>p.elastic?'elastic'+(p.tilt?'Tilt':'')+(p.lossy?'Lossy':'')+(p.point?'Point':''):p.aniso?'anisotropic':'acoustic';
+ let result=null,job=0,workers=[],timer=0,known=null,gpuReady=false,gpuSpeed=3e9;const rate={acoustic:5,anisotropic:12,elastic:14,elasticTilt:45,elasticLossy:45,elasticTiltLossy:85,elasticPoint:60,elasticTiltPoint:90,elasticLossyPoint:120,elasticTiltLossyPoint:180},keepSpeed=()=>{try{localStorage.setItem('seismodel.speed.v1',JSON.stringify({rate,gpuSpeed}))}catch{}},kind=p=>p.elastic?'elastic'+(p.tilt?'Tilt':'')+(p.lossy?'Lossy':'')+(p.point?'Point':''):p.aniso?'anisotropic':'acoustic';
+ // Measured on this computer in earlier runs, so the first estimate is already a good one.
+ try{const q=JSON.parse(localStorage.getItem('seismodel.speed.v1'));if(q?.gpuSpeed>1e7)gpuSpeed=q.gpuSpeed;for(const k in q?.rate)if(k in rate&&q.rate[k]>=2&&q.rate[k]<5e3)rate[k]=q.rate[k]}catch{}
  const elasticOn=()=>$('waveMode').value!=='zero'&&$('wavePhysics').value==='elastic';
  const components=[['Pressure','pressure',11],['Vertical velocity','vertical',12],['Horizontal velocity','horizontal',14]];
  const n=id=>{const el=$(id);if(!el.value||!el.checkValidity())throw Error('Check '+el.labels[0].firstChild.textContent.trim().toLowerCase()+'.');return Number(el.value);};
@@ -229,7 +231,7 @@
     go();
    })));
    if(id!==job)return;
-   if(!done)rate[kind(p)]=Math.max(2,(performance.now()-begun)*1e6*count/(p.cells*p.nt*s.runs));
+   if(!done){rate[kind(p)]=Math.max(2,(performance.now()-begun)*1e6*count/(p.cells*p.nt*s.runs));}keepSpeed();
    result={s,vp,shots,nx:p.nx,nz:p.nz};known=null;
    finish(s,shots[0].movie.length,started,(done?' / GPU':'')+note+(shots.some(r=>r.firm)?' / Edge layers were strengthened for stability'+(shots.some(r=>r.firm===2)?'. Expect some edge reflections':''):'')+(raised>5e-5?' / Epsilon raised to delta in '+fmt(100*raised,2)+'% of cells':''));
   }catch(e){if(id===job){stop();describe();status(e.message,true);}}
@@ -398,5 +400,5 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   noise(q){if(!result)return;result.noise=q?{...q,part:component()}:null;paintGather()},get noisy(){return result?.noise||null},
   film(){if(!result||result.s.plan.rays)return null;const {s,shots}=result,p=s.plan,{movie,mx,mz,step}=shots[0];return movie.length?{run:filmed,frames:movie,nx:mx,nz:mz,x0:-p.pad*p.h,dx:step*p.h,dz:step*p.hz,name:s.shots>1?'first shot':''}:null},get busy(){return running()},get state(){return result?result.s.c===D?.c?'current':'old':'none'},get zero(){return !!result?.s.zero},get elastic(){return !!result?.s.plan.elastic},panels:()=>result&&shownPanel?[shownPanel]:null,
   marks(){if(!result||result.s.zero)return null;const {shots,stations,live}=result.s.layout,i=Number($('waveShot').value)||0,at=p=>({x:p.x,z:p.z});return byReceiver()?{sources:shots.filter((_,k)=>live[k].includes(i)).map(at),receivers:[at(stations[i])]}:{sources:[at(shots[i])],receivers:live[i].map(r=>at(stations[r]))}}};
- window.studioWaveParts={extents,range,build,raySettings,runRays,rate,kind,gpu:()=>gpuReady,speed:v=>v?gpuSpeed=v:gpuSpeed,async probe(){await probe();return gpuReady;}};
+ window.studioWaveParts={keep:keepSpeed,extents,range,build,raySettings,runRays,rate,kind,gpu:()=>gpuReady,speed:v=>v?gpuSpeed=v:gpuSpeed,async probe(){await probe();return gpuReady;}};
 })();

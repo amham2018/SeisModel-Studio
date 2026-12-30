@@ -1,5 +1,15 @@
 # Changelog
 
+## v15.3.0 — Speed
+
+- **Sections of grid models are computed about six times faster** on each processor thread. The pulse is carried from sample to sample instead of being evaluated anew. Values agree with the former ones to 3 parts in 100 million.
+- **Detailed earths in 3D are built on all processor threads.** A fine volume with its section took 7 s instead of 21 s on a four-core computer.
+- **Adaptive PSF**: the filters need about an eighth of the time. The images are identical.
+- **Changes show sooner.** The live update used to wait 0.85 s after every change. It now waits half as long as the last model took, at least 0.12 s.
+- Moving through sections redraws in less than half the time.
+- Run-time estimates of the wave equation are measured on your computer and kept for the next visit.
+- The caption of a grid model gives its cells instead of the number of layers.
+
 ## v15.2.0 — Noise in the shots
 
 - **Noise in the shots** (menu **Noise**). Noise is added to every shot and carried through the migration of the line. Clean, noisy and noise-only results stand side by side, for the shot and for the image.
