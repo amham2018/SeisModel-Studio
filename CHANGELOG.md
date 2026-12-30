@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.41.0 — Where would you drill?
+
+- Chances: sixty versions of one basin with uncertain heat, source rock, seals and sands show where oil or gas is likely
+- Click the section to place a well: the chance of a find, how much oil and gas it meets, and at what depth
+- Volumes in traps for P90, P50 and P10, and a chart of what decides them, all as numbers for a spreadsheet
+- The map grows case by case while it calculates
+- Two new examples on the start page: follow oil into its traps, and where would you drill?
+
 ## v15.40.1 — Back where you were
 
 - Closing a window that was opened from another window brings you back to that one, not to the model

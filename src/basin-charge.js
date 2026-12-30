@@ -84,8 +84,28 @@ function* history(cooked,{count=0,final=null}={}){
   frames.push({to,g,full:q.full,way:q.way,pools:q.pools,made,lost,trail,trapped:q.trapped,trappedGas:q.trappedGas,ripe:q.ripe,top:q.top});since=to;yield (n+1)/steps.length}
  return {b,frames,top,H};
 }
+/* Many cases of one basin. The layers and the salt stay: seismic shows them. Heat, source, seals and the places of the sands are uncertain.
+   spread: how far a value may lie from the best guess, as a share of it. Every value takes all parts of its range once (Latin hypercube). */
+const unsure=[['flow','Heat flow'],['toc','Organic carbon'],['thick','Thickness of the source'],['seal','Strength of the seals'],['at','Age of the source rock']];
+function* chances(b,base,{cases=60,seed=1,spread={},sands=true,source=1,each=()=>{}}={}){
+ let s=(seed*2654435761+7)>>>0;const rnd=()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296},o0={...defaults,...base};
+ const draws=unsure.map(([k])=>{const a=Array.from({length:cases},(_,i)=>i);for(let i=cases-1;i>0;i--){const j=floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.map(v=>o0[k]*max(.05,1+(spread[k]||0)*(2*(v+rnd())/cases-1)))}),dry=new Set(Array.from({length:cases},(_,i)=>[rnd(),i]).sort((a,c)=>a[0]-c[0]).slice(0,round((1-clip(source,0,1))*cases)).map(v=>v[1])),out={cases:0,rows:[],oil:null,gas:null,net:null};
+ const blank=[],none=()=>{for(const own of blank.splice(0))out.rows.push({...own,none:true,made:0,trapped:0,gasShare:0,lost:0,net:new Float32Array(out.nx),best:new Float32Array(out.nx)})};if(dry.size===cases)dry.delete(0);// dry: there is no source rock
+ for(let n=0;n<cases;n++){
+  const own={...o0};if(dry.has(n)){blank.push(own);if(out.nx){none();out.cases=n+1;each(out)}yield (n+1)/cases;continue}unsure.forEach(([k],i)=>{own[k]=draws[i][n]});own.at=clip(own.at,.01,.95);const c=sands?{...b,noise:E.fields(seed*977+n*31+5),fine:E.fields(seed*613+n*17+3)}:b;let r;
+  const q=cook(c,own,{cols:61,layers:2});while(!(r=q.next()).done)yield (n+.3*r.value)/cases;const h=history(r.value,{count:b.ny>1?9:12});while(!(r=h.next()).done)yield (n+.3+.7*r.value)/cases;
+  const f=r.value.frames.at(-1),g=f.g,y=(g.ny>>1)*g.nx;if(!out.oil){Object.assign(out,{nx:g.nx,nz:g.nz,dx:g.dx,dz:g.dz,top:g.top,oil:new Uint16Array(g.nx*g.nz),gas:new Uint16Array(g.nx*g.nz)})}
+  const net=new Float32Array(g.nx),best=new Float32Array(g.nx);for(let x=0;x<g.nx;x++){let last=-9,column=0;for(let j=0;j<g.nz;j++){const v=f.full[(y+x)*g.nz+j];if(!v)continue;net[x]+=g.dz;column=j-last>2?g.dz:column+(j-last)*g.dz;last=j;best[x]=max(best[x],column);out[v===2?'gas':'oil'][x*g.nz+j]++}}
+  out.rows.push({...own,made:f.made,trapped:f.trapped,gasShare:f.trapped?f.trappedGas/f.trapped:0,lost:f.lost,net,best});none();out.cases=n+1;each(out);yield (n+1)/cases;
+ }
+ none();out.cases=cases;each(out);return out;
+}
+/* What decides: the rank correlation of every value with the volume in traps. What is left over comes from the sands and from chance. */
+function matters({rows},spread){const q={rows:rows.filter(r=>!r.none)};
+ const rank=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=[];for(let i=0;i<o.length;){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;for(let k=i;k<=j;k++)r[o[k][1]]=(i+j)/2;i=j+1}return r},y=rank(q.rows.map(r=>r.trapped)),n=y.length,mean=(n-1)/2,dot=(a,c)=>a.reduce((t,v,i)=>t+(v-mean)*(c[i]-mean),0),yy=dot(y,y);let left=1;
+ const list=unsure.filter(([k])=>spread[k]>0).map(([k,name])=>{const x=rank(q.rows.map(r=>r[k])),r=yy?dot(x,y)/Math.sqrt(dot(x,x)*yy):0;left-=r*r;return {name,r}});return [...list.sort((a,c)=>abs(c.r)-abs(a.r)),{name:'Sands and the rest',r:Math.sqrt(max(0,left)),rest:true}]}
 /* The earth with its oil and gas. Only sand changes: it has measured fluids. */
 function fill(g,full){const out={...g,values:g.values.slice(),vsValues:g.vsValues.slice(),rhoValues:g.rhoValues.slice(),rocks:g.rocks.slice()},a=[0,0,0],c=[0,0,0];for(let k=0;k<g.nx*g.ny;k++){let sea=0;while(sea<g.nz-1&&g.rocks[k*g.nz+sea]===R.Water)sea++;for(let j=sea;j<g.nz;j++){const i=k*g.nz+j;if(!full[i]||g.rocks[i]!==R.Sand)continue;const to=full[i]===2?R['Gas sand']:R['Oil sand'],d=(j+.5-sea)*g.dz;E.rock(R.Sand,d,a);E.rock(to,d,c);out.values[i]*=c[0]/a[0];out.vsValues[i]*=c[1]/a[1];out.rhoValues[i]+=c[2]-a[2];out.rocks[i]=to}}return out}
-return {defaults,cook,charge,cells,history,fill,ripen,ro,given,gassy,last,heat,hold,softness};
+return {defaults,cook,charge,cells,history,chances,matters,unsure,fill,ripen,ro,given,gassy,last,heat,hold,softness};
 })();
 if(typeof module!=='undefined')module.exports=basinCharge;

@@ -1,4 +1,4 @@
-# SeisModel Studio 15.40.1
+# SeisModel Studio 15.41.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -11,6 +11,10 @@ Build geological earth models and synthetic seismic in the browser. Nothing to i
 **Oil and gas.** A grown basin gets warm as it sinks. The program follows temperature and maturity (EASY%Ro) of every layer, lets oil and gas rise from the source rock by the easiest way, and fills the traps down to their spill point or until the seal breaks. It does so at every moment of the run: oil that was trapped starts again when its trap tilts or breaks, and a chart shows how much is in traps, how much was left behind and how much escaped. Drag the time, or save it as a movie. The gas and oil sands are then in the earth and in its seismic.
 
 ![A basin with salt, its oil and gas, the way they took, and the burial of the source rock](docs/v10/oil-and-gas.png)
+
+**Where would you drill?** Seismic shows the layers and the salt, but not the heat, the source rock, the seals or every sand. The program runs many versions of the basin and shows the chance of a find at every place, the volumes for P90, P50 and P10, and what decides them. Click the section to move the well.
+
+![The chance of oil or gas in sixty versions of one basin, the volumes and what decides them](docs/v10/chances.png)
 
 ### Start here
 
