@@ -92,7 +92,7 @@ async function importFiles(files){
 function modelLog(w,c=D?.c){
  if(!c)throw Error('Generate a model first.');const end=endOf(w),step=Math.max(.5,Math.min(5,end/5000)),raw={depth:[],velocity:[],density:[],shear:[],gamma:[]},columns=new Map();
  for(let md=0;md<=end+1e-6;md+=step){const p=spot(w,md,c);if(p.z<0||p.z>c.maxDepth||!inside(p,c))continue;const {x,y}=bin(p,c),key=y*c.nx+x;let k=columns.get(key);if(!k)columns.set(key,k=c.importGrid?{x,y}:earthColumn(c,x,y));if(!c.importGrid&&p.z<k.water)continue;
-  const q=n=>earthProperty(n,c,k,p.z);raw.depth.push(md);raw.velocity.push(q('velocity'));raw.density.push(q('density'));raw.shear.push(q('shear'));const clay=k.history?geologyHistory.material(k.history,p.z).clay:-1;raw.gamma.push(clay>=0?20+110*clay:NaN)}
+  const q=n=>earthProperty(n,c,k,p.z);raw.depth.push(md);raw.velocity.push(q('velocity'));raw.density.push(q('density'));raw.shear.push(q('shear'));const clay=k.history?geologyHistory.material(k.history,p.z).clay:c.importGrid?.rocks?({Sand:.08,'Gas sand':.08,'Oil sand':.08,Siltstone:.45,Shale:.8,Marl:.55,Limestone:.1,Chalk:.08,Dolomite:.1,Reef:.06,Salt:.02,Anhydrite:.02,Coal:.2,Basalt:.25,'Volcanic ash':.9})[earthModels.rocks[c.importGrid.rocks[(Math.min(c.importGrid.ny-1,y)*c.importGrid.nx+x)*c.importGrid.nz+Math.min(c.importGrid.nz-1,Math.floor(p.z/c.importGrid.dz))]]]??-1:-1;raw.gamma.push(clay>=0?20+110*clay:NaN)}
  if(raw.depth.length<8)throw Error('The path does not pass through the earth model. Check the position and depth.');return R.packLog(raw,'Earth model');
 }
 function saveLas(w){

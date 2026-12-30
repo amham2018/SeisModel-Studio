@@ -4,8 +4,8 @@ const studioReservoirModel=(()=>{
 const box=$('propertyWindow'),P=studioProperty,all=q=>[...box.querySelectorAll(q)],clip=(v,a,b)=>Math.max(a,Math.min(b,v)),css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),fmt=(v,d=3)=>Number(v.toPrecision(d)).toLocaleString('en-US');
 const TABS={zones:'Zone',rock:'Rock types',pore:'Porosity',fluid:'Fluid',volumes:'Volumes'},ROCK=['#d9a62a','#8aa06a','#6b7480'],NAMES=['Sand','Silty sand','Shale'],INPUTS=[...$('pmForm').querySelectorAll('input,select')],KINDS={contact:'Contact',top:'Top depth',share:'Sand share',phi:'Porosity',sw:'Saturation',factor:'Volume factor'};
 let tab='zones',owner=null,g=null,gkey='',m=null,o=null,wells=[],guides=new Map(),keep={},keepKey='',turn=0,line=null,rows=null,ranks=null,jobs=[],holding=false,yaw=-32,pitch=28,wait=0;
-const say=(t,bad)=>{$('pmStatus').textContent=t;$('pmStatus').style.color=bad?'var(--ws-danger)':''},model=()=>D&&!D.c.importGrid&&!D.c.regional?D.c:null,plan=(t,bad)=>{$('pmPlan').textContent=t;$('pmPlan').style.color=bad?'var(--ws-danger)':''};
-const why=()=>!D?'Generate a model first.':busy||liveDirty?'Wait until the model is up to date.':D.c.importGrid?'An imported grid has no beds. Unload it to use this window.':D.c.regional?'Choose Inspired models first. The regional model has its own horizons.':D.c.layers.length<2?'The model needs at least two beds.':'';
+const say=(t,bad)=>{$('pmStatus').textContent=t;$('pmStatus').style.color=bad?'var(--ws-danger)':''},E=studioReservoirEarth,model=()=>!D||D.c.regional?null:D.c.importGrid?E.from(D.c.importGrid)&&D.c.importGrid.rocks?E.view(D.c):null:D.c,plan=(t,bad)=>{$('pmPlan').textContent=t;$('pmPlan').style.color=bad?'var(--ws-danger)':''};
+const why=()=>!D?'Generate a model first.':busy||liveDirty?'Wait until the model is up to date.':D.c.importGrid&&!(E.from(D.c.importGrid)&&D.c.importGrid.rocks)?'This grid has no horizons. Open one of the detailed earth models.':D.c.importGrid&&!E.view(D.c)?'Making the horizons of this earth…':D.c.regional?'Choose Inspired models first. The regional model has its own horizons.':D.c.layers.length<2?'The model needs at least two beds.':'';
 // Everything else in the geology. A saved reservoir date belongs to older rock, so it is left out.
 const others=c=>{try{return JSON.parse(c.geoHistory||'[]').filter(a=>!['state','property'].includes(a.type))}catch{return []}},saved=c=>{try{return JSON.parse(c.geoHistory||'[]').find(a=>a.type==='property')}catch{return null}};
 const net=k=>o.clay[k]<=o.cutClay,range=()=>({shape:val('pmShape'),long:num('pmLong'),short:g.line?num('pmLong'):num('pmShort'),az:g.line?0:num('pmAz'),nugget:num('pmNug')/100});
@@ -17,7 +17,8 @@ function read(){
 const unsure=()=>({contact:num('pmU0'),top:num('pmU1'),share:num('pmU2')/100,phi:num('pmU3')/100,sw:num('pmU4')/100,factor:num('pmU5'),pattern:$('pmPattern').checked&&o.method==='Simulate'});
 const paused=()=>new Promise(r=>setTimeout(r));
 async function geometry(c,id){
- const q={layer:num('pmLayer'),last:Math.max(num('pmLayer'),num('pmLast')),size:num('pmSize'),layers:num('pmLayers'),width:num('pmWidth')},key=[JSON.stringify(q),JSON.stringify(others(c)),JSON.stringify(c.layers),c.nx,c.ny,c.dx,c.dy,c.water,c.seed].join('|');if(key===gkey&&g)return;
+ const q={layer:num('pmLayer'),last:Math.max(num('pmLayer'),num('pmLast')),size:num('pmSize'),layers:num('pmLayers'),width:num('pmWidth'),...(c.beds?{from:num('pmFrom'),to:num('pmTo')}:{})},key=[JSON.stringify(q),JSON.stringify(others(c)),JSON.stringify(c.layers),c.nx,c.ny,c.dx,c.dy,c.water,c.seed].join('|');if(key===gkey&&g)return;
+ if(c.beds){if(!(q.to>q.from))throw Error('The zone must end below its start.');g=m=null;guides.clear();plan('Following the horizons…');await paused();g=E.grid(c,q);gkey=key;keepKey='';wells=wellCells(c);return}
  g=m=null;guides.clear();const it=P.grid({...c,geoHistory:JSON.stringify(others(c))},q);let from=performance.now();
  for(;;){const r=it.next();if(r.done){g=r.value;break}if(performance.now()-from>40){plan('Following the beds, '+Math.round(100*r.value)+'%…');await paused();if(id!==turn)throw null;from=performance.now()}}
  if(!(g.mean>0))throw Error('This zone is not in the model.');gkey=key;keepKey='';wells=wellCells(c);
@@ -27,7 +28,7 @@ const read0=new WeakMap();
 function wellCells(c){
  const out=new Map();for(const w of studioWells.list){if(!w.log)continue;let l=read0.get(w.log);if(l===undefined)read0.set(w.log,l=P.logRock(studioWells.curves(w)));if(!l)continue;
   const jump=Math.max(1,Math.floor(l.length/12000));for(let i=0;i<l.length;i+=jump){const a=l[i];if(!a)continue;const p=studioWells.spot(w,a.md,c),z=p.z-c.water,lo=g.span?.[0]??(g.span=[Math.min(...g.first.filter(v=>v>=0))-5,Math.max(...g.base.filter(v=>v>=0))+5])[0];if(z<lo||z>g.span[1])continue;
-   const q=P.find(g,p.u,p.v,z);if(!q)continue;const id=P.cellOf(g,q);let s=out.get(id);if(!s)out.set(id,s={...q,well:w.name,n:[0,0,0],phi:0,m:0});s.n[a.kind]++;if(a.phi!==null){s.phi+=a.phi;s.m++}}}
+   const q=(c.beds?E.find:P.find)(g,p.u,p.v,z);if(!q)continue;const id=P.cellOf(g,q);let s=out.get(id);if(!s)out.set(id,s={...q,well:w.name,n:[0,0,0],phi:0,m:0});s.n[a.kind]++;if(a.phi!==null){s.phi+=a.phi;s.m++}}}
  return [...out.values()].map(s=>({i:s.i,j:s.j,k:s.k,well:s.well,kind:s.n.indexOf(Math.max(...s.n)),phi:s.m?s.phi/s.m:null}));
 }
 const wellNames=()=>[...new Set(wells.map(w=>w.well))];
@@ -37,7 +38,7 @@ function guide(kind){
  else{if(!D.arr)throw Error('The amplitude map needs a survey in memory.');const step=verticalStep(c),depth=c.domain==='Depth';for(let j=0;j<g.ny;j++)for(let i=0;i<g.nx;i++){const p=j*g.nx+i;if(!(g.first[p]>=0))continue;const u=(i+.5)*g.dx,v=g.line?0:(j+.5)*g.dy,at=z=>(depth?z:studioWells.modelTwt(c,{u,v},z))/step,k0=Math.floor(at(g.first[p]+c.water)),k1=Math.ceil(at(g.base[p]+c.water)),x=clip(Math.round(u/c.dx),0,c.nx-1),y=clip(Math.round(v/c.dy),0,c.ny-1),off=index(c,x,y,0)*c.ns;let s=0,n=0;for(let k=Math.max(0,k0);k<=Math.min(c.ns-1,k1);k++){s+=D.arr[off+k]**2;n++}if(n)a[p]=Math.sqrt(s/n)}}
  let s=0,n=0;for(const v of a)if(v===v){s+=v;n++}const mean=s/(n||1);s=0;for(const v of a)if(v===v)s+=(v-mean)**2;const sd=Math.sqrt(s/(n||1))||1,out=a.map(v=>v===v?clip((v-mean)/sd,-3,3):0);guides.set(kind,out);return out;
 }
-function rowsShown(){const flat=!!g?.line||!!model()&&model().ny<2;all('[data-pm]').forEach(n=>{n.hidden=n.dataset.pm!==tab});all('[data-wide]').forEach(n=>{n.hidden=flat});all('[data-flat]').forEach(n=>{n.hidden=!flat});all('[data-guide]').forEach(n=>{n.hidden=!val('pmGuide')});all('.pmGrid').forEach(n=>n.classList.toggle('pmFlat',flat));for(const b of $('pmTabs').children)b.setAttribute('aria-selected',String(b.dataset.tab===tab))}
+function rowsShown(){const flat=!!g?.line||!!model()&&model().ny<2;all('[data-pm]').forEach(n=>{n.hidden=n.dataset.pm!==tab});all('[data-wide]').forEach(n=>{n.hidden=flat});all('[data-flat]').forEach(n=>{n.hidden=!flat});all('[data-earth]').forEach(n=>{n.hidden=!model()?.beds});all('[data-guide]').forEach(n=>{n.hidden=!val('pmGuide')});all('.pmGrid').forEach(n=>n.classList.toggle('pmFlat',flat));for(const b of $('pmTabs').children)b.setAttribute('aria-selected',String(b.dataset.tab===tab))}
 const ready=on=>{for(const id of ['pmApply','pmSpace','pmCsv','pmPng','pmRun','pmDrill'])$(id).disabled=!on};
 async function refresh(){
  const id=++turn,c=model(),bad=why();rowsShown();if(bad){g=m=null;gkey='';ready(false);plan(bad);draw();return}
@@ -55,15 +56,16 @@ function notes(){
 }
 /* The model with this reservoir, as an event of the geological history. */
 function event(fluid=val('pmFluid')){
- const c=model(),e=geologyHistory.create('property',c,{layer:g.layer,last:g.last,fluid,contact:Math.max(0,o.contact),sw:num('pmSw'),transition:o.transition,cutPhi:num('pmCutPhi'),cutClay:num('pmCutClay'),sand:num('pmC0'),silt:num('pmC1'),mud:num('pmC2'),frame:val('pmFrame'),mixing:val('pmMixing'),mineral:num('pmMineral')});
+ const c=model();if(c.beds)return {p:{layer:g.layer,last:g.last,fluid,contact:Math.max(0,o.contact),sw:num('pmSw'),transition:o.transition,cutPhi:num('pmCutPhi'),cutClay:num('pmCutClay'),sand:num('pmC0'),silt:num('pmC1'),mud:num('pmC2'),frame:val('pmFrame'),mixing:val('pmMixing'),mineral:num('pmMineral')}};
+ const e=geologyHistory.create('property',c,{layer:g.layer,last:g.last,fluid,contact:Math.max(0,o.contact),sw:num('pmSw'),transition:o.transition,cutPhi:num('pmCutPhi'),cutClay:num('pmCutClay'),sand:num('pmC0'),silt:num('pmC1'),mud:num('pmC2'),frame:val('pmFrame'),mixing:val('pmMixing'),mineral:num('pmMineral')});
  e.data={...P.data(g,m),set:Object.fromEntries(INPUTS.map(n=>[n.id,n.type==='checkbox'?n.checked:n.value]))};return e;
 }
-const withModel=fluid=>{const c=model();return {...c,geoHistory:JSON.stringify([...others(c),event(fluid)])}};
+const withModel=(fluid,only=null)=>{const c=model();if(c.beds)return {...c.earth,importGrid:E.paint(c,g,m,event(fluid).p,only)};return {...c,geoHistory:JSON.stringify([...others(c),event(fluid)])}};
 /* Synthetic of the section with the fluid and with brine, in short steps. */
 async function seismic(id=turn){
  if(!m||!box.open||!['pore','fluid'].includes(tab))return;const c=model(),y=rowOf(c),key=[gkey,JSON.stringify(event().p),JSON.stringify(o.shares),o.seed,m.phi.reduce((a,b)=>a+b,0),val('pmFrame'),y].join();
  try{
-  if(line?.key!==key)line={key,made:{}};const mine=line;for(const fluid of tab==='fluid'&&o.fluid!=='None'?[o.fluid,'None']:[o.fluid]){if(mine.made[fluid])continue;const q=withModel(fluid);geologyHistory.read(q);const a=new Float32Array(q.nx*q.ns);for(let x=0;x<q.nx;x+=6){const e=Math.min(q.nx,x+6);a.set(traceBlock(q,y*q.nx+x,y*q.nx+e),x*q.ns);await paused();if(id!==turn||line!==mine||!box.open)return}mine.made[fluid]=a;mine.time??=[times(q,y,0),times(q,y,1)]}
+  if(line?.key!==key)line={key,made:{}};const mine=line;for(const fluid of tab==='fluid'&&o.fluid!=='None'?[o.fluid,'None']:[o.fluid]){if(mine.made[fluid])continue;const q=withModel(fluid,c.beds?y:null);if(!c.beds)geologyHistory.read(q);const a=new Float32Array(q.nx*q.ns);for(let x=0;x<q.nx;x+=6){const e=Math.min(q.nx,x+6);a.set(traceBlock(q,y*q.nx+x,y*q.nx+e),x*q.ns);await paused();if(id!==turn||line!==mine||!box.open)return}mine.made[fluid]=a;mine.time??=[times(q,y,0),times(q,y,1)]}
   draw();
  }catch(e){say(e.message,true)}
 }
@@ -172,12 +174,13 @@ function draw(){
 }
 
 /* Results */
-function put(space){
- if(!m||owner!==D)return;const c=model(),had=JSON.parse(c.geoHistory||'[]').some(a=>a.type==='state'),list=[...others(c),event()];if(list.length>60){say('The geology holds 60 events at most. Remove one first.',true);return}
+async function put(space){
+ if(!m||owner!==D)return;const c=model();if(c.beds){say('Writing the reservoir into the earth…');await paused();const out=withModel(val('pmFluid')).importGrid;out.size=out.values.byteLength;if(crypto.subtle)out.sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',out.values))].map(b=>b.toString(16).padStart(2,'0')).join('');say('');box.close();studioUseGrid(out);$('status').textContent='The reservoir model is in the earth. Undo takes it out.';if(space)studioSpace.open('space');return}
+ const had=JSON.parse(c.geoHistory||'[]').some(a=>a.type==='state'),list=[...others(c),event()];if(list.length>60){say('The geology holds 60 events at most. Remove one first.',true);return}
  const text=JSON.stringify(list);try{geologyHistory.read({...c,geoHistory:text})}catch(e){say(e.message,true);return}$('geoHistory').value=text;setupChanged($('geoHistory'));box.close();$('status').textContent='The reservoir model is in the earth model.'+(had?' The saved production date was removed, because it belonged to the rock before.':'')+' Remove it in the geology builder.';if(space)studioSpace.open('space');
 }
 function drill(){
- if(!m)return;const c=withModel(),end=Math.ceil(o.deep+c.water+.15*(o.deep-o.crest)+20),names=[];try{geologyHistory.read(c);
+ if(!m)return;const c=withModel(),end=Math.ceil(o.deep+c.water+.15*(o.deep-o.crest)+20),names=[];try{if(!c.importGrid)geologyHistory.read(c);
   for(const [a,b] of g.line?[[.2,0],[.42,0],[.62,0],[.85,0]]:[[.24,.68],[.47,.5],[.66,.32],[.8,.7]]){const [x,y]=studioWells.mapAt(c,a*LX(),b*LY()),w=studioWells.add({name:'Practice '+(names.length+1),x:+x.toFixed(2),y:+y.toFixed(2),td:end});studioWells.replace(w,{log:studioWells.modelLog(w,c)});names.push(w.name)}
   say('Four wells with logs of this model are in the project. Another pattern now has the same rock at the wells.');}catch(e){say(e.message,true)}
 }
@@ -193,15 +196,16 @@ function picture(){const list=all('.pmGrid canvas').filter(n=>n.checkVisibility(
 
 /* Opening */
 function fill(c){
- const L=c.layers,n=L.length,label=i=>i+(i===1?', '+(c.water?'seabed':'surface')+' to ':', '+Math.round(L[i-2][0]+c.water)+' to ')+Math.round(L[i-1][0]+c.water)+' m',old=saved(c)?.data?.set,mid=L.reduce((b,a,i)=>i&&Math.abs(a[0]-.45*L.at(-1)[0])<Math.abs(L[b][0]-.45*L.at(-1)[0])?i:b,1);
- for(const id of ['pmLayer','pmLast'])$(id).replaceChildren(...Array.from({length:n},(_,i)=>new Option('Bed '+label(i+1),i+1)));
+ const L=c.layers,n=L.length,label=i=>c.beds?E.label(c.beds,i-1).replace(/^Package /,''):i+(i===1?', '+(c.water?'seabed':'surface')+' to ':', '+Math.round(L[i-2][0]+c.water)+' to ')+Math.round(L[i-1][0]+c.water)+' m',old=saved(c)?.data?.set;let mid=L.reduce((b,a,i)=>i&&Math.abs(a[0]-.45*L.at(-1)[0])<Math.abs(L[b][0]-.45*L.at(-1)[0])?i:b,1);
+ if(c.beds){const sandy=c.beds.map((b,i)=>i&&i<n-1&&/sand|shale/.test(b.name)?[Math.abs(b.mean-.45*L.at(-1)[0])*(/sand/.test(b.name)?.5:1),i]:null).filter(Boolean).sort((p,q)=>p[0]-q[0])[0];if(sandy)mid=sandy[1]+1}
+ for(const id of ['pmLayer','pmLast'])$(id).replaceChildren(...Array.from({length:c.beds?n-1:n},(_,i)=>new Option((c.beds?'Package ':'Bed ')+label(i+(c.beds?2:1)),i+(c.beds?2:1))));
  // Rock and sizes that suit the depth and the survey. A thin bed takes its neighbours along.
- let a=mid+1,b=a;const thick=()=>L[b-1][0]-(a>1?L[a-2][0]:0);while(thick()<40&&b<n)b++;const z=(L[b-1][0]+(a>1?L[a-2][0]:0))/2,span=(c.nx-1)*c.dx,wide=(c.ny-1)*c.dy,put=(id,v)=>{$(id).value=v},size=Math.max(5,Math.round(Math.max(span/72,c.ny>1?wide/60:0)/5)*5),sand=Math.min(34,49*Math.exp(-.27*z/1000));
- put('pmLayer',a);put('pmLast',b);put('pmSize',size);put('pmLayers',clip(Math.round(thick()/4),6,c.ny>1?18:24));put('pmLong',Math.round(.3*span/10)*10||10);put('pmShort',Math.round(.12*span/10)*10||10);put('pmVert',+(thick()/5).toFixed(1));put('pmP0',sand.toFixed(1));put('pmP1',(.7*sand).toFixed(1));put('pmP2',(.35*sand).toFixed(1));put('pmContact','');put('pmSeed',1);
+ let a=mid+1,b=a;const all=()=>L[b-1][0]-(a>1?L[a-2][0]:0),share=c.beds?Math.min(100,Math.max(5,Math.round(15000/all()))):100,thick=()=>share/100*all();while(thick()<40&&b<n)b++;const z=(L[b-1][0]+(a>1?L[a-2][0]:0))/2,span=(c.nx-1)*c.dx,wide=(c.ny-1)*c.dy,put=(id,v)=>{$(id).value=v},size=Math.max(5,Math.round(Math.max(span/72,c.ny>1?wide/60:0)/5)*5),sand=Math.min(34,49*Math.exp(-.27*z/1000));
+ put('pmFrom',0);put('pmTo',share);put('pmLayer',a);put('pmLast',b);put('pmSize',size);put('pmLayers',clip(Math.round(thick()/4),6,c.ny>1?18:24));put('pmLong',Math.round(.3*span/10)*10||10);put('pmShort',Math.round(.12*span/10)*10||10);put('pmVert',+(thick()/5).toFixed(1));put('pmP0',sand.toFixed(1));put('pmP1',(.7*sand).toFixed(1));put('pmP2',(.35*sand).toFixed(1));put('pmContact','');put('pmSeed',1);
  if(old)for(const n of INPUTS)if(n.id in old){if(n.type==='checkbox')n.checked=!!old[n.id];else{const was=n.value;n.value=old[n.id];if(n.localName==='select'&&n.value!==String(old[n.id]))n.value=was}}
  $('pmLine').max=1e4;$('pmLine').value=Math.round((c.ny>1?Math.round(wide/num('pmSize')):1)/2);
 }
-function open(){if(!box.open)box.showModal();const c=model();if(c&&owner!==D&&!why()){const same=owner&&JSON.stringify([owner.c.layers,owner.c.nx,owner.c.ny,owner.c.dx,owner.c.dy])===JSON.stringify([c.layers,c.nx,c.ny,c.dx,c.dy]);owner=D;line=null;if(!same||saved(c))fill(c);clearRun();say('')}refresh()}
+function open(){if(!box.open)box.showModal();if(D?.c.importGrid&&!model()&&E.from(D.c.importGrid)){const g0=D.c.importGrid;E.horizons(g0).done.then(l=>{if(box.open&&D?.c.importGrid===g0&&l.length>1)open()}).catch(e=>say(e.message,true))}const c=model();if(c&&owner!==D&&!why()){const same=owner&&JSON.stringify([owner.c.layers,owner.c.nx,owner.c.ny,owner.c.dx,owner.c.dy])===JSON.stringify([c.layers,c.nx,c.ny,c.dx,c.dy]);owner=D;line=null;if(!same||saved(c))fill(c);clearRun();say('')}refresh()}
 for(const [k,name] of Object.entries(TABS)){const b=document.createElement('button');b.type='button';b.textContent=name;b.dataset.tab=k;b.setAttribute('role','tab');b.onclick=()=>{tab=k;rowsShown();if(m){notes();draw();seismic()}};$('pmTabs').append(b)}
 $('pmForm').onsubmit=e=>e.preventDefault();
 $('pmForm').addEventListener('input',e=>{const id=e.target.id;if(id==='pmLayer'&&num('pmLast')<num('pmLayer'))$('pmLast').value=val('pmLayer');if(id==='pmLast'&&num('pmLast')<num('pmLayer'))$('pmLayer').value=val('pmLast');if(id==='pmFluid')$('pmFactor').value={Oil:1.3,Gas:.005,'CO₂':.0035,None:1}[val('pmFluid')];later()});

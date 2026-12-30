@@ -1,4 +1,4 @@
-# SeisModel Studio 15.12.0
+# SeisModel Studio 15.13.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -101,6 +101,10 @@ A detailed earth knows the rock of every cell, and the 3D view shows each rock a
 The list also holds the **horizons**: the seabed and the top of every package of beds, calculated from the recipe itself and cut by its faults. Colour them by depth, thickness or amplitude, or choose **Amplitudes on a bed** to map the seismic along one or between two.
 
 ![Tilted fault blocks with a faulted horizon, chalk, dolomite and basement in the open corner](docs/v10/earth-horizons.png)
+
+The **Reservoir model** window works between these horizons: choose a package and the part of it that holds the reservoir, simulate rock types and porosity, set a gas, oil or CO₂ contact, and read volumes with P90, P50 and P10. **Put in the model** writes the rock into the earth for shots, migration and time-lapse.
+
+![Gas in the crests of fault blocks of a delta, with its map and the change it makes in the seismic](docs/v10/reservoir-on-earth.png)
 
 ### Figures for papers
 

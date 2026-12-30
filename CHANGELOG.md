@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.13.0 — Reservoir models in detailed earths
+
+- The Reservoir model window works on detailed earths. Zones lie between the exact horizons, follow the faults, and leave out salt and other bodies.
+- "Starts at" and "Ends at" choose the part of a package that holds the reservoir.
+- Rock types, porosity, contacts, volumes and P90 to P10 as before. "Put in the model" writes the rock into the earth in 2D and 3D, for shots, migration and time-lapse.
+- Logs read from a detailed earth now have a gamma curve.
+
 ## v15.12.0 — Horizons of detailed earths in 3D
 
 - Horizons of detailed earths in the 3D view: the seabed and the top of every package of beds, exact to a metre and cut by the faults of the model.

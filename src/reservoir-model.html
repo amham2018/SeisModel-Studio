@@ -15,7 +15,7 @@
 <dialog id="propertyWindow" aria-labelledby="pmTitle"><strong id="pmTitle">Reservoir model</strong><button type="button" id="pmClose">Close</button>
 <div class="rsMain"><form class="rsSide" id="pmForm">
 <section data-pm="zones"><h3>Zone</h3><div class="rsGrid"><label class="wide">First bed<select id="pmLayer"></select></label><label class="wide">Last bed<select id="pmLast"></select></label>
-<label>Layers of cells<input type="number" id="pmLayers" min="1" max="60" step="1" value="18"></label><label>Cell size (m)<input type="number" id="pmSize" min="1" max="5000" step="any" value="50"></label><label data-flat title="A 2D line has no width. Volumes use this one.">Width for volumes (m)<input type="number" id="pmWidth" min="1" max="1e5" step="any" value="1000"></label></div></section>
+<label>Layers of cells<input type="number" id="pmLayers" min="1" max="60" step="1" value="18"></label><label>Cell size (m)<input type="number" id="pmSize" min="1" max="5000" step="any" value="50"></label><label data-earth title="Share of the zone, counted from its top">Starts at (%)<input type="number" id="pmFrom" min="0" max="99" step="any" value="0"></label><label data-earth title="Share of the zone, counted from its top">Ends at (%)<input type="number" id="pmTo" min="1" max="100" step="any" value="100"></label><label data-flat title="A 2D line has no width. Volumes use this one.">Width for volumes (m)<input type="number" id="pmWidth" min="1" max="1e5" step="any" value="1000"></label></div></section>
 <section data-pm="rock"><h3>Rock types</h3><div class="rsGrid"><label class="wide">Method<select id="pmMethod"><option value="Simulate">Simulate the pattern</option><option value="Best estimate">Best estimate from wells</option></select></label>
 <label>Sand (%)<input type="number" id="pmS0" min="0" max="100" step="any" value="45"></label><label>Silty sand (%)<input type="number" id="pmS1" min="0" max="100" step="any" value="20"></label><label>Shale (%)<input type="number" id="pmS2" min="0" max="100" step="any" value="35"></label><label title="Each number is another pattern, as likely as the others.">Pattern number<input type="number" id="pmSeed" min="0" max="999999" step="1" value="1"></label></div>
 <button type="button" id="pmAnother">Another pattern</button>
@@ -39,4 +39,5 @@
 <div class="rsFoot"><span id="pmStatus" role="status" style="flex:1;font-size:12px"></span><button type="button" id="pmPng">Save picture</button><button type="button" id="pmCsv">Save table</button><button type="button" id="pmSpace" title="Puts the reservoir model in the earth model and opens the 3D view">3D view</button><button type="button" id="pmApply" class="primary" data-ui-role="primary" title="Every modelling method then uses this rock">Put in the model</button></div>
 </dialog>
 <script>@@SEIS_INCLUDE:src/property-model.js@@
+@@SEIS_INCLUDE:src/reservoir-earth.js@@
 @@SEIS_INCLUDE:src/reservoir-model-ui.js@@</script>
