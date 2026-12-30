@@ -33,40 +33,59 @@ function heap(){const k=[],v=[];return {get size(){return k.length},top:()=>k[0]
 /* Height of oil, in metres, that a rock holds back at depth d. */
 const hold=(r,d,seal)=>{switch(r){case R.Sand:return 1;case R.Siltstone:return 12;case R.Limestone:return 5;case R.Reef:return 2;case R.Marl:return 160*seal;case R['Slump deposit']:return 90*seal;case R.Coal:return 60*seal;case R.Shale:return seal*(25+.075*d);case R['Weathered layer']:return 1;default:return Infinity}};
 /* The oil finds the easiest way: from cell to cell, always the one that asks for the least height of oil. It climbs along the top of the sands, fills a trap down to where it spills or breaks the seal, and goes on. */
-function* charge(cooked,g){
+// to: the step at which the basin stands. since: the step up to which the oil was made before. carried: oil that was in traps then.
+function* charge(cooked,g,{to=cooked.b.nt-1,since=-1,carried=[]}={}){
  const {b,o,src}=cooked,{nx,ny,nz,dx,dz}=g,dy=ny>1?g.dy:1,plane=nx*nz,N=nx*ny*nz,rocks=g.rocks,ground=new Int32Array(nx*ny),noise=E.fields(b.o.seed*11+3),full=new Uint8Array(N),gas=new Float32Array(N),seen=new Int32Array(N),depth=new Int32Array(N),cell=dx*dy*dz,sats=.75;
  for(let c=0;c<nx*ny;c++){let j=0;while(j<nz-1&&rocks[c*nz+j]===R.Water)j++;ground[c]=j}
  const need=i=>{const c=floor(i/nz),j=i-c*nz,d=(j-ground[c]+.5)*dz,h=hold(rocks[i],d,o.seal);return h===Infinity?h:h*(1+.35*noise.n3((c%nx)*dx/420,floor(c/nx)*dy/420,j*dz/30))+(j+.5)*dz},pores=(r,d)=>r===R.Sand?.36*exp(-d/4200):r===R.Limestone||r===R.Reef?.15*exp(-d/4500):0;
  // Places where oil leaves the source: one for a few kilometres of it.
- const groups=ny>1?[12,max(3,round(12*b.o.W/b.o.L))]:[48,1],out=[],m=new Float64Array(b.nt+1),{top}=B.frame(b,b.nt-1);let made=0,madeGas=0,area=0,ripe=0;
+ const groups=ny>1?[12,max(3,round(12*b.o.W/b.o.L))]:[48,1],out=[],m=new Float64Array(b.nt+1),top=g.top??B.frame(b,to).top,ripeAt=(h,k)=>k<src?0:h.ro[k];let made=0,madeGas=0,area=0,ripe=0,before=0;
  for(let v=0;v<groups[1];v++)for(let u=0;u<groups[0];u++){
-  const X=(u+.5)/groups[0]*b.o.L,Y=ny>1?(v+.5)/groups[1]*b.o.W:0,px=X/b.o.L*(cooked.n-1),a=min(cooked.n-2,floor(px)),row=ny>1?round(Y/b.o.W*(cooked.ny-1))*cooked.n:0,p=px-a,r=last(cooked.hist[row+a])*(1-p)+last(cooked.hist[row+a+1])*p,bx=X/b.dx,by=ny>1?Y/b.dy:0,water=B.setting(b,src,bx,by)[0];
-  B.blend(b,bx,by,b.nt-1,m);const deep=top-m[src+1],laid=m[src+1]-m[src],wide=b.o.L/groups[0]*(ny>1?b.o.W/groups[1]:1);area+=wide;if(water<40||laid<.5)continue;// the source is mud of open water that is still there
+  const X=(u+.5)/groups[0]*b.o.L,Y=ny>1?(v+.5)/groups[1]*b.o.W:0,px=X/b.o.L*(cooked.n-1),a=min(cooked.n-2,floor(px)),row=ny>1?round(Y/b.o.W*(cooked.ny-1))*cooked.n:0,p=px-a,r=ripeAt(cooked.hist[row+a],to)*(1-p)+ripeAt(cooked.hist[row+a+1],to)*p,r0=since<src?0:ripeAt(cooked.hist[row+a],since)*(1-p)+ripeAt(cooked.hist[row+a+1],since)*p,bx=X/b.dx,by=ny>1?Y/b.dy:0,water=B.setting(b,src,bx,by)[0];
+  if(to<=src)continue;B.blend(b,bx,by,to,m);const deep=top-m[src+1],laid=m[src+1]-m[src],wide=b.o.L/groups[0]*(ny>1?b.o.W/groups[1]:1);area+=wide;if(water<40||laid<.5)continue;// the source is mud of open water that is still there
   // Tonnes of rock × carbon × 0.6 t of oil from a tonne of carbon, over 0.8 t/m³, less what stays behind.
-  const f=given(r),vol=wide*o.thick*2.4*o.toc/100*.6*f/.8*o.keep,w=gassy(r);if(f>.02)ripe+=wide;if(vol>0){made+=vol;madeGas+=vol*w;out.push({x:clip(round(X/dx),0,nx-1),y:ny>1?clip(round(Y/dy),0,ny-1):0,j:clip(round(deep/dz)-1,0,nz-2),vol,w,ro:r})}
+  const f=given(r),f0=given(r0),vol=wide*o.thick*2.4*o.toc/100*.6*max(0,f-f0)/.8*o.keep,w=f>f0?clip((f*gassy(r)-f0*gassy(r0))/(f-f0),0,1):0;if(f>.02)ripe+=wide;if(vol>0){made+=vol;madeGas+=vol*w;out.push({x:clip(round(X/dx),0,nx-1),y:ny>1?clip(round(Y/dy),0,ny-1):0,j:clip(round(deep/dz)-1,0,nz-2),vol,w,ro:r})}
  }
- out.sort((a,c)=>a.ro-c.ro);let lost=0,trail=0,turn=0;const way=new Uint8Array(N);
+ out.sort((a,c)=>a.ro-c.ro);
+ // Oil that was in a trap starts again from the bed that holds it: the trap may have tilted, broken or gone.
+ for(const s of carried){B.blend(b,s.x/dx/(nx-1)*(b.nx-1),ny>1?s.y/dy/(ny-1)*(b.ny-1):0,to,m);const deep=top-(m[s.layer]+(m[s.layer+1]-m[s.layer])*s.part);before+=s.vol;out.unshift({x:clip(round(s.x/dx),0,nx-1),y:ny>1?clip(round(s.y/dy),0,ny-1):0,j:clip(floor(deep/dz),0,nz-2),vol:s.vol,w:s.w,old:true})}
+ let lost=0,trail=0,turn=0,rest=0;const way=new Uint8Array(N);
  for(const s of out){
-  turn++;let vol=s.vol,at=(s.y*nx+s.x)*nz+s.j;while(at%nz>0&&need(at)===Infinity)at--;const front=heap(),path=heap();front.add(need(at),at);seen[at]=turn;let steps=0,escaped=false,level=-Infinity;
+  turn++;let vol=s.vol+rest,at=(s.y*nx+s.x)*nz+s.j;while(at%nz>0&&need(at)===Infinity)at--;const front=heap(),path=heap();front.add(need(at),at);seen[at]=turn;let steps=0,escaped=false,stop=false,level=-Infinity;
   while(front.size&&vol>0){
    const h=front.top(),i=front.take(),c=floor(i/nz),j=i-c*nz,r=rocks[i],d=(j-ground[c])*dz;if(j<=ground[c]+1){escaped=true;break}
-   way[i]=1;const room=cell*pores(r,d)*sats;if(!full[i]&&room>0){path.add(h,i);vol-=.03*room;trail+=.03*room}
+   way[i]=1;const room=cell*pores(r,d)*sats;if(!full[i]&&room>0){path.add(h,i);if(!s.old){const v=min(vol,.03*room);vol-=v;trail+=v}}
    // Going down again means that the oil backs up: everything below the way that is now under pressure fills.
-   level=h;while(path.size&&path.top()<h&&vol>0){const q=path.take(),e=q%nz,f=floor(q/nz),v=cell*pores(rocks[q],(e-ground[f])*dz)*sats;full[q]=1;gas[q]=s.w;vol-=v}
+   level=h;while(path.size&&path.top()<h&&vol>0){const q=path.take(),e=q%nz,f=floor(q/nz),v=cell*pores(rocks[q],(e-ground[f])*dz)*sats;if(vol<v/2){stop=true;break}full[q]=1;gas[q]=s.w;vol-=v}if(stop)break;
    const x=c%nx,y=floor(c/nx),go=n=>{if(seen[n]!==turn){seen[n]=turn;const q=need(n);if(q<Infinity)front.add(q,n)}};if(j>0)go(i-1);if(j<nz-1)go(i+1);if(x>0)go(i-nz);if(x<nx-1)go(i+nz);if(y>0)go(i-plane);if(y<ny-1)go(i+plane);
    if(++steps%4096===0)yield turn/(out.length+1);if(steps>6e5)break;
   }
-  if(escaped)lost+=vol;else if(vol>0)lost+=vol;yield turn/(out.length+1);
+  // Less than half a cell goes to the next source, so that nothing is made or lost by the size of the cells.
+  rest=0;if(escaped||vol>0&&!stop)lost+=vol;else rest=vol;yield turn/(out.length+1);
  }
  /* Pools: cells that touch. The gas of a pool lies on top. Beds one cell apart belong together. */
  const pool=new Int32Array(N).fill(-1),pools=[];let trapped=0,trappedGas=0;
  for(let i=0;i<N;i++){if(!full[i]||pool[i]>=0)continue;const id=pools.length,list=[i];pool[i]=id;let vol=0,g0=0;for(let q=0;q<list.length;q++){const k=list[q],c=floor(k/nz),j=k-c*nz,x=c%nx,y=floor(c/nx),v=cell*pores(rocks[k],(j-ground[c])*dz)*sats;vol+=v;g0+=v*gas[k];for(const n of [j?k-1:-1,j<nz-1?k+1:-1,x?k-nz:-1,x<nx-1?k+nz:-1,y?k-plane:-1,y<ny-1?k+plane:-1])if(n>=0&&full[n]&&pool[n]<0){pool[n]=id;list.push(n)}}
   list.sort((a,c)=>a%nz-c%nz);let up=g0;for(const k of list){const c=floor(k/nz),v=cell*pores(rocks[k],(k-c*nz-ground[c])*dz)*sats;full[k]=up>v/2?2:1;up-=v}
-  const first=list[0],end=list.at(-1),c=floor(first/nz);trapped+=vol;trappedGas+=g0;pools.push({vol,gas:g0/vol,cells:list.length,x:(c%nx)*dx,y:floor(c/nx)*dy,top:(first%nz-ground[c])*dz,height:(end%nz-first%nz+1)*dz})}
- pools.sort((a,c)=>c.vol-a.vol);return {full,way,pools,sources:out,made,madeGas,trapped,trappedGas,lost,trail,ripe:area?ripe/area:0};
+  const first=list[0],end=list.at(-1),c=floor(first/nz);trapped+=vol;trappedGas+=g0;pools.push({vol,gas:g0/vol,cells:list.length,x:(c%nx)*dx,y:floor(c/nx)*dy,top:(first%nz-ground[c])*dz,height:(end%nz-first%nz+1)*dz,first,end,list})}
+ pools.sort((a,c)=>c.vol-a.vol);return {full,way,pools,sources:out,made,madeGas,before,rest,top,trapped,trappedGas,lost,trail,ripe:area?ripe/area:0};
+}
+/* The rocks after step 'to', on cells that stay in place while the ground sinks. */
+function cells(b,to,{nx,ny,dz,nz,top}){const rocks=new Uint8Array(nx*ny*nz),layers=new Int16Array(rocks.length),m=new Float64Array(b.nt+1);for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const at=(y*nx+x)*nz,r=rocks.subarray(at,at+nz),l=layers.subarray(at,at+nz),ground=B.fill(b,x/(nx-1)*(b.nx-1),ny>1?y/(ny-1)*(b.ny-1):0,to,top,dz,nz,m,r,l);for(let j=0;j<nz&&l[j]<0&&l[j]!==-3;j++)r[j]=R.Water}return {nx,ny,nz,dz,dx:b.o.L/(nx-1),dy:ny>1?b.o.W/(ny-1):b.o.L/(nx-1),rocks,layers,top}}
+/* Oil and gas through time. At every moment the new oil of the source and the oil that was already trapped find their way again in the basin as it stands. */
+// final: the cells of the finished earth, for the last moment.
+function* history(cooked,{count=0,final=null}={}){
+ const {b,src}=cooked,flat=b.ny<2;count=count||(flat?36:16);const first=clip(src+1,0,b.nt-1),steps=[...new Set(Array.from({length:count},(_,k)=>round(first+(b.nt-1-first)*k/(count-1))))],nx=flat?321:65,ny=flat?1:max(9,round((nx-1)*b.o.W/b.o.L)+1);
+ let top=-Infinity,base=Infinity;for(const k of steps){const f=B.frame(b,k);top=max(top,f.top);base=min(base,f.base)}const H=top-base+60,nz=flat?300:110,dz=H/nz,frames=[],m=new Float64Array(b.nt+1);let since=-1,carried=[],made=0,lost=0,trail=0;
+ for(let n=0;n<steps.length;n++){const to=steps[n],end=n===steps.length-1,g=end&&final||cells(b,to,{nx,ny,dz,nz,top}),c=charge(cooked,g,{to,since,carried});let r;while(!(r=c.next()).done)yield (n+min(1,r.value))/steps.length;const q=r.value;made+=q.made;lost+=q.lost;trail+=q.trail;
+  if(!end)carried=q.pools.map(p=>{// from the lowest cell of the pool that lies in a layer
+   let i=p.list.findLast(v=>g.layers[v]>=0)??p.end;const col=floor(i/nz),x=(col%nx)*g.dx,y=floor(col/nx)*g.dy,layer=max(0,g.layers[i]);B.blend(b,x/b.dx,ny>1?y/b.dy:0,to,m);const e=top-(i%nz+.5)*dz,h=m[layer+1]-m[layer];return {x,y,layer,part:h>.01?clip((e-m[layer])/h,0,1):.5,vol:p.vol,w:p.gas}}).reverse();
+  trail+=q.rest;for(const p of q.pools)delete p.list;
+  frames.push({to,g,full:q.full,way:q.way,pools:q.pools,made,lost,trail,trapped:q.trapped,trappedGas:q.trappedGas,ripe:q.ripe,top:q.top});since=to;yield (n+1)/steps.length}
+ return {b,frames,top,H};
 }
 /* The earth with its oil and gas. Only sand changes: it has measured fluids. */
 function fill(g,full){const out={...g,values:g.values.slice(),vsValues:g.vsValues.slice(),rhoValues:g.rhoValues.slice(),rocks:g.rocks.slice()},a=[0,0,0],c=[0,0,0];for(let k=0;k<g.nx*g.ny;k++){let sea=0;while(sea<g.nz-1&&g.rocks[k*g.nz+sea]===R.Water)sea++;for(let j=sea;j<g.nz;j++){const i=k*g.nz+j;if(!full[i]||g.rocks[i]!==R.Sand)continue;const to=full[i]===2?R['Gas sand']:R['Oil sand'],d=(j+.5-sea)*g.dz;E.rock(R.Sand,d,a);E.rock(to,d,c);out.values[i]*=c[0]/a[0];out.vsValues[i]*=c[1]/a[1];out.rhoValues[i]+=c[2]-a[2];out.rocks[i]=to}}return out}
-return {defaults,cook,charge,fill,ripen,ro,given,gassy,last,heat,hold,softness};
+return {defaults,cook,charge,cells,history,fill,ripen,ro,given,gassy,last,heat,hold,softness};
 })();
 if(typeof module!=='undefined')module.exports=basinCharge;

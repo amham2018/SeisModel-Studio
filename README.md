@@ -1,4 +1,4 @@
-# SeisModel Studio 15.39.1
+# SeisModel Studio 15.40.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -6,11 +6,11 @@ Build geological earth models and synthetic seismic in the browser. Nothing to i
 
 ![Sediment sinks into a layer of salt, and the salt rises between the minibasins](docs/v10/moving-salt.gif)
 
-**Oil and gas.** A grown basin gets warm as it sinks. The program follows temperature and maturity (EASY%Ro) of every layer, lets oil and gas rise from the source rock by the easiest way, and fills the traps down to their spill point or until the seal breaks. The gas and oil sands are then in the earth and in its seismic.
+*Salt flows away under its load. Nothing here is drawn: the minibasins and walls grow by themselves.*
+
+**Oil and gas.** A grown basin gets warm as it sinks. The program follows temperature and maturity (EASY%Ro) of every layer, lets oil and gas rise from the source rock by the easiest way, and fills the traps down to their spill point or until the seal breaks. It does so at every moment of the run: oil that was trapped starts again when its trap tilts or breaks, and a chart shows how much is in traps, how much was left behind and how much escaped. Drag the time, or save it as a movie. The gas and oil sands are then in the earth and in its seismic.
 
 ![A basin with salt, its oil and gas, the way they took, and the burial of the source rock](docs/v10/oil-and-gas.png)
-
-*Salt flows away under its load. Nothing here is drawn: the minibasins and walls grow by themselves.*
 
 ### Start here
 

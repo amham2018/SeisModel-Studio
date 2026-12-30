@@ -1,5 +1,14 @@
 # Changelog
 
+## v15.40.0 — Traps that fill
+
+- Oil and gas through time: drag the time or press Play, and watch the source rock give oil, the oil climb and the traps fill
+- Oil that is already in a trap starts again when the trap tilts, breaks or is buried, so what is there today depends on the whole history
+- A chart shows how much oil and gas is in traps, how much was left behind and how much escaped, and the movie window can save it all as a video or GIF
+- Sands of grown basins are now beds that reach for kilometres and follow the sea level: sand while the sea is low, mud and coal while it is high
+- When a grown basin is full, the river carries the rest out to sea instead of piling it up
+- A better example basin: a row of traps over moving salt
+
 ## v15.39.1 — Panels in their place
 
 - The settings panel between the two plots no longer slides under the earth model

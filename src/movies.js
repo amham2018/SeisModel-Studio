@@ -3,7 +3,7 @@ const studioMovies=(()=>{
 'use strict';
 const K=studioKit,F=K.field,SIZES={wide:[960,540],square:[540,540],tall:[540,675]};let film=null,at=0,playing=0,job=0,typed=false;
 const W=K.dialog({id:'moviesWindow',title:'Movie for a talk or post',
- side:F.head('Movie')+F.grid(F.choice('mvScene','What it shows',[['waves','Waves through the earth'],['bands','From low to high frequency'],['lines','Through the volume'],['basin','A basin that fills'],['block','A basin that fills, in 3D']],{wide:true}))+F.note('mvNote')+
+ side:F.head('Movie')+F.grid(F.choice('mvScene','What it shows',[['waves','Waves through the earth'],['bands','From low to high frequency'],['lines','Through the volume'],['basin','A basin that fills'],['block','A basin that fills, in 3D'],['oil','Oil and gas on their way']],{wide:true}))+F.note('mvNote')+
   F.head('Words')+F.grid(F.text('mvTitle','Title','',{wide:true,max:70}),F.text('mvBy','Name or company','',{wide:true,max:70}),F.tick('mvLink','Name the program',true,{wide:true}))+
   F.head('Picture')+F.grid(F.choice('mvShape','Shape',[['wide','Wide, 1920 × 1080'],['square','Square, 1080 × 1080'],['tall','Tall, 1080 × 1350']],{wide:true}),F.choice('mvLook','Colours',[['screen','As on the screen'],['paper','White']]),F.number('mvRate','Pictures per second',12,{min:4,max:30,step:1})),
  view:F.button('mvPlay','Play')+F.slide('mvAt','Picture',{min:0,max:1,value:0}),main:'<div class="skPair skOne mvStage"><canvas id="mvView" role="img" aria-label="Picture of the movie"></canvas></div>',
@@ -39,6 +39,9 @@ const scenes={
  },
  async basin(){
   const b=need(window.studioBasin?.run,'Grow a basin first: Earth › Basin through time.'),n=Math.min(110,b.nt),step=k=>Math.round((k+1)*b.nt/n)-1;return {title:$('btKind').selectedOptions[0].textContent,count:n,line:k=>((step(k)+1)*b.dt/1000).toFixed(2)+' million years',stack:true,panels:[[(cv,k)=>studioBasin.section(cv,step(k)),.7],[(cv,k)=>studioBasin.sea(cv,step(k)),.3]]};
+ },
+ async oil(){
+  const b=need(window.studioBasin?.made?.past&&studioBasin.run,'Calculate oil and gas first: Earth › Basin through time › Oil and gas.'),n=Math.min(110,b.nt),step=k=>Math.round((k+1)*b.nt/n)-1;return {title:$('btKind').selectedOptions[0].textContent,count:n,line:k=>((step(k)+1)*b.dt/1000).toFixed(1)+' million years',stack:true,panels:[[(cv,k)=>studioBasin.oil(cv,step(k)),.68],[(cv,k)=>studioBasin.books(cv,step(k)),.32]]};
  },
  async block(){
   const b=need(window.studioBasin?.run?.ny>1&&studioBasin.run,'Grow a volume first: Earth › Basin through time › 3D block.'),n=Math.min(110,b.nt),step=k=>Math.round((k+1)*b.nt/n)-1;return {title:$('btKind').selectedOptions[0].textContent,count:n,line:k=>((step(k)+1)*b.dt/1000).toFixed(2)+' million years',stack:true,panels:[[(cv,k)=>studioBasin.block(cv,step(k),-14+28*k/n),.7],[(cv,k)=>studioBasin.sea(cv,step(k)),.3]]};

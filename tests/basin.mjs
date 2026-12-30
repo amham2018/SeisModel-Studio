@@ -37,6 +37,10 @@ for(const [name,recipe] of Object.entries(B.recipes)){
  for(let i=0;i<g.nx;i++){let was=0;for(let j=0;j<g.nz;j++){const k=i*g.nz+j,f=c.full[k];if(f)assert(![E.rocks.indexOf('Shale'),E.rocks.indexOf('Salt')].includes(g.rocks[k]))}}
  const big=c.pools.find(p=>p.gas>.2&&p.gas<.8&&p.cells>20);assert(big);const f=C.fill(g,c.full);let gas=0,oil=0;for(let k=0;k<f.rocks.length;k++){if(f.rocks[k]!==g.rocks[k]){assert.equal(g.rocks[k],S);if(E.rocks[f.rocks[k]]==='Gas sand'){gas++;assert(f.values[k]*f.rhoValues[k]<g.values[k]*g.rhoValues[k],'Gas makes sand softer')}else oil++}}assert(gas>30&&oil>30,gas+' '+oil);
  for(const h of q.hist)for(let k=q.src+1;k<h.ro.length;k++)assert(h.ro[k]>=h.ro[k-1]-1e-6,'Maturity never goes back')}
+// Oil and gas through time: the books balance at every moment, and nothing comes back that has escaped.
+{const {o,charge}=B.recipes.oil;for(const W of [0,20000]){const b=end(B.grow({...o,W})),q=end(C.cook(b,charge)),g=W?null:end(B.earth(b)),h=end(C.history(q,{count:14,final:g})),end0=h.frames.at(-1),today=g&&end(C.charge(q,g));let was=null;
+ for(const f of h.frames){assert(Math.abs(f.trapped+f.lost+f.trail-f.made)<=.01*end0.made,'Books at step '+f.to);if(was){assert(f.made>=was.made&&f.lost>=was.lost-1e-3*end0.made&&f.trail>=was.trail-1e-2*end0.made)}was=f}
+ assert.equal(end0.to,b.nt-1);assert(end0.trapped>.2*end0.made&&end0.trapped<end0.made);if(g){assert.equal(end0.g,g);near(end0.made,today.made,.01,'The same source')}}}
 // A GIF has its header, size, pictures and end, and its table holds the colours that were drawn.
 {const w=40,h=30,frame=k=>{const d=new Uint8ClampedArray(4*w*h);for(let i=0;i<w*h;i++)d.set(i%w<k*4?[200,30,20,255]:[20,60,180,255],4*i);return d},parts=await gif.make({w,h,count:5,delay:8,get:frame,tell:async()=>true}),all=Buffer.concat(parts.map(p=>Buffer.from(p)));
  assert.equal(all.toString('latin1',0,6),'GIF89a');assert.equal(all.readUInt16LE(6),w);assert.equal(all.readUInt16LE(8),h);assert.equal(all.at(-1),0x3b);let count=0;for(let i=0;i<all.length-3;i++)if(all[i]===0x21&&all[i+1]===0xf9&&all[i+2]===4)count++;assert.equal(count,5);assert(all.includes(Buffer.from('NETSCAPE2.0')),'It repeats')}

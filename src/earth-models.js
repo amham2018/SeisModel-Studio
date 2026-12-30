@@ -87,7 +87,7 @@ const recipes={
  reef:{name:'Carbonate platform',text:'Little mud, clear warm water. Limestone keeps up with the sea and builds a steep edge.',o:{supply:.12,edge:.42,sand:.3,carbonate:180,a1:22,p1:900,a2:8,p2:220,deep:500,land:8,sag0:40,sag1:55,time:6000}},
  mixed:{name:'Reefs, then a delta',text:'A platform grows while the river is weak, and is buried when the delta arrives.',o:{supply:2.6,edge:.42,late:.5,carbonate:160,a1:30,p1:1000,deep:500,land:0,sag0:35,sag1:60,time:6000}},
  salt:{name:'Minibasins on moving salt',text:'Sediment presses on a thick layer of salt. The salt flows from under it and rises beside it, so minibasins sink and walls and stocks of salt grow between them.',o:{salt:1100,flow:1,supply:6,time:7000,deep:900,edge:.05,sag0:30,sag1:60,a1:45,p1:1100,a2:15,p2:300,sand:.4}},
- oil:{name:'Oil and gas beside salt',text:'Forty-five million years of burial. A source rock near the base gets hot enough for oil and gas, which rise along the sands and collect beside the salt.',o:{L:60000,time:45000,supply:4.5,edge:.06,sand:.55,land:-10,deep:1300,sag0:20,sag1:95,a1:120,p1:11000,a2:30,p2:1600,salt:1000,flow:.2,seed:6},charge:{toc:6,thick:150,seal:1.4}}
+ oil:{name:'Oil and gas beside salt',text:'Forty-five million years of burial. A source rock near the base gets hot enough for oil and gas, which rise along the sands and collect above and beside the salt.',o:{L:60000,time:45000,supply:6,edge:.06,sand:.3,land:-10,deep:1300,sag0:20,sag1:80,a1:30,p1:14000,a2:30,p2:1600,rise:150,salt:1300,flow:.15,seed:41},charge:{toc:6,thick:150,seal:1.4}}
 };
 const sea=(o,t)=>o.rise*t/o.time+o.a1/2*sin(2*PI*t/o.p1)+o.a2/2*sin(2*PI*t/o.p2+1.3);
 // Solves (1 + Σ) z = d along one line of n nodes with conductances g between them.
@@ -123,6 +123,8 @@ function* grow(options){
   for(let a=0;a<subs;a++){if(o.carbonate)for(let i=0;i<n;i++)if(hard[i]&&z[i]-was[i]>.05)hard[i]=0;
    const Sa=sea(o,k*dt+(a+.5)*ds);for(let i=0;i<n;i++){const w=Sa-z[i];K[i]=w<0?KL:KS+(KL*.25-KS)*exp(-w/wave)}
    for(let y=0;y<ny;y++){const at=y*nx;for(let x=0;x<nx-1;x++)g[x]=between(at+x,at+x+1)*ds/dx/dx;z[at]+=flow*q[y]*ds/dx;line(z,at,1,nx,g,c,d)}brought+=flow*ds*(ny>1?ny:1);
+   // When the basin is full, the river carries the rest out to sea.
+   for(let y=0;y<ny;y++){const i=y*nx+nx-1,v=z[i]-Sa;if(v>0){z[i]=Sa;brought-=v*dx}}
    // Water runs to the sea, so along the coast sediment spreads far less than across it. That lets a river build a lobe.
    if(ny>1)for(let x=0;x<nx;x++){for(let y=0;y<ny-1;y++)g[y]=.04*between(y*nx+x,(y+1)*nx+x)*ds/dy/dy;line(z,x,nx,ny,g,c,d)}
   }
@@ -146,11 +148,12 @@ function* grow(options){
 }
 // The rock of layer k at a place X, Y (m), from water depth, seaward slope and the share of limestone.
 function facies(b,k,X,Y,deep,slope,lime,up=0){
- const {o}=b,low=b.lows[k],here=b.noise.n3(X/1500,Y/1500,k*1.7+up/16),fine=b.fine.n3(X/700,Y/700,k*2.3+up/9);
+ const {o}=b,low=b.lows[k],here=b.noise.n3(X/5200,Y/2600,k*.63+up/40),fine=b.fine.n3(X/2300,Y/1500,k*.9+up/22);
  if(lime>.5)return deep>30?R.Marl:slope>.008&&deep<22||deep<7&&fine>.25?R.Reef:R.Limestone;
- if(deep<=0)return here<-.62+1.1*o.sand?R.Sand:deep>-2.5&&fine>.55?R.Coal:fine>.1?R.Siltstone:R.Shale;
- if(deep<11)return fine<-.55+2.2*o.sand?R.Sand:R.Siltstone;
- if(deep<32)return fine<-.95+1.1*o.sand?R.Sand:R.Siltstone;
+ // On land the rivers leave sand while the sea is low, and mud and coal while it is high.
+ if(deep<=0)return here+.25*fine<-.62+1.1*o.sand+.5*low?R.Sand:deep>-2.5&&fine>.55?R.Coal:fine>.1?R.Siltstone:R.Shale;
+ if(deep<11)return fine<-.55+2.2*o.sand+.3*low?R.Sand:R.Siltstone;
+ if(deep<32)return fine<-.95+1.1*o.sand+.3*low?R.Sand:R.Siltstone;
  if(deep<95)return fine>.35?R.Siltstone:R.Shale;
  if(slope>.012)return low>.35&&here>.5?R['Slump deposit']:fine>.6?R.Siltstone:R.Shale;
  return low>-.1&&here<-.75+1.3*o.sand*(1+low)?R.Sand:fine>.45?R.Siltstone:lime>.25?R.Marl:R.Shale;
