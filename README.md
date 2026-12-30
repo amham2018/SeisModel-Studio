@@ -1,4 +1,4 @@
-# SeisModel Studio 15.28.0
+# SeisModel Studio 15.29.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -173,7 +173,7 @@ The **Reservoir model** window works between these horizons: choose a package an
 
 ### Kind of data
 
-**Noise › Kind of data** gives a section the character of a real survey in one step: modern broadband marine, a marine line of the 1980s, shallow water, deep water below salt, ocean-bottom nodes, desert land, a mountain front, a sparker site survey, or old surveys merged. Each picture in the list is your own model. The window measures every effect on the model first, so noise and multiples come out as a share of its signal, and frequencies and tow depths follow the scale of the earth. Every setting stays open for editing in the Waves and Noise stages.
+**Noise › Kind of data** gives a section the character of a real survey in one step: modern broadband marine, a marine line of the 1980s, shallow water, deep water below salt, ocean-bottom nodes, desert land, a mountain front, a sparker site survey, or old surveys merged. Each picture in the list is your own model. The window measures every effect on the model first, so noise and multiples come out as a share of its signal, and frequencies and tow depths follow the scale of the earth. Every setting stays open for editing in the Waves and Noise stages. **Results › Training data** can give every model a random kind of survey, so that a network does not learn one wavelet and one noise.
 
 ![Your model as ten kinds of survey, with the clean section beside a marine line of the 1980s](docs/v10/kind-of-data.png)
 

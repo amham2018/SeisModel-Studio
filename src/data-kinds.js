@@ -1,7 +1,7 @@
 /* Kind of data: gives a section the character of a real survey in one step. Every setting stays open for editing afterwards. */
 const studioDataKinds=(()=>{
 'use strict';
-const K=studioKit,F=K.field,look=studioLook(()=>W.redraw(),{name:'Palette'});
+const K=studioKit,T=studioTraining,F=K.field,look=studioLook(()=>W.redraw(),{name:'Palette'});
 // f: factor on the frequency of the earth. set: fixed settings. add: amounts that follow the strength. share: strength of an effect as a share of the signal, set by a measurement on the model. deep: depths in metres for a 25 Hz survey, smaller at higher frequency.
 const marine={srcArray:'On',srcFilter:'On'},kinds=[
  ['clean','Clean synthetic','The wavelet and nothing else.',{}],
@@ -25,7 +25,7 @@ function gauge(c){
  let m=gauges.get(c);if(m)return m;m={};gauges.set(c,m);const n=24,f=base(c),clean={...c,modelMethod:'convolution',angleStack:'Off',...off,freq:f},at=Array.from({length:n},(_,i)=>Math.round((i+.5)/n*(c.nx-1))),a=at.map(i=>traceBlock(clean,i,i+1));let s=0,k=0;for(const t of a)for(const v of t)if(v){s+=v*v;k++}s=Math.sqrt(s/(k||1));
  for(const q of shared){const w={...clean,[q]:20};let e=0;at.forEach((i,j)=>{const t=traceBlock(w,i,i+1);for(let z=0;z<t.length;z++)e+=(t[z]-a[j][z])**2});e=Math.sqrt(e/(n*c.ns));m[q]=e>1e-9*s?20*s/e:0}return m;
 }
-function patch(key,strength,c){const k=kinds.find(q=>q[0]===key)[3],s=strength/100,f=Number((base(c)*(k.f||1)).toPrecision(3)),small=Math.min(1,25/f),p={...off,freq:f,...k.set};for(const [q,v] of Object.entries(k.add||{}))p[q]=Number((q==='staticJitter'||q==='geoLineMistie'?v*s*small:v*s).toFixed(2));for(const [q,v] of Object.entries(k.share||{}))p[q]=Number(Math.min(100,v*s*(gauge(c)[q]||0)).toFixed(2));for(const [q,v] of Object.entries(k.deep||{}))p[q]=Number(Math.max(.5,v*small).toFixed(2));if(p.srcFilter==='On'){p.srcLowCut=Number(Math.max(1,f*.12).toFixed(1));p.srcHighCut=Math.round(f*(key==='old'?2.2:3.2))}if(p.staticJitter||p.geoLineMistie)for(const q of ['staticJitter','geoLineMistie'])if(q in p)p[q]=Math.round(p[q]*10)/10;return p}
+function patch(key,strength,c,freq){const k=kinds.find(q=>q[0]===key)[3],s=strength/100,f=Number((freq||base(c)*(k.f||1)).toPrecision(3)),small=Math.min(1,25/f),p={...off,freq:f,...k.set};for(const [q,v] of Object.entries(k.add||{}))p[q]=Number((q==='staticJitter'||q==='geoLineMistie'?v*s*small:v*s).toFixed(2));for(const [q,v] of Object.entries(k.share||{}))p[q]=Number(Math.min(100,v*s*(gauge(c)[q]||0)).toFixed(2));for(const [q,v] of Object.entries(k.deep||{}))p[q]=Number(Math.max(.5,v*small).toFixed(2));if(p.srcFilter==='On'){p.srcLowCut=Number(Math.max(1,f*.12).toFixed(1));p.srcHighCut=Math.round(f*(key==='old'?2.2:3.2))}if(p.staticJitter||p.geoLineMistie)for(const q of ['staticJitter','geoLineMistie'])if(q in p)p[q]=Math.round(p[q]*10)/10;return p}
 const W=K.dialog({id:'kindsWindow',title:'Kind of data',
  side:F.head('Make the section look like')+'<div id="dkList" class="dkKinds" role="listbox" aria-label="Kinds of data"></div>',
  view:F.slide('dkStrength','Strength (%)',{min:20,max:200,step:10,value:100}),
@@ -56,6 +56,8 @@ let wait=0;W.hooks.input=e=>{if(e.target.id==='dkStrength'){W.redraw();clearTime
 for(const id of ['dkClean','dkKind'])studioDisplays.add('#'+id,{name:'Kind of data',fields:look.fields});
 async function use(key=picked,strength=Number($('dkStrength').value)){if(why())throw Error(why());const p=patch(key,strength,D.c);job++;W.say('Changing the model…');await K.apply(p);W.say(kinds.find(q=>q[0]===key)[1]+' is in the model. The Noise stage shows every setting.');return p}
 W.click('dkApply',async()=>{await use();W.close()});
-return {open:W.open,use,patch,kinds:kinds.map(k=>k.slice(0,3)),box:W.box};
+// A kind for one training model. The seed settles it, and a frequency that already varies is kept.
+function random(c,seed){const R=T.random(seed^0x51ed27),k=kinds[1+Math.floor(R()*(kinds.length-1))],own=(k[3].f||1)*c.freq,set=patch(k[0],50+80*R(),c,own*(.9+.2*R()));return {name:k[1],set}}
+return {open:W.open,use,patch,random,kinds:kinds.map(k=>k.slice(0,3)),box:W.box};
 })();
 window.studioDataKinds=studioDataKinds;

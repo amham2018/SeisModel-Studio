@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.29.0 — Training data like real surveys
+
+- Training data: every model can take the character of a random kind of survey, at a strength that varies. The clean partner and the labels stay exact.
+- The kind is on each example and in the metadata and index of the dataset.
+
 ## v15.28.0 — Kind of data
 
 - New window, Kind of data: one click makes your section look like modern broadband marine, a 1980s marine line, shallow water, deep water below salt, ocean-bottom nodes, desert land, a mountain front, a sparker site survey or old surveys merged.
