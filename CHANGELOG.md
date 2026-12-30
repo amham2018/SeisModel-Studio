@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.21.0 — Studies for storage, wind and minerals
+
+- Three new studies on the detailed earths: how small a CO₂ plume repeat surveys can see, which source a wind site needs, and whether seismic can find ore.
+- The New model window has a group for storage, heat, wind and mineral earths.
+- Peak frequency up to 600 Hz for shallow, high-resolution models.
+
 ## v15.20.0 — Borehole seismic
 
 - New window: Borehole seismic (Waves menu). Shots at the surface into a well (VSP), explosions in the rock, shots down a second well, and slip on a fault for microseismic events.

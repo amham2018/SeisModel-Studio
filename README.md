@@ -1,4 +1,4 @@
-# SeisModel Studio 15.20.0
+# SeisModel Studio 15.21.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -54,7 +54,13 @@ The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**
 
 ![Four frequencies on a prograding shelf, with the table of the study](docs/v10/studies.png)
 
+Three studies cover newer work: how small a CO₂ plume repeat surveys can see, which source a wind site needs, and whether seismic can find ore.
+
+![Three frequencies over folded hard rock with ore lenses](docs/v10/ore-study.png)
+
 ### Detailed earth models
+
+![A rift model shown by rock type, with the gallery and its settings](docs/v10/detailed-earths.png)
 
 Fifteen large models are built in the app from a few settings: salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
 
@@ -80,7 +86,6 @@ VSP, fibre (DAS), crosswell and microseismic records from the 2D elastic wave eq
 
 ![Slip on a fault recorded by a fibre in a horizontal well](docs/v10/borehole-seismic.png)
 
-![A rift model shown by rock type, with the gallery and its settings](docs/v10/detailed-earths.png)
 
 - Every cell has Vp, Vs, density and a **rock type**, from lithology and burial depth.
 - Change structure, fault slip, sand, texture, water depth and fluids, or ask for **Another like this**.
