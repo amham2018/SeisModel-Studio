@@ -101,11 +101,21 @@ const grip=make('div',{className:'pro-grip'});explorer.append(grip);
 grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);grip.onpointermove=m=>{explorer.style.width=Math.max(170,Math.min(420,m.clientX))+'px'}};grip.onlostpointercapture=()=>{grip.onpointermove=null;redraw()};
 const closed=new Set(['/Earth/Layers']),list=make('div',{id:'proLayers'});list.setAttribute('role','group');
 const flag=id=>({on:()=>by(id).checked,set:()=>by(id).click()});
+// A detailed earth lists its rocks with their share, and its horizons once the 3D view has them.
+const shares=new WeakMap();
+function contents(g){
+ let list=shares.get(g);if(!list){const n=new Uint32Array(256),R=g.rocks;let wet=0;for(const r of R)n[r]++;wet=n[0];list=[];for(let r=1;r<256;r++)if(n[r])list.push([earthModels.rocks[r],r,n[r]/(R.length-wet||1)]);list.sort((a,b)=>b[2]-a[2]);shares.set(g,list)}
+ const view=window.studioSpace?.view,parts=view?.state.source?.c===D.c?view.parts():[],tone=c=>'rgb('+c.map(v=>Math.round(255*v))+')',alone=p=>()=>{studioSpace.open('space');if(p)view.flip(p.id,true)},row=(name,color,info,p)=>({name,color,info,run:alone(p),...(p?{check:{on:()=>p.on,set:()=>view.flip(p.id)},hint:'Click the name to see it alone in 3D'}:{hint:'Opens the 3D view'})}),beds=parts.filter(p=>p.type==='bed');
+ return [...(earthModels.parse(g.benchmarkId)?[{name:'Change the geology',icon:'geology',run:()=>studioEarthLibrary.open()}]:[]),{name:'Earth editor',icon:'pick',run:()=>studioEarthEdit.open()},
+  {name:'Rocks',icon:'grains',run:()=>studioSpace.open('space'),info:String(list.length),kids:list.map(([name,r,share])=>row(name,tone(studioEarthLibrary.color(r)),share<.01?'<1 %':Math.round(100*share)+' %',parts.find(p=>p.type==='body'&&p.name===name)))},
+  ...(beds.length?[{name:'Horizons',icon:'inspired',run:()=>studioSpace.open('space'),info:String(beds.length),kids:beds.map(p=>row(p.name,tone(p.color),'',p))}]:[])];
+}
+document.addEventListener('studio-bodies',()=>D?.c.importGrid?.rocks&&setTimeout(grow,0));
 function branch(){
  const c=D?.c,named2=(a,n)=>a?.length?a.map((b,i)=>({name:b.name||b.label||n+' '+(i+1),run:part(3,n==='Fault'?'labFaultList':'rdBody',n==='Fault'?'Faults and texture':'Bodies'),icon:n==='Fault'?'fault':'body'})):[];
  const events=(()=>{try{return JSON.parse(by('geoHistory').value||'[]')}catch{return []}})();
  const amount=id=>Number(by(id)?.value)||0,noises=noiseKinds.filter(([id])=>amount(id)),real=[...(window.studioSections?.list||[]).map(s=>({name:s.name,icon:'seismic',run:()=>{studioSections.choose(s.id);studioResults.show('real')}}))];
- return [{name:'Earth',icon:'earth',run:goTo('earth'),info:c?(c.importGrid?'Grid':c.regional?'Regional':''):'',kids:[{name:'Layers',icon:'inspired',run:page(1),info:c&&!why(c)?'Vp, m/s':'',list:true},
+ return [{name:'Earth',icon:'earth',run:goTo('earth'),info:c?(c.importGrid?'Grid':c.regional?'Regional':''):'',kids:c?.importGrid?.rocks?contents(c.importGrid):[{name:'Layers',icon:'inspired',run:page(1),info:c&&!why(c)?'Vp, m/s':'',list:true},
    {name:'Geological events',icon:'geology',run:press('geologyOpen'),info:String(events.length||''),kids:events.map((a,i)=>({name:(i+1)+'. '+(a.name||geologyHistory.types[a.type]?.name||a.type),icon:'geology',run:()=>studioGeology.open(i)}))},
    {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),info:String(c?.customFaults?.length||''),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),info:String(c?.customBodies?.length||''),kids:named2(c?.customBodies,'Body')}]},
   {name:'Survey',icon:'survey',run:goTo('survey'),info:c?c.nx+' × '+c.ny:'',kids:[{name:'Survey designer',icon:'designer',run:designer},{name:'Field survey',icon:'designer',run:()=>studioFieldSurvey.open()}]},
@@ -123,8 +133,10 @@ function grow(){
   const key=path+'/'+n.name,nest=n.list||n.kids?.length,row=make('div',{tabIndex:-1});row.dataset.path=key;row.style.setProperty('--level',level);row.setAttribute('role','treeitem');row.setAttribute('aria-level',level+1);
   if(nest)row.setAttribute('aria-expanded',String(!closed.has(key)));
   const twist=make('b',{textContent:nest?(closed.has(key)?'▸':'▾'):''});row.append(twist);
-  if(n.check){const box=make('input',{type:'checkbox',checked:n.check.on(),tabIndex:-1});box.setAttribute('aria-label',n.name);row.append(box);box.onclick=e=>{e.stopPropagation();n.check.set();setTimeout(grow,60)};row.onclick=()=>box.click()}
-  else{row.insertAdjacentHTML('beforeend',icon(n.icon));row.onclick=()=>n.run()}
+  if(n.check){const box=make('input',{type:'checkbox',checked:n.check.on(),tabIndex:-1});box.setAttribute('aria-label',n.name);row.append(box);box.onclick=e=>{e.stopPropagation();n.check.set();setTimeout(grow,60)};row.onclick=()=>n.run?n.run():box.click()}
+  if(n.color){if(!n.check)row.append(make('u'));const i=make('i');i.style.background=n.color;row.append(i)}
+  if(n.hint)row.title=n.hint;
+  if(!n.check){if(!n.color)row.insertAdjacentHTML('beforeend',icon(n.icon));row.onclick=()=>n.run()}
   row.append(make('span',{textContent:n.name}));if(n.info)row.append(make('em',{textContent:n.info}));if(n.remove){const x=make('button',{type:'button',textContent:'×',title:'Remove '+n.name,tabIndex:-1,className:'mr-remove',onclick:e=>{e.stopPropagation();n.remove()}});x.setAttribute('aria-label','Remove '+n.name);row.append(x)}
   const flip=()=>{closed.has(key)?closed.delete(key):closed.add(key);grow()};row.flip=nest?flip:null;twist.onclick=e=>{if(nest){e.stopPropagation();flip()}};row.ondblclick=()=>nest&&flip();
   tree.append(row);if(at===key)row.focus({preventScroll:true});

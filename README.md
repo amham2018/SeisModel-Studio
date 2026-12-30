@@ -1,4 +1,4 @@
-# SeisModel Studio 15.23.0
+# SeisModel Studio 15.24.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -65,6 +65,10 @@ Three studies cover newer work: how small a CO₂ plume repeat surveys can see, 
 **Earth → Compose a basin** mixes a model of your own: rocks, folds, tilt, surfaces of erosion, normal, curved and reverse faults, salt domes with overhangs, channels, clinoforms, reefs, sills, slumps and gas traps. Every seed can also draw a basin at random, which gives training data geology that never repeats. The mix is part of the model id, so projects and links rebuild it exactly.
 
 ![The mix of a folded basin with a salt dome, reefs and gas](docs/v10/compose-basin.png)
+
+The project tree lists the rocks of a detailed earth with their share of the volume, and its horizons. Ticks show them in 3D, and a click on a name shows that one alone.
+
+![Chalk alone inside a survey over salt walls](docs/v10/rock-tree.png)
 
 Rocks also carry anisotropy and attenuation. Shale, slate and coal get most of the chosen ε and δ, and sand, salt and granite little or none. Gas, coal, peat and slumps absorb more than salt or granite.
 

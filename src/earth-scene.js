@@ -227,7 +227,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   if(job.tops)job.told=true;
   for(const s of job.list){const color=studioEarthLibrary.color(s.rock);const own=!known.has(g)&&earthModels.recipes[earthModels.parse(g.benchmarkId||g.origin)?.name]?.show;if(own?!own.includes(s.name):!known.has(g)&&s.name==='Sand'&&s.share>.12)hidden.add(s.id);groups.push({id:s.id,name:s.name,color,type:'body',rock:true,v:c.importGrid.values[0]});live2.add(s.id);
    scene.set(s.id,{kind:'mesh',data:studioRockBodies.place(s,x=>x/(g.nx-1)*V.Lx,y=>V.line?V.y0+lim(y,0,1)*(V.y1-V.y0):V.y0+y/(g.ny-1)*(V.y1-V.y0),(x,y,z)=>tick[col(x,y)].to(lim(z,0,g.nz-1)*g.dz)),index:s.index,color,closed:true,open:1,within:S.block,alpha:1,show:visible(groups.at(-1))})}
-  known.add(g);
+  known.add(g);document.dispatchEvent(new Event('studio-bodies'));
  }
  const visible=g=>!hidden.has(g.id)&&(S.block?!!g.rock&&S[g.type==='bed'?'layers':'bodies']&&!!cutBox():S[g.type==='bed'?'layers':'bodies']);
  function cubes(live2){
@@ -449,7 +449,9 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  const api={host,canvas,scene,show,refresh,wells,facts:(x,y)=>{const h=hit(x,y);return h&&{...facts(h),axis:h.axis,bed:h.bed?.name}},fit(){scene.turn({zoom:1,pan:[0,0,0],yaw:scene.view.yaw})},look:(yaw,pitch)=>scene.turn({yaw,pitch}),
   // Positions that come from outside do not go back there.
   place(p){if(!src||nowMoving||grab)return;const q=p.map((v,a)=>v===null||v===undefined?pos[a]:clip(v,[src.c.nx,src.c.ny,V.nz][a]));if(q.some((v,a)=>v!==pos[a])){pos=q;planes();sliders()}},
-  set(k,v){S[k]=v;save();planes();block();volume();showing();wells();tools3.redraw();maps3?.draw();scene.view.light=S.light;oct='';fillTree(true);sync();scene.draw()},get maps(){return maps3},get waves(){return waves3},get tools(){return tools3},get detail(){return names.filter(n=>scene.items.get(n+'D'))},get state(){return {...S,pos:[...pos],source:src,frame:V,groups:groups.map(g=>g.name),fine:!!cols?.full,fill:fill()}},get shown(){return shown()}};
+  set(k,v){S[k]=v;save();planes();block();volume();showing();wells();tools3.redraw();maps3?.draw();scene.view.light=S.light;oct='';fillTree(true);sync();scene.draw()},parts(){return groups.map(g=>({id:g.id,name:g.name,type:g.type,color:g.color,on:!hidden.has(g.id)&&S[g.type==='bed'?'layers':'bodies']}))},
+  // Shows or hides one bed or body, or shows it alone.
+  flip(id,alone){const g=groups.find(q=>q.id===id);if(!g)return;const k=g.type==='bed'?'layers':'bodies';if(alone){for(const q of groups)hidden.add(q.id);hidden.delete(id);S[k]=true}else if(!S[k]){S[k]=true;hidden.delete(id)}else hidden.has(id)?hidden.delete(id):hidden.add(id);save();showing();fillTree(true);sync();scene.draw();document.dispatchEvent(new Event('studio-bodies'))},get maps(){return maps3},get waves(){return waves3},get tools(){return tools3},get detail(){return names.filter(n=>scene.items.get(n+'D'))},get state(){return {...S,pos:[...pos],source:src,frame:V,groups:groups.map(g=>g.name),fine:!!cols?.full,fill:fill()}},get shown(){return shown()}};
  // A sharp still on white or black for a figure. The view on the screen stays as it is.
  api.still=async(back,scale)=>{if(!src||!shown())return null;const was=S.back;S.back=back;refresh(true);const c=canvas.style.color;canvas.style.color=back==='White'?'#111':'#eee';try{const b=await scene.shoot(scale);return b?await createImageBitmap(b):null}finally{canvas.style.color=c;S.back=was;refresh(true);scene.draw()}};
  sync();return api;

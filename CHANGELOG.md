@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.24.0 — Rocks and horizons in the project tree
+
+- The project tree lists the rocks of a detailed earth with their share of the volume, and its horizons.
+- Ticks show or hide them in 3D. A click on a name shows that rock or horizon alone.
+
 ## v15.23.0 — Compose a basin
 
 - Compose a basin (Earth menu): mix rocks, folds, tilt, erosion, normal, curved and reverse faults, salt domes with overhangs, channels, clinoforms, reefs, sills, slumps and gas traps into a detailed earth, in 2D or 3D.
