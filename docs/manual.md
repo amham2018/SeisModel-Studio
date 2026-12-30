@@ -1,4 +1,4 @@
-# SeisModel Studio 15.66.0
+# SeisModel Studio 15.67.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -294,6 +294,8 @@ Every card shows the wavefronts, the source in the literature, and how the equat
 4. **Run** goes from the lowest band to the highest. The start is your earth without its detail.
 
 **Rock** shows the true, the first and the recovered rock, **Fit** what the records and the rock still miss. Choose equations that record the same quantity, such as *Acoustic, changing density* and *Elastic, pressure record*. The records can fit better while the rock becomes worse. The app says so.
+
+**Compare** searches the same records with every physics that is ticked under *Compare physics*, and lists how wrong the velocity is and how much of the records stays unexplained. All searches look for the P velocity, start from the same smooth rock on the same grid and fit a wavelet for every shot. The other properties are given exactly, which helps the richer physics. **Save the numbers** writes the table, and the project report can hold it with the pictures.
 
 Water and the ground above the shots stay fixed. The search is in 2D and runs on the processor.
 

@@ -28,6 +28,7 @@ try{
  const r=await p.evaluate(()=>{const r=studioTurn.run;return {a:r.err0.vp,b:r.err.vp,fit:r.history.map(q=>q.fit),water:r.now.vp[1]}});console.log(JSON.stringify(r));assert(r.b<r.a&&r.fit.at(-1)<.8*r.fit[0]&&r.water===1500);for(const t of ['wrong','fit','data','model'])await p.click('#turnWindow [data-tab='+t+']');
  await set({tnFind:'vtiearth',tnWhat:'epsilon'});await p.click('#tnRun');await ended();assert.match(await status(),/nothing to find/);
  await set({tnFind:'acoustic',tnMake:'pressure',tnRounds:1});assert.match(await p.textContent('#tnSame'),/other physics/);await p.click('#tnRun');await ended();assert.match(await status(),/Ready in/);
+ await set({tnRounds:2});await p.evaluate(()=>{tnRdensity.checked=false});await p.click('#tnCompare');await p.waitForFunction(()=>studioTurn.study?.done&&!studioTurn.going,null,{timeout:90000});{const l=await p.evaluate(()=>studioTurn.study.rows.map(q=>[q.name,q.first,q.now,q.fit0,q.fit1,q.same]));console.log(JSON.stringify(l));assert.equal(l.length,2);assert.equal(l[0][1],l[1][1]);assert(l[1][5]&&l[1][2]<l[1][1]&&l[1][4]<l[1][3]);assert(l[1][2]<l[0][2]);assert.equal(await p.locator('#tnTable tr').count(),3);assert.match(await p.textContent('#tnStudyNote'),/known exactly/);assert.match(await status(),/Closest to the earth: Elastic/)}
  await p.click('#tnUse');await p.waitForFunction(()=>D?.c.importGrid?.name.startsWith('Inversion result')&&!busy);assert.deepEqual(errors,[]);
 }finally{await browser.close();server.close()}
 console.log('Equation inversion passed');

@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.67.0 — What simpler physics costs
+
+- **Compare physics** in Inversion with your equations: one earth, searched with up to six kinds of physics. A table and pictures show how wrong the velocity is and how much of the records stays unexplained.
+- All searches share the start, the grid and a fitted wavelet. The table can be saved, and the project report can hold the comparison.
+
 ## v15.66.0 — Inversion with your own equations
 
 - **Inversion with your equations** (Waves, Study): finds P and S velocity, density or anisotropy from the records with any equations of the engine, also your own. The gradient is made from the equations themselves.
