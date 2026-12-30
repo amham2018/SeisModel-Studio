@@ -18,7 +18,7 @@ ui.innerHTML=`
         <button type="button" id="projectDownload">Save project JSON</button>
         <label><input id="projectAutosave" type="checkbox" checked> Autosave on this device</label>
     </div>
-    <p>Includes settings, regional horizons, benchmark references bookmarks, processing steps, interpretation sets and wells with their logs, and real sections.
+    <p>Includes settings, regional horizons, benchmark references bookmarks, processing steps, interpretation sets wells with their logs, real sections, surfaces and map settings.
     Save and Save as put an imported grid into the project file (.seismodel). The JSON file holds settings only, so keep the grid file with it. Export generated data and Lab results separately.</p>
     <div id="projectMessage" role="status"></div>
     <div class="project-head"><h3>Local snapshots</h3></div>
@@ -72,7 +72,7 @@ function capture(name=projectName){
     return JSON.stringify({...c,projectSchema:1,applicationVersion:document.querySelector('meta[name="version"]').content,
         objectCounts:{layers:c.layers.length,bodies:c.customBodies?.length||0,faults:c.customFaults?.length||0},importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
         externalGrid,regionalProject:regionalProjectRecord(),projectName:name,libraryId,
-        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record(),wells:window.studioWells?.record(),realSections:window.studioSections?.record()});
+        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record(),wells:window.studioWells?.record(),realSections:window.studioSections?.record(),surfaces:window.studioSurfaces?.record(),mapping:window.studioMapping?.record()});
 }
 // Keep history bounded. No generated trace volume is retained by the project journal.
 function remember(stack,record){
@@ -138,12 +138,14 @@ async function travel(back){
     try{
         // Picking and renaming do not invalidate the generated traces.
         const a=JSON.parse(previous),b=JSON.parse(text);
-        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,wells:undefined,realSections:undefined,projectName:undefined});
+        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,wells:undefined,realSections:undefined,surfaces:undefined,mapping:undefined,projectName:undefined});
         if(model(a)===model(b)){
             if(JSON.stringify(a.interpretation)!==JSON.stringify(b.interpretation))
                 window.studioInterpretation.restore(window.studioInterpretation.validate(b.interpretation),true);
             if(JSON.stringify(a.wells)!==JSON.stringify(b.wells))window.studioWells.restore(window.studioWells.validate(b.wells));
             if(JSON.stringify(a.realSections)!==JSON.stringify(b.realSections))window.studioSections.restore(window.studioSections.validate(b.realSections));
+            if(JSON.stringify(a.surfaces)!==JSON.stringify(b.surfaces))window.studioSurfaces.restore(window.studioSurfaces.validate(b.surfaces));
+            if(JSON.stringify(a.mapping)!==JSON.stringify(b.mapping))window.studioMapping.restore(window.studioMapping.validate(b.mapping));
             window.studioViews.restore(b.bookmarks);
             window.studioLabSources.restoreRecipe(b.processing);
             projectName=b.projectName;

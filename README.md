@@ -1,4 +1,4 @@
-# SeisModel Studio 13.0.0
+# SeisModel Studio 14.0.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -297,7 +297,7 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Geological history
 
-**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 23 scenarios or add any of 59 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](GEOLOGY.md#geological-history).
+**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 23 scenarios or add any of 60 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](GEOLOGY.md#geological-history).
 
 **Traps** finds where a reservoir closes, down to the spill point, and fills it with gas, oil or CO₂. **Another like this** gives a new model of the same kind of geology.
 
@@ -310,6 +310,22 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 ![Rivers simulated through time in the geology builder: a depth slice of channel sands, levees and mud plugs, and the seismic of the faulted dome above them](docs/v10/simulated-rivers.png)
 
 ![A simulated carbonate platform with reefs and karst, sills and dykes below it, and its seismic, velocity and well logs](docs/v10/simulated-carbonate.png)
+
+### From your own data to a report
+
+**Guided work** (Project) leads through five jobs step by step: tie a well, test a prospect, plan a survey, make training data, and build a model from your own data.
+
+- **Model from data** turns imported surfaces, faults and well tops into a layered 3D earth model. Surfaces can be in metres, feet or two-way time.
+- **Well panel** shows wells side by side with logs, seismic and model layers. Drag tops and flatten on any of them.
+- **Horizon tracking** follows a reflection through the synthetic or a real 3D volume from a few clicks, and gives time and amplitude maps.
+- **Real volume** puts a 3D SEG-Y survey beside the synthetic with their difference and the match of every trace. The file stays on your computer and is not stored in the project.
+- **Test many models** builds up to 1,000 versions of the geology and ranks them by their match with a real or hidden section.
+- **Can it be seen?** maps where a survey sees a target, and says why it does not elsewhere.
+- **Land surface** adds hills, valleys and a weathered layer, generated or from your elevations, with static shifts.
+- **Map and units** sets metres or feet and the coordinate system.
+- **Report** writes the model, figures, volumes and results to a PDF.
+
+See [methods and limits](GEOLOGY.md#interpretation-and-planning).
 
 ### Reservoir model
 

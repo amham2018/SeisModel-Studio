@@ -52,6 +52,20 @@ const realSection=(()=>{
   let xy=null;const x=Float64Array.from(ids,i=>s.x[i]),y=Float64Array.from(ids,i=>s.y[i]);if(!s.degrees&&(Math.max(...x)-Math.min(...x)>1||Math.max(...y)-Math.min(...y)>1))xy={x,y};
   return {n,ns,step,t0:low+a*step,values,xy};
  }
+ // Samples of a 3D survey, inline by inline: arr[(line * crosslines + crossline) * samples + sample]. Missing traces stay zero, and their position is unknown.
+ async function volume(h,s,{ils,xls,from=-Infinity,to=Infinity,step=h.step,progress=()=>{}}){
+  need(step>0&&step<=1000,'Enter the sample interval.');const I=new Map(ils.map((v,i)=>[v,i])),X=new Map(xls.map((v,i)=>[v,i])),nx=xls.length,ny=ils.length,want=new Int32Array(h.count).fill(-1);need(nx>1&&ny>1,'Keep at least two inlines and two crosslines.');
+  let low=Infinity,high=-Infinity;for(let i=0;i<h.count;i++){const a=I.get(s.il[i]),b=X.get(s.xl[i]);if(a===undefined||b===undefined)continue;want[i]=a*nx+b;low=Math.min(low,s.delay[i]);high=Math.max(high,s.delay[i])}need(low<Infinity,'No trace lies in this range.');
+  const total=h.ns+Math.round((high-low)/step),a=Math.max(0,Math.ceil((from-low)/step-1e-6)),b=Math.min(total-1,Math.floor((to-low)/step+1e-6)),ns=b-a+1;need(ns>=16,'Keep at least 16 samples per trace.');
+  let values;try{values=new Float32Array(nx*ny*ns)}catch{throw Error('This volume does not fit in memory. Keep fewer lines or a shorter range.')}
+  const x=new Float64Array(nx*ny).fill(NaN),y=new Float64Array(nx*ny).fill(NaN),get=reader(h),bytes=sizes[h.format],block=Math.max(1,Math.floor(8388608/h.stride));let peak=0,found=0;
+  for(let i=0;i<h.count;i+=block){
+   if(progress(i/h.count)===false)throw Error('Reading stopped.');const m=Math.min(block,h.count-i);let any=false;for(let j=0;j<m;j++)if(want[i+j]>=0){any=true;break}if(!any)continue;
+   const v=new DataView(await h.file.slice(h.start+i*h.stride,h.start+(i+m)*h.stride).arrayBuffer());
+   for(let j=0;j<m;j++){const k=want[i+j];if(k<0)continue;found++;x[k]=s.x[i+j];y[k]=s.y[i+j];const o=j*h.stride+240,lead=Math.round((s.delay[i+j]-low)/step);for(let q=Math.max(0,a-lead);q<h.ns&&q+lead<=b;q++){const w=get(v,o+q*bytes);need(Number.isFinite(w),'Trace '+(i+j+1)+' contains invalid samples.');values[k*ns+q+lead-a]=w;if(w>peak)peak=w;else if(-w>peak)peak=-w}}
+  }
+  need(peak>0,'The chosen traces contain only zeros.');return {nx,ny,ns,step,t0:low+a*step,values,x,y,found,peak};
+ }
  const encode=a=>{const b=new Uint8Array(a.buffer,a.byteOffset,a.byteLength),parts=[];for(let i=0;i<b.length;i+=24576)parts.push(btoa(String.fromCharCode(...b.subarray(i,i+24576))));return parts.join('')};
  function decode(text,n){const bad='A real section in this project is damaged.';need(typeof text==='string'&&text.length===4*Math.ceil(4*n/3),bad);let s;try{s=atob(text)}catch{throw Error(bad)}const b=new Uint8Array(4*n);need(s.length===b.length,bad);for(let i=0;i<b.length;i++)b[i]=s.charCodeAt(i);return new Float32Array(b.buffer)}
  // Exact 32-bit samples as text. Coordinates are kept relative to the first trace, which holds millimetres.
@@ -127,5 +141,5 @@ const realSection=(()=>{
   let lag=k-reach;if(k&&k<c.length-1){const q=i=>Math.hypot(c[i],h[i]),d=q(k-1)-2*q(k)+q(k+1);if(d<0)lag+=.5*(q(k-1)-q(k+1))/d}
   return {lag,phase:-Math.atan2(h[k],c[k])*180/Math.PI,edge:!k||k===c.length-1};
  }
- return {standard,LIMIT,open,scan,pick,read,pack,unpack,validate,fresh,distance,spacing,positions,bins,rotate,match,best};
+ return {standard,LIMIT,open,scan,pick,read,volume,pack,unpack,validate,fresh,distance,spacing,positions,bins,rotate,match,best};
 })();

@@ -1,5 +1,21 @@
 # Changelog
 
+## v14.0.0 — From your own data to a report
+
+- **Model from data** builds a 3D earth model from imported surfaces, fault sticks and well tops. It fits the survey to the data, converts time to depth, measures the fault throw and ties the wells.
+- **Well panel**: wells side by side with logs, seismic and model layers. Drag tops, flatten on a top, save a thickness table, make surfaces from tops.
+- **Horizon tracking** in 3D on the synthetic or a real volume, with time, amplitude and likeness maps.
+- **Real volume**: a 3D SEG-Y survey beside the synthetic, with difference, shift, phase and the match of every trace. It can also set the survey of the model.
+- **Test many models**: up to 1,000 versions of the geology, ranked by their match with a real section, a real volume or a hidden test model, with the ranges that the best ones share.
+- **Can it be seen?** answers whether a survey sees a target, with a map of the reason and a table by offset and frequency.
+- **Land surface**: hills, valleys, dunes or your own elevations, with a slow weathered layer and static shifts. It is an event of the geological history.
+- **Map and units**: metres or feet, EPSG code, position from longitude and latitude, corners as CSV or GeoJSON. SEG-Y headers name the coordinate system.
+- **Guided work**: five jobs, step by step.
+- **Report**: a PDF with the model, settings, figures, volumes and results.
+- Surfaces, units and coordinate system are saved in the project.
+- A 3D movie that is stopped early keeps its first pictures on slow computers.
+- GitHub now runs every test one after another in one run after each release.
+
 ## v13.0.0 — Reservoir model
 
 - **Modelling → Reservoir model** fills a zone of your model with rock types, porosity and fluid, on layered cells that follow the beds through folds and faults.

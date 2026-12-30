@@ -106,6 +106,20 @@ Limits: the deposits replace the layers between their top and base. Older beds f
 
 **Limits.** At most 200,000 cells. At most 500 well cells steer the pattern; the others only keep their own value. Contacts are level, and one zone holds one fluid. Permeability and flow are in the next section. Channels with a drawn shape come from the simulated deposits of the geology builder. The volumes describe the model you made and are not a reserves estimate.
 
+## Interpretation and planning
+
+**Model from data.** Points are averaged in the cells of the survey. Empty cells take the mean of coarser neighbourhoods and are then relaxed to a smooth surface. Time surfaces become depth with one interval velocity per layer. A plane is fitted to each fault. Its throw is measured from straight lines fitted to the surfaces on both sides, or typed in. The surfaces are restored before gridding the model, and the fault then cuts them sharply. Well corrections fall with the square of the distance. *Limits:* faults are planes that cross the whole survey, and crossing surfaces pinch out.
+
+**Horizon tracking.** Traces join in order of likeness, best first. Likeness is the correlation of a window with the neighbour (70%) and with the first pick (30%). Picks snap to the peak, trough or zero crossing. *Limits:* no step larger than the chosen one, so large faults need picks on both sides.
+
+**Real volume.** Traces are placed by their coordinates, with a plane fitted to the inline and crossline numbers. Match is the correlation of each trace after one shift and one phase for the whole survey.
+
+**Test many models.** Layer thickness, velocity, density, event settings and contacts vary at random around the present model. Each version is modelled by convolution without noise at up to 100 traces and compared with the target after a free shift and scale. *Limits:* the ranking shows which versions fit. It is not a probability, and several geologies can fit equally well.
+
+**Can it be seen?** Incidence angles follow the NMO hyperbola, and amplitudes the three-term equation of Aki and Richards (1980), with spreading, transmission and Q. Offsets stack up to 95% of the critical angle, 60° and 50% stretch. Noise falls with the square root of the fold. Top and base separate above a quarter wavelength. *Limits:* a layered-earth estimate without multiples, coherent noise or complex ray paths. Use Field survey to check it.
+
+**Land surface.** Depth 0 is the highest ground. Below the ground lies a weathered layer in four velocity steps, and above it a replacement rock or air. *Limits:* traces are recorded at depth 0, and there are no surface waves or scattering from the ground.
+
 ## Reservoir and 4D
 
 **Modelling → Reservoir, 4D** takes a grid of up to 64 × 48 × 18 cells (120 × 30 on a 2D line) from the model.

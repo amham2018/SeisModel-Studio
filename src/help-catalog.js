@@ -394,4 +394,11 @@ const studioHelpEntries = [
   ["3D viewer", "Section cache", "i = round(k (N−1)/(M−1))", "Map preview pixel k to one of N original samples along each axis. Sections use up to M = 1536 pixels per axis, or 384 while changing slices. A singleton axis uses index zero.", ""],
   ["3D viewer", "GPU volume preview", "q = 128 + round(127 clamp(a/peak, −1, 1))", "Store one byte per preview voxel. The texture is limited to 16 or 48 MiB and 768 samples per axis. Subsampling can miss thin events.", ""],
   ["3D viewer", "Opacity and cutoff", "α = 1 − exp(−50 Δs clamp(∣a × gain∣ − cutoff, 0, 1))", "Composite samples from front to back. Here a is normalized amplitude and Δs is the step in display space. Raising cutoff hides weaker events.", ""],
+  ["Interpretation", "Horizon tracking", "s = 0.7 r(neighbour) + 0.3 r(pick)", "Traces join best first. r is the correlation of a window around the event. Tracking stops where s falls below the limit.", ""],
+  ["Interpretation", "Well tops", "z = z(md) along the path", "A dragged top moves along the well path. Flattening subtracts the depth of one top in each well.", ""],
+  ["Interpretation", "Model from data", "z(k) = z(k−1) + v(k) Δt/2", "Time surfaces become depth with one interval velocity per layer. Wells correct the surfaces, and the correction falls with the square of the distance.", ""],
+  ["Interpretation", "Match of a real volume", "r = Σ d s / √(Σ d² Σ s²)", "Correlation of real (d) and synthetic (s) samples in each trace, after one shift and one phase for the whole survey.", ""],
+  ["Interpretation", "Test many models", "r(j) = max over shift of r(d, s(j))", "Every version j is modelled without noise. The ranking shows which versions fit, and it is not a probability.", ""],
+  ["Survey", "Can it be seen?", "S/N = A √n / N", "A is the stacked reflection after spreading, transmission, Q and tuning, n the useful fold and N the noise of one trace.", ""],
+  ["Survey", "Static shifts", "t = Σ Δz / v − h / v(r)", "One-way delay of the weathered layer of thickness h against the replacement velocity v(r).", ""],
 ];

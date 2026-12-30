@@ -1,0 +1,26 @@
+.skWindow{width:min(1560px,98vw);height:min(940px,97dvh);max-width:none;max-height:none;padding:0;overflow:hidden}
+.skWindow[open]{display:flex;flex-direction:column}
+.skWindow [hidden]{display:none!important}
+.skWindow .rsSide{padding:10px 12px;overflow:auto}
+.skWindow .rsMain.skWide{grid-template-columns:minmax(0,1fr)}
+.skWindow .rsSide h3{margin-top:14px}.skWindow .rsSide h3:first-child{margin-top:2px}
+.skWindow p.skPlan{padding:8px 10px;margin:10px 0;border-radius:5px;background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--text)!important;line-height:1.5;font-size:12px}
+.skWindow p.skPlan:empty{display:none}
+.skStatus{flex:1;min-width:200px;font-size:12px}.skStatus.skBad{color:#c0392b;font-weight:600}[data-theme=dark] .skStatus.skBad{color:#ff9b8c}
+.skTabs{display:flex;flex-wrap:wrap;gap:6px}.skTabs button{width:auto;margin:0;font-size:12px}.skTabs button[aria-selected=true]{background:color-mix(in srgb,var(--accent) 20%,transparent)!important;border-color:var(--accent)!important;font-weight:650}
+.skPair{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:8px 18px}
+.skPair.skOne{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.skPair.skRow{grid-template-rows:minmax(0,1fr)}.skPair.skStack{grid-template-columns:minmax(0,1fr)}
+.skPair>canvas{height:100%;min-height:0}.skPair>.skBoth{grid-column:1/-1}
+.skPair>div{overflow:auto;min-height:0}
+.skList{margin:4px 0 10px;display:flex;flex-direction:column;gap:2px;max-height:230px;overflow:auto}
+.skList>div{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px;cursor:pointer;font-size:12.5px}
+.skList>div[aria-selected=true]{background:color-mix(in srgb,var(--accent) 16%,transparent);font-weight:650}
+.skList i{flex:none;width:16px;height:6px;border-radius:2px}.skList span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.skList em{font-style:normal;color:var(--muted);font-weight:400;font-size:11.5px}.skList input[type=checkbox]{margin:0;width:auto}
+.skTable{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}.skTable :is(th,td){padding:4px 8px;border-bottom:1px solid var(--line);text-align:left}.skTable th{position:sticky;top:0;background:var(--panel);font-weight:600}.skTable input{width:88px;margin:0;padding:3px 6px}.skTable button{width:auto;margin:0;padding:2px 9px}
+.skTiles{display:flex;flex-wrap:wrap;gap:8px}.skTiles div{border:1px solid var(--line);border-radius:6px;padding:6px 11px;min-width:110px}.skTiles span{display:block;font-size:11.5px;color:var(--muted)}.skTiles strong{display:block;font-size:18px;color:var(--text);font-variant-numeric:tabular-nums}
+#guideBar{position:fixed;right:18px;bottom:44px;z-index:900;width:min(360px,calc(100vw - 24px));padding:12px 14px;border:1px solid var(--line2);border-radius:8px;background:var(--panel);color:var(--text);box-shadow:0 12px 36px #0004;font-size:13px}
+#guideBar[hidden]{display:none}#guideBar h3{margin:0 0 6px;font-size:14px}#guideBar p{margin:6px 0 10px;color:var(--muted);line-height:1.45}#guideBar ol{margin:0 0 8px;padding:0;display:flex;gap:4px;list-style:none}#guideBar li{flex:1;height:4px;border-radius:2px;background:var(--line)}#guideBar li.on{background:var(--accent)}#guideBar .guRow{display:flex;gap:6px;flex-wrap:wrap}#guideBar button{width:auto;margin:0}
+.guHint{display:flex;align-items:center;gap:10px;padding:7px 14px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));font-size:12.5px;color:var(--text)}.guHint span{flex:1}.guHint button{width:auto;margin:0}
+#feetField{position:fixed;inset:auto;margin:0;padding:4px 8px;border:1px solid var(--accent);border-radius:5px;background:var(--panel);color:var(--text);box-shadow:0 6px 18px #0003;font-size:12px}#feetField input{width:96px;margin:0 4px;padding:2px 5px}
+#guidesWindow{width:min(760px,96vw);height:auto;max-height:94dvh}#guidesWindow .guCards{display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:auto}#guidesWindow .guCards button{display:block;height:auto;text-align:left;padding:12px 14px;margin:0;width:100%;white-space:normal}#guidesWindow .guCards b{display:block;margin-bottom:3px}#guidesWindow .guCards span{font-size:12px;font-weight:400;color:var(--muted)}
+#wellPanelPlot{flex:1;min-height:0;touch-action:none}

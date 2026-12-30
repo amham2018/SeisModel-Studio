@@ -1,10 +1,10 @@
 # SeisModel Studio — development roadmap
 
-## After v13.0
+## After v14.0
 
 | Priority | Next development |
 |---|---|
-| 1 | Well panel with tops that can be dragged, and horizons tracked through the volume, as the top and base of a reservoir model |
+| 1 | Independent checks of the tracking, scenario ranking and visibility estimates on public data |
 | 2 | Several wells per reservoir run, and overburden that stretches above a depleted reservoir |
 | 3 | Traps that fill from a source and spill from one to the next |
 
