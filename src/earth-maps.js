@@ -5,7 +5,7 @@ const {S,scene,el,say:note}=t,lim=(v,a,b)=>Math.max(a,Math.min(b,v)),V=()=>t.fra
 const shows={amplitude:'Amplitude',strongest:'Strongest nearby',energy:'Energy nearby',likeness:'Likeness of traces'},greys=new Uint8Array(1024).map((_,i)=>i%4===3?255:Math.floor(i/4));
 let map=null,job='',grown=[],count=0,rays=null,notes=[],survey='',wait=0;
 const beds=()=>t.groups.filter(g=>g.type==='bed');
-const pick=id=>beds().find(g=>g.id===id),main=()=>pick(S.mapBed)||beds().filter(g=>!t.hidden.has(g.id))[1]||beds()[0],other=()=>S.mapTo&&S.mapTo!==main()?.id?pick(S.mapTo):null;
+const pick=id=>beds().find(g=>g.id===id),main=()=>pick(S.mapBed)||beds().filter(g=>!t.hidden.has(g.id))[t.source?.c.importGrid?0:1]||beds()[t.source?.c.importGrid&&beds().length>1?1:0],other=()=>S.mapTo&&S.mapTo!==main()?.id?pick(S.mapTo):null;
 // Depth of the map at every node: a distance from one bed, or a share of the way to another.
 function level(){
  const a=main(),b=other();if(!a)return null;const n=a.z.length,z=new Float32Array(n),gone=new Float32Array(n),move=S.mapShift*.15*V().bottom;

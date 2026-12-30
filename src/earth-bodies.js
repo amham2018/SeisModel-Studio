@@ -28,7 +28,17 @@ function build(g){
  })();
  return job;
 }
+// The horizons of an earth from the library: the top of each package of beds, straight from its recipe. Made in workers after the bodies.
+const tints=[[.89,.73,.36],[.45,.72,.55],[.42,.62,.86],[.85,.52,.40],[.66,.56,.84],[.40,.74,.76],[.80,.62,.72],[.62,.68,.40],[.75,.70,.62],[.55,.60,.68]];
+function horizons(g,job){
+ if(job.beds)return job.beds;return job.beds=(async()=>{
+  if(!earthModels.parse(g.benchmarkId))return [];const n=g.nx*g.ny,many=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1)),url=URL.createObjectURL(new Blob([earthModelLibrary+';const m=earthModelLibrary();self.onmessage=e=>{const [a,b]=e.data,r=m.tops('+JSON.stringify(g.benchmarkId)+',{},a,b);self.postMessage([a,r],[r.tops.buffer])}'],{type:'text/javascript'})),team=[],out=[];let names=[],most=1;
+  try{await new Promise((good,bad)=>{let next=0,done=0;const size=Math.max(16,Math.ceil(n/many/6));for(let i=0;i<many;i++){const w=new Worker(url),give=()=>{if(next<n)w.postMessage([next,Math.min(n,next+=size)])};team.push(w);w.onerror=x=>bad(Error(x.message||'The horizons could not be made.'));w.onmessage=({data:[a,r]})=>{names=r.names.length?r.names:names;most=r.most;for(let k=0;k<most;k++){const z=out[k]??=new Float32Array(n).fill(NaN);for(let i=0;i<r.tops.length/most;i++)z[a+i]=r.tops[i*most+k]}done+=r.tops.length/most;if(done>=n)good();else give()};give()}})}
+  finally{team.forEach(w=>w.terminate());URL.revokeObjectURL(url)}
+  return out.map((z,k)=>({k,z,name:!k?'Seabed':'Top '+(k+1)+', '+(names[k]||'').toLowerCase(),color:k?tints[k%tints.length]:[.45,.55,.6],share:z.reduce((s,v)=>s+(v===v),0)/n})).filter(b=>b&&b.share>.04);
+ })();
+}
 // Places a surface from cells to the metres or milliseconds of the view.
 function place(s,x,y,z){const o=s.data.slice();for(let i=0;i<o.length;i+=8){const a=o[i],b=o[i+1];o[i]=x(a);o[i+1]=y(b);o[i+2]=z(a,b,o[i+2])}return o}
-return {build,place};
+return {build,place,horizons};
 })();

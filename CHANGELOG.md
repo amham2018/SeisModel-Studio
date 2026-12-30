@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.12.0 — Horizons of detailed earths in 3D
+
+- Horizons of detailed earths in the 3D view: the seabed and the top of every package of beds, exact to a metre and cut by the faults of the model.
+- Colour them by depth, thickness or amplitude, with contours.
+- Maps along a horizon, or between two, now work on detailed earths: amplitude, strongest nearby, energy and likeness of traces.
+
 ## v15.11.0 — Training data from detailed earths
 
 - Training data from detailed earths: ten kinds of geology, varied in shape, faults, sand, water depth and position. "All of these" mixes them with the scenarios and structures.

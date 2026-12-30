@@ -1,4 +1,4 @@
-# SeisModel Studio 15.11.0
+# SeisModel Studio 15.12.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -97,6 +97,10 @@ One press takes an earth to its finished seismic: shots with the wave equation, 
 A detailed earth knows the rock of every cell, and the 3D view shows each rock as a body: salt, gas and oil sands, channels, reefs, hydrate, gas chimneys, basalt. They stand in the open corner in front of the sections, or alone. Each can be switched on and off.
 
 ![Salt sheets and a gas sand below them in the open corner of a 3D earth](docs/v10/earth-bodies.png)
+
+The list also holds the **horizons**: the seabed and the top of every package of beds, calculated from the recipe itself and cut by its faults. Colour them by depth, thickness or amplitude, or choose **Amplitudes on a bed** to map the seismic along one or between two.
+
+![Tilted fault blocks with a faulted horizon, chalk, dolomite and basement in the open corner](docs/v10/earth-horizons.png)
 
 ### Figures for papers
 

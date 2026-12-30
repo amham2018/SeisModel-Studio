@@ -51,7 +51,7 @@ function strata(packages,r,net){
  const top=[0],kind=[],jv=[],jr=[],pack=[];let z=0,last=-1;
  packages.forEach(([H,h,mix],p)=>{const end=z+H,e=mix.map(([k,w])=>[k,['Sand','Gas sand','Oil sand'].includes(k)?w*net:w]),sum=e.reduce((a,q)=>a+q[1],0);while(z<end-1){let t=h*(.35+1.5*r()*r()+.45*r());if(z+t>end-h*.3)t=end-z;let u,k,go=0;do{u=r()*sum;k=0;while((u-=e[k][1])>0&&k<e.length-1)k++;}while(R[e[k][0]]===last&&++go<2);last=R[e[k][0]];z+=t;top.push(z);kind.push(last);jv.push((r()-.5)*(last===R.Shale||last===R.Siltstone?.075:.06));jr.push((r()-.5)*.035);pack.push(p)}});
  const lut=new Uint16Array(Math.ceil(z)+2);for(let i=0,b=0;i<lut.length;i++){while(b<kind.length-1&&top[b+1]<=i)b++;lut[i]=b}
- return {H:z,top,kind,jv,jr,pack,at(q){if(mark.on){mark.q=q;mark.B=this}if(q<=0)return 0;if(q>=z)return kind.length-1;let b=lut[floor(q)];while(b<kind.length-1&&top[b+1]<=q)b++;return b},base:p=>{let t=0;for(let i=0;i<=p&&i<packages.length;i++)t+=packages[i][0];return t}};
+ return {H:z,top,kind,jv,jr,pack,names:packages.map(p=>[...p[2]].sort((a,b)=>b[1]-a[1])[0][0]),at(q){if(mark.on){mark.q=q;mark.B=this}if(q<=0)return 0;if(q>=z)return kind.length-1;let b=lut[floor(q)];while(b<kind.length-1&&top[b+1]<=q)b++;return b},base:p=>{let t=0;for(let i=0;i<=p&&i<packages.length;i++)t+=packages[i][0];return t}};
 }
 // Normal, listric and reverse faults, youngest first. A point in the hanging wall is carried back to where it was before the slip.
 // x: position at depth z0. run: horizontal metres per metre down. flat: depth where a listric fault becomes flat. slip grows below tip over grow.
@@ -236,7 +236,7 @@ function part(id,{size,y:at=mid,x:from=0,y0=0},first,last){const e=Object.assign
 // Large models are shared among workers in the page. Every column is independent, so the result is the same.
 async function shared(id,e,options,into,step){
  const count=e.nx*e.ny,threads=Math.min(8,globalThis.navigator?.hardwareConcurrency||1);if(typeof Worker==='undefined'||typeof document==='undefined'||threads<2||count*e.nz<4e5)return false;
- const url=URL.createObjectURL(new Blob([earthModelLibrary+';const m=earthModelLibrary();self.onmessage=e=>{const [id,o,a,b]=e.data;try{const p=m.part(id,o,a,b);self.postMessage([a,p],p.map(v=>v.buffer))}catch(x){self.postMessage([x.message])}}'],{type:'text/javascript'})),block=Math.max(8,Math.ceil(count/(threads*12))),team=[];
+ const url=URL.createObjectURL(new Blob([earthModelLibrary+';const m=earthModelLibrary();self.onmessage=e=>{const [id,o,a,b,what]=e.data;try{if(what){const r=m.tops(id,o,a,b);return self.postMessage([a,r],[r.tops.buffer])}const p=m.part(id,o,a,b);self.postMessage([a,p],p.map(v=>v.buffer))}catch(x){self.postMessage([x.message])}}'],{type:'text/javascript'})),block=Math.max(8,Math.ceil(count/(threads*12))),team=[];
  try{let next=0,done=0,stopped=false;await new Promise((good,bad)=>{for(let i=0;i<threads;i++){const w=new Worker(url),give=()=>{if(stopped)return;if(next>=count){if(done>=count)good();return}w.postMessage([id,options,next,Math.min(count,next+=block)])};team.push(w);w.onerror=x=>bad(Error(x.message||'The model worker failed.'));w.onmessage=async x=>{const [a,p]=x.data;if(!p)return bad(Error(a));p.forEach((v,k)=>into[k].set(v,a*e.nz));done+=p[0].length/e.nz;give();if(step&&await step(done/count)===false){stopped=true;good()}};give()}});return stopped?null:true}
  catch(x){return false}
  finally{team.forEach(w=>w.terminate());URL.revokeObjectURL(url)}
@@ -263,8 +263,15 @@ async function truth(id,{size,y:at=mid,x:from=0,y0=0,ns,depths,line=null,step}={
  const faults=mark.list.map((f,i)=>{const thrust=f.thrust||f.amp!==undefined;return {id:i+1,name:'Fault '+(i+1),type:thrust?'thrust':f.flat?'listric':'normal',dip_deg:+(Math.atan(1/Math.abs(f.run||.9))*180/PI).toFixed(1),throw_m:+Math.abs(f.slip).toFixed(1),samples:count[i]}});mark.list=[];
  return {rock:rk,layer,age,fault,faults};
 }
+// Depth of the top of every package of beds under the columns first to last − 1. NaN where it is eroded, or cut by salt or another body.
+function tops(id,{size,y:at=mid,x:from=0,y0=0}={},first=0,last=Infinity){
+ const e=Object.assign(open(id,size),{y:at,x:from,y0}),{nx,m,dz}=e,end=(e.nz-1)*dz,stop=min(last,nx*e.ny),most=12,out=new Float32Array((stop-first)*most).fill(NaN),c={k:0,v:0,r:0},step=min(12,dz);let names=[];mark.sides=new Int8Array(96);mark.list=[];mark.on=true;
+ try{for(let n=first;n<stop;n++){const x=e.x+n%nx*e.dx,y=e.ny>1?e.y0+floor(n/nx)*e.dy:e.y,sea=m.sea(x,y),b=z=>{c.k=1;mark.q=NaN;m.cell(x,y,z,sea,c);if(mark.q!==mark.q||bodies.has(c.k))return -1;names=mark.B.names;return mark.B.pack[mark.B.at(mark.q)]};let was=-1,deepest=0;if(sea>0&&!e.air)out[(n-first)*most]=sea;
+  for(let z=sea+.5;z<end;z+=step){const p=b(z);if(p>deepest&&was>=0){let a=z-step,d=z;for(let i=0;i<5;i++){const h=(a+d)/2,q=b(h);if(q>deepest)d=h;else a=h}for(let k=deepest+1;k<p&&k<most;k++);if(p<most&&p>0)out[(n-first)*most+p]=d}if(p>deepest)deepest=p;was=p}}}finally{mark.on=false;mark.list=[]}
+ return {tops:out,names,most};
+}
 const bodies=new Set([R.Salt,R.Anhydrite,R['Slump deposit'],R.Intrusion,R.Basalt,R.Reef]);
-return {recipes,ids,rocks,presets,defaults,idOf,parse,make,part,truth,rock,L,W};
+return {recipes,ids,rocks,presets,defaults,idOf,parse,make,part,truth,tops,rock,L,W};
 }
 const earthModels=earthModelLibrary();
 if(typeof module!=='undefined')module.exports=earthModels;
