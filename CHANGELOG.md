@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.23.0 — Compose a basin
+
+- Compose a basin (Earth menu): mix rocks, folds, tilt, erosion, normal, curved and reverse faults, salt domes with overhangs, channels, clinoforms, reefs, sills, slumps and gas traps into a detailed earth, in 2D or 3D.
+- Mix at random draws a new basin. Training data from this earth holds geology that never repeats.
+- The mix belongs to the id of the model, so projects, links and reports rebuild it exactly.
+
 ## v15.22.0 — Anisotropy and attenuation by rock
 
 - Anisotropy by rock in the detailed earths: shale, slate, marl and coal are anisotropic, and sand, salt and granite hardly. Turning on VTI or TTI on such a model picks it.

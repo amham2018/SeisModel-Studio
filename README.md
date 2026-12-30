@@ -1,4 +1,4 @@
-# SeisModel Studio 15.22.0
+# SeisModel Studio 15.23.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -62,11 +62,15 @@ Three studies cover newer work: how small a CO₂ plume repeat surveys can see, 
 
 ![A rift model shown by rock type, with the gallery and its settings](docs/v10/detailed-earths.png)
 
+**Earth → Compose a basin** mixes a model of your own: rocks, folds, tilt, surfaces of erosion, normal, curved and reverse faults, salt domes with overhangs, channels, clinoforms, reefs, sills, slumps and gas traps. Every seed can also draw a basin at random, which gives training data geology that never repeats. The mix is part of the model id, so projects and links rebuild it exactly.
+
+![The mix of a folded basin with a salt dome, reefs and gas](docs/v10/compose-basin.png)
+
 Rocks also carry anisotropy and attenuation. Shale, slate and coal get most of the chosen ε and δ, and sand, salt and granite little or none. Gas, coal, peat and slumps absorb more than salt or granite.
 
 ![Epsilon of each rock in a delta with growth faults](docs/v10/rock-anisotropy.png)
 
-Fifteen large models are built in the app from a few settings: salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
+Sixteen large models are built in the app from a few settings: salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
 
 ![Rock types of the five models for new energy, storage and minerals](docs/v10/energy-earths.png)
 

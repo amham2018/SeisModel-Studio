@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Every test, one after another. A failure does not stop the others. Used by the full test on GitHub.
+# SHARD=2 SHARDS=10 runs the third tenth of the tests. SHARD=validation runs the wave validation alone.
 set -u
 mkdir -p test-output/logs; passed=0; failed=(); out=${GITHUB_STEP_SUMMARY:-/dev/null}; begin=$SECONDS
 printf '| Test | Result | Time |\n|---|---|---|\n' >> "$out"
@@ -9,11 +10,23 @@ one(){ # name, command…
  tail -n 40 "$log"; echo '::endgroup::'; echo "$r  $name  $((SECONDS-from)) s"; [ "$r" = FAILED ] && { echo "::error title=$name::$(grep -v '^ *at ' "$log" | tail -n 6 | cut -c1-300 | tr '\n' ' ')"; }
  echo "| $name | $r | $((SECONDS-from)) s |" >> "$out"
 }
-one 'Build is up to date' node scripts/build.mjs --check
-[ -n "${PREVIOUS_RELEASE:-}" ] && one 'Release version' node scripts/build.mjs --check-release "$PREVIOUS_RELEASE"
-for t in tests/*.mjs tests/*.cjs; do case $(basename "$t") in forward-lib.mjs|wave-validation.mjs) continue;; dem-webgpu-browser.mjs) one "$t" env REQUIRE_WEBGPU=1 node "$t"; continue;; esac; one "$t" node "$t"; done
-one 'Exports read by segyio and pyarrow' python tests/validate_exports.py
-one 'Wave validation, Marmousi2 elastic' node tests/wave-validation.mjs marmousi2-elastic
-one 'Wave validation, other cases' node tests/wave-validation.mjs land marine vti tti attenuation marmousi2-acoustic
-one 'Comparison with published results' node validation/compare.mjs
+part=${SHARD:-all}; parts=${SHARDS:-1}; n=0
+if [ "$part" != validation ]; then
+ if [ "$part" = all ] || [ "$part" = 0 ]; then
+  one 'Build is up to date' node scripts/build.mjs --check
+  [ -n "${PREVIOUS_RELEASE:-}" ] && one 'Release version' node scripts/build.mjs --check-release "$PREVIOUS_RELEASE"
+ fi
+ for t in tests/*.mjs tests/*.cjs; do
+  case $(basename "$t") in forward-lib.mjs|wave-validation.mjs) continue;; esac
+  n=$((n+1)); [ "$part" = all ] || [ $((n%parts)) = "$part" ] || continue
+  case $(basename "$t") in dem-webgpu-browser.mjs) one "$t" env REQUIRE_WEBGPU=1 node "$t";; *) one "$t" node "$t";; esac
+  # The browser test writes the files that this one reads.
+  if [ "$t" = tests/browser.mjs ]; then one 'Exports read by segyio and pyarrow' python tests/validate_exports.py; fi
+ done
+fi
+if [ "$part" = all ] || [ "$part" = validation ]; then
+ one 'Wave validation, Marmousi2 elastic' node tests/wave-validation.mjs marmousi2-elastic
+ one 'Wave validation, other cases' node tests/wave-validation.mjs land marine vti tti attenuation marmousi2-acoustic
+ one 'Comparison with published results' node validation/compare.mjs
+fi
 echo "$passed passed, ${#failed[@]} failed in $(((SECONDS-begin)/60)) min." | tee -a "$out"; printf '%s\n' "${failed[@]:-}"; [ ${#failed[@]} -eq 0 ]

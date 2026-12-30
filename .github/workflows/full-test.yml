@@ -2,7 +2,7 @@ name: SeisModel full test
 on:
   push:
     branches: [main]
-    # The test takes about 90 minutes. A push starts it only when this file changes.
+    # Twelve machines share the tests. A push starts it only when this file changes.
     paths: [.github/full-test]
   workflow_dispatch:
 permissions:
@@ -13,8 +13,14 @@ concurrency:
 jobs:
   everything:
     runs-on: ubuntu-24.04
-    timeout-minutes: 355
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['0','1','2','3','4','5','6','7','8','9','10','validation']
     env:
+      SHARD: ${{ matrix.shard }}
+      SHARDS: 11
       PREVIOUS_RELEASE: ${{ github.event.before }}
     steps:
       - uses: actions/checkout@v5
@@ -33,6 +39,6 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: full-test-output
+          name: full-test-output-${{ matrix.shard }}
           path: test-output/
           if-no-files-found: ignore

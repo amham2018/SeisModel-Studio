@@ -272,17 +272,73 @@ const recipes={
     for(const q of raft){const u=(x-q.x)/q.a,v=(y-q.y)/(1.6*q.a);if(u*u+v*v<1&&abs(d-q.z-q.dip*(x-q.x)-50*F.n2(x/170,q.z))<q.t){c.k=R.Anhydrite;return}}
     c.k=R.Salt;return}
    p.x=x;p.z=d;unfault(faults,p,y);const near=max(0,a-min(w,.85*dome.w)),lift=(d<dome.base?1:0)*(d/dome.base)**.8*520*s*exp(-near/620)-230*s*bump(near,1900,1100)*smooth(d,300,1500),b=B.at(max(0,(d>dome.base?B.base(5)+d-dome.base+20*F.f2(x/1500,y/1500):min(B.base(5)-1,(p.z+lift+40*F.f2(x/2000,y/2000)*smooth(d,50,600))*B.base(5)/dome.base*1.0))));c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b]}}}},
+'own':{name:'Your own basin',text:'Mix the geology yourself: rocks, folds, tilt, faults, salt, channels, clinoforms, reefs, sills, slumps and gas traps. Without a mix, every seed draws another basin.',H:5000,water:200,show:['Salt','Gas sand','Reef','Intrusion'],freq:22,shot:.45,
+ build(o){
+  const {r,F,s,sand,flt,wet}=o,M=o.mix,thick=M.beds/50,fill=[
+    [[['Shale',4],['Sand',3.2],['Siltstone',2]],[['Shale',5],['Sand',2.5],['Siltstone',2]],[['Shale',4],['Sand',3],['Marl',.6]],[['Shale',3],['Sand',3],['Coal',.5]]],
+    [[['Shale',3],['Marl',3],['Limestone',1]],[['Limestone',4],['Marl',2],['Shale',1.5]],[['Chalk',3],['Marl',2]],[['Dolomite',3],['Limestone',2],['Anhydrite',.5]]],
+    [[['Shale',4],['Sand',2.5],['Siltstone',2]],[['Marl',2],['Limestone',2],['Shale',3]],[['Shale',4],['Sand',3]],[['Limestone',3],['Dolomite',1.5],['Shale',1]]],
+    [[['Shale',4],['Sand',2],['Volcanic ash',1]],[['Volcanic ash',2],['Shale',3],['Sand',1.5]],[['Basalt',4],['Volcanic ash',2]],[['Shale',4],['Sand',2.5],['Basalt',.7]]],
+    [[['Shale',4],['Sand',2],['Marl',1]],[['Anhydrite',1.2],['Dolomite',2],['Marl',2]],[['Shale',3],['Sand',3]],[['Dolomite',2],['Anhydrite',1],['Limestone',2]]]][M.fill],
+   Hs=[900,900,1000,1300],hs=[16,22,28,40],B=strata([...fill.map((mix,i)=>[Hs[i],hs[i]*thick,mix]),[1500,60*thick,[...fill[3],['Siltstone',2]]],[9000,900,[['Basement',1]]]],r,sand);
+  // Up to two surfaces of erosion. Beds below each one are deformed more than the beds above it.
+  const cuts=Array.from({length:M.erosion},(_,i)=>({z:(M.erosion===1?1000+700*r():650+1150*i+350*r()),ph:6*r(),a:60+90*r(),up:120+180*r()})),share=k=>k===cuts.length?1:k?.55:.1;
+  const A=M.fold*s,wave=M.width,ph=6*r(),az=.25*(r()-.5),fold=(x,y)=>{const u=x+az*(y-mid)+350*sin(y/2600+ph);return A*(sin(2*PI*u/wave+ph)+.35*sin(2*PI*u/(.43*wave)+2.3*ph))*(1-.35*((y-mid)/mid)**2)},tilt=(M.tilt-200)/1000*s,lift=(x,y)=>fold(x,y)-tilt*(x-L/2);
+  const swing=1.35*A+abs(tilt)*L/2,reachOf=max(1500,2.2*swing),faults=[];
+  // Enough of the pile is missing below a surface of erosion for every crest, so no bed is stretched up to it.
+  cuts.forEach((q,i)=>{q.up+=swing*(share(i+1)-share(i))+(i===cuts.length-1&&(M.normal||M.reverse)?flt*M.slip*(M.reverse?.3:1.1):0)});
+  if(M.normal)spread(r,M.normal,.02*L,.98*L).forEach((x,i)=>{const e=M.listric?1:i%3===2?-1:r()<.75?1:-1;faults.push({x,z0:0,run:e*(M.listric?.9:.36+.26*r()),...(M.listric?{flat:3600+500*r()}:{}),slip:flt*(60+M.slip*(.5+r())),...(M.erosion?{}:{tip:100+200*r(),grow:1300+4*M.slip*flt}),bend:220*r(),y:mid+(r()-.5)*W*.5,ly:4200+3500*r(),up:1,...(M.listric?{reach:3500}:{})})});
+  if(M.reverse)spread(r,M.reverse,.1*L,.92*L).forEach(x=>faults.push({x,z0:0,run:(r()<.75?1:-1)*(1+.7*r()),slip:-flt*(80+M.slip*(.5+r())),...(M.erosion?{}:{tip:200,grow:1300+4*M.slip*flt}),bend:200*r(),y:mid,ly:8000,up:1,reach:3800,heave:.45,thrust:true}));
+  const late=faults.filter((_,i)=>i%2),zs=4050,salt=spread(r,M.salt,.08*L,.92*L).map(x=>({x:x+500*(r()-.5),y:mid+(r()-.5)*1800,top:M.head<25?1700+900*r():350+1100*r(),w:(260+260*r())*s,head:M.head/100*(1.1+1.4*r()),ly:3000+3500*r(),ph:6*r(),lean:(r()-.5)*M.head*9}));
+  const ch=Array.from({length:M.channels},()=>({x:r()*L,amp:250+550*r(),wave:800+900*r(),ph:6*r(),half:130+280*r(),at:120+2500*r(),deep:18+65*r(),mud:r()<.35}));
+  const clino={from:950+300*r(),to:1900+300*r(),h:6.5*M.clinoforms*s,x0:(.12+.12*r())*L,go:3.6+2.2*r(),w:420+260*r()};
+  const reef=Array.from({length:M.reefs},()=>({x:(.06+.88*r())*L,y:mid+(r()-.5)*3600,a:380+620*r(),h:130+240*r(),at:B.base(0)+60+500*r()}));
+  const sill=Array.from({length:M.sills},()=>({x:(.08+.84*r())*L,y:mid+(r()-.5)*3000,a:700+1500*r(),z:1700+2300*r(),t:22+50*r(),rise:160+420*r()})),slump=Array.from({length:M.slumps},()=>({x:(.15+.6*r())*L,w:(.16+.2*r())*L,at:200+900*r(),h:90+150*r()}));
+  const p={x:0,z:0};
+  // Carries a point back to where its bed was laid down and returns its place in the pile of beds.
+  const place=(x,y,d)=>{
+   let k=0;while(k<cuts.length&&d>cuts[k].z+cuts[k].a*F.f2(x/1700+cuts[k].ph,y/1700))k++;
+   const f=share(k);p.x=x;p.z=d;let arch=0;for(const q of salt){const e=(x-q.x-q.lean*.5)/(q.w+650),v=bump(y,q.y,q.ly);arch+=v*(420*s*exp(-e*e)-190*s*(bump(x,q.x-2000,900)+bump(x,q.x+2000,900)))*smooth(d,150,1900)}
+   if(f===1)unfault(faults,p,y);else if(f>.3)unfault(late,p,y);
+   const grow=cuts.length?1:smooth(d,0,reachOf);let q=p.z+lift(p.x,y)*f*grow+arch*f+26*F.f2(p.x/1500,y/1500)*smooth(d,20,400);for(let i=0;i<k;i++)q+=cuts[i].up;
+   if(M.clinoforms){const a=clino.from-1.3*clino.h,b=clino.to+1.3*clino.h;if(q>a-clino.h&&q<b+clino.h){
+    // Depth of a bed over a front that moves out with time. The bed at this depth is found by halving.
+    let lo=q-.6*clino.h,hi=q+.6*clino.h;for(let i=0;i<9;i++){const m=(lo+hi)/2,t=smooth(m,a,clino.from+.3*clino.h)*(1-smooth(m,clino.to-.3*clino.h,b));if(m+t*clino.h*(1/(1+exp(-(p.x-clino.x0-clino.go*(clino.to-m)*2.2)/clino.w))-.5)<q)lo=m;else hi=m}q=(lo+hi)/2}}
+   return max(0,q);
+  };
+  // Gas fills the crest of a fold down to a level contact.
+  const gas=Array.from({length:M.gas},(_,i)=>{const g=420+(2300*(i+.2+.6*r()))/M.gas,h=70+120*r();let x=0,z=1e9;const from=r();for(let n=0;n<40;n++){const u=((n+.5)/40)*L,w=abs(u/L-from)*900;let a=60,b=4200;for(let k=0;k<18;k++){const m=(a+b)/2;if(place(u,mid,m)<g)a=m;else b=m}if(a+w<z){z=a+w;x=u}}const w=abs(x/L-from)*900;return {g,h,x,contact:z-w+45+80*r()}}),held=(x,y,d,q)=>{for(const g of gas)if(abs(q-g.g)<g.h&&d<g.contact-70*(((x-g.x)/1900)**4+((y-mid)/1700)**4))return true;return false};
+  return {sea:(x,y)=>o.w+(o.w>400?.05*(x-L/2)*wet:0)+min(40,.18*o.w+4)*F.f2(x/1900,y/1900),cell(x,y,z,sea,c){
+   const d=z-sea,n=salt.length?F.n3(x/380,y/380,z/250)+.5*F.n3(x/160,y/160,z/105):0;
+   if(salt.length){let inside=d>zs-110-80*F.f2(x/900,y/900)&&d<zs+60;for(const q of salt){const wy=bump(y,q.y,q.ly);if(wy<.15||inside)continue;const t=(d-q.top-30*n)/(zs-q.top);if(t<0||t>1)continue;const w=q.w*sqrt(wy)*(1+q.head*2.2*exp(-(((t-.07)/.1)**2))+1.3*smooth(t,.74,1)),lid=sqrt(min(1,t/.045));if(abs(x-q.x-q.lean*(1-t)+55*n)<w*lid)inside=true}
+    if(inside){c.k=F.n2((d+80*sin(x/330))/65,x/900)>.66?R.Anhydrite:R.Salt;return}}
+   for(const q of sill){const u=(x-q.x)/q.a,v=(y-q.y)/(1.5*q.a),e=u*u+v*v;if(e<1&&abs(d-q.z+q.rise*smooth(sqrt(e),.45,1)-40*F.f2(x/700,y/700))<q.t*sqrt(1-e*e)){c.k=R.Intrusion;return}}
+   const q=place(x,y,d);
+   for(const u of slump){const e=(p.x-u.x)/u.w;if(abs(e)<1&&q>u.at&&q<u.at+u.h*sqrt(1-e*e)*(1+.3*F.n2(x/260,y/400))){c.k=R['Slump deposit'];c.v=.09*F.n3(x/130,y/130,z/34);return}}
+   for(const u of reef){const e=((p.x-u.x)/u.a)**2+((y-u.y)/(1.3*u.a))**2;if(e<1&&q<u.at&&q>u.at-u.h*(1-e)**.6){c.k=R.Reef;c.v=.07*F.n3(x/110,y/110,z/40);return}}
+   for(const h of ch){const e=belt(p.x,y,h);if(abs(e)<1&&q>h.at&&q<h.at+h.deep*(1-e*e)*1.5){c.k=h.mud?R.Shale:R.Sand;c.v=.02*F.n3(x/120,y/120,z/9);if(o.gas&&c.k===R.Sand)if(held(x,y,d,q))c.k=R['Gas sand'];return}}
+   const b=B.at(q);c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];if(o.gas&&c.k===R.Sand&&held(x,y,d,q))c.k=R['Gas sand']}}}},
 };
+// The parts of an own basin: [key, name, least, most, step, unit].
+const parts=[['fill','Rocks',0,4,1,['Sand and shale','Carbonates','Mixed','Volcanic','Evaporites']],['beds','Bed thickness',20,150,5,' %'],['fold','Height of the folds',0,900,20,' m'],['width','Width of the folds',1500,9000,100,' m'],['tilt','Tilt',0,400,5,'tilt'],['erosion','Surfaces of erosion',0,2,1,''],['normal','Normal faults',0,14,1,''],['listric','Curved, flat at depth',0,1,1,['No','Yes']],['reverse','Reverse faults',0,7,1,''],['slip','Slip of the faults',0,500,10,' m'],['salt','Salt domes',0,4,1,''],['head','Overhang of the salt',0,100,5,' %'],['channels','Channels',0,16,1,''],['clinoforms','Clinoforms',0,100,5,' %'],['reefs','Reefs',0,6,1,''],['sills','Sills',0,8,1,''],['slumps','Slumps',0,3,1,''],['gas','Gas traps',0,6,1,'']];
+// A basin drawn at random. Most hold some of the parts, not all.
+function drawMix(seed){
+ const r=stream(seed*389+71);for(let i=0;i<4;i++)r();const n=(a,b)=>a+floor((b-a+1)*r()),some=(p,a,b)=>r()<p?n(a,b):0,squeezed=r()<.3,salty=r()<.4,m={fill:r()<.4?0:n(1,4),beds:5*n(8,24),fold:squeezed?20*n(12,38):20*n(2,16),width:100*n(24,75),tilt:200+5*n(-14,14),erosion:n(0,2),normal:squeezed?some(.2,1,4):n(0,12),listric:!squeezed&&r()<.3?1:0,reverse:squeezed?n(1,6):0,slip:10*n(5,34),salt:salty?n(1,4):0,head:5*n(0,20),channels:some(.7,2,12),clinoforms:5*some(.45,6,18),reefs:0,sills:some(.25,1,6),slumps:some(.3,1,2),gas:some(.7,1,5)};
+ if(m.fill===1||m.fill===2)m.reefs=some(.6,1,5);return m;
+}
+// As text for the id of the model, and back. Empty text draws the mix from the seed.
+const mixText=m=>parts.map(([k])=>m[k]).join('-');
+function mixOf(text,seed=1){if(!text)return drawMix(seed);const a=String(text).split('-').map(Number);if(a.length!==parts.length||a.some(v=>!Number.isFinite(v)))return null;return Object.fromEntries(parts.map(([k,,low,high,step],i)=>[k,clamp(low+Math.round((a[i]-low)/step)*step,low,high)]))}
 const ids=Object.keys(recipes),presets={line:{Quick:[481,1,25,25,20],Fine:[961,1,12.5,12.5,10],'Very fine':[1921,1,6.25,6.25,5]},volume:{Quick:[97,73,125,125,40],Fine:[161,121,75,75,25],'Very fine':[241,181,50,50,20]}};
-const defaults={shape:'line',detail:'Fine',seed:1,structure:1,faults:1,sand:1,texture:1,water:null,gas:true};
+const defaults={shape:'line',detail:'Fine',seed:1,structure:1,faults:1,sand:1,texture:1,water:null,gas:true,mix:''};
 // Cells of a model: shallow and hard-rock models use smaller ones in depth.
 const sizeOf=({name,shape,detail})=>{const [nx,ny,dx,dy,dz]=presets[shape][detail];return [nx,ny,dx,dy,+(dz*(recipes[name].scale||1)).toFixed(3)]};
 // Settings live in the id of the grid, so projects, links and reports rebuild the same model.
-function idOf(name,o={}){const q={...defaults,...o},w=recipes[name].water;return ['earth',name,q.shape,q.detail,q.seed,q.structure,q.faults,q.sand,q.texture,q.water??w,+q.gas||0].join(':')}
-function parse(id){const a=String(id).split(':');if(a[0]!=='earth'||!recipes[a[1]]||a.length!==11)return null;const [,name,shape,detail,...v]=a,n=v.map(Number);if(!presets[shape]?.[detail]||!n.every(Number.isFinite))return null;const [seed,structure,faults,sand,texture,water,gas]=n;return {name,shape,detail,seed:max(0,floor(seed)),structure:clamp(structure,.2,1.6),faults:clamp(faults,0,2),sand:clamp(sand,.1,3),texture:clamp(texture,0,3),water:clamp(water,0,4000),gas:gas===1||gas>0&&clamp(gas,.01,1.5)}}
+function idOf(name,o={}){const q={...defaults,...o},w=recipes[name].water;return ['earth',name,q.shape,q.detail,q.seed,q.structure,q.faults,q.sand,q.texture,q.water??w,+q.gas||0,...(name==='own'&&q.mix?[q.mix]:[])].join(':')}
+function parse(id){const a=String(id).split(':');if(a[0]!=='earth'||!recipes[a[1]]||a.length!==11&&!(a.length===12&&a[1]==='own'&&mixOf(a[11])))return null;const mix=a[11]||'',[,name,shape,detail,...v]=a.slice(0,11),n=v.map(Number);if(!presets[shape]?.[detail]||!n.every(Number.isFinite))return null;const [seed,structure,faults,sand,texture,water,gas]=n;return {name,shape,detail,seed:max(0,floor(seed)),structure:clamp(structure,.2,1.6),faults:clamp(faults,0,2),sand:clamp(sand,.1,3),texture:clamp(texture,0,3),water:clamp(water,0,4000),gas:gas===1||gas>0&&clamp(gas,.01,1.5),...(name==='own'?{mix}:{})}}
 function open(id,size){
  const q=parse(id);if(!q)throw Error('Unknown earth model');const rec=recipes[q.name],[nx,ny,dx,dy,dz,own]=size||sizeOf(q),nz=own||floor(rec.H/dz)+1,r=stream(q.seed*97+ids.indexOf(q.name)*13+5);for(let i=0;i<5;i++)r();
- const F=fields(q.seed*31+ids.indexOf(q.name)),w=rec.land?0:max(20,q.water),m=rec.build({r,F,s:q.structure,sand:q.sand,flt:q.faults,gas:q.gas,w,wet:rec.water?clamp(w/rec.water,0,1.3):1});
+ const F=fields(q.seed*31+ids.indexOf(q.name)),w=rec.land?0:max(20,q.water),m=rec.build({r,F,s:q.structure,sand:q.sand,flt:q.faults,gas:q.gas,mix:q.name==='own'?mixOf(q.mix,q.seed):null,w,wet:rec.water?clamp(w/rec.water,0,1.3):1});
  return {id,rec,nx,ny,nz,dx,dy,dz,F,m,texture:q.texture,air:!!m.air};
 }
 // One column. Each cell takes the rock at its centre.
@@ -336,7 +392,7 @@ function tops(id,{size,y:at=mid,x:from=0,y0=0}={},first=0,last=Infinity){
  return {tops:out,names,most};
 }
 const bodies=new Set([R.Salt,R.Anhydrite,R['Slump deposit'],R.Intrusion,R.Basalt,R.Reef,R.Granite,R['Massive sulphide'],R['Brine cavern'],R.Peat]);
-return {recipes,ids,rocks,presets,sizeOf,defaults,idOf,parse,make,part,truth,tops,rock,L,W};
+return {parts,drawMix,mixText,mixOf,recipes,ids,rocks,presets,sizeOf,defaults,idOf,parse,make,part,truth,tops,rock,L,W};
 }
 const earthModels=earthModelLibrary();
 if(typeof module!=='undefined')module.exports=earthModels;
