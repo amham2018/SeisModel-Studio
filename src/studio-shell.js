@@ -394,7 +394,7 @@ function focusChanged(){
 new MutationObserver(focusChanged).observe(root,{attributes:true,attributeFilter:['data-focus']});
 const resultView=()=>studioResultViews.find(v=>v.visible());
 function command(e){
- if(e.altKey||e.defaultPrevented||document.querySelector('dialog[open]'))return;
+ if(e.altKey||e.defaultPrevented||document.querySelector('dialog[open]')||e.key==='Escape'&&document.querySelector(':popover-open'))return;// an open menu closes first
  const editing=e.target.matches('input,textarea,select,[contenteditable=true]'), ctrl=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
  const shortcuts=ctrl?{o:()=>by('workflowLoad').click(),s:()=>e.shiftKey?window.studioProjects.saveAs():by('wsSave').click(),
  enter:()=>{const b=run.hidden?by('regionalCreate'):run;if(!b.disabled)b.click()},

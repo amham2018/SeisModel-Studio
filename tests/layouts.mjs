@@ -30,6 +30,7 @@ try{
  await store('geology');
  assert.match(await p.innerText('#wsProfileMessage'),/different/);
  await p.click('#wsDone');
+ await p.evaluate(()=>{studioShell.layout('split');studioShell.parameters(true)});
  const check=async reversed=>{
   await p.waitForFunction(flag=>{
    const x=id=>document.querySelector(id).getBoundingClientRect().left;

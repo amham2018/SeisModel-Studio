@@ -49,7 +49,7 @@ const line=async()=>{
  await drag('fxSurface','view',40,30);assert(Number(await p.inputValue('#fxSurfaceStart'))>60&&Number(await p.inputValue('#fxSurfaceX'))>2);await ready();
  // On a time section the depth follows the velocity model.
  await set({domain:'Time'});await ready();const t=await p.evaluate(()=>{const c=D.c,b=researchBodies[0],m=studioWellTie.modelTime(c,Math.round(b.x/c.dx),0);return wellTie.lerp(m.z,m.t,b.z)/1000}),[,st]=await scale('view');await p.waitForTimeout(200);await shot('move-time0');
- await drag('body0','view',0,60);const t1=await p.evaluate(()=>{const c=D.c,b=researchBodies[0],m=studioWellTie.modelTime(c,Math.round(b.x/c.dx),0);return wellTie.lerp(m.z,m.t,b.z)/1000});near(t1-t,60*st,st,'Body time');await ready();await shot('move-time');
+ await drag('body0','view',0,20);const t1=await p.evaluate(()=>{const c=D.c,b=researchBodies[0],m=studioWellTie.modelTime(c,Math.round(b.x/c.dx),0);return wellTie.lerp(m.z,m.t,b.z)/1000});near(t1-t,20*st,st,'Body time');await ready();await shot('move-time');
  // Geological effects that exist in the seismic only have no handle on the earth model.
  await set({geoMode:'seismic'});await ready();assert.deepEqual(await p.evaluate(()=>[!!studioMove.handle('geoGas',$('view')),!!studioMove.handle('geoGas',$('model'))]),[true,false]);
  // Other tools are unaffected.

@@ -1,0 +1,1003 @@
+﻿2026-12-30T11:01:39.2523960Z Current runner version: '2.338.2'
+2026-12-30T11:01:39.2544311Z ##[group]Runner Image Provisioner
+2026-12-30T11:01:39.2544915Z Hosted Compute Agent
+2026-12-30T11:01:39.2545367Z Version: 20261111.635
+2026-12-30T11:01:39.2545775Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-30T11:01:39.2546246Z Build Date: 2026-11-11T01:49:01Z
+2026-12-30T11:01:39.2546752Z Worker ID: {18fd0d96-eba2-4961-9a64-968a1431f9df}
+2026-12-30T11:01:39.2547387Z Region: centralus
+2026-12-30T11:01:39.2547765Z Cloud: Azure
+2026-12-30T11:01:39.2548124Z ##[endgroup]
+2026-12-30T11:01:39.2548986Z ##[group]Operating System
+2026-12-30T11:01:39.2549443Z Ubuntu
+2026-12-30T11:01:39.2549775Z 24.04.5
+2026-12-30T11:01:39.2550090Z LTS
+2026-12-30T11:01:39.2550463Z ##[endgroup]
+2026-12-30T11:01:39.2550812Z ##[group]Runner Image
+2026-12-30T11:01:39.2551296Z Image: ubuntu-24.04
+2026-12-30T11:01:39.2551653Z Version: 20261129.29.1
+2026-12-30T11:01:39.2552490Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-30T11:01:39.2553420Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-30T11:01:39.2554069Z ##[endgroup]
+2026-12-30T11:01:39.2554815Z ##[group]GITHUB_TOKEN Permissions
+2026-12-30T11:01:39.2556196Z Contents: read
+2026-12-30T11:01:39.2556561Z Metadata: read
+2026-12-30T11:01:39.2556921Z ##[endgroup]
+2026-12-30T11:01:39.2558928Z Secret source: Actions
+2026-12-30T11:01:39.2559549Z Cache mode: write
+2026-12-30T11:01:39.2560087Z Prepare workflow directory
+2026-12-30T11:01:39.2934145Z Prepare all required actions
+2026-12-30T11:01:39.2982288Z Getting action download info
+2026-12-30T11:01:39.7109252Z Download action repository 'actions/checkout@v5' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+2026-12-30T11:01:39.8508571Z Download action repository 'actions/setup-node@v5' (SHA:a0853c24544627f65ddf259abe73b1d18a591444)
+2026-12-30T11:01:39.9567351Z Download action repository 'actions/setup-python@v6' (SHA:ece7cb06caefa5fff74198d8649806c4678c61a1)
+2026-12-30T11:01:40.0804763Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-30T11:01:40.2619681Z Complete job name: everything (0)
+2026-12-30T11:01:40.3285732Z ##[group]Run actions/checkout@v5
+2026-12-30T11:01:40.3286517Z with:
+2026-12-30T11:01:40.3287007Z   fetch-depth: 0
+2026-12-30T11:01:40.3287703Z   repository: amham2018/SeisModel-Studio
+2026-12-30T11:01:40.3292407Z   token: ***
+2026-12-30T11:01:40.3292889Z   ssh-strict: true
+2026-12-30T11:01:40.3293379Z   ssh-user: git
+2026-12-30T11:01:40.3293899Z   persist-credentials: true
+2026-12-30T11:01:40.3294464Z   clean: true
+2026-12-30T11:01:40.3294982Z   sparse-checkout-cone-mode: true
+2026-12-30T11:01:40.3295593Z   fetch-tags: false
+2026-12-30T11:01:40.3296115Z   show-progress: true
+2026-12-30T11:01:40.3296628Z   lfs: false
+2026-12-30T11:01:40.3297105Z   submodules: false
+2026-12-30T11:01:40.3297698Z   set-safe-directory: true
+2026-12-30T11:01:40.3298317Z   allow-unsafe-pr-checkout: false
+2026-12-30T11:01:40.3298996Z env:
+2026-12-30T11:01:40.3299432Z   SHARD: 0
+2026-12-30T11:01:40.3299886Z   SHARDS: 11
+2026-12-30T11:01:40.3300363Z   PREVIOUS_RELEASE: 
+2026-12-30T11:01:40.3300905Z ##[endgroup]
+2026-12-30T11:01:40.5693343Z Syncing repository: amham2018/SeisModel-Studio
+2026-12-30T11:01:40.5695220Z ##[group]Getting Git version info
+2026-12-30T11:01:40.5696439Z Working directory is '/home/runner/work/SeisModel-Studio/SeisModel-Studio'
+2026-12-30T11:01:40.5698107Z [command]/usr/bin/git version
+2026-12-30T11:01:40.5773599Z git version 2.56.1
+2026-12-30T11:01:40.5788367Z ##[endgroup]
+2026-12-30T11:01:40.5800873Z Temporarily overriding HOME='/home/runner/work/_temp/e414381d-6bf9-4652-bf85-00af78bb020f' before making global git config changes
+2026-12-30T11:01:40.5803380Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T11:01:40.5805566Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SeisModel-Studio/SeisModel-Studio
+2026-12-30T11:01:40.5859205Z Deleting the contents of '/home/runner/work/SeisModel-Studio/SeisModel-Studio'
+2026-12-30T11:01:40.5863639Z ##[group]Initializing the repository
+2026-12-30T11:01:40.5867249Z [command]/usr/bin/git init /home/runner/work/SeisModel-Studio/SeisModel-Studio
+2026-12-30T11:01:40.5977705Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-30T11:01:40.5979312Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-30T11:01:40.5980619Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-30T11:01:40.5981564Z hint: call:
+2026-12-30T11:01:40.5982034Z hint:
+2026-12-30T11:01:40.5982763Z hint: 	git config --global init.defaultBranch <name>
+2026-12-30T11:01:40.5983846Z hint:
+2026-12-30T11:01:40.5984914Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-30T11:01:40.5986660Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-30T11:01:40.5987848Z hint:
+2026-12-30T11:01:40.5988549Z hint: 	git branch -m <name>
+2026-12-30T11:01:40.5989461Z hint:
+2026-12-30T11:01:40.5990616Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-30T11:01:40.5992937Z Initialized empty Git repository in /home/runner/work/SeisModel-Studio/SeisModel-Studio/.git/
+2026-12-30T11:01:40.6000444Z [command]/usr/bin/git remote add origin https://github.com/amham2018/SeisModel-Studio
+2026-12-30T11:01:40.6062947Z ##[endgroup]
+2026-12-30T11:01:40.6063928Z ##[group]Disabling automatic garbage collection
+2026-12-30T11:01:40.6066094Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-30T11:01:40.6101187Z ##[endgroup]
+2026-12-30T11:01:40.6102438Z ##[group]Setting up auth
+2026-12-30T11:01:40.6106726Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T11:01:40.6145388Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T11:01:40.6502300Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T11:01:40.6545244Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T11:01:40.6754503Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T11:01:40.6797512Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T11:01:40.7001587Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-30T11:01:40.7048771Z ##[endgroup]
+2026-12-30T11:01:40.7049785Z ##[group]Fetching the repository
+2026-12-30T11:01:40.7060458Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-30T11:01:46.3129871Z From https://github.com/amham2018/SeisModel-Studio
+2026-12-30T11:01:46.3130577Z  * [new branch]      annotation-overlap-v5-0-18 -> origin/annotation-overlap-v5-0-18
+2026-12-30T11:01:46.3131087Z  * [new branch]      backup/v4.8.3-production -> origin/backup/v4.8.3-production
+2026-12-30T11:01:46.3131590Z  * [new branch]      backup/v6.1.13-before-rollback -> origin/backup/v6.1.13-before-rollback
+2026-12-30T11:01:46.3132184Z  * [new branch]      backup/v6.1.2-before-grid-models -> origin/backup/v6.1.2-before-grid-models
+2026-12-30T11:01:46.3132747Z  * [new branch]      codex/analogue-velocity-grids -> origin/codex/analogue-velocity-grids
+2026-12-30T11:01:46.3133327Z  * [new branch]      codex/consistent-seismic-palette -> origin/codex/consistent-seismic-palette
+2026-12-30T11:01:46.3133869Z  * [new branch]      codex/expand-grid-catalog -> origin/codex/expand-grid-catalog
+2026-12-30T11:01:46.3134752Z  * [new branch]      codex/expand-studio-display -> origin/codex/expand-studio-display
+2026-12-30T11:01:46.3135367Z  * [new branch]      codex/more-published-velocity-grids -> origin/codex/more-published-velocity-grids
+2026-12-30T11:01:46.3135802Z  * [new branch]      codex/regional-diagonal-survey -> origin/codex/regional-diagonal-survey
+2026-12-30T11:01:46.3136211Z  * [new branch]      codex/regional-live-starter -> origin/codex/regional-live-starter
+2026-12-30T11:01:46.3136549Z  * [new branch]      codex/regional-model-qc -> origin/codex/regional-model-qc
+2026-12-30T11:01:46.3136911Z  * [new branch]      codex/theme-selector-dark-display -> origin/codex/theme-selector-dark-display
+2026-12-30T11:01:46.3137596Z  * [new branch]      codex/workspace-action-items -> origin/codex/workspace-action-items
+2026-12-30T11:01:46.3138164Z  * [new branch]      compact-annotations-v5-0-17 -> origin/compact-annotations-v5-0-17
+2026-12-30T11:01:46.3138570Z  * [new branch]      compact-parameters-v5-0-9 -> origin/compact-parameters-v5-0-9
+2026-12-30T11:01:46.3138880Z  * [new branch]      compact-plot-v5-0-4     -> origin/compact-plot-v5-0-4
+2026-12-30T11:01:46.3139206Z  * [new branch]      compact-preset-menu-v5-0-32 -> origin/compact-preset-menu-v5-0-32
+2026-12-30T11:01:46.3139710Z  * [new branch]      compact-seismic-title-v5-0-30 -> origin/compact-seismic-title-v5-0-30
+2026-12-30T11:01:46.3140247Z  * [new branch]      compact-viewer-controls-v5-0-6 -> origin/compact-viewer-controls-v5-0-6
+2026-12-30T11:01:46.3140626Z  * [new branch]      default-interpolated-color-v5-0-3 -> origin/default-interpolated-color-v5-0-3
+2026-12-30T11:01:46.3141067Z  * [new branch]      dense-parameter-inspector-v5-0-10 -> origin/dense-parameter-inspector-v5-0-10
+2026-12-30T11:01:46.3141412Z  * [new branch]      dense-viewer-v5-0-8     -> origin/dense-viewer-v5-0-8
+2026-12-30T11:01:46.3141705Z  * [new branch]      design-draft            -> origin/design-draft
+2026-12-30T11:01:46.3142001Z  * [new branch]      design-reference-v6.0.4 -> origin/design-reference-v6.0.4
+2026-12-30T11:01:46.3142317Z  * [new branch]      design/b-focus-v5       -> origin/design/b-focus-v5
+2026-12-30T11:01:46.3142747Z  * [new branch]      desktop/windows-installer -> origin/desktop/windows-installer
+2026-12-30T11:01:46.3143078Z  * [new branch]      dev/v4.5-phase1         -> origin/dev/v4.5-phase1
+2026-12-30T11:01:46.3143469Z  * [new branch]      dev/v4.5-phase4         -> origin/dev/v4.5-phase4
+2026-12-30T11:01:46.3144000Z  * [new branch]      dev/v4.6                -> origin/dev/v4.6
+2026-12-30T11:01:46.3144279Z  * [new branch]      dev/v4.6.2              -> origin/dev/v4.6.2
+2026-12-30T11:01:46.3144553Z  * [new branch]      dev/v4.6.3              -> origin/dev/v4.6.3
+2026-12-30T11:01:46.3144807Z  * [new branch]      dev/v4.7.0              -> origin/dev/v4.7.0
+2026-12-30T11:01:46.3145057Z  * [new branch]      dev/v4.8.0              -> origin/dev/v4.8.0
+2026-12-30T11:01:46.3145309Z  * [new branch]      dev/v4.8.1              -> origin/dev/v4.8.1
+2026-12-30T11:01:46.3145577Z  * [new branch]      dev/v4.8.2              -> origin/dev/v4.8.2
+2026-12-30T11:01:46.3145964Z  * [new branch]      dev/v4.8.3              -> origin/dev/v4.8.3
+2026-12-30T11:01:46.3146220Z  * [new branch]      dev/v4.8.4              -> origin/dev/v4.8.4
+2026-12-30T11:01:46.3146476Z  * [new branch]      dev/v5.0.0              -> origin/dev/v5.0.0
+2026-12-30T11:01:46.3146725Z  * [new branch]      dev/v6.0                -> origin/dev/v6.0
+2026-12-30T11:01:46.3147101Z  * [new branch]      dev/v9.1.0              -> origin/dev/v9.1.0
+2026-12-30T11:01:46.3147641Z  * [new branch]      development/v6.1.3-grid-models -> origin/development/v6.1.3-grid-models
+2026-12-30T11:01:46.3148248Z  * [new branch]      diag-well-tie           -> origin/diag-well-tie
+2026-12-30T11:01:46.3148583Z  * [new branch]      docs/sync-v6.1.2        -> origin/docs/sync-v6.1.2
+2026-12-30T11:01:46.3148878Z  * [new branch]      engine/cloud-streaming  -> origin/engine/cloud-streaming
+2026-12-30T11:01:46.3149319Z  * [new branch]      engine/out-of-core      -> origin/engine/out-of-core
+2026-12-30T11:01:46.3212161Z  * [new branch]      event-analysis-v5-0-21  -> origin/event-analysis-v5-0-21
+2026-12-30T11:01:46.3212971Z  * [new branch]      expand-regional-horizons -> origin/expand-regional-horizons
+2026-12-30T11:01:46.3213508Z  * [new branch]      feat/export-provenance  -> origin/feat/export-provenance
+2026-12-30T11:01:46.3213876Z  * [new branch]      feat/horizon-stop-reasons -> origin/feat/horizon-stop-reasons
+2026-12-30T11:01:46.3214251Z  * [new branch]      feat/project-storage-estimate -> origin/feat/project-storage-estimate
+2026-12-30T11:01:46.3214576Z  * [new branch]      feat/qc-summary         -> origin/feat/qc-summary
+2026-12-30T11:01:46.3214900Z  * [new branch]      feature/pp-ray-tracing  -> origin/feature/pp-ray-tracing
+2026-12-30T11:01:46.3215205Z  * [new branch]      firstedit-v5-0-20       -> origin/firstedit-v5-0-20
+2026-12-30T11:01:46.3215524Z  * [new branch]      fix-memory-tracker-v5033 -> origin/fix-memory-tracker-v5033
+2026-12-30T11:01:46.3215920Z  * [new branch]      fix/active-interpretation-history -> origin/fix/active-interpretation-history
+2026-12-30T11:01:46.3216321Z  * [new branch]      fix/b-focus-button-visibility -> origin/fix/b-focus-button-visibility
+2026-12-30T11:01:46.3216682Z  * [new branch]      fix/b-focus-compact-buttons -> origin/fix/b-focus-compact-buttons
+2026-12-30T11:01:46.3217022Z  * [new branch]      fix/b-focus-contrast    -> origin/fix/b-focus-contrast
+2026-12-30T11:01:46.3217503Z  * [new branch]      fix/b-focus-search      -> origin/fix/b-focus-search
+2026-12-30T11:01:46.3217823Z  * [new branch]      fix/basic-attribute-units -> origin/fix/basic-attribute-units
+2026-12-30T11:01:46.3218151Z  * [new branch]      fix/cancel-worker-race  -> origin/fix/cancel-worker-race
+2026-12-30T11:01:46.3218512Z  * [new branch]      fix/eigen-coherence     -> origin/fix/eigen-coherence
+2026-12-30T11:01:46.3218969Z  * [new branch]      fix/flat-dip-azimuth    -> origin/fix/flat-dip-azimuth
+2026-12-30T11:01:46.3219458Z  * [new branch]      fix/horizon-dc-offset   -> origin/fix/horizon-dc-offset
+2026-12-30T11:01:46.3219985Z  * [new branch]      fix/horizon-lag-boundary -> origin/fix/horizon-lag-boundary
+2026-12-30T11:01:46.3220777Z  * [new branch]      fix/independent-recovery-drafts -> origin/fix/independent-recovery-drafts
+2026-12-30T11:01:46.3221311Z  * [new branch]      fix/interpretation-gap  -> origin/fix/interpretation-gap
+2026-12-30T11:01:46.3221830Z  * [new branch]      fix/marmousi-clean-primary-amplitudes-6-1-13 -> origin/fix/marmousi-clean-primary-amplitudes-6-1-13
+2026-12-30T11:01:46.3222227Z  * [new branch]      fix/palette-keyboard    -> origin/fix/palette-keyboard
+2026-12-30T11:01:46.3222530Z  * [new branch]      fix/project-comparison  -> origin/fix/project-comparison
+2026-12-30T11:01:46.3222837Z  * [new branch]      fix/project-layer-count -> origin/fix/project-layer-count
+2026-12-30T11:01:46.3223140Z  * [new branch]      fix/qc-pick-statistics  -> origin/fix/qc-pick-statistics
+2026-12-30T11:01:46.3223435Z  * [new branch]      fix/qc-volume-scale     -> origin/fix/qc-volume-scale
+2026-12-30T11:01:46.3223786Z  * [new branch]      fix/relative-complex-attributes -> origin/fix/relative-complex-attributes
+2026-12-30T11:01:46.3224139Z  * [new branch]      fix/retry-draft-abort   -> origin/fix/retry-draft-abort
+2026-12-30T11:01:46.3224472Z  * [new branch]      fix/retry-project-storage -> origin/fix/retry-project-storage
+2026-12-30T11:01:46.3224800Z  * [new branch]      fix/segy-coordinate-scalar -> origin/fix/segy-coordinate-scalar
+2026-12-30T11:01:46.3225136Z  * [new branch]      fix/serialize-project-loads -> origin/fix/serialize-project-loads
+2026-12-30T11:01:46.3225479Z  * [new branch]      fix/spatial-attribute-scale -> origin/fix/spatial-attribute-scale
+2026-12-30T11:01:46.3225801Z  * [new branch]      fix/stale-draft-removal -> origin/fix/stale-draft-removal
+2026-12-30T11:01:46.3226114Z  * [new branch]      fix/survey-memory-preview -> origin/fix/survey-memory-preview
+2026-12-30T11:01:46.3226510Z  * [new branch]      fix/v4.6-prestack       -> origin/fix/v4.6-prestack
+2026-12-30T11:01:46.3226822Z  * [new branch]      fix/v6.1-release-reliability -> origin/fix/v6.1-release-reliability
+2026-12-30T11:01:46.3227606Z  * [new branch]      fix/wavelet-spectrum-sampling -> origin/fix/wavelet-spectrum-sampling
+2026-12-30T11:01:46.3227934Z  * [new branch]      fix/workflow-source     -> origin/fix/workflow-source
+2026-12-30T11:01:46.3228230Z  * [new branch]      hidpi-seismic-axes      -> origin/hidpi-seismic-axes
+2026-12-30T11:01:46.3228610Z  * [new branch]      improve-plot-resolution -> origin/improve-plot-resolution
+2026-12-30T11:01:46.3228944Z  * [new branch]      larger-horizon-stacks   -> origin/larger-horizon-stacks
+2026-12-30T11:01:46.3229254Z  * [new branch]      layout-editor           -> origin/layout-editor
+2026-12-30T11:01:46.3229507Z  * [new branch]      main                    -> origin/main
+2026-12-30T11:01:46.3229825Z  * [new branch]      maintenance/node24-depth-checks -> origin/maintenance/node24-depth-checks
+2026-12-30T11:01:46.3230188Z  * [new branch]      marmousi-structural-imaging -> origin/marmousi-structural-imaging
+2026-12-30T11:01:46.3230491Z  * [new branch]      more-themes             -> origin/more-themes
+2026-12-30T11:01:46.3230757Z  * [new branch]      mumbai-horizons         -> origin/mumbai-horizons
+2026-12-30T11:01:46.3231063Z  * [new branch]      native-plot-heading-v5-0-2 -> origin/native-plot-heading-v5-0-2
+2026-12-30T11:01:46.3231396Z  * [new branch]      native-seismic-axes-v5-0-1 -> origin/native-seismic-axes-v5-0-1
+2026-12-30T11:01:46.3231733Z  * [new branch]      neutral-tight-viewer-v5-0-7 -> origin/neutral-tight-viewer-v5-0-7
+2026-12-30T11:01:46.3232070Z  * [new branch]      perf/compact-survey-index -> origin/perf/compact-survey-index
+2026-12-30T11:01:46.3232385Z  * [new branch]      perf/indexed-cube-reads -> origin/perf/indexed-cube-reads
+2026-12-30T11:01:46.3232677Z  * [new branch]      perf/section-ranges     -> origin/perf/section-ranges
+2026-12-30T11:01:46.3233027Z  * [new branch]      precision-seismic-display-v5-0-5 -> origin/precision-seismic-display-v5-0-5
+2026-12-30T11:01:46.3233368Z  * [new branch]      prestack-221-v5-0-28    -> origin/prestack-221-v5-0-28
+2026-12-30T11:01:46.3233789Z  * [new branch]      prestack-responsive-v5-0-29 -> origin/prestack-responsive-v5-0-29
+2026-12-30T11:01:46.3234146Z  * [new branch]      processing/expanded-operators -> origin/processing/expanded-operators
+2026-12-30T11:01:46.3234461Z  * [new branch]      refine-plot-pixels      -> origin/refine-plot-pixels
+2026-12-30T11:01:46.3234766Z  * [new branch]      refinement/technical-audit -> origin/refinement/technical-audit
+2026-12-30T11:01:46.3235138Z  * [new branch]      remove-advanced-group-label-v5-0-15 -> origin/remove-advanced-group-label-v5-0-15
+2026-12-30T11:01:46.3235505Z  * [new branch]      remove-output-mode-v5-0-11 -> origin/remove-output-mode-v5-0-11
+2026-12-30T11:01:46.3235825Z  * [new branch]      research/resolution-tuning -> origin/research/resolution-tuning
+2026-12-30T11:01:46.3236128Z  * [new branch]      result-tabs-v5-0-16     -> origin/result-tabs-v5-0-16
+2026-12-30T11:01:46.3236449Z  * [new branch]      rgb-depth-navigation-v5-0-26 -> origin/rgb-depth-navigation-v5-0-26
+2026-12-30T11:01:46.3236766Z  * [new branch]      rgb-domain-v5-0-22      -> origin/rgb-domain-v5-0-22
+2026-12-30T11:01:46.3237057Z  * [new branch]      rgb-performance-v5-0-24 -> origin/rgb-performance-v5-0-24
+2026-12-30T11:01:46.3237506Z  * [new branch]      rgb-sharp-overlays-v5-0-23 -> origin/rgb-sharp-overlays-v5-0-23
+2026-12-30T11:01:46.3237826Z  * [new branch]      seismic-display-wiggle  -> origin/seismic-display-wiggle
+2026-12-30T11:01:46.3238110Z  * [new branch]      sharp-lab-v5-0-27       -> origin/sharp-lab-v5-0-27
+2026-12-30T11:01:46.3238463Z  * [new branch]      simplify-workflow-navigation-v5-0-14 -> origin/simplify-workflow-navigation-v5-0-14
+2026-12-30T11:01:46.3238858Z  * [new branch]      smooth-wiggles          -> origin/smooth-wiggles
+2026-12-30T11:01:46.3239339Z  * [new branch]      standalone-design-toolkit -> origin/standalone-design-toolkit
+2026-12-30T11:01:46.3239630Z  * [new branch]      store-package           -> origin/store-package
+2026-12-30T11:01:46.3239984Z  * [new branch]      structural-result-reliability-v5-0-25 -> origin/structural-result-reliability-v5-0-25
+2026-12-30T11:01:46.3240359Z  * [new branch]      test/analytical-reflections -> origin/test/analytical-reflections
+2026-12-30T11:01:46.3240676Z  * [new branch]      test/export-readback-2d -> origin/test/export-readback-2d
+2026-12-30T11:01:46.3240969Z  * [new branch]      test/material-exports   -> origin/test/material-exports
+2026-12-30T11:01:46.3241280Z  * [new branch]      test/segy-survey-coordinates -> origin/test/segy-survey-coordinates
+2026-12-30T11:01:46.3241585Z  * [new branch]      themes-and-rights       -> origin/themes-and-rights
+2026-12-30T11:01:46.3241872Z  * [new branch]      tight-y-axis-v5-0-19    -> origin/tight-y-axis-v5-0-19
+2026-12-30T11:01:46.3242161Z  * [new branch]      ui/dense-workstation    -> origin/ui/dense-workstation
+2026-12-30T11:01:46.3242499Z  * [new branch]      ui/hybrid-geoscience-workstation -> origin/ui/hybrid-geoscience-workstation
+2026-12-30T11:01:46.3242827Z  * [new branch]      ui/screenshot-icons     -> origin/ui/screenshot-icons
+2026-12-30T11:01:46.3243102Z  * [new branch]      v10.0.0-main-window     -> origin/v10.0.0-main-window
+2026-12-30T11:01:46.3243389Z  * [new branch]      v10.1.0-well-tie-spectra -> origin/v10.1.0-well-tie-spectra
+2026-12-30T11:01:46.3243678Z  * [new branch]      v10.10.0-real-sections  -> origin/v10.10.0-real-sections
+2026-12-30T11:01:46.3243957Z  * [new branch]      v10.11.0-move-features  -> origin/v10.11.0-move-features
+2026-12-30T11:01:46.3244241Z  * [new branch]      v10.12.0-real-horizons  -> origin/v10.12.0-real-horizons
+2026-12-30T11:01:46.3244524Z  * [new branch]      v10.13.0-method-options -> origin/v10.13.0-method-options
+2026-12-30T11:01:46.3244798Z  * [new branch]      v10.14.0-3d-wave        -> origin/v10.14.0-3d-wave
+2026-12-30T11:01:46.3245066Z  * [new branch]      v10.15.0-3d-shots       -> origin/v10.15.0-3d-shots
+2026-12-30T11:01:46.3245330Z  * [new branch]      v10.16.0-3d-imaging     -> origin/v10.16.0-3d-imaging
+2026-12-30T11:01:46.3245681Z  * [new branch]      v10.17.0-2d-gpu         -> origin/v10.17.0-2d-gpu
+2026-12-30T11:01:46.3245942Z  * [new branch]      v10.18.0-3d-elastic     -> origin/v10.18.0-3d-elastic
+2026-12-30T11:01:46.3246223Z  * [new branch]      v10.19.0-scientific-lab -> origin/v10.19.0-scientific-lab
+2026-12-30T11:01:46.3246512Z  * [new branch]      v10.2.0-spectrum-windows -> origin/v10.2.0-spectrum-windows
+2026-12-30T11:01:46.3246799Z  * [new branch]      v10.20.0-point-source   -> origin/v10.20.0-point-source
+2026-12-30T11:01:46.3247081Z  * [new branch]      v10.21.0-elastic-point  -> origin/v10.21.0-elastic-point
+2026-12-30T11:01:46.3247536Z  * [new branch]      v10.22.0-anisotropic-point -> origin/v10.22.0-anisotropic-point
+2026-12-30T11:01:46.3247845Z  * [new branch]      v10.22.0-point-attenuation -> origin/v10.22.0-point-attenuation
+2026-12-30T11:01:46.3248154Z  * [new branch]      v10.23.0-anisotropic-rays -> origin/v10.23.0-anisotropic-rays
+2026-12-30T11:01:46.3248496Z  * [new branch]      v10.24.0-anisotropic-ray-gathers -> origin/v10.24.0-anisotropic-ray-gathers
+2026-12-30T11:01:46.3248816Z  * [new branch]      v10.25.0-tti-prestack   -> origin/v10.25.0-tti-prestack
+2026-12-30T11:01:46.3249099Z  * [new branch]      v10.26.0-anisotropic-3d -> origin/v10.26.0-anisotropic-3d
+2026-12-30T11:01:46.3249380Z  * [new branch]      v10.27.0-view-settings  -> origin/v10.27.0-view-settings
+2026-12-30T11:01:46.3249658Z  * [new branch]      v10.28.0-prestack-line  -> origin/v10.28.0-prestack-line
+2026-12-30T11:01:46.3249950Z  * [new branch]      v10.29.0-cdp-gathers    -> origin/v10.29.0-cdp-gathers
+2026-12-30T11:01:46.3250226Z  * [new branch]      v10.3.0-tool-windows    -> origin/v10.3.0-tool-windows
+2026-12-30T11:01:46.3250501Z  * [new branch]      v10.3.1-display-gain    -> origin/v10.3.1-display-gain
+2026-12-30T11:01:46.3250879Z  * [new branch]      v10.3.2-display-strip   -> origin/v10.3.2-display-strip
+2026-12-30T11:01:46.3251194Z  * [new branch]      v10.30.0-prestack-3d    -> origin/v10.30.0-prestack-3d
+2026-12-30T11:01:46.3251477Z  * [new branch]      v10.31.0-q-3d           -> origin/v10.31.0-q-3d
+2026-12-30T11:01:46.3251752Z  * [new branch]      v10.32.0-tti-elastic-3d -> origin/v10.32.0-tti-elastic-3d
+2026-12-30T11:01:46.3252037Z  * [new branch]      v10.33.0-shot-migration -> origin/v10.33.0-shot-migration
+2026-12-30T11:01:46.3252333Z  * [new branch]      v10.34.0-velocity-analysis -> origin/v10.34.0-velocity-analysis
+2026-12-30T11:01:46.3252630Z  * [new branch]      v10.35.0-stratigraphy   -> origin/v10.35.0-stratigraphy
+2026-12-30T11:01:46.3252904Z  * [new branch]      v10.36.0-reservoir      -> origin/v10.36.0-reservoir
+2026-12-30T11:01:46.3253179Z  * [new branch]      v10.37.0-field-survey   -> origin/v10.37.0-field-survey
+2026-12-30T11:01:46.3253597Z  * [new branch]      v10.38.0-nodes-repeat   -> origin/v10.38.0-nodes-repeat
+2026-12-30T11:01:46.3254013Z  * [new branch]      v10.4.0-regional        -> origin/v10.4.0-regional
+2026-12-30T11:01:46.3254469Z  * [new branch]      v10.4.1-windows-security -> origin/v10.4.1-windows-security
+2026-12-30T11:01:46.3254943Z  * [new branch]      v10.4.2-regional-tools  -> origin/v10.4.2-regional-tools
+2026-12-30T11:01:46.3255370Z  * [new branch]      v10.4.4-well-tie        -> origin/v10.4.4-well-tie
+2026-12-30T11:01:46.3255810Z  * [new branch]      v10.5.0-labelled-datasets -> origin/v10.5.0-labelled-datasets
+2026-12-30T11:01:46.3256292Z  * [new branch]      v10.6.0-fault-gallery   -> origin/v10.6.0-fault-gallery
+2026-12-30T11:01:46.3256775Z  * [new branch]      v10.6.1-well-titles     -> origin/v10.6.1-well-titles
+2026-12-30T11:01:46.3257329Z  * [new branch]      v10.7.0-share-and-cite  -> origin/v10.7.0-share-and-cite
+2026-12-30T11:01:46.3257815Z  * [new branch]      v10.8.0-prestack-any-model -> origin/v10.8.0-prestack-any-model
+2026-12-30T11:01:46.3258272Z  * [new branch]      v10.9.0-wells           -> origin/v10.9.0-wells
+2026-12-30T11:01:46.3258669Z  * [new branch]      v11.0.0-designs         -> origin/v11.0.0-designs
+2026-12-30T11:01:46.3259206Z  * [new branch]      v11.1.0-connected       -> origin/v11.1.0-connected
+2026-12-30T11:01:46.3259648Z  * [new branch]      v11.1.1-long-offsets    -> origin/v11.1.1-long-offsets
+2026-12-30T11:01:46.3260130Z  * [new branch]      v11.2.0-results         -> origin/v11.2.0-results
+2026-12-30T11:01:46.3260391Z  * [new branch]      v11.3.0-elastic         -> origin/v11.3.0-elastic
+2026-12-30T11:01:46.3260684Z  * [new branch]      v11.3.1-storage         -> origin/v11.3.1-storage
+2026-12-30T11:01:46.3261028Z  * [new branch]      v11.4.0-elastic-diffractions -> origin/v11.4.0-elastic-diffractions
+2026-12-30T11:01:46.3261337Z  * [new branch]      v11.4.1-memory-budget   -> origin/v11.4.1-memory-budget
+2026-12-30T11:01:46.3261613Z  * [new branch]      v11.5.0-output-set      -> origin/v11.5.0-output-set
+2026-12-30T11:01:46.3261898Z  * [new branch]      v11.6.0-training-data   -> origin/v11.6.0-training-data
+2026-12-30T11:01:46.3262164Z  * [new branch]      v11.7.0-method          -> origin/v11.7.0-method
+2026-12-30T11:01:46.3262460Z  * [new branch]      v11.8.0-geology         -> origin/v11.8.0-geology
+2026-12-30T11:01:46.3262847Z  * [new branch]      v12.0.0-3d              -> origin/v12.0.0-3d
+2026-12-30T11:01:46.3263215Z  * [new branch]      v12.1.0-3d              -> origin/v12.1.0-3d
+2026-12-30T11:01:46.3263603Z  * [new branch]      v12.1.1-ray-test        -> origin/v12.1.1-ray-test
+2026-12-30T11:01:46.3264011Z  * [new branch]      v12.2.0-3d              -> origin/v12.2.0-3d
+2026-12-30T11:01:46.3264430Z  * [new branch]      v13.0.0-reservoir-model -> origin/v13.0.0-reservoir-model
+2026-12-30T11:01:46.3264872Z  * [new branch]      v13.1.0-wells-horizons  -> origin/v13.1.0-wells-horizons
+2026-12-30T11:01:46.3265298Z  * [new branch]      v9.4.0-panels           -> origin/v9.4.0-panels
+2026-12-30T11:01:46.3265889Z  * [new branch]      v9.6.0-forward-modelling -> origin/v9.6.0-forward-modelling
+2026-12-30T11:01:46.3266333Z  * [new branch]      v9.6.1-section-title    -> origin/v9.6.1-section-title
+2026-12-30T11:01:46.3266776Z  * [new branch]      v9.7.0-source-signature -> origin/v9.7.0-source-signature
+2026-12-30T11:01:46.3267349Z  * [new branch]      v9.8.0-geological-history -> origin/v9.8.0-geological-history
+2026-12-30T11:01:46.3267856Z  * [new branch]      v9.9.0-transform-processing -> origin/v9.9.0-transform-processing
+2026-12-30T11:01:46.3268349Z  * [new branch]      visual-presets-v5-0-31  -> origin/visual-presets-v5-0-31
+2026-12-30T11:01:46.3268848Z  * [new branch]      water-depth-inline-v5-0-12 -> origin/water-depth-inline-v5-0-12
+2026-12-30T11:01:46.3269313Z  * [new branch]      windows-download        -> origin/windows-download
+2026-12-30T11:01:46.3270192Z  * [new branch]      workflow-tabs-v5-0-13   -> origin/workflow-tabs-v5-0-13
+2026-12-30T11:01:46.3270472Z  * [new tag]         rollback/v6.0.0         -> rollback/v6.0.0
+2026-12-30T11:01:46.3270780Z  * [new tag]         v10.4.0                 -> v10.4.0
+2026-12-30T11:01:46.3271095Z  * [new tag]         v4.5                    -> v4.5
+2026-12-30T11:01:46.3271453Z  * [new tag]         v4.5-phase3-baseline    -> v4.5-phase3-baseline
+2026-12-30T11:01:46.3272524Z [command]/usr/bin/git branch --list --remote origin/main
+2026-12-30T11:01:46.3272723Z   origin/main
+2026-12-30T11:01:46.3273109Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+2026-12-30T11:01:46.3273350Z dbb4af172cd4346a65a96e0afba6ba25a69113cd
+2026-12-30T11:01:46.3273838Z ##[endgroup]
+2026-12-30T11:01:46.3274087Z ##[group]Determining the checkout info
+2026-12-30T11:01:46.3274345Z ##[endgroup]
+2026-12-30T11:01:46.3274506Z [command]/usr/bin/git sparse-checkout disable
+2026-12-30T11:01:46.3332934Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-30T11:01:46.3366914Z ##[group]Checking out the ref
+2026-12-30T11:01:46.3370061Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-30T11:01:46.7004885Z Switched to a new branch 'main'
+2026-12-30T11:01:46.7008010Z branch 'main' set up to track 'origin/main'.
+2026-12-30T11:01:46.7047545Z ##[endgroup]
+2026-12-30T11:01:46.7098793Z [command]/usr/bin/git log -1 --format=%H
+2026-12-30T11:01:46.7130834Z dbb4af172cd4346a65a96e0afba6ba25a69113cd
+2026-12-30T11:01:46.7345148Z ##[group]Run actions/setup-node@v5
+2026-12-30T11:01:46.7345313Z with:
+2026-12-30T11:01:46.7345425Z   node-version: 22
+2026-12-30T11:01:46.7345545Z   always-auth: false
+2026-12-30T11:01:46.7345667Z   check-latest: false
+2026-12-30T11:01:46.7346913Z   token: ***
+2026-12-30T11:01:46.7347052Z   package-manager-cache: true
+2026-12-30T11:01:46.7347399Z env:
+2026-12-30T11:01:46.7347537Z   SHARD: 0
+2026-12-30T11:01:46.7347642Z   SHARDS: 11
+2026-12-30T11:01:46.7347753Z   PREVIOUS_RELEASE: 
+2026-12-30T11:01:46.7347874Z ##[endgroup]
+2026-12-30T11:01:46.8400619Z Found in cache @ /opt/hostedtoolcache/node/22.23.5/x64
+2026-12-30T11:01:46.8403963Z (node:2074) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T11:01:46.8404489Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T11:01:46.8405895Z ##[group]Environment details
+2026-12-30T11:01:47.1668155Z node: v22.23.5
+2026-12-30T11:01:47.1668533Z npm: 10.9.9
+2026-12-30T11:01:47.1668718Z yarn: 1.22.22
+2026-12-30T11:01:47.1669336Z ##[endgroup]
+2026-12-30T11:01:47.1839145Z ##[group]Run actions/setup-python@v6
+2026-12-30T11:01:47.1839317Z with:
+2026-12-30T11:01:47.1839438Z   python-version: 3.11
+2026-12-30T11:01:47.1839573Z   check-latest: false
+2026-12-30T11:01:47.1840969Z   token: ***
+2026-12-30T11:01:47.1841094Z   update-environment: true
+2026-12-30T11:01:47.1841238Z   allow-prereleases: false
+2026-12-30T11:01:47.1841373Z   freethreaded: false
+2026-12-30T11:01:47.1841496Z env:
+2026-12-30T11:01:47.1841603Z   SHARD: 0
+2026-12-30T11:01:47.1841712Z   SHARDS: 11
+2026-12-30T11:01:47.1841961Z   PREVIOUS_RELEASE: 
+2026-12-30T11:01:47.1842087Z ##[endgroup]
+2026-12-30T11:01:47.2845571Z ##[group]Installed versions
+2026-12-30T11:01:47.2912837Z Successfully set up CPython (3.11.18)
+2026-12-30T11:01:47.2913226Z ##[endgroup]
+2026-12-30T11:01:47.3001293Z ##[group]Run npm install --no-save --package-lock=false playwright@1.51.1
+2026-12-30T11:01:47.3001643Z [36;1mnpm install --no-save --package-lock=false playwright@1.51.1[0m
+2026-12-30T11:01:47.3059085Z shell: /usr/bin/bash -e {0}
+2026-12-30T11:01:47.3059257Z env:
+2026-12-30T11:01:47.3059380Z   SHARD: 0
+2026-12-30T11:01:47.3059493Z   SHARDS: 11
+2026-12-30T11:01:47.3059613Z   PREVIOUS_RELEASE: 
+2026-12-30T11:01:47.3059783Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:01:47.3060038Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T11:01:47.3060278Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:01:47.3060491Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:01:47.3060720Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:01:47.3060943Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T11:01:47.3061129Z ##[endgroup]
+2026-12-30T11:01:48.5695819Z 
+2026-12-30T11:01:48.5696663Z added 2 packages in 1s
+2026-12-30T11:01:48.6197490Z ##[group]Run npx playwright install --with-deps chromium
+2026-12-30T11:01:48.6197790Z [36;1mnpx playwright install --with-deps chromium[0m
+2026-12-30T11:01:48.6254588Z shell: /usr/bin/bash -e {0}
+2026-12-30T11:01:48.6254775Z env:
+2026-12-30T11:01:48.6254901Z   SHARD: 0
+2026-12-30T11:01:48.6255014Z   SHARDS: 11
+2026-12-30T11:01:48.6255134Z   PREVIOUS_RELEASE: 
+2026-12-30T11:01:48.6255306Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:01:48.6255554Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T11:01:48.6255793Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:01:48.6256009Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:01:48.6256235Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:01:48.6256454Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T11:01:48.6256640Z ##[endgroup]
+2026-12-30T11:01:49.1103335Z Installing dependencies...
+2026-12-30T11:01:49.1153324Z Switching to root user to install dependencies...
+2026-12-30T11:01:49.1797666Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-30T11:01:49.2114210Z Get:6 https://packages.microsoft.com/ubuntu/24.04/prod noble InRelease [3600 B]
+2026-12-30T11:01:49.2195696Z Hit:2 http://azure.archive.ubuntu.com/ubuntu noble InRelease
+2026-12-30T11:01:49.2211452Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]
+2026-12-30T11:01:49.2271010Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]
+2026-12-30T11:01:49.2294186Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-security InRelease [126 kB]
+2026-12-30T11:01:49.2736424Z Get:7 https://packages.microsoft.com/ubuntu/24.04/prod noble/main arm64 Packages [948 kB]
+2026-12-30T11:01:49.2894274Z Get:8 https://packages.microsoft.com/ubuntu/24.04/prod noble/main armhf Packages [12.7 kB]
+2026-12-30T11:01:49.2922713Z Get:9 https://packages.microsoft.com/ubuntu/24.04/prod noble/main amd64 Packages [1026 kB]
+2026-12-30T11:01:49.3608988Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1597 kB]
+2026-12-30T11:01:49.3733437Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble-updates/main Translation-en [336 kB]
+2026-12-30T11:01:49.3758425Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1761 kB]
+2026-12-30T11:01:49.3818613Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [365 kB]
+2026-12-30T11:01:49.3848332Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [2153 kB]
+2026-12-30T11:01:49.3933378Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [488 kB]
+2026-12-30T11:01:49.3956007Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.9 kB]
+2026-12-30T11:01:49.3967002Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [15.2 kB]
+2026-12-30T11:01:49.4164007Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [64.9 kB]
+2026-12-30T11:01:49.4174518Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [34.8 kB]
+2026-12-30T11:01:49.4973742Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble-security/main amd64 Packages [1319 kB]
+2026-12-30T11:01:49.5028355Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble-security/main Translation-en [262 kB]
+2026-12-30T11:01:49.5058376Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1297 kB]
+2026-12-30T11:01:49.5091747Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble-security/universe Translation-en [276 kB]
+2026-12-30T11:01:49.5109471Z Get:24 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1983 kB]
+2026-12-30T11:01:49.5175377Z Get:25 http://azure.archive.ubuntu.com/ubuntu noble-security/restricted Translation-en [453 kB]
+2026-12-30T11:01:49.5194609Z Get:26 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [54.3 kB]
+2026-12-30T11:01:49.5203638Z Get:27 http://azure.archive.ubuntu.com/ubuntu noble-security/multiverse Translation-en [13.5 kB]
+2026-12-30T11:01:53.3417694Z Fetched 14.9 MB in 1s (13.3 MB/s)
+2026-12-30T11:01:54.4104527Z Reading package lists...
+2026-12-30T11:01:54.4386395Z Reading package lists...
+2026-12-30T11:01:54.7232481Z Building dependency tree...
+2026-12-30T11:01:54.7238308Z Reading state information...
+2026-12-30T11:01:54.8609104Z libatk-bridge2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-30T11:01:54.8609535Z libatk-bridge2.0-0t64 set to manually installed.
+2026-12-30T11:01:54.8609794Z libatk1.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-30T11:01:54.8610055Z libatk1.0-0t64 set to manually installed.
+2026-12-30T11:01:54.8610296Z libatspi2.0-0t64 is already the newest version (2.52.0-1build1).
+2026-12-30T11:01:54.8610533Z libatspi2.0-0t64 set to manually installed.
+2026-12-30T11:01:54.8610771Z libcairo2 is already the newest version (1.18.0-3build1).
+2026-12-30T11:01:54.8610992Z libcairo2 set to manually installed.
+2026-12-30T11:01:54.8611240Z libdrm2 is already the newest version (2.4.125-1ubuntu0.1~24.04.2).
+2026-12-30T11:01:54.8611481Z libdrm2 set to manually installed.
+2026-12-30T11:01:54.8611712Z libgbm1 is already the newest version (25.2.8-0ubuntu0.24.04.5).
+2026-12-30T11:01:54.8611938Z libgbm1 set to manually installed.
+2026-12-30T11:01:54.8612172Z libglib2.0-0t64 is already the newest version (2.80.0-6ubuntu3.10).
+2026-12-30T11:01:54.8612410Z libglib2.0-0t64 set to manually installed.
+2026-12-30T11:01:54.8612649Z libnspr4 is already the newest version (2:4.35-1.1build1).
+2026-12-30T11:01:54.8612871Z libnspr4 set to manually installed.
+2026-12-30T11:01:54.8613090Z libnss3 is already the newest version (2:3.98-1ubuntu0.3).
+2026-12-30T11:01:54.8613521Z libnss3 set to manually installed.
+2026-12-30T11:01:54.8613857Z libx11-6 is already the newest version (2:1.8.7-1ubuntu0.1).
+2026-12-30T11:01:54.8614107Z libx11-6 set to manually installed.
+2026-12-30T11:01:54.8614317Z libxcb1 is already the newest version (1.15-1ubuntu2).
+2026-12-30T11:01:54.8614522Z libxcb1 set to manually installed.
+2026-12-30T11:01:54.8614755Z libxcomposite1 is already the newest version (1:0.4.5-1build3).
+2026-12-30T11:01:54.8614989Z libxcomposite1 set to manually installed.
+2026-12-30T11:01:54.8615290Z libxdamage1 is already the newest version (1:1.1.6-1build1).
+2026-12-30T11:01:54.8615511Z libxdamage1 set to manually installed.
+2026-12-30T11:01:54.8615857Z libxext6 is already the newest version (2:1.3.4-1build2).
+2026-12-30T11:01:54.8616133Z libxext6 set to manually installed.
+2026-12-30T11:01:54.8616359Z libxfixes3 is already the newest version (1:6.0.0-2build1).
+2026-12-30T11:01:54.8617459Z libxfixes3 set to manually installed.
+2026-12-30T11:01:54.8617813Z libxkbcommon0 is already the newest version (1.6.0-1build1).
+2026-12-30T11:01:54.8618133Z libxkbcommon0 set to manually installed.
+2026-12-30T11:01:54.8618365Z libxrandr2 is already the newest version (2:1.5.2-2build1).
+2026-12-30T11:01:54.8618586Z libxrandr2 set to manually installed.
+2026-12-30T11:01:54.8618810Z xvfb is already the newest version (2:21.1.12-1ubuntu1.9).
+2026-12-30T11:01:54.8619113Z fonts-noto-color-emoji is already the newest version (2.047-0ubuntu0.24.04.1).
+2026-12-30T11:01:54.8619425Z libfontconfig1 is already the newest version (2.15.0-1.1ubuntu2).
+2026-12-30T11:01:54.8619660Z libfontconfig1 set to manually installed.
+2026-12-30T11:01:54.8619907Z libfreetype6 is already the newest version (2.13.2+dfsg-1ubuntu0.2).
+2026-12-30T11:01:54.8620151Z libfreetype6 set to manually installed.
+2026-12-30T11:01:54.8620383Z fonts-liberation is already the newest version (1:2.1.5-3).
+2026-12-30T11:01:54.8620615Z fonts-liberation set to manually installed.
+2026-12-30T11:01:54.8620855Z The following additional packages will be installed:
+2026-12-30T11:01:54.8621133Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+2026-12-30T11:01:54.8621735Z   dbus-user-session libasound2-data libpangocairo-1.0-0 libpangoft2-1.0-0
+2026-12-30T11:01:54.8621981Z   xfonts-encodings xfonts-utils
+2026-12-30T11:01:54.8622452Z Suggested packages:
+2026-12-30T11:01:54.8622619Z   alsa-utils libasound2-plugins cups-common
+2026-12-30T11:01:54.8622800Z Recommended packages:
+2026-12-30T11:01:54.8623029Z   fonts-ipafont-mincho fonts-tlwg-loma alsa-ucm-conf alsa-topology-conf
+2026-12-30T11:01:54.8859119Z The following NEW packages will be installed:
+2026-12-30T11:01:54.8859602Z   fonts-freefont-ttf fonts-ipafont-gothic fonts-tlwg-loma-otf fonts-unifont
+2026-12-30T11:01:54.8866716Z   fonts-wqy-zenhei xfonts-cyrillic xfonts-encodings xfonts-scalable
+2026-12-30T11:01:54.8867004Z   xfonts-utils
+2026-12-30T11:01:54.8870536Z The following packages will be upgraded:
+2026-12-30T11:01:54.8870910Z   dbus dbus-bin dbus-daemon dbus-session-bus-common dbus-system-bus-common
+2026-12-30T11:01:54.8872659Z   dbus-user-session libasound2-data libasound2t64 libcups2t64 libdbus-1-3
+2026-12-30T11:01:54.8876547Z   libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0
+2026-12-30T11:01:54.9053056Z 13 upgraded, 9 newly installed, 0 to remove and 244 not upgraded.
+2026-12-30T11:01:54.9053493Z Need to get 22.7 MB of archives.
+2026-12-30T11:01:54.9053917Z After this operation, 79.6 MB of additional disk space will be used.
+2026-12-30T11:01:54.9054303Z Get:1 file:/etc/apt/apt-mirrors.txt Mirrorlist [144 B]
+2026-12-30T11:01:54.9435426Z Get:2 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-ipafont-gothic all 00303-21ubuntu1 [3513 kB]
+2026-12-30T11:01:54.9751852Z Get:3 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-system-bus-common all 1.14.10-4ubuntu4.2 [82.4 kB]
+2026-12-30T11:01:54.9762864Z Get:4 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-session-bus-common all 1.14.10-4ubuntu4.2 [81.2 kB]
+2026-12-30T11:01:54.9774269Z Get:5 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-user-session amd64 1.14.10-4ubuntu4.2 [9968 B]
+2026-12-30T11:01:54.9783288Z Get:6 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-daemon amd64 1.14.10-4ubuntu4.2 [118 kB]
+2026-12-30T11:01:54.9797323Z Get:7 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus-bin amd64 1.14.10-4ubuntu4.2 [39.3 kB]
+2026-12-30T11:01:54.9807302Z Get:8 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 dbus amd64 1.14.10-4ubuntu4.2 [24.3 kB]
+2026-12-30T11:01:54.9817375Z Get:9 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libdbus-1-3 amd64 1.14.10-4ubuntu4.2 [211 kB]
+2026-12-30T11:01:54.9837827Z Get:10 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 fonts-freefont-ttf all 20211204+svn4273-2 [5641 kB]
+2026-12-30T11:01:55.0114356Z Get:11 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-tlwg-loma-otf all 1:0.7.3-1 [107 kB]
+2026-12-30T11:01:55.0129478Z Get:12 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-unifont all 1:15.1.01-1build1 [2993 kB]
+2026-12-30T11:01:55.0289417Z Get:13 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 fonts-wqy-zenhei all 0.9.45-8 [7472 kB]
+2026-12-30T11:01:55.0611960Z Get:14 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2t64 amd64 1.2.11-1ubuntu0.6 [397 kB]
+2026-12-30T11:01:55.0647587Z Get:15 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libasound2-data all 1.2.11-1ubuntu0.6 [21.8 kB]
+2026-12-30T11:01:55.0657677Z Get:16 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libcups2t64 amd64 2.4.7-1.2ubuntu7.17 [275 kB]
+2026-12-30T11:01:55.0678961Z Get:17 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpangocairo-1.0-0 amd64 1.52.1+ds-1ubuntu0.24.04.1 [28.8 kB]
+2026-12-30T11:01:55.0688595Z Get:18 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpangoft2-1.0-0 amd64 1.52.1+ds-1ubuntu0.24.04.1 [42.6 kB]
+2026-12-30T11:01:55.0701232Z Get:19 http://azure.archive.ubuntu.com/ubuntu noble-updates/main amd64 libpango-1.0-0 amd64 1.52.1+ds-1ubuntu0.24.04.1 [232 kB]
+2026-12-30T11:01:55.1181442Z Get:20 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-encodings all 1:1.0.5-0ubuntu2 [578 kB]
+2026-12-30T11:01:55.1253552Z Get:21 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-utils amd64 1:7.7+6build3 [94.4 kB]
+2026-12-30T11:01:55.1272756Z Get:22 http://azure.archive.ubuntu.com/ubuntu noble/universe amd64 xfonts-cyrillic all 1:1.0.5+nmu1 [384 kB]
+2026-12-30T11:01:55.1309676Z Get:23 http://azure.archive.ubuntu.com/ubuntu noble/main amd64 xfonts-scalable all 1:1.0.3-1.3 [304 kB]
+2026-12-30T11:01:55.3614465Z Fetched 22.7 MB in 0s (94.2 MB/s)
+2026-12-30T11:01:55.3812206Z Selecting previously unselected package fonts-ipafont-gothic.
+2026-12-30T11:01:55.4067720Z (Reading database ... 
+2026-12-30T11:01:55.4068162Z (Reading database ... 5%
+2026-12-30T11:01:55.4068432Z (Reading database ... 10%
+2026-12-30T11:01:55.4068655Z (Reading database ... 15%
+2026-12-30T11:01:55.4068872Z (Reading database ... 20%
+2026-12-30T11:01:55.4069092Z (Reading database ... 25%
+2026-12-30T11:01:55.4069296Z (Reading database ... 30%
+2026-12-30T11:01:55.4069439Z (Reading database ... 35%
+2026-12-30T11:01:55.4069582Z (Reading database ... 40%
+2026-12-30T11:01:55.4069725Z (Reading database ... 45%
+2026-12-30T11:01:55.4069866Z (Reading database ... 50%
+2026-12-30T11:01:55.4108197Z (Reading database ... 55%
+2026-12-30T11:01:55.5546495Z (Reading database ... 60%
+2026-12-30T11:01:55.6923786Z (Reading database ... 65%
+2026-12-30T11:01:55.8506704Z (Reading database ... 70%
+2026-12-30T11:01:56.0565847Z (Reading database ... 75%
+2026-12-30T11:01:56.2411316Z (Reading database ... 80%
+2026-12-30T11:01:56.4039056Z (Reading database ... 85%
+2026-12-30T11:01:56.5547839Z (Reading database ... 90%
+2026-12-30T11:01:56.6879310Z (Reading database ... 95%
+2026-12-30T11:01:56.6879654Z (Reading database ... 100%
+2026-12-30T11:01:56.6879912Z (Reading database ... 217194 files and directories currently installed.)
+2026-12-30T11:01:56.6917970Z Preparing to unpack .../00-fonts-ipafont-gothic_00303-21ubuntu1_all.deb ...
+2026-12-30T11:01:56.7069830Z Unpacking fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-30T11:01:56.9421007Z Preparing to unpack .../01-dbus-system-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+2026-12-30T11:01:56.9437446Z Unpacking dbus-system-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-30T11:01:56.9816734Z Preparing to unpack .../02-dbus-session-bus-common_1.14.10-4ubuntu4.2_all.deb ...
+2026-12-30T11:01:56.9832858Z Unpacking dbus-session-bus-common (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-30T11:01:57.0187028Z Preparing to unpack .../03-dbus-user-session_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-30T11:01:57.0203709Z Unpacking dbus-user-session (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-30T11:01:57.0564021Z Preparing to unpack .../04-dbus-daemon_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-30T11:01:57.0586521Z Unpacking dbus-daemon (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-30T11:01:57.1015212Z Preparing to unpack .../05-dbus-bin_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-30T11:01:57.1030846Z Unpacking dbus-bin (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-30T11:01:57.1422689Z Preparing to unpack .../06-dbus_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-30T11:01:57.1503399Z Unpacking dbus (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-30T11:01:57.1912941Z Preparing to unpack .../07-libdbus-1-3_1.14.10-4ubuntu4.2_amd64.deb ...
+2026-12-30T11:01:57.1940355Z Unpacking libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) over (1.14.10-4ubuntu4.1) ...
+2026-12-30T11:01:57.2190756Z Selecting previously unselected package fonts-freefont-ttf.
+2026-12-30T11:01:57.2351012Z Preparing to unpack .../08-fonts-freefont-ttf_20211204+svn4273-2_all.deb ...
+2026-12-30T11:01:57.2355620Z Unpacking fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-30T11:01:57.3274036Z Selecting previously unselected package fonts-tlwg-loma-otf.
+2026-12-30T11:01:57.3387952Z Preparing to unpack .../09-fonts-tlwg-loma-otf_1%3a0.7.3-1_all.deb ...
+2026-12-30T11:01:57.3394283Z Unpacking fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-30T11:01:57.3611527Z Selecting previously unselected package fonts-unifont.
+2026-12-30T11:01:57.3723656Z Preparing to unpack .../10-fonts-unifont_1%3a15.1.01-1build1_all.deb ...
+2026-12-30T11:01:57.3778933Z Unpacking fonts-unifont (1:15.1.01-1build1) ...
+2026-12-30T11:01:57.5701089Z Selecting previously unselected package fonts-wqy-zenhei.
+2026-12-30T11:01:57.5813744Z Preparing to unpack .../11-fonts-wqy-zenhei_0.9.45-8_all.deb ...
+2026-12-30T11:01:57.5909141Z Unpacking fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-30T11:01:58.0543436Z Preparing to unpack .../12-libasound2t64_1.2.11-1ubuntu0.6_amd64.deb ...
+2026-12-30T11:01:58.0570247Z Unpacking libasound2t64:amd64 (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-30T11:01:58.0960193Z Preparing to unpack .../13-libasound2-data_1.2.11-1ubuntu0.6_all.deb ...
+2026-12-30T11:01:58.0977811Z Unpacking libasound2-data (1.2.11-1ubuntu0.6) over (1.2.11-1ubuntu0.5) ...
+2026-12-30T11:01:58.1591698Z Preparing to unpack .../14-libcups2t64_2.4.7-1.2ubuntu7.17_amd64.deb ...
+2026-12-30T11:01:58.1612673Z Unpacking libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) over (2.4.7-1.2ubuntu7.14) ...
+2026-12-30T11:01:58.1995075Z Preparing to unpack .../15-libpangocairo-1.0-0_1.52.1+ds-1ubuntu0.24.04.1_amd64.deb ...
+2026-12-30T11:01:58.2015293Z Unpacking libpangocairo-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) over (1.52.1+ds-1build1) ...
+2026-12-30T11:01:58.2365407Z Preparing to unpack .../16-libpangoft2-1.0-0_1.52.1+ds-1ubuntu0.24.04.1_amd64.deb ...
+2026-12-30T11:01:58.2387129Z Unpacking libpangoft2-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) over (1.52.1+ds-1build1) ...
+2026-12-30T11:01:58.2872803Z Preparing to unpack .../17-libpango-1.0-0_1.52.1+ds-1ubuntu0.24.04.1_amd64.deb ...
+2026-12-30T11:01:58.2892030Z Unpacking libpango-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) over (1.52.1+ds-1build1) ...
+2026-12-30T11:01:58.3141994Z Selecting previously unselected package xfonts-encodings.
+2026-12-30T11:01:58.3256403Z Preparing to unpack .../18-xfonts-encodings_1%3a1.0.5-0ubuntu2_all.deb ...
+2026-12-30T11:01:58.3262864Z Unpacking xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-30T11:01:58.3542055Z Selecting previously unselected package xfonts-utils.
+2026-12-30T11:01:58.3656091Z Preparing to unpack .../19-xfonts-utils_1%3a7.7+6build3_amd64.deb ...
+2026-12-30T11:01:58.3663456Z Unpacking xfonts-utils (1:7.7+6build3) ...
+2026-12-30T11:01:58.3963521Z Selecting previously unselected package xfonts-cyrillic.
+2026-12-30T11:01:58.4076549Z Preparing to unpack .../20-xfonts-cyrillic_1%3a1.0.5+nmu1_all.deb ...
+2026-12-30T11:01:58.4084988Z Unpacking xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-30T11:01:58.4381297Z Selecting previously unselected package xfonts-scalable.
+2026-12-30T11:01:58.4496788Z Preparing to unpack .../21-xfonts-scalable_1%3a1.0.3-1.3_all.deb ...
+2026-12-30T11:01:58.4503646Z Unpacking xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-30T11:01:58.5001839Z Setting up libpango-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) ...
+2026-12-30T11:01:58.5022093Z Setting up fonts-wqy-zenhei (0.9.45-8) ...
+2026-12-30T11:01:58.5127417Z Setting up fonts-freefont-ttf (20211204+svn4273-2) ...
+2026-12-30T11:01:58.5145316Z Setting up libasound2-data (1.2.11-1ubuntu0.6) ...
+2026-12-30T11:01:58.5164074Z Setting up libasound2t64:amd64 (1.2.11-1ubuntu0.6) ...
+2026-12-30T11:01:58.5182591Z Setting up fonts-tlwg-loma-otf (1:0.7.3-1) ...
+2026-12-30T11:01:58.5201073Z Setting up libdbus-1-3:amd64 (1.14.10-4ubuntu4.2) ...
+2026-12-30T11:01:58.5218504Z Setting up xfonts-encodings (1:1.0.5-0ubuntu2) ...
+2026-12-30T11:01:58.5234570Z Setting up fonts-ipafont-gothic (00303-21ubuntu1) ...
+2026-12-30T11:01:58.5288713Z update-alternatives: using /usr/share/fonts/opentype/ipafont-gothic/ipag.ttf to provide /usr/share/fonts/truetype/fonts-japanese-gothic.ttf (fonts-japanese-gothic.ttf) in auto mode
+2026-12-30T11:01:58.5305954Z Setting up dbus-session-bus-common (1.14.10-4ubuntu4.2) ...
+2026-12-30T11:01:58.5325773Z Setting up libpangoft2-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) ...
+2026-12-30T11:01:58.5348320Z Setting up dbus-system-bus-common (1.14.10-4ubuntu4.2) ...
+2026-12-30T11:01:58.5668386Z Setting up libcups2t64:amd64 (2.4.7-1.2ubuntu7.17) ...
+2026-12-30T11:01:58.5687727Z Setting up dbus-bin (1.14.10-4ubuntu4.2) ...
+2026-12-30T11:01:58.5704692Z Setting up libpangocairo-1.0-0:amd64 (1.52.1+ds-1ubuntu0.24.04.1) ...
+2026-12-30T11:01:58.5721206Z Setting up fonts-unifont (1:15.1.01-1build1) ...
+2026-12-30T11:01:58.5737464Z Setting up dbus-daemon (1.14.10-4ubuntu4.2) ...
+2026-12-30T11:01:58.5817671Z Setting up xfonts-utils (1:7.7+6build3) ...
+2026-12-30T11:01:58.5854369Z Setting up dbus-user-session (1.14.10-4ubuntu4.2) ...
+2026-12-30T11:01:58.5882444Z Setting up dbus (1.14.10-4ubuntu4.2) ...
+2026-12-30T11:01:58.5986304Z A reboot is required to replace the running dbus-daemon.
+2026-12-30T11:01:58.5986706Z Please reboot the system when convenient.
+2026-12-30T11:01:58.7900838Z Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+2026-12-30T11:01:58.8146733Z Setting up xfonts-scalable (1:1.0.3-1.3) ...
+2026-12-30T11:01:58.8367335Z Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+2026-12-30T11:01:59.0192597Z Processing triggers for man-db (2.12.0-4build2) ...
+2026-12-30T11:01:59.0213677Z Not building database; man-db/auto-update is not 'true'.
+2026-12-30T11:01:59.0226646Z Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+2026-12-30T11:01:59.5410831Z 
+2026-12-30T11:01:59.5411360Z Running kernel seems to be up-to-date.
+2026-12-30T11:01:59.5411554Z 
+2026-12-30T11:01:59.5411627Z Restarting services...
+2026-12-30T11:01:59.5593462Z 
+2026-12-30T11:01:59.5593938Z Service restarts being deferred:
+2026-12-30T11:01:59.5596590Z  /etc/needrestart/restart.d/dbus.service
+2026-12-30T11:01:59.5597311Z  systemctl restart networkd-dispatcher.service
+2026-12-30T11:01:59.5597585Z 
+2026-12-30T11:01:59.5597742Z No containers need to be restarted.
+2026-12-30T11:01:59.5597858Z 
+2026-12-30T11:01:59.5597964Z No user sessions are running outdated binaries.
+2026-12-30T11:01:59.5598087Z 
+2026-12-30T11:01:59.5598254Z No VM guests are running outdated hypervisor (qemu) binaries on this host.
+2026-12-30T11:02:00.7120325Z Downloading Chromium 134.0.6998.35 (playwright build v1161) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1161/chromium-linux.zip
+2026-12-30T11:02:00.8718652Z |                                                                                |   0% of 164.9 MiB
+2026-12-30T11:02:01.0147969Z |■■■■■■■■                                                                        |  10% of 164.9 MiB
+2026-12-30T11:02:01.0840657Z |■■■■■■■■■■■■■■■■                                                                |  20% of 164.9 MiB
+2026-12-30T11:02:01.1557013Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 164.9 MiB
+2026-12-30T11:02:01.2284290Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 164.9 MiB
+2026-12-30T11:02:01.3009202Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 164.9 MiB
+2026-12-30T11:02:01.3693093Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 164.9 MiB
+2026-12-30T11:02:01.4454391Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 164.9 MiB
+2026-12-30T11:02:01.5226723Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 164.9 MiB
+2026-12-30T11:02:01.5912052Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 164.9 MiB
+2026-12-30T11:02:01.6573981Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 164.9 MiB
+2026-12-30T11:02:03.4776779Z Chromium 134.0.6998.35 (playwright build v1161) downloaded to /home/runner/.cache/ms-playwright/chromium-1161
+2026-12-30T11:02:03.4777956Z Downloading FFMPEG playwright build v1011 from https://cdn.playwright.dev/dbazure/download/playwright/builds/ffmpeg/1011/ffmpeg-linux.zip
+2026-12-30T11:02:03.6109252Z |                                                                                |   0% of 2.3 MiB
+2026-12-30T11:02:03.6421142Z |■■■■■■■■                                                                        |  10% of 2.3 MiB
+2026-12-30T11:02:03.6547037Z |■■■■■■■■■■■■■■■■                                                                |  20% of 2.3 MiB
+2026-12-30T11:02:03.6628914Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 2.3 MiB
+2026-12-30T11:02:03.6676248Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 2.3 MiB
+2026-12-30T11:02:03.6707416Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 2.3 MiB
+2026-12-30T11:02:03.6757793Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 2.3 MiB
+2026-12-30T11:02:03.6783651Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 2.3 MiB
+2026-12-30T11:02:03.6803325Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 2.3 MiB
+2026-12-30T11:02:03.6824373Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 2.3 MiB
+2026-12-30T11:02:03.6836533Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 2.3 MiB
+2026-12-30T11:02:03.7183830Z FFMPEG playwright build v1011 downloaded to /home/runner/.cache/ms-playwright/ffmpeg-1011
+2026-12-30T11:02:03.7184947Z Downloading Chromium Headless Shell 134.0.6998.35 (playwright build v1161) from https://cdn.playwright.dev/dbazure/download/playwright/builds/chromium/1161/chromium-headless-shell-linux.zip
+2026-12-30T11:02:03.8507581Z |                                                                                |   0% of 100.9 MiB
+2026-12-30T11:02:03.9602931Z |■■■■■■■■                                                                        |  10% of 100.9 MiB
+2026-12-30T11:02:03.9985763Z |■■■■■■■■■■■■■■■■                                                                |  20% of 100.9 MiB
+2026-12-30T11:02:04.0224460Z |■■■■■■■■■■■■■■■■■■■■■■■■                                                        |  30% of 100.9 MiB
+2026-12-30T11:02:04.0435470Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                                |  40% of 100.9 MiB
+2026-12-30T11:02:04.0741266Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                        |  50% of 100.9 MiB
+2026-12-30T11:02:04.1001318Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                                |  60% of 100.9 MiB
+2026-12-30T11:02:04.1308853Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                        |  70% of 100.9 MiB
+2026-12-30T11:02:04.1671262Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■                |  80% of 100.9 MiB
+2026-12-30T11:02:04.1922630Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■        |  90% of 100.9 MiB
+2026-12-30T11:02:04.2534112Z |■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■| 100% of 100.9 MiB
+2026-12-30T11:02:05.3255996Z Chromium Headless Shell 134.0.6998.35 (playwright build v1161) downloaded to /home/runner/.cache/ms-playwright/chromium_headless_shell-1161
+2026-12-30T11:02:05.4061157Z ##[group]Run python -m pip install numpy==2.2.4 pyarrow==19.0.1 segyio==1.9.13
+2026-12-30T11:02:05.4061643Z [36;1mpython -m pip install numpy==2.2.4 pyarrow==19.0.1 segyio==1.9.13[0m
+2026-12-30T11:02:05.4111932Z shell: /usr/bin/bash -e {0}
+2026-12-30T11:02:05.4112178Z env:
+2026-12-30T11:02:05.4112358Z   SHARD: 0
+2026-12-30T11:02:05.4112529Z   SHARDS: 11
+2026-12-30T11:02:05.4112708Z   PREVIOUS_RELEASE: 
+2026-12-30T11:02:05.4112991Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:02:05.4113316Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T11:02:05.4113553Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:02:05.4113765Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:02:05.4113980Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:02:05.4114193Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T11:02:05.4114425Z ##[endgroup]
+2026-12-30T11:02:06.3703451Z Collecting numpy==2.2.4
+2026-12-30T11:02:06.4382821Z   Downloading numpy-2.2.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (62 kB)
+2026-12-30T11:02:06.5212281Z Collecting pyarrow==19.0.1
+2026-12-30T11:02:06.5320435Z   Downloading pyarrow-19.0.1-cp311-cp311-manylinux_2_28_x86_64.whl.metadata (3.3 kB)
+2026-12-30T11:02:06.5793719Z Collecting segyio==1.9.13
+2026-12-30T11:02:06.5908026Z   Downloading segyio-1.9.13-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (2.8 kB)
+2026-12-30T11:02:06.6067298Z Downloading numpy-2.2.4-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (16.4 MB)
+2026-12-30T11:02:06.7664526Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.4/16.4 MB 110.8 MB/s  0:00:00
+2026-12-30T11:02:06.7785778Z Downloading pyarrow-19.0.1-cp311-cp311-manylinux_2_28_x86_64.whl (42.1 MB)
+2026-12-30T11:02:07.1341257Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 42.1/42.1 MB 118.3 MB/s  0:00:00
+2026-12-30T11:02:07.1459108Z Downloading segyio-1.9.13-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (85 kB)
+2026-12-30T11:02:07.2574865Z Installing collected packages: pyarrow, numpy, segyio
+2026-12-30T11:02:09.1291705Z 
+2026-12-30T11:02:09.1298519Z Successfully installed numpy-2.2.4 pyarrow-19.0.1 segyio-1.9.13
+2026-12-30T11:02:09.1303835Z 
+2026-12-30T11:02:09.1304049Z [notice] A new release of pip is available: 26.3 -> 26.3.1
+2026-12-30T11:02:09.1304311Z [notice] To update, run: pip install --upgrade pip
+2026-12-30T11:02:09.1851901Z ##[group]Run bash scripts/full-test.sh
+2026-12-30T11:02:09.1852218Z [36;1mbash scripts/full-test.sh[0m
+2026-12-30T11:02:09.1901624Z shell: /usr/bin/bash -e {0}
+2026-12-30T11:02:09.1901866Z env:
+2026-12-30T11:02:09.1902040Z   SHARD: 0
+2026-12-30T11:02:09.1902212Z   SHARDS: 11
+2026-12-30T11:02:09.1902399Z   PREVIOUS_RELEASE: 
+2026-12-30T11:02:09.1902675Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:02:09.1903072Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T11:02:09.1903457Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:02:09.1903796Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:02:09.1904140Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:02:09.1904488Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T11:02:09.1904785Z ##[endgroup]
+2026-12-30T11:02:09.2001717Z ##[group]Build is up to date
+2026-12-30T11:02:09.6061380Z Standalone bundle is reproducible
+2026-12-30T11:02:09.6062102Z ##[endgroup]
+2026-12-30T11:02:09.6062366Z Passed  Build is up to date  0 s
+2026-12-30T11:02:09.6197489Z ##[group]tests/dem-webgpu-browser.mjs
+2026-12-30T11:02:10.5252421Z WebGPU DEM: {
+2026-12-30T11:02:10.5252722Z   status: 'passed',
+2026-12-30T11:02:10.5252913Z   steps: 4,
+2026-12-30T11:02:10.5253082Z   restart: {
+2026-12-30T11:02:10.5253315Z     baselineMs: 70.39999999999418,
+2026-12-30T11:02:10.5253553Z     splitStep: 4,
+2026-12-30T11:02:10.5253729Z     finalStep: 20,
+2026-12-30T11:02:10.5253918Z     historyNonzero: true,
+2026-12-30T11:02:10.5254136Z     status: 'passed',
+2026-12-30T11:02:10.5254380Z     indexedDenseParity: 'exact at step 4',
+2026-12-30T11:02:10.5254699Z     scenarios: [ [Object], [Object] ]
+2026-12-30T11:02:10.5254961Z   },
+2026-12-30T11:02:10.5255197Z   adapter: {
+2026-12-30T11:02:10.5255386Z     vendor: 'google',
+2026-12-30T11:02:10.5255554Z     architecture: 'swiftshader',
+2026-12-30T11:02:10.5255721Z     device: '',
+2026-12-30T11:02:10.5255857Z     description: '',
+2026-12-30T11:02:10.5255997Z     isFallbackAdapter: undefined
+2026-12-30T11:02:10.5256135Z   },
+2026-12-30T11:02:10.5256249Z   hardwareValidated: false,
+2026-12-30T11:02:10.5256395Z   mode: 'software-requested'
+2026-12-30T11:02:10.5256533Z }
+2026-12-30T11:02:10.5256956Z ##[endgroup]
+2026-12-30T11:02:10.5257119Z Passed  tests/dem-webgpu-browser.mjs  1 s
+2026-12-30T11:02:10.5384315Z ##[group]tests/forward-browser.mjs
+2026-12-30T11:03:16.1801710Z methods RUN {"modelMethod":"psf","engineBackend":"CPU"} 0.8 s
+2026-12-30T11:03:16.1802236Z methods RUN {"modelMethod":"kirchhoff","engineBackend":"CPU"} 4.3 s
+2026-12-30T11:03:16.1802664Z methods RUN {"modelMethod":"oneway","engineBackend":"CPU"} 1.2 s
+2026-12-30T11:03:16.1803084Z methods RUN {"modelMethod":"erm","engineBackend":"CPU"} 14.3 s
+2026-12-30T11:03:16.1803531Z methods RUN {"modelMethod":"ermmig","engineBackend":"CPU"} 2.0 s
+2026-12-30T11:03:16.1803816Z methods passed {
+2026-12-30T11:03:16.1804105Z   psf: 'Last run 0.4 s on 3 CPU threads / 3 patches, lateral sampling 40.0 m. ',
+2026-12-30T11:03:16.1804956Z   kirchhoff: 'Last run 3.8 s on 3 CPU threads / 271 × 183 nodes of 40.0 × 18.8 m. ',
+2026-12-30T11:03:16.1805429Z   oneway: 'Last run 0.7 s on 3 CPU threads / 512 × 183 nodes of 40.0 × 18.8 m. ',
+2026-12-30T11:03:16.1806260Z   erm: 'Last run 14.0 s on 3 CPU threads / 271 × 183 nodes of 40.0 × 18.8 m / finite differences 1351 × 430 at 8.00 m, 1.33 ms, 5.6 points per shortest wavelength. ',
+2026-12-30T11:03:16.1806976Z   ermmig: 'Last run 1.5 s on 3 CPU threads / 512 × 227 nodes of 40.0 × 15.0 m. '
+2026-12-30T11:03:16.1807451Z }
+2026-12-30T11:03:16.1807761Z kernels RUN {"modelMethod":"psf","psfKernel":"Modelled"} 4.8 s
+2026-12-30T11:03:16.1808127Z kernels RUN {"psfKernel":"Loaded"} 2.3 s
+2026-12-30T11:03:16.1808532Z kernels RUN {"modelMethod":"kirchhoff","psfKernel":"Band-limited"} 4.2 s
+2026-12-30T11:03:16.1808917Z kernels RUN {"water":250} 2.5 s
+2026-12-30T11:03:16.1809173Z kernels RUN {"water":"150"} 1.2 s
+2026-12-30T11:03:16.1809583Z kernels passed {}
+2026-12-30T11:03:16.1809757Z compare RUN {"modelMethod":"oneway"} 1.1 s
+2026-12-30T11:03:16.1809961Z compare RUN {"modelMethod":"kirchhoff"} 5.3 s
+2026-12-30T11:03:16.1810241Z compare RUN {"modelMethod":"erm","engineBackend":"CPU","ns":300,"freq":4} 4.2 s
+2026-12-30T11:03:16.1810566Z compare RUN {"engineBackend":"GPU"} 29.8 s
+2026-12-30T11:03:16.1810865Z compare RUN {"engineBackend":"Automatic"} 5.5 s
+2026-12-30T11:03:16.1811156Z compare RUN {"modelMethod":"psf"} 0.9 s
+2026-12-30T11:03:16.1811593Z compare RUN {"noise":20} 0.7 s
+2026-12-30T11:03:16.1811830Z compare passed {}
+2026-12-30T11:03:16.1812134Z limits RUN {"modelMethod":"psf","dim":"3D","freq":7} 5.9 s
+2026-12-30T11:03:16.1812516Z limits RUN {"dim":"2D","modelMethod":"convolution"} 0.6 s
+2026-12-30T11:03:16.1812805Z limits passed {}
+2026-12-30T11:03:16.1813103Z Forward modelling browser checks passed
+2026-12-30T11:03:16.1824575Z ##[endgroup]
+2026-12-30T11:03:16.1824970Z Passed  tests/forward-browser.mjs  66 s
+2026-12-30T11:03:16.1962650Z ##[group]tests/interpretation-windows.mjs
+2026-12-30T11:03:37.9901354Z   Map and units
+2026-12-30T11:03:37.9901602Z   Wells and panel
+2026-12-30T11:03:37.9901773Z   Horizon tracking
+2026-12-30T11:03:37.9901968Z   Model from data
+2026-12-30T11:03:37.9902156Z   Real volume
+2026-12-30T11:03:37.9902339Z   Can it be seen?
+2026-12-30T11:03:37.9902527Z   Test many models
+2026-12-30T11:03:37.9902719Z   Land surface
+2026-12-30T11:03:37.9902880Z   Report
+2026-12-30T11:03:37.9903002Z   Guided work
+2026-12-30T11:03:37.9903167Z Interpretation windows passed
+2026-12-30T11:03:37.9903656Z ##[endgroup]
+2026-12-30T11:03:37.9903851Z Passed  tests/interpretation-windows.mjs  21 s
+2026-12-30T11:03:38.0057126Z ##[group]tests/output-set.mjs
+2026-12-30T11:03:57.1115171Z {
+2026-12-30T11:03:57.1115447Z   keys: 17,
+2026-12-30T11:03:57.1115642Z   full: 0,
+2026-12-30T11:03:57.1115843Z   stack: 0.02316431948866457,
+2026-12-30T11:03:57.1116104Z   inv: 0.8203256137522618,
+2026-12-30T11:03:57.1116358Z   pure: 7.923741662807515e-9,
+2026-12-30T11:03:57.1116601Z   fluid: 0.9999999999999635,
+2026-12-30T11:03:57.1116868Z   m: -1.0565501509127642,
+2026-12-30T11:03:57.1117075Z   own: 0.2955752282540948,
+2026-12-30T11:03:57.1117396Z   runs: [
+2026-12-30T11:03:57.1117884Z     'Set: Near stack, 5–15°',
+2026-12-30T11:03:57.1118145Z     'Set: Mid stack, 15–25°',
+2026-12-30T11:03:57.1118386Z     'Set: Far stack, 25–35°',
+2026-12-30T11:03:57.1118629Z     'Set: Full stack, 5–35°',
+2026-12-30T11:03:57.1118891Z     'Set: Converted waves (PS)',
+2026-12-30T11:03:57.1119158Z     'Set: Unmigrated, with diffractions',
+2026-12-30T11:03:57.1119413Z     'Set: Intercept (A)',
+2026-12-30T11:03:57.1119610Z     'Set: Gradient (B)',
+2026-12-30T11:03:57.1119874Z     'Set: Fluid section, χ 43°',
+2026-12-30T11:03:57.1120117Z     'Set: Relative impedance',
+2026-12-30T11:03:57.1120340Z     'Generated seismic'
+2026-12-30T11:03:57.1120532Z   ],
+2026-12-30T11:03:57.1120708Z   same: true
+2026-12-30T11:03:57.1120848Z }
+2026-12-30T11:03:57.1121024Z horizons on reflectors [ 52, 52, 2307.86 ]
+2026-12-30T11:03:57.1121577Z gradient correlation 0.9905597834924977
+2026-12-30T11:03:57.1122779Z near_stack.sgy mid_stack.sgy far_stack.sgy full_stack.sgy converted_waves_ps.sgy unmigrated.sgy intercept.sgy gradient.sgy fluid_section.sgy relative_impedance.sgy vp.sgy vs.sgy density.sgy acoustic_impedance.sgy vp_vs.sgy reflectivity.sgy layer_number.sgy horizons.csv README.txt look.py model.json
+2026-12-30T11:03:57.1123628Z noise [ 0.030241873304682983, 0.2509512996752601 ] slope -1.010314685384733 -1.0565501509127642
+2026-12-30T11:03:57.1124011Z Output set passed
+2026-12-30T11:03:57.1124541Z ##[endgroup]
+2026-12-30T11:03:57.1124708Z Passed  tests/output-set.mjs  19 s
+2026-12-30T11:03:57.1275171Z ##[group]tests/ray-anisotropy-window.mjs
+2026-12-30T11:05:19.4289527Z ray      VTI fold 96.9 % (isotropic 97.6 %), without paths 0.00 %, 9.4 ms per trace (isotropic 4.1)
+2026-12-30T11:05:19.4290531Z ray      TTI fold 96.8 % (isotropic 97.6 %), without paths 0.00 %, 8.7 ms per trace (isotropic 4.1)
+2026-12-30T11:05:19.4290988Z eikonal  VTI fold 64.4 % (isotropic 57.2 %), without paths 0.00 %, 67.5 ms per trace (isotropic 5.0)
+2026-12-30T11:05:19.4291391Z eikonal  TTI fold 64.8 % (isotropic 57.2 %), without paths 0.00 %, 184.5 ms per trace (isotropic 5.0)
+2026-12-30T11:05:19.4291849Z fmm      VTI fold 64.4 % (isotropic 57.2 %), without paths 0.00 %, 13.4 ms per trace (isotropic 3.4)
+2026-12-30T11:05:19.4292201Z fmm      TTI fold 64.8 % (isotropic 57.2 %), without paths 0.00 %, 22.8 ms per trace (isotropic 3.4)
+2026-12-30T11:05:19.4292914Z dijkstra VTI fold 68.4 % (isotropic 61.7 %), without paths 0.00 %, 10.6 ms per trace (isotropic 6.5)
+2026-12-30T11:05:19.4293280Z dijkstra TTI fold 68.4 % (isotropic 61.7 %), without paths 0.00 %, 11.4 ms per trace (isotropic 6.5)
+2026-12-30T11:05:19.4293615Z Smooth grid, share of paths {"iso":0.9904761904761905,"vti":1,"tti":1}
+2026-12-30T11:05:19.4293834Z ray section, 2 pairs shown
+2026-12-30T11:05:19.4294001Z eikonal section, 4 pairs shown
+2026-12-30T11:05:19.4294165Z fmm section, 4 pairs shown
+2026-12-30T11:05:19.4294330Z dijkstra section, 4 pairs shown
+2026-12-30T11:05:19.4294519Z Anisotropic ray and eikonal sections passed
+2026-12-30T11:05:19.4295013Z ##[endgroup]
+2026-12-30T11:05:19.4295190Z Passed  tests/ray-anisotropy-window.mjs  82 s
+2026-12-30T11:05:19.4434421Z ##[group]tests/reservoir.mjs
+2026-12-30T11:05:30.8392956Z At rest: saturation changes by 0.0000, pressure by 0 Pa
+2026-12-30T11:05:30.8398236Z Buckley–Leverett: front at 170 m, exact 159 m
+2026-12-30T11:05:30.8398805Z CO₂: columns with gas at the roof 957, at the base 5. Stored 100.0%, pressure up 0.04 MPa
+2026-12-30T11:05:30.8399182Z Closed sand, CO₂ injection: pressure 6.3 MPa, rates 0 0 m³/day
+2026-12-30T11:05:30.8399487Z Closed sand, Gas production: pressure 0.0 MPa, rates 0 0 m³/day
+2026-12-30T11:05:30.8399790Z Closed sand, Waterflood: pressure 1.3 MPa, rates 3000 3000 m³/day
+2026-12-30T11:05:30.8400173Z Reservoir of 64 × 48 × 18 cells, 10 years in 5.2 s. Pressure up 0.6 MPa, stored 86%
+2026-12-30T11:05:30.8400423Z Reservoir checks passed
+2026-12-30T11:05:30.8400891Z ##[endgroup]
+2026-12-30T11:05:30.8401050Z Passed  tests/reservoir.mjs  11 s
+2026-12-30T11:05:30.8535505Z ##[group]tests/source-signature.mjs
+2026-12-30T11:05:31.0241691Z Source ghost                                 3.4e-4
+2026-12-30T11:05:31.0242449Z Source ghost at 60°                          3.6e-4
+2026-12-30T11:05:31.0242803Z Receiver ghost, pressure                     2.4e-4
+2026-12-30T11:05:31.0243200Z Receiver ghost, velocity                     2.4e-4
+2026-12-30T11:05:31.0243585Z Dual sensor has no ghost                     4.0e-4
+2026-12-30T11:05:31.0243903Z Both ghosts                                  3.9e-4
+2026-12-30T11:05:31.0244233Z Slanted cable averages depths                2.6e-4
+2026-12-30T11:05:31.0244614Z Bubble train                                 3.8e-3
+2026-12-30T11:05:31.0245305Z Bubble period of 250 in³ at 6 m              87 ms
+2026-12-30T11:05:31.0245684Z Array at vertical take-off                   4.0e-4
+2026-12-30T11:05:31.0246269Z Filter and sensor are causal
+2026-12-30T11:05:31.0246552Z Source signature checks passed
+2026-12-30T11:05:31.0247301Z ##[endgroup]
+2026-12-30T11:05:31.0247538Z Passed  tests/source-signature.mjs  1 s
+2026-12-30T11:05:31.0387042Z ##[group]tests/volume-imaging.mjs
+2026-12-30T11:05:34.8152290Z Flat reflector below the shot, depth             10.0 m off
+2026-12-30T11:05:34.8152815Z Flat reflector below the shot, strength          0.207 (true 0.200)
+2026-12-30T11:05:34.8153295Z Largest value away from the reflector            0.13 of the reflector
+2026-12-30T11:05:34.8153724Z Flat reflector to the side, depth                10.0 m off
+2026-12-30T11:05:34.8154146Z Flat reflector to the side, strength             0.192 (true 0.200)
+2026-12-30T11:05:34.8154673Z Largest value away from the reflector            0.04 of the reflector
+2026-12-30T11:05:34.8155172Z Free surface below the shot, depth               10.0 m off
+2026-12-30T11:05:34.8155930Z Free surface below the shot, strength            0.143 (true 0.200)
+2026-12-30T11:05:34.8156226Z Largest value away from the reflector            0.17 of the reflector
+2026-12-30T11:05:34.8156490Z Free surface to the side, depth                  10.0 m off
+2026-12-30T11:05:34.8156749Z Free surface to the side, strength               0.160 (true 0.200)
+2026-12-30T11:05:34.8157023Z Largest value away from the reflector            0.05 of the reflector
+2026-12-30T11:05:34.8157872Z Point, position of the strongest image           -20, 0, -20 m off
+2026-12-30T11:05:34.8158090Z 3D imaging passed
+2026-12-30T11:05:34.8158562Z ##[endgroup]
+2026-12-30T11:05:34.8158740Z Passed  tests/volume-imaging.mjs  3 s
+2026-12-30T11:05:34.8306273Z ##[group]tests/wave-point-attenuation.mjs
+2026-12-30T11:06:42.9820949Z Paths of tilted rock, force, vertical, 600 m away                  0.26 %
+2026-12-30T11:06:42.9821469Z Paths of tilted rock, force, vertical, 1000 m away                 0.21 %
+2026-12-30T11:06:42.9821942Z Paths of tilted rock, force, horizontal, 253 m away                0.28 %
+2026-12-30T11:06:42.9822393Z Paths of tilted rock, force, horizontal, 600 m away                0.30 %
+2026-12-30T11:06:42.9822833Z Paths of tilted rock, force, horizontal, 1000 m away               0.25 %
+2026-12-30T11:06:42.9823347Z VTI, explosion, vertical, at 250,200                               0.87 %
+2026-12-30T11:06:42.9823869Z VTI, explosion, vertical, at -300,150                              0.53 %
+2026-12-30T11:06:42.9824300Z VTI, explosion, vertical, at 60,250                                3.69 %
+2026-12-30T11:06:42.9824732Z VTI, explosion, horizontal, at 250,200                             1.93 %
+2026-12-30T11:06:42.9825166Z VTI, explosion, horizontal, at -300,150                            2.02 %
+2026-12-30T11:06:42.9825600Z VTI, explosion, horizontal, at 60,250                              0.88 %
+2026-12-30T11:06:42.9826025Z VTI, force, vertical, at 250,200                                   0.24 %
+2026-12-30T11:06:42.9826452Z VTI, force, vertical, at -300,150                                  0.31 %
+2026-12-30T11:06:42.9826880Z VTI, force, vertical, at 60,250                                    0.72 %
+2026-12-30T11:06:42.9827423Z VTI, force, horizontal, at 250,200                                 0.47 %
+2026-12-30T11:06:42.9827847Z VTI, force, horizontal, at -300,150                                0.72 %
+2026-12-30T11:06:42.9828205Z VTI, force, horizontal, at 60,250                                  0.22 %
+2026-12-30T11:06:42.9828477Z TTI, explosion, vertical, at 250,200                               1.65 %
+2026-12-30T11:06:42.9828748Z TTI, explosion, vertical, at -300,150                              2.16 %
+2026-12-30T11:06:42.9829017Z TTI, explosion, vertical, at 60,250                                3.03 %
+2026-12-30T11:06:42.9829292Z TTI, explosion, horizontal, at 250,200                             3.02 %
+2026-12-30T11:06:42.9829570Z TTI, explosion, horizontal, at -300,150                            2.27 %
+2026-12-30T11:06:42.9829845Z TTI, explosion, horizontal, at 60,250                              0.90 %
+2026-12-30T11:06:42.9830420Z TTI, force, vertical, at 250,200                                   0.41 %
+2026-12-30T11:06:42.9830686Z TTI, force, vertical, at -300,150                                  0.35 %
+2026-12-30T11:06:42.9830950Z TTI, force, vertical, at 60,250                                    0.77 %
+2026-12-30T11:06:42.9831216Z TTI, force, horizontal, at 250,200                                 0.76 %
+2026-12-30T11:06:42.9831485Z TTI, force, horizontal, at -300,150                                0.42 %
+2026-12-30T11:06:42.9831749Z TTI, force, horizontal, at 60,250                                  0.54 %
+2026-12-30T11:06:42.9832022Z Layers with a free surface, vertical, 200 m away                   0.44 %
+2026-12-30T11:06:42.9832295Z Layers with a free surface, vertical, 400 m away                   0.14 %
+2026-12-30T11:06:42.9832567Z Layers with a free surface, vertical, 600 m away                   0.06 %
+2026-12-30T11:06:42.9832982Z Layers with a free surface, vertical, 800 m away                   0.08 %
+2026-12-30T11:06:42.9833259Z Layers with a free surface, vertical, 1000 m away                  0.09 %
+2026-12-30T11:06:42.9833531Z VTI layers with a free surface, vertical, 200 m away               0.44 %
+2026-12-30T11:06:42.9833810Z VTI layers with a free surface, vertical, 400 m away               0.12 %
+2026-12-30T11:06:42.9834081Z VTI layers with a free surface, vertical, 600 m away               0.09 %
+2026-12-30T11:06:42.9834354Z VTI layers with a free surface, vertical, 800 m away               0.06 %
+2026-12-30T11:06:42.9834622Z VTI layers with a free surface, vertical, 1000 m away              0.10 %
+2026-12-30T11:06:42.9834855Z Point sources with attenuation passed
+2026-12-30T11:06:42.9835445Z ##[endgroup]
+2026-12-30T11:06:42.9835621Z Passed  tests/wave-point-attenuation.mjs  68 s
+2026-12-30T11:06:42.9972545Z ##[group]tests/wave-volume-attenuation-gpu.mjs
+2026-12-30T11:07:28.1252045Z acoustic  9 s
+2026-12-30T11:07:28.1252510Z  Uniform axis, shot, GPU against CPU              0.0000387 % 
+2026-12-30T11:07:28.1252919Z  Same shot again                                  0.00 % 
+2026-12-30T11:07:28.1253282Z  Attenuation matters here                         yes 
+2026-12-30T11:07:28.1253633Z  Uniform axis, zero offset, GPU against CPU       0.0000319 % 
+2026-12-30T11:07:28.1253974Z  Same shot again                                  0.00 % 
+2026-12-30T11:07:28.1254297Z  Attenuation matters here                         yes 
+2026-12-30T11:07:28.1254577Z acoustic VTI 6 s
+2026-12-30T11:07:28.1254864Z  VTI, shot, GPU against CPU                       0.0000844 % 
+2026-12-30T11:07:28.1255348Z  Same shot again                                  0.00 % 
+2026-12-30T11:07:28.1255728Z  Attenuation matters here                         yes 
+2026-12-30T11:07:28.1255921Z acoustic TTI 29 s
+2026-12-30T11:07:28.1256095Z  TTI, shot, GPU against CPU                       0.0000875 % 
+2026-12-30T11:07:28.1256315Z  Same shot again                                  0.00 % 
+2026-12-30T11:07:28.1256530Z  Attenuation matters here                         yes 
+2026-12-30T11:07:28.1256754Z Attenuation in 3D waves on the GPU passed
+2026-12-30T11:07:28.1258575Z ##[endgroup]
+2026-12-30T11:07:28.1258801Z Passed  tests/wave-volume-attenuation-gpu.mjs  46 s
+2026-12-30T11:07:28.1396553Z ##[group]tests/wave-volume-gpu-window.mjs
+2026-12-30T11:07:45.1571248Z GPU against CPU, record and image 3.4e-7, 1.5e-6
+2026-12-30T11:07:45.1571630Z 3D GPU window passed
+2026-12-30T11:07:45.1572333Z ##[endgroup]
+2026-12-30T11:07:45.1572658Z Passed  tests/wave-volume-gpu-window.mjs  17 s
+2026-12-30T11:07:45.1717387Z ##[group]tests/effect-panels.cjs
+2026-12-30T11:07:49.0299804Z Panels, inactive badges and add/delete passed
+2026-12-30T11:07:49.0300760Z ##[endgroup]
+2026-12-30T11:07:49.0301052Z Passed  tests/effect-panels.cjs  4 s
+2026-12-30T11:07:49.0351928Z 13 passed, 0 failed in 5 min.
+2026-12-30T11:07:49.0353003Z 
+2026-12-30T11:07:49.0420708Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-30T11:07:49.0420937Z with:
+2026-12-30T11:07:49.0421197Z   name: full-test-output-0
+2026-12-30T11:07:49.0421337Z   path: test-output/
+2026-12-30T11:07:49.0421463Z   if-no-files-found: ignore
+2026-12-30T11:07:49.0421601Z   compression-level: 6
+2026-12-30T11:07:49.0421725Z   overwrite: false
+2026-12-30T11:07:49.0421849Z   include-hidden-files: false
+2026-12-30T11:07:49.0421982Z   archive: true
+2026-12-30T11:07:49.0422091Z env:
+2026-12-30T11:07:49.0422196Z   SHARD: 0
+2026-12-30T11:07:49.0422298Z   SHARDS: 11
+2026-12-30T11:07:49.0422408Z   PREVIOUS_RELEASE: 
+2026-12-30T11:07:49.0422566Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:07:49.0422800Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-30T11:07:49.0423027Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:07:49.0423280Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:07:49.0423483Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-30T11:07:49.0423689Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-30T11:07:49.0423869Z ##[endgroup]
+2026-12-30T11:07:49.1509679Z With the provided path, there will be 14 files uploaded
+2026-12-30T11:07:49.1519863Z Artifact name is valid!
+2026-12-30T11:07:49.1520239Z Root directory input is valid!
+2026-12-30T11:07:49.4362987Z Uploading artifact: full-test-output-0.zip
+2026-12-30T11:07:49.4388570Z Beginning upload of artifact content to blob storage
+2026-12-30T11:07:49.6169212Z Uploaded bytes 6078
+2026-12-30T11:07:49.6527690Z Finished uploading artifact content to blob storage!
+2026-12-30T11:07:49.6528666Z SHA256 digest of uploaded artifact is fdf9ee14aac6aad525761ac5175ef5c67e646b1465356cc699d48ff02ed7828e
+2026-12-30T11:07:49.6529263Z Finalizing artifact upload
+2026-12-30T11:07:50.0828290Z Artifact full-test-output-0 successfully finalized. Artifact ID 18235790284
+2026-12-30T11:07:50.0829065Z Artifact full-test-output-0 has been successfully uploaded! Final size is 6078 bytes. Artifact ID is 18235790284
+2026-12-30T11:07:50.0831537Z Artifact download URL: https://github.com/amham2018/SeisModel-Studio/actions/runs/52736214277/artifacts/18235790284
+2026-12-30T11:07:50.1005634Z Post job cleanup.
+2026-12-30T11:07:50.2081058Z Post job cleanup.
+2026-12-30T11:07:50.2979915Z (node:4504) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-30T11:07:50.2980637Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-30T11:07:50.3176273Z Post job cleanup.
+2026-12-30T11:07:50.3836327Z [command]/usr/bin/git version
+2026-12-30T11:07:50.3874209Z git version 2.56.1
+2026-12-30T11:07:50.3902314Z Temporarily overriding HOME='/home/runner/work/_temp/6258d734-9582-44f1-b315-50ad5c92fa8f' before making global git config changes
+2026-12-30T11:07:50.3903081Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-30T11:07:50.3907037Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/SeisModel-Studio/SeisModel-Studio
+2026-12-30T11:07:50.3949911Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-30T11:07:50.3983212Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-30T11:07:50.4210228Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-30T11:07:50.4247345Z http.https://github.com/.extraheader
+2026-12-30T11:07:50.4257799Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-30T11:07:50.4296914Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-30T11:07:50.4545906Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-30T11:07:50.4592978Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-30T11:07:50.4963222Z Cleaning up orphan processes

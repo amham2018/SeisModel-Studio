@@ -45,7 +45,7 @@ try {
    await p.waitForSelector('#volumeView[open]',{timeout:6000});
    assert.match(await p.textContent('#volumeNote'),/64 × 48 × 256/);
    await p.click('#volumeClose');
-   await p.click('#cubeSettings summary');
+   await p.evaluate(()=>{const c=document.getElementById('cubeSettings');c.open=!c.open});
    await p.setInputFiles('#sSource input[type=file]',{name:'fault-section.sgy',mimeType:'application/octet-stream',buffer:b});
    const ready=()=>p.waitForFunction(()=>!document.getElementById('sExport').disabled,null,{timeout:6000});
    const capture=async name=>{
@@ -88,7 +88,7 @@ try {
    await p.getByRole('button',{name:'Crossline',exact:true}).click();await ready();
    assert.match(await p.textContent('#sNote'),/Crossline 2000 .*32 of 32/);
    await capture('crossline');
-   await p.click('#cubeSettings summary');
+   await p.evaluate(()=>{const c=document.getElementById('cubeSettings');c.open=!c.open});
    await capture('volume-window');
    await p.click('#cubeOpen');
    await p.waitForFunction(()=>document.querySelector('#volumeView').open||document.querySelector('#cubeInfo').textContent.includes('Error'),null,{timeout:6000}).catch(async e=>{throw Error(await p.textContent('#cubeInfo')+errors+e)});
@@ -125,7 +125,7 @@ try {
    await ready();
    assert.match(await p.textContent('#sNote'),/IL 1032 .*XL 2024/);
    await p.click('#sBackSection');await ready();
-   await p.click('#cubeSettings summary');
+   await p.evaluate(()=>{const c=document.getElementById('cubeSettings');c.open=!c.open});
    const rect=await p.locator('#sPlot').boundingBox();
    await p.mouse.click(rect.x+rect.width*.5,rect.y+rect.height*.5);await ready();
    assert.match(await p.textContent('#sNote'),/IL 1028 .*XL 2000/);

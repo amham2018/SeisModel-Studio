@@ -191,7 +191,8 @@ function* earth(b,{nx=0,dz=0}={}){
  dz=dz||(flat?max(4,Math.ceil(H/420)):max(8,Math.ceil(H/190)));const nz=Math.ceil(H/dz)+1,n=nx*ny*nz,values=new Float32Array(n),vsValues=new Float32Array(n),rhoValues=new Float32Array(n),rocks=new Uint8Array(n),layer=new Int16Array(nz),beds=Float32Array.from({length:b.nt},(_,k)=>.055*F.n2(k*1.37,.5)+.03*F.n2(k*.21,8.5));
  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){
   const at=(y*nx+x)*nz,X=x*dx,Y=y*dy,ground=fill(b,x/(nx-1)*(b.nx-1),flat?0:y/(ny-1)*(b.ny-1),to,top,dz,nz,m,rocks.subarray(at,at+nz),layer);
-  for(let j=0;j<nz;j++){const i=at+j,rock=rocks[i],l=layer[j];if(l===-1){values[i]=1500;rhoValues[i]=1.03;continue}
+  for(let j=0;j<nz;j++){const i=at+j,l=layer[j];if(l===-2&&ground<b.level[to])rocks[i]=R.Water;// the sea fills the grid up to its top
+   const rock=rocks[i];if(l===-1||rock===R.Water){values[i]=1500;rhoValues[i]=1.03;continue}
    const extra=l>=0?beds[l]+.02*F.n3(X/2600,Y/2600,l*1.9):l===-3?.012*F.n2(X/1800,j/3):0;E.rock(rock,max(0,ground-top+(j+.5)*dz),O);values[i]=max(1460,O[0]*(1+extra));vsValues[i]=min(O[1]*(1+1.2*extra),values[i]/1.5);rhoValues[i]=max(1.3,O[2]*(1+.35*extra))}
   if(x%32===31)yield (y*nx+x+1)/(nx*ny);
  }

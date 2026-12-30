@@ -196,3 +196,9 @@ const moving=(()=>{
 window.studioMove={start:()=>choose('move'),stop:()=>choose('select'),get features(){return moving.list.map(({id,name,kind,both,x,y,v,unit,free})=>({id,name,kind,both,x,y,v,unit,free}))},pick:id=>moving.pick(id),
  // Where the first handle of a feature is on a section, in plot pixels.
  handle(id,cv=seismic,part='move'){const n=cv.parentElement.querySelector('.pro-move '+(part==='move'?'circle':'rect[data-part='+part+']')+'[data-feature="'+id+'"]');return n?part==='move'?[+n.getAttribute('cx'),+n.getAttribute('cy')]:[+n.getAttribute('x')+4.5,+n.getAttribute('y')+4.5]:null}};
+// A depth section changed to time: the record ends a little below the model. A length that was typed stays.
+document.addEventListener('change',e=>{
+ if(e.target.id!=='domain'||e.target.value!=='Time'||D?.c.domain!=='Depth'||![2201,D.c.ns].includes(Number($('ns').value)))return;// 2201 is what the earth presets set
+ const c=D.c,dt=Number($('dt').value);if(!(dt>0))return;let end=0;for(let i=0;i<5;i++)end=Math.max(end,studioWellTie.modelTime(c,Math.round(i*(c.nx-1)/4),c.ny>>1).t.at(-1));
+ if(end>0)$('ns').value=Math.min(65535,Math.ceil((end*1.1+100)/dt/50)*50+1);
+},true);

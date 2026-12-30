@@ -35,7 +35,7 @@ const menu=async()=>{
  await p.hover('#proMenu [data-group=Image]');assert(await p.isVisible('#proMenuSub >> text=Curvelet'));await p.keyboard.press('Escape');assert(!await p.isVisible('#proMenu'));
  await open();await p.locator('#proMenu button',{hasText:'Trace QC here'}).click();assert.match(await p.inputValue('#qcXL'),/^207\d$/);await p.evaluate(()=>traceInspector.close());
  await open();await p.locator('#proMenu button',{hasText:'Place well here'}).click();await p.mouse.move(5,5);await p.waitForTimeout(150);assert.match(await p.textContent('#proLog'),/28\d\d m|29\d\d m/);
- await open();await p.locator('#proMenu button',{hasText:'Add body here'}).click();assert(await p.isVisible('#rdAdd'));const x=Number(await p.inputValue('#rdX')),z=Number(await p.inputValue('#rdZ'));assert(Math.abs(x-2880)<60&&Math.abs(z-1320)<30);
+ await open();await p.locator('#proMenu button',{hasText:'Add body here'}).click();assert(await p.isVisible('#rdAdd'));const x=Number(await p.inputValue('#rdX')),z=Number(await p.inputValue('#rdZ'));assert(Math.abs(x-2880)<60&&Math.abs(z-1320)<30,x+' '+z);
  const n=await p.locator('#rdBody option').count();await p.click('#rdAdd');assert.equal(await p.locator('#rdBody option').count(),n+1);await ready(p);
  // The search in the menu finds every function.
  await open();await p.fill('#proMenu input','trace defects');assert.equal(await p.locator('#proMenu [role=menuitem]').count(),1);await p.keyboard.press('Enter');await p.waitForTimeout(100);assert.equal(await p.locator('#workspace>aside .pro-pane-head strong').textContent(),'Trace defects');

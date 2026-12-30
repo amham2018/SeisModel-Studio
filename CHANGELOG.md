@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.38.1 — Windows that answer
+
+- **Reservoir model** runs its uncertainty study again. Three of its controls shared a name with the CO₂ monitoring window, so Run, the seed and the table went to the wrong place.
+- **Time sections** end just below the model. Changing depth to time used to give 8.8 s of mostly empty record.
+- **Escape** puts down the tool in your hand first and then closes the window. It also closes an open menu again.
+- **Basins through time** used as an earth no longer have thin rock above the sea.
+- **Spectrum** opens beside the seismic in the four views, not on top of it.
+
 ## v15.38.0 — Seismic through time
 
 - Seismic through time: the section and the 3D block of a growing basin can show the seismic of every moment. Press Play and watch reflections form, bend and get cut.
