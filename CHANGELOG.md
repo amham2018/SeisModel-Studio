@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.17.0 — CO₂ monitoring with repeated surveys
+
+- CO₂ monitoring (Survey menu): a baseline and four later surveys over a growing plume, with difference sections, the delay below the plume, and maps of thickness and seismic change.
+- Tonnes, years, area, NRMS at the store and beside it, and the thinnest CO₂ that stands out of the noise.
+- Save the table and SEG-Y of every survey, or open any plume as the model.
+
 ## v15.16.0 — Earths for CO₂ storage, wind, geothermal and minerals
 
 - Five new detailed earths: CO₂ storage site, offshore wind site (240 m deep in 1 m cells), geothermal graben, hard rock with ore lenses, and a salt dome with storage caverns.
