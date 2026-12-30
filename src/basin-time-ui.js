@@ -89,6 +89,8 @@ async function use(){
  W.say('Making the seismic…');if(!$('chooseInspired').disabled&&$('chooseInspired').getAttribute('aria-pressed')==='false')$('chooseInspired').click();$('freq').value=hz;$('engineDensity').value='Model';if($('noise').value===$('noise').defaultValue)$('noise').value=1;studioUseGrid(out);await K.rest();W.close();await K.ready();if(D?.c.importGrid!==out)throw Error($('status').textContent||'The model was not built.');$('status').textContent=out.name+' is in the project. Click the earth model to see the rock at any point.';return out;
 }
 W.click('btUse',use);W.click('btMovie',()=>{stop();studioMovies.open('basin')});studioDisplays.add('#btSeis',{name:'Seismic of the basin',fields:look.fields});show('shelf');
-return {open:W.open,start,use,pick:W.pick,box:W.box,section:drawSection,sea:drawSea,get run(){return run}};
+// Grows a kind of basin and plays it.
+async function demo(kind){$('btKind').value=kind;$('btShape').value='line';show(kind);run=null;W.pick('section');if(W.box.open)await start();else{W.open();await K.rest();for(let i=0;i<600&&!run;i++)await new Promise(r=>setTimeout(r,50))}if(run&&waveMotion()){$('btAt').value=0;play()}}
+return {open:W.open,demo,start,use,pick:W.pick,box:W.box,section:drawSection,sea:drawSea,get run(){return run}};
 })();
 window.studioBasin=studioBasin;

@@ -1,8 +1,18 @@
-# SeisModel Studio 15.35.0
+# SeisModel Studio 15.36.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
 **[Open the app](https://amham2018.github.io/SeisModel-Studio/online.html)** · [Cite it](#share-and-cite) · [How it was checked](VALIDATION.md)
+
+![Sediment sinks into a layer of salt, and the salt rises between the minibasins](docs/v10/moving-salt.gif)
+
+*Salt flows away under its load. Nothing here is drawn: the minibasins and walls grow by themselves.*
+
+### Start here
+
+The start page opens with six examples that run by themselves: salt that rises, a shot through a salt basin, a volume in 3D, a movie of bandwidth, a gas study, and one earth as many kinds of field data. Your recent projects are beside them.
+
+![The start page with six examples and recent projects](docs/v10/start-page.png)
 
 ### Work in 3D
 
@@ -184,8 +194,6 @@ Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 
 **Earth › Basin through time** grows an earth instead of drawing one. A river brings sediment, the floor sinks and the sea rises and falls. Over 220 steps the model lays down clinoforms, cuts valleys at low sea level, sends sand to the deep basin and lets reefs keep up with the water. Play it as a movie, read the chart of time and distance (Wheeler diagram), see the coast on a map, and look at the seismic of the result. **Use as my earth** then opens it to every survey, wave method and noise in the program. **Salt can flow below the basin.** It is a slow liquid that leaves the places with much load, so minibasins sink, walls and stocks rise between them, and basins that touch the floor turn into turtle folds. Nothing of this is drawn.
 
 Seven starting points are ready, as a line or as a volume with a wandering river.
-
-![Sediment sinks into a layer of salt, and the salt rises between the minibasins](docs/v10/moving-salt.gif)
 
 ![A basin filled over five million years, with lines of equal age and the sea level](docs/v10/basin-through-time.png)
 

@@ -334,6 +334,15 @@ async function refreshStorage(){
         if(revision===estimateRevision)status.textContent=unavailable;
     }
 }
+async function bringBack(item,text){
+    flush();
+    return studioApplyProject(text,{openId:item.kind==='snapshot'?null:item.key,draft:item.kind!=='recent'});
+}
+async function openEntry(item){
+    const text=await database('get',item.key);
+    if(!text)throw Error('This local copy is no longer available.');
+    if(!await bringBack(item,text))throw Error($('status').textContent);
+}
 async function list(){
     refreshStorage();
     const host=$('projectList');
@@ -355,8 +364,7 @@ async function list(){
             };
             line.append(info,action('Compare',async()=>compare(await get(),title)),
                 action(item.kind==='draft'?'Recover':'Open',async()=>{
-                    flush();
-                    const ok=await studioApplyProject(await get(),{openId:item.kind==='snapshot'?null:item.key,draft:item.kind!=='recent'});
+                    const ok=await bringBack(item,await get());
                     if(ok)ui.close();else note($('status').textContent);
                 }),
                 action('Remove',async()=>{
@@ -450,7 +458,7 @@ async function latestProjects(){
     }
     return latest;
 }
-window.studioProjects={...commands,capture,changed,loaded,flush,relink,latestProjects,
+window.studioProjects={...commands,capture,changed,loaded,flush,relink,latestProjects,openEntry,
     identity:()=>({libraryId,projectName}),readSettings:key=>database('get',key)};
 for(const [id,action] of Object.entries({wsName:'open',wsSave:'save',wsUndo:'undo',wsRedo:'redo'}))$(id).onclick=commands[action];
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});

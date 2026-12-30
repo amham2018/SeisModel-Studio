@@ -11,7 +11,7 @@ if(!next)throw Error('src/version.txt must contain a numeric major.minor.patch v
 function expand(path,stack=[]){
     const full=resolve(root,path);
     if(!relative(root,full).startsWith('src/')||stack.includes(full))throw Error('Invalid include '+path);
-    return readFileSync(full,'utf8').replace(/@@SEIS_INCLUDE:([^@]+)@@/g,(_,p)=>expand(p,[...stack,full]));
+    return readFileSync(full,'utf8').replace(/@@SEIS_INCLUDE:([^@]+)@@/g,(_,p)=>expand(p,[...stack,full])).replace(/@@SEIS_PICTURE:(src\/[\w/-]+\.webp)@@/g,(_,p)=>'data:image/webp;base64,'+readFileSync(resolve(root,p)).toString('base64'));
 }
 
 const html=expand('src/index.template.html').replaceAll('@@SEIS_VERSION@@',version);

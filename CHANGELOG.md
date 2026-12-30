@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.36.0 — Start page
+
+- Start page: six examples that run with one click, ways to begin, and your recent projects. It opens with the program, and a tick turns that off. **File → Start page** brings it back.
+- Watch salt rise, shoot through a salt basin, turn a volume in 3D, see what bandwidth shows, find gas in a delta, or make a section look like field data.
+- Links to a model still open the model directly.
+
 ## v15.35.0 — Moving salt
 
 - Salt that moves: in Basin through time, sediment loads a layer of salt, the salt flows away below it and rises beside it. Minibasins, walls, stocks and turtle folds form by themselves. Set the thickness of the salt and how easily it flows.
