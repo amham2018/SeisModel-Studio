@@ -15,6 +15,7 @@ void main(){
  vec3 c=uColor.rgb;
  if(uMode==1)c=texture(uTex,vec2(dot(vec4(vP,1.),uMapU),dot(vec4(vP,1.),uMapV))).rgb;
  else if(uMode==3){float v=texture(uTex,vec2(dot(vec4(vP,1.),uMapU),dot(vec4(vP,1.),uMapV))).r*uGain;c=texture(uLut,vec2((clamp(v,-1.,1.)*.5+.5)*.996+.002,.5)).rgb;}
+ else if(uMode==4)c=texture(uTex,(vN*uS).xy).rgb;
  else if(uMode==2)c=texture(uTex,vec2(clamp(vV.x,0.,1.)*.996+.002,.5)).rgb;
  if(!uFlat){
   vec3 n=normalize(vN),e=normalize((uEye-vP)*uS);if(dot(n,e)<0.)n=-n;
@@ -146,7 +147,7 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
   const L=unit([0,1,2].map(i=>(cam.back[i]+cam.up[i])*.75*(1-Math.max(0,Math.abs(view.light)-.45)*.75)+cam.right[i]*view.light)),light=[L[0],L[2],-L[1]];
   const mesh=it=>{
    const {p,u}=programs.mesh;gl.useProgram(p);gl.uniformMatrix4fv(u.uM,false,m32(M));gl.uniform3fv(u.uS,cam.S);gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uLight,light);gl.uniform3fv(u.uLo,it.lo||box.lo.map((v,i)=>v-1e-3*(box.hi[i]-v)-1e-6));gl.uniform3fv(u.uHi,it.hi||box.hi.map((v,i)=>v+1e-3*(v-box.lo[i])+1e-6));
-   const byValue=!!it.image?.values;if(byValue){const t=table(it.lut);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u.uGain,it.gain??1)}gl.uniform1i(u.uLut,byValue?3:0);gl.uniform1i(u.uMode,byValue?3:it.map?1:it.tex?2:0);gl.uniform4fv(u.uColor,[...(it.color||[.7,.7,.7]),1]);if(it.map){gl.uniform4fv(u.uMapU,it.map[0]);gl.uniform4fv(u.uMapV,it.map[1])}if(it.tex){gl.bindTexture(gl.TEXTURE_2D,it.tex)}gl.uniform1i(u.uTex,0);
+   const byValue=!!it.image?.values;if(byValue){const t=table(it.lut);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u.uGain,it.gain??1)}gl.uniform1i(u.uLut,byValue?3:0);gl.uniform1i(u.uMode,byValue?3:it.uv?4:it.map?1:it.tex?2:0);gl.uniform4fv(u.uColor,[...(it.color||[.7,.7,.7]),1]);if(it.map){gl.uniform4fv(u.uMapU,it.map[0]);gl.uniform4fv(u.uMapV,it.map[1])}if(it.tex){gl.bindTexture(gl.TEXTURE_2D,it.tex)}gl.uniform1i(u.uTex,0);
    gl.uniform1f(u.uLines,it.contour||0);gl.uniform1f(u.uAlpha,it.alpha);gl.uniform1i(u.uFlat,it.flat?1:0);gl.uniform1f(u.uMatte,it.matte?1:0);gl.uniform1i(u.uCut,it.cut?it.within?2:1:0);if(it.cut){gl.uniform3fv(u.uCutA,it.cut[0]);gl.uniform3fv(u.uCutB,it.cut[1])}
    gl.bindVertexArray(it.vao);if(it.lift){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(it.lift,it.lift)}
    if(it.alpha<1&&it.closed){gl.enable(gl.CULL_FACE);for(const f of [gl.FRONT,gl.BACK]){gl.cullFace(f);gl.drawElements(gl.TRIANGLES,it.count,gl.UNSIGNED_INT,0)}gl.disable(gl.CULL_FACE)}else gl.drawElements(gl.TRIANGLES,it.count,gl.UNSIGNED_INT,0);gl.disable(gl.POLYGON_OFFSET_FILL);

@@ -101,7 +101,7 @@ function movie(kind){leg2=-1;
  // A movie stopped before its first picture is recorded waits for that picture, up to 15 s.
  const stop=()=>{if(done)return;if(!chunks.length&&rec.state==='recording'&&t.shown()&&!(early&&performance.now()-early>15000)){early||=performance.now();return}done=true;cancelAnimationFrame(raf);if(kind==='sweep')t.sweep(false);if(rec.state!=='inactive')rec.stop()};film={stop};
  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);if(early)stop()};rec.onstop=()=>{film=null;if(!tour.length)scene.view.yaw=yaw;scene.draw();const plain=type.split(';')[0];if(chunks.length){download(file(plain.split('/')[1]),chunks,plain);tell('');note('The movie is in your downloads.')}else tell('')};
- tell('Recording '+LONG/1000+' s',['Stop',stop]);rec.start(500);if(kind==='sweep')t.sweep(true);
+ tell('Recording '+LONG/1000+' s',['Stop',stop]);rec.start(500);if(kind==='sweep')t.sweep(true);if(kind==='waves'){const w=studioSpace.view.waves;w.at=0;w.play()}
  const step=now=>{const k=(now-start)/LONG;if(!done&&(k>=1||!t.shown()))stop();if(done)return;if(kind==='turn')scene.view.yaw=yaw+360*k;if(tour.length)travel(tour,Math.max(0,now-start)/3500);scene.draw();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
 }
 
@@ -114,7 +114,7 @@ const flat=()=>!t.source||V().line;
 const menus=t.small?[]:[
  menu('Sections','Add sections to the view',()=>[['Section between points…',()=>begin('line'),flat()],['Section through the wells',throughWells,flat()||!t.live],['Keep this inline here',()=>keep(1),flat()],['Keep this crossline here',()=>keep(0),flat()],['Keep this depth slice here',()=>keep(2),flat()],['Remove added sections',()=>{added=[];redraw();t.list()},!added.length]]),
  menu('Views','Save the view, or go back to one',()=>[['Save this view',saveView,!t.source],...views().map(q=>['View '+q.n,()=>openView(q),!t.source]),['Remove saved views',()=>{t.kept.views=[];t.save()},!views().length]]),
- menu('Record','Save a picture or a movie',()=>[['Picture',()=>picture(2)],['Large picture',()=>picture(4)],['Movie of a full turn',()=>movie('turn'),!t.source],['Movie of the moving section',()=>movie('sweep'),!t.source],['Movie through the saved views',()=>movie('tour'),!t.source||views().length<2],['3D file (.glb)',solidFile,!t.source]])];
+ menu('Record','Save a picture or a movie',()=>[['Picture',()=>picture(2)],['Large picture',()=>picture(4)],['Movie of a full turn',()=>movie('turn'),!t.source],['Movie of the moving section',()=>movie('sweep'),!t.source],['Movie of the 3D waves',()=>movie('waves'),!window.studioSpace?.view.waves?.on],['Movie through the saved views',()=>movie('tour'),!t.source||views().length<2],['3D file (.glb)',solidFile,!t.source]])];
 return {tell,solidFile,menus,refill(){for(const n of menus)if(!n.matches(':focus'))n.fill()},chip,redraw,meets,click,double,choose,text,measure:()=>begin('measure'),get mode(){return mode},get added(){return added},get chosen(){return chosen},along,keep,throughWells,saveView,openView,movie,get film(){return !!film},get ruler(){return ruler},
  escape(){if(film){film.stop();return true}if(mode||ruler){if(mode)begin(mode);ruler=null;draft();tell('');return true}return false},
  // Added sections belong to one survey.

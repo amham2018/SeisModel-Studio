@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.15.0 — 3D waves inside the 3D view
+
+- 3D waves inside the 3D view: the wavefield of the last 3D shot plays on the sections through the shot, between the salt, sand and other bodies. Time, strength, a depth slice, and a movie.
+- "Show in the 3D view" and "Use the whole model" in the 3D waves window.
+- A dense carpet of receivers is drawn as its outline.
+
 ## v15.14.0 — Benchmarks from detailed earths
 
 - Output set: a detailed earth becomes a complete benchmark. New files are rock type, relative age and fault number as SEG-Y, exact horizons, a fault table, and the recipe that makes the earth again.

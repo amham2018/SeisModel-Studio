@@ -615,6 +615,7 @@ function studioEventPreview(c,mode,x,y,o,s,arr){
 @@SEIS_INCLUDE:src/scene-3d.js@@
 @@SEIS_INCLUDE:src/scene-file.js@@
 @@SEIS_INCLUDE:src/earth-maps.js@@
+@@SEIS_INCLUDE:src/earth-waves.js@@
 @@SEIS_INCLUDE:src/earth-tools.js@@
 @@SEIS_INCLUDE:src/earth-bodies.js@@
 @@SEIS_INCLUDE:src/earth-scene.js@@
