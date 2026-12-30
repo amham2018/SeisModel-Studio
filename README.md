@@ -1,4 +1,4 @@
-# SeisModel Studio 15.42.0
+# SeisModel Studio 15.43.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -15,6 +15,10 @@ Build geological earth models and synthetic seismic in the browser. Nothing to i
 **Where would you drill?** Seismic shows the layers and the salt, but not the heat, the source rock, the seals or every sand. The program runs many versions of the basin and shows the chance of a find at every place, the volumes for P90, P50 and P10, and what decides them. Click the section to move the well.
 
 ![The chance of oil or gas in sixty versions of one basin, the volumes and what decides them](docs/v10/chances.png)
+
+**Pressure below fast deltas.** A river can bury mud faster than its water can leave. The water then carries part of the load, and the rock stays soft and slow. The program follows this through the whole history of the basin, gives the drilling window and the strings of pipe at any well, and hands the slower rock on to the seismic.
+
+![Pressure in a fast delta, the drilling window and the speed of the rock at one well](docs/v10/pressure.png)
 
 ### Start here
 

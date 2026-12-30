@@ -1,7 +1,7 @@
 // Basins grown through time: volumes, layers, moving salt, the block in space, and the GIF writer.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-const get=createRequire(import.meta.url),E=get('../src/earth-models.js'),B=E.basin,block=get('../src/basin-block.js'),C=get('../src/basin-charge.js'),gif=get('../src/gif.js');
+const get=createRequire(import.meta.url),E=get('../src/earth-models.js'),B=E.basin,block=get('../src/basin-block.js'),C=get('../src/basin-charge.js'),gif=get('../src/gif.js'),P=get('../src/basin-pressure.js');
 const end=g=>{let r;while(!(r=g.next()).done);return r.value},near=(a,b,e,t)=>assert(Math.abs(a-b)<=e,t+': '+a+' against '+b);
 // What the river and the sea brought is what lies in the basin, whatever was moved or washed away between.
 const volume=b=>{const m=new Float64Array(b.nt+1);let v=0;for(let i=0;i<b.nx*b.ny;i++){B.column(b,i,b.nt-1,m);v+=(m[b.nt]-m[0])*b.dx}return v};
@@ -49,3 +49,10 @@ for(const [name,recipe] of Object.entries(B.recipes)){
 {const w=40,h=30,frame=k=>{const d=new Uint8ClampedArray(4*w*h);for(let i=0;i<w*h;i++)d.set(i%w<k*4?[200,30,20,255]:[20,60,180,255],4*i);return d},parts=await gif.make({w,h,count:5,delay:8,get:frame,tell:async()=>true}),all=Buffer.concat(parts.map(p=>Buffer.from(p)));
  assert.equal(all.toString('latin1',0,6),'GIF89a');assert.equal(all.readUInt16LE(6),w);assert.equal(all.readUInt16LE(8),h);assert.equal(all.at(-1),0x3b);let count=0;for(let i=0;i<all.length-3;i++)if(all[i]===0x21&&all[i+1]===0xf9&&all[i+2]===4)count++;assert.equal(count,5);assert(all.includes(Buffer.from('NETSCAPE2.0')),'It repeats')}
 console.log('Grown basins, moving salt, block and GIF passed');
+// Pressure. One layer of clay that drains at its top follows the series of Terzaghi.
+{const n=80,u=new Float64Array(n).fill(1),cap=new Float64Array(n).fill(1/n),g=new Float64Array(n).fill(n),c=new Float64Array(n),d=new Float64Array(n),dt=.0005;for(let t=0;t<400;t++)P.line(n,cap.map(v=>v/dt),g,u,c,d,2*n);
+ for(const j of [2,30,70]){const z=1-(j+.5)/n;let v=0;for(let k=0;k<60;k++){const M=Math.PI*(2*k+1)/2;v+=2/M*Math.sin(M*z)*Math.exp(-M*M*.2)}near(u[j],v,.004,'Consolidation')}}
+// Water that can leave is at normal pressure. Tighter mud holds more, never more than the load, and the rock gets slower where the pressure is.
+{const b=end(B.grow({...B.recipes.rapid.o,steps:110})),run=tight=>end(P.solve(b,{tight})),easy=run(1e-4),one=run(1),hard=run(30),a=P.peak(easy),q=P.peak(one),z=P.peak(hard);assert(a.lam<.03,'Loose mud: '+a.lam);assert(q.lam>.25&&z.lam>q.lam,q.lam+' '+z.lam);for(let i=0;i<hard.u.length;i++)assert(hard.u[i]>=0&&hard.u[i]<=.951*hard.load[i]+1e-4);
+ const w=P.well(one,q.x);let deep=0;for(const r of w.rows){assert(r.pore>=r.normal-1e-6&&r.frac>=r.pore&&r.over>=r.frac-1e-6,'Order of the pressures');assert(r.depth>deep);deep=r.depth}assert(w.shoes.length>=1);near(w.shoes.at(-1).to,deep,1,'The deepest pipe');
+ const g=end(B.earth(b)),s=end(P.soften(g,one));let slow=0;for(let i=0;i<g.values.length;i++){assert(s.values[i]<=g.values[i]+1e-3&&s.vsValues[i]<=s.values[i]/1.39&&s.rhoValues[i]<=g.rhoValues[i]+1e-4);if(s.values[i]<.93*g.values[i])slow++}assert(slow>500,slow+' slow cells')}

@@ -1,0 +1,42 @@
+/* Pressure in the grown basin: a section through time, the drilling window of a well, and what the pressure does to the speed of the rock. */
+const basinSqueeze=(()=>{
+'use strict';
+const K=studioKit,F=K.field,P=basinPressure,B=earthModels.basin,R=earthModels.rocks;
+const side=F.head('Water in the rocks')+F.grid(F.number('prTight','Tightness of the mud',1,{min:.01,max:100,hint:'1: a common mudstone. 10: water passes ten times more slowly'})+F.number('prSands','How well sands drain',1,{min:.001,max:100,hint:'Low: the sands are cut into short pieces'})+F.number('prMargin','Margin of the mud weight (g/cm³)',.06,{min:0,max:.3}))+F.button('prRun','Calculate the pressure',{main:true})+F.tick('prUse','My earth and its seismic feel it',true)+F.note('prNote')+'<p>Fast burial traps water in mud. The water then carries part of the load, the grains are pressed less, and the rock stays soft and slow. Sands lead the water sideways and up. Click the section to move the well.</p>';
+const main=F.plot('prMap','Pressure of the water in the rocks')+'<div class="btHalf">'+F.plot('prWindow','Drilling window of the well')+F.plot('prSpeed','Speed of the rock along the well')+'</div>';
+const kinds={share:['Load carried by the water','%',(u,l)=>100*u/(l||1),[0,80]],extra:['Pressure above normal','MPa',u=>u,null],mud:['Mud weight that balances the water','g/cm³',(u,l,d)=>d>0?1.03+u/(d*9.81e-3):1.03,[1,2.1]]};
+return Object.assign(({W,run,tones,section,now,row})=>{
+ let p=null,key='',job=0,x=.5,busy=false;const tone=K.ramp([232,238,236],[246,214,150],[232,138,66],[178,44,36],[84,14,40]);
+ const read=()=>({tight:K.read('prTight'),sands:K.read('prSands')}),good=()=>p&&p.b===run();
+ async function go(){
+  const b=run();if(!b)throw Error('Grow a basin first.');const o=read(),k=JSON.stringify(o);if(good()&&k===key)return W.redraw();const me=++job;busy=true;W.redraw();
+  try{const q=await K.slices(P.solve(b,o),{alive:()=>me===job&&run()===b&&W.box.open,tell:v=>W.say('Water moves out, '+Math.round(100*v)+' %')});p=q;key=k;const t=P.peak(p);if(t.u>.5)x=t.x/(b.nx-1);W.say(told())}finally{if(me===job)busy=false;W.redraw()}
+ }
+ function told(){const t=P.peak(p),b=p.b;if(t.lam<.05)return 'The water had time to leave: pressure is normal nearly everywhere. Faster burial or tighter mud traps it.';const w=P.well(p,t.x,b.nt-1,{margin:K.read('prMargin')}),most=Math.max(...w.rows.map(r=>r.w(r.pore)));return 'Up to '+K.fmt(t.u,3)+' MPa above normal, '+K.fmt(t.x*b.dx/1000,3)+' km from land. Water carries '+Math.round(100*t.lam)+' % of the load there. The mud must weigh up to '+most.toFixed(2)+' g/cm³.'}
+ function map(cv='prMap',to=now()){
+  const b=run(),q=section(to,520,300),[name,unit,value,fixed]=kinds[$('prShow').value],f=K.plot(cv,name+' after '+((to+1)*b.dt/1000).toFixed(2)+' million years',{x:[0,b.o.L/1000],y:[q.top,q.base],xlabel:'Distance from the land side (km)',ylabel:'Height above the first sea level (m)',R:14,L:64}),t=tones(),sand=R.indexOf('Sand'),hi=fixed?.[1]??Math.max(1,P.peak(p).u),lo=fixed?.[0]||0,air=K.paper?[255,255,255]:[30,36,40],V=new Float32Array(q.w*q.h).fill(NaN);
+  for(let i=0;i<q.w;i++){const r=P.reader(p,i/(q.w-1)*(b.nx-1),to),sea=Math.max(r.sea,r.ground);for(let j=0;j<q.h;j++){if(q.layer[i*q.h+j]<0)continue;const e=q.top-(j+.5)*(q.top-q.base)/q.h,[u,l]=r.at(e);V[i*q.h+j]=l>.5?value(u,l,sea-e):lo}}
+  K.cells(f,q.w,q.h,(i,j)=>{const k=i*q.h+q.h-1-j,l=q.layer[k];if(l===-2)return air;if(l<0)return l===-1?t[0]:t[q.rock[k]].map(v=>Math.round(.6*v+45));const c=tone(K.clip((V[k]-lo)/(hi-lo),0,1));return q.rock[k]===sand?c.map(v=>Math.round(v*.84)):c},true);
+  const m=new Float64Array(b.nt+1),cols=[];for(let i=0;i<b.nx;i++){B.column(b,row()*b.nx+i,to,m);cols.push(Float32Array.from(m))}
+  f.inside(c=>{c.strokeStyle='#1115';c.lineWidth=.8;const s=Math.max(1,Math.round(b.nt/12));for(let k=s;k<=to;k+=s){c.beginPath();cols.forEach((v,i)=>c[i?'lineTo':'moveTo'](f.X(i*b.dx/1000),f.Y(v[k])));c.stroke()}c.strokeStyle='#111';c.lineWidth=1.4;c.beginPath();cols.forEach((v,i)=>c[i?'lineTo':'moveTo'](f.X(i*b.dx/1000),f.Y(v[to+1])));c.stroke();const X=f.X(x*b.o.L/1000);c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.moveTo(X,f.T);c.lineTo(X,f.T+f.H);c.stroke();c.strokeStyle='#17211b';c.lineWidth=1.6;c.stroke()});
+  f.axes();K.scale(f,lo,hi,t=>tone(t),' '+unit);
+ }
+ const hole=()=>P.well(p,x*(p.b.nx-1),now(),{margin:K.read('prMargin')});
+ function pane(cv='prWindow'){
+  const w=hole(),r=w.rows;if(r.length<3)return void K.message(K.plot(cv,'Drilling window',{x:[0,1],y:[1,0]}),'No rock here yet.');const from=r[0].depth-r[0].below,deep=r.at(-1).depth,f=K.plot(cv,'Drilling window, '+K.fmt(x*p.b.o.L/1000,3)+' km from land',{x:[.95,2.45],y:[from/1000,deep/1000],xlabel:'As mud weight from sea level (g/cm³)',ylabel:'Depth (km)',L:52,R:12}),list=r.filter(q=>q.below>60),Y=q=>f.Y(q.depth/1000);
+  f.inside(c=>{c.fillStyle='rgba(60,160,110,.2)';c.beginPath();list.forEach((q,i)=>c[i?'lineTo':'moveTo'](f.X(q.w(q.pore)),Y(q)));[...list].reverse().forEach(q=>c.lineTo(f.X(q.w(q.frac)),Y(q)));c.fill();
+   for(const s of w.shoes){c.strokeStyle=s.tight?'#c2261c':K.css('--text');c.lineWidth=2.4;c.beginPath();c.moveTo(f.X(s.mud),f.Y(s.from/1000));c.lineTo(f.X(s.mud),f.Y(s.to/1000));c.stroke();c.lineWidth=1;c.setLineDash([4,3]);c.beginPath();c.moveTo(f.L,f.Y(s.to/1000));c.lineTo(f.L+f.W,f.Y(s.to/1000));c.stroke();c.setLineDash([])}});
+  const draw=(k,colour,width=2,dash)=>K.curve(f,list.length,i=>list[i].w(list[i][k]),i=>list[i].depth/1000,colour,width,dash);draw('normal','#2a7fc4',1.6,[5,4]);draw('pore','#c2461c',2.6);draw('frac','#2f9a63',2.2);draw('over',K.css('--muted'),1.6);f.axes();K.names(f,[['Water','#c2461c'],['Normal','#2a7fc4'],['Rock breaks','#2f9a63'],['All rock above',K.css('--muted')],['Mud',K.css('--text')]]);
+  $('prNote').textContent=w.shoes.some(s=>s.tight)?'No mud weight works in one part of this well: it breaks the rock before it holds the water.':w.shoes.length===1?'One mud weight works for the whole well: '+w.shoes[0].mud.toFixed(2)+' g/cm³.':w.shoes.length+' strings of pipe, set at '+w.shoes.map(s=>Math.round(s.to)+' m').join(', ')+', with mud of '+w.shoes.map(s=>s.mud.toFixed(2)).join(', ')+' g/cm³.';
+ }
+ function speed(cv='prSpeed'){
+  const b=p.b,w=hole(),rows=w.rows,a=[0,0,0],u=x*(b.nx-1),m=new Float64Array(b.nt+1),nz=240,H=w.ground-(rows.at(-1)?.e??w.ground-100),rock=new Uint8Array(nz),layer=new Int16Array(nz),q=P.reader(p,u,now());if(rows.length<3)return void K.plot(cv,'',{x:[0,1],y:[1,0]});B.fill(b,u,row(),now(),w.ground,H/nz,nz,m,rock,layer);const all=[],calm=[],z=[],off=rows[0].depth-rows[0].below;
+  for(let j=0;j<nz;j++){const d=(j+.5)*H/nz,[e,l]=q.at(w.ground-d),lam=l>.05?Math.min(.95,e/l):0,soft=/Shale|Siltstone|Sand|Marl|Slump|Coal/.test(R[rock[j]]);if(layer[j]<0)continue;earthModels.rock(rock[j],d,a);calm.push(a[0]/1000);earthModels.rock(rock[j],soft?d*(1-lam):d,a);all.push(a[0]/1000);z.push((d+off)/1000)}
+  const [lo,hi]=K.range([...all,...calm]),f=K.plot(cv,'Speed of the rock along the well',{x:[Math.floor(lo*2)/2,Math.ceil(hi*2)/2],y:[z[0],z.at(-1)],xlabel:'P-wave velocity (km/s)',ylabel:'Depth (km)',L:52,R:12});f.inside(c=>{c.fillStyle='rgba(194,70,28,.22)';c.beginPath();z.forEach((v,i)=>c[i?'lineTo':'moveTo'](f.X(calm[i]),f.Y(v)));for(let i=z.length-1;i>=0;i--)c.lineTo(f.X(all[i]),f.Y(z[i]));c.fill()});
+  K.curve(f,z.length,i=>calm[i],i=>z[i],'#2a7fc4',1.4);K.curve(f,z.length,i=>all[i],i=>z[i],'#c2461c',2);f.axes();K.names(f,[['With this pressure','#c2461c'],['At normal pressure','#2a7fc4']]);
+ }
+ $('prMap').addEventListener('click',e=>{if(!good())return;const r=e.target.getBoundingClientRect();x=K.clip((e.clientX-r.left-64)/(r.width-78),0,1);W.redraw()});W.click('prRun',go);$('prMap').style.cursor='crosshair';
+ function csv(){if(!good())throw Error('Calculate the pressure first.');K.csv('basin_pressure_well.csv',[['depth_m','below_ground_m','normal_MPa','pore_MPa','fracture_MPa','overburden_MPa','mud_weight_for_pore_g_cm3','mud_weight_that_breaks_g_cm3'],...hole().rows.map(r=>[r.depth.toFixed(0),r.below.toFixed(0),r.normal.toFixed(3),r.pore.toFixed(3),r.frac.toFixed(3),r.over.toFixed(3),r.w(r.pore).toFixed(3),r.w(r.frac).toFixed(3)])])}
+ return {go,csv,map,pane,good,get result(){return good()?p:null},get busy(){return busy},draw(){if(!good()){for(const id of ['prMap','prWindow','prSpeed'])studioFirst.wait(id,$(id).getAttribute('aria-label')||'',busy?'Water moves out of the mud…':'Press Calculate the pressure.');return}map();pane();speed()}};
+},{side,main,kinds});
+})();

@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.43.0 — Pressure
+
+- **Pressure**, a new tab of Basin through time. Mud that is buried fast cannot let its water out, so pressure builds up. The program follows this layer by layer through the history of the basin, with sands that lead water sideways.
+- Click the section to place a well: **drilling window**, mud weight and the strings of pipe it needs, and the speed of the rock with and without the pressure. Save the numbers as a table, or the history as a movie.
+- **The seismic feels it.** Rock under pressure is softer, slower and lighter in the earth that you shoot. A tick switches this off.
+- New basin: **Fast delta on soft mud**, also as an example on the start page.
+- Sinking of a basin can be set up to 3,000 m per million years.
+
 ## v15.42.0 — Every window opens with your earth
 
 - **No more black windows.** Wave equation, Field survey, Prestack line, Borehole seismic, Compare methods, Compare runs, Output set, Training data, Test many models, Rocks and angles, Well panel and Surfaces open with your present earth, and with the plan of the run drawn on it: shots, receivers, wells and channels move as you change the settings.
