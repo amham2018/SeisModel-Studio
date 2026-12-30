@@ -74,6 +74,10 @@ This covers acoustic waves on the processor. `tests/wave-volume-reference.mjs` r
 
 The elastic case is displacement of fourth order in time here, and velocity and stress in Devito. In the TTI case the anisotropy fades out around the shot in both programs, so that the slow S wave of these equations is not excited there. Devito runs with 64 bits and 2.6 km of extra rock on all sides, because rounding and echoes of its simple absorbing zone otherwise changed the reference by several percent.
 
+### The graphics card
+
+`tests/equation-gpu.mjs` shoots all 49 equations of the library as WebGPU programs and on the processor. Records and last pictures differ by less than 0.01%, records by at most 0.002%. This is run on a software adapter, so it checks the numbers, not the speed of a card.
+
 ### The library
 
 `tests/equation-library.mjs` checks all 49 ready equations, each in the way its card says:

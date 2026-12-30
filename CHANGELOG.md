@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.65.0 — Your own equations on the graphics card
+
+- **Equation engine on the graphics card**: every equation, also your own, is turned into a program for the graphics card. **Runs on** chooses the card, the processor, or automatic.
+- All 49 equations of the library give the same records on both.
+- A shot is prepared about twice as fast, and the check for unstable equations now looks at the whole wavefield.
+
 ## v15.64.1 — Runs that no longer stop each other
 
 - Repaired: a preview could stop at "Modelling cancelled" and stay there when the section was updated at the same time.

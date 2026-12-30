@@ -1,4 +1,4 @@
-# SeisModel Studio 15.64.1
+# SeisModel Studio 15.65.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -281,6 +281,8 @@ The library holds:
 | Studies in one shot | single and double scattering, reflections without the direct wave, density alone, 4D, what anisotropy or loss changes |
 
 Every card shows the wavefronts, the source in the literature, and how the equation was checked. **Keep as mine** puts your own equations into the library of this browser. **Open** reads a text file, and **Copy link** makes a link that opens the app with your equations.
+
+**Runs on** chooses the graphics card or the processor. Your equations are turned into a program for either one. Automatic takes the graphics card when the browser gives access to a real one. If the card cannot do a shot, the processor makes it and the app says so.
 
 Equations for S waves need a shot in rock. When it stands in water, the app moves it to just below the seabed and says so.
 

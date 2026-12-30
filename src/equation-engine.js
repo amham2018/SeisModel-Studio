@@ -56,7 +56,7 @@ function write(q,R=4){
  }
  const step=program(q.fields.map((f,i)=>[f.tree,f.at,'O'+i]),true),look=program([[q.record.tree,q.record.at,'O0']]);
  const print=(b,o)=>'const '+[['U',names.length],['V',q.rate?names.length:0],['C',coefficients.length],['T',b.temps],['M',b.memory],['O',o]].filter(a=>a[1]).map(([a,n])=>'['+Array.from({length:n},(_,i)=>a+i)+']='+a).join(',')+(b.memory?',{Ax0,Ax1,Bx0,Bx1,Az0,Az1,Bz0,Bz1}=W':'')+';\n'+b.loops.map(({range:[a,c,d,e],lines})=>'for(let i='+a+';i<'+c+';i++)for(let j='+d+',k=i*N+j;j<'+e+';j++,k++){'+lines.map(([t,v])=>t+'='+v+';').join('')+'}\n').join('');
- return {memory:step.memory,step:print(step,names.length),look:print(look,1),loops:step.loops,temps:Math.max(step.temps,look.temps),coefficients,R,fields:q.fields.map(f=>({name:f.name,at:f.at,slow:f.slow})),record:q.record.at,source:q.source,rate:q.rate,memoryWaves:q.fields.some(f=>f.slow),used:q.used};
+ return {memory:step.memory,step:print(step,names.length),look:print(look,1),loops:step.loops,lookLoops:look.loops,temps:Math.max(step.temps,look.temps),coefficients,R,fields:q.fields.map(f=>({name:f.name,at:f.at,slow:f.slow})),record:q.record.at,source:q.source,rate:q.rate,memoryWaves:q.fields.some(f=>f.slow),used:q.used};
 }
 function evaluate(t,get){if(t.n!==undefined)return t.n;if(t.w)return get(t.w);if(t.f)return Math[t.f](...t.list.map(a=>evaluate(a,get)));const a=evaluate(t.a,get),b=evaluate(t.b,get);return t.o==='+'?a+b:t.o==='-'?a-b:t.o==='*'?a*b:t.o==='/'?a/b:a**b}
 /* Speeds of plane waves in one rock, from the equations: dx becomes i kx. Angles count from the vertical. */
@@ -89,7 +89,7 @@ function calm(v,nx,nz,width){
  for(const [n,m,p,q] of [[nx,nz,nz,1],[nz,nx,1,nz]]){const b=new Float32Array(v.length);for(let o=0;o<m;o++)for(let i=0;i<n;i++){let u=0;for(let k=-r;k<=r;k++)u+=w[k+r]*a[Math.max(0,Math.min(n-1,i+k))*p+o*q];b[i*p+o*q]=u/t}a=b}return a;
 }
 /* Running. g: nx, nz, h, pad, hz, record, sample, top, shot {x,z}, receivers {x,z}. rock: arrays nx*nz of the parameters. */
-function *solve(code,g,rock,{frames=0,order=4,plain=false}={}){
+function *solve(code,g,rock,{frames=0,order=4,plain=false,prepare=false}={}){
  const {R}=code,E=g.pad+R,N=g.nz+2*E+(4-(g.nz+2*g.pad)%4)%4,X=g.nx+2*E,size=N*X,temps=code.rate||code.memoryWaves?1:2,arrays=code.fields.length*8+code.coefficients.length+code.temps+code.memory*temps+3,guard=(R+1)*N,memory=plain?null:(()=>{try{return new WebAssembly.Memory({initial:Math.ceil(4*(guard+arrays*size+8*(N+X+8))/65536)+1})}catch{return null}})();let free=4*Math.ceil(guard/4)*4;const take=c=>{if(!memory)return new Float32Array(c);const a=new Float32Array(memory.buffer,free,c);free+=16*Math.ceil(c/4);return a},F=n=>Array.from({length:n},()=>take(size)),n=code.fields.length,top=g.top==='zero',even=g.top==='even',wall=top||even,simple=code.rate||code.memoryWaves,clamp=(v,a)=>v<0?0:v>a?a:v,step=new Function('U','V','S','C','T','O','N','X','H','E','R','M','W',code.step),look=new Function('U','V','S','C','T','O','N','X','H','R',code.look),H=1/g.h;
  // Rock between nodes is the mean of its neighbours. Outside the model the rock of its edge goes on.
  const fixed={xs:(g.x0||0)+g.shot.x,zs:g.shot.z,hz:g.hz,pi:Math.PI};for(const w of code.used)if(w.includes('~')&&!rock[w]){const [k,l]=w.split('~');rock[w]=calm(rock[k],g.nx,g.nz,l/g.h)}
@@ -102,8 +102,10 @@ function *solve(code,g,rock,{frames=0,order=4,plain=false}={}){
  const none=layer(0),M=F(code.memory);let W=none;
  const L=(U,O,V=Z,s=zero,m=M)=>{mirror(U);step(U,V,s,C,T,O,N,X,H,E,R,m,W)};
  // The largest eigenvalue of the operator sets the time step.
- const U=F(n),P=F(n),O=F(n),Q=simple?null:F(n);let a=U,b=O,seed=7,big=0;const u=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296-.5};for(const v of a)for(let i=R;i<X-R;i++)for(let j=R;j<N-R;j++)v[i*N+j]=u();
- const norm=U=>{let s=0;for(const v of U)for(let k=0;k<size;k++)s+=v[k]*v[k];return Math.sqrt(s)};let was=norm(a),sign=0;for(let t=0;t<48;t++){for(const v of a)for(let k=0;k<size;k++)v[k]/=was;L(a,b);const now=norm(b);if(t>40){big=Math.max(big,now);sign=0;for(let f=0;f<n;f++)for(let k=0;k<size;k++)sign+=a[f][k]*b[f][k]}[a,b]=[b,a];was=now||1;if(t%8===7)yield {part:'The time step'}}
+ const U=F(n),P=F(n),O=F(n),Q=simple?null:F(n);let a=U,b=O,seed=7,big=0,swift=null;
+ if(memory)try{const inner=code.loops.filter(l=>l.range.join()==='R,X-R,R,N-R'),to=(u,o)=>{const w={S:zero.byteOffset};[['C',C],['T',T],['V',Z],['U',u],['O',o]].forEach(([k,l])=>l.forEach((v,i)=>w[k+i]=v.byteOffset));return n=>w[n]},x=new WebAssembly.Instance(new WebAssembly.Module(machine([{loops:inner,place:to(U,O)},{loops:inner,place:to(O,U)}],{N,X,R,E,H})),{m:{m:memory}}).exports;swift=u=>{mirror(u);(u===U?x.f0:x.f1)()}}catch{swift=null}
+const u=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296-.5};for(const v of a)for(let i=R;i<X-R;i++)for(let j=R;j<N-R;j++)v[i*N+j]=u();
+ const norm=U=>{let s=0;for(const v of U)for(let k=0;k<size;k++)s+=v[k]*v[k];return Math.sqrt(s)};let was=norm(a),sign=0;for(let t=0;t<48;t++){for(const v of a)for(let k=0;k<size;k++)v[k]/=was;if(swift)swift(a);else L(a,b);const now=norm(b);if(t>40){big=Math.max(big,now);sign=0;for(let f=0;f<n;f++)for(let k=0;k<size;k++)sign+=a[f][k]*b[f][k]}[a,b]=[b,a];was=now||1;if(t%8===7)yield {part:'The time step'}}
  if(!(big>0)||!Number.isFinite(big))throw Error('The equations hold no wave.');if(sign>0)throw Error('These equations grow without limit. Check the signs: p.tt needs plus dx(dx(p)).');
  for(const v of [...U,...O,...T])v.fill(0);if(simple)order=2;
  // Terms with .t and quantities with .t have a limit of their own.
@@ -116,14 +118,16 @@ function *solve(code,g,rock,{frames=0,order=4,plain=false}={}){
  const G=O,GG=Q;L(U,G,Z,S);if(order===4)L(G,GG);const short=A=>A.map(v=>{const l=[];for(let k=0;k<size;k++)if(v[k])l.push(k);return [Int32Array.from(l),Float32Array.from(l,k=>v[k])]}),g1=short(G),g2=order===4?short(GG):null;
  const wave=t=>{const y=(Math.PI*g.hz*t)**2;return (1-2*y)*Math.exp(-y)},listen=g.receivers.map(r=>spot(r.x,r.z,code.record));
  const d2=dt*dt,d4=order===4?d2*d2/12:0,M2=F(d4?code.memory:0);for(const m of M)m.fill(0);W=layer(dt);
- const V=code.rate?F(n):Z,Y=code.rate?F(n):Z,four=order===4,traces=new Float32Array(ns*listen.length),seen=new Float32Array(size),movie=[],gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0,fx=Math.max(1,Math.ceil(g.nx/500)),fz=Math.max(1,Math.ceil(g.nz/300)),mx=Math.floor((g.nx-1)/fx)+1,mz=Math.floor((g.nz-1)/fz)+1;let last=performance.now(),top0=0;for(const v of [...O,...Q||[],...T])v.fill(0);
+ const V=code.rate?F(n):Z,Y=code.rate?F(n):Z,four=order===4,traces=new Float32Array(ns*listen.length),seen=new Float32Array(size),movie=[],gap=frames?Math.max(1,Math.floor((ns-1)/frames)):0,fx=Math.max(1,Math.ceil(g.nx/500)),fz=Math.max(1,Math.ceil(g.nz/300)),mx=Math.floor((g.nx-1)/fx)+1,mz=Math.floor((g.nz-1)/fz)+1;const own=a=>memory?a.slice():a;if(prepare)return {C:C.map(own),W:Object.fromEntries(Object.entries(W).map(([k,a])=>[k,own(a)])),g1,g2,listen,n,R,E,N,X,H,dt,d2,d4,order,every,before,ns,steps,top,wall,even,fx,fz,mx,mz,gap,sample:g.sample,hz:g.hz};
+ let last=performance.now(),top0=0;for(const v of [...O,...Q||[],...T])v.fill(0);
  let quick=null;if(memory)try{
   const where={};const put=(k,l)=>l.forEach((a,i)=>where[k+i]=a.byteOffset);put('C',C);put('T',T);put('V',V);put('S',[zero]);where.S=zero.byteOffset;for(const k in W)where[k]=W[k].byteOffset;const from=(u,o,m)=>{const w={...where};[['U',u],['O',o],['M',m]].forEach(([k,l])=>l.forEach((a,i)=>w[k+i]=a.byteOffset));return name=>w[name]},add={...where};[['U',U],['P',P],['O',O],['Q',Q||[]]].forEach(([k,l])=>l.forEach((a,i)=>add[k+i]=a.byteOffset));
   const each=make=>[{range:['R','X-R','R','N-R'],lines:make}],lag=f=>code.fields[f].slow,parts=[{loops:code.loops,place:from(U,O,M)},...four?[{loops:code.loops,place:from(O,Q,M2)}]:[],{loops:U.flatMap((_,f)=>each(lag(f)?[['U'+f+'[k]','U'+f+'[k]+'+1.5*dt+'*O'+f+'[k]-'+.5*dt+'*P'+f+'[k]'],['P'+f+'[k]','O'+f+'[k]']]:[['P'+f+'[k]','P'+f+'[k]+'+d2+'*O'+f+'[k]'+(four?'+'+d4+'*Q'+f+'[k]':'')]])),place:n=>add[n]},{loops:U.flatMap((_,f)=>lag(f)?[]:each([['U'+f+'[k]','U'+f+'[k]+P'+f+'[k]']])),place:n=>add[n]}];
   const x=new WebAssembly.Instance(new WebAssembly.Module(machine(parts,{N,X,R,E,H})),{m:{m:memory}}).exports;quick={first:x.f0,second:four?x.f1:null,change:x['f'+(four?2:1)],move:x['f'+(four?3:2)]};
  }catch{quick=null}
  for(let t=0;t<=steps;t++){
-  if(t>=before&&(t-before)%every===0){const j=(t-before)/every;mirror(U);look(U,V,zero,C,T,[seen],N,X,H,R);listen.forEach((l,i)=>{let v=0;for(const [k,w] of l)v+=w*seen[k];traces[i*ns+j]=v});let e=0;for(let i=0;i<listen.length;i++)e=Math.max(e,Math.abs(traces[i*ns+j]));if(!Number.isFinite(e)||(j>20&&top0&&e>1e6*top0))throw Error('The wave grows without limit. These equations are not stable in this rock.');top0=Math.max(top0,e);
+  if(t>=before&&(t-before)%every===0){const j=(t-before)/every;mirror(U);look(U,V,zero,C,T,[seen],N,X,H,R);listen.forEach((l,i)=>{let v=0;for(const [k,w] of l)v+=w*seen[k];traces[i*ns+j]=v});let e=0;for(let i=0;i<listen.length;i++)e=Math.max(e,Math.abs(traces[i*ns+j]));// Once the source is silent, the whole wavefield can only become weaker. A single receiver says nothing: its first arrival comes out of silence.
+   const quiet=j%16===0&&j*g.sample>1.35/g.hz;if(quiet)for(let k=0;k<size;k++){const v=Math.abs(seen[k]);if(v>e||v!==v)e=v}if(!Number.isFinite(e)||(quiet&&top0&&e>1e6*top0))throw Error('The wave grows without limit. These equations are not stable in this rock.');if(quiet)top0||=e;
    if(gap&&j%gap===0){const f=new Float32Array(mx*mz);for(let i=0;i<mx;i++)for(let k=0;k<mz;k++)f[i*mz+k]=seen[(i*fx+E)*N+k*fz+E];movie.push(f)}}
   if(t===steps)break;// The change of the last step belongs half a step back, so it is carried on to now.
   if(code.rate)for(let f=0;f<n;f++){const v=V[f],p=P[f],o=Y[f];for(let k=0;k<size;k++){v[k]=(1.5*p[k]-.5*o[k])/dt;o[k]=p[k]}}
