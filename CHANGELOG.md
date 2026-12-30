@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.49.0 — Picture to earth
+
+- **Picture to earth** (Earth menu and start page): load, drop or paste a drawing of a section or a photo of a cliff. Its colours become rocks, and the seismic is shown at once.
+- Lines and words are found and filled from their surroundings. Click an area to change only that one, for example to gas sand.
+- Velocity, S-wave velocity and density follow from the rock and its depth. Thin beds follow the rocks, and a photo can lend its light and dark.
+- Use the earth in the main window, shoot it, or go on in the Earth editor. The picture never leaves the computer.
+
 ## v15.48.0 — Menus in order
 
 - The menus are grouped by what you want to do, with a heading on every group. All 138 functions are listed once.

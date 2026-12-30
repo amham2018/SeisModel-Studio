@@ -1,4 +1,4 @@
-# SeisModel Studio 15.48.0
+# SeisModel Studio 15.49.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -230,6 +230,20 @@ Three of these basins, over a floor of tilted rift blocks, are also in the libra
 ![Minibasins grown on salt as a volume, with its seismic and the salt in 3D](v10/grown-minibasins.png)
 
 Sediment moves by diffusion, fast on land and slow in deep water, and its volume is kept. Salt creeps between the floor and its cover with the cube of its thickness, and the cover bends with a stiffness that grows with its thickness. Salt that reaches the surface wears away. Every column moves up and down only, so salt sheets that overhang are not part of this model, and neither are compaction and faults that cut the growing layers.
+
+### Picture to earth
+
+**Earth → Picture to earth** reads a drawing of a section or a photo of a cliff. Load it, drop it in the window or paste it. The picture stays on your computer.
+
+1. Drag a box to use only a part.
+2. The colours are grouped. Give each a rock. Thin things such as lines and letters are found by themselves and take the rock around them. Sky becomes the shale above the picture.
+3. Click an area among the rocks to change only that one, for example to gas sand.
+4. Set the width, the height, the depth of the picture's top and the depth of the sea. Velocity and density follow from the rock and its depth.
+5. **Thin beds** adds beds that follow the top and base of each rock. **Light and dark as beds** turns the brightness of a photo into small changes of velocity. Brightness says nothing certain about a rock, so treat this as texture.
+
+The section below is the reflectivity with a Ricker pulse, in depth. Use the earth in the main window for shots, images and noise, or go on in the Earth editor.
+
+![A drawn section, its rocks and its seismic](v10/picture-to-earth.png)
 
 ### Find the oil
 

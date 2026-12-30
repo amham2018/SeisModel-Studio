@@ -39,6 +39,12 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | ![Pressure in a fast delta, the drilling window and the speed of the rock](docs/v10/pressure.png)<br>**Pressure** below a fast delta, with the drilling window and the pipe strings of any well. | ![The chance of oil or gas in sixty versions of one basin](docs/v10/chances.png)<br>**Where would you drill?** Sixty versions of one basin, the chance of a find, and what decides it. |
 | ![Shots with seven kinds of noise](docs/v10/noise-shots.png)<br>**Noise in the shots**, as it is recorded, and what is left of it in the image. | ![Beds as surfaces around a salt diapir, with seismic sections](docs/v10/space-beds.png)<br>**3D view** with beds, bodies, sections, wells, shots and rays. |
 
+## Turn a picture into seismic
+
+Load a drawing of a section or a photo of a cliff. Every colour becomes a rock, lines and words are filled from their surroundings, and you see at once how seismic would show it. **Earth → Picture to earth**
+
+![A drawn section with a fault and salt, its rocks and its seismic](docs/v10/picture-to-earth.png)
+
 ## Find the oil
 
 [**Play the basin of the day.**](https://amham2018.github.io/SeisModel-Studio/online.html?find=today) You get the seismic of a hidden basin, a budget and five wells. Buy better data or drill at once. At the end the basin shows its oil, and what the best wells would have earned. The same number always gives the same basin, so a class or a team can compare.
