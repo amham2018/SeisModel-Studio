@@ -1,4 +1,4 @@
-# SeisModel Studio 15.65.1
+# SeisModel Studio 15.66.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -283,6 +283,19 @@ The library holds:
 Every card shows the wavefronts, the source in the literature, and how the equation was checked. **Keep as mine** puts your own equations into the library of this browser. **Open** reads a text file, and **Copy link** makes a link that opens the app with your equations.
 
 **Runs on** chooses the graphics card or the processor. Your equations are turned into a program for either one. Automatic takes the graphics card when the browser gives access to a real one. If the card cannot do a shot, the processor makes it and the app says so.
+
+### Inversion with your equations
+
+**Waves → Study → Inversion with your equations** searches for the rock with any equations of the engine that do not use `smooth()`. It finds P velocity, S velocity, density, epsilon, delta or dip, one or two at a time.
+
+1. **Search with** takes the physics of the search, also your own text.
+2. **Records made with** takes the physics of the earth. With other equations than the search you see what the missing physics costs. A wavelet is then fitted for every shot, and receivers within six cells of the shot do not count.
+3. **What to find** lists the properties these equations hold.
+4. **Run** goes from the lowest band to the highest. The start is your earth without its detail.
+
+**Rock** shows the true, the first and the recovered rock, **Fit** what the records and the rock still miss. Choose equations that record the same quantity, such as *Acoustic, changing density* and *Elastic, pressure record*. The records can fit better while the rock becomes worse. The app says so.
+
+Water and the ground above the shots stay fixed. The search is in 2D and runs on the processor.
 
 Equations for S waves need a shot in rock. When it stands in water, the app moves it to just below the seabed and says so.
 

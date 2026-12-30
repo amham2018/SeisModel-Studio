@@ -78,6 +78,18 @@ The elastic case is displacement of fourth order in time here, and velocity and 
 
 `tests/equation-gpu.mjs` shoots all 49 equations of the library as WebGPU programs and on the processor. Records and last pictures differ by less than 0.01%, records by at most 0.002%. This is run on a software adapter, so it checks the numbers, not the speed of a card.
 
+### Inversion with any equations
+
+The gradient comes from the loops of the engine read backwards, so no equation needs its own. `tests/equation-inversion.mjs` checks it:
+
+| Check | Result |
+|---|---|
+| Gradient against small changes of the rock, ten equations, every property they hold | within 1.6% |
+| Elastic pressure records of rock without S waves, explained by the acoustic equation with density | 1.1% left |
+| The same with S waves | 36% left, which is physics |
+
+Two of these equations are written in different ways, so the second row also checks one against the other. A search with the same equations as the records is an easy case. It shows that the method works, not what real data would give.
+
 ### The library
 
 `tests/equation-library.mjs` checks all 49 ready equations, each in the way its card says:

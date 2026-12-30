@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.66.0 — Inversion with your own equations
+
+- **Inversion with your equations** (Waves, Study): finds P and S velocity, density or anisotropy from the records with any equations of the engine, also your own. The gradient is made from the equations themselves.
+- The records can come from other physics than the search, for example an elastic earth and an acoustic search. A wavelet is fitted for every shot, and the app says when a better fit made the rock worse.
+- The Equation engine is up to twice as fast on the processor.
+
 ## v15.65.1 — Cancel restores at once
 
 - Repaired: **Cancel** in the setup windows brings your settings back at once. Before, they came back a moment after the window closed.

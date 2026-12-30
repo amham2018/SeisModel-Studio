@@ -55,7 +55,7 @@ function plot(cv,title,{x,y,xlabel='',ylabel='',L=58,R=14,T=26,B=36}){
 }
 function scale(f,lo,hi,tone,suffix=''){const {c,L,W,T}=f;lo=fmt(lo);hi=fmt(hi)+suffix;c.font='11px '+css('--font');const b=c.measureText(hi).width,bar=Math.min(96,L+W-b-6-f.used-c.measureText(lo).width-10);if(bar<24)return;const x=L+W-b-6-bar;c.fillStyle=css('--muted');c.textAlign='left';c.fillText(hi,L+W-b,T-10);c.textAlign='right';c.fillText(lo,x-5,T-10);for(let i=0;i<bar;i++){c.fillStyle='rgb('+tone(i/bar)+')';c.fillRect(x+i,T-18,1.6,8)}c.textAlign='left'}
 function names(f,list){const {c,L,W,T}=f;c.font='11px '+css('--font');let e=L+W;for(const [n,colour] of [...list].reverse()){const w=c.measureText(n).width;if(e-w-14<f.used)break;c.textAlign='right';c.fillStyle=css('--text');c.fillText(n,e,T-10);e-=w+14;c.fillStyle=colour;c.fillRect(e,T-19,10,10);e-=12}c.textAlign='left'}
-const tag=(c,t,x,y)=>{c.font='600 11px '+css('--font');c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText(t,x,y);c.fillStyle='#17211b';c.fillText(t,x,y)};
+const tag=(c,t,x,y)=>{c.setLineDash([]);c.font='600 11px '+css('--font');c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#fff';c.strokeText(t,x,y);c.fillStyle='#17211b';c.fillText(t,x,y)};
 const message=(f,t)=>{const {c}=f;c.fillStyle=css('--muted');c.font='12px '+css('--font');c.textAlign='center';c.fillText(t,f.L+f.W/2,f.T+f.H/2);c.textAlign='left'};
 function curve(f,n,x,y,colour,width=2,dash=[]){f.inside(c=>{c.strokeStyle=colour;c.lineWidth=width;c.setLineDash(dash);c.lineJoin='round';c.beginPath();let on=false;for(let i=0;i<n;i++){const v=y(i);if(!Number.isFinite(v)){on=false;continue}c[on?'lineTo':'moveTo'](f.X(x(i)),f.Y(v));on=true}c.stroke();c.setLineDash([])})}
 // A map with one colour per cell. Row 0 is at the bottom.

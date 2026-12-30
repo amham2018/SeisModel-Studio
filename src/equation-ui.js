@@ -106,5 +106,5 @@ function arrive(){const m=/^#e1=([\w-]{1,20000})$/.exec(location.hash);if(!m)ret
 names();if(saved){box.value=saved.slice(0,8000);const e=every().find(q=>q.text===box.value);if(e){$('eqExample').value=e.id;$('eqTop').value=e.top}}else example('acoustic');
 W.hooks.open=()=>check();
 K.report.push({id:'equation',name:'Shot of my equations',when:()=>!!run&&!going,make(p,add,picture){p.heading('Shot of my equations').text(run.text);picture(K.onPaper(1200,620,c=>movie(c)),'The wave in the earth')}});
-return {open:()=>W.open(),use:id=>{example(id);check()},arrive,link,get run(){return run},get going(){return going},check};
+return {open:()=>W.open(),use:id=>{example(id);check()},arrive,link,rocks,plan,every,KINDS,get text(){return box.value},get top(){return $('eqTop').value},get name(){return $('eqExample').selectedOptions[0]?.textContent||'My own text'},get run(){return run},get going(){return going},check};
 })();
