@@ -47,6 +47,10 @@ The larger acoustic misfits are at offsets of 2 km and more. They fall with grid
 
 ## Exact checks
 
+The window **Results › Proof** repeats twelve of these problems in the browser, with the version that is running, and draws the answers over the exact ones. Two more compare the graphics card with the processor and with an exact 3D wave. The table and the pictures can be saved.
+
+![Answers of the program over exact answers](docs/v10/proof.png)
+
 | Check | Misfit |
 |---|---|
 | Elastic solver in water against the acoustic solver, free surface | 0.26% |
@@ -65,7 +69,7 @@ Exact checks of the acoustic, VTI and TTI solvers are in [wave-equation modellin
 - **Absorbing surface at long offset.** With the source 50 m below an absorbing top, the acoustic direct wave is off by up to 6.5% at 3 km. The free surface does not have this problem.
 - **Strong contrasts at the model edges.** Random blocks with extreme contrasts can make the absorbing layers unstable. The run then repeats with stronger layers. In a layered test, the strongest setting raised edge reflections from under 1% to 5–32% of the trace, most at long offset. Side padding moves the edges away.
 - **Not compared with another code:** pseudo-acoustic VTI and TTI, zero-offset sections, ray and eikonal methods, ray-based shot gathers, and prestack gathers. They have exact or internal checks only. Prestack PP times in a marine model agree with the elastic solver here within 2.5 ms at offsets of 200, 700 and 1200 m (`tests/prestack.mjs`).
-- **Not modelled:** 3D propagation.
+- **3D wave equation:** compared with exact solutions (direct wave, ghost, reflection, anisotropic travel times, absorption) in `tests/wave-volume*.mjs`, but not with another code.
 
 ## Repeat the comparison
 

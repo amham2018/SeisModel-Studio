@@ -1,4 +1,4 @@
-# SeisModel Studio 15.43.0
+# SeisModel Studio 15.44.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -19,6 +19,10 @@ Build geological earth models and synthetic seismic in the browser. Nothing to i
 **Pressure below fast deltas.** A river can bury mud faster than its water can leave. The water then carries part of the load, and the rock stays soft and slow. The program follows this through the whole history of the basin, gives the drilling window and the strings of pipe at any well, and hands the slower rock on to the seismic.
 
 ![Pressure in a fast delta, the drilling window and the speed of the rock at one well](docs/v10/pressure.png)
+
+**Proof.** One click solves twelve problems with exact answers on your computer: waves in 2D and 3D, ghosts, reflections, absorption, travel times in shale, gravity, trapped water and moving salt. The program draws its own answers over the exact ones and says how far off they are.
+
+![Answers of the program over exact answers](docs/v10/proof.png)
 
 ### Start here
 

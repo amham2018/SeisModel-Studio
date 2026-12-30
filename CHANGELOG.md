@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.44.0 — Proof
+
+- **Proof**, a new window under Results. One click solves twelve problems with exact answers on your computer and draws the answers of the program over them: waves in 2D and 3D, ghost, reflection, absorption, reciprocity, energy at an interface, travel times in shale, gravity, trapped water and moving salt. The largest difference is below 3 %, most are below 1 %.
+- Two more checks compare your **graphics card** with the processor and with an exact 3D wave.
+- Save the table or a white sheet with all pictures for a paper. The report has a section for it.
+
 ## v15.43.0 — Pressure
 
 - **Pressure**, a new tab of Basin through time. Mud that is buried fast cannot let its water out, so pressure builds up. The program follows this layer by layer through the history of the basin, with sands that lead water sideways.
