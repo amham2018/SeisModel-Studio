@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.16.0 — Earths for CO₂ storage, wind, geothermal and minerals
+
+- Five new detailed earths: CO₂ storage site, offshore wind site (240 m deep in 1 m cells), geothermal graben, hard rock with ore lenses, and a salt dome with storage caverns.
+- New rock types: CO2 sand, glacial till, peat, karst limestone, granite, slate, massive sulphide and brine cavern.
+- "Fluids and targets" removes the CO₂, hot water, ore or caverns and leaves the rest of the model as it was, for a baseline survey.
+- The 3D view opens with the target bodies shown.
+
 ## v15.15.0 — 3D waves inside the 3D view
 
 - 3D waves inside the 3D view: the wavefield of the last 3D shot plays on the sections through the shot, between the salt, sand and other bodies. Time, strength, a depth slice, and a movie.

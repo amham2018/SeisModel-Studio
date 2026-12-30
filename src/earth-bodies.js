@@ -1,7 +1,7 @@
 /* The rocks of a detailed earth as bodies in space: salt, channels, gas and oil, reefs, basalt. Each is a smooth closed surface around its cells. */
 const studioRockBodies=(()=>{
 'use strict';
-const made=new WeakMap(),host=new Set(['Water','Shale','Siltstone','Unnamed rock','Sand']),thin=new Set(['Sand','Gas sand','Oil sand','Coal','Volcanic ash']),rest=()=>new Promise(r=>setTimeout(r));
+const made=new WeakMap(),host=new Set(['Water','Shale','Siltstone','Unnamed rock','Sand']),thin=new Set(['Sand','Gas sand','Oil sand','Coal','Volcanic ash','CO2 sand','Peat']),rest=()=>new Promise(r=>setTimeout(r));
 const smooth=(f,n)=>{const [a,b,c]=n;for(const [m,s,o1,s1,o2,s2] of [[c,1,a,c,b,a*c],[a,c,c,1,b,a*c],[b,a*c,c,1,a,c]]){if(m<3)continue;const t=new Float32Array(m);for(let p=0;p<o2;p++)for(let q=0;q<o1;q++){const at=p*s2+q*s1;let any=0;for(let i=0;i<m;i++)any+=t[i]=f[at+i*s];if(!any)continue;for(let i=0;i<m;i++)f[at+i*s]=.25*t[i?i-1:0]+.5*t[i]+.25*t[i<m-1?i+1:i]}}return f};
 // Only pieces of sand that are wide and thick enough to be a body. Loose cells and thin beds stay out.
 function pieces(rocks,id,nx,ny,nz){

@@ -225,7 +225,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
    const s=studioScene.surface(gx,gy,X,Y,z,value,gone);if(!s.index.length)continue;const color=how==='plain'?[.72,.72,.7]:b.color;if(!job.told&&(job.list.some(q=>q.name==='Salt'&&q.share>.03)||b.k!==job.tops[Math.floor(job.tops.length/2)].k))hidden.add(bid);
    groups.push({id:bid,name:b.name,color,type:'bed',rock:true,v:2500,z,gone});live2.add(bid);scene.set(bid,{kind:'mesh',...s,color,open:1,within:S.block,contour:S.contour?nice(V.bottom,25):0,alpha:S.alpha,show:visible(groups.at(-1)),at:[V.Lx/2,(V.y0+V.y1)/2,z[z.length>>1]||0],image:value?{width:256,height:1,data:strip(how)}:null})}
   if(job.tops)job.told=true;
-  for(const s of job.list){const color=studioEarthLibrary.color(s.rock);if(!known.has(g)&&s.name==='Sand'&&s.share>.12)hidden.add(s.id);groups.push({id:s.id,name:s.name,color,type:'body',rock:true,v:c.importGrid.values[0]});live2.add(s.id);
+  for(const s of job.list){const color=studioEarthLibrary.color(s.rock);const own=!known.has(g)&&earthModels.recipes[earthModels.parse(g.benchmarkId||g.origin)?.name]?.show;if(own?!own.includes(s.name):!known.has(g)&&s.name==='Sand'&&s.share>.12)hidden.add(s.id);groups.push({id:s.id,name:s.name,color,type:'body',rock:true,v:c.importGrid.values[0]});live2.add(s.id);
    scene.set(s.id,{kind:'mesh',data:studioRockBodies.place(s,x=>x/(g.nx-1)*V.Lx,y=>V.line?V.y0+lim(y,0,1)*(V.y1-V.y0):V.y0+y/(g.ny-1)*(V.y1-V.y0),(x,y,z)=>tick[col(x,y)].to(lim(z,0,g.nz-1)*g.dz)),index:s.index,color,closed:true,open:1,within:S.block,alpha:1,show:visible(groups.at(-1))})}
   known.add(g);
  }

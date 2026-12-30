@@ -110,7 +110,7 @@ async function unpackGrid(data, count, nx, nz) {
 async function readBenchmarkGrid(id, tell) {
     // A detailed earth model is built from the settings in its id.
     if (earthModels.parse(id)) {
-        const {shape,detail,name} = earthModels.parse(id), [nx,ny,,,dz] = earthModels.presets[shape][detail];
+        const q = earthModels.parse(id), {name} = q, [nx,ny,,,dz] = earthModels.sizeOf(q);
         studioCheckAllocation(nx*ny*(earthModels.recipes[name].H/dz+1)*13,'Detailed earth model');
         return earthModels.make(id,{step:p=>{tell?.(p);return new Promise(r=>setTimeout(r,0,true));}});
     }

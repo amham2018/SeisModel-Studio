@@ -1,6 +1,6 @@
 <style>
 #earthLibrary .elMain{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr) 270px}
-#elCards{overflow:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;border-right:1px solid var(--line)}
+#elCards{overflow:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;grid-auto-rows:max-content;border-right:1px solid var(--line)}
 #elCards button{display:block;height:auto;margin:0;padding:0 0 6px;text-align:left;white-space:normal;overflow:hidden;border:1px solid var(--line);background:none!important;color:var(--text)!important;border-radius:4px}
 #elCards button[aria-pressed=true]{border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)!important}
 #elCards canvas{display:block;width:100%;height:auto;border:0;background:none;margin:0;padding:0}#elCards b{display:block;padding:5px 8px 0;font-size:12px;font-weight:550;line-height:1.3}
@@ -23,7 +23,7 @@
 <label>Sand <output id="elSandAt"></output><input type="range" id="elSand" min="0.2" max="3" step="0.1"></label>
 <label>Fine texture <output id="elTextureAt"></output><input type="range" id="elTexture" min="0" max="3" step="0.1"></label>
 <label id="elWaterRow">Water depth <output id="elWaterAt"></output><input type="range" id="elWater" min="20" max="3000" step="10"></label>
-<label class="rsTick"><input type="checkbox" id="elGas"> Gas, oil and hydrates</label>
+<label class="rsTick"><input type="checkbox" id="elGas"> Fluids and targets (gas, oil, CO₂, hot water, ore, caverns)</label>
 <div class="elTwo"><label>Seed<input type="number" id="elSeed" min="0" max="99999" step="1"></label><label>&nbsp;<button type="button" id="elAnother">Another like this</button></label></div>
 <label>Section<select id="elSection"><option value="psf">Migrated image (a volume takes about a minute)</option><option value="convolution">Trace by trace, in seconds</option><option value="ermmig">Exploding reflector, then migration</option><option value="">Keep the present method</option></select></label>
 <button type="button" id="elReset">Standard settings</button>
