@@ -88,7 +88,7 @@ html[data-theme] #workspace article .pro-strip,html[data-theme] #workspace artic
 #studyCard{border-radius:3px!important;background:var(--panel)!important;border-color:var(--line3)!important}
 :is(#studyCard,#guideBar) button:not(.primary){background:var(--seg)!important;color:var(--text)!important;border:1px solid var(--line2)!important;border-radius:2px!important;font-size:12px!important;line-height:1.3!important;padding:3px 8px!important;min-height:24px!important}
 :is(#studyCard,#guideBar) button:not(.primary):hover{border-color:var(--line3)!important}#studyCard td button[aria-current]{border-left:3px solid var(--dk-done)!important}#studyCard button:disabled{opacity:.6!important}
-#studyCard table,#studyCard :is(th,td){border:0!important;background:none!important;font-size:12px!important}
+#studyCard .syHead{cursor:move;touch-action:none}#studyCard button.primary{background:var(--dk-go,#eaa844)!important;color:#1b1407!important;border:1px solid transparent!important;border-radius:2px!important;font-weight:600!important}#studyCard table,#studyCard :is(th,td){border:0!important;background:none!important;font-size:12px!important}
 #workspace .project-source:not([hidden]){display:grid!important;gap:6px!important}#workspace .project-source[hidden]{display:none!important}
 #earthGridPanel>:is(details,p,button,div){margin:0 0 8px!important}
 }

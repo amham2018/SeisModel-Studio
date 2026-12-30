@@ -1,7 +1,7 @@
 /* Can this survey see this reservoir? A map with yes or no, and the reason. */
 const studioVisibility=(()=>{
 'use strict';
-const K=studioKit,F=K.field,V=visibility;let run=null,turn=0,wait=0;
+const K=studioKit,F=K.field,V=visibility,E=studioReservoirEarth,grid=()=>D?.c.importGrid,known=()=>grid()&&!!E.from(grid()),model=()=>known()?E.view(D.c)?.earth||null:K.model(),beds=c=>c.importGrid?E.view(c).beds:null,why=()=>known()&&!busy&&!liveDirty?E.view(D.c)?'':'Making the horizons of this earth…':grid()?'This grid has no horizons. Open one of the detailed earth models.':K.why(),named=k=>{const b=model()&&beds(model());return b?b[k].name.toLowerCase():'layer '+(k+1)};let run=null,turn=0,wait=0;
 const WHY={yes:['Seen',[22,140,96]],noise:['Below the noise',[196,84,30]],offset:['Offsets too short',[60,98,190]],thin:['Too thin to resolve',[222,178,50]],aperture:['Outside the aperture',[122,128,126]]};
 const FREQ=[8,12,16,20,25,30,35,40,50,60,70,80,90],W=K.dialog({id:'visibilityWindow',title:'Can this survey see it?',
  side:F.head('Target')+F.grid(F.choice('viLayer','Top of',[['2','Layer 2']],{wide:true}),F.number('viThick','Thickness (m)','',{min:0,empty:'From model'}),F.choice('viNeed','Needed',[['detect','Detect it'],['resolve','Top and base apart']]))+
@@ -12,21 +12,25 @@ const FREQ=[8,12,16,20,25,30,35,40,50,60,70,80,90],W=K.dialog({id:'visibilityWin
 const options=()=>{const c=D.c,o={near:K.read('viNear'),far:K.read('viFar'),fold:K.read('viFold'),freq:$('viFreq').value===''?c.freq:K.read('viFreq'),aperture:K.read('viAperture'),noise:K.read('viNoise'),level:K.read('viLevel'),angle:K.read('viAngle'),need:$('viNeed').value};if(o.near>o.far)throw Error('The nearest offset is larger than the largest offset.');return o};
 // Travel times and rock at the target below a grid of bins.
 function* points(c,k,thick,q){
- const gx=Math.min(c.nx,41),gy=c.ny>1?Math.min(c.ny,31):1,list=[],step=5;
+ const B=beds(c),at=(x,y,k)=>B[k]?.full[y*c.importGrid.nx+x],gx=Math.min(c.nx,41),gy=c.ny>1?Math.min(c.ny,31):1,list=[],step=5;
  for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){
-  const x=Math.round(i*(c.nx-1)/Math.max(1,gx-1)),y=Math.round(j*(c.ny-1)/Math.max(1,gy-1)),col=earthColumn(c,x,y),z=col.bounds[k],p={i,j,x,y,u:x*c.dx,v:y*c.dy,z};let t=0,vv=0,v0=0,last=null,pass=1;
-  for(let d=step/2;d<z-step/4;d+=step){const [v,r]=earthMaterial(c,col,d),dt=step/v;t+=dt;vv+=v*v*dt;v0||=v;if(last){const a=last[0]*last[1],b=v*r;pass*=1-((b-a)/(b+a))**2}last=[v,r]}
-  const [v1,r1]=earthMaterial(c,col,Math.max(0,z-1)),[v2,r2]=earthMaterial(c,col,z+1);Object.assign(p,{t0:2000*t,vrms:Math.sqrt(vv/Math.max(1e-9,t))||v1,v0:v0||v1,v1,v2,r1,r2,s1:earthProperty('shear',c,col,Math.max(0,z-1)),s2:earthProperty('shear',c,col,z+1),pass,q,thick:thick??Math.max(0,(col.bounds[k+1]??z+500)-z)});list.push(p);yield list.length/(gx*gy);
+  const x=Math.round(i*(c.nx-1)/Math.max(1,gx-1)),y=Math.round(j*(c.ny-1)/Math.max(1,gy-1)),col=earthColumn(c,x,y),z=B?at(x,y,k):col.bounds[k],p={i,j,x,y,u:x*c.dx,v:y*c.dy,z};let t=0,vv=0,v0=0,last=null,pass=1,sum=0,part=0;
+  for(let d=step/2;d<z-step/4;d+=step){const [v,r]=earthMaterial(c,col,d),dt=step/v;t+=dt;vv+=v*v*dt;v0||=v;
+   // Waves pass thin beds as one rock of their mean, so a finely layered grid loses energy at 60 m averages only.
+   if(B){sum+=v*r;part++;if(part*step>=60){const b=sum/part;if(last)pass*=1-((b-last)/(b+last))**2;last=b;sum=part=0}continue}
+   if(last){const a=last[0]*last[1],b=v*r;pass*=1-((b-a)/(b+a))**2}last=[v,r]}
+  // A bed of a grid is known to one cell only, so the rock of about 30 m on each side counts.
+  const dz=B?c.importGrid.dz:0,mean=(side,what)=>{if(!B)return what===2?earthProperty('shear',c,col,Math.max(0,z+side)):earthMaterial(c,col,Math.max(0,z+side))[what];let s=0;const n=Math.max(1,Math.round(30/dz));for(let i=0;i<n;i++){const d=Math.max(0,z+side*dz*(i+.8));s+=what===2?earthProperty('shear',c,col,d):earthMaterial(c,col,d)[what]}return s/n},v1=mean(-1,0),r1=mean(-1,1),v2=mean(1,0),r2=mean(1,1);Object.assign(p,{t0:2000*t,vrms:Math.sqrt(vv/Math.max(1e-9,t))||v1,v0:v0||v1,v1,v2,r1,r2,s1:mean(-1,2),s2:mean(1,2),pass,q,thick:thick??Math.max(0,((B?at(x,y,k+1):col.bounds[k+1])??z+500)-z)});list.push(p);yield list.length/(gx*gy);
  }
  // Reflections move up-dip: the ray reaches the surface at right angles to the bed.
  for(const p of list){const at=(i,j)=>list[K.clip(j,0,gy-1)*gx+K.clip(i,0,gx-1)],a=at(p.i-1,p.j),b=at(p.i+1,p.j),e=at(p.i,p.j-1),f=at(p.i,p.j+1),su=(b.z-a.z)/Math.max(1,b.u-a.u),sv=gy>1?(f.z-e.z)/Math.max(1,f.v-e.v):0;p.move=p.z*Math.hypot(su,sv);const u=p.u-p.z*su,v=p.v-p.z*sv,edge=.5;p.inside=u>=-edge*c.dx&&u<=(c.nx-1+edge)*c.dx&&(gy<2||v>=-edge*c.dy&&v<=(c.ny-1+edge)*c.dy);p.move=Math.min(p.move,1e6)}
  return {gx,gy,list};
 }
-function layers(){const c=K.model();if(!c)return;const old=$('viLayer').value,n=c.layers.length;$('viLayer').replaceChildren(...Array.from({length:Math.max(1,n-1)},(_,i)=>new Option('Layer '+(i+2),String(i+2))));$('viLayer').value=[...$('viLayer').options].some(o=>o.value===old)&&layers.c?old:String(Math.min(n,Math.max(2,Math.ceil(n*.6))));layers.c=c}
+function layers(){const c=model();if(!c)return;const old=$('viLayer').value,B=beds(c);if(B){$('viLayer').replaceChildren(...B.slice(1).map((b,i)=>new Option(b.name+', '+Math.round(b.mean)+' m',i+2)));$('viLayer').value=[...$('viLayer').options].some(o=>o.value===old)&&layers.c?old:String(Math.max(2,Math.ceil(B.length*.5)));layers.c=c;return}const n=c.layers.length;$('viLayer').replaceChildren(...Array.from({length:Math.max(1,n-1)},(_,i)=>new Option('Layer '+(i+2),String(i+2))));$('viLayer').value=[...$('viLayer').options].some(o=>o.value===old)&&layers.c?old:String(Math.min(n,Math.max(2,Math.ceil(n*.6))));layers.c=c}
 async function refresh(){
- const id=++turn,bad=K.why();if(bad){run=null;$('viNote').textContent=bad;$('viTiles').replaceChildren();W.redraw();return}
+ const id=++turn,bad=why();if(bad){if(known())E.horizons(grid()).done.then(()=>{if(W.box.open&&id===turn)refresh()});run=null;$('viNote').textContent=bad;$('viTiles').replaceChildren();W.redraw();return}
  try{
-  const c=K.model();if(layers.c!==c)layers();const o=options(),k=Number($('viLayer').value)-1,thick=$('viThick').value===''?null:K.read('viThick'),q=$('viQ').value===''?(c.qFactor>0?c.qFactor:0):K.read('viQ'),key=[k,thick,q].join();
+  const c=model();if(layers.c!==c)layers();const o=options(),k=Number($('viLayer').value)-1,thick=$('viThick').value===''?null:K.read('viThick'),q=$('viQ').value===''?(c.qFactor>0?c.qFactor:0):K.read('viQ'),key=[k,thick,q].join();
   if(!run||run.c!==c||run.key!==key){$('viNote').textContent='Tracing the target…';const g=await K.slices(points(c,k,thick,q),{alive:()=>id===turn&&W.box.open,tell:v=>{$('viNote').textContent='Tracing the target, '+Math.round(100*v)+'%'}});if(id!==turn)return;run={c,key,k,...g}}
   const r=run,list=r.list;r.o=o;r.at=list.map(p=>V.answer(p,o));r.yes=r.at.filter(a=>a.yes).length/list.length;r.fars=Array.from({length:12},(_,i)=>Math.max(o.near,Math.max(500,1.6*o.far)*(i+1)/12));const pick=list.filter((_,i)=>i%Math.max(1,Math.ceil(list.length/160))===0);r.table=V.table(pick,o,FREQ,r.fars);r.best=V.best(pick,o,FREQ);
   const count={};for(const a of r.at)count[a.why]=(count[a.why]||0)+1;r.main=Object.entries(count).filter(a=>a[0]!=='yes').sort((a,b)=>b[1]-a[1])[0]?.[0];const mid=list.map((p,i)=>i).sort((a,b)=>r.at[a].sn-r.at[b].sn)[list.length>>1];r.mid=mid;const p=list[mid],a=r.at[mid],L=v=>studioMapping.len(v)+' '+studioMapping.name;
@@ -36,7 +40,7 @@ async function refresh(){
  }catch(e){if(e&&id===turn){run=null;$('viNote').textContent=e.message;W.redraw()}}
 }
 function map(cv){
- const r=run,{c}=r,f=K.plot(cv,r.gy>1?'Where layer '+(r.k+1)+' is seen':'Signal to noise along the line',r.gy>1?{x:[0,(c.nx-1)*c.dx/1000],y:[(c.ny-1)*c.dy/1000,0],xlabel:'Along inline (km)',ylabel:'Across inlines (km)'}:{x:[0,(c.nx-1)*c.dx/1000],y:[Math.max(r.o.level*1.5,...r.at.map(a=>a.sn))*1.08,0],xlabel:'Along inline (km)',ylabel:'Signal to noise'});
+ const r=run,{c}=r,f=K.plot(cv,r.gy>1?'Where '+named(r.k)+' is seen':'Signal to noise along the line',r.gy>1?{x:[0,(c.nx-1)*c.dx/1000],y:[(c.ny-1)*c.dy/1000,0],xlabel:'Along inline (km)',ylabel:'Across inlines (km)'}:{x:[0,(c.nx-1)*c.dx/1000],y:[Math.max(r.o.level*1.5,...r.at.map(a=>a.sn))*1.08,0],xlabel:'Along inline (km)',ylabel:'Signal to noise'});
  if(r.gy>1){K.cells(f,r.gx,r.gy,(i,j)=>WHY[r.at[j*r.gx+i].why][1]);K.contours(f,Float32Array.from(r.list,p=>p.z),r.gx,r.gy,studioTicks(...K.range(r.list.map(p=>p.z)),7).map(Number))}
  else{f.inside(g=>{r.at.forEach((a,i)=>{g.fillStyle='rgba('+WHY[a.why][1]+',.28)';g.fillRect(f.L+(i-.5)/(r.gx-1)*f.W,f.T,f.W/(r.gx-1)+1,f.H)});g.strokeStyle=K.css('--text');g.setLineDash([5,4]);g.beginPath();g.moveTo(f.L,f.Y(r.o.level));g.lineTo(f.L+f.W,f.Y(r.o.level));g.stroke();g.setLineDash([])});K.curve(f,r.gx,i=>r.list[i].u/1000,i=>r.at[i].sn,K.css('--accent'))}
  f.axes();const used=[...new Set(r.at.map(a=>a.why))];K.names(f,Object.keys(WHY).filter(k=>used.includes(k)).map(k=>[WHY[k][0],'rgb('+WHY[k][1]+')']));
@@ -53,7 +57,7 @@ W.hooks.input=()=>{clearTimeout(wait);wait=setTimeout(refresh,140)};W.hooks.open
 W.click('viField',()=>{const q=studioFieldSurvey.shown?.first?.offset;if(!q?.length)throw Error('Shoot a field survey first. Its offsets and fold are then taken from it.');const [a,b]=K.range(Array.from(q,Math.abs)),fold=studioFieldSurvey.stack?.fold;$('viNear').value=Math.round(a);$('viFar').value=Math.round(b);if(fold?.length)$('viFold').value=Math.max(1,Math.round(K.range(fold)[1]));refresh();W.say(fold?.length?'':'Offsets taken. Choose Stack in Field survey to take the fold as well.')});
 W.click('viDesign',()=>{W.close();studioFieldSurvey.open()});W.click('viCsv',()=>{if(!run)throw Error('Nothing to save yet.');const r=run;K.csv('visibility.csv',[['inline','crossline','x_m','y_m','depth_m','time_ms','signal_to_noise','angle_deg','quarter_wavelength_m','answer'],...r.list.map((p,i)=>{const g=geom(r.c,p.x,p.y,0),a=r.at[i];return [g.il,g.xl,g.mx.toFixed(2),g.my.toFixed(2),p.z.toFixed(1),p.t0.toFixed(1),a.sn.toFixed(3),a.angle.toFixed(1),(a.wave/4).toFixed(1),WHY[a.why][0]]})])});
 document.addEventListener('seismodel-generated',()=>{if(W.box.open)refresh();else run=null});
-K.report.push({id:'visibility',name:'Can the survey see it?',when:()=>!!run?.tiles,make(p,add){const r=run,o=r.o;p.heading('Can the survey see layer '+(r.k+1)+'?').text($('viNote').textContent).table(r.tiles,null,[1,1]).table([['Offsets',o.near+' – '+o.far+' m'],['Fold',o.fold],['Dominant frequency',o.freq+' Hz'],['Noise before stack',o.noise+'%'],['Signal to noise needed',o.level]],['Survey','Value'],[1,1]);add(760,330,map,'Where the target is seen');add(760,330,table,'Share of the target seen. The ring marks this survey.')}});
+K.report.push({id:'visibility',name:'Can the survey see it?',when:()=>!!run?.tiles,make(p,add){const r=run,o=r.o;p.heading('Can the survey see '+named(r.k)+'?').text($('viNote').textContent).table(r.tiles,null,[1,1]).table([['Offsets',o.near+' – '+o.far+' m'],['Fold',o.fold],['Dominant frequency',o.freq+' Hz'],['Noise before stack',o.noise+'%'],['Signal to noise needed',o.level]],['Survey','Value'],[1,1]);add(760,330,map,'Where the target is seen');add(760,330,table,'Share of the target seen. The ring marks this survey.')}});
 return {open:W.open,refresh,get run(){return run}};
 })();
 window.studioVisibility=studioVisibility;

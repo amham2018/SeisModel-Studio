@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.14.0 — Benchmarks from detailed earths
+
+- Output set: a detailed earth becomes a complete benchmark. New files are rock type, relative age and fault number as SEG-Y, exact horizons, a fault table, and the recipe that makes the earth again.
+- "Can this survey see it?" works on the horizons of detailed earths, in 2D and 3D.
+- The card of a study can be dragged aside.
+
 ## v15.13.0 — Reservoir models in detailed earths
 
 - The Reservoir model window works on detailed earths. Zones lie between the exact horizons, follow the faults, and leave out salt and other bodies.

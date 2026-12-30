@@ -30,6 +30,7 @@ const studies={
 };
 const card=document.createElement('section');card.id='studyCard';card.hidden=true;card.setAttribute('aria-label','Study');document.body.append(card);
 const make=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
+card.addEventListener('pointerdown',e=>{if(!e.target.closest('.syHead')||e.target.closest('button')||e.button)return;const r=card.getBoundingClientRect(),dx=e.clientX-r.left,dy=e.clientY-r.top,go=q=>{card.style.left=Math.max(0,Math.min(innerWidth-r.width,q.clientX-dx))+'px';card.style.top=Math.max(0,Math.min(innerHeight-60,q.clientY-dy))+'px';card.style.right=card.style.bottom='auto'},end=()=>{removeEventListener('pointermove',go);removeEventListener('pointerup',end);removeEventListener('pointercancel',end)};addEventListener('pointermove',go);addEventListener('pointerup',end);addEventListener('pointercancel',end);e.preventDefault()});
 function paint(){
  if(!now){card.hidden=true;return}card.hidden=false;const s=now.study,head=make('div',{className:'syHead'},make('b',{textContent:s.name}),make('button',{type:'button',textContent:now.small?'Show':'Hide',onclick(){now.small=!now.small;paint()}}),make('button',{type:'button',textContent:'Close',onclick:close}));
  if(now.small){card.replaceChildren(head);return}

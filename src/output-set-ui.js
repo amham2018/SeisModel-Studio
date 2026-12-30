@@ -20,6 +20,9 @@ const items={
  ai:{name:'Acoustic impedance',group:'True rock',rock:true,unit:'km/s·g/cm³',use:'Answer for impedance inversion of the near or full stack.'},
  ratio:{name:'Vp/Vs',group:'True rock',rock:true,unit:'',use:'Answer for fluid and lithology prediction.'},
  r:{name:'Reflectivity',group:'True rock',rock:true,unit:'',use:'Answer for deconvolution and resolution tests.'},
+ rock:{name:'Rock type',group:'True rock',rock:true,truth:true,unit:'',use:'The rock of every sample: sand, shale, salt, gas sand and so on. Labels for facies networks.'},
+ fault:{name:'Fault number',group:'True rock',rock:true,truth:true,unit:'',use:'0 away from faults. Labels for fault networks and for checking coherence and fault picks.'},
+ age:{name:'Relative age',group:'True rock',rock:true,truth:true,unit:'',use:'Package of beds plus the share of it above the sample. Target for horizon and age networks.'},
  layer:{name:'Layer number',group:'True rock',rock:true,unit:'',use:'Labels for machine learning and for checking picked horizons.'}
 };
 const methods={convolution:'1D convolution',psf:'Adaptive PSF',ermmig:'Exploding reflector + migration',elastic:'Elastic layered response'},sure=['near','mid','far'];
@@ -33,7 +36,7 @@ function setup(k,span){
  if($('osNoise').value==='none'){c.noise=0;for(const n of noiseTypes)c[n]=0}else{const n=['near','mid','far','ps','raw'].indexOf(k);c.noiseRun=n*104729;c.fxNoiseSeed=(c.fxNoiseSeed||0)+n*101}
  return c;
 }
-const blocked=k=>!D?'':k==='raw'&&D.c.domain==='Depth'?'Needs the time domain':anisotropic(D.c)&&(k==='raw'||k==='ps')?'This method is isotropic':(k==='layer')&&D.c.importGrid?'An imported grid has no layers':'';
+const blocked=k=>!D?'':k==='raw'&&D.c.domain==='Depth'?'Needs the time domain':anisotropic(D.c)&&(k==='raw'||k==='ps')?'This method is isotropic':items[k].truth&&!grown(D.c)?'Needs a detailed earth model':k==='layer'&&D.c.importGrid&&!grown(D.c)?'An imported grid has no layers':'',grown=c=>!!c.importGrid&&!!studioReservoirEarth.from(c.importGrid);
 function seconds(c){if(c.modelMethod==='convolution')return c.nx*c.ny*4e-4;return forwardEngines.enginePlan(c,undefined,cpuCount()).seconds}
 function plan(){
  for(const k in items){const n=box.querySelector('[data-make="'+k+'"]'),why=blocked(k);n.disabled=!!why||sure.includes(k);if(why)n.checked=false;n.closest('label').title=why||items[k].use}
@@ -45,7 +48,7 @@ async function run(){
  if(!D||busy||liveDirty)return say('Wait until the model is up to date.',true);
  const id=++job,d=D,c=d.c,N=c.nx*c.ny*c.ns,stopped=()=>id!==job||D!==d||busy;let r,list;
  try{r=ranges();list=wanted();studioCheckAllocation((list.length+5)*N*4,'The output set',set?[]:[])}catch(e){return say(e.message,true)}
- release();$('osStop').hidden=$('osProgress').hidden=false;plan();const out={},made={},todo=['near','mid','far','ps','raw'].filter(k=>list.includes(k));
+ release();$('osStop').hidden=$('osProgress').hidden=false;plan();let faults=null,beds=null;const out={},made={},todo=['near','mid','far','ps','raw'].filter(k=>list.includes(k));
  try{
   for(const [i,k] of todo.entries()){
    say('Modelling '+items[k].name.toLowerCase()+'…');const s=setup(k,r[k]);made[k]=s;
@@ -58,9 +61,11 @@ async function run(){
   if(list.some(k=>items[k].rock)){
    say('Reading the true rock…');const q={vp:new Float32Array(N),vs:new Float32Array(N),rho:new Float32Array(N),layer:new Float32Array(N),r:new Float32Array(N)};let last=performance.now();
    for(let i=0;i<c.nx*c.ny;i++){M.rock(c,i%c.nx,Math.floor(i/c.nx),q);if(performance.now()-last>30){$('osProgress').value=(todo.length+i/c.nx/c.ny)/(todo.length+1);await new Promise(f=>setTimeout(f));if(stopped())throw Error('Stopped.');last=performance.now()}}
-   if(list.includes('ai'))q.ai=q.vp.map((v,i)=>v*q.rho[i]/1000);if(list.includes('ratio'))q.ratio=q.vp.map((v,i)=>q.vs[i]?v/q.vs[i]:0);for(const k of list)if(items[k].rock)out[k]=q[k];
+   if(list.includes('ai'))q.ai=q.vp.map((v,i)=>v*q.rho[i]/1000);if(list.includes('ratio'))q.ratio=q.vp.map((v,i)=>q.vs[i]?v/q.vs[i]:0);
+   if(grown(c)&&list.some(k=>items[k].truth||k==='layer')){say('Reading faults and beds…');const t=await studioReservoirEarth.truth(c,async v=>{$('osProgress').value=(todo.length+v)/(todo.length+1);await new Promise(f=>setTimeout(f));if(stopped())throw Error('Stopped.')});q.rock=t.rock;q.fault=Float32Array.from(t.fault);q.age=t.age;q.layer=Float32Array.from(t.layer);faults=t.faults;beds=await studioReservoirEarth.horizons(c.importGrid).done}
+   for(const k of list)if(items[k].rock)out[k]=q[k];
   }
-  set={d,c,r,m,A,B,out,made,method:$('osMethod').value};for(const k of list)share(k);
+  set={d,c,r,m,A,B,out,made,faults,beds,method:$('osMethod').value};for(const k of list)share(k);
   if(!parts().some(([v])=>v===part))part='stacks';say(list.length+' outputs are ready. They are in the project tree, and in Compare, Well tie, Real sections and Spectrum.');
  }catch(e){if(id===job)say(e.message==='Stopped.'&&D!==d?'The model changed. Run again.':e.message,e.message!=='Stopped.')}
  finally{if(id===job){$('osStop').hidden=$('osProgress').hidden=true;plan();told()}}
@@ -76,7 +81,7 @@ function told(){if(box.open){table();draw()}studioResults.changed('outputs')}
 function turn(v){if(!set)return;chi=Math.max(-90,Math.min(90,Math.round(v)));if(set.out.chi){set.out.chi=M.project(set.A,set.B,chi);share('chi')}$('osChi').value=chi;$('osChiOut').textContent=chi+'°';table();draw();studioResults.changed('outputs')}
 
 /* Pictures */
-const parts=()=>{if(!set)return [];const h=k=>k in set.out;return [['stacks','Near, mid and far',sure],['full','Full stack',['full']],['pair','Full stack and converted waves',['full','ps']],['raw','Unmigrated and full stack',['raw','full']],['avo','Intercept and gradient',['a','b']],['chi','Fluid section and full stack',['chi','full']],['inv','Relative and true impedance',['rel','ai']],['rock','Vp, Vs and density',['vp','vs','rho']],['ratio','Vp/Vs and fluid section',['ratio','chi']],['truth','Reflectivity and layers',['r','layer']]].filter(p=>p[2].every(h))};
+const parts=()=>{if(!set)return [];const h=k=>k in set.out;return [['stacks','Near, mid and far',sure],['full','Full stack',['full']],['pair','Full stack and converted waves',['full','ps']],['raw','Unmigrated and full stack',['raw','full']],['avo','Intercept and gradient',['a','b']],['chi','Fluid section and full stack',['chi','full']],['inv','Relative and true impedance',['rel','ai']],['rock','Vp, Vs and density',['vp','vs','rho']],['ratio','Vp/Vs and fluid section',['ratio','chi']],['truth','Reflectivity and layers',['r','layer']],['labels','Rock type, relative age and faults',['rock','age','fault']]].filter(p=>p[2].every(h))};
 const strong=(a,p)=>{const n=Math.min(20000,a.length),s=Float32Array.from({length:n},(_,i)=>Math.abs(a[Math.floor(i*a.length/n)])).sort();return s[Math.floor(p*(n-1))]||s.at(-1)||1};
 const warm=()=>{const l=paletteLUT('viridis');return t=>{const q=Math.round(Math.max(0,Math.min(1,t))*255)*3;return [l[q],l[q+1],l[q+2]]}};
 const lineAt=()=>Math.max(0,Math.min(set.c.ny-1,num('osLine')||0));
@@ -125,7 +130,7 @@ function table(){
 }
 
 /* Files */
-const file=k=>({a:'intercept',b:'gradient',chi:'fluid_section',rel:'relative_impedance',ai:'acoustic_impedance',ratio:'vp_vs',r:'reflectivity',layer:'layer_number',rho:'density',ps:'converted_waves_ps',raw:'unmigrated'}[k]||k+(items[k].rock?'':'_stack'))+'.sgy';
+const file=k=>({a:'intercept',b:'gradient',chi:'fluid_section',rel:'relative_impedance',ai:'acoustic_impedance',ratio:'vp_vs',r:'reflectivity',rock:'rock_type',fault:'fault_number',age:'relative_age',layer:'layer_number',rho:'density',ps:'converted_waves_ps',raw:'unmigrated'}[k]||k+(items[k].rock?'':'_stack'))+'.sgy';
 const plainText=t=>t.replace(/[–−]/g,'-').replace(/χ/g,'chi').replace(/·/g,'*').replace(/³/g,'3').replace(/°/g,' deg');
 // The text header says what the file holds.
 function bytes(k){
@@ -134,7 +139,7 @@ function bytes(k){
  for(let i=0;i<40;i++){const line=plainText('C'+String(i+1).padStart(2)+' '+(i===39?'END TEXTUAL HEADER':lines[i]||'')).padEnd(80).slice(0,80);for(let j=0;j<80;j++)u[80*i+j]=line.charCodeAt(j)}return b;
 }
 function readme(names){
- const {c,r}=set,depth=c.domain==='Depth';return ['SeisModel Studio @@SEIS_VERSION@@: output set','','Model: '+(c.importGrid?.name||c.structure),'Grid: '+c.nx+' crosslines x '+c.ny+' inlines, '+c.dx+' x '+c.dy+' m, '+c.ns+' samples of '+(depth?c.dz+' m':c.dt+' ms'),'Method of the angle stacks: '+methods[set.method],'Background trend: B = '+set.m.toFixed(3)+' A. Fluid section at chi = '+chi+' degrees.','','All SEG-Y files have the same traces and samples. Inline is in bytes 189-192, crossline in 193-196, coordinates in 181-188.','The seismic is what a survey would give you. The rock files are the answer.','',...names.map(k=>file(k).padEnd(26)+title(k)+(items[k].unit?' ('+items[k].unit+')':'')+'. '+items[k].use),...(c.importGrid?[]:['horizons.csv'.padEnd(26)+'Depth and two-way time of the base of every layer.']),'model.json'.padEnd(26)+'Every setting of the model and of each output.','look.py'.padEnd(26)+'Reads and plots the set. Needs segyio, numpy and matplotlib.','',
+ const {c,r}=set,depth=c.domain==='Depth';return ['SeisModel Studio @@SEIS_VERSION@@: output set','','Model: '+(c.importGrid?.name||c.structure),'Grid: '+c.nx+' crosslines x '+c.ny+' inlines, '+c.dx+' x '+c.dy+' m, '+c.ns+' samples of '+(depth?c.dz+' m':c.dt+' ms'),'Method of the angle stacks: '+methods[set.method],'Background trend: B = '+set.m.toFixed(3)+' A. Fluid section at chi = '+chi+' degrees.','','All SEG-Y files have the same traces and samples. Inline is in bytes 189-192, crossline in 193-196, coordinates in 181-188.','The seismic is what a survey would give you. The rock files are the answer.','',...names.map(k=>file(k).padEnd(26)+title(k)+(items[k].unit?' ('+items[k].unit+')':'')+'. '+items[k].use),...(set.beds?['horizons.csv'.padEnd(26)+'Exact depth of the seabed and of the top of every package of beds.','faults.csv'.padEnd(26)+'Number, type, dip and slip of every fault, with the samples it cuts.','rock_types.csv'.padEnd(26)+'Names of the numbers in rock_type.sgy.','','This earth can be made again from its recipe: '+studioReservoirEarth.from(c.importGrid)]:c.importGrid?[]:['horizons.csv'.padEnd(26)+'Depth and two-way time of the base of every layer.']),'model.json'.padEnd(26)+'Every setting of the model and of each output.','look.py'.padEnd(26)+'Reads and plots the set. Needs segyio, numpy and matplotlib.','',
  'Ways to use it','  Interpretation   Pick on full_stack.sgy, then check against horizons.csv.','  AVO              Load near, mid and far stacks. Check your intercept and gradient against the files.','  Inversion        Invert the stacks and compare with acoustic_impedance.sgy and vp_vs.sgy.','  Machine learning The seismic files are the input, the rock files are the labels.','  Processing tests Start from unmigrated.sgy when it is in the set.',''].map(plainText).join('\n');
 }
 const python=names=>`# Reads every SEG-Y file of this set and plots the first inline.
@@ -161,11 +166,12 @@ for ax, (name, a) in zip(axes.flat, data.items()):
 figure.tight_layout()
 figure.savefig("output_set.png", dpi=130)
 `;
+function earthHorizons(c,beds){const rows=['horizon,inline,crossline,x_m,y_m,depth_m'];for(const b of beds)for(let y=0;y<c.ny;y++)for(let x=0;x<c.nx;x++){const z=b.z[y*c.nx+x];if(z===z){const g=geom(c,x,y,0);rows.push('"'+b.name+'",'+[g.il,g.xl,g.mx.toFixed(2),g.my.toFixed(2),z.toFixed(1)].join(','))}}return rows.join('\n')+'\n'}
 async function save(){
  if(!set)return;const names=Object.keys(items).filter(k=>k in set.out),{c}=set;$('osSave').disabled=true;try{
   studioCheckAllocation(names.length*(3600+c.nx*c.ny*(240+4*c.ns)),'The package');const text=t=>new TextEncoder().encode(t).buffer,files=[];
   for(const k of names){say('Writing '+file(k)+'…');await new Promise(f=>setTimeout(f));files.push([file(k),bytes(k)])}
-  const h=M.horizons(c);if(h)files.push(['horizons.csv',text(h)]);const plain=q=>({...q,importGrid:q.importGrid?.name,regional:q.regional?regionalManifest(q):undefined});
+  const h=set.beds?earthHorizons(c,set.beds):M.horizons(c);if(set.faults)files.push(['faults.csv',text('id,type,dip_deg,slip_m,samples\n'+set.faults.map(f=>[f.id,f.type,f.dip_deg,f.throw_m,f.samples].join(',')).join('\n')+'\n')],['rock_types.csv',text('number,rock\n'+earthModels.rocks.map((n,i)=>i+','+n).join('\n')+'\n')]);if(h)files.push(['horizons.csv',text(h)]);const plain=q=>({...q,importGrid:q.importGrid?.name,earthRecipe:q.importGrid?studioReservoirEarth.from(q.importGrid)||undefined:undefined,regional:q.regional?regionalManifest(q):undefined});
   files.push(['README.txt',text(readme(names))],['look.py',text(python(names))],['model.json',text(JSON.stringify({application:'SeisModel Studio @@SEIS_VERSION@@',angles_deg:set.r,background_slope:set.m,chi_deg:chi,model:plain(c),outputs:Object.fromEntries(Object.entries(set.made).map(([k,q])=>[k,Object.fromEntries(Object.entries(q).filter(([n,v])=>v!==c[n]&&n!=='importGrid'&&n!=='regional'))]))},null,1))]);
   download('output_set.zip',zipStore(files),'application/zip');say(files.length+' files saved in output_set.zip. Start with README.txt.');
  }catch(e){say(e.message,true)}finally{$('osSave').disabled=!set}

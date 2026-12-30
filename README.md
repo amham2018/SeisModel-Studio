@@ -1,4 +1,4 @@
-# SeisModel Studio 15.13.0
+# SeisModel Studio 15.14.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -105,6 +105,10 @@ The list also holds the **horizons**: the seabed and the top of every package of
 The **Reservoir model** window works between these horizons: choose a package and the part of it that holds the reservoir, simulate rock types and porosity, set a gas, oil or CO₂ contact, and read volumes with P90, P50 and P10. **Put in the model** writes the rock into the earth for shots, migration and time-lapse.
 
 ![Gas in the crests of fault blocks of a delta, with its map and the change it makes in the seismic](docs/v10/reservoir-on-earth.png)
+
+**Output set** turns any of these earths into a benchmark in one file: angle stacks, AVO products, Vp, Vs, density, reflectivity, rock type, relative age and fault numbers as SEG-Y on the same samples, with exact horizons and a fault table as CSV, a reading script, and the recipe that makes the earth again.
+
+![Rock type, relative age and fault numbers of the same section in the Output set window](docs/v10/output-set-labels.png)
 
 ### Figures for papers
 
