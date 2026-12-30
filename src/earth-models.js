@@ -77,7 +77,7 @@ const spread=(r,n,a,b)=>Array.from({length:n},(_,i)=>a+(b-a)*(i+.25+.5*r())/n);
    What is laid down in every step becomes a layer, and its rock follows from water depth, slope and the state of the sea. */
 const basin=(()=>{
 const E={fields,rocks,rock},{hypot}=Math;
-const defaults={L:40000,W:0,time:5000,steps:220,supply:5,edge:.12,sand:.45,land:-20,deep:700,sag0:20,sag1:90,rise:0,a1:55,p1:1000,a2:20,p2:260,carbonate:0,wander:.6,seed:1};
+const defaults={L:40000,W:0,time:5000,steps:220,supply:5,edge:.12,sand:.45,land:-20,deep:700,sag0:20,sag1:90,rise:0,a1:55,p1:1000,a2:20,p2:260,carbonate:0,wander:.6,salt:0,flow:1,seed:1};
 // Numbers of a run and why they matter: L, W (m), time and periods (kyr), supply (km² per Myr, for every km of coast), sinking (m per Myr), sea level swings (m).
 const recipes={
  shelf:{name:'Sand and mud shelf',text:'A river fills a shelf while the sea rises and falls. Clinoforms step out, are cut off and step back.',o:{}},
@@ -85,19 +85,36 @@ const recipes={
  green:{name:'Quiet greenhouse sea',text:'The sea hardly moves. The shelf edge walks steadily into the basin.',o:{a1:12,p1:1800,a2:5,p2:400,time:6000,supply:4.6}},
  drown:{name:'Drowned delta',text:'The sea rises faster than the river can fill. The coast retreats and mud covers the sand.',o:{rise:260,a1:25,p1:900,supply:4.6,sag0:30}},
  reef:{name:'Carbonate platform',text:'Little mud, clear warm water. Limestone keeps up with the sea and builds a steep edge.',o:{supply:.12,edge:.42,sand:.3,carbonate:180,a1:22,p1:900,a2:8,p2:220,deep:500,land:8,sag0:40,sag1:55,time:6000}},
- mixed:{name:'Reefs, then a delta',text:'A platform grows while the river is weak, and is buried when the delta arrives.',o:{supply:2.6,edge:.42,late:.5,carbonate:160,a1:30,p1:1000,deep:500,land:0,sag0:35,sag1:60,time:6000}}
+ mixed:{name:'Reefs, then a delta',text:'A platform grows while the river is weak, and is buried when the delta arrives.',o:{supply:2.6,edge:.42,late:.5,carbonate:160,a1:30,p1:1000,deep:500,land:0,sag0:35,sag1:60,time:6000}},
+ salt:{name:'Minibasins on moving salt',text:'Sediment presses on a thick layer of salt. The salt flows from under it and rises beside it, so minibasins sink and walls and stocks of salt grow between them.',o:{salt:1100,flow:1,supply:6,time:7000,deep:900,edge:.05,sag0:30,sag1:60,a1:45,p1:1100,a2:15,p2:300,sand:.4}}
 };
 const sea=(o,t)=>o.rise*t/o.time+o.a1/2*sin(2*PI*t/o.p1)+o.a2/2*sin(2*PI*t/o.p2+1.3);
 // Solves (1 + Σ) z = d along one line of n nodes with conductances g between them.
 function line(z,at,step,n,g,c,d){let b=1+g[0];c[0]=-g[0]/b;d[0]=z[at]/b;for(let i=1;i<n;i++){const l=g[i-1],r=i<n-1?g[i]:0;b=1+l+r+l*c[i-1];c[i]=-r/b;d[i]=(z[at+i*step]+l*d[i-1])/b}z[at+(n-1)*step]=d[n-1];for(let i=n-2;i>=0;i--){d[i]-=c[i]*d[i+1];z[at+i*step]=d[i]}}
 /* The run. r[k] is the surface after step k above a datum that sinks with the basin, so what survives of a layer is found from later surfaces alone. */
 function* grow(options){
- const o={...defaults,...options},nx=o.W?97:321,ny=o.W?max(9,Math.round(96*o.W/o.L)+1):1,dx=o.L/(nx-1),dy=ny>1?o.W/(ny-1):dx,n=nx*ny,nt=o.steps,dt=o.time/nt,subs=o.W?3:6,ds=dt/subs,F=E.fields(o.seed*31+7),G=E.fields(o.seed*17+3);
+ const o={...defaults,...options},nx=o.nodes||(o.W?97:321),ny=o.W?max(9,Math.round((nx-1)*o.W/o.L)+1):1,dx=o.L/(nx-1),dy=ny>1?o.W/(ny-1):dx,n=nx*ny,nt=o.steps,dt=o.time/nt,subs=o.W?3:6,ds=dt/subs,F=E.fields(o.seed*31+7),G=E.fields(o.seed*17+3);
  const z=new Float64Array(n),sag=new Float64Array(n),r=[],lime=[],depth=[],lows=[],level=[],shore=[],KL=1.6e7,KS=4e4,wave=9,g=new Float64Array(max(nx,ny)),c=new Float64Array(max(nx,ny)),d=new Float64Array(max(nx,ny)),K=new Float64Array(n),q=new Float64Array(ny),hard=new Uint8Array(n),soft=new Float64Array(n);
  const between=(i,j)=>hard[z[i]>z[j]?i:j]?900:Math.sqrt(K[i]*K[j]);
  // The basin at the start: a coastal plain, a slope and a floor, a little uneven.
  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const u=x/(nx-1),i=y*nx+x,s=clamp((u-o.edge)/(o.carbonate?.22:.55),0,1);z[i]=-o.land*.1-u*20-(o.deep+o.land)*s*s*(3-2*s)-(o.land>0?0:0)+8*F.n2(u*7,y*dy/9000);if(u<.12)z[i]+=(.12-u)*40;sag[i]=(o.sag0+(o.sag1-o.sag0)*u)/1000}
- const start=Float32Array.from(z);let mean=0,low=0;for(let k=0;k<nt;k++)mean+=sea(o,(k+.5)*dt)/nt;const swing=max(5,(o.a1+o.a2)/2);let brought=0,mouth=.5;
+ const start=Float32Array.from(z),down=new Float64Array(n),fall=[],salts=[],H=new Float64Array(n),roof=Float64Array.from(z),head=new Float64Array(n),old=new Float64Array(n);
+ if(o.salt)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const u=x/(nx-1),i=y*nx+x;H[i]=o.salt*smooth(u,.03,.2)*(1-.75*smooth(u,.9,1))*(1+.13*F.n2(u*12,y*dy/3300)+.06*G.n2(u*29,y*dy/1500))}
+ const under=Float32Array.from(start,(v,i)=>v-H[i]);
+ /* Salt is a thick liquid between two walls: it moves from where the load is high to where it is low, with the cube of its thickness.
+    Units: densities in t/m³, viscosity 5·10¹⁸ Pa s for flow 1, time in kyr. */
+ const creep=(S,span)=>{const parts=4,step=span/parts,E0=1.6,M=9.81*1000*E0/(12*5e18)*3.156e10*o.flow;
+  for(let a=0;a<parts;a++){for(let i=0;i<n;i++){const T=z[i]-roof[i];head[i]=old[i]=(2.16*roof[i]+(1.95+.55*(1-exp(-T/1400)))*T+1.03*max(0,S-z[i]))/E0}
+   const rate=(i,j)=>{const h=H[head[i]>head[j]?i:j];return M*h*h*h*step};
+   for(let y=0;y<ny;y++){const at=y*nx;for(let x=0;x<nx-1;x++)g[x]=rate(at+x,at+x+1)/dx/dx;line(head,at,1,nx,g,c,d)}
+   if(ny>1)for(let x=0;x<nx;x++){for(let y=0;y<ny-1;y++)g[y]=rate(y*nx+x,(y+1)*nx+x)/dy/dy;line(head,x,nx,ny,g,c,d)}
+   // The cover is stiff: it bends over a length that grows with its thickness, so it moves in wide pieces and breaks only where it is thin.
+   for(let i=0;i<n;i++)head[i]-=old[i];const bend=(i,j,s)=>((200+.8*min(z[i]-roof[i],z[j]-roof[j]))/s)**2;
+   for(let y=0;y<ny;y++){const at=y*nx;for(let x=0;x<nx-1;x++)g[x]=bend(at+x,at+x+1,dx);line(head,at,1,nx,g,c,d)}
+   if(ny>1)for(let x=0;x<nx;x++){for(let y=0;y<ny-1;y++)g[y]=bend(y*nx+x,(y+1)*nx+x,dy);line(head,x,nx,ny,g,c,d)}
+   let lack=0,won=0;for(let i=0;i<n;i++){const v=head[i];if(v<0)lack+=max(0,-v-max(0,H[i]-4));else won+=v}const share=won>lack?1-lack/won:0;
+   for(let i=0;i<n;i++){let v=head[i];v=v<0?-min(-v,max(0,H[i]-4)):v*share;H[i]+=v;roof[i]+=v;z[i]+=v;down[i]-=v}}};
+ let mean=0,low=0;for(let k=0;k<nt;k++)mean+=sea(o,(k+.5)*dt)/nt;const swing=max(5,(o.a1+o.a2)/2);let brought=0,mouth=.5;
  for(let k=0;k<nt;k++){
   const t=(k+.5)*dt,S=sea(o,t),was=Float64Array.from(z),trend=o.rise*t/o.time;low=clamp((trend-S)/swing,-1,1);
   const flow=o.supply*1e6/1000*(o.late?.05+1.9*clamp((k/nt-o.late)/.08,0,1):1);// m² per kyr
@@ -110,20 +127,21 @@ function* grow(options){
   }
   const f=new Float32Array(n),w=new Float32Array(n),top=new Float32Array(n);let coast=0,made=0;
   // Only loose sediment can be washed away; what the transport took too much is taken off the new deposits, so no volume is made.
-  let lack=0,laid=0;for(let i=0;i<n;i++){const v=z[i]-was[i];if(v<0)lack+=max(0,-v-soft[i]-.004*dt);else laid+=v}const share=laid>lack?1-lack/laid:0;
+  const worn=i=>!o.salt||H[i]<=20?.004:was[i]>S+40?6:.6;let lack=0,laid=0;for(let i=0;i<n;i++){const v=z[i]-was[i];if(v<0)lack+=max(0,-v-soft[i]-worn(i)*dt);else laid+=v}const share=laid>lack?1-lack/laid:0;
   for(let i=0;i<n;i++){
    let mud=z[i]-was[i];
-   if(mud<0){mud=-min(-mud,soft[i]+.004*dt);z[i]=was[i]+mud;soft[i]=max(0,soft[i]+mud)}else{mud*=share;z[i]=was[i]+mud;soft[i]+=mud}
+   if(mud<0){mud=-min(-mud,soft[i]+worn(i)*dt);z[i]=was[i]+mud;soft[i]=max(0,soft[i]+mud)}else{mud*=share;z[i]=was[i]+mud;soft[i]+=mud}
    const deep=S-z[i],rate=mud/dt*1000;let up=0;w[i]=deep;
    // Limestone grows in shallow clear water, and a thin rain of mud falls everywhere else.
    if(o.carbonate&&deep>.5&&deep<75){up=min(deep*.8,o.carbonate*exp(-max(0,rate)/60)*Math.tanh(2.2*exp(-deep/22))*dt/1000);z[i]+=up;made+=up}
    if(deep>20){const rain=6*dt/1000;z[i]+=rain;made+=rain;if(o.carbonate)up+=rain*.6}
-   f[i]=up/(up+max(0,mud)+1e-3);if(up>max(0,mud)&&deep<75){soft[i]=0;hard[i]=1}else if(soft[i]>.3)hard[i]=0;top[i]=z[i]+sag[i]*k*dt;if(deep<=0)coast=max(coast,i%nx*dx);z[i]-=sag[i]*dt;
+   f[i]=up/(up+max(0,mud)+1e-3);if(up>max(0,mud)&&deep<75){soft[i]=0;hard[i]=1}else if(soft[i]>.3)hard[i]=0;top[i]=z[i]+down[i];if(deep<=0)coast=max(coast,i%nx*dx);if(z[i]<roof[i]){H[i]=max(0,H[i]-roof[i]+z[i]);roof[i]=z[i]}
   }
+  fall.push(Float32Array.from(down));if(o.salt){salts.push(Float32Array.from(H));creep(S,dt)}for(let i=0;i<n;i++){const v=sag[i]*dt;z[i]-=v;roof[i]-=v;down[i]+=v}
   r.push(top);lime.push(f);lows.push(low);depth.push(w);level.push(S);shore.push(coast);brought+=made*dx/(ny>1?1:1);if(k%4===3)yield (k+1)/nt;
  }
- // Datum: the elevation of the surface k steps after the start is r[k] − sinking × time.
- return {o,nx,ny,dx,dy,nt,dt,start,sag,r,lime,lows,depth,noise:E.fields(o.seed*31+7),fine:E.fields(o.seed*17+3),level,shore,brought};
+ // Datum: the elevation of a surface after step k is r[k] − fall[k]. The fall is the sinking and what the salt below lost.
+ return {o,nx,ny,dx,dy,nt,dt,start,sag,under,fall,salts,r,lime,lows,depth,noise:E.fields(o.seed*31+7),fine:E.fields(o.seed*17+3),level,shore,brought};
 }
 // The rock of layer k at a place X, Y (m), from water depth, seaward slope and the share of limestone.
 function facies(b,k,X,Y,deep,slope,lime,up=0){
@@ -140,24 +158,26 @@ function facies(b,k,X,Y,deep,slope,lime,up=0){
 function setting(b,k,x,y){const i=clamp(floor(x),0,b.nx-2),j=b.ny>1?clamp(floor(y),0,b.ny-2):0,p=x-i,q=b.ny>1?y-j:0,v=(a,s=0)=>{const g=(r)=>{const o=r*b.nx+clamp(i+s,0,b.nx-2);return a[o]*(1-p)+a[o+1]*p};return q?g(j)*(1-q)+g(j+1)*q:g(j)},D=b.depth[k];return [v(D),(v(D,3)-v(D,-3))/(6*b.dx),v(b.lime[k])]}
 const rockOf=(b,k,x,y)=>facies(b,k,x*b.dx,y*b.dy,...setting(b,k,x,y));
 /* Tops of the layers at one place as they stand after step 'to', in metres above the first sea level. m needs nt + 1 places; m[0] is the base. */
-function column(b,i,to,m){const down=b.sag[i]*(to)*b.dt;let least=b.r[to][i];for(let k=to;k>=0;k--){least=min(least,b.r[k][i]);m[k+1]=least-down}m[0]=min(b.start[i],least)-down;return m}
+function column(b,i,to,m){const down=b.fall[to][i];let least=b.r[to][i];for(let k=to;k>=0;k--){least=min(least,b.r[k][i]);m[k+1]=least-down}m[0]=min(b.start[i],least)-down;return m}
 // The same between nodes: x and y in nodes.
-function blend(b,x,y,to,m,u){const i=clamp(floor(x),0,b.nx-2),j=b.ny>1?clamp(floor(y),0,b.ny-2):0,p=clamp(x-i,0,1),q=b.ny>1?clamp(y-j,0,1):0,at=(a,i0)=>a[i0]*(1-p)+a[i0+1]*p,v=a=>q?at(a,j*b.nx+i)*(1-q)+at(a,(j+1)*b.nx+i)*q:at(a,j*b.nx+i),down=v(b.sag)*to*b.dt;let least=v(b.r[to]);for(let k=to;k>=0;k--){least=min(least,v(b.r[k]));m[k+1]=least-down}m[0]=min(v(b.start),least)-down;return m}
+function blend(b,x,y,to,m,u){const i=clamp(floor(x),0,b.nx-2),j=b.ny>1?clamp(floor(y),0,b.ny-2):0,p=clamp(x-i,0,1),q=b.ny>1?clamp(y-j,0,1):0,at=(a,i0)=>a[i0]*(1-p)+a[i0+1]*p,v=a=>q?at(a,j*b.nx+i)*(1-q)+at(a,(j+1)*b.nx+i)*q:at(a,j*b.nx+i),down=v(b.fall[to]);let least=v(b.r[to]);for(let k=to;k>=0;k--){least=min(least,v(b.r[k]));m[k+1]=least-down}m[0]=min(v(b.start),least)-down;return m}
+// How far a place went down between two steps, and the elevation of the base of its salt.
+const fell=(b,i,p,l,to)=>{const A=b.fall[to],B=b.fall[l];return (A[i]-B[i])*(1-p)+(A[i+1]-B[i+1])*p},footOf=(b,u,v,to)=>{if(!b.o.salt)return NaN;const i=clamp(floor(u),0,b.nx-2),p=u-i,j=b.ny>1?clamp(floor(v),0,b.ny-2):0,q=b.ny>1?v-j:0,s=b.under,t=to*b.dt,at=r=>(s[r*b.nx+i]-t*b.sag[r*b.nx+i])*(1-p)+(s[r*b.nx+i+1]-t*b.sag[r*b.nx+i+1])*p;return q?at(j)*(1-q)+at(j+1)*q:at(j)};
 /* One column of the section after step 'to': the rock of every cell and its layer (-1 water, -2 dry land above the ground, -3 older rock). */
 function fill(b,u,v,to,top,dz,nz,m,rock,layer){
- const S=b.level[to],X=u*b.dx,Y=v*b.dy,ground=blend(b,u,v,to,m)[to+1];let k=to+1,held=-1,s=null,sink=0,own=0,thick=0;
+ const S=b.level[to],X=u*b.dx,Y=v*b.dy,foot=footOf(b,u,v,to),ground=blend(b,u,v,to,m)[to+1];let k=to+1,held=-1,s=null,sink=0,own=0,thick=0;
  for(let j=0;j<nz;j++){const e=top-(j+.5)*dz;
   if(e>ground){rock[j]=e<S?R.Water:R['Weathered layer'];layer[j]=e<S?-1:-2;continue}
-  if(e<=m[0]){const w=m[0]-e;rock[j]=w<55?R.Shale:w<120?R.Sand:w<210?R.Marl:w<300?R.Limestone:R.Basement;layer[j]=-3;continue}
+  if(e<=m[0]){const w=(foot<m[0]?foot:m[0])-e;rock[j]=w<0?R.Salt:w<55?R.Shale:w<120?R.Sand:w<210?R.Marl:w<300?R.Limestone:R.Basement;layer[j]=-3;continue}
   while(k>1&&e<m[k-1])k--;const l=k-1;
-  if(l!==held){held=l;s=setting(b,l,u,v);thick=m[k]-m[k-1];s[1]=max(s[1],thick/900);if(thick<7)own=facies(b,l,X,Y,...s);else{const i=min(b.nx-2,floor(u)),q=b.ny>1?min(b.ny-1,Math.round(v))*b.nx:0;sink=(b.sag[q+i]+(b.sag[q+i+1]-b.sag[q+i])*(u-i))*(to-l)*b.dt}}
+  if(l!==held){held=l;s=setting(b,l,u,v);thick=m[k]-m[k-1];s[1]=max(s[1],thick/900);if(thick<7)own=facies(b,l,X,Y,...s);else{const i=min(b.nx-2,floor(u)),q=b.ny>1?min(b.ny-1,Math.round(v))*b.nx:0;sink=fell(b,q+i,u-i,l,to)}}
   // A thick layer passes through several depths of water while it is laid down.
   rock[j]=thick<7?own:facies(b,l,X,Y,s[2]>.5?s[0]:b.level[l]-e-sink,s[1],s[2],e-m[k-1]);layer[j]=l;
  }
  return ground;
 }
 // Highest and lowest point after step 'to', in metres above the first sea level.
-function frame(b,to){const m=new Float64Array(b.nt+1);let top=b.level[to],base=0;for(let i=0;i<b.nx*b.ny;i++){column(b,i,to,m);top=max(top,m[to+1]);base=min(base,m[0])}return {top,base}}
+function frame(b,to){const m=new Float64Array(b.nt+1);let top=b.level[to],base=0;for(let i=0;i<b.nx*b.ny;i++){column(b,i,to,m);top=max(top,m[to+1]);base=min(base,m[0]-(b.salts[to]?.[i]||0))}return {top,base}}
 /* The earth as cells, ready for waves. Below the sediment lie older beds and basement. */
 function* earth(b,{nx=0,dz=0}={}){
  const {o}=b,flat=b.ny<2;nx=nx||(flat?801:129);const ny=flat?1:max(17,Math.round((nx-1)*o.W/o.L)+1),dx=o.L/(nx-1),dy=flat?dx:o.W/(ny-1),to=b.nt-1,m=new Float64Array(b.nt+1),F=E.fields(o.seed*7+1),O=[0,0,0],{top,base}=frame(b,to),H=top-base+520;
@@ -170,7 +190,7 @@ function* earth(b,{nx=0,dz=0}={}){
  }
  return {nx,ny,nz,dx,dy,dz,values,vsValues,rhoValues,rocks,rho:2.2};
 }
-return {defaults,recipes,sea,grow,column,blend,setting,facies,rockOf,fill,frame,earth};
+return {defaults,recipes,sea,grow,column,blend,setting,facies,fell,footOf,rockOf,fill,frame,earth};
 })();
 /* The same basins as an earth of the library, squeezed to its width. The youngest fifth of the time is the first package of beds. */
 let kept=null;
@@ -179,17 +199,18 @@ function grown(o,kind,change){
  const {r,F,s,sand,flt}=o,nt=b.nt,to=nt-1,m=new Float64Array(nt+1),old=strata([[190,18,[['Shale',4],['Siltstone',2],['Sand',1]]],[260,20,[['Sand',3],['Shale',2],['Coal',.4]]],[340,26,[['Marl',3],['Limestone',2]]],[420,34,[['Limestone',3],['Dolomite',1],['Anhydrite',.5]]]],r,sand),top=max(basin.frame(b,to).top,b.level[to]),per=nt/5;
  const beds=Float32Array.from({length:nt},(_,k)=>.055*F.n2(k*1.37,.5)+.03*F.n2(k*.21,8.5)),tilt=spread(r,6,.04*L,.98*L).map((x,i)=>({x,run:(i%2?-1:1)*(.45+.25*r()),slip:flt*(50+130*r())})),late=spread(r,5,.1*L,.72*L).map(x=>({x,run:.42+.2*r(),slip:flt*(10+22*r())})),trap=Array.from({length:7},()=>({k:floor((.15+.7*r())*nt),x:(.3+.68*r())*L,half:700+900*r()}));
  const pack=[...Array.from({length:nt},(_,i)=>min(4,floor(i/per))),...old.pack.map(p=>p+5)],q={pack,names:['Youngest fill','Fill 4','Fill 3','Fill 2','Oldest fill',...old.names],base:p=>p<5?(p+1)*per:nt+old.base(p-5),at(v){const i=v<nt?max(0,floor(v)):nt+old.at(v-nt);if(mark.on){mark.q=v;mark.B=this}return i}};
- let X=NaN,Y=NaN,ground=0,held=-1,where=null,sink=0,own=0,thick=0;const line=(x,y)=>{if(x===X&&y===Y)return;X=x;Y=y;held=-1;ground=basin.blend(b,clamp(x/L,0,1)*(b.nx-1),clamp(y/W,0,1)*(b.ny-1),to,m)[nt]};
+ let X=NaN,Y=NaN,ground=0,foot=NaN,held=-1,where=null,sink=0,own=0,thick=0;const line=(x,y)=>{if(x===X&&y===Y)return;X=x;Y=y;held=-1;const u=clamp(x/L,0,1)*(b.nx-1),v=clamp(y/W,0,1)*(b.ny-1);ground=basin.blend(b,u,v,to,m)[nt];foot=basin.footOf(b,u,v,to)};
  return {sea:(x,y)=>{line(x,y);return o.w+top-ground},cell(x,y,z,sea,c){
   line(x,y);let e=top+o.w-z;const u=clamp(x/L,0,1)*(b.nx-1),v=clamp(y/W,0,1)*(b.ny-1),bx=u*b.dx,by=v*b.dy;
   // Small faults that die out upward, moved along the vertical only: the layers of a column stay a column.
   for(const f of late){const side=(x-f.x-f.run*(z-sea)-60*sin(y/2300+f.x))*(f.run>0?1:-1),k=f.slip*smooth(z-sea,60,420)*exp(-max(0,side)/900);if(mark.on)mark.side(f,side>0,k);if(side>0)e+=k}
   e=min(e,ground-.01);
   if(e<=m[0]){
-   let d=m[0]-e+.05*(L-x)+30*F.f2(x/2300,y/2600);for(const f of tilt){const side=(x-f.x-f.run*(m[0]-e))*(f.run>0?1:-1),k=f.slip*exp(-max(0,side)/1500);if(mark.on)mark.side(f,side>0,k);if(side>0)d-=k}
+   if(e>foot){c.k=R.Salt;return}const under=foot<m[0]?foot:m[0];
+   let d=under-e+.05*(L-x)+30*F.f2(x/2300,y/2600);for(const f of tilt){const side=(x-f.x-f.run*(under-e))*(f.run>0?1:-1),k=f.slip*exp(-max(0,side)/1500);if(mark.on)mark.side(f,side>0,k);if(side>0)d-=k}
    d=max(0,d);if(d>old.H-60){c.k=R.Basement;c.v=.02*F.n3(x/300,y/300,z/200);return}const i=q.at(nt+d)-nt;c.k=old.kind[i];c.v=old.jv[i];c.r=old.jr[i];return}
   let lo=1,hi=nt;while(lo<hi){const h=(lo+hi)>>1;if(e<m[h])hi=h;else lo=h+1}const k=lo,l=k-1;thick=m[k]-m[k-1];q.at(to-l+clamp((m[k]-e)/max(.01,thick),0,.999));
-  if(l!==held){held=l;where=basin.setting(b,l,u,v);where[1]=max(where[1],thick/900);const i=min(b.nx-2,floor(u)),j=min(b.ny-1,Math.round(v))*b.nx;sink=(b.sag[j+i]+(b.sag[j+i+1]-b.sag[j+i])*(u-i))*(to-l)*b.dt;own=thick<7?basin.facies(b,l,bx,by,...where):-1}
+  if(l!==held){held=l;where=basin.setting(b,l,u,v);where[1]=max(where[1],thick/900);const i=min(b.nx-2,floor(u)),j=min(b.ny-1,Math.round(v))*b.nx;sink=basin.fell(b,j+i,u-i,l,to);own=thick<7?basin.facies(b,l,bx,by,...where):-1}
   c.k=own>=0?own:basin.facies(b,l,bx,by,where[2]>.5?where[0]:b.level[l]-e-sink,where[1],where[2],e-m[k-1]);c.v=beds[l]+.02*F.n3(x/900,y/900,l*1.9);c.r=.3*beds[l];
   if(o.gas&&c.k===R.Sand)for(const t of trap)if(abs(l-t.k)<5&&abs(x-t.x)<t.half){c.k=R['Gas sand'];break}
  }};
@@ -443,7 +464,9 @@ const recipes={
 'grown-shelf':{name:'Shelf grown through time',text:'A river, a sinking floor and a sea that rises and falls build this basin step by step: delta lobes, clinoforms, cut surfaces and sands on the deep floor. Structure sets how far the sea swings. Every seed is another history.',H:2300,water:60,scale:.5,show:['Sand','Gas sand','Slump deposit','Coal'],freq:38,shot:.45,
  build(o){const {r,s,sand}=o;return grown(o,'shelf',{a1:55*s,a2:20*s,p1:700+700*r(),p2:180+160*r(),supply:3.2+2.6*r(),deep:600+300*r(),sag0:15+20*r(),sag1:65+60*r(),sand:clamp(.45*sand,.05,.9),wander:.9,seed:1+floor(1e6*r())})}},
 'buried-platform':{name:'Reef platform buried by a delta',text:'Limestone keeps up with the sea and grows a steep edge while the river is weak. Then the delta arrives, fills the basin beside the platform and covers it.',H:2100,water:60,scale:.5,show:['Reef','Limestone','Gas sand','Sand'],freq:38,shot:.45,
- build(o){const {r,s,sand}=o;return grown(o,'mixed',{a1:30*s,a2:14*s,p1:800+500*r(),p2:200+120*r(),supply:2.8+1.6*r(),edge:.3+.14*r(),late:.42+.16*r(),carbonate:150+60*r(),deep:450+200*r(),sand:clamp(.45*sand,.05,.9),wander:.9,seed:1+floor(1e6*r())})}}
+ build(o){const {r,s,sand}=o;return grown(o,'mixed',{a1:30*s,a2:14*s,p1:800+500*r(),p2:200+120*r(),supply:2.8+1.6*r(),edge:.3+.14*r(),late:.42+.16*r(),carbonate:150+60*r(),deep:450+200*r(),sand:clamp(.45*sand,.05,.9),wander:.9,seed:1+floor(1e6*r())})}},
+'grown-minibasins':{name:'Minibasins grown on salt',text:'Sediment loads a thick layer of salt. The salt flows away below it and rises beside it, and walls, stocks, minibasins and turtle folds form by themselves. Structure sets the thickness of the salt.',H:4600,water:120,show:['Salt','Gas sand','Sand'],freq:24,shot:.45,
+ build(o){const {r,s,sand}=o;return grown(o,'salt',{L:20000,W:15000,nodes:129,salt:(900+500*r())*s,flow:.9+1.3*r(),supply:3+1.2*r(),deep:700+400*r(),a1:30+30*r(),a2:15,p1:900+500*r(),p2:200+120*r(),sand:clamp(.42*sand,.05,.9),wander:.9,seed:1+floor(1e6*r())})}}
 };
 // The parts of an own basin: [key, name, least, most, step, unit].
 const parts=[['fill','Rocks',0,4,1,['Sand and shale','Carbonates','Mixed','Volcanic','Evaporites']],['beds','Bed thickness',20,150,5,' %'],['fold','Height of the folds',0,900,20,' m'],['width','Width of the folds',1500,9000,100,' m'],['tilt','Tilt',0,400,5,'tilt'],['erosion','Surfaces of erosion',0,2,1,''],['normal','Normal faults',0,14,1,''],['listric','Curved, flat at depth',0,1,1,['No','Yes']],['reverse','Reverse faults',0,7,1,''],['slip','Slip of the faults',0,500,10,' m'],['salt','Salt domes',0,4,1,''],['head','Overhang of the salt',0,100,5,' %'],['channels','Channels',0,16,1,''],['clinoforms','Clinoforms',0,100,5,' %'],['reefs','Reefs',0,6,1,''],['sills','Sills',0,8,1,''],['slumps','Slumps',0,3,1,''],['gas','Gas traps',0,6,1,'']];

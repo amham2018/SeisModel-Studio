@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.35.0 — Moving salt
+
+- Salt that moves: in Basin through time, sediment loads a layer of salt, the salt flows away below it and rises beside it. Minibasins, walls, stocks and turtle folds form by themselves. Set the thickness of the salt and how easily it flows.
+- New earth in the library: Minibasins grown on salt, as a line or a volume, with gas in the folds and rift blocks below the salt. Every seed grows other walls.
+- The movie of the basin shows the salt rising.
+- The volume of the salt is kept until it reaches the surface, where it wears away.
+
 ## v15.34.0 — Movies
 
 - New window Movie for a talk or post (Results menu). Four movies: waves through the earth with the growing record, low to high frequency, a sweep through a volume, and a basin that fills.

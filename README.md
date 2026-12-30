@@ -1,4 +1,4 @@
-# SeisModel Studio 15.34.0
+# SeisModel Studio 15.35.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -74,7 +74,7 @@ Rocks also carry anisotropy and attenuation. Shale, slate and coal get most of t
 
 ![Epsilon of each rock in a delta with growth faults](docs/v10/rock-anisotropy.png)
 
-Eighteen large models are built in the app from a few settings: a shelf and a buried reef platform grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
+Nineteen large models are built in the app from a few settings: a shelf, a buried reef platform and minibasins on salt grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
 
 ![Rock types of the five models for new energy, storage and minerals](docs/v10/energy-earths.png)
 
@@ -181,17 +181,21 @@ Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 
 
 ### Basin through time
 
-**Earth › Basin through time** grows an earth instead of drawing one. A river brings sediment, the floor sinks and the sea rises and falls. Over 220 steps the model lays down clinoforms, cuts valleys at low sea level, sends sand to the deep basin and lets reefs keep up with the water. Play it as a movie, read the chart of time and distance (Wheeler diagram), see the coast on a map, and look at the seismic of the result. **Use as my earth** then opens it to every survey, wave method and noise in the program. Six starting points are ready, as a line or as a volume with a wandering river.
+**Earth › Basin through time** grows an earth instead of drawing one. A river brings sediment, the floor sinks and the sea rises and falls. Over 220 steps the model lays down clinoforms, cuts valleys at low sea level, sends sand to the deep basin and lets reefs keep up with the water. Play it as a movie, read the chart of time and distance (Wheeler diagram), see the coast on a map, and look at the seismic of the result. **Use as my earth** then opens it to every survey, wave method and noise in the program. **Salt can flow below the basin.** It is a slow liquid that leaves the places with much load, so minibasins sink, walls and stocks rise between them, and basins that touch the floor turn into turtle folds. Nothing of this is drawn.
 
-![A basin fills over five million years while the sea rises and falls](docs/v10/basin.gif)
+Seven starting points are ready, as a line or as a volume with a wandering river.
+
+![Sediment sinks into a layer of salt, and the salt rises between the minibasins](docs/v10/moving-salt.gif)
 
 ![A basin filled over five million years, with lines of equal age and the sea level](docs/v10/basin-through-time.png)
 
-Two of these basins, over a floor of tilted rift blocks, are also in the library of detailed earths: **Shelf grown through time** and **Reef platform buried by a delta**. Training sets, scenarios, studies and links use them like every other earth, and their horizons are the sea floors of the past.
+Three of these basins, over a floor of tilted rift blocks, are also in the library of detailed earths: **Shelf grown through time**, **Reef platform buried by a delta** and **Minibasins grown on salt**. Training sets, scenarios, studies and links use them like every other earth, and their horizons are the sea floors of the past.
 
 ![A reef platform buried by a delta: velocity, seismic, well and 3D view](docs/v10/buried-platform.png)
 
-Sediment moves by diffusion, fast on land and slow in deep water, and its volume is kept. Compaction and faults are not part of this model.
+![Minibasins grown on salt as a volume, with its seismic and the salt in 3D](docs/v10/grown-minibasins.png)
+
+Sediment moves by diffusion, fast on land and slow in deep water, and its volume is kept. Salt creeps between the floor and its cover with the cube of its thickness, and the cover bends with a stiffness that grows with its thickness. Salt that reaches the surface wears away. Every column moves up and down only, so salt sheets that overhang are not part of this model, and neither are compaction and faults that cut the growing layers.
 
 ### Gravity and magnetics
 
