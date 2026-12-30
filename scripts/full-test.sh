@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Every test, one after another. A failure does not stop the others. Used by the full test on GitHub.
 # SHARD=2 SHARDS=10 runs the third tenth of the tests. SHARD=validation runs the wave validation alone.
-# ONLY='frame tools' runs only these tests.
+# ONLY_TESTS='frame tools' runs only these tests.
 set -u
 mkdir -p test-output/logs; passed=0; failed=(); out=${GITHUB_STEP_SUMMARY:-/dev/null}; begin=$SECONDS
 printf '| Test | Result | Time |\n|---|---|---|\n' >> "$out"
@@ -13,20 +13,20 @@ one(){ # name, command…
 }
 part=${SHARD:-all}; parts=${SHARDS:-1}; n=0
 if [ "$part" != validation ]; then
- if [ -z "${ONLY:-}" ] && { [ "$part" = all ] || [ "$part" = 0 ]; }; then
+ if [ -z "${ONLY_TESTS:-}" ] && { [ "$part" = all ] || [ "$part" = 0 ]; }; then
   one 'Build is up to date' node scripts/build.mjs --check
   [ -n "${PREVIOUS_RELEASE:-}" ] && one 'Release version' node scripts/build.mjs --check-release "$PREVIOUS_RELEASE"
  fi
  for t in tests/*.mjs tests/*.cjs; do
   case $(basename "$t") in forward-lib.mjs|wave-validation.mjs) continue;; esac
-  if [ -n "${ONLY:-}" ]; then name=$(basename "$t"); case " $ONLY " in *" ${name%.*} "*);; *) continue;; esac; fi
+  if [ -n "${ONLY_TESTS:-}" ]; then name=$(basename "$t"); case " $ONLY_TESTS " in *" ${name%.*} "*);; *) continue;; esac; fi
   n=$((n+1)); [ "$part" = all ] || [ $((n%parts)) = "$part" ] || continue
   case $(basename "$t") in dem-webgpu-browser.mjs) one "$t" env REQUIRE_WEBGPU=1 node "$t";; *) one "$t" node "$t";; esac
   # The browser test writes the files that this one reads.
   if [ "$t" = tests/browser.mjs ]; then one 'Exports read by segyio and pyarrow' python tests/validate_exports.py; fi
  done
 fi
-if [ -z "${ONLY:-}" ] && { [ "$part" = all ] || [ "$part" = validation ]; }; then
+if [ -z "${ONLY_TESTS:-}" ] && { [ "$part" = all ] || [ "$part" = validation ]; }; then
  one 'Wave validation, Marmousi2 elastic' node tests/wave-validation.mjs marmousi2-elastic
  one 'Wave validation, other cases' node tests/wave-validation.mjs land marine vti tti attenuation marmousi2-acoustic
  one 'Comparison with published results' node validation/compare.mjs

@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.39.1 — Panels in their place
+
+- The settings panel between the two plots no longer slides under the earth model
+- Switching the map on a bed off always removes it from the 3D view, also while it is being made
+- The search field leaves room for undo, redo and save in narrow windows
+
 ## v15.39.0 — Oil and gas
 
 - **Oil and gas in a grown basin.** Earth → Basin through time has a new tab. It follows the heat and maturity of the source rock while it is buried, lets oil and gas rise along the easiest way, and fills the traps. Gas lies on oil.

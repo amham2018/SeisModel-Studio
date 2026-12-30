@@ -77,6 +77,8 @@ dialog::backdrop{background:#000a!important}
 #proTools{height:30px!important;background:var(--panel)!important;border-bottom:1px solid var(--bg)!important}html{--deck:30px}html[data-tool=move]{--deck:63px}
 #wsDeck #proTools>button{width:26px!important;height:24px!important;border-radius:2px!important}#wsDeck #wsPreset{height:23px!important;min-height:23px!important}
 #wsSplitGrip{background:var(--bg)!important}#wsStage #workspace>article{grid-template-columns:minmax(0,var(--ws-a)) 3px minmax(0,var(--ws-b))!important}
+[data-inspector-side=middle] #wsStage #workspace>article{grid-template-columns:minmax(0,var(--ws-a)) 6px var(--ws-width) 6px minmax(0,var(--ws-b))!important}
+@media(max-width:1300px){.pro-title #bFind{width:96px!important}}
 #wsStatus{border-top:1px solid var(--bg)!important}
 html[data-theme] #workspace article .pro-strip,html[data-theme] #workspace article .pro-strip>summary{border-radius:0!important}
 @media(max-width:1500px){.dk-steps p{display:none!important}}

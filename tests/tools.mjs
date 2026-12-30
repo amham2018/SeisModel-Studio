@@ -40,7 +40,7 @@ const menu=async()=>{
  // The search in the menu finds every function.
  await open();await p.fill('#proMenu input','trace defects');assert.equal(await p.locator('#proMenu [role=menuitem]').count(),1);await p.keyboard.press('Enter');await p.waitForTimeout(100);assert.equal(await p.locator('#workspace>aside .pro-pane-head strong').textContent(),'Trace defects');
  await open();await p.locator('#proMenu button',{hasText:'Spectrum around here'}).click();assert.equal(await p.evaluate(()=>studioSpectrum.windows.list.length),1);await p.evaluate(()=>studioSpectrum.close());
- await open();await p.locator('#proMenu button',{hasText:/Edit layer/}).click();await p.waitForTimeout(100);await p.evaluate(()=>document.querySelector('.pro-context').click());assert(await p.isVisible('#proEdit input'));
+ await open();await p.locator('#proMenu button',{hasText:/Edit layer/}).click();await p.waitForTimeout(100);assert(await p.isVisible('#proEdit input'));
  await p.locator('#model').click({button:'right',position:{x:150,y:200}});assert.match(await p.textContent('#proMenu>strong'),/Crossline/);await p.keyboard.press('Escape');
  assert.deepEqual(errors,[]);await p.close();
 };

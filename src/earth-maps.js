@@ -28,7 +28,7 @@ function draw(rough){
  const l=level();if(!l)return;const {gx,gy,X,Y}=t.cols,q=c(),g=studioScene.surface(gx,gy,X,Y,l.z,null,l.gone);if(!g.index.length){scene.set('map',null);map=null;return}
  const top=rough?160:1024,w=Math.max(2,Math.min(q.nx,top)),h=V().line?2:Math.max(2,Math.min(q.ny,top)),near=Math.max(3*V().step,.01*10**S.mapNear*V().bottom),kind=S.mapShow,key=[S.mapBed,S.mapTo,S.mapAt,S.mapShift,kind,near,w,h,t.cols.stage,t.offset()].join();if(map?.key===key&&map.arr===t.source.arr){paint();return}
  job=key;const now=t.source,put=v=>{let lo=-1,hi=1;if(kind==='energy'||kind==='likeness'){const s=[...v].filter((_,i)=>i%Math.ceil(v.length/4000)===0).sort((a,b)=>a-b);lo=s[Math.floor(s.length*.02)];hi=s[Math.ceil(s.length*.98)-1];if(hi-lo<1e-9)hi=lo+1e-9;v=v.map(x=>(x-lo)/(hi-lo)*2-1)}map={key,arr:now.arr,l,g,kind,lo,hi,image:{width:w,height:h,values:v},to:t.mapped({axis:2},w,h)};paint()};
- t.slowly(read(l,w,h,kind,near),()=>job===key&&t.source===now).then(v=>{if(v)put(v)});
+ t.slowly(read(l,w,h,kind,near),()=>job===key&&t.source===now).then(v=>{if(v&&S.map&&job===key)put(v)});
 }
 const signed=()=>map.kind==='amplitude'||map.kind==='strongest',lut=()=>signed()?t.seismicColours():map.kind==='likeness'?greys:t.rockColours();
 function paint(){if(map)scene.set('map',{kind:'mesh',...map.g,name:'Map on '+map.l.name,image:map.image,map:map.to,lut:lut(),gain:signed()?t.shine():1,matte:true,lift:-2,contour:S.contour?t.lines():0})}

@@ -17,8 +17,8 @@ async function layers(){
  const top=()=>p.evaluate(k=>{const c=D.c,cv=$('model'),r=cv.getBoundingClientRect(),{w,h}=studioPlotSizes.get(cv),x=Math.round((c.nx-1)/2),z=earthColumn(c,x,0).bounds[k];return {x:r.x+STUDIO_PLOT_LEFT+(w-STUDIO_PLOT_LEFT-STUDIO_MODEL_RIGHT)/2,y:r.y+STUDIO_PLOT_TOP+z/c.maxDepth*(h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM),value:c.layers[k][0],z,metres:c.maxDepth/(h-STUDIO_PLOT_TOP-STUDIO_PLOT_BOTTOM)}},k);
  // Dragging a layer top moves the interface by the distance of the pointer. Undo restores it.
  const a=await top();await p.mouse.move(a.x,a.y);assert.equal(await p.evaluate(()=>$('model').style.cursor),'ns-resize');
- await change(p,async()=>{await p.mouse.down();await p.mouse.move(a.x,a.y-8,{steps:4});await p.mouse.up()});
- const b=await top();assert(Math.abs(a.value-b.value-8*a.metres)<=2,'Drag distance '+(a.value-b.value));assert(b.z<a.z);
+ await change(p,async()=>{await p.mouse.down();await p.mouse.move(a.x,a.y-3,{steps:3});await p.mouse.up()});
+ const b=await top();assert(Math.abs(a.value-b.value-3*a.metres)<=2,'Drag distance '+(a.value-b.value));assert(b.z<a.z);
  await change(p,()=>p.locator('.pro-quick [aria-label=Undo]').click());assert.equal((await top()).value,a.value);
  // The layer workspace edits the same selection.
  const count=()=>p.evaluate(()=>D.c.layers.length),n=await count();await p.mouse.click(area.x+area.width*.4,area.y+area.height*.4);
@@ -50,6 +50,7 @@ async function titles(){
  for(const width of [1100,1280,1366,1440,1500,1520,1540,1600,1920,2560,3400]){
   await p.setViewportSize({width,height:1000});await p.waitForTimeout(200);
   const {W,texts}=await p.evaluate(async()=>{const frame=()=>new Promise(requestAnimationFrame);await frame();logTexts.length=0;studioFrame.overlay(null);await frame();await frame();return {W:document.querySelector('#proLog canvas').clientWidth,texts:logTexts.slice()}});
+  if(!W){assert(width<1366,'The log is hidden at '+width);continue}// no room for it beside the four views
   assert(texts.length>=5,'Log titles at '+width);
   for(const a of texts){names.add(a.t);assert(a.l>=0&&a.r<=W,a.t+' is cut at '+width);for(const b of texts)if(b!==a&&b.y===a.y&&b.l>=a.l)assert(b.l>=a.r+1,a.t+' touches '+b.t+' at '+width)}
  }

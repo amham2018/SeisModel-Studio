@@ -25,7 +25,7 @@ jobs:
     env:
       SHARD: ${{ matrix.shard }}
       SHARDS: 11
-      ONLY: ${{ inputs.only }}
+      ONLY_TESTS: ${{ inputs.only }}
       PREVIOUS_RELEASE: ${{ github.event.before }}
     steps:
       - uses: actions/checkout@v5
