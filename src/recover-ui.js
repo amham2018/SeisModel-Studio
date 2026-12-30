@@ -18,12 +18,15 @@ function setup(){
 }
 // True velocity on the cells of a grid: the mean slowness of nine points in each cell.
 function truth(s,g){
- const c=s.c,G=c.importGrid,out=new Float32Array(g.nx*g.nz),dx=s.width/(g.nx-1),dz=s.depth/(g.nz-1),bottom=G?(G.nz-1)*G.dz:c.maxDepth;
- for(let i=0;i<g.nx;i++)for(const a of [-1/3,0,1/3]){const x=K.clip((s.from+(i+a)*dx)/c.dx,0,c.nx-1),col=G?{x,y:s.y}:earthColumn(c,x,s.y);for(let j=0;j<g.nz;j++)for(const b of [-1/3,0,1/3])out[i*g.nz+j]+=1/Math.max(700,earthProperty('velocity',c,col,K.clip((j+b)*dz,0,bottom-.01)))}
- return out.map(v=>9/v);
+ const c=s.c,G=c.importGrid,out=new Float32Array(g.nx*g.nz),air=new Uint8Array(g.nx*g.nz),dx=s.width/(g.nx-1),dz=s.depth/(g.nz-1),bottom=G?(G.nz-1)*G.dz:c.maxDepth;
+ for(let i=0;i<g.nx;i++)for(const a of [-1/3,0,1/3]){const x=K.clip((s.from+(i+a)*dx)/c.dx,0,c.nx-1),col=G?{x,y:s.y}:earthColumn(c,x,s.y);for(let j=0;j<g.nz;j++)for(const b of [-1/3,0,1/3]){const v=earthProperty('velocity',c,col,K.clip((j+b)*dz,0,bottom-.01)),k=i*g.nz+j;if(v<1100)air[k]=1;out[k]+=1/Math.max(700,v)}}
+ const t=out.map(v=>9/v);// Air and loose ground over hills take the velocity of the rock below, so the shots stand on rock.
+ const depth=Int32Array.from({length:g.nx},(_,i)=>{let j=0;while(j<g.nz-1&&air[i*g.nz+j])j++;return j}),r=Math.max(1,Math.round(600/dx));
+ if(depth.some(Boolean))for(let i=0;i<g.nx;i++){let q=0,m=0;for(let n=Math.max(0,i-r);n<=Math.min(g.nx-1,i+r);n++){q+=1/t[n*g.nz+depth[n]];m++}t.fill(m/q,i*g.nz,i*g.nz+depth[i]);air.fill(0,i*g.nz+depth[i],(i+1)*g.nz)}
+ t.air=air;return t;
 }
 // Water, and the ground down to just below the sources, stay as they are.
-function kept(t,g){const out=new Uint8Array(t.length);for(let i=0;i<g.nx;i++)for(let j=0;j<g.nz;j++){const k=i*g.nz+j;if(j<=g.zs+1||(j===0||out[k-1])&&t[k]>1400&&t[k]<1540)out[k]=1;else break}return out}
+function kept(t,g){const out=new Uint8Array(t.length);for(let i=0;i<g.nx;i++)for(let j=0;j<g.nz;j++){const k=i*g.nz+j;if(t.air[k]||j<=g.zs+1||(j===0||out[k-1])&&t[k]>1400&&t[k]<1540)out[k]=1;else break}return out}
 function first(s,t,g,fixed){
  let v;const n=g.nx*g.nz;if(s.start==='smooth'){// Only rock is averaged, so the water does not slow the rock below it.
   const w=X.smooth(Float32Array.from(t,(_,k)=>fixed[k]?0:1),g.nx,g.nz,s.soft/g.h),a=X.smooth(Float32Array.from(t,(q,k)=>fixed[k]?0:q),g.nx,g.nz,s.soft/g.h);v=a.map((q,k)=>w[k]>1e-4?q/w[k]:t[k])}

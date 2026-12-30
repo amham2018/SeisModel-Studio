@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.57.0 — Inversion on land
+
+- **Full-waveform inversion** works on hilly land. Air and loose ground above the hills are filled with the rock below, so the shots stand on rock.
+
 ## v15.56.0 — Inversion by one click
 
 - The start page has a card **Recover the velocity**. It runs the inversion of the present earth by itself.

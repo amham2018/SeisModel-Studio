@@ -1,4 +1,4 @@
-# SeisModel Studio 15.56.0
+# SeisModel Studio 15.57.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -272,7 +272,7 @@ The section below is the reflectivity with a Ricker pulse, in depth. Use the ear
 
 The link `online.html?view=inversion` opens the program and starts the inversion by itself, for a post or a class. **File → Guided work → Test an inversion** leads through all steps.
 
-The waves are 2D and acoustic with constant density. The gradient comes from running the wave equation backwards, and the steps are of a quasi-Newton search. The same wave equation makes and reads the records, and the water is known, so this is the best case. Real data are harder. Twice the highest frequency takes about eight times as long.
+The waves are 2D and acoustic with constant density. The gradient comes from running the wave equation backwards, and the steps are of a quasi-Newton search. The same wave equation makes and reads the records, and the water is known, so this is the best case. Air and very slow loose ground at the top are filled with the rock below. Real data are harder. Twice the highest frequency takes about eight times as long.
 
 ![An earth, a smooth start, the recovered velocity and one profile](v10/inversion.png)
 

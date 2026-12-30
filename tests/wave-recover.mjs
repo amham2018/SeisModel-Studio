@@ -28,6 +28,9 @@ try{
  await p.click('#rcMovie');await p.waitForFunction(()=>studioMovies.film?.count===studioRecover.run.frames.length+12);assert.match(await p.evaluate(()=>[0,10].map(k=>studioMovies.film.line(k)).join()),/^Start: .+ step 8: /);await p.evaluate(()=>{studioMovies.box.close();studioRecover.open()});
  // A start that is far too fast misses by more than half a cycle, and the window says so.
  for(const [id,v] of [['rcWrong',18],['rcLow',5],['rcHigh',5],['rcRounds',1]]){await p.fill('#'+id,String(v));await p.locator('#'+id).dispatchEvent('change')}await p.click('#rcRun');await p.waitForFunction(()=>!studioRecover.going);assert.match(await p.textContent('#rcNote'),/wrong wiggle/);
- await p.click('#rcUse');await p.waitForFunction(()=>/^Inversion result/.test(D?.c.importGrid?.name||'')&&!busy);assert.deepEqual(errors,[]);
+ await p.click('#rcUse');await p.waitForFunction(()=>/^Inversion result/.test(D?.c.importGrid?.name||'')&&!busy);
+ // Hilly land: what lies above the ground is filled with rock, and the search still helps.
+ await p.evaluate(()=>studioEarthLibrary.build('thrust-belt',{detail:'Quick',section:'convolution'}));await p.waitForFunction(()=>D?.c.importGrid?.rocks&&!busy&&!liveDirty);await p.evaluate(()=>studioRecover.open());for(const [id,v] of [['rcTo',''],['rcDeep',''],['rcWrong',0],['rcSoft',300],['rcShots',8],['rcLow',2],['rcHigh',2],['rcRounds',8]]){await p.fill('#'+id,String(v));await p.locator('#'+id).dispatchEvent('change')}
+ await p.click('#rcRun');await p.waitForFunction(()=>!studioRecover.going);const land=await p.evaluate(()=>{const r=studioRecover.run;return {a:r.err0.all,b:r.err.all,slow:r.truth.reduce((a,b)=>Math.min(a,b))}});console.log('land',JSON.stringify(land));assert(land.slow>1100&&land.b<.85*land.a);assert.deepEqual(errors,[]);
 }finally{await browser.close()}
 console.log('Full-waveform inversion passed');
