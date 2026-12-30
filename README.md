@@ -1,4 +1,4 @@
-# SeisModel Studio 15.19.0
+# SeisModel Studio 15.20.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -73,6 +73,12 @@ Fifteen large models are built in the app from a few settings: salt sheets that 
 **Survey → CO₂ monitoring** shoots a baseline and up to four later surveys over the storage site. It shows the difference sections, the delay below the plume, maps of thickness and seismic change, and how thin a layer still stands out of the noise. The table gives tonnes, years, area and NRMS. The plume has a prescribed shape that grows. Its flow is not calculated.
 
 ![Baseline, later survey and difference over a CO₂ plume](docs/v10/co2-monitoring.png)
+
+### Borehole seismic
+
+VSP, fibre (DAS), crosswell and microseismic records from the 2D elastic wave equation, on any model with depth. The well can bend to horizontal. A fault that slips radiates its own moment tensor.
+
+![Slip on a fault recorded by a fibre in a horizontal well](docs/v10/borehole-seismic.png)
 
 ![A rift model shown by rock type, with the gallery and its settings](docs/v10/detailed-earths.png)
 

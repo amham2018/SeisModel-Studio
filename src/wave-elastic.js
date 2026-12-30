@@ -77,7 +77,8 @@ function elasticAverage(rows){
 
 // p: plan with p.elastic. model: x-major. c11, c13, c33 and rho belong to nodes. c55 and rhoz belong to
 // half a cell below, where shear stress and vertical velocity live. This keeps a seabed at its true depth.
-// shot: {x,z,type} in nodes, type 'explosion' or 'force' (vertical, positive down).
+// shot: {x,z,type} in nodes, type 'explosion' or 'force' (vertical, positive down). An explosion with
+// moment {xx, zz, xz} radiates that moment tensor instead, for example slip on a fault.
 // Builds the staggered model from material(i, z) -> [stiffness, density, loss, dip] with parts samples per cell.
 // Tilted models add c15, c35, the shear stiffness at the nodes (n55) and dip. Lossy models add l11, l13 and so on.
 function elasticModel(p,material,parts=4,column=null){
@@ -259,7 +260,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
   base.aim=(shot,spread,fade)=>{
    const put=waveTaps(shot.x),push=force&&free&&!shot.z,source=[],pushed=new Float32Array(X),q=pointsOf(spread),name=(f,scale=1)=>list=>list.map(([k,w])=>[f,k,w*scale]);
    if(push)for(const [i,a] of put)pushed[i+n]=a;else if(force)for(const [i,a] of put)for(const [j,w] of depths(shot.z+top)){const k=at(i+n,j);source.push(['W',k,a*w*bz[k]/(h*r2)]);}
-   else for(const [i,a] of put){const k=at(i+n,shot.z+top),m=Math.max(0,Math.min(nx-1,i))*nz+shot.z,g=-a*dt*c33[m]/rho[m]/(h*hz);source.push(['A',k,g],['B',k,g/r2],...(point?[['Y',k,g]]:[]));}
+   else for(const [i,a] of put){const k=at(i+n,shot.z+top),m=Math.max(0,Math.min(nx-1,i))*nz+shot.z,g=-a*dt*c33[m]/rho[m]/(h*hz);if(shot.moment){const {xx,zz,xz}=shot.moment;source.push(['A',k,g*xx],['B',k,g*zz/r2],...[0,1,S,S+1].map(d=>['T',k-d,g*xz/(4*r)]));}else source.push(['A',k,g],['B',k,g/r2],...(point?[['Y',k,g]]:[]));}
    return {...base,start:{pushed,...(point?{fade:Float32Array.of(fade,0,0,0)}:{})},source,push:push?t=>-pulse((t+1-lead)*dt,t+1)/(h*r2):null,points:[q.map(({p})=>point?[...name('A',-1/3)(p),...name('B',-r2/3)(p),...name('Y',-1/3)(p)]:[...name('A',-.5)(p),...name('B',-r2/2)(p)]),q.map(({z})=>name('W',1/r)(z)),q.map(({x})=>name('U')(x))]};
   };
   return base.aim(shot,spread,fade);
@@ -322,7 +323,7 @@ function waveSolveElastic(p,model,{shot,receiverZ,receivers=null,frames=0,compil
   }else if(kernel)kernel.elasticStress(S,i0,i1,deep,j1,...[A,B,T,U,W,K11,K13,K33,K55].map(a=>a.byteOffset));
   else for(let i=i0;i<i1;i++)for(let j=deep;j<j1;j++){const k=at(i,j),x=bw(U,k,S),y=bw(W,k,1);A[k]+=K11[k]*x+K13[k]*y;B[k]+=K13[k]*x+K33[k]*y;T[k]+=K55[k]*(fw(U,k,1)+fw(W,k,S));}
   if(!general)absorb('stress',i0,i1,j0,j1);
-  if(!force){const w=pulse((t+.5-lead)*dt,t);if(w)for(const [k,a] of source){A[k]+=a*w;B[k]+=a*w/r2;if(point)Y[k]+=a*w;}}
+  if(!force){const w=pulse((t+.5-lead)*dt,t);if(w)for(const [k,a] of source){if(shot.moment){const {xx,zz,xz}=shot.moment;A[k]+=a*w*xx;B[k]+=a*w*zz/r2;for(const d of [0,1,S,S+1])T[k-d]+=a*w*xz/(4*r);continue;}A[k]+=a*w;B[k]+=a*w/r2;if(point)Y[k]+=a*w;}}
   if(t%50===0)progress(t/nt);
  }
  waveTimeCorrection(traces,ns,p.sample,dt,freq*4);

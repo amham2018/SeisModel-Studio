@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.20.0 — Borehole seismic
+
+- New window: Borehole seismic (Waves menu). Shots at the surface into a well (VSP), explosions in the rock, shots down a second well, and slip on a fault for microseismic events.
+- Recording by a fibre with a gauge length, or by sensors along the well: motion along the well, vertical, horizontal, and pressure. Wells can bend up to horizontal.
+- Down going and up going waves apart. First arrivals with interval velocity beside the model velocity. SEG-Y and CSV files.
+- The elastic wave engine radiates moment tensors, on the CPU and the GPU.
+
 ## v15.19.0 — Test hundreds of earths against a target
 
 - "Test many geological models" works on detailed earths: structure, fault slip, sand, water depth, velocity, density and fluid vary, and the models are ranked against a hidden test or your real data.
