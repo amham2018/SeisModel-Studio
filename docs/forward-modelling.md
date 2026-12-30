@@ -1,6 +1,6 @@
 # Forward modelling methods
 
-**Method → Forward modelling method.** The input is the earth model of the current survey. No shot geometry or gathers are needed.
+**Waves → Method.** The input is the earth model of the current survey. No shot geometry or gathers are needed.
 
 | Method | Output | Physics | Relative cost | Use it for |
 |---|---|---|---|---|
@@ -325,7 +325,7 @@ Fault, point diffractors and salt. Left to right: velocity, adaptive PSF, explod
 
 ## Field survey
 
-**Modelling → Field survey** makes the shot records of a whole survey. Each trace is built in four steps.
+**Survey → Field survey** makes the shot records of a whole survey. Each trace is built in four steps.
 
 1. **Zero-offset field.** The layers of up to 101 × 101 columns become reflection strengths in vertical time, with intercept and gradient. Phase shift (Gazdag, 1978) through the average velocity of each time carries them up to the surface. This makes dips, bow ties and diffractions in 3D. Constant-Q absorption is part of this step.
 2. **Offset.** The field at the midpoint of a trace is stretched along the hyperbola of the local RMS velocity. Its strength follows A + B sin²θ and the spreading of the wavefront.

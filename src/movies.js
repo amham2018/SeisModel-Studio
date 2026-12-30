@@ -21,7 +21,7 @@ const need=(v,t)=>{if(!v)throw Error(t);return v},steady=()=>{need(D,'Make a mod
 /* Each scene gives its title, the number of pictures, the panels and the line below the title. */
 const scenes={
  async waves(){
-  steady();const lab=window.studioWaveLab,three=window.studioWaveVolume,from=[['wave',lab],['waves3',three]].find(([,w])=>w?.state==='current'&&w.film?.());need(from,'Shoot the model first: Waves › Shots, 2D and 3D. The last shot becomes the movie.');
+  steady();const lab=window.studioWaveLab,three=window.studioWaveVolume,from=[['wave',lab],['waves3',three]].find(([,w])=>w?.state==='current'&&w.film?.());need(from,'Shoot the model first: Waves › Wave equation. The last shot becomes the movie.');
   const q=from[1].film(),base=studioFigure.earth(0),sheet=document.createElement('canvas'),list=from[1].panels?.(),rec=list?.length?studioFigure.result(list[0]):null,down=rec&&/ms|^s$/.test(rec.uy)?rec.uy==='s'?1e-3:1:0;sheet.width=q.nx;sheet.height=q.nz;for(const f of q.frames)if(!(f.peak>0)){let m=0;for(const v of f.data)m=Math.max(m,Math.abs(v));f.peak=m}
   const wave=k=>f=>{const a=q.frames[k],s=sheet.getContext('2d'),im=s.createImageData(q.nx,q.nz),g=1/Math.max(1e-30,.35*a.peak);for(let i=0;i<q.nx;i++)for(let j=0;j<q.nz;j++){const v=a.data[i*q.nz+j]*g,o=4*(j*q.nx+i);im.data[o]=im.data[o+1]=im.data[o+2]=v>0?255:0;im.data[o+3]=255*Math.min(1,Math.abs(v))}s.putImageData(im,0,0);f.inside(c=>{const x=f.X((q.x0-q.dx/2)*f.kx),y=f.Y(-q.dz/2*f.ky);c.drawImage(sheet,x,y,f.X((q.x0+(q.nx-.5)*q.dx)*f.kx)-x,f.Y((q.nz-.5)*q.dz*f.ky)-y)})};
   const record=k=>f=>{if(!down)return;const y=f.Y(q.frames[k].time*down*f.ky);f.inside(c=>{c.fillStyle=K.css('--panel');c.fillRect(f.L,y,f.W,f.T+f.H-y);c.fillStyle='#d9660b';c.fillRect(f.L,y-1,f.W,2)})};

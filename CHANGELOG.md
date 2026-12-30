@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.48.0 — Menus in order
+
+- The menus are grouped by what you want to do, with a heading on every group. All 138 functions are listed once.
+- The Earth menu now reads: ready earths, build your own, change it, rocks, wells.
+- The guides name the menus as they are today, and a test keeps it so.
+- New figure of carbonates below layered salt in the README and the manual.
+
 ## v15.47.0 — Find the oil
 
 - **Find the oil** (File menu and start page): the seismic of a hidden basin, a budget and five wells. Every basin has grown, sunk, got warm and filled its traps by the rules of Basin through time.

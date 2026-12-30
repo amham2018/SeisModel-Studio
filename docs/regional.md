@@ -10,7 +10,7 @@ Choose **Regional modeling** at the top of the app. The first visit opens a 2D S
 
 ## Map and geology window
 
-Select **Open map and geology** under the survey map, or **Survey → Regional map and geology**. Drag on the map to set the survey, use the wheel to zoom, and point at the map or the section to read values.
+Select **Open map and geology** under the survey map, or **Earth → Regional map and geology**. Drag on the map to set the survey, use the wheel to zoom, and point at the map or the section to read values.
 
 **Geological column.** Each region has one of 26 simplified columns for its setting. A unit has a name, age, rock, share of the total thickness, style and relief. The column fills the interval between the seabed and the first included horizon, normally the GlobSed base of sediment. Where a region has no horizon, the column has its own constant thickness.
 

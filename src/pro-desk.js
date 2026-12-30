@@ -8,9 +8,9 @@ function menuEntry([label,ic,f,on]){
  const b=make('button',{type:'button',innerHTML:icon(ic),tabIndex:-1,onclick:()=>{const k=stageOfMenu[menuOf?.textContent];menuPop.hidePopover();if(k&&k!==stageOn)stage(k);runCommand(f)}},make('span',{textContent:label}));
  b.setAttribute('role',on?'menuitemcheckbox':'menuitem');if(on)b.setAttribute('aria-checked',String(!!on()));return b;
 }
-function regionEntries(){return regional()?[null,...[...document.querySelectorAll('#regionalSteps button')].map(r=>[r.textContent.trim(),'regional',()=>{show('settings');r.click()},()=>r.getAttribute('aria-current')==='true'])]:[]}
+function regionEntries(){return regional()?['Region',...[...document.querySelectorAll('#regionalSteps button')].map(r=>[r.textContent.trim(),'regional',()=>{show('settings');r.click()},()=>r.getAttribute('aria-current')==='true'])]:[]}
 function openTop(b,focus){
- const list=menus[b.textContent].concat(b.textContent==='Survey'?regionEntries():[]);menuPop.setAttribute('aria-label',b.textContent);const cols=[[]];for(const a of list)a?cols.at(-1).push(menuEntry(a)):cols.push([]);
+ const list=menus[b.textContent].concat(b.textContent==='Survey'?regionEntries():[]);menuPop.setAttribute('aria-label',b.textContent);const cols=[];for(const a of list)Array.isArray(a)?cols.at(-1).push(menuEntry(a)):cols.push([make('h4',{textContent:a})]);
  menuPop.replaceChildren(...cols.map(c=>make('div',{},...c)));if(!menuPop.matches(':popover-open'))menuPop.showPopover();menuOf=b;for(const x of tabRow.children)x.setAttribute('aria-expanded',String(x===b));
  const r=b.getBoundingClientRect();studioWindows.place(menuPop,{left:Math.max(4,Math.min(innerWidth-menuPop.offsetWidth-6,r.left))+'px',top:r.bottom+'px'});if(focus)menuPop.querySelector('button')?.focus();
 }

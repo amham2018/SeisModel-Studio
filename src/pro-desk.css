@@ -99,3 +99,4 @@ html[data-theme] #workspace article .pro-strip,html[data-theme] #workspace artic
 @layer design{#figureWindow .pfBar{padding:0!important;border:0!important;background:none!important}#figureWindow #pfInk{width:40px!important;height:26px!important;min-height:0!important;padding:2px!important}#figureWindow #pfWord{width:180px!important}}
 #proTree u{width:16px;flex:none}
 #regionalEmpty{display:none!important}
+#dkMenu h4{margin:2px 0 4px!important;padding:3px 8px!important;font:650 11.5px var(--font)!important;color:var(--accent)!important;white-space:nowrap!important}

@@ -1,6 +1,6 @@
 # Custom geological response
 
-Open **Effects → Geology → Features**. In regional projects open **Create synthetics → Features**. Choose **Advanced / Custom**. Start with the additional switches off and Body Qp at zero. Raise a feature strength or add an object in **Body editor**. Regenerate after changes if live updates are off.
+Open **Earth → Features**. In regional projects open **Create synthetics → Features**. Choose **Advanced / Custom**. Start with the additional switches off and Body Qp at zero. Raise a feature strength or add an object in **Body editor**. Regenerate after changes if live updates are off.
 
 | Mode | Built-in features | Additional response |
 |---|---|---|
@@ -20,7 +20,7 @@ Independent editor objects are physical in all inspired modes. Regional surveys 
 
 ## Geological history
 
-Open **Effects → Geology → Geological history → Open geology builder**. The list runs from the oldest event to the youngest. Each event changes everything above it in the list, so a fault placed before an unconformity is sealed and one placed after it cuts the cover.
+Open **Earth → Geology builder**. The list runs from the oldest event to the youngest. Each event changes everything above it in the list, so a fault placed before an unconformity is sealed and one placed after it cuts the cover.
 
 | Group | Events |
 |---|---|
@@ -122,7 +122,7 @@ Limits: the deposits replace the layers between their top and base. Older beds f
 
 ## Reservoir and 4D
 
-**Modelling → Reservoir, 4D** takes a grid of up to 64 × 48 × 18 cells (120 × 30 on a 2D line) from the model.
+**Waves → Reservoir, 4D** takes a grid of up to 64 × 48 × 18 cells (120 × 30 on a 2D line) from the model.
 
 - **Rock.** Sands with at least 8% porosity and at most 40% clay, and porous limestones, of the simulated deposits. Or whole layers with one porosity. Permeability in mD is 10^(12φ − 0.5) times the factor, and lower in shaly sand.
 - **Flow.** Brine and one other fluid, with implicit pressure and explicit saturation. Relative permeabilities are squares of the mobile saturation. 20% of the brine does not move, nor does 20% of the oil in a waterflood. CO₂ enters the lower half of the injector's reservoir. Gas and oil start above a level contact in all the chosen rock, whether or not a trap closes. A well keeps its rate until its pressure reaches 1.6 times the start (injector) or 0.3 times (producer). Then it holds that pressure and the rate drops.

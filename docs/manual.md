@@ -1,4 +1,4 @@
-# SeisModel Studio 15.47.0
+# SeisModel Studio 15.48.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -177,7 +177,7 @@ A detailed earth knows the rock of every cell, and the 3D view shows each rock a
 
 ![Salt sheets and a gas sand below them in the open corner of a 3D earth](v10/earth-bodies.png)
 
-**Waves in the earth.** Run a 3D shot (**Waves → Shots, 2D and 3D**, *Use the whole model* covers the full area) and choose **Show in the 3D view**. The wavefield plays on the sections through the shot, between the rock bodies, with a time slider and *Record → Movie of the 3D waves*.
+**Waves in the earth.** Run a 3D shot (**Waves → Wave equation**, *Use the whole model* covers the full area) and choose **Show in the 3D view**. The wavefield plays on the sections through the shot, between the rock bodies, with a time slider and *Record → Movie of the 3D waves*.
 
 ![A 3D shot passing through salt sheets, with the salt and a gas sand as bodies](v10/waves-in-earth.png)
 
@@ -340,7 +340,7 @@ Click a picture to open the model, then change anything.
 
 ### Share and cite
 
-**Project → Share and cite** makes:
+**File → Share and cite** makes:
 
 - **A link** that opens your model with all its settings. They are inside the link and are not sent to a server.
 - **A picture** of the seismic and the earth model with clean axes, for papers, slides and posts.
@@ -353,7 +353,7 @@ Models with an imported grid do not fit in a link. **Save** puts the grid inside
 
 ### Regional map and geology
 
-**Survey → Regional map and geology** covers 98 offshore regions.
+**Earth → Regional map and geology** covers 98 offshore regions.
 
 ![Regional map, section along the line and geological column](v10/regional-map.png)
 
@@ -368,7 +368,7 @@ Seabed and base of sediment are published grids. The units between them are a si
 
 [7.1 features, screenshots and scientific limits](v71/README.md)
 
-[Explore SEG-Y volumes and screenshots](v7/README.md). Open **Modelling → SEG-Y tools → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
+[Explore SEG-Y volumes and screenshots](v7/README.md). Open **Results → SEG-Y tools** and choose **SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
 **[Download for Windows](https://github.com/amham2018/SeisModel-Studio/releases/latest)**: one portable `.exe`, works offline. See [details and security](../desktop/README.md).
 
@@ -376,7 +376,7 @@ Seabed and base of sediment are published grids. The units between them are a si
 
 ### Real sections
 
-**Interpretation → Real sections** compares measured seismic with the synthetic.
+**Interpret → Real sections** compares measured seismic with the synthetic.
 
 1. **Import SEG-Y** reads a stacked or migrated file. Keep a range of traces, or one inline or crossline of a volume, then **Add to the project**. If the line numbers or coordinates look wrong, change their header positions.
 2. Trace coordinates place the section on the model. **Set the model survey to this line** moves a 2D model to it. Without coordinates, enter the position and spacing along an inline.
@@ -407,7 +407,7 @@ The test line is another model of the app. The first reflection was left without
 
 ### Wells
 
-**Interpretation → Wells** keeps the wells of the project.
+**Earth → Wells** keeps the wells of the project.
 
 1. **Import LAS files** reads one or many logs, with coordinates and reference elevation when the header has them. **New well**, or a right click on a section, adds a well without a log.
 2. Paste or load the deviation survey as measured depth, inclination and azimuth. Paths use minimum curvature. Azimuth is measured from the Y axis of the map, which is grid north. Leave it blank for a vertical well.
@@ -443,7 +443,7 @@ Press **G**, or choose the four-way arrow above the sections, and drag what you 
 
 ### Well tie
 
-**Interpretation → Well tie** (also under **Geology**) compares a well with seismic.
+**Interpret → Well tie** compares a well with seismic.
 
 1. Load a LAS 1.2 or 2.0 file, or use the earth model at the well. Sonic in µs/ft or µs/m, velocity in m/s, km/s or ft/s, and density in g/cm³ or kg/m³ are converted. Missing density is estimated from velocity (Gardner) and counted in the note.
 2. Choose the generated section or a SEG-Y file. A depth section is converted to time with the model velocity.
@@ -475,7 +475,7 @@ To compare windows, press **S** or the spectrum button above the section and dra
 
 ### Prestack line and 3D survey
 
-**Interpretation → Prestack line, 3D** models a gather for each midpoint of a line, corrects its moveout and makes near, mid and far stacks, intercept, gradient and fluid factor. Click the section to open a gather. Gathers, sections and the AVO table can be saved as SEG-Y and CSV. **Gathers from** chooses how they are made:
+**Waves → Prestack line, 3D** models a gather for each midpoint of a line, corrects its moveout and makes near, mid and far stacks, intercept, gradient and fluid factor. Click the section to open a gather. Gathers, sections and the AVO table can be saved as SEG-Y and CSV. **Gathers from** chooses how they are made:
 
 - **Local layers**: level layers below each midpoint. Fast, without dips, diffractions and multiples.
 - **Ray-traced shots**: shots sorted to midpoints, with dips and diffractions.
@@ -523,7 +523,7 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Geological history
 
-**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 23 scenarios or add any of 60 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](geology.md#geological-history).
+**Earth → Geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 23 scenarios or add any of 60 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](geology.md#geological-history).
 
 **Traps** finds where a reservoir closes, down to the spill point, and fills it with gas, oil or CO₂. **Another like this** gives a new model of the same kind of geology.
 
@@ -555,7 +555,7 @@ See [methods and limits](geology.md#interpretation-and-planning).
 
 ### Reservoir model
 
-**Modelling → Reservoir model** fills a zone between two beds with rock types, porosity and fluid. The cells follow the beds through folds and faults. Choose how much sand there is, how long and wide the bodies are and which way they run. Logs of your wells are matched exactly. No wells yet? **Drill practice wells** puts four in the project.
+**Earth → Reservoir model** fills a zone between two beds with rock types, porosity and fluid. The cells follow the beds through folds and faults. Choose how much sand there is, how long and wide the bodies are and which way they run. Logs of your wells are matched exactly. No wells yet? **Drill practice wells** puts four in the project.
 
 ![Reservoir model in 3D: sand, silty sand and shale between two folded beds, with the sand thickness map, a section and the variogram](v10/reservoir-model.png)
 
@@ -567,7 +567,7 @@ See [methods and limits](geology.md#interpretation-and-planning).
 
 ### Reservoir and 4D seismic
 
-**Modelling → Reservoir, 4D** runs CO₂ injection, a waterflood or gas production in the rock of your own model, and shows the seismic before and after. Porosity comes from the simulated deposits, or from layers that you choose. Move **Date** to follow the plume and its 4D difference. **Make 4D volumes** models baseline and monitor for the whole survey. **Put this date in my model** lets every modelling method see it. See [the flow, the rock physics and the limits](geology.md#reservoir-and-4d).
+**Waves → Reservoir, 4D** runs CO₂ injection, a waterflood or gas production in the rock of your own model, and shows the seismic before and after. Porosity comes from the simulated deposits, or from layers that you choose. Move **Date** to follow the plume and its 4D difference. **Make 4D volumes** models baseline and monitor for the whole survey. **Put this date in my model** lets every modelling method see it. See [the flow, the rock physics and the limits](geology.md#reservoir-and-4d).
 
 ![CO₂ injected into simulated river sands: map and section of the plume, stored mass and pressure, and the baseline, monitor and difference sections](v10/reservoir-4d.png)
 
@@ -577,7 +577,7 @@ See [methods and limits](geology.md#interpretation-and-planning).
 
 ### Field survey
 
-**Modelling → Field survey** shoots a whole survey over your model, as it would be recorded in the field: a towed streamer spread or ocean-bottom nodes at sea, or orthogonal lines on land. Shots over nodes and land receivers go past the edges of the model, for full offsets on every side. Click the map to look at any shot, and switch each part of the record on and off. **Save survey** writes every shot to SEG-Y with full geometry, and a matching file with clean reflections if you want one. See [how the records are made and their limits](forward-modelling.md#field-survey).
+**Survey → Field survey** shoots a whole survey over your model, as it would be recorded in the field: a towed streamer spread or ocean-bottom nodes at sea, or orthogonal lines on land. Shots over nodes and land receivers go past the edges of the model, for full offsets on every side. Click the map to look at any shot, and switch each part of the record on and off. **Save survey** writes every shot to SEG-Y with full geometry, and a matching file with clean reflections if you want one. See [how the records are made and their limits](forward-modelling.md#field-survey).
 
 ![Land shot record with refracted waves, ground roll, near-surface delays and noise, beside the fold map and the weathered layer](v10/field-land.png)
 
@@ -591,11 +591,11 @@ Run the reservoir, choose a date and press **Shoot field surveys**. The same sur
 
 ### Transform processing
 
-**Processing → 3D denoise** smooths along the beds and removes random noise with nonstationary prediction (RNA), rank reduction, diffusion and non-local means. **Processing → Open transform lab** offers F-K, Tau-P, F-X, Cadzow, curvelet, reconstruction, multiple and migration tools with a live before-and-after view. They need only a few MiB beyond the volume. See [operators, memory and limits](processing.md).
+**Image → Structural smoothing** smooths along the beds and removes random noise with nonstationary prediction (RNA), rank reduction, diffusion and non-local means. **Image → Transform lab** offers F-K, Tau-P, F-X, Cadzow, curvelet, reconstruction, multiple and migration tools with a live before-and-after view. They need only a few MiB beyond the volume. See [operators, memory and limits](processing.md).
 
 ### Forward modelling methods
 
-**Method → Forward modelling method** offers convolution, full 1D reflectivity with all internal multiples, an adaptive point-spread method, zero-offset Kirchhoff, an acoustic exploding reflector, a one-way wave equation, and exploding reflector with migration. Sections are labelled migrated or unmigrated. See [methods, limits and measured accuracy](forward-modelling.md).
+**Waves → Method** offers convolution, full 1D reflectivity with all internal multiples, an adaptive point-spread method, zero-offset Kirchhoff, an acoustic exploding reflector, a one-way wave equation, and exploding reflector with migration. Sections are labelled migrated or unmigrated. See [methods, limits and measured accuracy](forward-modelling.md).
 
 The **Method window** also sets angle stacks, a migration velocity that differs from the true one, the recorded trace interval and noise before migration. **Start from** loads complete setups.
 
@@ -605,7 +605,7 @@ The **Method window** also sets angle stacks, a migration velocity that differs 
 
 ### Wave-equation modelling
 
-Open **Modelling → Wave equation** and choose **2D line**. Run acoustic or elastic shot gathers, with optional attenuation, and with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Record on fixed receivers, a moving streamer or land spread, ocean-bottom nodes, or a layout from a table or SPS files. Ray-based gathers give primaries, converted waves and diffractions without the multiples. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](wave-modelling.md) and [validation against SPECFEM2D and Devito](../VALIDATION.md).
+Open **Waves → Wave equation** and choose **2D line**. Run acoustic or elastic shot gathers, with optional attenuation, and with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Record on fixed receivers, a moving streamer or land spread, ocean-bottom nodes, or a layout from a table or SPS files. Ray-based gathers give primaries, converted waves and diffractions without the multiples. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](wave-modelling.md) and [validation against SPECFEM2D and Devito](../VALIDATION.md).
 
 **Spreading → 3D, point source** gives the section the amplitudes and wave shapes of a real 3D shot. It adds up a few 2D runs, each with a little uniform fading, and needs no 3D grid. It works for acoustic and elastic waves, in isotropic, VTI and TTI models, with or without attenuation. [How it works](wave-modelling.md#point-source-from-2d-runs).
 
@@ -615,7 +615,7 @@ Models can be isotropic, VTI or TTI. See [VTI and TTI models](anisotropy.md).
 
 ### 3D wave equation
 
-**Modelling → Wave equation → 3D volume** runs 3D acoustic or elastic shots, one or a whole grid, or an unmigrated zero-offset volume, through the generated model, in isotropic, VTI and TTI rock. Watch the wavefield inside the model, pick record sections, receiver gathers, time slices and fold, and save SEG-Y, WebM and PNG. **Attenuation** adds Q to the rock, so high frequencies fade with distance. **Image the shots** migrates them into a 3D depth image. The GPU does the work where the browser offers one. See [accuracy and limits](wave-modelling.md#3d-wave-equation).
+**Waves → Wave equation**, with **3D volume**, runs 3D acoustic or elastic shots, one or a whole grid, or an unmigrated zero-offset volume, through the generated model, in isotropic, VTI and TTI rock. Watch the wavefield inside the model, pick record sections, receiver gathers, time slices and fold, and save SEG-Y, WebM and PNG. **Attenuation** adds Q to the rock, so high frequencies fade with distance. **Image the shots** migrates them into a 3D depth image. The GPU does the work where the browser offers one. See [accuracy and limits](wave-modelling.md#3d-wave-equation).
 
 ![Wavefield of a 3D shot over a dome on three planes through the model, with record sections and a time slice](v10/wave-3d.png)
 
@@ -623,7 +623,7 @@ Models can be isotropic, VTI or TTI. See [VTI and TTI models](anisotropy.md).
 
 ### Scientific lab
 
-**Modelling → Scientific lab** answers six questions about the model you generated. Click a layer and see whether the survey resolves it, how its reflection changes with angle, whether gas, oil or CO₂ in it would show between two surveys, how close picked velocities come to the true ones, how well impedance is recovered, and what anisotropy does to depth. [See the guide](labs/README.md).
+**Waves → Scientific lab** answers six questions about the model you generated. Click a layer and see whether the survey resolves it, how its reflection changes with angle, whether gas, oil or CO₂ in it would show between two surveys, how close picked velocities come to the true ones, how well impedance is recovered, and what anisotropy does to depth. [See the guide](labs/README.md).
 
 ![Fluid change in a layer of the model: section before and after gas replaces brine, and the difference](labs/lab-fluids.png)
 
@@ -685,7 +685,7 @@ Browser-based 2D/3D synthetic seismic modeling and visualization.
 
 ### Post-stack migrated synthetics
 
-In **Method → Forward modelling method**, choose **Convolution** (default), **Ray tracing**, **Eikonal · fast sweeping**, **Eikonal · fast marching** or **Dijkstra · shortest paths** and regenerate. All five produce one trace per bin in depth or vertical two-way time.
+In **Waves → Method**, choose **Convolution** (default), **Ray tracing**, **Eikonal · fast sweeping**, **Eikonal · fast marching** or **Dijkstra · shortest paths** and regenerate. All five produce one trace per bin in depth or vertical two-way time.
 
 Ray paths appear on the inline section after generation. Click the section to move the yellow pick to the nearest interface. Orange lines lead to sources and teal lines to receivers. Coincident paths overlap. Use **Show rays on inline section** to hide them. Zoom and pan preserve the pick. **Inspect ray paths** includes the padded area and geometric times before elastic filtering.
 
@@ -939,7 +939,7 @@ In **3D relief**, **Event height** sets the apparent height of reflector crests 
 
 ### Fault gallery
 
-**Geology → Fault gallery** draws one random example of nine fault types as a section, a depth slice and a cube. **Faults in red** shows or hides the labels, **New examples** draws others, and **Save image** writes one picture. **Use in my model** puts the events on flat layers at the scale of the current survey, ready to edit in the geology builder. The pictures use normal-incidence reflectivity with a short wavelet.
+**Earth → Fault gallery** draws one random example of nine fault types as a section, a depth slice and a cube. **Faults in red** shows or hides the labels, **New examples** draws others, and **Save image** writes one picture. **Use in my model** puts the events on flat layers at the scale of the current survey, ready to edit in the geology builder. The pictures use normal-incidence reflectivity with a short wavelet.
 
 ![Fault gallery with nine fault types, each as a section, a depth slice and a cube with the faults in red](v10/fault-gallery.png)
 
@@ -951,7 +951,7 @@ The tectonic inversion example after **Use in my model**: the beds that filled t
 
 ### ML dataset generation
 
-**Project → Training data** makes 1–1000 models with their seismic and the true answer for every sample.
+**Results → Training data** makes 1–1000 models with their seismic and the true answer for every sample.
 
 The models can be **detailed earths**: salt sheets, salt walls, deltas, channels, reefs, rifts, thrust belts, volcanic margins, shelves and subduction margins, each with its own shape, faults, sand, water depth and place along the line. The generator writes the labels itself: fault planes, package of beds, relative age, rock and fluid.
 
@@ -1062,6 +1062,6 @@ For zero-offset reflections, the lateral spacing target is v / (4 f sin(dip) S),
 
 ### SEG-Y tools
 
-**Modelling → SEG-Y tools** reads local SEG-Y files: line index, inline and crossline sections, trace statistics, a 3D volume, trace conditioning, spectral Q and sparse inversion. [See the guide](labs/README.md#seg-y-tools).
+**Results → SEG-Y tools** reads local SEG-Y files: line index, inline and crossline sections, trace statistics, a 3D volume, trace conditioning, spectral Q and sparse inversion. [See the guide](labs/README.md#seg-y-tools).
 
 Run numerical checks with `node tests/quantitative.mjs`. Run the integration test with `node tests/science-labs.mjs` with Playwright installed.

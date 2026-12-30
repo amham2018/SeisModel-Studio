@@ -112,7 +112,7 @@ Related sliders are grouped into Diffractors, Gas, Karst, Strong impedance and S
 
 ### Transform lab
 
-1. Generate a model with some noise. Open **Processing → Open transform lab**.
+1. Generate a model with some noise. Open **Image → Transform lab**.
 2. Choose **Curvelet denoising**. Compare **Input**, **Output** and **Removed**. If beds show in Removed, lower the threshold.
 3. Switch **View** to **F-K spectrum** to see which dips and frequencies changed.
 4. Press **Add to workflow**, add other operators, then **Run workflow**.
@@ -121,7 +121,7 @@ To migrate your own section: choose Time and **Acoustic exploding reflector** un
 
 ### Geology builder
 
-1. Open **Effects → Geology → Geological history → Open geology builder**.
+1. Open **Earth → Geology builder**.
 2. Choose **Start from → Rift basin with growth faults**. The preview shows the section.
 3. Select an event to change its values, or drag in the preview to move it.
 4. Move the fault below the unconformity in the list. It now cuts the cover too.

@@ -1,6 +1,6 @@
 # Wave-equation modelling
 
-Open **Modeling → Wave equation** after generating a model. The simulation uses the current earth model on one inline.
+Open **Waves → Wave equation** after generating a model. The simulation uses the current earth model on one inline.
 
 Shot gathers are **acoustic** or **elastic**. VTI and TTI models use an anisotropic solver, which takes about twice as long per step on a finer grid. See [VTI and TTI models](anisotropy.md).
 
@@ -83,7 +83,7 @@ Known weaknesses:
 
 ## Elastic shot gathers
 
-Choose **Waves → Elastic** for P and S waves, conversions, surface waves and water layers in isotropic, VTI or TTI models.
+Set **Waves** to **Elastic** for P and S waves, conversions, surface waves and water layers in isotropic, VTI or TTI models.
 
 - **Source** is an explosion, which also represents an air gun, or a vertical force such as a vibrator. A force at zero depth pushes on the surface.
 - **Component** selects pressure, vertical velocity (positive down) or horizontal velocity (positive with X) for display and export. SEG-Y trace codes are 11, 12 and 14. One run holds all three. Pressure in rock is the mean normal stress in the plane.
@@ -208,7 +208,7 @@ Integrating 2D runs over *k* is known as 2.5D modelling, for example Song and Wi
 
 ## Migration of the gathers sorted from shots
 
-**Interpretation → Prestack line, 3D** can migrate the gathers it sorts from ray-traced or wave-equation shots. The image of one offset 2h at the point x is a sum over the midpoints m:
+**Waves → Prestack line, 3D** can migrate the gathers it sorts from ray-traced or wave-equation shots. The image of one offset 2h at the point x is a sum over the midpoints m:
 
 I(x) = Σ B(x, m) · D½u(m, Tₛ + Tᵣ) · Δm,  B = [cos βₛ √(σᵣ/σₛ) + cos βᵣ √(σₛ/σᵣ)] / (V₀ √2π)
 

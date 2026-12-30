@@ -1,6 +1,6 @@
 # Transform-domain processing
 
-Open **Processing → Open transform lab**, or choose an operator from the list under **Processing**. All of them work on post-stack sections. The generated seismic is never changed.
+Open **Image → Transform lab**, or choose an operator under **Image**. All of them work on post-stack sections. The generated seismic is never changed.
 
 | Operator | Use it for | Main setting |
 |---|---|---|
