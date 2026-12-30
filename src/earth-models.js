@@ -176,6 +176,13 @@ function fill(b,u,v,to,top,dz,nz,m,rock,layer){
  }
  return ground;
 }
+/* Seismic of one column from 'fill', in depth: reflections of its cells with a Ricker wavelet of hz. Buried rock is faster, as in the finished earth. */
+const own=[0,0,0];function echo(b,rock,layer,dz,nz,hz,out){
+ const beds=b.beds||=Float32Array.from({length:b.nt},(_,k)=>.055*b.noise.n2(k*1.37,.5)+.03*b.noise.n2(k*.21,8.5));out.fill(0);let last=0,fast=0,ground=-1;
+ for(let j=0;j<nz;j++){const l=layer[j];if(l===-2)continue;let v=1500,d=1.03;if(l!==-1){if(ground<0)ground=j;E.rock(rock[j],(j-ground+.5)*dz,own);const x=l>=0?beds[l]:0;v=max(1460,own[0]*(1+x));d=own[2]*(1+.35*x)}
+  const I=v*d;if(last&&I!==last){const r=(I-last)/(I+last),s=2*PI*hz/(v+fast)*2*dz,h=Math.ceil(5/s);for(let q=max(0,j-h),e=min(nz-1,j+h);q<=e;q++){const a=(s*(q-j+.5))**2;out[q]+=r*(1-2*a)*exp(-a)}}last=I;fast=v}
+ return out;
+}
 // Highest and lowest point after step 'to', in metres above the first sea level.
 function frame(b,to){const m=new Float64Array(b.nt+1);let top=b.level[to],base=0;for(let i=0;i<b.nx*b.ny;i++){column(b,i,to,m);top=max(top,m[to+1]);base=min(base,m[0]-(b.salts[to]?.[i]||0))}return {top,base}}
 /* The earth as cells, ready for waves. Below the sediment lie older beds and basement. */
@@ -190,7 +197,7 @@ function* earth(b,{nx=0,dz=0}={}){
  }
  return {nx,ny,nz,dx,dy,dz,values,vsValues,rhoValues,rocks,rho:2.2};
 }
-return {defaults,recipes,sea,grow,column,blend,setting,facies,fell,footOf,rockOf,fill,frame,earth};
+return {defaults,recipes,sea,grow,column,blend,setting,facies,fell,footOf,rockOf,fill,echo,frame,earth};
 })();
 /* The same basins as an earth of the library, squeezed to its width. The youngest fifth of the time is the first package of beds. */
 let kept=null;

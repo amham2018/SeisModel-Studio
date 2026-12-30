@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.38.0 — Seismic through time
+
+- Seismic through time: the section and the 3D block of a growing basin can show the seismic of every moment. Press Play and watch reflections form, bend and get cut.
+- The movies of a basin show it too.
+
 ## v15.37.0 — Basin in 3D
 
 - 3D block in Basin through time: the land with its river, a clear sea and the layers on two cut faces. Drag to turn it, use Cut to look inside, and press Play.

@@ -5,7 +5,7 @@ const clip=(v,a,b)=>v<a?a:v>b?b:v,ramp=(...c)=>{const n=256,out=new Uint8Array(n
 const land=ramp([224,205,152],[168,182,108],[112,146,84],[92,122,76]),floor=ramp([222,208,164],[176,196,176],[112,158,172],[66,108,140],[40,70,104]),SALT=[236,196,208],SEA=[96,158,206];
 /* b: run of the basin. to: step. az, tilt in degrees. cut: 0 to 1, how much of the near side is taken away. tones: colour of every rock.
    span: {top, base} in metres, kept for the whole movie so that the block does not jump. */
-function draw(B,b,to,{w,h,az=35,tilt=28,cut=0,tones,span,tall=.3,salt=-1}){
+function draw(B,b,to,{w,h,az=35,tilt=28,cut=0,tones,span,tall=.3,salt=-1,skin=null}){
  const px=new Uint8ClampedArray(4*w*h),far=new Float32Array(w*h).fill(1e9),{nx,ny}=b,L=b.o.L,D=b.o.W,S=b.level[to],down=b.fall[to],A=az*Math.PI/180,T=tilt*Math.PI/180,ca=Math.cos(A),sa=Math.sin(A),st=Math.sin(T),ct=Math.cos(T);
  const near=ca>=0,Y0=near?cut*D*.94:0,Y1=near?D:D*(1-cut*.94),up=tall*L/(span.top-span.base);
  // Along the screen, away from the eye, and up.
@@ -27,11 +27,11 @@ function draw(B,b,to,{w,h,az=35,tilt=28,cut=0,tones,span,tall=.3,salt=-1}){
  const point=(x,v)=>{const q=clip(v/b.dy,0,ny-1),j=Math.min(ny-2,q|0),f=q-j,i=j*nx+x,g=a=>a[i]*(1-f)+a[i+nx]*f,z=g(Z),X=x*b.dx,s=at(X,v,z);return [s[0],s[1],eye(X,v,z),z,g(lit),g(bare)]};
  let last=Array.from({length:nx},(_,x)=>point(x,rows[0]));for(let j=1;j<rows.length;j++){const next=Array.from({length:nx},(_,x)=>point(x,rows[j]));for(let x=1;x<nx;x++){tri(last[x-1],last[x],next[x]);tri(last[x-1],next[x],next[x-1])}last=next}
  /* The two faces that look at the eye. In a flat projection each is a sheared picture. */
- const wet=[];const face=(alongX,fixed,s)=>{const len=alongX?L:Y1-Y0,base=alongX?0:Y0,p0=alongX?at(0,fixed,span.base):at(fixed,Y0,span.base),p1=alongX?at(L,fixed,span.base):at(fixed,Y1,span.base),wide=Math.abs(p1[0]-p0[0]);if(wide<2)return;const tw=Math.max(2,Math.min(640,Math.round(wide))),th=Math.max(2,Math.min(420,Math.round(k*up*ct*(span.top-span.base)))),dz=(span.top-span.base)/th,rock=new Uint8Array(th),layer=new Int16Array(th),age=Math.max(1,Math.round(b.nt/12));let kept=-1;
+ const wet=[];const face=(alongX,fixed,s)=>{const len=alongX?L:Y1-Y0,base=alongX?0:Y0,p0=alongX?at(0,fixed,span.base):at(fixed,Y0,span.base),p1=alongX?at(L,fixed,span.base):at(fixed,Y1,span.base),wide=Math.abs(p1[0]-p0[0]);if(wide<2)return;const tw=Math.max(2,Math.min(640,Math.round(wide))),th=Math.max(2,Math.min(420,Math.round(k*up*ct*(span.top-span.base)))),dz=(span.top-span.base)/th,rock=new Uint8Array(th),layer=new Int16Array(th),age=Math.max(1,Math.round(b.nt/12));let kept=-1,col=null;
   const x0=Math.ceil(Math.min(p0[0],p1[0])),x1=Math.floor(Math.max(p0[0],p1[0]));
-  for(let x=x0;x<=x1;x++){if(x<0||x>=w)continue;const t=clip((x-p0[0])/(p1[0]-p0[0]),0,1),c=Math.round(t*(tw-1));if(c!==kept){kept=c;const v=base+c/(tw-1)*len;B.fill(b,alongX?v/L*(nx-1):fixed/L*(nx-1),(alongX?fixed:v)/D*(ny-1),to,span.top,dz,th,m,rock,layer)}
+  for(let x=x0;x<=x1;x++){if(x<0||x>=w)continue;const t=clip((x-p0[0])/(p1[0]-p0[0]),0,1),c=Math.round(t*(tw-1));if(c!==kept){kept=c;const v=base+c/(tw-1)*len;B.fill(b,alongX?v/L*(nx-1):fixed/L*(nx-1),(alongX?fixed:v)/D*(ny-1),to,span.top,dz,th,m,rock,layer);col=skin?.(rock,layer,dz,th,c===0)}
    const X=alongX?t*L:fixed,Y=alongX?fixed:base+t*len,foot=at(X,Y,span.base)[1],tall=k*up*ct*(span.top-span.base);
-   for(let y=Math.max(0,Math.ceil(foot-tall));y<=Math.min(h-1,foot);y++){const j=clip(Math.floor((y-foot+tall)/tall*th),0,th-1),q=layer[j],i=y*w+x;if(q===-2)continue;if(q===-1){wet.push(i);continue}let g=s;if(q>=0&&j&&layer[j-1]>=0&&Math.floor(layer[j-1]/age)!==Math.floor(q/age))g*=.55;const v=tones[rock[j]],p=4*i;far[i]=-1e9;if(q===-3&&rock[j]!==salt){px[p]=(.55*v[0]+49)*g;px[p+1]=(.55*v[1]+52)*g;px[p+2]=(.55*v[2]+53)*g}else{px[p]=v[0]*g;px[p+1]=v[1]*g;px[p+2]=v[2]*g}px[p+3]=255}}};
+   for(let y=Math.max(0,Math.ceil(foot-tall));y<=Math.min(h-1,foot);y++){const j=clip(Math.floor((y-foot+tall)/tall*th),0,th-1),q=layer[j],i=y*w+x;if(q===-2)continue;if(q===-1){wet.push(i);continue}if(col){const p=4*i;far[i]=-1e9;for(let e=0;e<3;e++)px[p+e]=col[3*j+e]*s;px[p+3]=255;continue}let g=s;if(q>=0&&j&&layer[j-1]>=0&&Math.floor(layer[j-1]/age)!==Math.floor(q/age))g*=.55;const v=tones[rock[j]],p=4*i;far[i]=-1e9;if(q===-3&&rock[j]!==salt){px[p]=(.55*v[0]+49)*g;px[p+1]=(.55*v[1]+52)*g;px[p+2]=(.55*v[2]+53)*g}else{px[p]=v[0]*g;px[p+1]=v[1]*g;px[p+2]=v[2]*g}px[p+3]=255}}};
  face(true,near?Y0:Y1,1);face(false,sa>=0?L:0,.82);
  // The sea is a clear sheet. Ground above it hides it.
  const sea=(x,y)=>{const s=at(x,y,S);return [s[0],s[1],eye(x,y,S)]};tri(sea(0,Y0),sea(L,Y0),sea(L,Y1),true);tri(sea(0,Y0),sea(L,Y1),sea(0,Y1),true);
