@@ -80,7 +80,7 @@ def main():
         tiles = dict(pool.map(prepare, jobs))
     target = ROOT/"src/data/etopo-2022-regions.js"
     entries = [json.dumps(key)+":"+json.dumps(tile,ensure_ascii=False,separators=(",",":")) for key,tile in tiles.items()]
-    target.write_text("// NOAA NCEI ETOPO 2022, CC0 1.0. See REGIONAL.md.\n"
+    target.write_text("// NOAA NCEI ETOPO 2022, CC0 1.0. See docs/regional.md.\n"
                       "const etopoRegions = {\n"+",\n".join(entries)+"\n};\n")
     print(f"Wrote {len(tiles)} ETOPO survey regions ({target.stat().st_size:,} bytes)")
 

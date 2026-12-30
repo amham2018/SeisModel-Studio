@@ -87,4 +87,4 @@ v4.8.1 exposes hardware hints, trace-worker cap, sampling presets, CPU stencil a
 - MDN GPUSupportedLimits: https://developer.mozilla.org/en-US/docs/Web/API/GPUSupportedLimits
 - MDN Web Workers: https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API
 - Mozilla troubleshooting information: https://support.mozilla.org/en-US/kb/use-troubleshooting-information-page-fix-firefox
-- [Compute foundation and roadmap](V4.8.1-COMPUTE.md)
+- [Compute foundation and roadmap](history/V4.8.1-COMPUTE.md)

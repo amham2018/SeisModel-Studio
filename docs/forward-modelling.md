@@ -319,7 +319,7 @@ The WebGPU solver agreed with the CPU to 5 × 10⁻⁷ on a software GPU. It has
 
 ### Examples
 
-![Example sections](validation/forward-examples.png)
+![Example sections](../validation/forward-examples.png)
 
 Fault, point diffractors and salt. Left to right: velocity, adaptive PSF, exploding reflector + reverse-time migration (depth), then Kirchhoff, one-way and acoustic exploding reflector (unmigrated, time). The velocity functions are in `validation/forward-benchmark.mjs`. Redraw with `node validation/forward-figure.mjs`.
 

@@ -1,4 +1,4 @@
-// Forward modelling engines for whole lines and volumes. FORWARD-MODELLING.md gives the equations.
+// Forward modelling engines for whole lines and volumes. docs/forward-modelling.md gives the equations.
 // Pure functions without DOM access, so they run in workers and in Node.
 // Common convention: a flat reflector of coefficient R gives R·w(t − T), as convolution does.
 

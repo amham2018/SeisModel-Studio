@@ -1,0 +1,1053 @@
+# SeisModel Studio 15.45.0
+
+Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
+
+**[Open the app](https://amham2018.github.io/SeisModel-Studio/online.html)** · [Cite it](#share-and-cite) · [How it was checked](../VALIDATION.md)
+
+![Sediment sinks into a layer of salt, and the salt rises between the minibasins](v10/moving-salt.gif)
+
+*Salt flows away under its load. Nothing here is drawn: the minibasins and walls grow by themselves.*
+
+**Oil and gas.** A grown basin gets warm as it sinks. The program follows temperature and maturity (EASY%Ro) of every layer, lets oil and gas rise from the source rock by the easiest way, and fills the traps down to their spill point or until the seal breaks. It does so at every moment of the run: oil that was trapped starts again when its trap tilts or breaks, and a chart shows how much is in traps, how much was left behind and how much escaped. Drag the time, or save it as a movie. The gas and oil sands are then in the earth and in its seismic.
+
+![A basin with salt, its oil and gas, the way they took, and the burial of the source rock](v10/oil-and-gas.png)
+
+**Where would you drill?** Seismic shows the layers and the salt, but not the heat, the source rock, the seals or every sand. The program runs many versions of the basin and shows the chance of a find at every place, the volumes for P90, P50 and P10, and what decides them. Click the section to move the well.
+
+![The chance of oil or gas in sixty versions of one basin, the volumes and what decides them](v10/chances.png)
+
+**Pressure below fast deltas.** A river can bury mud faster than its water can leave. The water then carries part of the load, and the rock stays soft and slow. The program follows this through the whole history of the basin, gives the drilling window and the strings of pipe at any well, and hands the slower rock on to the seismic.
+
+![Pressure in a fast delta, the drilling window and the speed of the rock at one well](v10/pressure.png)
+
+**Proof.** One click solves twelve problems with exact answers on your computer: waves in 2D and 3D, ghosts, reflections, absorption, travel times in shale, gravity, trapped water and moving salt. The program draws its own answers over the exact ones and says how far off they are.
+
+![Answers of the program over exact answers](v10/proof.png)
+
+### Start here
+
+The start page opens with six examples that run by themselves: salt that rises, a shot through a salt basin, a volume in 3D, a movie of bandwidth, a gas study, and one earth as many kinds of field data. Your recent projects are beside them.
+
+![The start page with six examples and recent projects](v10/start-page.png)
+
+### Work in 3D
+
+The model stands in the main window beside its sections. Drag to turn it, use the wheel to zoom, and pull the coloured frame of a section to move it through the survey. The seismic and the earth model follow.
+
+![The model cut open in 3D, beside the seismic and the earth model](v10/space-main.png)
+
+Show it as a solid block, as beds and bodies, or as a volume with only the strongest events. Wells, shots and receivers stand in place.
+
+![Beds as surfaces around a salt diapir, with seismic sections](v10/space-beds.png)
+
+Cut a section between any points you click, or through the wells, and keep copies of sections to compare them. Click a bed or body for its depth, volume and velocity. **Measure** distances, look at the volume inside a box, save views, and record pictures or movies for a talk.
+
+![Sections between chosen points and a kept depth slice](v10/space-sections.png)
+
+Colour a bed with the amplitudes along it, grow a body from a click and read its volume, and see the rays that reach a reflector. **Record** makes a movie through your saved views, or a 3D file (.glb) that presentation and 3D programs open.
+
+![Amplitudes along a bed, and a body grown from one click](v10/space-map.png)
+
+The memory budget goes up to 16 GiB. One volume can take about 8 GiB in most browsers.
+
+The geology builder and the pop-up windows have the same 3D view.
+
+### One workspace, six stages
+
+![The workspace: earth model with the wave video, shot record, seismic and 3D view](v10/workspace.png)
+
+The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**. Each stage shows what is set, and turns amber when it waits for an update.
+
+- **Menus** hold every function once, in the order of the work.
+- **Project** (left) lists the earth, survey, waves, noise, images, results, wells and real data. Click one to open its settings.
+- **Four views** (centre) show the earth, the shots, the seismic and the 3D model together. **View** has six other layouts.
+- **Settings** (right) belong to the stage or object you chose, while the sections stay in view.
+- Large tools open as **tabs** in the same window. The small panel button on a tool puts it in its own window.
+- Dark and light colours are in **View** and in **File → Preferences**.
+
+### Studies
+
+**File → Studies** opens questions on detailed earths. Each one runs by itself, says what to look at, and collects the measured answers of its variants in a table that you can save.
+
+| Study | What it changes | What it measures |
+| --- | --- | --- |
+| Gas, oil or brine? | the fluid of every trap | brightness and reflection at the top of the traps |
+| How thin a bed can you see? | the frequency | quarter wavelength and reflections per trace |
+| Can you watch a gas field empty? | rate and survey noise | recovery, pressure and 4D change |
+| Where does the CO₂ go? | rate and time | stored mass, pressure and 4D change |
+| What hides below salt? | noise and sea surface | signal to noise, and match of the migrated image with the ideal section |
+| Which noise survives imaging? | the kind of noise | signal to noise of the shots and of the image |
+
+![Four frequencies on a prograding shelf, with the table of the study](v10/studies.png)
+
+More studies: how small a CO₂ plume repeat surveys can see, which source a wind site needs, whether seismic can find ore, whether angles find the gas, what each kind of survey hides, and how wrong the migration velocity may be.
+
+![Three frequencies over folded hard rock with ore lenses](v10/ore-study.png)
+
+### Detailed earth models
+
+![A rift model shown by rock type, with the gallery and its settings](v10/detailed-earths.png)
+
+**Earth → Compose a basin** mixes a model of your own: rocks, folds, tilt, surfaces of erosion, normal, curved and reverse faults, salt domes with overhangs, channels, clinoforms, reefs, sills, slumps and gas traps. Every seed can also draw a basin at random, which gives training data geology that never repeats. The mix is part of the model id, so projects and links rebuild it exactly.
+
+![The mix of a folded basin with a salt dome, reefs and gas](v10/compose-basin.png)
+
+The project tree lists the rocks of a detailed earth with their share of the volume, and its horizons. Ticks show them in 3D, and a click on a name shows that one alone.
+
+![Chalk alone inside a survey over salt walls](v10/rock-tree.png)
+
+Rocks also carry anisotropy and attenuation. Shale, slate and coal get most of the chosen ε and δ, and sand, salt and granite little or none. Gas, coal, peat and slumps absorb more than salt or granite.
+
+![Epsilon of each rock in a delta with growth faults](v10/rock-anisotropy.png)
+
+Nineteen large models are built in the app from a few settings: a shelf, a buried reef platform and minibasins on salt grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
+
+![Rock types of the five models for new energy, storage and minerals](v10/energy-earths.png)
+
+**Wells.** In the **Well panel**, *Drill 5 wells across the model* adds wells with logs, tops and a rock column.
+
+![Five wells through the CO₂ storage site](v10/well-panel-earth.png)
+
+**Many versions.** *Waves → Test many models* varies structure, faults, sand, depth, velocity and fluid of a detailed earth, ranks hundreds of versions against a target, and shows which settings the data can resolve.
+
+![Two hundred versions of a rift ranked against a hidden model](v10/many-earths.png)
+
+### Rocks and angles
+
+**Waves › Rocks and angles** makes near, mid and far stacks of a detailed earth from exact plane-wave reflection coefficients, each with its own noise. It then reads every top of a bed and shows which rock makes which amplitude.
+
+- **Crossplot:** intercept against gradient, coloured by rock. Drag a frame to see where its points lie in the section.
+- **What stands out:** the rotation χ that separates one rock best, how often its tops rank above others, and how many false finds come with it.
+- **Rocks:** mean amplitude with angle and a table for every rock.
+
+Points save as CSV and the three stacks as SEG-Y. The stacks are images of flat-layer reflections in time. They hold no offset-dependent moveout error and no illumination effects.
+
+![Intercept and gradient of every bed top, with gas sand in red, beside the section where these tops lie](v10/rocks-angles.png)
+
+### CO₂ monitoring
+
+**Survey → CO₂ monitoring** shoots a baseline and up to four later surveys over the storage site. It shows the difference sections, the delay below the plume, maps of thickness and seismic change, and how thin a layer still stands out of the noise. The table gives tonnes, years, area and NRMS. The plume has a prescribed shape that grows. Its flow is not calculated.
+
+![Baseline, later survey and difference over a CO₂ plume](v10/co2-monitoring.png)
+
+### Borehole seismic
+
+VSP, fibre (DAS), crosswell and microseismic records from the 2D elastic wave equation, on any model with depth. The well can bend to horizontal. A fault that slips radiates its own moment tensor.
+
+![Slip on a fault recorded by a fibre in a horizontal well](v10/borehole-seismic.png)
+
+
+- Every cell has Vp, Vs, density and a **rock type**, from lithology and burial depth.
+- Change structure, fault slip, sand, texture, water depth and fluids, or ask for **Another like this**.
+- Choose a 2D line or a 3D volume, up to 1,921 columns or 241 × 181 traces.
+- **Use and shoot** builds the earth, makes its image and records a wave-equation shot.
+
+The properties follow general rock-physics trends. They are not measurements of a real field.
+
+### Earth editor
+
+Draw on any earth: a layered model, a detailed one, a regional line or an imported grid. The seismic below follows while you draw.
+
+![Earth editor with a salt dome, a channel and a sill drawn into a delta](v10/earth-editor.png)
+
+- **Brush** and **Outline** put in any of 21 rocks, with the velocity and density of its depth, or make the rock faster or slower.
+- **Body** draws a salt dome, salt sheet, reef, channel, sand lens, fan, gas cloud, sill, lava flow or block.
+- **Fill a bed** changes one connected bed, for example a sand to gas above a flat contact.
+- **Push beds** bends the beds with the pointer and keeps them sharp.
+- **Change** shows the difference in the seismic, including the time shift below. Every step can be undone.
+- In 3D, the drawing reaches across the lines and closes at its ends.
+- **Use this earth** makes it the model of the project, for sections, shots, migration and training data. Open the editor with **Earth → Earth editor**.
+
+### Earth to image
+
+One press takes an earth to its finished seismic: shots with the wave equation, field noise in every shot, prestack depth migration, and a figure for a paper or a talk. Choose one earth or all of them, and they run one after the other.
+
+![Earth, shot, shot with noise, ideal section, image of clean shots and image of noisy shots](v10/earth-to-image.png)
+
+- The figure has six panels with axes in km and seconds: the earth, a shot, the shot with noise, the ideal section, and the images of the clean and noisy shots. Save it as PNG or PDF, on white or for a dark slide.
+- The table gives signal to noise in the shots and in the image, and how closely the image matches the ideal section. Save it as CSV.
+- **Save the data of every run** writes a ZIP file with shots and images in SEG-Y, the figure and the settings.
+- Open it with **Results → Earth to image**.
+
+### Rocks as bodies in 3D
+
+A detailed earth knows the rock of every cell, and the 3D view shows each rock as a body: salt, gas and oil sands, channels, reefs, hydrate, gas chimneys, basalt. They stand in the open corner in front of the sections, or alone. Each can be switched on and off.
+
+![Salt sheets and a gas sand below them in the open corner of a 3D earth](v10/earth-bodies.png)
+
+**Waves in the earth.** Run a 3D shot (**Waves → Shots, 2D and 3D**, *Use the whole model* covers the full area) and choose **Show in the 3D view**. The wavefield plays on the sections through the shot, between the rock bodies, with a time slider and *Record → Movie of the 3D waves*.
+
+![A 3D shot passing through salt sheets, with the salt and a gas sand as bodies](v10/waves-in-earth.png)
+
+The list also holds the **horizons**: the seabed and the top of every package of beds, calculated from the recipe itself and cut by its faults. Colour them by depth, thickness or amplitude, or choose **Amplitudes on a bed** to map the seismic along one or between two.
+
+![Tilted fault blocks with a faulted horizon, chalk, dolomite and basement in the open corner](v10/earth-horizons.png)
+
+The **Reservoir model** window works between these horizons: choose a package and the part of it that holds the reservoir, simulate rock types and porosity, set a gas, oil or CO₂ contact, and read volumes with P90, P50 and P10. **Put in the model** writes the rock into the earth for shots, migration and time-lapse.
+
+![Gas in the crests of fault blocks of a delta, with its map and the change it makes in the seismic](v10/reservoir-on-earth.png)
+
+**Output set** turns any of these earths into a benchmark in one file: angle stacks, AVO products, Vp, Vs, density, reflectivity, rock type, relative age and fault numbers as SEG-Y on the same samples, with exact horizons and a fault table as CSV, a reading script, and the recipe that makes the earth again.
+
+![Rock type, relative age and fault numbers of the same section in the Output set window](v10/output-set-labels.png)
+
+### Figures for papers
+
+**Results → Figure for a paper** puts any earth property, section, shot, image, 4D change and the 3D view side by side, at the width of a journal column. Choose colours, grey, wiggles or both, zoom each panel, add arrows, labels and boxes, and put all sections on one amplitude scale. The caption is drafted from the settings. Files: PNG at up to 1200 dpi with its size inside, PDF, and SVG with editable text and lines. Every result has a **Figure** button that brings its panels here.
+
+![Velocity, seismic, density and the 3D view of a delta as one figure](v10/figure.png)
+
+Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 600 m/s, or to 60 % of the median in soft ground, because they decide the grid of the whole run. **Slowest shear wave** in the wave windows sets another value, and 0 keeps the rocks as they are. **Earth to image** shoots acoustic or elastic lines, and its migration velocity can be wrong on purpose.
+
+### Movies for a talk or a post
+
+**Results › Movie for a talk or post** turns a model into a titled movie: the wave of a shot with the record that grows beside it, a sweep through a volume, the same earth from 5 Hz to high frequency, or a basin that fills. Choose a wide, square or tall picture, on white or in the colours of the screen, and save a video or a GIF.
+
+![A shot travels through a buried platform while the receivers record it](v10/movie.png)
+
+### Basin through time
+
+**Earth › Basin through time** grows an earth instead of drawing one. A river brings sediment, the floor sinks and the sea rises and falls. Over 220 steps the model lays down clinoforms, cuts valleys at low sea level, sends sand to the deep basin and lets reefs keep up with the water. Play it as a movie, read the chart of time and distance (Wheeler diagram), see the coast on a map, and look at the seismic of the result. **Use as my earth** then opens it to every survey, wave method and noise in the program. **3D block** shows the basin in space: the land and its river, a clear sea, and the layers on two cut faces. Drag to turn it, pull **Cut** to look inside, and play it through time.
+
+![A river builds a delta while the sea rises and falls](v10/delta-block.gif)
+
+**Show: Seismic** turns the section and the faces of the block into the seismic of that moment, so you see how reflections form, bend and are cut while the basin fills. Movies show it too. This view is a convolution in depth; use the basin as your earth to shoot real waves through it.
+
+![Seismic on the cut faces of a basin with moving salt](v10/seismic-through-time.png)
+
+**Salt can flow below the basin.** It is a slow liquid that leaves the places with much load, so minibasins sink, walls and stocks rise between them, and basins that touch the floor turn into turtle folds. Nothing of this is drawn.
+
+Seven starting points are ready, as a line or as a volume with a wandering river.
+
+![A basin filled over five million years, with lines of equal age and the sea level](v10/basin-through-time.png)
+
+Three of these basins, over a floor of tilted rift blocks, are also in the library of detailed earths: **Shelf grown through time**, **Reef platform buried by a delta** and **Minibasins grown on salt**. Training sets, scenarios, studies and links use them like every other earth, and their horizons are the sea floors of the past.
+
+![A reef platform buried by a delta: velocity, seismic, well and 3D view](v10/buried-platform.png)
+
+![Minibasins grown on salt as a volume, with its seismic and the salt in 3D](v10/grown-minibasins.png)
+
+Sediment moves by diffusion, fast on land and slow in deep water, and its volume is kept. Salt creeps between the floor and its cover with the cube of its thickness, and the cover bends with a stiffness that grows with its thickness. Salt that reaches the surface wears away. Every column moves up and down only, so salt sheets that overhang are not part of this model, and neither are compaction and faults that cut the growing layers.
+
+### Gravity and magnetics
+
+**Waves › Gravity and magnetics** calculates what a gravity meter, a gradiometer and a magnetometer would read over the same earth: free air or Bouguer gravity, its vertical gradient, and the anomaly of the total magnetic field for any inclination. Curves stand above the density section, and a volume gives maps. Take one rock out, such as salt or basalt, to see its share. Every rock has a susceptibility that you can change.
+
+![Gravity and magnetic curves over salt walls, with and without the salt](v10/gravity-magnetics.png)
+
+### Kind of data
+
+**Noise › Kind of data** gives a section the character of a real survey in one step: modern broadband marine, a marine line of the 1980s, shallow water, deep water below salt, ocean-bottom nodes, desert land, a mountain front, a sparker site survey, or old surveys merged. Each picture in the list is your own model. The window measures every effect on the model first, so noise and multiples come out as a share of its signal, and frequencies and tow depths follow the scale of the earth. Every setting stays open for editing in the Waves and Noise stages. **Results › Training data** can give every model a random kind of survey, so that a network does not learn one wavelet and one noise.
+
+![Your model as ten kinds of survey, with the clean section beside a marine line of the 1980s](v10/kind-of-data.png)
+
+### Noise in the shots
+
+Noise is added to every shot and then goes through the migration of the line, as it does in the field. The clean result, the noisy result and the noise alone stand side by side.
+
+![A clean shot, the same shot with noise from another vessel, swell and the ship, and the noise alone, with their frequency and dip](v10/noise-shots.png)
+
+- **Layers** at sea: swell, another survey vessel, cable jerk, depth controllers, own vessel. On land: ground roll, air wave, power line, machine on the line, wind. Everywhere: background, overlapping shots, bursts, weak or dead channels, and noise made from the content of a real section.
+- Levels are in dB against the reflections. Ready conditions run from a calm sea to an oil field.
+- **Image with this noise** adds it to all shots of a prestack line and migrates them. **Use the noisy shots** passes them to AVO, velocity analysis and SEG-Y.
+
+![Clean image, image with noise, and the noise left in the image](v10/noise-image.png)
+
+### Start, click, connect
+
+**New model** (in **File**) starts from what you want to study: a reservoir rock, a trap, or a change with time such as CO₂ storage. The pictures show the real geology of each choice. Undo brings the previous model back.
+
+![New model window with the geology of every choice](v10/new-model.png)
+
+**What is here**: click the earth model, or right-click any section. A card gives the rock, the event that made it, its velocities, density and porosity, and whether the bed is thick enough to resolve. The same point is marked on the seismic, the model and the log, in depth and in time. From the card you can:
+
+- open the event or layer that made the rock,
+- add a fault, salt dome, river sands, dunes or other geology at that point, then drag it,
+- place a well, an injector or a producer there.
+
+![One point marked on the seismic and the earth model, with the card that describes the rock](v10/what-is-here.png)
+
+**Results that follow the model.** When the model changes after a reservoir run or a field survey, the status bar says so and one click runs the reservoir again. **Run again when the model changes** does it for you. **Best positions** puts the wells in the largest connected sand, and an injector or producer can stand at a project well.
+
+### Every result in the main window
+
+When a field survey, wave-equation shots, 3D waves, a prestack line or a reservoir run is ready, it fills the seismic panel beside the earth model. Choose the shot, line, gather or date above the panel. The source and the receivers are drawn on the model.
+
+![A shot record of a faulted delta beside its earth model, with the source and receivers marked](v10/results-main.png)
+
+- **Results** in the project tree changes between the model seismic and each run.
+- **Keep** holds a copy, to compare with the next run.
+- **Settings…** opens the window of the run again.
+
+### Choose how the seismic is made
+
+The **Method** window shows each method on your line before you apply it, and lists what the section holds. **Elastic layered response** models P and S waves at any angle, with converted waves, all internal multiples and, if you choose, diffractions. Any angle method can also make intercept and gradient sections.
+
+![Method window with an elastic far-angle section and the list of what it holds](v10/method-elastic.png)
+
+**What the survey illuminates**: with the point response **From the survey**, rays decide which beds the shots and receivers can see. Shadows below salt, weak ends of the line, a platform gap and the stretch of far offsets appear in the image, and a map shows the recorded share for any dip. **Checks** compare the settings with your model and repair them with one click.
+
+![Image of a salt canopy as a streamer survey would see it, with the map of illumination and the checks](v10/method-illumination.png)
+
+**Compare methods** also runs one setting at several values, side by side.
+
+![The same salt model with four gaps in the survey](v10/method-sweep.png)
+
+### What you get, and how to use it
+
+**Output set** turns one model into a set of files on the same traces and samples: the seismic that a survey would record, sections made from it, and the true rock as the answer.
+
+![Output set with a fluid section beside the full stack, an AVO crossplot, and what each output is good for](v10/output-set.png)
+
+| Use | Files |
+|---|---|
+| Practise or teach interpretation | Pick on the full stack, check against the true horizons |
+| Test AVO and rock-fluid workflows | Near, mid and far stacks with their intercept, gradient and fluid section |
+| Test an inversion | Angle stacks in, true impedance and Vp/Vs as the answer |
+| Train machine learning | Seismic as input, layers and rock properties as labels |
+| Test migration and denoise | Unmigrated section with diffractions |
+| Compare with real data | Any stack beside your own SEG-Y line, or in a well tie |
+
+**Use in…** beside each output opens it in the other tools. **Save the set (ZIP)** writes SEG-Y files that interpretation software reads, with horizons, settings and a Python script that plots them.
+
+### Try an example
+
+Click a picture to open the model, then change anything.
+
+| | |
+|---|---|
+| [![Carbonate platform with intrusions: seismic section and velocity model](examples/carbonate-platform-with-intrusions.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=carbonate-platform-with-intrusions)<br>[Carbonate platform with intrusions](https://amham2018.github.io/SeisModel-Studio/online.html?example=carbonate-platform-with-intrusions) | [![Rivers over a faulted dome: seismic section and velocity model](examples/rivers-over-a-faulted-dome.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=rivers-over-a-faulted-dome)<br>[Rivers over a faulted dome](https://amham2018.github.io/SeisModel-Studio/online.html?example=rivers-over-a-faulted-dome) |
+| [![Deep-water fan pierced by salt: seismic section and velocity model](examples/deep-water-fan-pierced-by-salt.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=deep-water-fan-pierced-by-salt)<br>[Deep-water fan pierced by salt](https://amham2018.github.io/SeisModel-Studio/online.html?example=deep-water-fan-pierced-by-salt) | [![Delta cut by growth faults: seismic section and velocity model](examples/delta-cut-by-growth-faults.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=delta-cut-by-growth-faults)<br>[Delta cut by growth faults](https://amham2018.github.io/SeisModel-Studio/online.html?example=delta-cut-by-growth-faults) |
+| [![Salt basin with diapirs: seismic section and velocity model](examples/salt-basin-with-diapirs.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=salt-basin-with-diapirs)<br>[Salt basin with diapirs](https://amham2018.github.io/SeisModel-Studio/online.html?example=salt-basin-with-diapirs) | [![Rift basin with growth faults: seismic section and velocity model](examples/rift-basin-with-growth-faults.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=rift-basin-with-growth-faults)<br>[Rift basin with growth faults](https://amham2018.github.io/SeisModel-Studio/online.html?example=rift-basin-with-growth-faults) |
+| [![Deepwater channels and lobes: seismic section and velocity model](examples/deepwater-channels-and-lobes.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=deepwater-channels-and-lobes)<br>[Deepwater channels and lobes](https://amham2018.github.io/SeisModel-Studio/online.html?example=deepwater-channels-and-lobes) | [![Fold and thrust belt: seismic section and velocity model](examples/fold-and-thrust-belt.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=fold-and-thrust-belt)<br>[Fold and thrust belt](https://amham2018.github.io/SeisModel-Studio/online.html?example=fold-and-thrust-belt) |
+| [![Inverted half-graben: seismic section and velocity model](examples/inverted-half-graben.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=inverted-half-graben)<br>[Inverted half-graben](https://amham2018.github.io/SeisModel-Studio/online.html?example=inverted-half-graben) | [![CO₂ storage site: seismic section and velocity model](examples/co2-storage-site.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=co2-storage-site)<br>[CO₂ storage site](https://amham2018.github.io/SeisModel-Studio/online.html?example=co2-storage-site) |
+| [![Barrier coast with a gas trap: seismic section and velocity model](examples/barrier-coast-with-a-gas-trap.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=barrier-coast-with-a-gas-trap)<br>[Barrier coast with a gas trap](https://amham2018.github.io/SeisModel-Studio/online.html?example=barrier-coast-with-a-gas-trap) | [![Desert dunes sealed by salt: seismic section and velocity model](examples/desert-dunes-sealed-by-salt.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=desert-dunes-sealed-by-salt)<br>[Desert dunes sealed by salt](https://amham2018.github.io/SeisModel-Studio/online.html?example=desert-dunes-sealed-by-salt) |
+| [![Tidal estuary cut by faults: seismic section and velocity model](examples/tidal-estuary-cut-by-faults.png)](https://amham2018.github.io/SeisModel-Studio/online.html?example=tidal-estuary-cut-by-faults)<br>[Tidal estuary cut by faults](https://amham2018.github.io/SeisModel-Studio/online.html?example=tidal-estuary-cut-by-faults) | |
+
+### Share and cite
+
+**Project → Share and cite** makes:
+
+- **A link** that opens your model with all its settings. They are inside the link and are not sent to a server.
+- **A picture** of the seismic and the earth model with clean axes, for papers, slides and posts.
+- **A run report**: version, geometry, layers, events, changed settings, seed and the SHA-256 of the seismic samples.
+- **The citation** as text or BibTeX. GitHub shows it under **Cite this repository**.
+
+Models with an imported grid do not fit in a link. **Save** puts the grid inside the project file (`.seismodel`), so the file opens anywhere without the original.
+
+![Two spectrum windows drawn on the seismic section, with their spectra](v10/spectrum-windows.png)
+
+### Regional map and geology
+
+**Survey → Regional map and geology** covers 98 offshore regions.
+
+![Regional map, section along the line and geological column](v10/regional-map.png)
+
+- Map layers: water depth, sediment thickness, depth to the base of sediment and seabed slope, with contours, relief, towns, scale and a readout under the cursor. Zoom, pan, measure, save as an image.
+- Draw a line or an area. New lines are 80 km long, down the slope where that fits.
+- Every region starts with a geological column of 4 to 7 units. Edit names, rocks, shares, velocity, structure and relief, or switch it off.
+- The section below the map follows the line. Region and line facts are beside it.
+
+Seabed and base of sediment are published grids. The units between them are a simplified column for the setting with synthetic structure, not well data or a published interpretation. See [Regional Earth Modeling](regional.md).
+
+[7.2 workspace layouts and screenshots](v72/README.md)
+
+[7.1 features, screenshots and scientific limits](v71/README.md)
+
+[Explore SEG-Y volumes and screenshots](v7/README.md). Open **Modelling → SEG-Y tools → SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
+
+**[Download for Windows](https://github.com/amham2018/SeisModel-Studio/releases/latest)**: one portable `.exe`, works offline. See [details and security](../desktop/README.md).
+
+[Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
+
+### Real sections
+
+**Interpretation → Real sections** compares measured seismic with the synthetic.
+
+1. **Import SEG-Y** reads a stacked or migrated file. Keep a range of traces, or one inline or crossline of a volume, then **Add to the project**. If the line numbers or coordinates look wrong, change their header positions.
+2. Trace coordinates place the section on the model. **Set the model survey to this line** moves a 2D model to it. Without coordinates, enter the position and spacing along an inline.
+3. **Find best shift and phase**, then choose how the amplitude of the synthetic follows the real section.
+4. Read the difference. Correlation, NRMS and energy explained use the window you enter.
+
+Where the model is in depth and the section in time, or the reverse, the model velocity converts the synthetic. A matching filter absorbs wavelet errors, so use the RMS scale when you judge the wavelet. Limits: 6 million samples per project, traces of equal length, and no prestack gathers. Shared links do not include real sections.
+
+![A test line, the synthetic and their difference. The layer added to the test line is all that remains in the difference](v10/real-sections.png)
+
+The picture uses a test line made from the model, with noise, a 16 ms delay, a 40° phase rotation and one extra reflection.
+
+#### Horizons and fitted layers
+
+Open the **Horizons** tab of a real section.
+
+1. **New horizon**, then click on a reflection. Two or three picks are usually enough: the horizon follows the peak or trough between them and outwards. Put a pick on each side of a fault, close to it where another reflection happens to line up across the fault.
+2. Correct it by dragging a pick, adding one, or erasing a range. **Stop below correlation** decides how far tracking goes.
+3. **Link to nearest layers**, or choose the model layer of each horizon.
+4. **Fit linked layers to the picks** moves and bends those layers so that their times equal the picks. **New model from horizons** starts again with one layer below each horizon.
+5. Compare the synthetic, change velocities on the Earth model page, and fit again.
+
+The fit keeps layer velocities and includes the shift of the section. It uses the **Flat layers** preset and replaces relief and custom faults, since the picks already contain them. Bodies, anisotropy and velocity trends are not part of the time calculation. Gaps are bridged by a straight line. Between the lines of a 3D survey the surface is interpolated with inverse distance weights. A picked peak or trough marks a layer boundary only where the wavelet is close to zero phase.
+
+![Three horizons picked across a fault on a test line, the synthetic of the fitted layers and their difference](v10/real-horizons.png)
+
+The test line is another model of the app. The first reflection was left without a horizon, so it remains in the difference.
+
+### Wells
+
+**Interpretation → Wells** keeps the wells of the project.
+
+1. **Import LAS files** reads one or many logs, with coordinates and reference elevation when the header has them. **New well**, or a right click on a section, adds a well without a log.
+2. Paste or load the deviation survey as measured depth, inclination and azimuth. Paths use minimum curvature. Azimuth is measured from the Y axis of the map, which is grid north. Leave it blank for a vertical well.
+3. Enter tops and checkshots against measured depth in metres.
+4. **Log from earth model** records velocity, density and shear along the path. **Save log** writes it as LAS.
+5. **Tie to seismic** opens the well tie. **Save tie to the well** keeps the result.
+
+Depths on sections are vertical depths below the datum of the model. Times come from the saved tie, then the checkshots, then the earth model. Save the project to keep the wells. Shared links do not include them.
+
+![Two wells on a time section and on the earth model, with tops and a velocity log along the path](v10/wells-sections.png)
+
+![Wells window with the well list, deviation, tops and a map of the survey](v10/wells-window.png)
+
+### Move features
+
+Press **G**, or choose the four-way arrow above the sections, and drag what you see. The outline follows the pointer, and the model and the seismic update when you release it.
+
+| Feature | Seismic | Earth model | Extra handles |
+|---|---|---|---|
+| Bodies, gas, impedance body | yes | yes | width, height |
+| Faults | yes | yes | dip |
+| Events of the geological history | yes | yes | dip of a single fault |
+| Karst, diffractors (each as a group) | yes | yes | |
+| Ground roll, machine and surface noise sources | yes | no | |
+| Linear noise, noise start, fault-edge diffractions, migration smiles | yes | no | |
+
+- It works in depth and time, on inlines, crosslines and slices. On a time section the depth comes from the velocity model.
+- **Esc** cancels a drag, arrow keys move by one trace, and Undo restores. The strip above the sections lists the features and takes typed positions.
+- Features set to **Seismic effects only** have no handle on the earth model.
+- Layers are dragged with the **Select layer** tool. Noise without a position, such as random noise or swell, is changed with its seed.
+
+![Moving a salt body on the seismic and the earth model, with handles on a fault, a gas pocket and noise sources](v10/move-features.png)
+
+### Well tie
+
+**Interpretation → Well tie** (also under **Geology**) compares a well with seismic.
+
+1. Load a LAS 1.2 or 2.0 file, or use the earth model at the well. Sonic in µs/ft or µs/m, velocity in m/s, km/s or ft/s, and density in g/cm³ or kg/m³ are converted. Missing density is estimated from velocity (Gardner) and counted in the note.
+2. Choose the generated section or a SEG-Y file. A depth section is converted to time with the model velocity.
+3. Choose the wavelet: the current settings, Ricker, statistical (zero phase) or least squares from the tie.
+4. Read the correlation, search for the best shift and phase, add checkshots, or stretch the tie with tie points.
+5. **Build layers from this log** writes up to 200 layers to the layer table. They keep the travel times of the log. Undo restores the earlier model.
+
+A loaded log is drawn in orange beside the model log. Exports: time–depth table, tie and wavelet as CSV. A deviated well of the project reads the traces it passes, and without checkshots its times come from the earth model along the path. A real section of the project can replace the synthetic. Limits: normal incidence, and real data are read at the trace nearest to the well. **Add this log to the project wells** keeps a loaded log. A least-squares wavelet can fit noise, so compare its length with the tie window.
+
+![Well tie window with logs, synthetic, seismic and correlation](v10/well-tie.png)
+
+Earth layers built from the log, with the loaded log in orange beside the model log:
+
+![Earth model built from a well log](v10/model-from-log.png)
+
+The well shown is made-up demonstration data.
+
+### Spectrum
+
+**Spectrum** opens over the main window and over the wavelet, transform, effects, comparison, wave-equation, trace, 3D and well tie windows. It shows amplitude, amplitude in dB, power and phase of up to four curves at once, with peak, mean frequency, −6 and −20 dB bands, a common cursor, and CSV and PNG export. **Data** limits it to the visible area, one trace or chosen windows.
+
+To compare windows, press **S** or the spectrum button above the section and drag boxes on the seismic, up to four. Drag a box to move it, pull an edge to resize it, or type its limits. Each window is one curve in the colour of its box. In depth, each window uses the model velocity at its own centre to convert to Hz.
+
+- Amplitude is one-sided: a sine wave of amplitude A reads A. Power is a density that adds up to the mean square.
+- Depth sections are shown in cycles/km, or in Hz as f = v·k/2 with the stated velocity.
+- Phase is relative to time zero of a wavelet, and otherwise to the envelope peak or the window start. For several traces it is the phase of their average.
+
+![Spectrum window open over the well tie](v10/well-tie-spectrum.png)
+
+### Prestack line and 3D survey
+
+**Interpretation → Prestack line, 3D** models a gather for each midpoint of a line, corrects its moveout and makes near, mid and far stacks, intercept, gradient and fluid factor. Click the section to open a gather. Gathers, sections and the AVO table can be saved as SEG-Y and CSV. **Gathers from** chooses how they are made:
+
+- **Local layers**: level layers below each midpoint. Fast, without dips, diffractions and multiples.
+- **Ray-traced shots**: shots sorted to midpoints, with dips and diffractions.
+- **Wave-equation shots**: shots sorted to midpoints, with refractions, internal multiples and, with a free surface, ghosts and surface multiples.
+
+**Migration → Prestack depth migration** puts dipping beds and diffractions of the shot-based gathers back in place. Each offset is migrated on its own with a Kirchhoff sum, so the gathers keep their reflection coefficients and angles for AVO. Change the velocity, its smoothing or the steepest dip and the same shots are migrated again. A wrong velocity bends the gathers. See [method, accuracy and limits](wave-modelling.md#migration-of-the-gathers-sorted-from-shots).
+
+![Prestack depth migration of ray-traced shots over a dome: the stack, flat gathers and AVO of the reflectors](v10/prestack-migration.png)
+
+**Velocity analysis**: set **Corner** to **Velocity semblance** to see the semblance of the chosen gather, with the velocity of the model, the one used and the picked one. Click it to try a velocity on the gather. On migrated gathers, **Velocity change** shows how far the migration velocity is off along the line. **Update velocity from the gathers** builds a new velocity model from the picks and migrates the same shots again. Start with a wrong velocity, such as 92%, and bring the gathers back to flat.
+
+![Velocity analysis of gathers migrated 8% too slow: the velocity change along the line, bent gathers and the semblance with its picks](v10/velocity-analysis.png)
+
+**Whole survey** models a gather for every midpoint of a 3D model, or of a range of inlines and crosslines, from local layers. The gathers can be written to a SEG-Y file during the run, so the file can be larger than the memory. The stacks and AVO sections become volumes with inlines, crosslines, time slices and maps on a reflector.
+
+![Prestack survey: an inline of the full stack, a gather, the time map of a reflector and the intercept–gradient crossplot](v10/prestack-survey.png)
+
+![Prestack line window: full stack, a corrected gather, gathers along the line and the intercept–gradient crossplot](v10/prestack-line.png)
+
+![Midpoint gathers sorted from wave-equation shots, with diffractions in the unmigrated stack](v10/prestack-shots.png)
+
+### Windows
+
+Every function opens in a window with its controls on the left and the seismic on the right. **Seismic** and **Velocity** in the title bar show or hide the sections. In a preview, scroll to zoom, drag to move, double-click to fit, and hold **Before** to see the seismic from when the window opened. Surveys with several lines have a line slider. After processing, choose the generated or the processed section. **Dock** places the settings beside the main sections instead. **Display settings** are in a folded strip above each main section, and each preview has its own gain slider.
+
+The wavelet window and the geology builder model their unapplied settings on the displayed line. This needs the 1D convolution method, and leaves out the lateral amplitude corrections. Other methods and windows update after Apply.
+
+![Geology builder with a live seismic and velocity preview](v10/geology-window.png)
+
+**Right click** on the seismic or the earth model lists every function, with a search box. The first entries act on the point under the pointer.
+
+**View settings** is in the right-click menu of every seismic and velocity display, in every tab and window: palette, gain and polarity for seismic, palette and colour limits for velocity. The settings unfold above the display and change it at once. **Reset** brings the first look back. The menu also saves the display as a picture.
+
+![Right-click menu on the seismic section](v10/section-menu.png)
+
+All windows share one title bar. Drag it to move a window, pull the corner to resize it, or enlarge it with one click.
+
+![Effects, transform, trace, geology, source and laboratory windows](v10/windows.png)
+
+### Panels and viewing tools
+
+Drag the header of **Properties**, **Earth model** or **Seismic section** to reorder the three panels. The dotted handle also takes the arrow keys. **Workspace settings** offers the same choices, saves them as named layouts and resets them.
+
+Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-click to fit, and press M to measure. **Advanced display** holds style, palette, polarity, wiggle settings, grid and velocity overlay. The link button follows the main section. Event isolation, ray paths, survey QC and bookmarks stay with the main section, because they need the full model.
+
+### Geological history
+
+**Effects → Geology → Geological history → Open geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 23 scenarios or add any of 60 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](geology.md#geological-history).
+
+**Traps** finds where a reservoir closes, down to the spill point, and fills it with gas, oil or CO₂. **Another like this** gives a new model of the same kind of geology.
+
+![Geology builder with a glaciated shelf: tunnel valleys and push ridges, the list of events and the seismic](v10/geology-ice.png)
+
+![Traps of a faulted dome in 3D: the depth map of the reservoir with closures in green](v10/geology-traps.png)
+
+**Simulated deposition** builds beds by running the process through time: meandering rivers, a delta with sea-level cycles, a coast with barrier islands, tidal channels, climbing desert dunes, a deep-water fan, a carbonate platform that grows with light, ice sheets with tunnel valleys, or a rift lake that dries out to salt. Every bed gets facies, clay and porosity, and from them density, Vp and Vs. Faults, folds, salt, sills and fluids then act on these beds like on any other rock. See [how the simulations work](geology.md#simulated-deposition).
+
+![Rivers simulated through time in the geology builder: a depth slice of channel sands, levees and mud plugs, and the seismic of the faulted dome above them](v10/simulated-rivers.png)
+
+![A simulated carbonate platform with reefs and karst, sills and dykes below it, and its seismic, velocity and well logs](v10/simulated-carbonate.png)
+
+### From your own data to a report
+
+**Guided work** (Project) leads through five jobs step by step: tie a well, test a prospect, plan a survey, make training data, and build a model from your own data.
+
+- **Model from data** turns imported surfaces, faults and well tops into a layered 3D earth model. Surfaces can be in metres, feet or two-way time.
+- **Well panel** shows wells side by side with logs, seismic and model layers. Drag tops and flatten on any of them.
+- **Horizon tracking** follows a reflection through the synthetic or a real 3D volume from a few clicks, and gives time and amplitude maps.
+- **Real volume** puts a 3D SEG-Y survey beside the synthetic with their difference and the match of every trace. The file stays on your computer and is not stored in the project.
+- **Test many models** builds up to 1,000 versions of the geology and ranks them by their match with a real or hidden section.
+- **Can it be seen?** maps where a survey sees a target, and says why it does not elsewhere.
+- **Land surface** adds hills, valleys and a weathered layer, generated or from your elevations, with static shifts.
+- **Map and units** sets metres or feet and the coordinate system.
+- **Report** writes the model, figures, volumes and results to a PDF.
+
+See [methods and limits](geology.md#interpretation-and-planning).
+
+### Reservoir model
+
+**Modelling → Reservoir model** fills a zone between two beds with rock types, porosity and fluid. The cells follow the beds through folds and faults. Choose how much sand there is, how long and wide the bodies are and which way they run. Logs of your wells are matched exactly. No wells yet? **Drill practice wells** puts four in the project.
+
+![Reservoir model in 3D: sand, silty sand and shale between two folded beds, with the sand thickness map, a section and the variogram](v10/reservoir-model.png)
+
+**Volumes** gives the rock, pores and oil, gas or CO₂ in place, with P90, P50 and P10 from hundreds of models and the inputs that matter most.
+
+![Volumes in place of 300 models with P90, P50 and P10, the ranking of the inputs, the map of the oil column and the section with its contact](v10/reservoir-volumes.png)
+
+**Put in the model** turns the rock into velocity and density, so every modelling method shows the seismic of this reservoir. The flow window below can then produce from it. See [the method and its limits](geology.md#reservoir-model).
+
+### Reservoir and 4D seismic
+
+**Modelling → Reservoir, 4D** runs CO₂ injection, a waterflood or gas production in the rock of your own model, and shows the seismic before and after. Porosity comes from the simulated deposits, or from layers that you choose. Move **Date** to follow the plume and its 4D difference. **Make 4D volumes** models baseline and monitor for the whole survey. **Put this date in my model** lets every modelling method see it. See [the flow, the rock physics and the limits](geology.md#reservoir-and-4d).
+
+![CO₂ injected into simulated river sands: map and section of the plume, stored mass and pressure, and the baseline, monitor and difference sections](v10/reservoir-4d.png)
+
+**Detailed earths** have reservoirs too, also after changes in the Earth editor. The window lists the bodies of connected sand with their gas or oil, takes porosity from the density of the sand, places the wells, and starts at the contact that is in the model. Each date changes the fluid and the frame of the sand itself, so sections, shots, field surveys and ocean-bottom nodes all see it. **Put this date in my model** saves it as a new earth.
+
+![Gas production from a channel sand of a detailed earth, and its 4D change](v10/reservoir-detailed.png)
+
+### Field survey
+
+**Modelling → Field survey** shoots a whole survey over your model, as it would be recorded in the field: a towed streamer spread or ocean-bottom nodes at sea, or orthogonal lines on land. Shots over nodes and land receivers go past the edges of the model, for full offsets on every side. Click the map to look at any shot, and switch each part of the record on and off. **Save survey** writes every shot to SEG-Y with full geometry, and a matching file with clean reflections if you want one. See [how the records are made and their limits](forward-modelling.md#field-survey).
+
+![Land shot record with refracted waves, ground roll, near-surface delays and noise, beside the fold map and the weathered layer](v10/field-land.png)
+
+![Marine shot record with swell, ghosts and water multiples, beside the fold map of a feathered six-cable spread](v10/field-marine.png)
+
+#### Surveys before and after production
+
+Run the reservoir, choose a date and press **Shoot field surveys**. The same survey is recorded twice: over the rock before production, and at that date, with shots and receivers that miss their first places, other noise, and changed water. Look at either survey or their difference, on one record or on a stacked line, and read how far the reservoir change rises above the repeat noise. **Save survey** writes both.
+
+![Difference of two ocean-bottom node surveys on a stacked line, before and after ten years of CO₂ injection](v10/field-4d.png)
+
+### Transform processing
+
+**Processing → 3D denoise** smooths along the beds and removes random noise with nonstationary prediction (RNA), rank reduction, diffusion and non-local means. **Processing → Open transform lab** offers F-K, Tau-P, F-X, Cadzow, curvelet, reconstruction, multiple and migration tools with a live before-and-after view. They need only a few MiB beyond the volume. See [operators, memory and limits](processing.md).
+
+### Forward modelling methods
+
+**Method → Forward modelling method** offers convolution, full 1D reflectivity with all internal multiples, an adaptive point-spread method, zero-offset Kirchhoff, an acoustic exploding reflector, a one-way wave equation, and exploding reflector with migration. Sections are labelled migrated or unmigrated. See [methods, limits and measured accuracy](forward-modelling.md).
+
+The **Method window** also sets angle stacks, a migration velocity that differs from the true one, the recorded trace interval and noise before migration. **Start from** loads complete setups.
+
+**Compare methods** runs several methods on one line of the generated model.
+
+![Six modelling methods on one faulted line, with correlation, misfit and run time](v10/compare-methods.png)
+
+### Wave-equation modelling
+
+Open **Modelling → Wave equation** and choose **2D line**. Run acoustic or elastic shot gathers, with optional attenuation, and with a free or absorbing surface, or an unmigrated zero-offset section, on the selected inline. Record on fixed receivers, a moving streamer or land spread, ocean-bottom nodes, or a layout from a table or SPS files. Ray-based gathers give primaries, converted waves and diffractions without the multiples. Play the wavefield over the velocity model and export SEG-Y with source and receiver geometry. See [methods, accuracy and limits](wave-modelling.md) and [validation against SPECFEM2D and Devito](../VALIDATION.md).
+
+**Spreading → 3D, point source** gives the section the amplitudes and wave shapes of a real 3D shot. It adds up a few 2D runs, each with a little uniform fading, and needs no 3D grid. It works for acoustic and elastic waves, in isotropic, VTI and TTI models, with or without attenuation. [How it works](wave-modelling.md#point-source-from-2d-runs).
+
+![Traces over a layered dome at three offsets: a point source from six 2D runs lies on the full 3D result, a 2D line source does not](v10/point-source.png)
+
+Models can be isotropic, VTI or TTI. See [VTI and TTI models](anisotropy.md).
+
+### 3D wave equation
+
+**Modelling → Wave equation → 3D volume** runs 3D acoustic or elastic shots, one or a whole grid, or an unmigrated zero-offset volume, through the generated model, in isotropic, VTI and TTI rock. Watch the wavefield inside the model, pick record sections, receiver gathers, time slices and fold, and save SEG-Y, WebM and PNG. **Attenuation** adds Q to the rock, so high frequencies fade with distance. **Image the shots** migrates them into a 3D depth image. The GPU does the work where the browser offers one. See [accuracy and limits](wave-modelling.md#3d-wave-equation).
+
+![Wavefield of a 3D shot over a dome on three planes through the model, with record sections and a time slice](v10/wave-3d.png)
+
+![3D reverse time migration of twelve shots over a dome, with depth sections and a depth slice](v10/image-3d.png)
+
+### Scientific lab
+
+**Modelling → Scientific lab** answers six questions about the model you generated. Click a layer and see whether the survey resolves it, how its reflection changes with angle, whether gas, oil or CO₂ in it would show between two surveys, how close picked velocities come to the true ones, how well impedance is recovered, and what anisotropy does to depth. [See the guide](labs/README.md).
+
+![Fluid change in a layer of the model: section before and after gas replaces brine, and the difference](labs/lab-fluids.png)
+
+### QC guide
+
+Open Advanced tools → Advanced QC to choose an analysis. Use ? for guidance. Survey cubes and azimuth coverage require a 3D survey.
+
+In **Advanced QC**, choose a reflector or all reflectors and select **Summary JSON**. The report records model settings, sampled crosslines, ray settings, pair coverage and pick classifications for the current inline. Absolute and signed mean shifts use matched picks only. Positive shifts indicate later or deeper peaks. Sample standard deviation uses n−1 and requires at least two matches. This spread describes the selected observations, which can be spatially correlated. It does not quantify uncertainty in the mean. Missing picks leave correlation blank in CSV. Correlation measures waveform similarity and has no probability calibration. Keep the detailed CSV and project alongside the summary.
+
+1. Generate seismic. Use ↔ above the main inline to link its cursor with the Earth section. Open QC for the current inline. Select physical boundaries, extended boundaries or a comparison of both and press Recalculate. A background worker traces the selected bins and keeps the last calculation for reuse. Stop cancels a running trace or survey job.
+2. Full checks each bin. Preview uses up to 61, Adaptive up to 181 and Target up to 121 around a chosen location. Inspect the reported sample count. For dense columns the target limit retains geological boundaries first and then stronger reflectors. Reflector numbers are local. The displayed material grid uses the geological model even when rays are simplified. Large path sets require a smaller interval. Depth grids use up to 8,192 rows and 2.5 million cells.
+3. Choose a layout, comparison or custom map set. Use arrows to move the pick, M to measure, F to fit, I for illumination and P for the PSF. Click two points to measure distance, apparent dip and approximate vertical time difference. Under 2D, set display gain, stretch or three color stops. Native PNG exports the QC raster without display axes.
+4. Coverage describes accepted specular PP paths at the configured angles. Energy deficit compares transmission, absorption and divergence to ideal unit paths. Padding dependence is the fraction gained beyond the survey edge. Verify results with different angle counts and padding. For a 3D model choose a survey grid, metric and threshold, then Survey cube. This computes spatially sampled columns at actual X and Y positions. The cube keeps the maximum per depth cell, with zero for unsampled cells. Transmission energy excludes Q and divergence. The volume viewer uses scaled axes and positive amplitudes. These are diagnostic experiments, not acquisition fold maps.
+5. Select Analysis lab. Pick a target in QC and change the bin for a virtual well, five post-stack inversion experiments, effect isolation, spatial PSF convolution, point response metrics, a frequency sweep, thin-bed interference or azimuth coverage. Use Calculate after changing numeric settings. The CSV contains the plotted series. Spectra use the first 4,096 samples at most, with a Hann taper. Spatial PSFs use bounded local kernels. Point migration uses a homogeneous local diffraction sum. Inversions use synthetic reference information for calibration and do not provide independent estimates of absolute impedance. The picker assumes the nominal wavelet and modeled polarity. Correlation is a screening statistic. Shared peaks are excluded from shift statistics.
+
+### Illumination, resolution and image quality
+
+The seventh QC panel shows the fraction of requested PP ray pairs that are missing. Use the diagnostic selector for individual angles or mean transmission amplitude loss on accepted paths. Select a reflector to see its statistics and enable the optional deficiency overlay, then close QC to inspect the main 2D inline. Overlay colors always show geometric deficiency. CSV includes the requested count, missing angles and both loss measures.
+
+Choose **2D** on any map for a full-size depth section with independent palette, gain, grid and PNG export. Synthetic supports a wiggle overlay. Click a target and choose **Explore PSF** to compare the analytical response with a trial frequency and angle on fixed axes. The dashed line shows the estimated lateral half-maximum width. Trial settings do not modify seismic data.
+
+Select **3D** on any QC panel for an inline relief plot. The base spans distance and depth, with normalized values as height. Drag to orbit, scroll to zoom and use the controls for rendering, palette, relief, contrast and threshold. Each panel saves its own settings in browser storage when available. Reset view restores that panel alone. PNG exports the current plot.
+
+Choose **QC** next to **3D** after generation. QC samples the selected inline using a separate PP ray experiment. Configure angle samples, aperture and padding under Method. Use the reflector selector to isolate a target, scroll to zoom, drag to pan and export the measurements with CSV. Read Methods in the dialog for the analytical PSF assumptions and peak-picking limits. Full inline is the default. Choose Preview, Adaptive or Target for large models. See the QC guide below.
+
+Under **Effects**, source and receiver ghosts have separate switches, strengths and delays. Zero strength displays Off. In **Ghosts → Ghost timing**, choose **Water velocity and depths** to derive the source and receiver delays from gun and receiver depth below the water surface. Each delay in milliseconds is 2000 × depth in metres divided by water velocity in m/s, assuming vertical propagation. The default 1500 m/s, 18 m and 9 m reproduce 24 ms and 12 ms. This velocity applies only to ghost timing. Older projects open with manual delays.
+
+### Advanced effects and corrections
+
+Open **Effects & correction → Advanced effects & corrections** to preview a post-stack trace and its spectrum. Twenty-two operators cover marine ghosts, rough-sea ghosts, air-gun bubble, geophone response, reverberation, Q loss and dispersion, harmonic interference, periodic statics, acquisition footprint and colored noise. Apply to the volume or queue editable effect and correction stages in Processing. See the [advanced effects guide](advanced-effects.md) for assumptions, limits and examples.
+
+### Survey display and trace inspection
+
+Inline sections show crossline numbers along the horizontal axis. Crossline sections show inline numbers. Horizontal slices place crosslines across and inlines down. **Advanced display → Style** offers survey lines, local distances in metres or zero-based bin indices, plus a reference grid. The amplitude bar follows the palette and polarity. Its saturation threshold is the absolute volume peak divided by gain.
+
+**Trace QC** opens the last inspected seismic trace or the center of the current view. Enter survey line numbers and select **Inspect**. Read signed amplitudes, minimum, maximum, mean and RMS, or use **Go to peak** for the largest absolute sample. **Show in section** returns to the selected sample. CSV exports the full generated trace with survey coordinates and a zero-based sample index. Time is two-way travel time in milliseconds. These values exclude display gain, polarity changes and event isolation.
+
+Use **M** for two-point measurement. Depth views report apparent dip magnitude and slices report grid azimuth clockwise from positive Y. Search stored runs by name, geometry or sampling in **Dataset library**. Filtering affects the list only and backups still include the full project group.
+
+Choose **Wiggle** beside the seismic section title to show traces with positive fill on white. Click again to return to the previous rendering. In **Advanced display → Style**, choose the trace style, lobe fill, colors, spacing, excursion or amplitude background. Trace interval 1 draws every trace at every zoom level. Choose **Spread traces** to zoom horizontally, or set an interval greater than 1 to deliberately skip traces. Horizontal slices use amplitude colors.
+
+**Workspace settings → Error popups** switches shared status error notifications on or off on this device. Errors remain in the status bar when popups are off.
+
+Under Geology, use Geological history, Features, Faults & texture or Body editor. Select ? beside a panel for guidance.
+
+Select **3D** above the seismic plot to orbit the generated survey. Use **Sections** for movable planes or **Volume** for a WebGL 2 preview. The display uses scaled axes and the selected offset. The GPU preview uses a bounded 8-bit texture and a temporary CPU staging buffer of the same size. The original volume must fit in memory. Closing the viewer releases the caches.
+
+Open **Help** (F1) for searchable equations and short method notes. Filter by topic without leaving the model. The reference works offline.
+
+The current release builds on **v6.0 Regional Earth Modeling**, which adds geographic survey selection, public Dutch North Sea bathymetry, a stratigraphic horizon catalogue, interval velocities and model provenance, with a refreshed workstation design, display-resolution plots and faster startup. See [Regional Earth Modeling](regional.md) and the [changelog](../CHANGELOG.md).
+
+<img src="../logo.svg" alt="SeisModel Studio logo" width="128">
+
+**[Launch SeisModel Studio — Live website](https://amham2018.github.io/SeisModel-Studio/)**
+
+[Seismic Explorers](https://amham2018.github.io/SeisModel-Studio/explorers/) · [Design Toolkit](https://amham2018.github.io/SeisModel-Studio/design-toolkit/) · [Layout Editor](https://amham2018.github.io/SeisModel-Studio/layout-editor/)
+
+Browser-based 2D/3D synthetic seismic modeling and visualization.
+
+### Post-stack migrated synthetics
+
+In **Method → Forward modelling method**, choose **Convolution** (default), **Ray tracing**, **Eikonal · fast sweeping**, **Eikonal · fast marching** or **Dijkstra · shortest paths** and regenerate. All five produce one trace per bin in depth or vertical two-way time.
+
+Ray paths appear on the inline section after generation. Click the section to move the yellow pick to the nearest interface. Orange lines lead to sources and teal lines to receivers. Coincident paths overlap. Use **Show rays on inline section** to hide them. Zoom and pan preserve the pick. **Inspect ray paths** includes the padded area and geometric times before elastic filtering.
+
+The three grid methods calculate first arrivals from surface stations. Choose a method according to the path representation you need.
+
+| Solver | Travel-time calculation | Displayed paths |
+| --- | --- | --- |
+| Eikonal · fast sweeping | Alternating directional sweeps until the upwind solution converges | Backtracked travel-time gradients |
+| Eikonal · fast marching | A priority queue accepts the earliest trial node using the same upwind equation | Backtracked travel-time gradients |
+| Dijkstra · shortest paths | Minimum integrated slowness on a 16-neighbour graph | Predecessor chains through grid nodes |
+
+Fast sweeping and fast marching should agree closely. Dijkstra restricts ray directions to graph edges, so angular bias and small kinks are expected. Times between nodes use bilinear interpolation. The path display connects the reflector to the closest graph node.
+
+Enable **Show source wavefronts** to see one-way travel-time contours from the source of the widest displayed pair. Select a 50, 100, 200 or 500 ms interval. Click another reflector to update the paths and contours. In a time section, the vertical axis remains migrated two-way time.
+
+All three grid solvers use independent 2D inline models in 3D surveys. They match sampled angles with available stations and try a nearby receiver if the closest pair exceeds the aperture or critical angle. The stack uses two-leg times for Q and divergence and cosine-squared angular mismatch weighting. These first-arrival estimates exclude focusing and transmission losses. Finer grids and closer stations improve resolution at increased cost. Each worker limits the grid to six million station-cell combinations.
+
+Run `node tests/eikonal.mjs` to check the grid solvers and `node tests/ray-browser.mjs` with Playwright to check overlays and worker output.
+
+All five methods work in VTI and TTI models. Rays then follow the group velocity, and the grid solvers use an upwind update that finds the direction of energy in each quadrant. See [VTI and TTI models](anisotropy.md).
+
+For **Ray tracing**, each reflector point launches reciprocal PP source and receiver rays at equal angles about its normal. Each leg intersects sampled horizons along its path, bends by Snell’s law and accumulates travel time and acoustic transmission. The acoustic or elastic PP coefficient is evaluated at the sampled angle. The generator applies travel-time-dependent attenuation and divergence, projects the wavelet onto the vertical axis and averages accepted contributions at the reflector depth or vertical two-way time. This models an ideally migrated stack directly.
+
+- Start with five angles from 0° to 25°. One sample gives the zero-offset normal ray. In 3D, azimuth selects a tangent direction measured from survey X.
+- Padding extends edge columns by 1,500 m on either side. Use zero for strict survey boundaries. The offset limit is horizontal source–receiver distance. Zero allows all offsets.
+- Open **Inspect ray paths**, choose X and target depth, and trace the closest reflector on the selected inline. The plot projects paths onto X and depth. The readout shows geometrically accepted pairs, offset and two-leg time before elastic filtering. Critical or out-of-aperture paths can leave gaps.
+
+The solver follows direct transmitted legs through ordered interfaces. It uses one-sided slopes at sharp throws and horizontal local cuts for additional bodies. Imported grids use refracting voxel faces and horizontal reflection targets. It omits turning rays, multipath searches, diffraction and caustic focusing. PS and multiples retain the existing approximations. Use the browser engine for this mode. Dense grids and larger angle counts increase runtime.
+
+Run `node tests/image-rays.mjs` for analytical checks.
+
+Created by Ameur Hamdane · All rights reserved
+
+**Release history:** See the [changelog](../CHANGELOG.md) for the current patch and earlier releases. See [validation history](history/TEST-RESULTS.md) and [development roadmap](history/ROADMAP.md).
+
+## Developer build and validation
+
+Edit the ordered source fragments under `src/`, then run `node scripts/build.mjs` (Node 22). CI verifies byte equality using `node scripts/build.mjs --check`. See [architecture and release gates](history/PHASE4-ARCHITECTURE.md), [release notes](history/RELEASE-v4.5.md), and [CI results](history/CI-RESULTS.md).
+
+## Run
+
+Open [SeisModel Studio](https://amham2018.github.io/SeisModel-Studio/) in a modern browser. The application is self-contained; no build, backend, external JavaScript libraries or numerical dataset downloads are needed for modeling. A browser must support Blob-backed Web Workers for parallel generation. Single-thread mode is available.
+
+## Features
+
+- Opt-in experimental persistent WebGPU DEM with bounded spatial hash-grid contact search and short-run CPU parity. See [GPU DEM methods](history/V4.8.3-GPU-DEM.md).
+
+- CPU-worker particle mechanics and exact spatial-index rasterization; see [v4.8.3 methods](history/V4.8.2-WORKERS.md).
+
+- Experimental translational disk DEM, contact friction, tensile bond failure, particle export/import and nearest-neighbor structural rasterization. See [particle mechanics methods](history/V4.8-DEM.md).
+
+- Independent structural geology workspace: kinematic fault/fold proxies, grid import, linked well logs and depth convolution / lateral PSF approximation. See [structural methods and limitations](history/V4.7-STRUCTURAL.md).
+
+- Prestack PP and PS angle and offset gathers for every earth model, with SEG-Y export, two-term PP AVA fitting and mixed-saturation fluid substitution; see [v4.6 scientific scope](history/V4.6-SCIENCE.md).
+
+- 88 geological presets and custom structural styles; editable properties and reference links.
+- Post-stack idealized seismic images in time or depth; physical survey geometry and rotated XY coordinates.
+- Ricker, generalized Ricker, Ormsby, Butterworth, Klauder, Morlet, Berlage, Küpper, air-gun, Gaussian derivative and custom wavelets, with minimum-phase conversion and phase rotation.
+- Far-field signature: source and receiver ghosts, bubble, arrays, sensor response and recording filter, with a setup window and preview.
+- Adjustable attenuation, noise, multiples, ghosts, converted-wave and migration-artifact proxies, lateral amplitude imbalance and surface-consistent amplitude compensation proxy.
+- Live modeling, configurable CPU Web Workers, seismic and velocity palettes, zoom/pan and inline/crossline/time or depth slices.
+- Seismic, interval velocity, density and impedance SEG-Y, NumPy and Parquet exports; seismic + velocity ZIP, SU, RSF, raw samples, QC/geometry exports and saved projects.
+- Independent material-body editor, external velocity grid import, seismic attributes, QC plots, batch training-data generation and numerical self-test controls.
+- Processing and rock physics laboratories, 4D time-lapse, uncertainty ensembles, interpretation, project snapshots and 89 categorized advanced attributes with RGB spectral decomposition and batch exports. These remain experimental; see [the tutorial](tutorial.md) and [attribute methods](attributes.md).
+
+## GitHub Pages
+
+The application is published from `main` at [the live website](https://amham2018.github.io/SeisModel-Studio/). Updates automatically trigger GitHub Pages deployment. The `.nojekyll` file bypasses Jekyll processing.
+
+## Model assumptions and limitations
+
+The Analogue Models tab contains procedural geology. The Grid-Based Models tab includes published benchmark grids. The convolutional engine does not perform actual wave-equation propagation or numerical migration. Noise, attenuation, and correction algorithms are approximations; Surface-consistent amplitude compensation estimates smooth spatial log-RMS gains from post-stack traces; it is not a prestack source/receiver decomposition. The application uses a selectable estimated memory budget, with browser allocation limits and SEG-Y Rev 1 restrictions also applying. ZIP export uses conventional ZIP (not ZIP64); do not rely on combined ZIP for archives near or above 4 GiB. Use individual exports when practical. A bounded 400-trace depth fixture and oversized-allocation rejection are tested; multi-GiB performance scaling remains unverified. SEG-Y depth sampling is encoded using a millimetre convention; verify the importer and units in your seismic processing system. Time-domain seismic is paired with depth-domain interval velocity.
+
+## References
+
+Published model and dataset links appear in the application. See [SEG Open Data](https://wiki.seg.org/wiki/Open_data), [SEAM Open Data](https://seg.org/seam/open-data/), and [OpenFWI datasets](https://openfwi-lanl.github.io/docs/data.html). External benchmark datasets retain their own licenses.
+
+### Published benchmark grids
+
+In **Earth model → Grid-Based Models**, select a benchmark and click **Load benchmark grid**. The hosted app includes the compressed Vp data. Loading sets the survey geometry to the grid’s extent and horizontal spacing. The synthetic output starts at 10 m depth sampling and the velocity grid keeps its listed sample interval. A saved Studio project records the selected bundled benchmark so it can reopen the same grid without embedding the volume in the project JSON. External NPY and raw float32 imports are available in the same panel.
+
+| Benchmark | Grid (X × Y × depth) | Spacing | Source |
+|---|---:|---|---|
+| Marmousi2 | 1701 × 1 × 351 | 10 m X, 10 m depth | Allied Geophysical Laboratories, University of Houston. Martin, Wiley, and Marfurt (2006), [Marmousi2: An elastic upgrade for Marmousi](https://doi.org/10.1190/1.2172306). [Madagascar Vp SEG-Y](https://ahay.org/data/marm2/vp_marmousi-ii.segy), [SEG distribution and terms](https://zenodo.org/records/23469300). |
+| SEG/EAGE 3D Salt | 136 × 136 × 70 | 100 m X/Y, 60 m depth | Aminzadeh, Brac, and Kunz (1997), SEG/EAGE 3-D Modeling Series No. 1. [SEG distribution and terms](https://zenodo.org/records/23469308). |
+| SEG/EAGE 3D Overthrust | 101 × 101 × 94 | 200 m X/Y, 50 m depth | Aminzadeh, Brac, and Kunz (1997), SEG/EAGE 3-D Modeling Series No. 1. [SEG distribution and terms](https://zenodo.org/records/23469292). |
+| Bay of Plenty, New Zealand | 228 × 1 × 178 | 720 m X, 180 m depth | Andrew Gase, [Bay of Plenty P-wave model](https://zenodo.org/records/5224617), from Gase et al. (2019), [Seismic Evidence of Magmatic Rifting](https://doi.org/10.1029/2019GL085269). |
+| Los Angeles Basin (Chrono-MUSCAL crop) | 59 × 48 × 51 | ≈462 m X, ≈556 m Y, 40 m depth | Te-Yang Yeh, Kim Olsen, and Monica Kohler, [Chronostratigraphic Seismic Basin Models of the Los Angeles Basin](https://zenodo.org/records/23029069). |
+| BP 2004 velocity benchmark | 1799 × 1 × 956 | 37.5 m X, 12.5 m depth | Provided courtesy of BP and Frederic Billette. Billette and Brandsberg-Dahl (2005), The 2004 BP velocity benchmark, 67th EAGE Conference, B035. [Distribution and terms](https://zenodo.org/records/23469290). BP terms, not CC BY. |
+| Marmousi2 VTI | 1301 × 1 × 351 | 10 m X and depth | wavetomo, [VTIAcousticModeling](https://zenodo.org/records/16753397), derived from Marmousi2. Includes published density, epsilon and delta. |
+| Marmousi2 (5 m) | 3401 × 1 × 701 | 5 m X and depth | As Marmousi2, from the [SEG distribution](https://zenodo.org/records/23469300). |
+| SEG/EAGE Salt sections — Y = 5640 and 7200 m, X = 4800 and 7660 m | 676 × 1 × 210 each | 20 m horizontal and depth | As SEG/EAGE 3D Salt. |
+| SEG/EAGE Overthrust sections — Y = 5000 and 15000 m, X = 5000 and 10000 m | 801 × 1 × 187 each | 25 m horizontal and depth | As SEG/EAGE 3D Overthrust. |
+| Beaufort Sea mud volcano (field FWI) | 1001 × 1 × 121 | 12.5 m X and depth | Jaehoon Cho and Woodon Jeong, [Processed Seismic Imaging Data Along the MCS05 Profile Across Submarine Mud Volcano MV420](https://zenodo.org/records/22249405). |
+| Los Humeros geothermal field, Mexico | 61 × 69 × 25 | 250 m X, Y and depth | Gualtiero Böhm, Erika Barison and Flavio Poletto, [P-S waves 3D velocity model of Los Humeros area](https://zenodo.org/records/3826681). Elevations above 3,000 m are omitted. |
+| Hikurangi margin, New Zealand | 1168 × 1 × 357 | 180 m X, 90 m depth | Andrew Gase, [2D P-wave velocity model of the northern Hikurangi margin](https://zenodo.org/records/5744981), from Gase et al. (2021), JGR Solid Earth 126(5), e2020JB021176. |
+| Multiparameter FWI Fault | 600 × 1 × 265 | 20 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
+| Multiparameter FWI Overthrust (2D) | 801 × 1 × 187 | 25 m X and depth | J. P. S. de Santana and Universidade Federal da Bahia, [Synthetic dataset for multiparameter full-waveform inversion](https://zenodo.org/records/23126067). |
+| GeoFWI — 60 published 2D realizations | 100 × 1 × 100 each | 10 m X and depth | Chao Li, Yiran Shen, Sergey Fomel, Umair bin Waheed, Alexandros Savvaidis, and Yangkang Chen, [GeoFWI benchmark dataset](https://zenodo.org/records/24061019). The three catalog groups cover folded layers, faults, and salt bodies. |
+
+The collection includes synthetic benchmarks and velocity models derived from field data. Studio rounds published Vp to the nearest m/s, stores gzip-compressed unsigned 16-bit deltas along X, and uses constant density unless the source publishes it. Marmousi2 includes published density and S-wave velocity, BP 2004 density and Los Humeros S-wave velocity, rounded to 1 kg/m³ and 1 m/s. Marmousi2 VTI includes density, epsilon and delta, with the last two rounded to 0.0001. The compact Salt grid ends 40 m above the last original sample. Bay of Plenty selects the nearest published nodes on a uniform local section, with its top corresponding to −2,000 m on the source depth axis. Los Angeles uses a complete crop from 33.72° to 33.955° N, 118.2725° to 117.9825° W, and 0 to 2 km depth. Its local horizontal spacings approximate the geographic spacing near the crop centre. FWI Fault keeps every second node on both axes. FWI Overthrust retains the published 2D sampling.
+
+The GeoFWI collection contains two original realizations from each combination of structure family and layer count (2–11 layers). Studio takes the samples one-third and two-thirds of the way through each publisher-defined category, uses the 10 m spacing in the publisher's forward-modelling example, and retains the full 100 × 100 sampling. Each catalog entry gives its zero-based index in the source `geofwi.npy`.
+
+To regenerate the grids, run `python scripts/prepare-benchmark-grids.py MODEL FILE` with NumPy installed. The script checks each input against its recorded SHA-256.
+
+| MODEL | Source FILE |
+|---|---|
+| `marmousi2` | `vp_marmousi-ii.segy` |
+| `salt` | `Salt_Model_3D.tar.gz` |
+| `overthrust` | `Overthrust_3D_CD1.tar.gz` |
+| `bay-of-plenty` | `Vp_BOP.dat` |
+| `los-angeles` | `model_ChronoVsMUSCALGP3.nc` (also requires h5py) |
+| `fwi-fault` | `true_fault_vp.bin` |
+| `fwi-overthrust` | `true_over_model-vp.bin` |
+| `geofwi` | `geofwi.zip` |
+| `bp-2004` | `vel_z6.25m_x12.5m_exact.segy.gz` |
+| `hikurangi` | `Vp_model_Line1Hik.dat` |
+| `salt-sections` | `Salt_Model_3D.tar.gz` |
+| `overthrust-sections` | `Overthrust_3D_CD1.tar.gz` |
+| `marmousi2-5m` | `elastic-marmousi-model.tar.gz` |
+| `beaufort` | `MCS05_final_FWI_velocity.npy` |
+| `los-humeros` | `OGS_seismo_model_P_S_LosHumeros.csv` |
+| `marmousi2-elastic` | `elastic-marmousi-model.tar.gz` |
+| `bp-2004-density` | `density_z6.25m_x12.5m.segy.gz` |
+| `los-humeros-vs` | `OGS_seismo_model_P_S_LosHumeros.csv` |
+
+The BP 2004 model comes with its own terms. The app includes BP’s documentation and a record of changes, and asks each user to accept the terms once before loading. Projects that use this grid ask for the same acceptance on another computer. If you pass the data on, include `src/data/bp-2004-terms.txt`.
+
+#### Models that are not included
+
+| Model | Reason | What to do |
+|---|---|---|
+| Sigsbee 2A, Hess VTI, SEAM, F3 Netherlands | No redistribution licence compatible with this app was found | Obtain the velocity model from its owner. Import SEG-Y or NPY under **Grid-Based Models → Import velocity grid**, with epsilon, delta and dip if available |
+| BP 2007 TTI | Its terms require users to indemnify BP | [Download it](https://zenodo.org/records/23475636) under those terms and import `Vp_Model.sgy` |
+| OpenFWI, Kimberlina CO2 | CC BY-NC-SA 4.0 does not allow commercial use | Use the 60 bundled GeoFWI grids, or import your own copy as NPY |
+
+SEG-Y import reads big-endian, fixed-length IBM or IEEE float files with depth samples. Regular inline and crossline numbers make a 3D grid. Other files become one 2D section. The depth interval comes from the header interval ÷ 1000, and trace spacing comes from CDP or source coordinates if they are even. The status line shows the values used. Output sampling is refined where the wavelet needs it, as for the published grids. Choose **Feet** for models in feet and ft/s.
+
+The other models are licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/). The license permits copying and redistribution in any medium or format, and remixing, transforming, and building upon the material for any purpose, including commercially. The license contains the terms and disclaimer of warranties. Keep the license, source attribution, and modification notice with redistributed data.
+
+### Expanded model library
+
+The original 26 choices are retained. The 24 additions are grouped as follows:
+
+- **Structural geology:** Horst and graben, Thrust and duplex, Angular unconformity, Flower structures.
+- **Depositional environments:** Deltaic clinoforms, Turbidite channels and fans, Carbonate reefs, Mass transport deposits, Thin-bed wedge.
+- **Complex overburden:** Complex salt canopy, Volcanic basalt and intrusions, Shallow gas complex, Complex karst system, Complex near surface.
+- **Regional analogues:** Arabian Gulf, Red Sea, East Mediterranean, West Africa, Caspian Sea, Gulf of Mexico Shelf, Norwegian Sea, Algeria / Sahara, Canadian foothills, Permian Basin.
+
+Version 9.1.0 adds 18 models with their own Vp, Vs and density for every layer. Beds can pinch out, end against salt or be cut by erosion:
+
+- **More regional analogues:** Zagros fold belt, Southern North Sea Zechstein, Niger Delta, Nile Delta, NW Shelf Australia, Barents Sea, Accretionary prism, Pre-Caspian platform, Vaca Muerta clinoforms, Michigan pinnacle reefs, Upper Rhine Graben, Cuu Long basement high.
+- **Crustal settings:** Oceanic crust and Moho, Buried impact crater.
+- **Energy transition and near surface:** Sleipner CO2 plume, Oil sands point bars, Offshore wind site, Permafrost and taliks. These set finer sampling and a higher frequency.
+
+Depths, shapes and properties are illustrative values, not measurements from the named areas. Each interface has one depth per location, so overhanging salt and repeated thrust sheets are not represented. The Vp/Vs control does not change these models. The offline runner does not support them.
+
+The new presets are original procedural approximations using stratigraphic interfaces and material contrasts; they are not imported benchmark grids or detailed field reconstructions. Several regional models reuse a structural family with different parameters. Unconformities, salt bodies and other complex geometries are simplified by the ordered-layer representation. Additional user-controlled geological bodies can be superimposed.
+
+General geological context (not numerical model sources): [USGS Energy Resources](https://www.usgs.gov/programs/energy-resources-program), [USGS Coastal and Marine Hazards and Resources](https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program), [USGS Volcano Hazards](https://www.usgs.gov/programs/volcano-hazards-program), and [USGS Water Resources](https://www.usgs.gov/mission-areas/water-resources). Existing benchmark references are retained.
+
+## Geological effects and earth properties
+
+Choose **Seismic effects only**, **Geological bodies only**, or **Geological bodies + residual effects** in the Earth model tab. Feature strengths default to zero; new sessions default to geological bodies. Older project files without a mode retain seismic-only behavior.
+
+- Diffractors: seeded inclusions with radius and relative Vp/density contrasts.
+- Gas: low-velocity, low-density reservoir lenses and optional chimney height.
+- Karst: seeded irregular cavities with selectable absolute Vp/density and collapse relief.
+- Strong impedance: lenses with polarity, thickness and relative material contrasts.
+
+The same piecewise material columns determine depth-domain Vp (m/s), density (g/cm3), impedance (MRayl), normal-incidence reflection coefficients and vertical two-way travel time. In the earth model viewer select a property; in Export select its individual SEG-Y file. The original seismic + velocity ZIP remains available. Overlapping bodies are applied in diffractor, gas, karst, impedance order. Contrasts are bounded to positive material properties; the absolute karst target saturates at 100% strength.
+
+These are idealized convolutional bodies, not finite-difference, ray-tracing or full-wave simulations. Residual diffraction and scattering remain analytic proxies; gas shadow is an optional amplitude proxy, and extra gas time pull-down applies only to seismic-only mode. Sampling can miss bodies thinner than the export grid interval. Numerical and browser validation of these new features is pending.
+
+### Vertical reflection benchmark
+
+To reproduce the layered example in `tests/browser.mjs`, use 150 m of water at 1500 m/s above flat sediment layers. Start the sediment at 2000 m/s and 2 g/cm³. Each row gives the properties immediately **below** the interface.
+
+| Depth below seabed (m) | Vp (m/s) | Density (g/cm³) | Two-way time from surface (s) | Pressure reflection coefficient |
+|---:|---:|---:|---:|---:|
+| 200 | 2000 | 2.5 | 0.40 | +1/9 |
+| 500 | 2500 | 2.0 | 0.70 | 0 |
+| 750 | 2000 | 1.5 | 0.90 | −1/4 |
+
+Sum twice each interval thickness divided by its velocity, including 0.20 s through water. For acoustic impedance Z = ρVp, the normal-incidence coefficient is (Z₂ − Z₁)/(Z₂ + Z₁). The first boundary reflects because density changes. The second has equal impedance on both sides despite a velocity change, so its primary reflection vanishes. These values describe events before wavelet convolution, attenuation or noise. The browser suite also checks time-weighted RMS velocity, the regional event calculation and a separate constant-density velocity grid.
+
+## NumPy and Parquet exports
+
+SEG-Y textual headers and Parquet metadata identify the exporting SeisModel Studio release. Synthetic seismic exports also record the configured model method, random seed, wavelet and frequency in Hz. These settings describe the model configuration. They do not measure the output spectrum or capture the complete processing history. Keep the project JSON, source grids and processing recipe alongside the data for reproducibility.
+
+For zero-offset SEG-Y exports, source, receiver and ensemble (CDP) coordinates coincide. The writer rounds each coordinate to the nearest centimetre and stores a scalar of −100 in trace header bytes 71–72. Divide raw X and Y integers by 100 to recover metres. If your reader already applies the scalar, use its coordinates directly. The maximum rounding error is 5 mm per axis. Confirm the survey coordinate reference system separately before overlaying external maps.
+
+In Export & project, choose seismic, interval velocity, density or acoustic impedance and select NumPy (.npy) or Apache Parquet (.parquet). NumPy stores little-endian float32 arrays in C order, with shape `(nx, ns)` for 2D and `(ny, nx, ns)` for 3D (inline, crossline, sample). NumPy does not embed survey metadata; retain the project JSON or geometry CSV. Parquet stores one row per sample with inline, crossline, X/Y metres, zero-based sample index, depth metres or time seconds, and the selected float32 property. File metadata includes geometry, dimensions and units. Parquet uses uncompressed PLAIN pages and can require substantially more memory and disk space than NPY or SEG-Y. The writers are self-contained. The browser regression suite exports a synthetic 2D time line and 3D time and depth volumes for independent NumPy and PyArrow checks. Parquet retains the inline axis (length one for 2D) in its shape metadata. Property exports use depth in metres even when the seismic model uses time. Separate tests check velocity (m/s), density (g/cm³) and acoustic impedance (MRayl) against a flat 2D water–sediment boundary and a 3D imported velocity grid. With these units, impedance equals velocity × density / 1000.
+
+## Quick start
+
+1. **Survey geometry:** choose 2D or 3D, lengths, bin sizes, line numbering, origin and azimuth (clockwise from north).
+2. **Earth model:** choose one of 50 model choices or edit custom layers. Expand Geological effects or Geological body editor to add material contrasts.
+3. **Method and Wavelet:** select depth/time output, sample interval and wavelet.
+4. **Effects & correction:** optionally introduce propagation proxies, noise and lateral amplitude distortion. Advanced spatial effects default to zero.
+5. **Generate:** use live updates or Regenerate now, and select the CPU worker count.
+6. **Export & project:** select the desired property and file format.
+7. **R&D tools:** import external Vp, compute attributes/QC, generate paired ML data or run performance checks. Use the main inline, crossline and time/depth slice controls.
+
+## Viewers and independent bodies
+
+Earth properties are Vp in m/s, density in g/cm³ and acoustic impedance in MRayl. The default velocity color scale is **1500–5500 m/s**. Density defaults to 0.1–3.5 g/cm³ and impedance to 0–25 MRayl. Each property has independent editable color limits and reset controls; these limits do not modify data.
+
+Under Earth model → Geological body editor, define an ellipsoid or rectangular body with center X/Y/depth, lateral radii, half thickness, Vp, density, rotation and category. X and Y are local survey distances, not absolute map coordinates. Pick a center on the earth canvas or enter coordinates, then Add body or Update selected. Bodies are clipped to the sediment column and later bodies take precedence where they overlap. Category is a descriptive label, not an automatic material preset. Custom bodies are saved in project JSON; imported grids are session-only and override procedural material properties. Polygon drawing and drag/resize handles are not implemented.
+
+The standalone projected 3D orthogonal slice viewer has been removed; standard 3D generation and inline, crossline and horizontal slice navigation remain available.
+
+## Advanced spatial effects
+
+| Control | Interpretation |
+|---|---|
+| Spatial Q variation | Lateral modulation of nonzero Q attenuation |
+| Spatial bandwidth variation | Lateral modulation of wavelet bandwidth |
+| Wavelet phase rotation | Windowed Hilbert-transform approximation |
+| Acquisition footprint | Periodic amplitude modulation |
+| Missing inlines / crosslines | Periodic zero-filled traces (0 disables) |
+| Low-frequency noise | Analytic 2 Hz contribution |
+| Local time shift | Smooth lateral shift in milliseconds |
+| Directional illumination | Analytic amplitude modulation, not anisotropic propagation |
+| Local polarity reversal | Spatially controlled sign reversal |
+
+These effects are post-stack proxies, not simulations of acquisition or wave-equation propagation. Phase rotation is applied to the synthesized trace before the added low-frequency noise and final gain controls.
+
+## R&D tools
+
+### External velocity import
+
+Supported inputs: C-order float32 NPY with shape `(nx, nz)` or `(ny, nx, nz)`, and little-endian raw float32 with dimensions inferred from the current survey bins and file length. Specify depth interval in metres and a positive constant density. The importer sets depth-domain geometry and zero water depth; imported Vp overrides procedural earth material. Keep the source file separately because project JSON does not embed the grid. SEG-Y, Parquet, RSF and CSV/XYZ **import** are not implemented.
+
+### Attributes and QC
+
+Basic attribute exports record units in Parquet metadata and SEG-Y text headers. Basic phase uses radians, while Advanced Attributes phase uses degrees. Instantaneous frequency is especially sensitive to weak amplitudes and trace edges. The first basic frequency sample is a zero placeholder.
+
+Compute envelope, instantaneous phase (radians), instantaneous frequency (Hz in time or cycles/m in depth), sweetness, local RMS, local variance, adjacent-trace similarity or current-minus-clean difference. Analytic attributes use a short windowed Hilbert approximation; local statistics use an 11-sample window truncated at edges. Similarity is normalized adjacent-trace correlation, not a full 3D coherence algorithm. Attribute NPY, SEG-Y and Parquet exporters are available; verify metadata and scaling in independent readers.
+
+QC plots show amplitude histogram, a central-trace amplitude spectrum and current/clean trace comparison. The reported reference-to-difference energy ratio includes all enabled effects, not just random noise. Phase spectrum, F-K spectrum, spatial RMS/SNR maps, dip/azimuth, curvature and spectral decomposition remain future work.
+
+### Advanced seismic display
+
+Open **Seismic section → Advanced display**. **Style** switches the main plot between **Amplitude**, **Wiggle**, **2D relief**, and **3D relief**. Select an inline or crossline for wiggle or relief. Map slices use amplitude. The panel can be closed while the selected view stays on screen. **Zoom** adjusts the current view, **Velocity** overlays interval velocity on a flat section, and **Events** isolates modeled components or inspects a bin.
+
+Both relief views use the optional **Depth or time interval**. In **2D relief**, **Relief strength** controls the embossing. The embossed display uses signed amplitude for the surface color and luminance, with upper-left lighting and short cast shadows from the pseudo-relief surface. One smooth display gain curve per section keeps weaker reflectors visible through depth and preserves relative amplitudes across traces at each depth. The shadow calculation looks toward the light across nearby samples of the derived relief surface. Section envelope percentiles set the noise gate. The renderer averages nearby slopes only when they agree, which helps keep reflector crests continuous across traces while retaining abrupt changes. The surface is derived from the Hilbert transform of the analytic envelope. Enter interval bounds in metres or milliseconds. Leave the bounds blank for the full section. The setting affects the viewer and section PNG. Numerical exports retain the seismic amplitudes.
+
+In **3D relief**, **Event height** sets the apparent height of reflector crests from 0× (flat) to 4×. At 1× the surface uses the reference height. The default is 2×. Drag or use the arrow keys to rotate. Scroll over a reflector to zoom around that point, or use + or − to zoom around the center. Double-click the surface to reset the camera. Under **Zoom**, turn off **Zoom at pointer with mouse wheel** to scroll the page over the display. The surface height represents the display attribute. **2D relief** provides labeled depth or time axes for interpretation. Section PNG export always captures the flat section. Browsers without WebGL2 automatically use 2D relief.
+
+### Fault gallery
+
+**Geology → Fault gallery** draws one random example of nine fault types as a section, a depth slice and a cube. **Faults in red** shows or hides the labels, **New examples** draws others, and **Save image** writes one picture. **Use in my model** puts the events on flat layers at the scale of the current survey, ready to edit in the geology builder. The pictures use normal-incidence reflectivity with a short wavelet.
+
+![Fault gallery with nine fault types, each as a section, a depth slice and a cube with the faults in red](v10/fault-gallery.png)
+
+![Prestack offset gather beside a salt diapir, with its settings docked at the side](v10/prestack-salt.png)
+
+The tectonic inversion example after **Use in my model**: the beds that filled the rift lie against the fault, and a fold sits over its tip.
+
+![Seismic section and velocity model of an inverted normal fault in the main window](v10/tectonic-inversion.png)
+
+### ML dataset generation
+
+**Project → Training data** makes 1–1000 models with their seismic and the true answer for every sample.
+
+The models can be **detailed earths**: salt sheets, salt walls, deltas, channels, reefs, rifts, thrust belts, volcanic margins, shelves and subduction margins, each with its own shape, faults, sand, water depth and place along the line. The generator writes the labels itself: fault planes, package of beds, relative age, rock and fluid.
+
+![Six detailed earths with the relative age of every sample drawn over the seismic](v10/training-earths.png)
+
+![Training data window with six examples from different geological scenarios and the rock class drawn over the seismic](v10/training-data.png)
+
+1. Choose a **goal**, such as rock and salt, gas, impedance, velocity, relative age, noise removal or faults. It selects the files.
+2. Choose the **geology**: 23 geological scenarios that vary, random structures, both, variations of your own model, or your model with new noise only.
+3. **Show examples** draws the first models of the dataset with their labels. **Open this model** takes one to the main window.
+4. **Generate dataset** saves ZIP files, or choose **Generate into a folder** for large sets.
+
+| File | Content |
+|---|---|
+| `noisy`, `clean` | Seismic with all effects, and the reference without them |
+| `near`, `mid`, `far` | Angle stacks, if chosen |
+| `rock_class` | Water, layered beds, sand, mud, carbonate, coal, salt, igneous rock or basement, channel, delta or other body |
+| `deposit`, `fluid` | Deposit inside a simulated system, and gas, oil or CO₂ |
+| `layer`, `horizons`, `relative_age` | Layer number, the sample where a layer starts, and age that grows downwards |
+| `fault_mask`, `fault_id` | Faults as wide as you choose, and the number of each fault |
+| `velocity`, `shear`, `density`, `impedance`, `reflectivity` | True rock properties |
+| JSON file of each model | Survey, faults with dip and throw, scale, split and all settings |
+
+All labels have the axes and samples of the seismic, in depth or in two-way time.
+
+**Vary wavelet and field noise** draws the frequency, phase, wavelet type, attenuation, dead traces and one or two noise types for every model, so that a network does not learn a single recording. The seismic can come from 1D convolution, adaptive PSF, exploding reflector with migration, or the elastic method.
+
+**Patches** of 64, 128 or 256 samples are cut from the same place in every file. For rock, fluid and fault goals, half of them hold the target. In 3D they are cubes where the survey has enough lines. All patches of a model stay in the same part of the split.
+
+Every dataset comes with a `README.md` that describes it, statistics, `index.csv`, and Python: `load_dataset.py` reads it, `train_unet.py` trains a small U-Net with PyTorch, `score.py` scores predictions. `recipe.json` makes the same dataset again, or a larger one that starts with the same models.
+
+**Blind test** gives each model a random name. `blind_test` holds only the seismic and the survey. `answer_key` holds everything else.
+
+Labels cover faults drawn by hand and faults of the geological history. Faults and bodies that are built into a preset are not labelled as such, and the metadata says so. Imported grids have rock properties but no labels. For a fault of a **tectonic inversion**, `throw_m` is the normal throw below the rift beds and `upper_throw_m` the reverse throw above them.
+
+The models are geometric, not mechanical, simulations. Test on field data before drawing conclusions about field data.
+
+### Performance and validation
+
+The application reports generation elapsed time and seismic array size. The CPU benchmark times up to 32 traces on one thread. CPU worker generation is chunked and the worker configuration is transferred once per worker. The direct-to-disk NPY option uses the File System Access API where available; it writes an already generated seismic array, not an out-of-core modeling pipeline. WebGPU availability is detected but the engine still uses CPUs.
+
+The numerical self-test button checks deterministic/finite trace samples, an elementary reflection-coefficient identity, NPY magic/alignment, positive material properties and SEG-Y IEEE format code. These checks are not independent reader tests or comprehensive scientific validation. See [TEST-RESULTS.md](history/TEST-RESULTS.md) for the historical tested baseline and pending checks.
+
+## Technical references
+
+The app's References section also links to the following format specifications and general scientific background (not evidence of numerical validation):
+
+- [NumPy NPY format](https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html)
+- [Apache Parquet file format](https://parquet.apache.org/docs/file-format/)
+- [SEG technical standards](https://seg.org/technical-standards/)
+- [SEG Wiki — seismic data analysis](https://wiki.seg.org/wiki/Seismic_Data_Analysis)
+- [MDN Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)
+- [MDN File System API](https://developer.mozilla.org/en-US/docs/Web/API/File_System_API)
+
+## Enhanced migration smiles
+
+Under **Effects & correction → Secondary events & imaging artifacts → Migration smiles**, use the dedicated compact group to set strength (0–200% of local primary reference), count (1–40), aperture (50–10,000 m), minimum/maximum centre depth (0–100% of the local sediment interval), signed curvature (−300 to +300%), polarity (±1), wavelet frequency scale (0.25–2), and effective curvature velocity error (−50 to +100%). Strength defaults to zero. Migration swings retain their own count and aperture controls.
+
+Seeded centres are placed on survey bins. At each centre, vertical two-way time and effective RMS velocity are calculated from the local material column. The analytic time perturbation is Δt = C [sqrt(t0² + (2r/ve)²) − t0], where C is signed curvature divided by 100, r is horizontal radial distance and ve is centre RMS velocity multiplied by (1 + velocity error/100). Depth is approximated as z0 + Δt Vp/2 using centre interval velocity. A cosine taper goes to zero at the selected aperture. Negative time/depth events are omitted; events beyond the output sampling window are naturally truncated. The selected wavelet is frequency-scaled with a nominal Nyquist safeguard, which does not guarantee strict band-limiting of Ricker or Gaussian derivative wavelets. These are synthetic residual artifacts, not actual migrated wavefields or a calibrated migration-velocity-error inversion. The effective velocity error controls curvature only; it does not modify the earth model.
+
+Smile controls are saved with project/effect settings and disabled in clean reference generation. Older projects inherit smile count and aperture from their former shared artifact settings; their enhanced smile shapes will differ from the legacy algorithm. The new helper passed 13 focused JavaScript checks using a controlled constant-velocity event stub; full browser, worker and scientific validation remain pending.
+
+## License
+
+Copyright (c) 2026 Ameur Hamdane. The current application release is proprietary. See [LICENSE](../LICENSE) for the hosted-use permission, earlier releases, and third-party materials. General interface icons are from [Phosphor Icons](https://phosphoricons.com) (MIT, notice in `src/icon-set.js`). The geoscience icons were drawn for this app.
+
+## Surface-consistent amplitude compensation
+
+The two former SRAC/SCAD controls are replaced by a single **Surface-consistent amplitude compensation (%)** slider (0–100%, step 5%, default 0) under Effects & correction → Amplitude imbalance & compensation. The algorithm estimates per-trace log RMS, excludes zero-energy traces, robustly clips amplitude outliers using median absolute deviation, and smooths the log-RMS field using the existing lateral balancing radius. Correction factors are bounded by the maximum estimated correction in dB and normalized to zero mean log gain over valid traces (unit geometric mean). This is not a guarantee of unchanged arithmetic RMS or preservation of geological amplitude variations. Known synthetic gain removal remains a separate benchmark control. Older project files without the new setting inherit the maximum of the two former correction percentages, not their exact old processing behavior. The post-stack proxy cannot independently estimate source and receiver terms; true surface-consistent decomposition requires prestack redundancy. See Yilmaz, *Seismic Data Analysis* (2001), SEG, for general processing context.
+
+## Main window
+
+The menu bar, the six stages and the tabs of open tools stand at the top.
+
+- **Project** (left): layers with their Vp, geological events, faults, bodies, survey, waves, noise, results, wells and real data.
+- **Edit layers in the section**: click a layer in the earth model, then drag its top up or down, or type its top, Vp, density and Vs in the settings panel. Split and Delete are beside the fields. Layers of imported grids, regional models and geological histories are edited in their own tools.
+- **Well log** (right of the earth model): Vp, density, impedance, Vs and the synthetic trace on the depth axis of the section. The log follows the pointer, and a click keeps the well in place. It hides when the earth model is narrower than 400 pixels; choose **Earth only** to give it room. The synthetic trace is scaled to its own peak and shows for depth sections. **Earth → Save log (LAS)** writes a LAS 2.0 file with depth, Vp, Vs, density and impedance. These are model values, not measured logs.
+- **Settings** (right): the parameters of the current step. Drag the header of a panel to move it. Press **P** to hide the tree and the settings.
+- Saved layouts are in the list at the right of the section toolbar. Themes, text size and control height are in **File → Preferences**.
+
+## Interface controls
+
+Compact 13 px base typography, aligned responsive control grids and grouped sliders, in Light and Dark themes. Plots render at display resolution. Keyboard focus indicators, reduced-motion support and larger mobile controls remain available. The projected 3D orthogonal slice panel was removed at the user's request; standard 3D data generation and slices are unchanged.
+
+## Velocity overlay on seismic
+
+In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp on seismic**, and adjust opacity from 0 to 100% (default 35%). Independent color limits default to 1500–5500 m/s; the overlay follows the earth-model velocity palette. Inline, crossline and horizontal slice navigation and zoom are shared with seismic. Depth-domain overlay samples interval velocity at the seismic depth; time-domain overlay maps each material column using vertical two-way travel time. This is not migration-based registration, and residual seismic shifts are not compensated. Out-of-model samples remain transparent. The overlay is display-only; numerical exports are unchanged. The projected 3D cube viewer remains removed, while 3D modeling and standard slices remain supported. Five focused depth/time lookup assertions passed; browser rendering and performance remain to be tested.
+
+## Release version
+
+Advance the patch in `src/version.txt` for routine releases. A documented feature release increments the minor number and resets the patch to zero. A major release advances the major number by one, resets minor and patch to zero and requires a matching release heading in CHANGELOG.md. Run `node scripts/build.mjs`, then `node scripts/build.mjs --check-release origin/main` before submitting the PR. The version in the application header, page title and build metadata comes from this file. GitHub Actions runs the same version check against the base revision.
+
+### Workstation menu · 6.1.63
+
+Open **Help → All commands** for projects, views and analysis. In **Dataset library**, store an up-to-date generated run with its settings and inspect, rename, compare or delete it. Runs are grouped by persistent project ID (older runs use the project name) and stored in this browser's IndexedDB, up to 256 MiB per run and subject to device quota. Choose **Back up project** to bundle all stored runs in a group, including their settings, processing recipes, bookmarks and samples. The active project’s latest settings are saved separately from each run’s original settings. Store any new sample data first. For inactive projects the library uses the latest available local project or stored run. Packages support up to 512 MiB of data and 48 MiB of metadata per run, subject to memory limits. **Import backup** verifies SHA-256 checksums and creates a separate project group. Use **Restore project** on the imported group to open the backed-up project, or **Restore settings** to revisit an individual run. Older SeisPack-1 backups remain readable and contain only run settings. **Unload comparison** releases the cached comparison without deleting the stored run. Raw sample order is crossline index, inline-direction bin, offset, vertical sample (fastest). Keep original imported grids for relinking.
+
+**Linked sections** shares one cursor across inline, crossline, horizontal slice and trace. Click a panel or use arrow keys. The viewer scales against the full absolute peak. In linked sections and run comparisons, each compressed image pixel shows its strongest signed sample. Pointing at a comparison or clicking a section selects that same sample. Use arrow keys to inspect neighboring samples. The trace draws every sample in the selected vertical window. A 2D line displays the section and trace only. Comparison and linked sections require one trace per bin.
+
+Project JSON includes bookmarks, processing stages and the **Start from original model** setting. Older projects default to the original model. With the option cleared, processing uses the current processed result if available and otherwise falls back to the original. Recreate prior processing before replaying a chained workflow. Workflow JSON records the application version, sampling interval and units, source choice and ordered stages. Bookmarks are disabled on incompatible survey geometry. Stored volumes are separate from JSON. Run the workstation checks with Node and Playwright using `node tests/workspace.mjs`. The browser regression also runs them.
+
+[Custom geological modeling and trace comparison](geology.md)
+
+### Survey designer · 6.1.69
+
+Open Survey geometry → Survey designer on a layered Earth model. Choose a 2D line or 3D block, or edit the current acquisition grid. Set the minimum velocity, highest useful frequency, maximum dip, safety factor and volume budget. Use recommended spacing updates the proposed bins and the active vertical interval. Time designs keep the sample count, so check the resulting record duration. Apply design uses the current Live or manual generation setting. Cancel leaves the main grid untouched.
+
+For zero-offset reflections, the lateral spacing target is v / (4 f sin(dip) S), the depth target is v / (4 f S), and the time target in milliseconds is 500 / (f S), where S is the safety factor. These bounds are screening estimates for constant velocity. The budget covers one float32 stack, excluding processing overhead. The depth estimate uses the current extent until Apply checks the proposed model. Local profiles save the active survey and target fields in this browser. Select the matching time or depth domain before loading a profile. Existing coordinates, geology and wavelet settings are preserved.
+
+### SEG-Y tools
+
+**Modelling → SEG-Y tools** reads local SEG-Y files: line index, inline and crossline sections, trace statistics, a 3D volume, trace conditioning, spectral Q and sparse inversion. [See the guide](labs/README.md#seg-y-tools).
+
+Run numerical checks with `node tests/quantitative.mjs`. Run the integration test with `node tests/science-labs.mjs` with Playwright installed.

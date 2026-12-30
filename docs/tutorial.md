@@ -1,7 +1,7 @@
 # SeisModel Studio v4.4 — Practical tutorial and user guide
 
 **Created by Ameur Hamdane** · MIT License · December 2026  
-[Launch SeisModel Studio](https://amham2018.github.io/SeisModel-Studio/) | [README](README.md) | [Attribute methods](ATTRIBUTES.md) | [Validation history](TEST-RESULTS.md) | [Roadmap](ROADMAP.md)
+[Launch SeisModel Studio](https://amham2018.github.io/SeisModel-Studio/) | [README](manual.md) | [Attribute methods](attributes.md) | [Validation history](history/TEST-RESULTS.md) | [Roadmap](history/ROADMAP.md)
 
 This guide follows the 12 workflow tabs in application source revision `dc04696be67fad35236b70cee4c857b51bd8032d`. The exercises are suggested configurations derived from the source, not a record of completed browser tests. The application is an experimental, idealized post-stack/post-migration convolutional modeler, not a wave-equation solver or a reproduction of proprietary processing software.
 
@@ -388,7 +388,7 @@ The maps are based on known procedural model geometry, not a surface reconstruct
 
 ## 13. Advanced attributes
 
-The catalog includes 89 selectable options. See [ATTRIBUTES.md](ATTRIBUTES.md) for mathematical definitions, assumptions, units and references.
+The catalog includes 89 selectable options. See [ATTRIBUTES.md](attributes.md) for mathematical definitions, assumptions, units and references.
 
 | Category | Count | Examples |
 |---|---:|---|
@@ -475,7 +475,7 @@ These are learning experiments with idealized data. Record the seed, configurati
 - Inspect the same slice, scaling and geometry in all comparisons.
 - Distinguish unit-level tests from complete runtime/scientific validation.
 
-See [TEST-RESULTS.md](TEST-RESULTS.md) for historical and focused checks. This tutorial does not certify full browser execution, scientific fidelity or external export compatibility.
+See [TEST-RESULTS.md](history/TEST-RESULTS.md) for historical and focused checks. This tutorial does not certify full browser execution, scientific fidelity or external export compatibility.
 
 ## 17. Scientific references
 
@@ -489,11 +489,11 @@ These references establish methodological background; the Studio uses independen
 - [Haralick, Shanmugam & Dinstein (1973), Textural features for image classification](https://doi.org/10.1109/TSMC.1973.4309314): texture measures.
 - [SEG technical standards](https://seg.org/technical-standards/), [NumPy format](https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html), [Apache Parquet](https://parquet.apache.org/docs/file-format/): data exchange.
 
-For detailed attribute limitations, consult [ATTRIBUTES.md](ATTRIBUTES.md). For outstanding development, consult [ROADMAP.md](ROADMAP.md).
+For detailed attribute limitations, consult [ATTRIBUTES.md](attributes.md). For outstanding development, consult [ROADMAP.md](history/ROADMAP.md).
 
 ---
 
-SeisModel Studio v4.4 · Created by Ameur Hamdane · [MIT License](LICENSE)
+SeisModel Studio v4.4 · Created by Ameur Hamdane · [MIT License](../LICENSE)
 
 ## Velocity overlay on seismic
 
@@ -501,4 +501,4 @@ In the seismic viewer, expand **Velocity overlay**, enable **Overlay interval Vp
 
 
 ## Laptop GPU setup and performance benchmarking
-See the [GPU setup and benchmarking user guide](GPU-USER-GUIDE.md) for configuring Firefox, Google Chrome and Microsoft Edge on Windows, verifying WebGPU, running the Compute & Performance benchmark and interpreting the documented 3.60× observed FFT improvement. This is a benchmark-specific observation, not a general solver speedup.
+See the [GPU setup and benchmarking user guide](gpu-user-guide.md) for configuring Firefox, Google Chrome and Microsoft Edge on Windows, verifying WebGPU, running the Compute & Performance benchmark and interpreting the documented 3.60× observed FFT improvement. This is a benchmark-specific observation, not a general solver speedup.

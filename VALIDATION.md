@@ -61,7 +61,7 @@ The window **Results › Proof** repeats twelve of these problems in the browser
 | Reciprocity between a surface force and a buried force in tilted layers with attenuation | 0.38% |
 | Reflections from the side layers, surface waves included | 0.37% |
 
-Exact checks of the acoustic, VTI and TTI solvers are in [wave-equation modelling](WAVE-MODELLING.md) and [VTI and TTI models](ANISOTROPY.md).
+Exact checks of the acoustic, VTI and TTI solvers are in [wave-equation modelling](docs/wave-modelling.md) and [VTI and TTI models](docs/anisotropy.md).
 
 ## Known weaknesses
 

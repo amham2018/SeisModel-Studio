@@ -1,4 +1,4 @@
-// Published grid sources, licences and attribution are documented in README.md.
+// Published grid sources, licences and attribution are documented in docs/manual.md.
 @@SEIS_INCLUDE:src/data/marmousi2-vp.js@@
 @@SEIS_INCLUDE:src/data/seg-eage-salt-vp.js@@
 @@SEIS_INCLUDE:src/data/seg-eage-overthrust-vp.js@@

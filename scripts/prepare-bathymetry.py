@@ -65,7 +65,7 @@ if __name__ == "__main__":
         payload = "\n".join(encoded[i:i+120] for i in range(0, len(encoded), 120))
         target = ROOT / "src/data/emodnet-2024.js"
         target.write_text(
-            "// EMODnet Bathymetry Consortium, DTM 2024. CC BY 4.0. See REGIONAL.md.\n"
+            "// EMODnet Bathymetry Consortium, DTM 2024. CC BY 4.0. See docs/regional.md.\n"
             f"// SHA-256 of the uncompressed signed decimetres: {hashlib.sha256(raw).hexdigest()}\n"
             f"const regionalBathymetryPayload = `\n{payload}\n`;\n"
         )

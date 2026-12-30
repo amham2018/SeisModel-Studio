@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.45.0 — A clear front page
+
+- The **front page on GitHub** is new: what the program does on one screen, with pictures, examples and the exact checks. The long text is now the manual in `docs/`, and old notes are in `docs/history/`. All links were checked.
+- **Earth to image** and **Noise in the shots** show your earth and its ideal seismic before the first run.
+- The menu item **Image quality** now opens a window with the same name.
+- The Save picture button of the Proof window worked on another window. It now saves its own picture.
+
 ## v15.44.0 — Proof
 
 - **Proof**, a new window under Results. One click solves twelve problems with exact answers on your computer and draws the answers of the program over them: waves in 2D and 3D, ghost, reflection, absorption, reciprocity, energy at an interface, travel times in shale, gravity, trapped water and moving salt. The largest difference is below 3 %, most are below 1 %.
@@ -1244,7 +1251,7 @@
 - Added a project-persistent horizon catalogue with licensed source metadata, gridded depth and two-way time imports, and assigned interval Vp, Vs and density.
 - Connected regional water depths and stratigraphy to poststack modeling, prestack rays, velocity displays and exports while preserving the synthetic workflow.
 - Accounted for regional, prestack, structural and worker buffers in memory checks. Added bounded prestack worker cancellation and response validation.
-- Documented provenance, supported data conventions and conversion tools in [Regional Earth Modeling](REGIONAL.md).
+- Documented provenance, supported data conventions and conversion tools in [Regional Earth Modeling](docs/regional.md).
 
 ## v5.0.33 — Memory tracking reliability
 - Make buffer tracking available before initial model generation; traverse mixed arrays, maps, sets and deep cyclic graphs without recursion, deduplicating shared backing buffers.

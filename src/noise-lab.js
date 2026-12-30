@@ -28,7 +28,7 @@ const sources={line:{name:'Prestack line',get:()=>studioPrestackLine.records()},
 function find(){
  const ready=Object.entries(sources).map(([k,s])=>[k,s.get()]).filter(a=>a[1]);if(!ready.some(a=>a[0]===from))from=ready[0]?.[0]||'';$('nlFrom').replaceChildren(...ready.map(([k])=>new Option(sources[k].name,k)));$('nlFrom').value=from;
  const now=ready.find(a=>a[0]===from)?.[1]||null;if(now?.key!==source?.key||now?.part!==source?.part){source=now;image=null;if(source){const l=source.list;ref=N.reference(l.filter((_,i)=>i%Math.max(1,Math.floor(l.length/7))===0));$('nlShot').max=l.length-1;$('nlShot').value=l.length>>1}}else source=now;
- $('nlPlots').hidden=!source;$('nlEmpty').hidden=!!source;for(const i of ['nlUse','nlSegy'])$(i).disabled=!source;$('nlBack').hidden=!(from==='line'?studioPrestackLine.noisy:from==='wave'&&studioWaveLab.noisy);$('nlImage').hidden=from!=='line';if(from!=='line')$('nlBelow').value='fk';$('nlBelow').options[0].disabled=from!=='line';
+ $('nlPlots').hidden=!source;$('nlEmpty').hidden=!!source;if(!source)requestAnimationFrame(()=>studioFirst.pair('nlFirst'));for(const i of ['nlUse','nlSegy'])$(i).disabled=!source;$('nlBack').hidden=!(from==='line'?studioPrestackLine.noisy:from==='wave'&&studioWaveLab.noisy);$('nlImage').hidden=from!=='line';if(from!=='line')$('nlBelow').value='fk';$('nlBelow').options[0].disabled=from!=='line';
 }
 const others=k=>source.list[k]||null,noiseOf=(k,use=active())=>N.make(source.list[k],use,ref,others);
 /* Pictures */

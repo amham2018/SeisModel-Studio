@@ -2,7 +2,7 @@
 
 Open **Modeling → Wave equation** after generating a model. The simulation uses the current earth model on one inline.
 
-Shot gathers are **acoustic** or **elastic**. VTI and TTI models use an anisotropic solver, which takes about twice as long per step on a finer grid. See [VTI and TTI models](ANISOTROPY.md).
+Shot gathers are **acoustic** or **elastic**. VTI and TTI models use an anisotropic solver, which takes about twice as long per step on a finer grid. See [VTI and TTI models](anisotropy.md).
 
 ## Experiments
 
@@ -108,7 +108,7 @@ The elastic solver uses velocity and stress on the standard staggered grid with 
 
 For TTI, the coupling between normal and shear stress uses paired half-cell interpolation that conserves energy, and thin layers use the tilted form of the average after Schoenberg and Muir (1989). The symmetry axis turns upright close to the absorbing layers. Attenuation uses three relaxation mechanisms fitted to constant Q from 0.15 to 2.6 times the peak frequency. Q stays within 5% of its value for Q of 50 or more, and within 8% for Q of 15.
 
-See [validation](VALIDATION.md) for comparisons with SPECFEM2D and Devito. `node tests/wave-model.mjs` compares results with exact 2D solutions at five points per shortest wavelength:
+See [validation](../VALIDATION.md) for comparisons with SPECFEM2D and Devito. `node tests/wave-model.mjs` compares results with exact 2D solutions at five points per shortest wavelength:
 
 | Check | RMS misfit |
 |---|---|

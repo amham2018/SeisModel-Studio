@@ -1,4 +1,4 @@
-// EMODnet Bathymetry Consortium, DTM 2024. CC BY 4.0. See REGIONAL.md.
+// EMODnet Bathymetry Consortium, DTM 2024. CC BY 4.0. See docs/regional.md.
 // SHA-256 of the uncompressed signed decimetres: 90cf0ef981c22b19707a28417511274287eef65cc407af53f417c2dd89a65761
 const regionalBathymetryPayload = `
 H4sIAAAAAAACAyycB5zUxN+Hp+xtzWbL3XH03nvvvfcqICBNqoBUKSICAkpTBGkKClIUlN4VqVIFpKoUAUEpilTpbed9kvd/+SSbTSaTmdn7Pfl+J5PcMY9N

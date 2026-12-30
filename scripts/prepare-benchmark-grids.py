@@ -274,7 +274,7 @@ def main():
     parser.add_argument("model", choices=["marmousi2", "salt", "overthrust", "bay-of-plenty", "los-angeles", "fwi-fault", "fwi-overthrust", "geofwi", "bp-2004", "hikurangi",
                                           "salt-sections", "overthrust-sections", "marmousi2-5m", "beaufort", "los-humeros",
                                           "marmousi2-elastic", "bp-2004-density", "los-humeros-vs", "marmousi2-vti"])
-    parser.add_argument("file", type=Path, help="Original source file listed in README.md")
+    parser.add_argument("file", type=Path, help="Original source file listed in docs/manual.md")
     args = parser.parse_args()
     if args.model == "marmousi2":
         write_grid(marmousi2(args.file), "marmousi2-vp.js", "marmousi2Vp")

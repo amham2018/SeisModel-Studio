@@ -64,7 +64,7 @@ def main():
         results=dict(pool.map(crop,jobs))
     lines=[json.dumps(k)+":"+json.dumps(v,separators=(",",":")) for k,v in results.items() if v]
     target=ROOT/"src/data/globsed-regions.js"
-    target.write_text("// Straume et al. GlobSed_v2.nc. NCEI accession 0305030, CC0 1.0. See REGIONAL.md.\n"
+    target.write_text("// Straume et al. GlobSed_v2.nc. NCEI accession 0305030, CC0 1.0. See docs/regional.md.\n"
                       "const globSedRegions = {\n"+",\n".join(lines)+"\n};\n")
     print(f"Wrote {len(lines)} GlobSed subsets. Unsupported at the default survey: "
           +", ".join(k for k,v in results.items() if not v))

@@ -15,6 +15,8 @@ const spike=(f,c,x,z,r=3.5,fill='#6fd3ff')=>{const [X,Y]=f.at(x,z),y=Math.max(f.
 const path=(f,c,list,tone,w=2,dash=[])=>{c.strokeStyle=tone;c.lineWidth=w;c.setLineDash(dash);c.beginPath();list.forEach((q,i)=>c[i?'lineTo':'moveTo'](...f.at(q.x,q.z)));c.stroke();c.setLineDash([])};
 // A panel that waits for a result says what will come, on the ground of the window.
 function wait(cv,title,text){const f=K.plot(cv,title,{x:[0,1],y:[1,0]}),c=f.c;c.save();c.strokeStyle=K.css('--line');c.lineWidth=1;const n=9,g=f.W/(n+1),h=f.H*.34;for(let i=0;i<n;i++){const x=f.L+(i+1)*g;c.beginPath();for(let k=0;k<=60;k++){const t=k/60,u=(t-.36-.012*(i-4)**2)*11,v=(1-2*u*u)*Math.exp(-u*u),y=f.T+f.H*.12+t*h*2;c[k?'lineTo':'moveTo'](x+v*g*.42,y)}c.stroke()}c.restore();c.fillStyle=K.css('--muted');c.font='12.5px '+K.css('--font');c.textAlign='center';c.fillText(text,f.L+f.W/2,f.T+f.H*.9,f.W-12);c.textAlign='left';return f}
-return {earth,seismic,star,spike,path,wait,plate,put,panel};
+// The present earth beside its ideal seismic, for windows that wait for a run.
+const pair=id=>{earth($(id+'Earth'),{title:'Your earth'});seismic($(id+'Seismic'),{title:'Its ideal seismic'})};
+return {pair,earth,seismic,star,spike,path,wait,plate,put,panel};
 })();
 window.studioFirst=studioFirst;
