@@ -6,7 +6,7 @@
  function source(){const runs=studioLabSources.runs(),r=(val('tlSource')==='latest'&&runs.find(r=>r.id==='processed'))||runs.find(r=>r.id==='original');if(!r||labJobActive)throw Error('Generate an up-to-date post-stack model and wait for processing to finish.');return r;}
  const fresh=()=>{pool?.close();pool=openPanelPool(1);};
  async function refresh(){
-  const id=++job;clearTimeout(timer);buttons(false);$('tlStatus').textContent='';
+  const id=++job;clearTimeout(timer);buttons(false);$('tlStatus').textContent='Calculating…';
   try{
    const op=choice.value,src=source(),c=src.data.c,p=editor.read();panelFx.check(op,p,c);
    const slices=panelFx.ops[op].slices,cross=p.along===1,pass=slices?{kind:'slices',count:1,n:c.nx*c.ny}:panelFx.passes(op,p,c)[0],field=$('tlLine'),block=pass.kind==='block';
@@ -20,7 +20,7 @@
    shown={a,b,r:a.map((v,k)=>v-b[k]),m,c,op,p,slices,w:slices?c.nx:pass.n,h:slices?c.ny:c.ns,views:{}};
    const plan=panelPlan(op,p,c),q=labMetrics(a,b),lines=panelFx.passes(op,p,c).reduce((s,q)=>s+q.count,0);
    setupList('tlFacts',[['Change, NRMS',q.nrms.toFixed(1)+'%'],['Correlation',q.correlation.toFixed(4)],[block?'This block':'This line',Math.round(performance.now()-t)+' ms'],[block?'Blocks in the survey':'Lines in the survey',String(lines)],['Workspace, estimated',(plan.bytes/1048576).toFixed(0)+' MiB on '+plan.workers+(plan.workers>1?' workers':' worker')]]);
-   buttons(true);paint();
+   $('tlStatus').textContent='';buttons(true);paint();
   }catch(e){if(id!==job||!lab.open)return;shown=null;$('tlStatus').textContent=e.message;setupList('tlFacts',[]);for(const n of names){const {ctx,w,h}=studioPlotCanvas($(n));ctx.clearRect(0,0,w,h);}}
  }
  const later=()=>{clearTimeout(timer);buttons(false);timer=setTimeout(refresh,250);};

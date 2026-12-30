@@ -40,11 +40,11 @@ function studioWiggles(ctx,{cols,rows,x0,y0,nx,ny,L,T,W,H,amp,style,skip,width,p
  }
 }
 
-// Blue below zero, red above. Zero matches the page background.
+// The palette of the main seismic display, so that every window shows amplitudes in the same colours.
+let seismicTable=null,seismicTableName='';
 function studioSeismicColor(t){
- const a=2*t-1;
- if(studioPlotDark()){const target=a<0?[65,105,255]:[255,75,75];return [23,28,36].map((v,i)=>v+(target[i]-v)*Math.abs(a))}
- return a<0?[255*(1+a),255*(1+a),255]:[255,255*(1-a),255*(1-a)];
+ const name=val('palette');if(!seismicTable||name!==seismicTableName){seismicTable=paletteLUT(name);seismicTableName=name}
+ const i=3*Math.max(0,Math.min(255,Math.round(255*t)));return [seismicTable[i],seismicTable[i+1],seismicTable[i+2]];
 }
 const studioShort=v=>Number.isFinite(v)?String(Number(v.toFixed(Math.abs(v)<10?3:2))):'—';
 

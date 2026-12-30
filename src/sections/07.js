@@ -108,6 +108,7 @@ function gridAniso(grid){
  if(grid?.epsValues)setAniso({anisoMode:grid.dipValues?'TTI':'VTI',anisoSource:'From grid',anisoTiltMode:'Follow bedding'});
  else if(e('anisoSource').value==='From grid')setAniso(anisoDefaults);
 }
+document.addEventListener('studio-grid-back',v=>activateGrid(v.detail));
 function activateGrid(grid){
  researchGrid=grid;gridAniso(grid);
  const {nx,ny,dz}=grid;

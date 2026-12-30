@@ -138,7 +138,7 @@ const file=(button,input,fn)=>{$(button).onclick=()=>$(input).click();$(input).o
 file('wlImport','wlFiles',importFiles);
 file('wlSurveyFile','wlSurveyInput',async([f])=>{const id=picked;if(f.size>5e6)throw Error('Use a deviation file under 5 MB.');const survey=R.survey(await f.text()),w=find(id);if(w){replace(w,{survey});say(survey.length+' stations read.')}});
 file('wlLoadLog','wlLogInput',async([f])=>{const id=picked,{log}=await readLas(f),w=find(id);if(w){replace(w,{log});say(f.name+' loaded.')}});
-$('wlNew').onclick=guard(()=>{add({});say('Enter its position, or keep it at the current section position.')});
+$('wlDrill').onclick=guard(async()=>{$('wlDrill').disabled=true;try{await studioWellPanel.drill(say);say('Five wells with logs and tops from the model.')}finally{$('wlDrill').disabled=false}});$('wlNew').onclick=guard(()=>{add({});say('Enter its position, or keep it at the current section position.')});
 $('wlRemove').onclick=()=>{const i=set.list.findIndex(w=>w.id===picked),name=set.list[i].name;set={...set,list:set.list.filter(w=>w.id!==picked)};picked=set.list[Math.min(i,set.list.length-1)]?.id??null;told();say(name+' removed. Undo restores it.')};
 $('wlHere').onclick=guard(()=>{if(!D)throw Error('Generate a model first.');const [x,y]=here(D.c);replace(current(),{x,y})});
 $('wlModelLog').onclick=guard(()=>{replace(current(),{log:modelLog(current())});say('Log read from the earth model along the path.')});$('wlSaveLog').onclick=guard(()=>saveLas(current()));

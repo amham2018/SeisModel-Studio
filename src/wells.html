@@ -39,7 +39,7 @@ svg.wlLayer text{font:600 11px var(--font);paint-order:stroke;stroke:#fff;stroke
 <dialog id="wellsWindow" aria-labelledby="wlTitle"><strong id="wlTitle">Wells</strong><button type="button" id="wlClose">Close</button>
 <div class="wlMain"><div>
 <button type="button" id="wlImport" class="primary">Import LAS files…</button><input type="file" id="wlFiles" accept=".las,.LAS,.txt" multiple hidden aria-label="LAS files">
-<button type="button" id="wlNew">New well</button><div id="wlList" role="listbox" aria-label="Wells"></div><button type="button" id="wlRemove">Remove well</button></div>
+<button type="button" id="wlNew">New well</button><button type="button" id="wlDrill" title="Wells along the middle line, with logs and tops from the model">Drill 5 wells</button><div id="wlList" role="listbox" aria-label="Wells"></div><button type="button" id="wlRemove">Remove well</button></div>
 <div id="wlForm"><div class="wlGrid">
 <label class="wide">Name<input type="text" id="wlName" maxlength="60"></label>
 <label>X, map (m)<input type="number" id="wlX" step="any"></label><label>Y, map (m)<input type="number" id="wlY" step="any"></label>

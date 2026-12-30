@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.27.0 — Regional and detailed earths side by side
+
+- Fixed: opening the regional map while a detailed earth or grid was loaded left every tool waiting for a model. The grid now steps aside and comes back with Inspired models.
+- Every window shows amplitudes in the palette of the main display. The Transform lab plots use the height of the window and say when they are calculating.
+- The Earth panel of a regional model lists only the tools that work there.
+- At most ten windows stay in the tab bar. The one left longest ago closes, unless it is calculating.
+- Wells: Drill 5 wells adds wells with logs and tops from the model.
+
 ## v15.26.0 — Rocks and angles
 
 - New window, Rocks and angles: near, mid and far stacks of a detailed earth, an intercept and gradient crossplot coloured by rock, and the mix of the two that makes one rock stand out best.

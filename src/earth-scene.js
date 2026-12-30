@@ -181,7 +181,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  const layerName=(c,k)=>k===0&&c.water>0?'Seabed':c.regional?.horizons?.[k]?.name||'Top of layer '+(k+1);
  // Beds and bodies from the columns.
  function shapes(){
-  if(!cols||!src)return;const {c}=src,{gx,gy,X,Y,raw,clock:tick}=cols,n=gx*gy,count=Math.max(0,...raw.map(r=>r.bounds.length));groups=[];const live2=new Set(),mark=[c.structure,count,c.geoHistory||'',c.importGrid?.name||''].join();if(mark!==kindOf){kindOf=mark;hidden=new Set();sorted=false}const strength=[];
+  if(!cols||!src)return;const {c}=src,{gx,gy,X,Y,raw,clock:tick}=cols,n=gx*gy,count=Math.max(0,...raw.map(r=>r.bounds.length));groups=[];const live2=new Set(),mark=[c.structure,count,c.geoHistory||'',c.importGrid?.name||''].join();if(mark!==kindOf){kindOf=mark;hidden=new Set();known.delete(c.importGrid);sorted=false}const strength=[];
   if(c.importGrid)(c.importGrid.rocks?rocky:cubes)(live2);else for(let k=0;k<count;k++){
    const z=new Float32Array(n),gone=new Float32Array(n);let mid=0,m=0;for(let i=0;i<n;i++){const b=raw[i].bounds,t=tick[i];z[i]=b[k]===undefined?NaN:Math.min(V.bottom,t.to(b[k]));gone[i]=k&&b[k]-b[k-1]<.6||b[k]>=(c.maxDepth||1e9)-1e-3?1:0;}
    // The rock below the bed, where the bed is present.
@@ -214,7 +214,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  // A grid has no beds: its fast rock, such as salt, is drawn as a body.
  // A detailed earth knows the rock of every cell. Its bodies are made once, in the background.
  function rocky(live2){
-  const {c}=src,g=c.importGrid,job=studioRockBodies.build(g),{gx,gy,X,Y,clock:tick}=cols,col=(x,y)=>lim(Math.round(y/Math.max(1,g.ny-1)*(gy-1)),0,gy-1)*gx+lim(Math.round(x/(g.nx-1)*(gx-1)),0,gx-1);
+  const {c}=src,g=c.importGrid,job=studioRockBodies.build(g),{gx,gy,X,Y,clock:tick}=cols,col=(x,y)=>lim(Math.round(y/Math.max(1,g.ny-1)*(gy-1)),0,gy-1)*gx+lim(Math.round(x/(g.nx-1)*(gx-1)),0,gx-1);if(!known.has(g))job.told=false;
   if(!job.ready){const id=run;job.done.then(()=>{if(id===run&&src?.c===c&&cols)shapes()}).catch(e=>note(e.message));return}
   if(!job.tops?.length){const seabed=new Float32Array(gx*gy),none=new Float32Array(gx*gy);let wet=0;for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const x=Math.round(i/(gx-1)*(g.nx-1)),y=g.ny>1?Math.round(j/(gy-1)*(g.ny-1)):0,o=(y*g.nx+x)*g.nz;let k=0;while(k<g.nz&&g.rocks[o+k]===0)k++;if(k)wet++;seabed[j*gx+i]=k}
   if(wet>gx*gy*.02){for(let t=0;t<2;t++)spread(seabed,gx,gy,1);for(let i=0;i<seabed.length;i++)seabed[i]=tick[i].to(Math.max(0,(seabed[i]-.5)*g.dz));const s=studioScene.surface(gx,gy,X,Y,seabed,null,none);if(s.index.length){if(!known.has(g))hidden.add('bed0');groups.push({id:'bed0',name:'Seabed',color:[.45,.55,.6],type:'bed',v:1700,z:seabed,gone:none});live2.add('bed0');scene.set('bed0',{kind:'mesh',...s,color:[.45,.55,.6],open:1,contour:S.contour?nice(V.bottom,25):0,alpha:S.alpha,show:visible(groups.at(-1)),at:[V.Lx/2,(V.y0+V.y1)/2,seabed[seabed.length>>1]]})}}}

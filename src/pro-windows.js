@@ -43,7 +43,7 @@ function frame(w){
 // Called once, when every window of the page exists. Windows made later are framed as they appear.
 /* Windows open inside the workspace, one tab each. Short questions stay in front of the page. */
 const inFront=new Set(['libraryPrompt','projectRelink','wsSettings','wsLog','wsInfo','commandMenu','stCommandDialog','studioProjects','tuneDialog','qFlat','qOrbit','qStudy','psLab','mappingWindow','shareWindow','startWindow','guidesWindow','studioHelp']),floatKey='seismodel.floating.v1',openers=new Map(),docked=[],modal=HTMLDialogElement.prototype.showModal;
-let loose=new Set(),front=null;try{loose=new Set(JSON.parse(localStorage.getItem(floatKey))||[])}catch{}
+let loose=new Set(),front=null,turn=0;const used=new WeakMap();try{loose=new Set(JSON.parse(localStorage.getItem(floatKey))||[])}catch{}
 const docks=w=>w.classList.contains('pro-window')&&!!w.id&&!inFront.has(w.id)&&!loose.has(w.id)&&innerWidth>950,tell=()=>document.dispatchEvent(new Event('studio-dock'));
 // A window that is left for another tab keeps its run. Only its own close button, or the one of its tab, ends it.
 const parked=new Set(),running=w=>[...w.querySelectorAll('button')].some(b=>/^stop$/i.test(b.textContent.trim())&&!b.disabled&&!b.closest('[hidden]')),park=w=>{if(running(w))parked.add(w);w.close()};
@@ -51,7 +51,9 @@ addEventListener('close',e=>{if(!parked.delete(e.target))return;e.stopImmediateP
 const nameOf=w=>w.querySelector('.pro-win-title')?.textContent.trim()||'Window';
 HTMLDialogElement.prototype.showModal=function(){
  if(this.open)return;if(!docks(this)){this.classList.remove('pro-docked');modal.call(this);return}
- const was=front;front=this;if(was&&was!==this&&was.open)park(was);this.classList.remove('pro-max');this.classList.add('pro-docked');place(this,fresh);if(!docked.includes(this))docked.push(this);this.show();tell();
+ const was=front;front=this;if(was&&was!==this&&was.open)park(was);this.classList.remove('pro-max');this.classList.add('pro-docked');place(this,fresh);if(!docked.includes(this))docked.push(this);used.set(this,++turn);this.show();
+ // Ten tabs are enough. The one left longest ago goes, unless it is calculating.
+ while(docked.length>10){const old=docked.filter(w=>w!==this&&!running(w)).sort((a,b)=>(used.get(a)||0)-(used.get(b)||0))[0];if(!old)break;shut(old)}tell();
 };
 document.addEventListener('close',e=>{if(e.target===front){front=null;tell()}},true);
 const leave=()=>{if(front)park(front)},shut=w=>{const i=docked.indexOf(w);if(i>=0)docked.splice(i,1);const busyThere=!w.open&&running(w);if(w.open)w.close();else if(busyThere)w.dispatchEvent(new Event('close'));tell()};

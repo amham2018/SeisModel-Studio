@@ -5,7 +5,7 @@
 #tlFields p{grid-column:1/-1}
 .tlViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;margin-bottom:8px}
 .tlPlots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.tlPlots canvas{height:clamp(240px,52vh,560px)!important}
+.tlPlots canvas{background:var(--panel)!important;height:clamp(240px,calc(100dvh - 360px),1100px)!important}
 .tlPlots figure{margin:0;min-width:0}.tlPlots figcaption{font-size:12px;font-weight:600;margin-bottom:4px}
 @media(max-width:760px){.tlPlots,.tlViews{grid-template-columns:minmax(0,1fr)}}
 </style>

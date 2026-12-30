@@ -222,7 +222,10 @@
         if(!loading)changed();
     }
 
+    // A grid belongs to the other workspace. It waits there and comes back with it.
+    let heldGrid=null;
     $('chooseRegional').onclick=()=>{
+        if(!regionalWorkspaceActive&&researchGrid&&!busy){heldGrid=researchGrid;$('rdClearImport').click()}
         setWorkflow(true);
         if(regionalWorkspaceActive&&!regionalState.survey&&!regionalSurveyPending)startRegional();
     };
@@ -232,6 +235,7 @@
     });
     $('chooseInspired').onclick=()=>{
         setWorkflow(false);
+        if(!regionalWorkspaceActive&&heldGrid){const grid=heldGrid;heldGrid=null;if(!researchGrid)document.dispatchEvent(new CustomEvent('studio-grid-back',{detail:grid}))}
         if(!regionalWorkspaceActive)document.querySelector('[data-step="1"]').click();
     };
     $('workflowLoad').onclick=()=>$('file').click();
