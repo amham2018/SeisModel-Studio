@@ -2,6 +2,8 @@
    Original has a ribbon. Signal chain, Single sheet and Earth block lead through steps. All of them take their commands from the menus. */
 const designNames={desk:'Workspace',original:'Original',chain:'Signal chain',sheet:'Single sheet',block:'Earth block'},designKey='seismodel.design.v2';
 let designs={now:'desk',looks:{}};try{const v=JSON.parse(localStorage.getItem(designKey));if(Object.hasOwn(designNames,v?.now))designs={now:v.now,looks:v.looks||{}}}catch{}
+// A link can open a design for one visit, such as ?design=block. The kept choice stays.
+const askedDesign=new URLSearchParams(location.search).get('design');if(Object.hasOwn(designNames,askedDesign||''))designs.now=askedDesign;
 const keepDesign=()=>{try{localStorage.setItem(designKey,JSON.stringify(designs))}catch{}};
 const stepped=()=>['chain','sheet','block'].includes(designOn);
 // Parts of a menu by their headings: all of them, or the ones that are named.

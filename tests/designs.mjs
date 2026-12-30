@@ -44,6 +44,8 @@ try{
  {const g=await p.locator('#wsSplitGrip').boundingBox(),x=g.x+g.width/2,y=g.y+3;await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x,y+60,{steps:4});await p.mouse.up();await p.waitForTimeout(150);const now=await p.locator('#wsSplitGrip').boundingBox();assert(Math.abs(now.y-g.y-60)<5,'Splitter '+(now.y-g.y))}
  // The regional model has its steps and its own button.
  await p.evaluate(()=>{studioDesign.step('survey');document.getElementById('chooseRegional').click()});await p.waitForTimeout(500);await p.evaluate(()=>document.querySelector('[aria-label="Close settings"]').click());assert(await p.locator('#dkRegion').isVisible()&&await p.locator('#dsPanel section:not([hidden]) h3',{hasText:'Regional steps'}).isVisible());assert(!await p.locator('#run').isVisible(),'One Generate button');await shot('regional');await p.waitForFunction(()=>{if(busy)return false;document.getElementById('chooseInspired').click();return document.body.dataset.modelingWorkflow!=='regional'},null,{polling:300});await rest();
+ // A link opens a design for that visit.
+ {const q=await context.newPage();await q.goto('http://localhost/?design=block');await q.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&window.studioDesign);assert.equal(await q.evaluate(()=>studioDesign.now+document.documentElement.dataset.theme),'blockdark');assert(await q.locator('#dsCanvas').isVisible());await q.close()}
  // Back in the workspace everything is where it was.
  await to('desk');await p.waitForTimeout(300);assert.deepEqual(await place(),first);await p.setViewportSize({width:800,height:900});await p.waitForTimeout(200);assert(await p.locator('.dk-menus').isVisible());
  assert.deepEqual(errors,[]);

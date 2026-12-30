@@ -366,5 +366,5 @@ new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{att
 @@SEIS_INCLUDE:src/pro-results.js@@
 @@SEIS_INCLUDE:src/pro-space.js@@
 @@SEIS_INCLUDE:src/pro-designs.js@@
-startDesk();wearDesign();if(!shell.narrow()&&designOn!=='desk')shell.parameters(designOn==='original'&&!!designs.looks.original?.docked);
+startDesk();wearDesign();if(stepped()&&designOn===askedDesign)lookLike(looks[askedDesign]);if(!shell.narrow()&&designOn!=='desk')shell.parameters(designOn==='original'&&!!designs.looks.original?.docked);
 })();

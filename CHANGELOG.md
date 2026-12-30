@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.59.0 — Links to a design
+
+- A link can open the program in one design, for a post or a talk: `online.html?design=block`, or `original`, `chain`, `sheet`. The design you chose for yourself stays.
+
 ## v15.58.0 — Five designs
 
 - **File → Preferences** has five designs of the main window, each with a small drawing: **Workspace**, **Original**, **Signal chain**, **Single sheet** and **Earth block**. They are also under View. One click changes the window. The model, the settings and open work stay.

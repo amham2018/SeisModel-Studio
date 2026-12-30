@@ -39,6 +39,12 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | ![Pressure in a fast delta, the drilling window and the speed of the rock](docs/v10/pressure.png)<br>**Pressure** below a fast delta, with the drilling window and the pipe strings of any well. | ![The chance of oil or gas in sixty versions of one basin](docs/v10/chances.png)<br>**Where would you drill?** Sixty versions of one basin, the chance of a find, and what decides it. |
 | ![Shots with seven kinds of noise](docs/v10/noise-shots.png)<br>**Noise in the shots**, as it is recorded, and what is left of it in the image. | ![Beds as surfaces around a salt diapir, with seismic sections](docs/v10/space-beds.png)<br>**3D view** with beds, bodies, sections, wells, shots and rays. |
 
+## Five designs, one model
+
+Choose the window you like in **File → Preferences**. The model and all functions stay the same. Open one now: [Earth block](https://amham2018.github.io/SeisModel-Studio/online.html?design=block), [Signal chain](https://amham2018.github.io/SeisModel-Studio/online.html?design=chain) or [Single sheet](https://amham2018.github.io/SeisModel-Studio/online.html?design=sheet).
+
+![Designs of the main window](docs/v10/designs.png)
+
 ## Recover the velocity from the waves
 
 Full-waveform inversion in the browser. Shoot your earth, start from a smooth velocity, and watch the layers and faults come back band by band. Try fewer shots, shorter offsets, missing low frequencies or noise, and see what is lost. **Waves → Full-waveform inversion**, or [see it run now](https://amham2018.github.io/SeisModel-Studio/online.html?view=inversion).
