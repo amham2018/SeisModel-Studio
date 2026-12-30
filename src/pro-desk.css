@@ -45,6 +45,13 @@
 dialog.pro-window.pro-docked{position:fixed!important;left:var(--dock-x)!important;top:var(--dock-y)!important;right:auto!important;bottom:auto!important;width:var(--dock-w)!important;height:var(--dock-h)!important;min-width:0!important;min-height:0!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;resize:none!important;z-index:30!important;background:var(--panel)!important}
 .pro-docked>.pro-win{cursor:default!important}.pro-docked>.pro-win .pro-win-big{display:none!important}
 
+#dkTabs .dk-tab{flex:0 1 auto!important;min-width:74px!important}#dkTabs .dk-tab:first-child{flex:none!important;min-width:0!important}.dk-tab button:first-child{overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;flex:1 1 auto!important}.dk-tab button+button{flex:none!important}
+#dkAll{all:unset!important;margin-left:auto!important;flex:none!important;padding:0 10px!important;font:12px/27px var(--font)!important;color:var(--muted)!important;background:var(--bg)!important;cursor:pointer!important;white-space:nowrap!important}#dkAll:hover{color:var(--textStrong)!important}
+/* Fields and buttons that kept the colours of the light page */
+#spectrumWindow :is(input[type=number],button:not(.pro-win button)){background:var(--bar)!important;color:var(--text)!important;border:1px solid var(--line2)!important;border-radius:3px!important}#spectrumWindow #spDraw[aria-pressed=true]{background:var(--ws-tint)!important;color:var(--textStrong)!important}
+#regionalMapDialog .atlas-geology canvas{background:var(--panel)!important}
+#wsDone,#wsProfileSave,#sRun,:is(#wsDone,#wsProfileSave,#sRun) span{color:#1b1710!important}#labProcNyquist{color:var(--muted)!important}
+
 /* Window frame */
 .pro-window{border-radius:2px!important}
 .pro-win{height:30px!important;min-height:30px!important;background:var(--bar)!important;border-bottom:1px solid var(--line)!important;color:var(--text)!important}

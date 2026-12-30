@@ -62,4 +62,4 @@ function pointAt(cv,e){
 }
 for(const cv of [seismic,earth])cv.addEventListener('contextmenu',e=>openMenu(e,pointAt(cv,e)));
 by('reliefOrbit').addEventListener('contextmenu',e=>openMenu(e,null));
-window.studioMenu={functions,open:openMenu,close:()=>menu.matches(':popover-open')&&menu.hidePopover()};
+window.studioMenu={functions,run:name=>{const a=Object.values(functions).flat().find(a=>a[0]===name);if(!a)throw Error('Unknown command '+name);return a[2]()},open:openMenu,close:()=>menu.matches(':popover-open')&&menu.hidePopover()};

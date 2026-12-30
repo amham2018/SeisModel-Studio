@@ -1,4 +1,4 @@
-# SeisModel Studio 15.3.0
+# SeisModel Studio 15.4.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -51,6 +51,17 @@ Ten large models are built in the app from a few settings: salt sheets that over
 - **Use and shoot** builds the earth, makes its image and records a wave-equation shot.
 
 The properties follow general rock-physics trends. They are not measurements of a real field.
+
+### Earth to image
+
+One press takes an earth to its finished seismic: shots with the wave equation, field noise in every shot, prestack depth migration, and a figure for a paper or a talk. Choose one earth or all of them, and they run one after the other.
+
+![Earth, shot, shot with noise, ideal section, image of clean shots and image of noisy shots](docs/v10/earth-to-image.png)
+
+- The figure has six panels with axes in km and seconds: the earth, a shot, the shot with noise, the ideal section, and the images of the clean and noisy shots. Save it as PNG or PDF, on white or for a dark slide.
+- The table gives signal to noise in the shots and in the image, and how closely the image matches the ideal section. Save it as CSV.
+- **Save the data of every run** writes a ZIP file with shots and images in SEG-Y, the figure and the settings.
+- Open it with **Results → Earth to image**.
 
 ### Noise in the shots
 

@@ -19,7 +19,7 @@ function processing(){
 function imaging(source=$('plSource').value){
  if(source==='local'||$('plImage').value==='none')return null;const scale=number('plVelocity'),smooth=number('plSmooth'),limit=number('plDip');
  if(!(scale>=70&&scale<=130))throw wrong('plVelocity','The velocity must be from 70 to 130%.');if(!(smooth>=0&&smooth<=2000))throw wrong('plSmooth','Smooth over 0 to 2,000 m.');if(!(limit>=10&&limit<=80))throw wrong('plDip','The steepest dip must be from 10 to 80°.');
- return {scale:scale/100,smooth,limit};
+ return {scale:scale/100,smooth,limit,direct:source==='waves'&&$('plDirect').checked};
 }
 function settings(){
  if(!D)throw Error('Generate a model first.');
@@ -99,13 +99,19 @@ function sorter(run,stopped){
  return async i=>{await gates[i];return run.raw.slice(i*m,(i+1)*m)};
 }
 // Migrated gathers of a line. The recorded ones stay, so the velocity can change without new shots.
+// Waves guided by the first layer are stronger than any reflection and would be spread over the image. They are taken out in a narrow band.
+function withoutDirect({raw,places,o,c,wave}){
+ const {count,ns,dt,max}=o,out=raw.slice(),w=1/wave.freq,ease=.5*w;
+ places.forEach((p,i)=>{const v=forwardEngines.engineColumn(c,p.x,p.y).v[0];for(let k=1;k<count;k++){const at=max*k/(count-1)/v;if(at<3*w)continue;const from=at-.4*w,to=at+2*w;for(let j=Math.max(0,Math.floor((from-ease)/dt));j<=Math.min(ns-1,Math.ceil((to+ease)/dt));j++){const t=j*dt,u=t<from?(from-t)/ease:t>to?(t-to)/ease:0;out[(i*count+k)*ns+j]*=Math.sin(Math.PI/2*Math.min(1,u))**2}}});
+ return out;
+}
 async function migrate(run,want,stopped){
- const {c,places,o,raw,moves}=run,bins=places.map(p=>p.x*c.dx),p=studioShotMigration.plan({...want,c,y:places[0].y,geometry:run.run.geometry,bins,ns:o.ns,dt:o.dt,freq:run.wave.freq});studioCheckAllocation(p.bytes+raw.byteLength,'Prestack migration');
+ const {c,places,o,moves}=run,raw=want.direct?withoutDirect(run):run.raw,bins=places.map(p=>p.x*c.dx),p=studioShotMigration.plan({...want,c,y:places[0].y,geometry:run.run.geometry,bins,ns:o.ns,dt:o.dt,freq:run.wave.freq});studioCheckAllocation(p.bytes+raw.byteLength,'Prestack migration');
  const rock=places.map(p=>column(c,p)),K=rock.map((e,i)=>e.map((q,k)=>({t:moves[i].t0[k],z:q.z,v:q.a.vp}))),strength=rock.map(e=>{const l=e[0].layers[0];return o.fluid||l.fluid?1:1/(1-(l.vs/l.vp)**2)});
  const {image,sine,interval,levels,every}=await studioShotMigration.run(p,{raw,reflectors:K,strength,stopped,say(text,f){if(stopped())return;say(text);$('plProgress').value=f}});
  return {want,interval,levels,every,mean:velocityMean(interval,levels),raw:image,moves:moves.map((m,i)=>{const s=m.sine.map((v,q)=>Number.isFinite(v)&&Number.isFinite(sine[i][q])?sine[i][q]:v),{gain,...rest}=m;return {...rest,sine:s,flat:true}})};
 }
-const same=(a,b)=>!!a&&!!b&&['scale','smooth','limit'].every(k=>a[k]===b[k]);
+const same=(a,b)=>!!a&&!!b&&['scale','smooth','limit','direct'].every(k=>a[k]===b[k]);
 // A field of levels read at a sample.
 const between=(a,image,i,j)=>{const p=Math.min(image.levels-1.001,j/image.every),m=Math.floor(p),f=p-m,o=i*image.levels+m;return a[o]*(1-f)+a[o+1]*f};
 // Picks of the velocity along the line, once for every image.
@@ -436,7 +442,7 @@ for(const [k,[name,title]] of Object.entries(VIEWS)){const b=document.createElem
 function suggest(){const kind=$('plSource').value,n=D?D.c.nx:1;if(D)$('plFreq').value=fmt(effectFreq(D.c)||25,3);$('plStep').value=kind==='local'?1:Math.max(1,Math.ceil(n/(kind==='waves'?50:120)));$('plCount').value=kind==='local'?30:kind==='rays'?20:12;$('plDt').value=kind==='local'?2:4}
 $('plLow').onchange=draw;$('plSliceWay').onchange=()=>{if(!line?.grid)return;line.cross=$('plSliceWay').value==='crossline';zoom={x:0,y:0,zx:1,zy:1};draw()};
 $('plSliceAt').onchange=()=>{if(!line?.grid)return;const {nx,ny}=line.grid,v=number('plSliceAt'),of=line.cross?i=>across(line.places[i]):i=>inline(line.places[i*nx]),n=line.cross?nx:ny;if(!Number.isFinite(v))return draw();let best=0;for(let i=1;i<n;i++)if(Math.abs(of(i)-v)<Math.abs(of(best)-v))best=i;$('plSliceAt').value=of(best);move(line.cross?Math.floor(pick.i/nx)*nx+best:best*nx+pick.i%nx)};
-let wait=0;const PROCESS=['plNear','plMid','plFar','plMute','plCorrect','plImage'],IMAGE=['plVelocity','plSmooth','plDip'];
+let wait=0;const PROCESS=['plNear','plMid','plFar','plMute','plCorrect','plImage'],IMAGE=['plVelocity','plSmooth','plDip','plDirect'];
 $('plForm').onsubmit=e=>{e.preventDefault();go()};$('plForm').addEventListener('input',e=>{if(e.target.id==='plAxis')$('plMax').value=e.target.value==='angle'?40:3000;if(e.target.id==='plWay')range(true);if(e.target.id==='plSource')suggest();plan();if(PROCESS.includes(e.target.id)){clearTimeout(wait);wait=setTimeout(reprocess,250)}});
 // Migration takes a while, so its numbers count once they are entered.
 $('plForm').addEventListener('change',e=>{if(IMAGE.includes(e.target.id)&&line?.run&&$('plImage').value!=='none'){clearTimeout(wait);wait=setTimeout(reprocess,50)}});
@@ -466,7 +472,7 @@ async function swap(noise,made){
  const run=line;run.quiet??=run.raw;run.still??=run.image;if(noise){run.raw=run.quiet.map((v,i)=>v+noise[i]);if(run.still&&made)run.image={...run.still,study:null,raw:run.still.raw.map((v,i)=>v+made.raw[i])}}else{run.raw=run.quiet;run.image=run.still}
  run.made=run.image;await restack(run,run.o);return true;
 }
-return {records,imageOf,swap,get noisy(){return !!line?.quiet&&line.raw!==line.quiet},open(){if(owner!==D&&!running){line=shown=null;derived={};owner=D;if(D){$('plWay').value=val('display')==='Crossline section'&&D.c.ny>1?'crossline':'inline';range()}}if(!box.open)box.showModal();if(!line)say(D?'':'Generate a model first.');plan();buttons();draw()},get line(){return line},get pick(){return pick},get zoom(){return zoom},section,table,follow,trend,gather,value,row,get map(){return derived.map},panels:output,choose:(i,j)=>{if(!line?.done||mainView==='gather')return;const those=row().filter(q=>q<line.done);if(i<those.length)take(those[i],j*line.o.dt)},
+return {records,imageOf,swap,get seconds(){try{return studioShotLine.seconds(settings().run)||0}catch{return 0}},get noisy(){return !!line?.quiet&&line.raw!==line.quiet},open(){if(owner!==D&&!running){line=shown=null;derived={};owner=D;if(D){$('plWay').value=val('display')==='Crossline section'&&D.c.ny>1?'crossline':'inline';range()}}if(!box.open)box.showModal();if(!line)say(D?'':'Generate a model first.');plan();buttons();draw()},get line(){return line},get pick(){return pick},get zoom(){return zoom},section,table,follow,trend,gather,value,row,get map(){return derived.map},panels:output,choose:(i,j)=>{if(!line?.done||mainView==='gather')return;const those=row().filter(q=>q<line.done);if(i<those.length)take(those[i],j*line.o.dt)},
  marks(){if(!line?.done||line.cross)return null;const p=line.places[pick.i],{max,axis,count}=line.o,x=p.x*line.c.dx;return axis==='offset'?{sources:[{x,z:0}],receivers:Array.from({length:count},(_,i)=>[-1,1].map(s=>({x:x+s*max*i/(count-1)/2,z:0}))).flat()}:{sources:[{x,z:0}]}},
  controls(){const n=line?row().filter(q=>q<line.done):[],at=n.indexOf(pick.i);return [{name:'Show',options:[['both','Section and gather'],['section','Section'],['gather','Gather']],get:()=>mainView,set:v=>{mainView=v;draw()}},
   {name:'Section',options:Object.entries(VIEWS).filter(([k])=>!(k==='speed'&&!line?.image)&&!(line?.o.mode==='PS'&&['A','B','fluid'].includes(k))).map(([k,v])=>[k,v[0]]),get:()=>view,set:v=>{view=v;field=null;draw()}},

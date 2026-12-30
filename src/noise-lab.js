@@ -2,7 +2,7 @@
 const studioNoiseLab=(()=>{
 'use strict';
 const N=shotNoise,box=$('noiseLab'),rest=ms=>new Promise(r=>setTimeout(r,ms||0)),db=v=>Number.isFinite(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(Math.abs(v)<10?1:0)+' dB':'no noise',say=(t,bad)=>{$('nlStatus').textContent=t;$('nlStatus').classList.toggle('skBad',!!bad)};
-let layers=N.preset('Rough sea'),openAt=-1,source=null,from='',ref=1,views=null,last=null,image=null,working=0,timer=0,patterns=new Map(),shooting=false;
+let layers=N.preset('Rough sea'),openAt=-1,source=null,from='',ref=1,views=null,last=null,image=null,working=0,timer=0,patterns=new Map();
 try{const saved=JSON.parse(localStorage.getItem('seismodel.noise.v1'));if(Array.isArray(saved)&&saved.every(q=>N.types[q.type]))layers=saved.map(q=>N.fresh(q.type,q))}catch{}
 const keep=()=>{try{localStorage.setItem('seismodel.noise.v1',JSON.stringify(layers.map(({pattern,...q})=>q)))}catch{}};
 /* Layers */
@@ -71,25 +71,28 @@ $('nlUse').onclick=guard(async()=>{
 });
 $('nlBack').onclick=guard(async()=>{if(from==='line')await studioPrestackLine.swap(null);else studioWaveLab.noise(null);refresh();say('The clean shots are back.')});
 $('nlSegy').onclick=guard(async()=>{
- const use=active(),c=D?.c,{list}=source;let size=0;for(const r of list)size+=r.n*(240+4*r.ns);if(size>9e8)throw Error('The file would be '+(size/1e9).toFixed(1)+' GB. Shoot fewer shots or a shorter record.');const at=x=>{const q=geom(c,x/c.dx,0,0);return [q.mx,q.my]},traces={noisy:[],noise:[]};
- for(let k=0;k<list.length;k++){const r=list[k],b=noiseOf(k,use),[sx,sy]=at(r.sx);for(let i=0;i<r.n;i++){const [gx,gy]=at(r.x[i]),s=r.trace(i),e=b.subarray(i*r.ns,(i+1)*r.ns),h={id:1,ffid:k+1,channel:i+1,offset:r.x[i]-r.sx,sx,sy,gx,gy,sourceDepth:0,receiverDepth:0,cdp:Math.round((r.x[i]+r.sx)/c.dx)+1,il:c.il};traces.noisy.push({...h,data:s.map((v,j)=>v+e[j])});traces.noise.push({...h,data:e.slice()})}if(k%8===7){say('Writing shot '+(k+1)+' of '+list.length);await rest()}}
- const text=['SHOT GATHERS WITH FIELD NOISE / SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,...use.map(q=>(N.types[q.type].name+(q.level===null?'':' '+q.level+' DB')+' '+N.types[q.type].set.map(s=>s.key+' '+q[s.key]).join(' ')).toUpperCase().slice(0,76)).slice(0,24)];
- for(const k of ['noisy','noise'])download('shots_'+k+'.sgy',[waveSegy(traces[k],list[0].ns,list[0].dt*1000,text)]);say('Saved the noisy shots and the noise alone. The clean shots are saved from their own window.');
+ const use=active(),{list}=source;let size=0;for(const r of list)size+=r.n*(240+4*r.ns);if(size>9e8)throw Error('The file would be '+(size/1e9).toFixed(1)+' GB. Shoot fewer shots or a shorter record.');const noise=[];
+ for(let k=0;k<list.length;k++){noise.push(noiseOf(k,use));if(k%8===7){say('Writing shot '+(k+1)+' of '+list.length);await rest()}}
+ for(const k of ['noisy','noise'])download('shots_'+k+'.sgy',[shotFile(list,k,noise,use)]);say('Saved the noisy shots and the noise alone. The clean shots are saved from their own window.');
 });
-// Wave-equation shots along the line, then prestack migration. Without a fast GPU the line is kept small.
-$('nlShootLine').onclick=guard(async()=>{
- if(!D)throw Error('Generate a model first.');if(shooting)return;const c=D.c,L=(c.nx-1)*c.dx,set=(i,v)=>{$(i).value=v;for(const t of ['input','change'])$(i).dispatchEvent(new Event(t,{bubbles:true}))};shooting=true;box.close();
- try{studioPrestackLine.open();await rest(50);const fast=await studioWaveParts.probe();set('plSource','waves');set('plRock','acoustic');set('plImage','kirchhoff');set('plFreq',Math.max(5,Math.round(fast?Math.min(18,.7*c.freq):Math.min(9,.45*c.freq))));set('plDt',4);set('plStep',Math.max(1,Math.round((c.nx-1)/(fast?160:90))));set('plCount',fast?20:12);set('plMax',Math.round(Math.min(fast?4000:3000,.4*L)/50)*50);set('plMute',60);await rest(50);$('plRun').click();
-  // The result arrives in the main window. This window then comes back with it.
-  const done=()=>{const q=studioPrestackLine.records();return q?.line.done===q?.line.places.length&&q};for(let i=0;i<72000;i++){await rest(100);if(done()&&!largeProcessing)break;if(i>50&&!largeProcessing&&!done()){say('');return}}open()}
- finally{shooting=false}
-});
+$('nlShootLine').onclick=guard(async()=>{if(!D)throw Error('Generate a model first.');box.close();if(await studioEarthRun.shoot())open()});
 $('nlShootOne').onclick=()=>{box.close();studioWaves.open()};
 $('nlPreset').replaceChildren(new Option('Your own',''),...Object.keys(N.presets).map(k=>new Option(k,k)));$('nlPreset').onchange=()=>{const k=$('nlPreset').value;if(!k)return;layers=N.preset(k);openAt=-1;list();change();$('nlPreset').value=k};
 {const groups={all:'Everywhere',marine:'At sea',land:'On land'};$('nlType').replaceChildren(...Object.entries(groups).map(([k,t])=>{const g=document.createElement('optgroup');g.label=t;g.append(...Object.entries(N.types).filter(a=>a[1].where===k).map(([i,a])=>new Option(a.name,i)));return g}))}
 $('nlAdd').onclick=()=>{layers.push(N.fresh($('nlType').value,{seed:1+layers.length}));openAt=layers.length-1;list();change()};
 $('nlAll').oninput=change;$('nlSeed').oninput=change;$('nlShot').oninput=refresh;$('nlGain').oninput=refresh;$('nlBelow').onchange=refresh;$('nlFrom').onchange=()=>{from=$('nlFrom').value;refresh()};$('nlClose').onclick=()=>box.close();box.addEventListener('keydown',e=>e.stopPropagation());for(const t of ['input','change'])box.addEventListener(t,e=>e.stopPropagation());
+// The noise of every shot of a line, with nothing shown: the traces to migrate and the noise of one shot.
+async function forLine(line,preset,seed,tell=()=>{},stopped=()=>false){
+ const own=preset==='Your own'?layers:preset==='None'?[]:N.preset(preset),use=own.filter(q=>q.on&&!N.types[q.type].real).map((q,i)=>({...q,seed:seed*1009+i*37+q.seed})),l=line.list,at=N.reference(l.filter((_,i)=>i%Math.max(1,Math.floor(l.length/7))===0)),all=line.blank(),keep=[];
+ for(let k=0;k<l.length;k++){const b=N.make(l[k],use,at,i=>l[i]||null);line.put(all,k,b);keep.push(b);if(k%4===3){tell((k+1)/l.length);await rest();if(stopped())return null}}
+ return {all,shots:keep,layers:use};
+}
+// SEG-Y of the shots: clean, with noise, or the noise alone.
+function shotFile(l,kind,noise,use=[]){
+ const c=D.c,at=x=>{const q=geom(c,x/c.dx,0,0);return [q.mx,q.my]},out=[];l.forEach((r,k)=>{const b=noise?.[k],[sx,sy]=at(r.sx);for(let i=0;i<r.n;i++){const [gx,gy]=at(r.x[i]),s=r.trace(i),e=b?.subarray(i*r.ns,(i+1)*r.ns);out.push({id:1,ffid:k+1,channel:i+1,offset:r.x[i]-r.sx,sx,sy,gx,gy,sourceDepth:0,receiverDepth:0,cdp:Math.round((r.x[i]+r.sx)/c.dx)+1,il:c.il,data:kind==='clean'?s:kind==='noise'?e:s.map((v,j)=>v+e[j])})}});
+ return waveSegy(out,l[0].ns,l[0].dt*1000,['SHOT GATHERS, '+(kind==='clean'?'CLEAN':kind==='noise'?'NOISE ALONE':'WITH NOISE')+' / SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,...(kind==='clean'?[]:use.map(q=>(N.types[q.type].name+(q.level===null?'':' '+q.level+' DB')+' '+N.types[q.type].set.map(s=>s.key+' '+q[s.key]).join(' ')).toUpperCase().slice(0,76)))].slice(0,24));
+}
 function open(){if(!box.open)box.showModal();list();$('nlAllAt').textContent=db(Number($('nlAll').value));refresh()}
-return {open,refresh,get layers(){return layers},get image(){return image},get source(){return source},makeImage};
+return {open,refresh,forLine,shotFile,presets:Object.keys(N.presets),get layers(){return layers},get image(){return image},get source(){return source},makeImage};
 })();
 window.studioNoiseLab=studioNoiseLab;

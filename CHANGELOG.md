@@ -1,5 +1,16 @@
 # Changelog
 
+## v15.4.0 — From the earth to its image
+
+- **Earth to image** (menu **Results**). Choose one earth or several and press Run. Each line is shot with the wave equation, noise is added to every shot, and the shots are migrated in depth.
+- The outcome is one figure for a paper: earth, shot, noisy shot, ideal section, and the images of the clean and noisy shots. It is saved as PNG or PDF, for paper or for a dark slide.
+- A table compares the runs: signal to noise in shots and image, and the match with the ideal section. Every run can write its shots, images, figure and settings to a ZIP file.
+- **Prestack line: the strong wave of the first layer is muted before migration.** At far offsets it used to leave strong false events in the image. The new control **Mute the wave of the first layer** turns it off.
+- New guide: From the earth to its seismic.
+- Fixed: **Import grid** in the start window and some steps of the guides did nothing since version 15.0.
+- Window tabs shrink to fit, close with the middle mouse button, and **Close all** returns to the model.
+- Fields, buttons and the geological column that stayed white on the dark theme are readable.
+
 ## v15.3.0 — Speed
 
 - **Sections of grid models are computed about six times faster** on each processor thread. The pulse is carried from sample to sample instead of being evaluated anew. Values agree with the former ones to 3 parts in 100 million.

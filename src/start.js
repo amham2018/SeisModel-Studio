@@ -40,7 +40,7 @@ for(const [title,list] of Object.entries(goals)){
 }
 const leave=run=>()=>{box.close();run()};
 $('stLayers').onclick=()=>start('');$('stRegion').onclick=leave(()=>{if(!regionalWorkspaceActive)$('chooseRegional').click();setTimeout(()=>$('regionalExpand').click(),60)});
-$('stData').onclick=leave(()=>studioSurfaces.open());$('stGuide').onclick=leave(()=>studioGuides.open());$('stGrid').onclick=leave(()=>studioMenu.functions.Geology.find(a=>a[0]==='Import grid')[2]());$('stOpen').onclick=leave(()=>$('workflowLoad').click());$('stClose').onclick=()=>box.close();
+$('stData').onclick=leave(()=>studioSurfaces.open());$('stGuide').onclick=leave(()=>studioGuides.open());$('stGrid').onclick=leave(()=>studioMenu.run('Import grid'));$('stOpen').onclick=leave(()=>$('workflowLoad').click());$('stClose').onclick=()=>box.close();
 box.addEventListener('keydown',e=>e.stopPropagation());for(const t of ['input','change'])box.addEventListener(t,e=>e.stopPropagation());
 function open(){if(box.open)return;box.showModal();say('The new model replaces the one on view. Undo brings it back.');pictures()}
 return {open,start,goals};
