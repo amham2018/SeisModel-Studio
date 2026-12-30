@@ -1,4 +1,4 @@
-# SeisModel Studio 15.1.0
+# SeisModel Studio 15.2.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -51,6 +51,18 @@ Ten large models are built in the app from a few settings: salt sheets that over
 - **Use and shoot** builds the earth, makes its image and records a wave-equation shot.
 
 The properties follow general rock-physics trends. They are not measurements of a real field.
+
+### Noise in the shots
+
+Noise is added to every shot and then goes through the migration of the line, as it does in the field. The clean result, the noisy result and the noise alone stand side by side.
+
+![A clean shot, the same shot with noise from another vessel, swell and the ship, and the noise alone, with their frequency and dip](docs/v10/noise-shots.png)
+
+- **Layers** at sea: swell, another survey vessel, cable jerk, depth controllers, own vessel. On land: ground roll, air wave, power line, machine on the line, wind. Everywhere: background, overlapping shots, bursts, weak or dead channels, and noise made from the content of a real section.
+- Levels are in dB against the reflections. Ready conditions run from a calm sea to an oil field.
+- **Image with this noise** adds it to all shots of a prestack line and migrates them. **Use the noisy shots** passes them to AVO, velocity analysis and SEG-Y.
+
+![Clean image, image with noise, and the noise left in the image](docs/v10/noise-image.png)
 
 ### Start, click, connect
 

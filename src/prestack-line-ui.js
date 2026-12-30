@@ -448,7 +448,25 @@ $('palette').addEventListener('input',()=>{if(box.open)draw()});
 function range(keep){const c=D.c,cross=$('plWay').value==='crossline'&&c.ny>1,n=cross?c.ny:c.nx,first=cross?c.il:c.xl,row=clip(Math.round(num(cross?'ix':'iy')||0),0,(cross?c.nx:c.ny)-1);$('plAt').value=(cross?c.xl:c.il)+row*c.step;$('plFrom').value=first;$('plTo').value=first+(n-1)*c.step;$('plFromY').value=c.il;$('plToY').value=c.il+(c.ny-1)*c.step;for(const id of ['plAt','plFrom','plTo','plFromY','plToY'])$(id).step=c.step}
 document.addEventListener('seismodel-generated',()=>{if(D!==owner&&!running&&line){line=shown=null;derived={}}if(box.open&&D){range();plan();buttons();draw()}});
 $('prestackLineOpen').onclick=()=>window.studioPrestackLine.open();
-return {open(){if(owner!==D&&!running){line=shown=null;derived={};owner=D;if(D){$('plWay').value=val('display')==='Crossline section'&&D.c.ny>1?'crossline':'inline';range()}}if(!box.open)box.showModal();if(!line)say(D?'':'Generate a model first.');plan();buttons();draw()},get line(){return line},get pick(){return pick},get zoom(){return zoom},section,table,follow,trend,gather,value,row,get map(){return derived.map},panels:output,choose:(i,j)=>{if(!line?.done||mainView==='gather')return;const those=row().filter(q=>q<line.done);if(i<those.length)take(those[i],j*line.o.dt)},
+// Shots of the line for the noise window. NaN marks traces that were not recorded.
+function records(){
+ const run=line;if(!run?.run||!run.raw||!run.done||running)return null;const {geometry}=run.run,{count,ns,dt}=run.o,clean=run.quiet||run.raw,width=(run.c.nx-1)*run.c.dx,at=(q,i)=>(q.live[i].bin*count+q.live[i].k)*ns;
+ return {key:clean,width,line:run,list:geometry.shots.map((q,k)=>({index:k,sx:q.x,x:q.live.map(l=>q.x+2*l.k*geometry.half),n:q.live.length,ns,dt,width,trace:i=>clean.subarray(at(q,i),at(q,i)+ns)})),
+  // Blocks of one shot go back to the gathers.
+  put(all,k,block){const q=geometry.shots[k];q.live.forEach((_,i)=>all.set(block.subarray(i*ns,(i+1)*ns),at(q,i)))},blank:()=>new Float32Array(clean.length).fill(NaN)};
+}
+// Full stack of any traces with the geometry of the line: migrated as the line is, or corrected for moveout.
+async function imageOf(raw,stopped=()=>false){
+ const run=line,{o}=run,n=run.places.length,m=o.count*o.ns,made=run.image?await migrate({...run,raw},run.image.want,stopped):null,out=new Float32Array(n*o.ns);
+ for(let i=0;i<n;i++){out.set(lineProcess(made?made.raw.subarray(i*m,(i+1)*m):raw.subarray(i*m,(i+1)*m),made?made.moves[i]:run.moves[i],o,taps).full,i*o.ns);if(i%16===15){await pause();if(stopped())return null}}
+ return {data:out,made};
+}
+// Noisy gathers take the place of the clean ones in every view of the line. The clean ones stay for the way back.
+async function swap(noise,made){
+ const run=line;run.quiet??=run.raw;run.still??=run.image;if(noise){run.raw=run.quiet.map((v,i)=>v+noise[i]);if(run.still&&made)run.image={...run.still,study:null,raw:run.still.raw.map((v,i)=>v+made.raw[i])}}else{run.raw=run.quiet;run.image=run.still}
+ run.made=run.image;await restack(run,run.o);return true;
+}
+return {records,imageOf,swap,get noisy(){return !!line?.quiet&&line.raw!==line.quiet},open(){if(owner!==D&&!running){line=shown=null;derived={};owner=D;if(D){$('plWay').value=val('display')==='Crossline section'&&D.c.ny>1?'crossline':'inline';range()}}if(!box.open)box.showModal();if(!line)say(D?'':'Generate a model first.');plan();buttons();draw()},get line(){return line},get pick(){return pick},get zoom(){return zoom},section,table,follow,trend,gather,value,row,get map(){return derived.map},panels:output,choose:(i,j)=>{if(!line?.done||mainView==='gather')return;const those=row().filter(q=>q<line.done);if(i<those.length)take(those[i],j*line.o.dt)},
  marks(){if(!line?.done||line.cross)return null;const p=line.places[pick.i],{max,axis,count}=line.o,x=p.x*line.c.dx;return axis==='offset'?{sources:[{x,z:0}],receivers:Array.from({length:count},(_,i)=>[-1,1].map(s=>({x:x+s*max*i/(count-1)/2,z:0}))).flat()}:{sources:[{x,z:0}]}},
  controls(){const n=line?row().filter(q=>q<line.done):[],at=n.indexOf(pick.i);return [{name:'Show',options:[['both','Section and gather'],['section','Section'],['gather','Gather']],get:()=>mainView,set:v=>{mainView=v;draw()}},
   {name:'Section',options:Object.entries(VIEWS).filter(([k])=>!(k==='speed'&&!line?.image)&&!(line?.o.mode==='PS'&&['A','B','fluid'].includes(k))).map(([k,v])=>[k,v[0]]),get:()=>view,set:v=>{view=v;field=null;draw()}},

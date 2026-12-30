@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.2.0 — Noise in the shots
+
+- **Noise in the shots** (menu **Noise**). Noise is added to every shot and carried through the migration of the line. Clean, noisy and noise-only results stand side by side, for the shot and for the image.
+- Fifteen kinds in layers: background, swell, another survey vessel, cable jerk, depth controllers, own vessel, overlapping shots, ground roll, air wave, power line, machine on the line, wind, bursts, weak or dead channels, and noise made from the content of a real section.
+- Each layer has a level in dB against the reflections and its own settings. Seven ready conditions: calm sea, rough sea, vessel nearby, blended shots, seabed nodes, desert, oil field.
+- The frequency and dip of the shot, and the signal-to-noise ratio of shot and image, are shown.
+- **Use the noisy shots** passes them to the main window, AVO, velocity analysis and SEG-Y. The clean shots stay for the way back.
+
 ## v15.1.0 — Ten detailed earth models
 
 - **Ten detailed earth models**, in **Earth → Detailed earth models** and in **New model**: salt sheets and minibasins, salt walls under chalk, growth-fault delta, deep-water channels, carbonate platform, rift, thrust belt, volcanic margin, prograding shelf, subduction margin.

@@ -1,0 +1,35 @@
+<style>
+#noiseLab .nlMain{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr)}
+#nlSide{overflow:auto;padding:10px 12px;border-right:1px solid var(--line)}#nlSide h3{margin:12px 0 6px}#nlSide h3:first-child{margin-top:0}
+#nlLayers{display:flex;flex-direction:column;gap:5px}.nlLayer{border:1px solid var(--line);border-radius:4px}.nlLayer.off{opacity:.55}
+.nlTop{display:grid;grid-template-columns:20px minmax(0,1fr) 54px 22px 22px;align-items:center;gap:1px 4px;padding:4px 7px}.nlTop>input[type=checkbox]{grid-area:1/1}.nlTop>b{grid-area:1/2}.nlTop>output{grid-area:1/3}.nlTop>input[type=range]{grid-area:2/2/3/4}.nlTop>span{display:none}.nlTop>button{grid-row:1/3;grid-column:4}.nlTop>button:last-child{grid-column:5}.nlTop input{margin:0;width:100%}.nlTop input[type=checkbox]{width:auto}.nlTop b{font-weight:550;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.nlTop output{font-size:11.5px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.nlTop button{width:22px!important;height:22px;min-height:0!important;padding:0!important;margin:0!important;border:0!important;background:none!important;line-height:1}
+.nlBody{padding:2px 9px 9px;border-top:1px solid var(--line)}.nlBody p{margin:6px 0 8px;font-size:12px;color:var(--muted);line-height:1.4}.nlBody .rsGrid{gap:6px 10px}.nlBody label{font-size:12px}
+.nlAdd{display:flex;gap:6px;margin-top:8px}.nlAdd select{flex:1;margin:0}.nlAdd button{width:auto;margin:0}
+.nlPlots{min-width:0;min-height:0;display:flex;flex-direction:column;padding:8px 12px;gap:6px}.nlRow{flex:1;min-height:0;display:flex;flex-direction:column}.nlRow>.rv-bar{flex:none}
+.nlThree{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.nlThree>*{min-width:0;min-height:0;height:100%}.nlThree canvas{width:100%;height:100%;min-height:0}
+.nlHead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12px}.nlHead strong{font-size:13px;color:var(--textStrong)}.nlHead label{display:flex;align-items:center;gap:6px;margin:0}.nlHead :is(select,button){width:auto;margin:0}.nlHead input[type=range]{width:170px;margin:0}.nlHead output{color:var(--muted);font-variant-numeric:tabular-nums}.nlHead span{flex:1}
+#noiseLab .nlFoot{display:flex;gap:8px;align-items:center;padding:8px 14px;border-top:1px solid var(--line)}#noiseLab .nlFoot button{width:auto;margin:0}#nlStatus{flex:1;font-size:12.5px}#nlEmpty{margin:auto;text-align:center;max-width:52ch}#nlEmpty p{color:var(--muted);line-height:1.5}#nlEmpty button{width:auto;margin:4px}
+#noiseLab .rv-bar{padding:0!important;margin:0 0 4px!important}#noiseLab .rv-bar>:not(.rv-row){display:none!important}#noiseLab .rv-hint,#noiseLab .rv-read{display:none!important}
+#noiseLab [hidden]{display:none!important}
+</style>
+<dialog id="noiseLab" class="skWindow" aria-labelledby="nlTitle"><strong id="nlTitle">Noise in the shots</strong><button type="button" id="nlClose">Close</button>
+<div class="nlMain"><div id="nlSide">
+<h3>Conditions</h3><select id="nlPreset" aria-label="Conditions"></select>
+<h3>Layers of noise</h3><div id="nlLayers"></div>
+<div class="nlAdd"><select id="nlType" aria-label="Kind of noise"></select><button type="button" id="nlAdd">Add</button></div>
+<h3>All layers</h3><label>Strength <output id="nlAllAt"></output><input type="range" id="nlAll" min="-20" max="20" step="1" value="0"></label>
+<div class="rsGrid"><label>Seed<input type="number" id="nlSeed" min="1" max="99999" step="1" value="1"></label></div>
+</div>
+<div class="nlPlots" id="nlPlots">
+<div class="nlHead"><strong>Shot</strong><label>From<select id="nlFrom"></select></label><label>Shot<input type="range" id="nlShot" min="0" max="0" step="1" value="0"><output id="nlShotAt"></output></label><label>Time gain<input type="range" id="nlGain" min="0" max="3" step="0.1" value="1" style="width:90px"></label><span></span><output id="nlRatio"></output></div>
+<div class="nlRow" id="nlRowShot"><div class="nlThree"><canvas id="nlClean" role="img" aria-label="Clean shot"></canvas><canvas id="nlNoisy" role="img" aria-label="Shot with noise"></canvas><canvas id="nlNoise" role="img" aria-label="Noise alone"></canvas></div></div>
+<div class="nlHead"><strong>Below</strong><label><select id="nlBelow" aria-label="Lower row"><option value="image">Image of the line</option><option value="fk">Frequency and dip of the shot</option></select></label><button type="button" id="nlImage">Image with this noise</button><button type="button" id="nlStop" hidden>Stop</button><progress id="nlProgress" max="1" value="0" hidden></progress><span></span><output id="nlImageRatio"></output></div>
+<div class="nlRow" id="nlRowImage"><div class="nlThree"><canvas id="nlImClean" role="img" aria-label="Clean image"></canvas><canvas id="nlImNoisy" role="img" aria-label="Image with noise"></canvas><canvas id="nlImNoise" role="img" aria-label="Noise in the image"></canvas></div></div>
+</div>
+<div id="nlEmpty" hidden><h3>There are no shots yet</h3><p>Noise is added to every shot. A line of shots is then migrated with its noise, so you see what is left in the image.</p><button type="button" id="nlShootLine" class="primary" data-ui-role="primary">Shoot a line and image it</button><button type="button" id="nlShootOne">Shoot with the wave equation</button></div>
+</div>
+<div class="nlFoot"><span id="nlStatus" role="status"></span><button type="button" id="nlBack" hidden>Take the noise out again</button><button type="button" id="nlSegy">Save shots (SEG-Y)</button><button type="button" id="nlUse" class="primary" data-ui-role="primary">Use the noisy shots</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/shot-noise.js@@
+@@SEIS_INCLUDE:src/noise-lab.js@@</script>
