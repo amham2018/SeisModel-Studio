@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.65.1 — Cancel restores at once
+
+- Repaired: **Cancel** in the setup windows brings your settings back at once. Before, they came back a moment after the window closed.
+
 ## v15.65.0 — Your own equations on the graphics card
 
 - **Equation engine on the graphics card**: every equation, also your own, is turned into a program for the graphics card. **Runs on** chooses the card, the processor, or automatic.
