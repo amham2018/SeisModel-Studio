@@ -20,10 +20,11 @@
 #waveLab .waveLarge canvas{height:clamp(300px,64vh,720px)}
 #waveLab .rv-trace canvas{height:170px}
 #waveLab h3{font-size:12px;margin:0 0 5px}
-#waveLab canvas{display:block;width:100%;height:clamp(230px,64vh,760px);background:var(--panel);border:1px solid var(--line);box-sizing:border-box;border-radius:4px}
+#waveLab canvas{display:block;width:100%;height:clamp(230px,58vh,700px);background:var(--panel);border:1px solid var(--line);box-sizing:border-box;border-radius:4px}
 #waveLab .waveBar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}
 #waveLab .waveBar label{flex:1 1 110px}
 #waveLab input[type=range]{width:100%}
+#waveLab .waveFilm{flex-wrap:nowrap;align-items:center;margin:0 0 8px}#waveLab .waveFilm input{flex:1;min-width:60px;margin:0}#waveLab .waveFilm button{min-width:64px}#waveLab .waveFilm output{min-width:62px;font-size:12px;font-variant-numeric:tabular-nums}
 #waveLab #waveRun{width:100%!important;background:var(--ws-primary)!important;color:white!important}
 @media(max-width:820px){#waveLab .waveLayout,#waveLab .wavePlots{grid-template-columns:minmax(0,1fr)}#waveLab{padding:11px}}
 </style>
@@ -74,7 +75,7 @@
 <div>
 <div class="wavePlots">
 <div><h3 id="waveGatherTitle">Seismic</h3><canvas id="waveGather" role="img" aria-label="Modelled seismic traces"></canvas></div>
-<div><h3 id="waveMovieTitle">Wavefield over velocity model</h3><canvas id="waveMovie" role="img" aria-label="Wavefield over the velocity model"></canvas></div>
+<div><h3 id="waveMovieTitle">Wavefield over velocity model</h3><div class="waveBar waveFilm"><button type="button" id="wavePlay" disabled>Play</button><input type="range" id="waveFrame" min="0" max="0" value="0" aria-label="Wavefield time" disabled><output id="waveTime"></output></div><canvas id="waveMovie" role="img" aria-label="Wavefield over the velocity model"></canvas></div>
 </div>
 <div class="waveBar">
 <label id="waveSortBox">View<select id="waveSort"><option value="shot">Common shot</option><option value="receiver">Common receiver</option></select></label>
@@ -82,15 +83,15 @@
 <label id="waveComponentBox" hidden>Component<select id="waveComponent"><option value="0">Pressure</option><option value="1">Vertical velocity</option><option value="2">Horizontal velocity</option></select></label>
 <label>Display gain<input type="range" id="waveGain" min="-1" max="3" step="0.05" value="0.6"></label>
 <label>Time gain (power)<input type="range" id="waveTGain" min="0" max="3" step="0.1" value="1.5"></label>
-<label>Wavefield time <output id="waveTime"></output><input type="range" id="waveFrame" min="0" max="0" value="0" disabled></label>
-<button type="button" id="wavePlay" disabled>Play</button>
 <button type="button" id="waveExport" disabled>Export SEG-Y</button>
 </div>
 <p id="waveNote"></p>
 </div>
 </div>
 </dialog>
-<script>@@SEIS_INCLUDE:src/wave-kernel.js@@
+<script>// Videos start by themselves, unless the system asks for less motion.
+const waveMotion=()=>!matchMedia('(prefers-reduced-motion: reduce)').matches;
+@@SEIS_INCLUDE:src/wave-kernel.js@@
 @@SEIS_INCLUDE:src/forward-kernel.js@@
 @@SEIS_INCLUDE:src/wave-model.js@@
 @@SEIS_INCLUDE:src/wave-point.js@@

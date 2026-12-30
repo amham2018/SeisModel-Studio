@@ -20,6 +20,7 @@ const plane=(u,v)=>1200+.1*u-.05*v;
  const f={x:900,y:0,strike:80,dip:60},pts=[[],[],[]],a=f.strike*rad;for(const s of [0,500,1200])for(const z of [500,900,1500]){const d=z/Math.tan(f.dip*rad),x=f.x-Math.sin(a)*d+Math.cos(a)*s,y=f.y+Math.cos(a)*d+Math.sin(a)*s;pts[0].push(x);pts[1].push(y);pts[2].push(z);near(S.side(f,x,y,z),0,1e-6);}
  const p=S.plane(...pts);near(p.dip,60,.01);near(p.rms,0,1e-3);for(let i=0;i<9;i++)near(S.side(p,pts[0][i],pts[1][i],pts[2][i]),0,1e-3,'fault');
  const g={...S.size(c)};g.z=new Float32Array(g.gx*g.gy);S.nodes(g,c,(k,u,v)=>{const z=1000+.02*u;g.z[k]=z+(S.side(p,u,v,z)>0?60:0);});const d=S.offset(p,g,c,0,500);near(d,60,4,'throw');const r=S.restore(g,[{...p,throw:60}],c,0);let bad=0;S.nodes(r,c,(k,u)=>{if(Math.abs(r.z[k]-1000-.02*u)>1)bad++;});assert(bad<.06*r.z.length,'restored '+bad);
+ for(const dip of [40,60,80])for(const T of [20,60,150]){const q={x:1000+1000/Math.tan(dip*rad),y:0,strike:80,dip},h={...S.size(c)};h.z=new Float32Array(h.gx*h.gy);S.nodes(h,c,(k,u,v)=>{const z=1000+.02*u;h.z[k]=z+(S.side(q,u,v,z)>0?T:0);});near(S.offset(q,h,c,0,500),T,.05*T,'throw at '+dip);}
  const two=[1000,1500].map(z=>({...S.size(c),z:new Float32Array(81*61).fill(z)})),m=S.layers(two,0,[[2000,2.1,1100],[2500,2.2,1400],[3000,2.3,1700]],c);assert.deepEqual(m.rows.map(q=>q[0]),[1,1000,1500]);assert.equal(m.crossed,0);
  const t=S.deepen([1000,1500].map(z=>({...S.size(c),z:new Float32Array(81*61).fill(z)})),0,[2000,3000]);near(t[0].z[5],1000,.01);near(t[1].z[5],1750,.01);
 }

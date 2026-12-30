@@ -1,5 +1,11 @@
 # Changelog
 
+## v14.1.1 — The wave plays by itself
+
+- **Wave video in the main window.** After a 2D or 3D shot, the wave plays over the velocity section, with Play, time and strength above it. **3D video** opens the three planes.
+- The video also starts by itself in the shot windows. In the 2D window, Play and the time stand above the picture, so they are always in view. Systems set to less motion start paused.
+- **Model from data**: the throw of a fault is right when the surface steps or bends inside the fault gap. It came out too small, most of all on gentle faults.
+
 ## v14.1.0 — One wave equation
 
 - **Wave equation** is one entry. Switch between a **2D line** and a **3D volume** inside the window. Waves, source, attenuation, depths and sampling go with the switch.

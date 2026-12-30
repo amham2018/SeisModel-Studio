@@ -239,7 +239,7 @@
   stop();describe();$('waveSortBox').hidden=s.zero;if(s.zero)$('waveSort').value='shot';choices();$('waveExport').disabled=false;
   $('waveComponentBox').hidden=!s.plan.elastic;if(s.plan.elastic)$('waveComponent').value=s.type==='force'||s.layout.stations.every(r=>!r.bed&&(r.node??r.z)===0)?1:0;
   $('waveFrame').max=Math.max(0,frames-1);$('waveFrame').value=Math.floor(frames/3);$('waveFrame').disabled=$('wavePlay').disabled=!frames;
-  paint();queueMicrotask(()=>window.studioResults?.deliver('wave',true));status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.traces+' traces'+extra);
+  filmed++;paint();if(frames&&lab.open&&waveMotion()){$('waveFrame').value=0;play(true);}queueMicrotask(()=>window.studioResults?.deliver('wave',true));status('Complete in '+fmt((performance.now()-started)/1000)+' s / '+s.traces+' traces'+extra);
  }
  const byReceiver=()=>result&&!result.s.zero&&$('waveSort').value==='receiver';
  // Fill the list with shots, or with receivers that recorded something.
@@ -354,8 +354,8 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   // Layout defaults that fit this survey.
   $('waveGroup').value=fmt(Math.min(c.dx,width/8),6);$('waveChannels').value=Math.max(1,Math.min(96,Math.floor(width/3/$('waveGroup').value)));$('waveNear').value=fmt(Math.min(100,width/20),3);$('waveNodeStep').value=fmt(Math.max(c.dx,Math.round(width/10/c.dx)*c.dx),6);$('waveNodes').value=Math.floor(width/$('waveNodeStep').value+1e-9)+1;$('waveTable').value='';if($('waveSpread').value==='table')$('waveSpread').value='fixed';
  }
- let seen=null,sized='',before='fixed',typed=false;
- function open(){if(!lab.open)lab.showModal();if(!running())adopt(true);probe();mode();paint();}
+ let seen=null,sized='',before='fixed',typed=false,filmed=0;
+ function open(){if(!lab.open)lab.showModal();if(!running())adopt(true);probe();mode();paint();if(result&&!running()&&Number($('waveFrame').max)&&waveMotion())play(true);}
  $('wsWave').addEventListener('click',open);
  $('waveClose').onclick=()=>lab.close();
  lab.addEventListener('close',()=>play(false));
@@ -390,7 +390,8 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  new ResizeObserver(paint).observe($('waveGather'));
  document.addEventListener('seismodel-generated',()=>{if(lab.open&&!running()){adopt();mode();}});
  // Parts that the shots of a prestack line share with this window.
- window.studioWaveLab={open,get busy(){return running()},get state(){return result?result.s.c===D?.c?'current':'old':'none'},get zero(){return !!result?.s.zero},get elastic(){return !!result?.s.plan.elastic},panels:()=>result&&shownPanel?[shownPanel]:null,
+ window.studioWaveLab={open,
+  film(){if(!result||result.s.plan.rays)return null;const {s,shots}=result,p=s.plan,{movie,mx,mz,step}=shots[0];return movie.length?{run:filmed,frames:movie,nx:mx,nz:mz,x0:-p.pad*p.h,dx:step*p.h,dz:step*p.hz,name:s.shots>1?'first shot':''}:null},get busy(){return running()},get state(){return result?result.s.c===D?.c?'current':'old':'none'},get zero(){return !!result?.s.zero},get elastic(){return !!result?.s.plan.elastic},panels:()=>result&&shownPanel?[shownPanel]:null,
   marks(){if(!result||result.s.zero)return null;const {shots,stations,live}=result.s.layout,i=Number($('waveShot').value)||0,at=p=>({x:p.x,z:p.z});return byReceiver()?{sources:shots.filter((_,k)=>live[k].includes(i)).map(at),receivers:[at(stations[i])]}:{sources:[at(shots[i])],receivers:live[i].map(r=>at(stations[r]))}}};
  window.studioWaveParts={extents,range,build,raySettings,runRays,rate,kind,gpu:()=>gpuReady,speed:v=>v?gpuSpeed=v:gpuSpeed,async probe(){await probe();return gpuReady;}};
 })();

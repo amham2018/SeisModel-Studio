@@ -61,8 +61,10 @@ function surfaceLibrary(){
  }
  const side=(f,x,y,z)=>{const a=f.strike*PI/180;return -(x-f.x)*sin(a)+(y-f.y)*cos(a)-z/Math.tan(f.dip*PI/180);};
  // Offset of a surface across a fault: a straight line on each side, both followed to the fault.
- function offset(f,g,c,water,reach){
-  const s=[[0,0,0,0,0],[0,0,0,0,0]];nodes(g,c,(k,u,v)=>{const z=g.z[k]-water,d=side(f,u,v,z),h=max(c.dx,c.ny>1?c.dy:0,(c.nx-1)*c.dx/max(1,g.gx-1));if(abs(d)<h||abs(d)>reach+h)return;const q=s[d>0?1:0];q[0]++;q[1]+=d;q[2]+=z;q[3]+=d*d;q[4]+=d*z;});
+ // Maps often step or bend inside the gap that the fault opens, so the next passes leave out that gap and a little more.
+ function offset(f,g,c,water,reach){let t=gapped(f,g,c,water,reach,0),gap=0;for(let n=0;n<12;n++){const heave=1.3*abs(t)/Math.tan(f.dip*PI/180);if(!(heave>gap+1)||heave>.7*reach)break;const r=gapped(f,g,c,water,reach,gap=heave);if(r!==r)break;t=r;}return t;}
+ function gapped(f,g,c,water,reach,gap){
+  const s=[[0,0,0,0,0],[0,0,0,0,0]];nodes(g,c,(k,u,v)=>{const z=g.z[k]-water,d=side(f,u,v,z),h=max(c.dx,c.ny>1?c.dy:0,(c.nx-1)*c.dx/max(1,g.gx-1))+gap;if(abs(d)<h||abs(d)>reach+h)return;const q=s[d>0?1:0];q[0]++;q[1]+=d;q[2]+=z;q[3]+=d*d;q[4]+=d*z;});
   const end=q=>{const [n,a,b,aa,ab]=q,D=n*aa-a*a;return n<2?NaN:abs(D)<1e-9?b/n:(b*aa-a*ab)/D;};return end(s[1])-end(s[0]);
  }
  // The same surface before the fault moved. The model then cuts it with a sharp edge.

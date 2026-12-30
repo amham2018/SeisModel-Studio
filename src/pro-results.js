@@ -12,9 +12,9 @@ resultHead.append(resultTools);by('palette').addEventListener('input',()=>{if(re
 resultPick.onchange=()=>showResult(resultPick.value==='model'?null:resultPick.value);
 function showResult(id){
  const r=id&&resultOf(id);resultOn=r&&resultState(r)!=='none'?id:null;mainResult.hidden=!resultOn;root.classList.toggle('pro-result',!!resultOn);resultSignature='';
- if(resultOn){if(['earth','space'].includes(root.dataset.layout)||by('seismicFlatFrame').closest('.seismic-section').getBoundingClientRect().width<40)shell.layout(root.dataset.layout==='space'?'trio':'split');if(designOn==='block')showBlock('sections')}
+ if(resultOn){if(['earth','space'].includes(root.dataset.layout)||resultOf(resultOn).film?.()&&earth.getBoundingClientRect().width<40||by('seismicFlatFrame').closest('.seismic-section').getBoundingClientRect().width<40)shell.layout(root.dataset.layout==='space'?'trio':'split');if(designOn==='block')showBlock('sections')}
  by('status').textContent=resultOn?'Now in the seismic panel: '+r.name+'.'+(r.open?' Settings… opens its window.':''):'The seismic panel shows the model.';
- paintResult();grow();resultMarks();
+ paintResult();grow();resultMarks();filmShow();
 }
 // Choices of the window, repeated above the panel. Each one drives the control of the window itself.
 function resultControls(r){
@@ -38,7 +38,7 @@ function paintResult(){
  resultViewer??=studioResultView({name:'Result',canvases:['mainResultCanvas'],main:false,onPick:(i,j)=>resultOf(resultOn)?.pick?.(i,j)});
  let panels=null;try{panels=r.panels()}catch(e){resultNote.hidden=false;resultNote.textContent=e.message}const lut=paletteLUT(),color=t=>{const q=Math.round(Math.max(0,Math.min(1,t))*255)*3;return [lut[q],lut[q+1],lut[q+2]]};if(panels)resultViewer.show([panels.map(p=>p.pixel||p.lo!==-p.hi?p:{...p,color})]);
 }
-function resultChanged(id){if(resultQueued)return;resultQueued=true;requestAnimationFrame(()=>{paintResult();resultMarks()})}
+function resultChanged(id){if(resultQueued)return;resultQueued=true;requestAnimationFrame(()=>{paintResult();resultMarks();filmShow()})}
 // The choice between the model and the results also stands in the header of the seismic panel.
 const mrSwitch=make('select',{id:'mrSwitch',title:'What the seismic panel shows'});mrSwitch.setAttribute('aria-label','Seismic panel shows');mrSwitch.onchange=()=>showResult(mrSwitch.value==='model'?null:mrSwitch.value);
 function mrBar(){const list=resultsReady();mrSwitch.hidden=!list.length;mrSwitch.replaceChildren(...[...resultPick.options].map(o=>new Option(o.text,o.value)));mrSwitch.value='model'}
@@ -68,7 +68,8 @@ function resultMarks(){
  for(const q of m.sources||[]){const x=X(q.x),y=Y(q.z||0)+4;if(seen(x,y))out+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="5"/>'}
  resultLayer.setAttribute('viewBox','0 0 '+w+' '+h);resultLayer.innerHTML=out;
 }
-new MutationObserver(()=>{if(resultOn)resultMarks()}).observe(earth.parentElement.querySelector('.studio-native-axes'),{childList:true});
+@@SEIS_INCLUDE:src/wave-film.js@@
+new MutationObserver(()=>{if(resultOn){resultMarks();filmPaint()}}).observe(earth.parentElement.querySelector('.studio-native-axes'),{childList:true});
 // Runs that end while their window is open close it and show their result. The tick beside each Run button turns this off.
 let mainOff=false;try{mainOff=localStorage.getItem('studio-results-main')==='off'}catch{}
 const toMain=()=>!mainOff;
@@ -92,8 +93,8 @@ const startResults=()=>{
  for(const id of ['fsRun','waveRun','w3Run','plRun','rvRun']){const b=by(id);if(!b)continue;const label=make('label',{className:'mr-tick',title:'When a run ends, its window closes and the result fills the seismic panel. Settings… opens the window again.'}),tick=make('input',{type:'checkbox',checked:toMain()});tick.dataset.mainTick='';tick.onclick=e=>e.stopPropagation();tick.onchange=e=>{e.stopPropagation();mainOff=!tick.checked;try{localStorage.setItem('studio-results-main',tick.checked?'on':'off')}catch{}document.querySelectorAll('[data-main-tick]').forEach(t=>{t.checked=tick.checked})};label.append(tick,' Show the result in the main window');b.after(label)}
  studioResults.add({id:'outputs',name:'Output set',icon:'export',dialog:'outputSet',open:()=>studioOutputs.open(),state:()=>studioOutputs.state,controls:()=>studioOutputs.controls(),panels:()=>studioOutputs.panels()});
  studioResults.add({id:'field',name:'Field survey',icon:'designer',dialog:'fieldSurvey',open:()=>studioFieldSurvey.open(),save:()=>by('fsOne').click(),state:()=>studioFieldSurvey.shown?studioFieldSurvey.state:'none',controls:()=>['fsShot','fsLine','fsView','fsWhich','fsGain'],panels:()=>studioFieldSurvey.panels(),marks:()=>studioFieldSurvey.marks()});
- studioResults.add({id:'wave',name:'Wave-equation shots',icon:'wave',dialog:'waveLab',open:()=>studioWaveLab.open(),save:()=>by('waveExport').click(),state:()=>studioWaveLab.state,controls:()=>[...(studioWaveLab.zero?[]:['waveSort','waveShot']),...(studioWaveLab.elastic?['waveComponent']:[]),'waveTGain'],panels:()=>studioWaveLab.panels(),marks:()=>studioWaveLab.marks()});
- studioResults.add({id:'waves3',name:'3D waves',icon:'cube',dialog:'waveVolume',open:()=>studioWaveVolume.open(),save:()=>by('w3Segy').click(),state:()=>studioWaveVolume.state,controls:()=>studioWaveVolume.controls(),panels:()=>studioWaveVolume.panels(),marks:()=>studioWaveVolume.marks()});
+ studioResults.add({id:'wave',name:'Wave-equation shots',icon:'wave',dialog:'waveLab',open:()=>studioWaveLab.open(),save:()=>by('waveExport').click(),state:()=>studioWaveLab.state,controls:()=>[...(studioWaveLab.zero?[]:['waveSort','waveShot']),...(studioWaveLab.elastic?['waveComponent']:[]),'waveTGain'],panels:()=>studioWaveLab.panels(),film:()=>studioWaveLab.film(),marks:()=>studioWaveLab.marks()});
+ studioResults.add({id:'waves3',name:'3D waves',icon:'cube',dialog:'waveVolume',open:()=>studioWaveVolume.open(),save:()=>by('w3Segy').click(),state:()=>studioWaveVolume.state,controls:()=>studioWaveVolume.controls(),panels:()=>studioWaveVolume.panels(),film:()=>studioWaveVolume.film(),marks:()=>studioWaveVolume.marks()});
  studioResults.add({id:'prestack',name:'Prestack line',icon:'flow',dialog:'prestackLine',open:()=>studioPrestackLine.open(),save:()=>by('plStack').click(),state:()=>studioPrestackLine.line?.done?'current':'none',controls:()=>studioPrestackLine.controls(),panels:()=>studioPrestackLine.panels(),marks:()=>studioPrestackLine.marks(),pick:i=>studioPrestackLine.choose(i)});
  studioResults.add({id:'reservoir',name:'Reservoir, 4D seismic',icon:'time',dialog:'reservoirWindow',open:()=>studioReservoirWindow.open(),state:()=>studioReservoirWindow.state,controls:()=>studioReservoirWindow.controls(),panels:()=>studioReservoirWindow.panels(),marks:()=>studioReservoirWindow.marks(),note:()=>by('rvRead').textContent});
  studioResults.add({id:'real',name:'Real section',icon:'seismic',dialog:'realWindow',open:()=>studioSections.open(),state:()=>studioSections.list.length?'current':'none',controls:()=>studioSections.controls(),panels:()=>studioSections.panels()});

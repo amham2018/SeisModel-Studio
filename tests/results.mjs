@@ -11,6 +11,13 @@ async function start(three){
   shown=id=>p.waitForFunction(id=>studioResults.shown===id&&!document.querySelector('dialog[open]')&&studioResults.panels&&!$('mainResult').hidden,id),painted=()=>p.waitForFunction(()=>{const c=$('mainResultCanvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=3996)s.add(d[i]*65536+d[i+1]*256+d[i+2]);return c.clientHeight>250&&s.size>12}),shot=async n=>{await p.waitForTimeout(250);if(OUT)await p.screenshot({path:OUT+'/'+n+'.png'})},values=()=>p.evaluate(()=>{const q=studioResults.panels[0];let s=0;for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j+=3)s+=Math.abs(q.get(i,j))/q.hi;return s});
  return {p,ready,fill,shown,painted,shot,values};
 }
+// The wave plays over the velocity section, and in its own window.
+async function film(p,id){
+ await p.waitForFunction(()=>!$('mainFilm').hidden&&$('mainFilm').querySelector('button').textContent==='Pause');const at=()=>p.evaluate(()=>{const c=document.querySelector('.mr-film'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return {frame:Number($('mainFilm').querySelector('input').value),drawn:n}});
+ await p.waitForFunction(()=>Number($('mainFilm').querySelector('input').value)>8);const a=await at();assert(a.drawn>500,'nothing drawn '+a.drawn);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.mr-film')).backgroundColor),'rgba(0, 0, 0, 0)','the film hides the model');await p.waitForFunction(k=>Number($('mainFilm').querySelector('input').value)!==k,a.frame);
+ await p.locator('#mainFilm button').first().click();const b=await at();await p.waitForTimeout(300);assert.equal((await at()).frame,b.frame);
+ const [box,time,play,close]=id==='wave'?['waveLab','waveFrame','wavePlay','waveClose']:['waveVolume','w3Frame','w3Play','w3Close'];await p.locator('.mr-head button',{hasText:'Settings'}).click();assert.equal(await p.textContent('#'+play),'Pause');assert(await p.locator('#'+play).evaluate(e=>{const r=e.getBoundingClientRect();return r.top>0&&r.bottom<innerHeight}));const k=await p.inputValue('#'+time);await p.waitForFunction(([t,k])=>$(t).value!==k,[time,k]);if(OUT)await p.screenshot({path:OUT+'/film-'+box+'.png'});await p.click('#'+close);
+}
 async function field(){
  const {p,ready,fill,shown,painted,shot,values}=await start(true);assert(await p.evaluate(()=>$('mrSwitch').hidden));
  await p.evaluate(()=>studioFieldSurvey.open());await fill({fsKind:'Ocean-bottom nodes'});await fill({fsNodeGap:400,fsNodeLineGap:300,fsShotGap:50,fsShotLineGap:150,fsHalo:600,fsHaloY:0,fsLength:1600});await p.click('#fsRun');await shown('field');await painted();await shot('m-field');
@@ -32,6 +39,7 @@ async function field(){
 async function waves(){
  const {p,fill,shown,painted,shot,values}=await start(false);await p.click('#dsSwitch [data-design=block]');
  await p.evaluate(()=>studioWaveLab.open());await fill({waveShots:3,waveX:300,waveStep:250,waveRecord:1,waveFreq:12});await p.click('#waveRun');await shown('wave');await painted();await shot('m-wave');assert.equal(await p.locator('.mr-marks circle').count(),1);
+ await film(p,'wave');
  const a=await values();await p.selectOption('#mainResult [data-of=waveShot]','2');await p.waitForFunction(()=>$('waveShot').value==='2');assert.notEqual(await values(),a);
  // The prestack line: a click on the section chooses the gather.
  await p.click('#dsSwitch [data-design=original]');await p.evaluate(()=>studioPrestackLine.open());await p.click('#plRun');await shown('prestack');await painted();await shot('m-prestack');assert.equal(await p.evaluate(()=>studioResults.panels.length),2);const was=await p.evaluate(()=>studioPrestackLine.pick.i),box=await p.locator('#mainResultCanvas').boundingBox();
@@ -41,7 +49,7 @@ async function waves(){
  assert.equal(await p.evaluate(()=>studioResults.list.length),3);await p.locator('.mr-head button',{hasText:'Model seismic'}).click();assert(await p.isHidden('#mainResult'));await p.close();
 }
 async function volume(){
- const {p,fill,shown,painted,shot}=await start(true);await p.evaluate(()=>studioWaveVolume.open());await fill({w3Freq:8,w3Record:.8});await p.click('#w3Run');await shown('waves3');await painted();await shot('m-waves3');await p.locator('#mainResult [data-of=Show]').selectOption('map');await p.waitForFunction(()=>studioResults.panels[0].vertical===false);await painted();
+ const {p,fill,shown,painted,shot}=await start(true);await p.evaluate(()=>studioWaveVolume.open());await fill({w3Freq:8,w3Record:.8});await p.click('#w3Run');await shown('waves3');await painted();await film(p,'waves3');await shot('m-waves3');await p.locator('#mainResult [data-of=Show]').selectOption('map');await p.waitForFunction(()=>studioResults.panels[0].vertical===false);await painted();
  // A real section stands beside the model.
  await p.evaluate(()=>{const {c,arr}=D,n=c.nx,v=arr.slice(0,n*c.ns);studioSections.add({n,ns:c.ns,step:verticalStep(c),t0:0,values:v},{name:'Line A',source:'test',domain:c.domain})});await p.locator('#proTree [role=treeitem]',{hasText:'Line A'}).click();await shown('real');await painted();await shot('m-real');await p.close();
 }
