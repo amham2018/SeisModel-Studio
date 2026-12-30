@@ -29,7 +29,7 @@ function engine(g,code){
 }
 const VMIN=1450;
 // The grid of a band. The wavelet of peak hz has little above 2.5 hz, which keeps 4.5 cells to a wavelength.
-function plan({width,depth,vmax,vmin=VMIN,hz,shots,offset,time,room=48e6}){
+function plan({width,depth,vmax,vmin=VMIN,hz,shots,offset,time,room=110e6}){
  const h=Math.min(vmin/(2.5*hz*4.5),depth/24),nx=Math.round(width/h)+1,nz=Math.round(depth/h)+1,dt=.48*h/vmax,pad=40,long=time||Math.min(9,1.15*2*Math.hypot(Math.min(offset,width)/2,depth)/((vmin+vmax)/2)+3/hz),nt=Math.ceil(long/dt),every=Math.max(1,Math.floor(1/(2.5*hz)/dt/5),Math.ceil(nt*nx*nz*4/room)),z=Math.max(1,Math.min(3,Math.round(40/h)));
  return {nx,nz,h,dt,nt,pad,every,hz,vmax,zs:z,zr:z,reach:offset,shots:Array.from({length:shots},(_,i)=>Math.round((shots>1?i/(shots-1)*.96+.02:.5)*(nx-1))),receivers:Array.from({length:Math.floor((nx-1)/2)+1},(_,i)=>2*i)};
 }
@@ -59,8 +59,14 @@ async function* search({v,g,measure,fixed,low,high,rounds,soft=1,water=.006}){
   v=found[0];const drop=1-found[1].J/at.J;at=found[1];q=next;yield {v,J:at.J,J0,round};if(at.J<1e-5*J0||drop<.003&&round>3)return;
  }
 }
+// Migrated section from the gradient of records that hold the reflections: evened by the light of the shots, without its slow part. Positive where the velocity rises with depth.
+function image(grad,light,g,fixed){
+ const n=grad.length,even=smooth(light,g.nx,g.nz,4),out=new Float32Array(n);let mean=0;for(const l of even)mean+=l/n;const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=fixed[i]?0:grad[i]/(even[i]+.002*mean);
+ // The gradient follows the change of velocity itself. Its slope with depth is the reflectivity.
+ const slow=smooth(a,g.nx,g.nz,0,.32*2500/g.hz/g.h);for(let i=0;i<g.nx;i++)for(let j=1;j<g.nz-1;j++){const k=i*g.nz+j;if(!fixed[k-1])out[k]=(a[k-1]-slow[k-1]-a[k+1]+slow[k+1])/2}return out;
+}
 // Root mean square difference in percent over the cells that may change, and at every depth.
 function gap(a,b,g,fixed){let s=0,n=0;const deep=[];for(let j=0;j<g.nz;j++){let r=0,m=0;for(let i=0;i<g.nx;i++){const k=i*g.nz+j;if(fixed[k])continue;const e=100*(a[k]-b[k])/b[k];r+=e*e;m++}deep.push(m?Math.sqrt(r/m):NaN);s+=r;n+=m}return {all:Math.sqrt(s/Math.max(1,n)),deep}}
-return {engine,plan,work,regrid,smooth,search,gap,VMIN};
+return {engine,plan,work,regrid,smooth,search,image,gap,VMIN};
 })();
 if(typeof module!=='undefined')module.exports=waveRecover;

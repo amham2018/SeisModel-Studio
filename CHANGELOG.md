@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.55.0 — Images with every velocity
+
+- **Full-waveform inversion** has an **Images** tab. It shoots your earth at a higher frequency and migrates the same shots with the starting, the recovered and the true velocity, so you see what a better velocity is worth.
+- Each image says how much it agrees with that of the true velocity. The images go into the report as well.
+- More memory for the waves that the inversion keeps, so large earths lose less detail.
+
 ## v15.54.0 — Inversion as a movie
 
 - **Full-waveform inversion** has a **Movie** button. It plays the velocity as it comes back, beside the true one, and saves it as a video or a GIF.

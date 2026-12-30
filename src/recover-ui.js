@@ -3,12 +3,12 @@ const studioRecover=(()=>{
 'use strict';
 const K=studioKit,F=K.field,X=waveRecover,LIMIT=12000,NOTE='The same wave equation makes and reads the records, and the water and the ground above the sources are known. Real data are harder.';
 let run=null,job=0,crew=[],going=false,mark=.5;
-const W=K.dialog({id:'recoverWindow',title:'Full-waveform inversion',tabs:[['model','Velocity'],['wrong','What is still wrong'],['fit','Fit and error'],['data','Records']],
+const W=K.dialog({id:'recoverWindow',title:'Full-waveform inversion',tabs:[['model','Velocity'],['wrong','What is still wrong'],['fit','Fit and error'],['data','Records'],['image','Images']],
  side:F.head('Earth')+F.grid(F.number('rcFrom','From (km)',0,{min:0}),F.number('rcTo','To (km)','',{min:0,empty:'End'}),F.number('rcDeep','Down to (km)','',{min:.2,empty:'Bottom'}))+
   F.head('Where it starts')+F.grid(F.choice('rcStart','Starting velocity',[['smooth','The true one, smoothed'],['line','Faster with depth, no structure'],['flat','Mean of every depth']],{wide:true}),F.number('rcSoft','Smoothed over (m)',500,{min:20,max:5000}),F.number('rcWrong','Too fast by (%)',0,{min:-25,max:25,hint:'Below zero: too slow'}))+
-  F.head('Records')+F.grid(F.number('rcShots','Shots',12,{min:2,max:64,step:1}),F.number('rcReach','Largest offset (km)','',{min:.2,empty:'Whole line'}),F.number('rcLow','Lowest band (Hz)',2,{min:.5,max:20,hint:'Peak frequency of the first wavelet. Real records seldom hold much below 3 Hz'}),F.number('rcHigh','Highest band (Hz)',6,{min:1,max:25,hint:'Twice the frequency takes about eight times as long'}),F.number('rcNoise','Noise (% of the records)',0,{min:0,max:200}),F.number('rcRounds','Steps in each band',10,{min:1,max:60,step:1}))+F.note('rcPlan')+F.note('rcNote'),
- main:'<div data-in="model" class="skPair">'+F.plot('rcTrue','True velocity')+F.plot('rcBegin','Starting velocity')+F.plot('rcNow','Recovered velocity')+F.plot('rcLog','Velocity at one place')+'</div><div data-in="wrong" class="skPair skStack">'+F.plot('rcOff0','Error of the starting velocity')+F.plot('rcOff1','Error of the recovered velocity')+'</div><div data-in="fit" class="skPair skRow">'+F.plot('rcFall','Misfit of the records')+F.plot('rcErr','Error of the velocity with depth')+'</div><div data-in="data" class="skPair skRow" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+F.plot('rcSeen','Records of the earth')+F.plot('rcLeft0','Not explained at the start')+F.plot('rcLeft1','Not explained at the end')+'</div>',
- foot:F.button('rcCsv','Save the numbers')+F.button('rcPicture','Save the picture')+F.button('rcMovie','Movie')+F.button('rcUse','Take the result as my earth')+F.button('rcStop','Stop')+F.button('rcRun','Run',{main:true})});
+  F.head('Records')+F.grid(F.number('rcShots','Shots',12,{min:2,max:64,step:1}),F.number('rcReach','Largest offset (km)','',{min:.2,empty:'Whole line'}),F.number('rcLow','Lowest band (Hz)',2,{min:.5,max:20,hint:'Peak frequency of the first wavelet. Real records seldom hold much below 3 Hz'}),F.number('rcHigh','Highest band (Hz)',6,{min:1,max:25,hint:'Twice the frequency takes about eight times as long'}),F.number('rcNoise','Noise (% of the records)',0,{min:0,max:200}),F.number('rcRounds','Steps in each band',10,{min:1,max:60,step:1}))+F.head('Images')+F.grid(F.number('rcImage','Peak frequency (Hz)',9,{min:2,max:30,hint:'Of the shots that are migrated with every velocity'}),F.number('rcNear','Largest offset (km)',3,{min:.2,max:20}))+F.note('rcPlan')+F.note('rcNote'),
+ main:'<div data-in="model" class="skPair">'+F.plot('rcTrue','True velocity')+F.plot('rcBegin','Starting velocity')+F.plot('rcNow','Recovered velocity')+F.plot('rcLog','Velocity at one place')+'</div><div data-in="wrong" class="skPair skStack">'+F.plot('rcOff0','Error of the starting velocity')+F.plot('rcOff1','Error of the recovered velocity')+'</div><div data-in="fit" class="skPair skRow">'+F.plot('rcFall','Misfit of the records')+F.plot('rcErr','Error of the velocity with depth')+'</div><div data-in="data" class="skPair skRow" style="grid-template-columns:repeat(3,minmax(0,1fr))">'+F.plot('rcSeen','Records of the earth')+F.plot('rcLeft0','Not explained at the start')+F.plot('rcLeft1','Not explained at the end')+'</div><div data-in="image" class="skPair skStack" style="grid-template-rows:repeat(3,minmax(0,1fr))">'+F.plot('rcPic0','Image with the starting velocity')+F.plot('rcPic1','Image with the recovered velocity')+F.plot('rcPic2','Image with the true velocity')+'</div>',
+ foot:F.button('rcCsv','Save the numbers')+F.button('rcPicture','Save the picture')+F.button('rcMovie','Movie')+F.button('rcImages','Images',{hint:'Migrates new shots with the starting, the recovered and the true velocity'})+F.button('rcUse','Take the result as my earth')+F.button('rcStop','Stop')+F.button('rcRun','Run',{main:true})});
 const say=(v,d=3)=>K.fmt(v,d);
 /* The experiment */
 function setup(){
@@ -65,6 +65,25 @@ async function start(){
   r.done=true;note();W.say('Ready.');
  }catch(e){if(e&&alive())throw e}finally{if(alive()){going=false;dismiss();W.redraw()}}
 }
+/* What a velocity is worth: the same shots migrated with each of the three. */
+async function images(){
+ const r=run,s=r.s,me=++job,alive=()=>me===job;going=true;W.pick('image');
+ try{
+  const slow=Math.max(700,Math.min(1500,r.truth.reduce((a,b)=>Math.min(a,b)))),g=X.plan({width:s.width,depth:s.depth,vmax:r.high,vmin:slow,hz:K.read('rcImage'),shots:Math.max(24,s.shots),offset:Math.min(s.width,1000*K.read('rcNear')),time:Math.min(9,2.4*s.depth/(r.truth.reduce((a,b)=>a+b)/r.truth.length)+1)}),n=g.shots.length,many=Math.min(n,Math.max(1,cpuCount())),t=truth(s,g),fixed=kept(t,g),lists=Array.from({length:many},(_,k)=>g.shots.map((_,i)=>i).filter(i=>i%many===k));let ticks=0;
+  studioCheckAllocation(many*4*(g.nx*g.nz*Math.ceil(g.nt/g.every)+9*(g.nx+2*g.pad)*(g.nz+2*g.pad))+n*g.receivers.length*g.nt*4,'The images');hire(many);const tick=()=>{ticks++;if(alive())W.say('Shooting and migrating, '+Math.min(99,Math.round(100*ticks/(4*n)))+' %')};
+  await Promise.all(crew.map((w,k)=>ask(w,{g,truth:t,list:lists[k],noise:s.noise},tick)));const list=[];r.images=null;
+  // Migration wants a smooth velocity. The water keeps its own.
+  const calm=(v,q)=>{const a=X.regrid(v,q,g),w=X.smooth(Float32Array.from(fixed,f=>f?0:1),g.nx,g.nz,70/g.h),b=X.smooth(Float32Array.from(a,(x,k)=>fixed[k]?0:1/x),g.nx,g.nz,70/g.h);return a.map((x,k)=>fixed[k]?t[k]:w[k]>1e-4?w[k]/b[k]:x)};
+  for(const [v,q] of [[r.begin,r.bg],[r.now,r.ng],[r.truth,r.g]]){const vel=calm(v,q),parts=await Promise.all(crew.map(w=>ask(w,{v:vel},tick)));if(!alive())return;const grad=new Float64Array(vel.length),light=new Float32Array(vel.length);for(const p of parts)for(let i=0;i<grad.length;i++){grad[i]+=p.grad[i];light[i]+=p.light[i]}list.push(X.image(grad,light,g,fixed));await K.rest()}
+  // One gain with depth for all three, from the last, so that deep reflections can be seen.
+  const deep=Array.from({length:g.nz},(_,j)=>{let e=0,m=0;for(let q=Math.max(0,j-20);q<=Math.min(g.nz-1,j+20);q++)for(let i=0;i<g.nx;i+=2){e+=list[2][i*g.nz+q]**2;m++}return Math.sqrt(e/m)}),top=Math.max(...deep);for(const a of list)for(let k=0;k<a.length;k++)a[k]/=deep[k%g.nz]+.04*top;
+  const like=(a,b)=>{let p=0,q=0,s=0;for(let i=0;i<a.length;i++){p+=a[i]*b[i];q+=a[i]*a[i];s+=b[i]*b[i]}return Math.max(0,p/Math.sqrt(q*s||1))};r.images={g,list,like:list.map(a=>like(a,list[2])),shots:n};W.say('Ready. The image with the starting velocity agrees with that of the true one by '+Math.round(100*r.images.like[0])+' %, the image with the recovered velocity by '+Math.round(100*r.images.like[1])+' %.');
+ }catch(e){if(e&&alive())throw e}finally{if(alive()){going=false;dismiss();W.redraw()}}
+}
+function one(cv,i){const q=run.images,name='Image with the '+['starting','recovered','true'][i]+' velocity',f=K.plot(cv,name+(i<2?', '+Math.round(100*q.like[i])+' % like the one with the true velocity':''),span(run));K.seismic(f,(x,z)=>q.list[i][x*q.g.nz+z],q.g.nx,q.g.nz,{level:.8*K.strong(q.list[2])});f.axes()}
+function pictures(){
+ const q=run?.images;['rcPic0','rcPic1','rcPic2'].forEach((id,i)=>{const name='Image with the '+['starting','recovered','true'][i]+' velocity';if(!q){K.message(K.plot(id,i?'':name,{x:[0,1],y:[0,1]}),i?'':going?'Shooting and migrating…':run?.now?'Press Images.':'Press Run first, then Images.');return}one(id,i)});
+}
 function note(){
  const r=run;if(!r?.err)return;const a=r.err0.all,b=r.err.all,late=r.slip>.15;$('rcNote').textContent='The velocity was wrong by '+say(a)+' % and is now wrong by '+say(b)+' %.'+(r.slip===undefined?'':' In the first band '+Math.round(100*r.slip)+' % of the arrivals start about half a cycle or more away from the records.'+(late?' The search can then follow the wrong wiggle. Start with a lower band or a better velocity.':''));
 }
@@ -88,8 +107,8 @@ function records(){
 }
 const title=()=>run.now?'Recovered, '+run.ng.hz.toFixed(1)+' Hz, wrong by '+say(run.err.all)+' %':'Recovered';
 W.hooks.draw=()=>{
- const r=run,ok=!!r?.now;$('rcRun').disabled=going;$('rcStop').disabled=!going;for(const id of ['rcCsv','rcPicture','rcMovie','rcUse'])$(id).disabled=!ok||going;$('rcSoft').closest('label').hidden=$('rcStart').value!=='smooth';
- const ids={model:['rcTrue','rcBegin','rcNow','rcLog'],wrong:['rcOff0','rcOff1'],fit:['rcFall','rcErr'],data:[]}[W.tab];if(W.tab==='data'&&r)return records();if(!ok){for(const id of W.tab==='data'?['rcSeen','rcLeft0','rcLeft1']:ids)K.message(K.plot(id,'',{x:[0,1],y:[0,1]}),going?'Shooting the earth…':'Press Run.');return}
+ const r=run,ok=!!r?.now;$('rcRun').disabled=going;$('rcStop').disabled=!going;for(const id of ['rcCsv','rcPicture','rcMovie','rcImages','rcUse'])$(id).disabled=!ok||going;$('rcSoft').closest('label').hidden=$('rcStart').value!=='smooth';
+ const ids={model:['rcTrue','rcBegin','rcNow','rcLog'],wrong:['rcOff0','rcOff1'],fit:['rcFall','rcErr'],data:[]}[W.tab];if(W.tab==='data'&&r)return records();if(W.tab==='image')return pictures();if(!ok){for(const id of W.tab==='data'?['rcSeen','rcLeft0','rcLeft1']:ids)K.message(K.plot(id,'',{x:[0,1],y:[0,1]}),going?'Shooting the earth…':'Press Run.');return}
  if(W.tab==='model'){velocity('rcTrue','True velocity',r.truth,r.g);velocity('rcBegin','Start, wrong by '+say(r.err0.all)+' %',r.begin,r.bg);velocity('rcNow',title(),r.now,r.ng);log('rcLog')}
  else if(W.tab==='wrong'){wrong('rcOff0','Error of the start: blue too slow, red too fast',r.begin,r.bg);wrong('rcOff1','Error of the result: blue too slow, red too fast',r.now,r.ng)}else fit();
 };
@@ -98,6 +117,7 @@ for(const id of ['rcTrue','rcBegin','rcNow'])$(id).onclick=e=>{if(!run?.now)retu
 async function page(){const w=1500,h=900,cv=document.createElement('canvas');cv.width=2*w;cv.height=2*h;/* Paper has two pixels to a unit. */const g=cv.getContext('2d'),r=run;g.fillStyle='#fff';g.fillRect(0,0,2*w,2*h);[[0,0,c=>velocity(c,'True velocity',r.truth,r.g)],[1,0,c=>velocity(c,'Start, wrong by '+say(r.err0.all)+' %',r.begin,r.bg)],[0,1,c=>velocity(c,title(),r.now,r.ng)],[1,1,log]].forEach(([x,y,f])=>g.drawImage(K.onPaper(w/2-10,h/2-10,c=>f(c)),x*w+10,y*h+10));return cv}
 W.click('rcRun',start);W.click('rcStop',()=>{job++;going=false;dismiss();W.say('Stopped.'+(run?.now?' The result so far stays.':''));W.redraw()});
 W.click('rcPicture',async()=>{const cv=await page();cv.toBlob(b=>download('full_waveform_inversion.png',[b],'image/png'));W.redraw()});
+W.click('rcImages',images);K.report.push({id:'recover-images',name:'Images with every velocity',when:()=>!!run?.images&&!going,make(p,add,picture){const q=run.images,w=1400,h=360,cv=document.createElement('canvas');cv.width=2*w;cv.height=6*h;['rcPic0','rcPic1','rcPic2'].forEach((_,i)=>cv.getContext('2d').drawImage(K.onPaper(w,h,c=>one(c,i)),0,2*h*i));p.heading('Images with every velocity').text(q.shots+' shots with '+q.g.hz+' Hz and offsets up to '+K.fmt(q.g.reach/1000)+' km, migrated with each velocity.');picture(cv,'Images with the starting, the recovered and the true velocity')}});
 W.click('rcMovie',()=>studioMovies.open('recover'));
 W.click('rcCsv',()=>{const r=run;K.csv('full_waveform_inversion.csv',[['step','band_hz','records_not_explained_percent','velocity_error_percent'],...r.history.map((h,i)=>[i,h.hz.toFixed(3),(100*h.fit).toFixed(3),h.err.toFixed(4)]),[],['depth_m','error_at_the_start_percent','error_at_the_end_percent'],...r.err.deep.map((e,j)=>[(j*r.g.h).toFixed(1),Number.isFinite(r.err0.deep[j])?r.err0.deep[j].toFixed(4):'',Number.isFinite(e)?e.toFixed(4):''])])});
 W.click('rcUse',async()=>{
@@ -106,6 +126,6 @@ W.click('rcUse',async()=>{
 });
 W.hooks.change=()=>{plan();W.redraw()};W.hooks.tab=()=>W.redraw();W.hooks.open=()=>{plan();if(!run&&!going&&D&&!busy&&!liveDirty)W.say('Press Run. The result is drawn after every step.')};
 K.report.push({id:'recover',name:'Full-waveform inversion',when:()=>!!run?.now&&!going,async make(p,add,picture){p.heading('Full-waveform inversion').text($('rcNote').textContent+' '+run.s.shots+' shots, bands '+run.plans.map(g=>g.hz.toFixed(1)).join(', ')+' Hz. '+NOTE);picture(await page(),'True velocity, starting velocity, recovered velocity and one profile')}});
-return {open:W.open,box:W.box,start,velocity,get run(){return run},get going(){return going}};
+return {open:W.open,box:W.box,start,images,velocity,get run(){return run},get going(){return going}};
 })();
 window.studioRecover=studioRecover;
