@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.61.0 — A safer start for the inversion
+
+- **Full-waveform inversion** that starts too far off now says which lowest band would be safer, with a button that starts again there. It says so when no useful band is low enough.
+
 ## v15.60.0 — Privacy
 
 - **Help → Privacy**: a page that says what stays on your computer and what is sent. Models, SEG-Y files, wells and results are never uploaded. The one outside request of the program is the visit counter.
