@@ -97,11 +97,12 @@ function travel(list,at){
 async function solidFile(){tell('Writing the 3D file…');await new Promise(r=>setTimeout(r,30));t.sharp();try{const f=await studioSceneFile(scene,'SeisModel Studio');download(file('glb'),f.parts,'model/gltf-binary');tell(S.volume?'The 3D file is in your downloads. It holds the surfaces, not the see-through volume.':'The 3D file is in your downloads. Presentation and 3D programs open it.')}catch(e){tell(e.message)}}
 function movie(kind){leg2=-1;
  if(film)return film.stop();if(!canvas.captureStream||!window.MediaRecorder)return note('This browser cannot record movies.');
- const type=['video/mp4;codecs=avc1.640028','video/webm;codecs=vp9','video/webm'].find(q=>MediaRecorder.isTypeSupported(q)),chunks=[],rec=new MediaRecorder(canvas.captureStream(30),{mimeType:type,videoBitsPerSecond:14e6}),yaw=scene.view.yaw,tour=kind==='tour'?views().map(q=>({...q})):[],LONG=tour.length?3500*(tour.length-1)+1200:12000,start=performance.now();let raf=0,done=false;
- const stop=()=>{if(done)return;done=true;cancelAnimationFrame(raf);if(kind==='sweep')t.sweep(false);if(rec.state!=='inactive')rec.stop()};film={stop};
- rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{film=null;if(!tour.length)scene.view.yaw=yaw;scene.draw();const plain=type.split(';')[0];if(chunks.length){download(file(plain.split('/')[1]),chunks,plain);tell('');note('The movie is in your downloads.')}else tell('')};
+ const type=['video/mp4;codecs=avc1.640028','video/webm;codecs=vp9','video/webm'].find(q=>MediaRecorder.isTypeSupported(q)),chunks=[],rec=new MediaRecorder(canvas.captureStream(30),{mimeType:type,videoBitsPerSecond:14e6}),yaw=scene.view.yaw,tour=kind==='tour'?views().map(q=>({...q})):[],LONG=tour.length?3500*(tour.length-1)+1200:12000,start=performance.now();let raf=0,done=false,early=0;
+ // A movie stopped before its first picture is recorded waits for that picture, up to 15 s.
+ const stop=()=>{if(done)return;if(!chunks.length&&rec.state==='recording'&&t.shown()&&!(early&&performance.now()-early>15000)){early||=performance.now();return}done=true;cancelAnimationFrame(raf);if(kind==='sweep')t.sweep(false);if(rec.state!=='inactive')rec.stop()};film={stop};
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);if(early)stop()};rec.onstop=()=>{film=null;if(!tour.length)scene.view.yaw=yaw;scene.draw();const plain=type.split(';')[0];if(chunks.length){download(file(plain.split('/')[1]),chunks,plain);tell('');note('The movie is in your downloads.')}else tell('')};
  tell('Recording '+LONG/1000+' s',['Stop',stop]);rec.start(500);if(kind==='sweep')t.sweep(true);
- const step=now=>{const k=(now-start)/LONG;if(k>=1||!t.shown())return stop();if(kind==='turn')scene.view.yaw=yaw+360*k;if(tour.length)travel(tour,Math.max(0,now-start)/3500);scene.draw();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
+ const step=now=>{const k=(now-start)/LONG;if(!done&&(k>=1||!t.shown()))stop();if(done)return;if(kind==='turn')scene.view.yaw=yaw+360*k;if(tour.length)travel(tour,Math.max(0,now-start)/3500);scene.draw();raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step);
 }
 
 /* Menus */
