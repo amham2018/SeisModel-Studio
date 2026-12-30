@@ -1,4 +1,4 @@
-# SeisModel Studio 15.27.0
+# SeisModel Studio 15.28.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -170,6 +170,12 @@ The **Reservoir model** window works between these horizons: choose a package an
 **Results → Figure for a paper** puts any earth property, section, shot, image, 4D change and the 3D view side by side, at the width of a journal column. Choose colours, grey, wiggles or both, zoom each panel, add arrows, labels and boxes, and put all sections on one amplitude scale. The caption is drafted from the settings. Files: PNG at up to 1200 dpi with its size inside, PDF, and SVG with editable text and lines. Every result has a **Figure** button that brings its panels here.
 
 ![Velocity, seismic, density and the 3D view of a delta as one figure](docs/v10/figure.png)
+
+### Kind of data
+
+**Noise › Kind of data** gives a section the character of a real survey in one step: modern broadband marine, a marine line of the 1980s, shallow water, deep water below salt, ocean-bottom nodes, desert land, a mountain front, a sparker site survey, or old surveys merged. Each picture in the list is your own model. The window measures every effect on the model first, so noise and multiples come out as a share of its signal, and frequencies and tow depths follow the scale of the earth. Every setting stays open for editing in the Waves and Noise stages.
+
+![Your model as ten kinds of survey, with the clean section beside a marine line of the 1980s](docs/v10/kind-of-data.png)
 
 ### Noise in the shots
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.28.0 — Kind of data
+
+- New window, Kind of data: one click makes your section look like modern broadband marine, a 1980s marine line, shallow water, deep water below salt, ocean-bottom nodes, desert land, a mountain front, a sparker site survey or old surveys merged.
+- Every picture in the list is your own model. Noise and multiples are measured on it, so they come out as a share of its signal.
+- A strength slider, and every setting stays open for editing.
+
 ## v15.27.0 — Regional and detailed earths side by side
 
 - Fixed: opening the regional map while a detailed earth or grid was loaded left every tool waiting for a model. The grid now steps aside and comes back with Inspired models.
