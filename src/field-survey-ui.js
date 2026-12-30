@@ -44,7 +44,9 @@ function options(){
 // The settings of the repeat survey.
 const repeat=o=>({...o,turn:(Math.imul(o.seed,7919)|1)^0x5a5a5a,feather:o.feather+num('fsFeatherChange'),slowdown:-num('fsWaterChange')/1500,weather:o.weather*(1+num('fsWeatherChange')/100)});
 const once=o=>({...o,tide:0});
-const flow=()=>{const r=studioReservoirWindow.run;return r&&D&&r.c===D.c?r:null},again=()=>val('fsAgain'),nodal=o=>o.kind==='Ocean-bottom nodes';
+// Depth of the seabed. A grid has its water in its own cells.
+const seabed=(c,x,y)=>{const g=c.importGrid;if(!g)return earthColumn(c,x,y).water;if(!g.vsValues)return 0;const i=(Math.min(g.ny-1,Math.round(y*c.dy/g.dy||0))*g.nx+Math.min(g.nx-1,Math.round(x*c.dx/g.dx)))*g.nz;let j=0;while(j<g.nz&&!(g.vsValues[i+j]>0))j++;return j<g.nz?j*g.dz:0},sea=()=>{const c=D?.c;return !!c&&(c.water>0||!!c.regional||!!c.importGrid&&[.1,.5,.9].some(f=>seabed(c,Math.floor(f*(c.nx-1)),c.ny>>1)>0))};
+const flow=()=>{const r=studioReservoirWindow.run;return r&&D&&(r.c.earth||r.c)===D.c?r:null},again=()=>val('fsAgain'),nodal=o=>o.kind==='Ocean-bottom nodes';
 function dates(){const r=flow(),s=$('fsAgain'),want=[['','One survey'],['same','Two surveys, same rock'],...(r?r.r.frames.slice(1).map((f,i)=>[String(i+1),'Reservoir before and after '+fmt(f.t)+' years']):[])];if([...s.options].map(o=>o.value+o.text).join()===want.map(a=>a.join('')).join())return;const old=s.value;s.replaceChildren(...want.map(([v,t])=>new Option(t,v)));s.value=want.some(a=>a[0]===old)?old:''}
 const parts=()=>Object.fromEntries(all('[data-part]').map(b=>[b.dataset.part,b.checked]));
 function rows(){
@@ -63,8 +65,8 @@ function suit(){
 function plan(){
  const bad=why();rows();$('fsRun').disabled=!!bad||running;if(bad){$('fsPlan').textContent=bad;return null}
  if(sized!==D.c.nx+'/'+D.c.ny+'/'+D.c.dx+'/'+D.c.dy+val('fsKind')){sized=D.c.nx+'/'+D.c.ny+'/'+D.c.dx+'/'+D.c.dy+val('fsKind');suit()}
- try{if(!$('fsForm').checkValidity())throw Error('Check the marked settings.');const o=options(),p=F.layout(o),n=p.total;if(nodal(o)&&!(D.c.water>0)&&!D.c.regional)throw Error('Nodes need water. Set a water depth in the model, or choose Land.');if(!p.shots.length)throw Error('No shot fits the model.');if(p.shots.length>2e5)throw Error('More than 200,000 shots. Use a larger shot spacing.');if(o.ns>32767)throw Error('More than 32,767 samples. Use a longer interval.');
-  const size=n*(240+4*o.ns)*(again()?2:1);$('fsPlan').textContent=(again()?'Each survey: ':'')+p.shots.length.toLocaleString('en')+(nodal(o)?' nodes × up to ':' shots × ')+p.most.toLocaleString('en')+(nodal(o)?' shots = ':' channels = ')+n.toLocaleString('en')+' traces. SEG-Y of '+(again()?'both ':'')+(size>1e9?fmt(size/1e9)+' GB':fmt(size/1e6)+' MB')+'.'+(o.kind==='Towed streamer'&&!(D.c.water>0)&&!D.c.regional?' This model has no water. Reflections start at the surface.':'');return {o,p}}
+ try{if(!$('fsForm').checkValidity())throw Error('Check the marked settings.');const o=options(),p=F.layout(o),n=p.total;if(nodal(o)&&!sea())throw Error('Nodes need water. Set a water depth in the model, or choose Land.');if(!p.shots.length)throw Error('No shot fits the model.');if(p.shots.length>2e5)throw Error('More than 200,000 shots. Use a larger shot spacing.');if(o.ns>32767)throw Error('More than 32,767 samples. Use a longer interval.');
+  const size=n*(240+4*o.ns)*(again()?2:1);$('fsPlan').textContent=(again()?'Each survey: ':'')+p.shots.length.toLocaleString('en')+(nodal(o)?' nodes × up to ':' shots × ')+p.most.toLocaleString('en')+(nodal(o)?' shots = ':' channels = ')+n.toLocaleString('en')+' traces. SEG-Y of '+(again()?'both ':'')+(size>1e9?fmt(size/1e9)+' GB':fmt(size/1e6)+' MB')+'.'+(o.kind==='Towed streamer'&&!sea()?' This model has no water. Reflections start at the surface.':'');return {o,p}}
  catch(e){$('fsPlan').textContent=e.message;$('fsRun').disabled=true;return null}
 }
 const busyUi=on=>{running=on;$('fsRun').hidden=on;$('fsStop').hidden=$('fsProgress').hidden=!on;$('fsProgress').value=0;for(const id of ['fsSave','fsOne','fsCsv','fsPng'])$(id).disabled=on||!run;$('fsShot').disabled=$('fsLine').disabled=!run;if(!on)plan()};
@@ -74,7 +76,7 @@ const binY=o=>o.kind==='Land'?o.shotGap/2:nodal(o)?o.shotLineGap/2:o.cableGap/4;
 /* Shoot */
 async function start(){
  if(running||!$('fsForm').reportValidity())return;const q=plan();if(!q)return;const id=++job,stopped=()=>id!==job,o=once(q.o),p=F.layout(o),two=again(),res=two&&two!=='same'?flow():null,from=performance.now(),progress=v=>{$('fsProgress').value=v};shown=piled=null;
- const first=res?studioReservoirWindow.dated(0):D.c,second=res?studioReservoirWindow.dated(Number(two)):null,key=earth(o)+(first.geoHistory||''),rock=second?second.geoHistory:two;
+ const first=res?studioReservoirWindow.dated(0):D.c,second=res?studioReservoirWindow.dated(Number(two)):null,key=earth(o)+(first.geoHistory||'')+(first.dateKey||''),rock=second?second.geoHistory+(second.dateKey||''):two;
  const old=run,same=old&&owner===D&&old.key===key&&(!second||old.room>1);busyUi(true);say(same?'Laying out the survey…':'Reading the model…');let made=null;
  try{
   if(same)made={...old,o,plan:p};
@@ -123,7 +125,7 @@ async function shot(){
 const minus=(a,b)=>{const d=new Float32Array(a.length);for(let i=0;i<d.length;i++)d[i]=a[i]-b[i];return d};
 function choose(){const w=shown.second?val('fsWhich'):'0',{first:a,second:b}=shown;Object.assign(shown,w==='1'?b:a,{a:w==='d'?minus(b.a,a.a):w==='1'?b.a:a.a,by:a.a})}
 // Two-way time to a depth below the seabed, along the stacked line.
-function timeTo(c,x,y,depth){const f=pre46Column(c,x,y,true).at(-1),end=earthColumn(c,x,y).water+depth;let t=0,z=0;for(const l of f.layers){const h=Math.min(l.h,end-z);if(h<=0)break;t+=2*h/l.vp;z+=h}return t+(z<end?2*(end-z)/f.b.vp:0)}
+function timeTo(c,x,y,depth){const f=pre46Column(c,x,y,true).at(-1),end=(c.importGrid?0:earthColumn(c,x,y).water)+depth;let t=0,z=0;for(const l of f.layers){const h=Math.min(l.h,end-z);if(h<=0)break;t+=2*h/l.vp;z+=h}return t+(z<end?2*(end-z)/f.b.vp:0)}
 // The line through the chosen shot, stacked from every trace that reflects on it.
 let piling=0;
 async function pile(){
@@ -182,7 +184,7 @@ function output(){
  return [{...base,w:n,get:(i,j)=>a[i*ns+j],lo:-top,hi:top,title:(nodal(o)?'Node ':'Shot ')+(shown.i+1)+(o.Ly>0?', '+(nodal(o)?'shot line ':land?'receiver line ':'cable ')+num('fsLine'):'')+named(),xlabel:land?'Distance from the '+(nodal(o)?'node':'shot')+' (m)':'Offset (m)',x:i=>Math.round(along[i]),sx:n>1?Math.abs(along.at(-1)-along[0])/(n-1):0}];
 }
 // Places of the record on view, in metres of the model.
-function marks(){if(!run||!shown||val('fsView')==='stack')return null;const node=nodal(run.o),bed=node?earthColumn(run.c,clip(shown.q.x/run.c.dx,0,run.c.nx-1),run.c.ny>1?clip(shown.q.y/run.c.dy,0,run.c.ny-1):0).water:0;return {sources:[{x:shown.q.x,y:shown.q.y,z:bed}],receivers:chosen().map(t=>({x:shown.spread.x[t],y:shown.spread.y?.[t],z:0}))}}
+function marks(){if(!run||!shown||val('fsView')==='stack')return null;const node=nodal(run.o),bed=node?seabed(run.c,clip(shown.q.x/run.c.dx,0,run.c.nx-1),run.c.ny>1?clip(shown.q.y/run.c.dy,0,run.c.ny-1):0):0;return {sources:[{x:shown.q.x,y:shown.q.y,z:bed}],receivers:chosen().map(t=>({x:shown.spread.x[t],y:shown.spread.y?.[t],z:0}))}}
 let tone=null;const grey=()=>tone||(tone=(()=>{const p=paletteLUT(),n=p.length/ (p.length%3?4:3),w=p.length/n,a=p.slice();for(let i=0;i<n;i++)for(let j=0;j<3;j++)a[i*w+j]=Math.round(255-255*i/(n-1));return a})());
 function spectrum(a,ns){let n=2;while(n<ns)n*=2;const sum=new Float64Array(n/2),step=Math.max(ns,ns*Math.ceil(a.length/ns/80));for(let s=0;s<a.length;s+=step){const r=new Float64Array(n),i=new Float64Array(n);r.set(a.subarray(s,s+ns));qFFT(r,i);for(let k=0;k<n/2;k++)sum[k]+=r[k]**2+i[k]**2}return {sum,n}}
 function below(){
@@ -237,7 +239,7 @@ function table(){
  download('field_geometry.csv',[rows.join('\n')+'\n'],'text/csv')}
 function picture(){const [m,r,b]=['fsMap','fsRecord','fsBelow'].map($),cv=document.createElement('canvas'),gap=Math.round(14*m.width/m.clientWidth);cv.width=m.width+gap+r.width;cv.height=r.height;const g=cv.getContext('2d');g.fillStyle=css('--bg')||'#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(m,0,0);g.drawImage(b,0,cv.height-b.height);g.drawImage(r,m.width+gap,0);cv.toBlob(b=>download('field_survey.png',[b],'image/png'))}
 
-function open(date){if(!box.open)box.showModal();dates();if(date){$('fsAgain').value=String(date);if(owner!==D&&D.c.water>0)$('fsKind').value='Ocean-bottom nodes'}if(D&&owner!==D){run?.pool.close();run=shown=null;if(!running){const water=D.c.water>0||!!D.c.regional;if(!sized&&!date)$('fsKind').value=water?'Towed streamer':'Land';say('')}}busyUi(running);draw()}
+function open(date){if(!box.open)box.showModal();dates();if(date){$('fsAgain').value=String(date);if(owner!==D&&sea())$('fsKind').value='Ocean-bottom nodes'}if(D&&owner!==D){run?.pool.close();run=shown=null;if(!running){const water=sea();if(!sized&&!date)$('fsKind').value=water?'Towed streamer':'Land';say('')}}busyUi(running);draw()}
 $('fsForm').onsubmit=e=>{e.preventDefault();start()};$('fsStop').onclick=()=>{job++;if(run)return;say('Stopping…')};$('fsClose').onclick=()=>box.close();box.addEventListener('close',()=>{job++;piling++});
 $('fsForm').addEventListener('change',()=>{plan();if(run&&!running)say('Press Shoot to use the new settings.')});
 $('fsShot').onchange=shot;$('fsParts').onchange=shot;for(const id of ['fsLine','fsGain','fsLower'])$(id).onchange=()=>draw();$('fsWhich').onchange=()=>{if(shown){choose();draw()}};$('fsView').onchange=()=>{draw();if(val('fsView')==='stack')pile()};

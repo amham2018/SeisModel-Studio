@@ -12,7 +12,7 @@
 </style>
 <dialog id="reservoirWindow" aria-labelledby="rvTitle"><strong id="rvTitle">Reservoir and 4D seismic</strong><button type="button" id="rvClose">Close</button>
 <div class="rsMain"><form class="rsSide" id="rvForm">
-<h3>Reservoir</h3><div class="rsGrid"><label class="wide">Rock<select id="rvRocks"><option value="Simulated deposits">Porous rock of the model</option><option>Layers</option></select></label>
+<h3>Reservoir</h3><div class="rsGrid"><label class="wide" data-grid hidden>Body of connected rock<select id="rvBody"></select></label><label class="wide" data-beds>Rock<select id="rvRocks"><option value="Simulated deposits">Porous rock of the model</option><option>Layers</option></select></label>
 <label data-layers>First layer<input type="number" id="rvLayer" min="1" max="200" step="1" value="2"></label><label data-layers>Last layer<input type="number" id="rvLast" min="1" max="200" step="1" value="2"></label><label data-layers>Porosity (%)<input type="number" id="rvPhi" min="3" max="45" step="any" value="25"></label>
 <label title="1 follows porosity: 80 mD at 20%, 1300 mD at 30%.">Permeability factor<input type="number" id="rvPerm" min="0.001" max="100" step="any" value="1"></label>
 <label title="Empty: the whole depth range of the rock. Metres below the seabed.">From depth (m)<input type="number" id="rvTop" min="0" step="any" placeholder="Automatic"></label><label>To depth (m)<input type="number" id="rvBase" min="1" step="any" placeholder="Automatic"></label><label data-flat>Width off the line (m)<input type="number" id="rvWidth" min="10" step="any" value="1000"></label></div>
@@ -30,4 +30,5 @@
 <div class="rsFoot"><span id="rvStatus" role="status" style="flex:1;font-size:12px"></span><button type="button" id="rvVolumes" disabled title="Models baseline and monitor for the whole survey with your method. They open in 4D, uncertainty.">Make 4D volumes</button><button type="button" id="rvField" disabled title="Records two field surveys: before production, and at the chosen date.">Shoot field surveys</button><button type="button" id="rvApply" disabled title="Adds the chosen date to the geological history, so every modelling method sees it.">Put this date in my model</button><button type="button" id="rvCsv" disabled>Save table (CSV)</button><button type="button" id="rvPng" disabled>Save picture</button></div>
 </dialog>
 <script>@@SEIS_INCLUDE:src/reservoir.js@@
+@@SEIS_INCLUDE:src/reservoir-grid.js@@
 @@SEIS_INCLUDE:src/reservoir-ui.js@@</script>

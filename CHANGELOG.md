@@ -1,5 +1,15 @@
 # Changelog
 
+## v15.6.0 — Reservoirs in detailed earths
+
+- Reservoir and 4D seismic work on detailed earths, imported grids with rock types and earths from the Earth editor. The window finds the bodies of connected sand, their gas or oil and their contact.
+- Best positions are chosen when the window opens, and the plots zoom to the reservoir.
+- "Inject here" and "Produce here" appear for sands of detailed earths.
+- Field survey knows the sea water inside a detailed earth: it starts with a streamer instead of a land survey, and ocean-bottom nodes can be used.
+- The 4D change can be shown enlarged, so small changes are visible in the main window.
+- Flow keeps its volume balance in small cells and closed sands. Before, some fluid could be made when a well slowed down.
+- The result pane no longer covers the panels of the Lab.
+
 ## v15.5.0 — Earth editor
 
 - **Earth editor** (menu **Earth**). Draw on any model: layered, detailed, regional or an imported grid, in 2D and 3D. The seismic below follows while you draw.

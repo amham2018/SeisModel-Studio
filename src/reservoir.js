@@ -52,7 +52,8 @@ function reservoirLibrary(){
    qi=inj?inj.q.reduce((s,v)=>s+v,0):0;qp=pro?-pro.q.reduce((s,v)=>s+v,0):0;
    // Saturation in small steps, with the total flow of this pressure step.
    for(let f=0;f<M;f++)flow[f]=T[f]*((lw[f]+ln[f])*(p[A[f]]-p[B[f]])+(lw[f]*brine.rho+ln[f]*F.rho)*g*Z[f]);
-   let left=dt,guard=0;
+   // Volumes of the fluid count at the pressure of the start, as in the balance of the cells.
+   const same=q=>1+F.c*(p[q]-p0[q]);let left=dt,guard=0;
    while(left>0&&guard++<4000){
     out.fill(0);net.fill(0);let part=0;
     for(let f=0;f<M;f++){const i=A[f],j=B[f],drop=(brine.rho-F.rho)*g*Z[f]*T[f];
@@ -61,11 +62,15 @@ function reservoirLibrary(){
      if(Z[f]){u=krn(S[t-drop*v>=0?i:j])/F.mu;v=krw(S[t+drop*u>=0?i:j])/brine.mu;u=krn(S[t-drop*v>=0?i:j])/F.mu;}
      const s=u+v,q=s>0?u/s*(t-drop*v):0;fn[f]=q;net[i]-=q;net[j]+=q;const vol=abs(q)+abs(t-q);if(vol){out[i]+=vol;out[j]+=vol;}}
     for(const [q,t] of edge){const v=krw(S[q])/brine.mu,u=krn(S[q])/F.mu,e=t*(u+v)*(p[q]-p0[q]);if(e>0){net[q]-=e*u/(u+v);}out[q]+=abs(e);}
-    if(inj)inj.cells.forEach((q,i)=>{if(plan.inject==='n')net[q]+=inj.q[i];out[q]+=inj.q[i];});let wn=0,ww=0;if(pro)pro.cells.forEach((q,i)=>{const v=krw(S[q])/brine.mu,u=krn(S[q])/F.mu,f=u/(u+v||1),x=-pro.q[i];net[q]-=x*f;out[q]+=x;wn+=x*f;ww+=x*(1-f);});
-    let h=left;for(let q=0;q<N;q++)if(out[q]>0)h=min(h,.3*phi[q]*V*(1-swc-snr)/out[q]);h=max(h,dt/3000);h=min(h,left);
-    for(const [q,t] of edge){const v=krw(S[q])/brine.mu,u=krn(S[q])/F.mu,e=t*(u+v)*(p[q]-p0[q]);if(e>0)done.edge+=h*e*u/(u+v);}
+    if(inj)inj.cells.forEach((q,i)=>{if(plan.inject==='n')net[q]+=inj.q[i];out[q]+=inj.q[i];});let wn=0,ww=0;if(pro)pro.cells.forEach((q,i)=>{const v=krw(S[q])/brine.mu,u=krn(S[q])/F.mu,f=u/(u+v||1),x=-pro.q[i];net[q]-=x*f;out[q]+=x;wn+=x*f*same(q);ww+=x*(1-f);});
+    let h=left;for(let q=0;q<N;q++)if(out[q]>0)h=min(h,.3*phi[q]*V*(1-swc-snr)/out[q]);const wish=h;h=max(h,dt/3000);h=min(h,left);
+    // Where the smallest step is still too long for a cell, no cell gives away or takes in more than it can, so nothing is made or lost.
+    if(h>wish*1.0001){const give=new Float64Array(N),take=new Float64Array(N);let wells=net.slice();for(let f=0;f<M;f++){const i=fn[f]>=0?A[f]:B[f],j=fn[f]>=0?B[f]:A[f],v=abs(fn[f]);give[i]+=v;take[j]+=v;wells[i]+=v;wells[j]-=v;}
+     for(let q=0;q<N;q++){const c=phi[q]*V;if(give[q]>0)give[q]=min(1,max(0,S[q]*c/h+min(0,wells[q]))/give[q]);if(take[q]>0)take[q]=min(1,max(0,(1-swc-S[q])*c/h-max(0,wells[q]))/take[q]);net[q]=wells[q];}
+     for(let f=0;f<M;f++){const i=fn[f]>=0?A[f]:B[f],j=fn[f]>=0?B[f]:A[f],v=abs(fn[f])*min(give[i],take[j]);net[i]-=v;net[j]+=v;}}
+    for(const [q,t] of edge){const v=krw(S[q])/brine.mu,u=krn(S[q])/F.mu,e=t*(u+v)*(p[q]-p0[q]);if(e>0)done.edge+=h*e*u/(u+v)*same(q);}
     for(let q=0;q<N;q++)if(live[q]){const c=phi[q]*V;S[q]=clamp(S[q]+h*net[q]/c-S[q]*(F.c+pore)*(p[q]-before[q])*h/dt,0,1-swc);}
-    if(inj)done.in+=qi*h;done.outn+=wn*h;done.outw+=ww*h;left-=h;}
+    if(inj)done.in+=h*(plan.inject==='n'?inj.cells.reduce((s,q,i)=>s+inj.q[i]*same(q),0):qi);done.outn+=wn*h;done.outw+=ww*h;left-=h;}
    if(n%(steps/shots)===0){keep(n*dt);}tick(n/steps);
   }
   let top=0;for(const f of frames)for(const v of f.p)top=max(top,abs(v));

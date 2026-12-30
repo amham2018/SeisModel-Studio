@@ -1,4 +1,4 @@
-# SeisModel Studio 15.5.0
+# SeisModel Studio 15.6.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -392,6 +392,10 @@ See [methods and limits](GEOLOGY.md#interpretation-and-planning).
 **Modelling → Reservoir, 4D** runs CO₂ injection, a waterflood or gas production in the rock of your own model, and shows the seismic before and after. Porosity comes from the simulated deposits, or from layers that you choose. Move **Date** to follow the plume and its 4D difference. **Make 4D volumes** models baseline and monitor for the whole survey. **Put this date in my model** lets every modelling method see it. See [the flow, the rock physics and the limits](GEOLOGY.md#reservoir-and-4d).
 
 ![CO₂ injected into simulated river sands: map and section of the plume, stored mass and pressure, and the baseline, monitor and difference sections](docs/v10/reservoir-4d.png)
+
+**Detailed earths** have reservoirs too, also after changes in the Earth editor. The window lists the bodies of connected sand with their gas or oil, takes porosity from the density of the sand, places the wells, and starts at the contact that is in the model. Each date changes the fluid and the frame of the sand itself, so sections, shots, field surveys and ocean-bottom nodes all see it. **Put this date in my model** saves it as a new earth.
+
+![Gas production from a channel sand of a detailed earth, and its 4D change](docs/v10/reservoir-detailed.png)
 
 ### Field survey
 

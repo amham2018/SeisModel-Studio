@@ -63,7 +63,7 @@ function pointActions(p,f){
  else if(!why(c)&&f.layer>=0)out.push(['Edit layer '+(f.layer+1),'inspired',()=>pick(f.layer)]);
  if(canBuild(c))out.push(['Add geology here…','geology',()=>chooseHere(p,f)]);
  out.push(['Add well here…','well',()=>{const q=geom(c,p.x,p.y,0);studioWells.add({x:Math.round(q.mx*100)/100,y:Math.round(q.my*100)/100});studioWells.open()}]);
- if(canBuild(c)&&!f.water&&(f.facies===undefined?f.layer>=0:f.phi>=.08&&f.clay<=.4))out.push(['Inject here…','time',()=>studioReservoirWindow.here('inject',p,f)],['Produce here…','time',()=>studioReservoirWindow.here('produce',p,f)]);
+ if(c.importGrid?!!c.importGrid.rocks&&/^(Sand|Gas sand|Oil sand|Reef)$/.test(f.name||''):canBuild(c)&&!f.water&&(f.facies===undefined?f.layer>=0:f.phi>=.08&&f.clay<=.4))out.push(['Inject here…','time',()=>studioReservoirWindow.here('inject',p,f)],['Produce here…','time',()=>studioReservoirWindow.here('produce',p,f)]);
  return out;
 }
 /* Marks of the point on both sections. Another line than the one on view gives an open mark. */

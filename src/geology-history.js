@@ -389,6 +389,6 @@ function geologyHistoryLibrary(){
    for(const [k,v] of Object.entries(own))p[k]=typeof v==='function'?v(e,top):v;list.push(create(type,c,p));}
   return list;
  };
- return {strata,pays,poreRock,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,share,hold,material,bottom,slowest,scene};
+ return {strata,pays,charge,poreRock,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,share,hold,material,bottom,slowest,scene};
 }
 const geologyHistory=geologyHistoryLibrary();
