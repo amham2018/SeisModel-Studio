@@ -1,0 +1,94 @@
+/* Basin through time: grows a basin from a river, a sinking floor and a moving sea, shows it as a movie, and makes it the earth of the project. */
+const studioBasin=(()=>{
+'use strict';
+const K=studioKit,F=K.field,B=basinTime,R=earthModels.rocks,look=studioLook(()=>W.redraw(),{name:'Palette'});let run=null,job=0,playing=0,cache=null,made=null;
+const shared=[['btTime','time',v=>v*1000,'Time span (million years)',{min:.5,max:30}],['btSupply','supply',v=>v,'Sediment (km³ per million years and km of coast)',{min:.02,max:60}],['btSand','sand',v=>v/100,'Sand in it (%)',{min:5,max:90}],['btDeep','deep',v=>v,'Depth of the basin at the start (m)',{min:50,max:3000}],['btSagL','sag0',v=>v,'Sinking at the land side (m per million years)',{min:0,max:600}],['btSagR','sag1',v=>v,'Sinking at the sea side',{min:0,max:600}]],
+ seas=[['btRise','rise',v=>v,'Rise over the whole time (m)',{min:-400,max:800}],['btA1','a1',v=>v,'Long swing (m)',{min:0,max:250}],['btP1','p1',v=>v*1000,'every (million years)',{min:.1,max:20}],['btA2','a2',v=>v,'Short swing (m)',{min:0,max:150}],['btP2','p2',v=>v*1000,'every (million years)',{min:.02,max:5}],['btReef','carbonate',v=>v,'Growth of limestone (m per million years)',{min:0,max:600,hint:'In shallow clear water. 0: none'}]],back={time:1/1000,p1:1/1000,p2:1/1000,sand:100},all=[...shared,...seas];
+const number=([id,,,label,o])=>F.number(id,label,'',o);
+const W=K.dialog({id:'basinWindow',title:'Basin through time',tabs:[['section','Section'],['chart','Time chart'],['map','Map'],['seismic','Seismic']],
+ side:F.head('Start from')+F.grid(F.choice('btKind','Kind of basin',Object.entries(B.recipes).map(([k,r])=>[k,r.name]),{wide:true}))+F.note('btText')+F.grid(F.choice('btShape','Shape',[['line','Line'],['volume','Volume, with a wandering river']],{wide:true}),F.number('btLength','Length (km)',40,{min:5,max:200}),F.number('btWidth','Width (km)',24,{min:4,max:200}))+
+  F.head('River and basin')+F.grid(...shared.map(number))+F.head('Sea level')+F.grid(...seas.map(number))+F.grid(F.number('btSeed','Variation',1,{min:1,max:9999,step:1}))+F.button('btRun','Grow the basin',{main:true}),
+ view:F.button('btPlay','Play')+F.slide('btAt','Time',{min:0,max:219,value:219})+'<span data-in="seismic"></span>',
+ main:'<div data-in="section" class="btStack">'+F.plot('btSection','Section of the basin')+F.plot('btSea','Sea level through time')+'</div><div data-in="chart" class="skPair skOne">'+F.plot('btChart','Chart of time and distance')+'</div><div data-in="map" class="skPair skOne">'+F.plot('btMap','Map of the coast')+'</div><div data-in="seismic" class="btStack btTwo">'+F.plot('btSeis','Seismic of the basin')+F.plot('btRock','Rocks of the basin')+'</div>',
+ foot:F.button('btSave','Save the chart (CSV)')+F.button('btUse','Use as my earth',{main:true})});
+$('btPlay').parentNode.classList.add('btView');
+const css=r=>{const v=studioEarthLibrary.color(r).map(v=>Math.round(255*v));return v[0]+v[1]+v[2]<110?v.map(q=>q+40):v},SEA=[122,168,205],AIR=()=>K.paper?[255,255,255]:document.documentElement.dataset.theme==='dark'?[30,36,40]:[240,243,241],tones=()=>{const t=R.map((_,i)=>css(i));t[0]=SEA;return t};
+function show(key){const o={...B.defaults,...B.recipes[key].o};for(const [id,k] of all)$(id).value=+(o[k]*(back[k]||1)).toPrecision(5);$('btText').textContent=B.recipes[key].text;$('btWidth').closest('label').hidden=$('btShape').value!=='volume'}
+function settings(){const o={...B.recipes[$('btKind').value].o};for(const [id,k,f] of all)o[k]=f(K.read(id));o.L=K.read('btLength')*1000;o.W=$('btShape').value==='volume'?K.read('btWidth')*1000:0;o.seed=K.read('btSeed');if(o.W&&(o.L/o.W>8||o.W/o.L>2))throw Error('The width must be between an eighth and twice the length.');return o}
+async function start(){
+ stop();const o=settings(),me=++job,alive=()=>me===job&&W.box.open;$('btRun').disabled=true;
+ try{W.say('The basin fills…');const b=await K.slices(B.grow(o),{alive,tell:v=>W.say('The basin fills, '+Math.round(100*v)+' %')});if(!alive())return;run=b;cache=null;made=null;$('btAt').max=b.nt-1;$('btAt').value=b.nt-1;W.say(sum());if(W.tab==='seismic')await sound()}finally{if(me===job)$('btRun').disabled=false;W.redraw()}
+}
+const now=()=>Math.min(run.nt-1,Number($('btAt').value)),row=()=>run.ny>1?Math.round((run.ny-1)/2):0,Myr=k=>(k+1)*run.dt/1000;
+function sum(){const b=run,c=b.shore,far=Math.max(...c)/1000,end=c.at(-1)/1000,m=new Float64Array(b.nt+1);let thick=0;for(let i=0;i<b.nx;i++){B.column(b,row()*b.nx+i,b.nt-1,m);thick=Math.max(thick,m[b.nt]-m[0])}return 'Up to '+Math.round(thick)+' m of sediment. The coast ends '+K.fmt(end)+' km from the land side and was out at '+K.fmt(far)+' km.'}
+/* Section after a step. The rows of pixels are cells. */
+function section(to,w,h){
+ const b=run;if(cache&&cache.b===b&&cache.w===w&&cache.h===h&&cache.to===to)return cache;
+ const deep=cache?.b===b&&cache.span||(()=>{let t=-1e9,l=1e9;for(let k=0;k<b.nt;k+=Math.ceil(b.nt/12)){const f=B.frame(b,k);t=Math.max(t,f.top);l=Math.min(l,f.base)}const f=B.frame(b,b.nt-1);return {top:Math.max(t,f.top)+15,base:Math.min(l,f.base)-60}})();
+ const m=new Float64Array(b.nt+1),rock=new Uint8Array(w*h),layer=new Int16Array(w*h),dz=(deep.top-deep.base)/h;for(let x=0;x<w;x++)B.fill(b,x/(w-1)*(b.nx-1),row(),to,deep.top,dz,h,m,rock.subarray(x*h,(x+1)*h),layer.subarray(x*h,(x+1)*h));
+ return cache={b,w,h,to,rock,layer,span:deep,top:deep.top,base:deep.base};
+}
+function drawSection(){
+ const b=run,to=now(),q=section(to,520,300),t=tones(),air=AIR(),f=K.plot('btSection','After '+Myr(to).toFixed(2)+' million years',{x:[0,b.o.L/1000],y:[q.top,q.base],xlabel:'Distance from the land side (km)',ylabel:'Height above the first sea level (m)',R:14,L:64});
+ const old=v=>v.map((c,i)=>Math.round(.55*c+.45*[110,115,118][i]));K.cells(f,q.w,q.h,(i,j)=>{const k=i*q.h+q.h-1-j,l=q.layer[k];return l===-2?air:l===-3?old(t[q.rock[k]]):t[q.rock[k]]},true);
+ // Lines of equal age, one for every tenth of the run, and the level of the sea.
+ const m=new Float64Array(b.nt+1),cols=[];for(let i=0;i<b.nx;i+=1){B.column(b,row()*b.nx+i,to,m);cols.push(Float32Array.from(m))}
+ f.inside(c=>{c.strokeStyle='#1118';c.lineWidth=.8;for(let k=Math.round(b.nt/12);k<=to;k+=Math.round(b.nt/12)){c.beginPath();cols.forEach((v,i)=>c[i?'lineTo':'moveTo'](f.X(i*b.dx/1000),f.Y(v[k])));c.stroke()}
+  c.strokeStyle='#1f6fb5';c.lineWidth=1.6;c.setLineDash([7,4]);c.beginPath();c.moveTo(f.L,f.Y(b.level[to]));c.lineTo(f.L+f.W,f.Y(b.level[to]));c.stroke();c.setLineDash([]);c.strokeStyle='#111';c.lineWidth=1.4;c.beginPath();cols.forEach((v,i)=>c[i?'lineTo':'moveTo'](f.X(i*b.dx/1000),f.Y(v[to+1])));c.stroke()});
+ f.axes();legend(f,q.rock,q.layer);
+}
+function legend(f,rock,layer){const n=new Map();for(let i=0;i<rock.length;i+=5)if(layer[i]>=0)n.set(rock[i],(n.get(rock[i])||0)+1);const t=tones();K.names(f,[...n].filter(([,c])=>c>20).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([r])=>[R[r],'rgb('+t[r]+')']))}
+function drawSea(){
+ const b=run,to=now(),lo=Math.min(...b.level),hi=Math.max(...b.level),pad=(hi-lo||1)*.12,f=K.plot('btSea','Sea level, and the place of the coast',{x:[0,b.o.time/1000],y:[hi+pad,lo-pad],xlabel:'Time (million years)',ylabel:'Sea level (m)',R:14,L:64}),far=b.o.L;
+ f.inside(c=>{const g=c.createLinearGradient(0,f.T,0,f.T+f.H);c.fillStyle='#d9a441';c.globalAlpha=.32;c.beginPath();c.moveTo(f.L,f.T+f.H);for(let k=0;k<b.nt;k++)c.lineTo(f.X(Myr(k)),f.T+f.H*(1-b.shore[k]/far));c.lineTo(f.L+f.W,f.T+f.H);c.fill();c.globalAlpha=1});
+ K.curve(f,b.nt,Myr,k=>b.level[k],'#2a7fc4',2.2);f.inside(c=>{c.strokeStyle=K.css('--text');c.setLineDash([4,3]);c.beginPath();c.moveTo(f.X(Myr(to)),f.T);c.lineTo(f.X(Myr(to)),f.T+f.H);c.stroke();c.setLineDash([])});f.axes();K.names(f,[['Sea level','#2a7fc4'],['How far out the coast is','#d9a441']]);
+}
+/* Time against distance. Blank: nothing was laid down, or it was washed away later. */
+function chart(){
+ if(chart.b===run)return chart.q;const b=run,w=420,h=b.nt,rock=new Uint8Array(w*h),kept=new Uint8Array(w*h),m=new Float64Array(b.nt+1),thick=.004*b.dt;for(let x=0;x<w;x++){const u=x/(w-1)*(b.nx-1);B.blend(b,u,row(),b.nt-1,m);for(let k=0;k<h;k++){rock[x*h+k]=B.rockOf(b,k,u,row());kept[x*h+k]=m[k+1]-m[k]>thick?1:0}}chart.b=b;return chart.q={w,h,rock,kept};
+}
+function drawChart(){
+ const b=run,q=chart(),t=tones(),f=K.plot('btChart','When and where rock was laid down and kept',{x:[0,b.o.L/1000],y:[b.o.time/1000,0],xlabel:'Distance from the land side (km)',ylabel:'Time (million years)',L:58,R:90}),blank=AIR();K.cells(f,q.w,q.h,(i,j)=>q.kept[i*q.h+j]?t[q.rock[i*q.h+j]]:blank);
+ f.inside(c=>{c.strokeStyle='#111';c.lineWidth=1.5;c.beginPath();for(let k=0;k<b.nt;k++)c[k?'lineTo':'moveTo'](f.X(b.shore[k]/1000),f.Y(Myr(k)));c.stroke();const y=f.Y(Myr(now()));c.strokeStyle='#d9660b';c.setLineDash([5,4]);c.beginPath();c.moveTo(f.L,y);c.lineTo(f.L+f.W,y);c.stroke();c.setLineDash([])});f.axes();legend(f,q.rock,q.kept.map(v=>v-1));
+ // The sea level stands beside the chart.
+ const c=f.c,lo=Math.min(...b.level),hi=Math.max(...b.level),x0=f.L+f.W+16;c.strokeStyle='#2a7fc4';c.lineWidth=2;c.beginPath();for(let k=0;k<b.nt;k++)c[k?'lineTo':'moveTo'](x0+(b.level[k]-lo)/(hi-lo||1)*58,f.Y(Myr(k)));c.stroke();c.fillStyle=K.css('--muted');c.font='11px '+K.css('--font');c.textAlign='center';c.fillText('Sea level',x0+29,f.T+f.H+16);c.textAlign='left';
+}
+function drawMap(){
+ const b=run;if(b.ny<2){K.message(K.plot('btMap','',{x:[0,1],y:[1,0]}),'A line has no map. Choose Volume and grow the basin again.');return}
+ const k=now(),d=b.depth[k],g=B.grow,f=K.plot('btMap','Land and sea after '+Myr(k).toFixed(2)+' million years',{x:[0,b.o.L/1000],y:[b.o.W/1000,0],xlabel:'Distance from the land side (km)',ylabel:'Along the coast (km)',R:14}),land=K.ramp([226,205,150],[150,170,95],[95,130,75]),water=K.ramp([190,226,232],[88,160,196],[24,62,110]);
+ const nx=360,ny=220;K.cells(f,nx,ny,(i,j)=>{const x=i/(nx-1)*(b.nx-1),y=j/(ny-1)*(b.ny-1),a=Math.min(b.nx-2,x|0),e=Math.min(b.ny-2,y|0),p=x-a,q=y-e,v=(r,s)=>d[r*b.nx+s],z=(v(e,a)*(1-p)+v(e,a+1)*p)*(1-q)+(v(e+1,a)*(1-p)+v(e+1,a+1)*p)*q,D=(v(e,a+1)-v(e,a)+.8*(v(e+1,a)-v(e,a)))/b.dx,shade=K.clip(1+9*D,.72,1.22),c=z<=0?land(-z/14):water(Math.sqrt(z/700));return c.map(t=>K.clip(Math.round(t*shade),0,255))},true);
+ f.inside(c=>{c.strokeStyle='#fff';c.setLineDash([5,4]);c.beginPath();c.moveTo(f.L,f.Y(row()*b.dy/1000));c.lineTo(f.L+f.W,f.Y(row()*b.dy/1000));c.stroke();c.setLineDash([])});f.axes();K.names(f,[['Land','rgb(150,170,95)'],['Shallow sea','rgb(150,205,220)'],['Deep sea','rgb(24,62,110)']]);
+}
+/* Seismic of the finished basin, in depth, with the reflections of the real cells. */
+async function grid(){if(made?.b===run)return made.g;const me=job,g=await K.slices(B.earth(run),{alive:()=>me===job&&W.box.open,tell:v=>W.say('Rocks of the basin, '+Math.round(100*v)+' %')});made={b:run,g};return g}
+const freq=()=>{const h=made.g.nz*made.g.dz;return Math.round(K.clip(60000/h,12,60))};
+async function sound(){
+ if(!run)return;const g=await grid();if(made.arr)return W.redraw();W.say('');const y=(g.ny>>1)*g.nx,n=g.nx,arr=new Float32Array(n*g.nz),hz=made.hz=freq();
+ for(let i=0;i<n;i++){const o=(y+i)*g.nz;for(let j=1;j<g.nz;j++){const a=g.values[o+j-1]*g.rhoValues[o+j-1],b=g.values[o+j]*g.rhoValues[o+j],r=(b-a)/(a+b);if(!r)continue;const v=(g.values[o+j]+g.values[o+j-1])/2,s=Math.PI*hz*2/v*g.dz,half=Math.ceil(1.6/(s/Math.PI));for(let k=Math.max(0,j-half);k<=Math.min(g.nz-1,j+half);k++){const q=(s*(k-j+.5))**2;arr[i*g.nz+k]+=r*(1-2*q)*Math.exp(-q)}}}
+ // A trace carries the mean of its neighbours, about as wide as a migrated wave.
+ const w=Math.max(1,Math.round(2200/hz/4/g.dx)),out=new Float32Array(arr.length);for(let j=0;j<g.nz;j++)for(let i=0;i<n;i++){let s=0,k=0;for(let q=-w;q<=w;q++)if(i+q>=0&&i+q<n){s+=arr[(i+q)*g.nz+j];k++}out[i*g.nz+j]=s/k}made.arr=out;W.redraw();
+}
+function drawSeismic(){
+ const g=made?.b===run&&made.arr?made.g:null,ax=g?{x:[0,(g.nx-1)*g.dx/1000],y:[0,g.nz*g.dz/1000],xlabel:'Distance from the land side (km)',ylabel:'Depth (km)',R:14}:{x:[0,1],y:[1,0]},f=K.plot('btSeis',g?'Seismic at '+made.hz+' Hz':'',ax),r=K.plot('btRock',g?'Its rocks':'',ax);if(!g){K.message(f,'Calculating…');return}
+ K.seismic(f,(i,j)=>made.arr[i*g.nz+j],g.nx,g.nz,{level:K.strong(made.arr)*.7,look});f.axes();const t=tones(),y=(g.ny>>1)*g.nx*g.nz;K.cells(r,g.nx,g.nz,(i,j)=>t[g.rocks[y+i*g.nz+g.nz-1-j]],true);r.axes();
+}
+W.hooks.draw=()=>{
+ for(const i of ['btUse','btSave','btPlay','btAt'])$(i).disabled=!run;$('btPlay').parentNode.querySelector('label').hidden=$('btPlay').hidden=$('btAtAt').hidden=W.tab==='seismic';$('btPlay').textContent=playing?'Stop':'Play';
+ const ids={section:['btSection','btSea'],chart:['btChart'],map:['btMap'],seismic:['btSeis','btRock']}[W.tab];if(!run){for(const id of ids)K.message(K.plot(id,'',{x:[0,1],y:[1,0]}),$('btRun').disabled?'The basin fills…':'Press Grow the basin.');return}
+ $('btAtAt').textContent=Myr(now()).toFixed(2)+' My';if(W.tab==='section'){drawSection();drawSea()}else if(W.tab==='chart')drawChart();else if(W.tab==='map')drawMap();else drawSeismic();
+};
+function stop(){playing=0;W.redraw()}
+function play(){if(playing){stop();return}const me=playing=Date.now();if(now()>=run.nt-1)$('btAt').value=0;let last=0;const step=t=>{if(playing!==me||!W.box.open)return;if(t-last>55){last=t;const k=now()+1;if(k>=run.nt){stop();return}$('btAt').value=k;W.redraw()}requestAnimationFrame(step)};requestAnimationFrame(step)}
+let wait=0;W.hooks.input=e=>{if(e.target.id==='btAt'){playing=0;W.redraw()}};
+W.hooks.change=e=>{const id=e.target.id;if(id==='btAt')return;if(id==='btKind'||id==='btShape')show($('btKind').value);clearTimeout(wait);wait=setTimeout(W.guard(start),60)};W.hooks.tab=t=>{W.redraw();if(t==='seismic')W.guard(sound)()};
+W.hooks.open=()=>{if(!run&&!$('btRun').disabled)W.guard(start)()};W.hooks.close=()=>{playing=0;if($('btRun').disabled){job++;$('btRun').disabled=false}};
+W.click('btRun',start);W.click('btPlay',play);
+W.click('btSave',()=>{const b=run,q=chart(),rows=[['time_myr','sea_level_m','coast_km',...Array.from({length:21},(_,i)=>'rock_at_'+(b.o.L/20000*i).toFixed(1)+'_km')]];for(let k=0;k<b.nt;k++)rows.push([Myr(k).toFixed(4),b.level[k].toFixed(1),(b.shore[k]/1000).toFixed(2),...Array.from({length:21},(_,i)=>{const x=Math.round(i/20*(q.w-1))*q.h+k;return q.kept[x]?R[q.rock[x]]:''})]);K.csv('basin-through-time.csv',rows)});
+async function use(){
+ if(!run)throw Error('Grow a basin first.');stop();if(busy)throw Error('Wait until the present calculation is ready, or press Stop.');const g=await grid(),hz=freq(),out={...g,name:B.recipes[$('btKind').value].name,units:'m/s',size:g.values.byteLength};if(crypto.subtle)out.sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',out.values))].map(b=>b.toString(16).padStart(2,'0')).join('');
+ W.say('Making the seismic…');if(!$('chooseInspired').disabled&&$('chooseInspired').getAttribute('aria-pressed')==='false')$('chooseInspired').click();$('freq').value=hz;$('engineDensity').value='Model';if($('noise').value===$('noise').defaultValue)$('noise').value=1;studioUseGrid(out);await K.rest();W.close();await K.ready();if(D?.c.importGrid!==out)throw Error($('status').textContent||'The model was not built.');$('status').textContent=out.name+' is in the project. Click the earth model to see the rock at any point.';return out;
+}
+W.click('btUse',use);studioDisplays.add('#btSeis',{name:'Seismic of the basin',fields:look.fields});show('shelf');
+return {open:W.open,start,use,pick:W.pick,box:W.box,get run(){return run}};
+})();
+window.studioBasin=studioBasin;

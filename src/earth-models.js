@@ -392,7 +392,7 @@ function tops(id,{size,y:at=mid,x:from=0,y0=0}={},first=0,last=Infinity){
  return {tops:out,names,most};
 }
 const bodies=new Set([R.Salt,R.Anhydrite,R['Slump deposit'],R.Intrusion,R.Basalt,R.Reef,R.Granite,R['Massive sulphide'],R['Brine cavern'],R.Peat]);
-return {parts,drawMix,mixText,mixOf,recipes,ids,rocks,presets,sizeOf,defaults,idOf,parse,make,part,truth,tops,rock,L,W};
+return {fields,parts,drawMix,mixText,mixOf,recipes,ids,rocks,presets,sizeOf,defaults,idOf,parse,make,part,truth,tops,rock,L,W};
 }
 const earthModels=earthModelLibrary();
 if(typeof module!=='undefined')module.exports=earthModels;

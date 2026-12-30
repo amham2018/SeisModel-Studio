@@ -1,4 +1,4 @@
-# SeisModel Studio 15.31.0
+# SeisModel Studio 15.32.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -172,6 +172,14 @@ The **Reservoir model** window works between these horizons: choose a package an
 ![Velocity, seismic, density and the 3D view of a delta as one figure](docs/v10/figure.png)
 
 Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 600 m/s, or to 60 % of the median in soft ground, because they decide the grid of the whole run. **Slowest shear wave** in the wave windows sets another value, and 0 keeps the rocks as they are. **Earth to image** shoots acoustic or elastic lines, and its migration velocity can be wrong on purpose.
+
+### Basin through time
+
+**Earth › Basin through time** grows an earth instead of drawing one. A river brings sediment, the floor sinks and the sea rises and falls. Over 220 steps the model lays down clinoforms, cuts valleys at low sea level, sends sand to the deep basin and lets reefs keep up with the water. Play it as a movie, read the chart of time and distance (Wheeler diagram), see the coast on a map, and look at the seismic of the result. **Use as my earth** then opens it to every survey, wave method and noise in the program. Six starting points are ready, as a line or as a volume with a wandering river.
+
+![A basin filled over five million years, with lines of equal age and the sea level](docs/v10/basin-through-time.png)
+
+Sediment moves by diffusion, fast on land and slow in deep water, and its volume is kept. Compaction and faults are not part of this model.
 
 ### Gravity and magnetics
 

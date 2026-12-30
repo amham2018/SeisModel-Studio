@@ -1,5 +1,14 @@
 # Changelog
 
+## v15.32.0 — Basin through time
+
+- New window Basin through time (Earth menu): a river, a sinking floor and a moving sea build the layers step by step.
+- Six kinds of basin: sand and mud shelf, ice ages, quiet greenhouse sea, drowned delta, carbonate platform, and reefs buried by a delta.
+- Play the filling as a movie, with lines of equal age, the sea level and the place of the coast.
+- Chart of time and distance (Wheeler diagram) shows where rock was laid down and where it is missing. It can be saved as a table.
+- Lines and volumes. In a volume the river wanders and the map shows land and sea.
+- Use as my earth: velocity, shear velocity, density and rock of every cell, ready for all surveys and wave methods.
+
 ## v15.31.0 — Gravity and magnetics
 
 - New window, Gravity and magnetics: what a gravity meter, gradiometer and magnetometer read over your earth, along the line or as maps. Free air or Bouguer, any height, field strength and inclination, with noise.
