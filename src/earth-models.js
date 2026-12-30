@@ -94,7 +94,7 @@ function line(z,at,step,n,g,c,d){let b=1+g[0];c[0]=-g[0]/b;d[0]=z[at]/b;for(let 
 /* The run. r[k] is the surface after step k above a datum that sinks with the basin, so what survives of a layer is found from later surfaces alone. */
 function* grow(options){
  const o={...defaults,...options},nx=o.nodes||(o.W?97:321),ny=o.W?max(9,Math.round((nx-1)*o.W/o.L)+1):1,dx=o.L/(nx-1),dy=ny>1?o.W/(ny-1):dx,n=nx*ny,nt=o.steps,dt=o.time/nt,subs=o.W?3:6,ds=dt/subs,F=E.fields(o.seed*31+7),G=E.fields(o.seed*17+3);
- const z=new Float64Array(n),sag=new Float64Array(n),r=[],lime=[],depth=[],lows=[],level=[],shore=[],KL=1.6e7,KS=4e4,wave=9,g=new Float64Array(max(nx,ny)),c=new Float64Array(max(nx,ny)),d=new Float64Array(max(nx,ny)),K=new Float64Array(n),q=new Float64Array(ny),hard=new Uint8Array(n),soft=new Float64Array(n);
+ const z=new Float64Array(n),sag=new Float64Array(n),r=[],lime=[],depth=[],lows=[],level=[],shore=[],rivers=[],KL=1.6e7,KS=4e4,wave=9,g=new Float64Array(max(nx,ny)),c=new Float64Array(max(nx,ny)),d=new Float64Array(max(nx,ny)),K=new Float64Array(n),q=new Float64Array(ny),hard=new Uint8Array(n),soft=new Float64Array(n);
  const between=(i,j)=>hard[z[i]>z[j]?i:j]?900:Math.sqrt(K[i]*K[j]);
  // The basin at the start: a coastal plain, a slope and a floor, a little uneven.
  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const u=x/(nx-1),i=y*nx+x,s=clamp((u-o.edge)/(o.carbonate?.22:.55),0,1);z[i]=-o.land*.1-u*20-(o.deep+o.land)*s*s*(3-2*s)-(o.land>0?0:0)+8*F.n2(u*7,y*dy/9000);if(u<.12)z[i]+=(.12-u)*40;sag[i]=(o.sag0+(o.sag1-o.sag0)*u)/1000}
@@ -138,10 +138,10 @@ function* grow(options){
    f[i]=up/(up+max(0,mud)+1e-3);if(up>max(0,mud)&&deep<75){soft[i]=0;hard[i]=1}else if(soft[i]>.3)hard[i]=0;top[i]=z[i]+down[i];if(deep<=0)coast=max(coast,i%nx*dx);if(z[i]<roof[i]){H[i]=max(0,H[i]-roof[i]+z[i]);roof[i]=z[i]}
   }
   fall.push(Float32Array.from(down));if(o.salt){salts.push(Float32Array.from(H));creep(S,dt)}for(let i=0;i<n;i++){const v=sag[i]*dt;z[i]-=v;roof[i]-=v;down[i]+=v}
-  r.push(top);lime.push(f);lows.push(low);depth.push(w);level.push(S);shore.push(coast);brought+=made*dx/(ny>1?1:1);if(k%4===3)yield (k+1)/nt;
+  r.push(top);lime.push(f);lows.push(low);depth.push(w);level.push(S);shore.push(coast);rivers.push(mouth);brought+=made*dx/(ny>1?1:1);if(k%4===3)yield (k+1)/nt;
  }
  // Datum: the elevation of a surface after step k is r[k] − fall[k]. The fall is the sinking and what the salt below lost.
- return {o,nx,ny,dx,dy,nt,dt,start,sag,under,fall,salts,r,lime,lows,depth,noise:E.fields(o.seed*31+7),fine:E.fields(o.seed*17+3),level,shore,brought};
+ return {o,nx,ny,dx,dy,nt,dt,start,sag,under,fall,salts,r,lime,lows,depth,noise:E.fields(o.seed*31+7),fine:E.fields(o.seed*17+3),level,shore,rivers,brought};
 }
 // The rock of layer k at a place X, Y (m), from water depth, seaward slope and the share of limestone.
 function facies(b,k,X,Y,deep,slope,lime,up=0){

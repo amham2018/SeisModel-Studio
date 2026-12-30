@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.37.0 — Basin in 3D
+
+- 3D block in Basin through time: the land with its river, a clear sea and the layers on two cut faces. Drag to turn it, use Cut to look inside, and press Play.
+- Movie for a talk or post: a basin that fills, in 3D, as a video or a GIF.
+- A line becomes a volume by itself when you open the 3D block or the map.
+
 ## v15.36.1 — Shots that fit
 
 - Wave equation, 2D: the first frequency and record length now suit the model, so a shot on a regional line runs at once.

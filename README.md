@@ -1,4 +1,4 @@
-# SeisModel Studio 15.36.1
+# SeisModel Studio 15.37.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -191,7 +191,11 @@ Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 
 
 ### Basin through time
 
-**Earth › Basin through time** grows an earth instead of drawing one. A river brings sediment, the floor sinks and the sea rises and falls. Over 220 steps the model lays down clinoforms, cuts valleys at low sea level, sends sand to the deep basin and lets reefs keep up with the water. Play it as a movie, read the chart of time and distance (Wheeler diagram), see the coast on a map, and look at the seismic of the result. **Use as my earth** then opens it to every survey, wave method and noise in the program. **Salt can flow below the basin.** It is a slow liquid that leaves the places with much load, so minibasins sink, walls and stocks rise between them, and basins that touch the floor turn into turtle folds. Nothing of this is drawn.
+**Earth › Basin through time** grows an earth instead of drawing one. A river brings sediment, the floor sinks and the sea rises and falls. Over 220 steps the model lays down clinoforms, cuts valleys at low sea level, sends sand to the deep basin and lets reefs keep up with the water. Play it as a movie, read the chart of time and distance (Wheeler diagram), see the coast on a map, and look at the seismic of the result. **Use as my earth** then opens it to every survey, wave method and noise in the program. **3D block** shows the basin in space: the land and its river, a clear sea, and the layers on two cut faces. Drag to turn it, pull **Cut** to look inside, and play it through time.
+
+![A river builds a delta while the sea rises and falls](docs/v10/delta-block.gif)
+
+**Salt can flow below the basin.** It is a slow liquid that leaves the places with much load, so minibasins sink, walls and stocks rise between them, and basins that touch the floor turn into turtle folds. Nothing of this is drawn.
 
 Seven starting points are ready, as a line or as a volume with a wandering river.
 

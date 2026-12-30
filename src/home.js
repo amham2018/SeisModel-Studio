@@ -5,7 +5,7 @@ const K=studioKit,key='seismodel.home',kept=()=>{try{return localStorage.getItem
 const pictures={salt:'@@SEIS_PICTURE:src/home/salt.webp@@',waves:'@@SEIS_PICTURE:src/home/waves.webp@@',space:'@@SEIS_PICTURE:src/home/space.webp@@',bands:'@@SEIS_PICTURE:src/home/bands.webp@@',delta:'@@SEIS_PICTURE:src/home/delta.webp@@',kinds:'@@SEIS_PICTURE:src/home/kinds.webp@@'};
 const build=(name,o={},shoot)=>studioEarthLibrary.build(name,{section:'psf',...o},shoot),command=(menu,name)=>studioDesk.menus[menu].find(a=>a?.[0]===name)[2]();
 const shows=[
- ['salt','Watch salt rise','Seven million years as a movie. Sediment presses on salt, and walls and minibasins grow.',()=>studioBasin.demo('salt')],
+ ['salt','Watch salt rise','Seven million years as a movie. Sediment presses on salt, and walls and minibasins grow.',()=>studioBasin.demo('salt','block')],
  ['waves','Shoot through a salt basin','A real wave-equation shot. The record grows while the wave travels.',()=>build('grown-minibasins',{detail:'Quick',seed:2,section:'convolution'},true)],
  ['space','Turn a volume in 3D','Salt and sands inside the seismic. Drag to turn, pull a frame to move a section.',async()=>{await build('grown-minibasins',{shape:'volume',detail:'Quick',seed:3,section:'convolution'});command('View','3D only')}],
  ['bands','See what bandwidth shows','The same earth from 5 Hz to high frequency, as a movie that you can save.',async()=>{await build('buried-platform',{detail:'Quick',section:'convolution'});studioMovies.open('bands')}],
