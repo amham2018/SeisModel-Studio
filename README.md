@@ -1,4 +1,4 @@
-# SeisModel Studio 15.17.0
+# SeisModel Studio 15.18.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -59,6 +59,10 @@ The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**
 Fifteen large models are built in the app from a few settings: salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
 
 ![Rock types of the five models for new energy, storage and minerals](docs/v10/energy-earths.png)
+
+**Wells.** In the **Well panel**, *Drill 5 wells across the model* adds wells with logs, tops and a rock column.
+
+![Five wells through the CO₂ storage site](docs/v10/well-panel-earth.png)
 
 ### CO₂ monitoring
 

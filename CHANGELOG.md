@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.18.0 — Wells through detailed earths
+
+- Well panel: "Drill 5 wells across the model" puts five wells in with logs and tops from the model, ready to compare.
+- Detailed earths now have tops in the well panel, and a rock column along every well.
+
 ## v15.17.0 — CO₂ monitoring with repeated surveys
 
 - CO₂ monitoring (Survey menu): a baseline and four later surveys over a growing plume, with difference sections, the delay below the plume, and maps of thickness and seismic change.
