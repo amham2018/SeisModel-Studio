@@ -1,7 +1,7 @@
 /* Basin through time: grows a basin from a river, a sinking floor and a moving sea, shows it as a movie, and makes it the earth of the project. */
 const studioBasin=(()=>{
 'use strict';
-const K=studioKit,F=K.field,B=basinTime,R=earthModels.rocks,look=studioLook(()=>W.redraw(),{name:'Palette'});let run=null,job=0,playing=0,cache=null,made=null;
+const K=studioKit,F=K.field,B=earthModels.basin,R=earthModels.rocks,look=studioLook(()=>W.redraw(),{name:'Palette'});let run=null,job=0,playing=0,cache=null,made=null;
 const shared=[['btTime','time',v=>v*1000,'Time span (million years)',{min:.5,max:30}],['btSupply','supply',v=>v,'Sediment (km³ per million years and km of coast)',{min:.02,max:60}],['btSand','sand',v=>v/100,'Sand in it (%)',{min:5,max:90}],['btDeep','deep',v=>v,'Depth of the basin at the start (m)',{min:50,max:3000}],['btSagL','sag0',v=>v,'Sinking at the land side (m per million years)',{min:0,max:600}],['btSagR','sag1',v=>v,'Sinking at the sea side',{min:0,max:600}]],
  seas=[['btRise','rise',v=>v,'Rise over the whole time (m)',{min:-400,max:800}],['btA1','a1',v=>v,'Long swing (m)',{min:0,max:250}],['btP1','p1',v=>v*1000,'every (million years)',{min:.1,max:20}],['btA2','a2',v=>v,'Short swing (m)',{min:0,max:150}],['btP2','p2',v=>v*1000,'every (million years)',{min:.02,max:5}],['btReef','carbonate',v=>v,'Growth of limestone (m per million years)',{min:0,max:600,hint:'In shallow clear water. 0: none'}]],back={time:1/1000,p1:1/1000,p2:1/1000,sand:100},all=[...shared,...seas];
 const number=([id,,,label,o])=>F.number(id,label,'',o);

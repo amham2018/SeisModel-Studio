@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.33.0 — Earths grown through time
+
+- Two new earths grown through time: Shelf grown through time, and Reef platform buried by a delta. Both lie over tilted rift blocks with sandstone, coal, marl, limestone and anhydrite.
+- They work in every window: library, Earth editor, training sets, scenarios, studies, Earth to image, output set and links. Every seed is another history.
+- Their horizons are the sea floors of the past, so interpretation and training get true sequence boundaries.
+- Structure sets how far the sea swings, Sand sets the load of the river, and gas can sit in deep-water sands.
+
 ## v15.32.0 — Basin through time
 
 - New window Basin through time (Earth menu): a river, a sinking floor and a moving sea build the layers step by step.
