@@ -88,7 +88,9 @@ const cell=s=>{s=String(s);return typeof s==='string'&&/[",\n]|^[=+@-](?![\d.])/
 const table=(node,head,rows)=>{const t=document.createElement('table'),h=t.createTHead().insertRow(),b=t.createTBody();t.className='skTable';for(const v of head){const c=document.createElement('th');c.textContent=v;h.append(c)}for(const r of rows){const tr=b.insertRow();for(const v of r){const td=tr.insertCell();if(v instanceof Node)td.append(v);else td.textContent=v}}node.replaceChildren(t);return t};
 // A picture on white paper, drawn by the same code as the window.
 function onPaper(w,h,draw){const cv=document.createElement('canvas'),had=Object.getOwnPropertyDescriptor(window,'devicePixelRatio');cv.width=w;cv.height=h;studioPlotSizes.set(cv,{w,h,dpr:1});paper=true;try{Object.defineProperty(window,'devicePixelRatio',{value:2,configurable:true,writable:true});draw(cv)}finally{paper=false;if(had)Object.defineProperty(window,'devicePixelRatio',had);else delete window.devicePixelRatio}return cv}
+// The same on a canvas that is kept, w by h with two pixels to a unit, on white or in the colours of the screen.
+function stage(cv,w,h,plain,draw){const had=Object.getOwnPropertyDescriptor(window,'devicePixelRatio');studioPlotSizes.set(cv,{w,h,dpr:2});paper=plain;try{Object.defineProperty(window,'devicePixelRatio',{value:2,configurable:true,writable:true});draw(cv)}finally{paper=false;if(had)Object.defineProperty(window,'devicePixelRatio',had);else delete window.devicePixelRatio}return cv}
 const report=[];
-return {css,clip,fmt,rest,mix,ramp,teal,earthy,two,COLOURS,FEET,tidy,field,dialog,read,set,unit,plot,scale,names,tag,message,curve,cells,contours,range,strong,seismic,slices,model,why,apply,ready,csv,table,onPaper,report,get paper(){return paper}};
+return {css,clip,fmt,rest,mix,ramp,teal,earthy,two,COLOURS,FEET,tidy,field,dialog,read,set,unit,plot,scale,names,tag,message,curve,cells,contours,range,strong,seismic,slices,model,why,apply,ready,csv,table,onPaper,stage,report,get paper(){return paper}};
 })();
 window.studioKit=studioKit;

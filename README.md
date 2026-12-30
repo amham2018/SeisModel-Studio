@@ -1,4 +1,4 @@
-# SeisModel Studio 15.33.0
+# SeisModel Studio 15.34.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -173,9 +173,17 @@ The **Reservoir model** window works between these horizons: choose a package an
 
 Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 600 m/s, or to 60 % of the median in soft ground, because they decide the grid of the whole run. **Slowest shear wave** in the wave windows sets another value, and 0 keeps the rocks as they are. **Earth to image** shoots acoustic or elastic lines, and its migration velocity can be wrong on purpose.
 
+### Movies for a talk or a post
+
+**Results › Movie for a talk or post** turns a model into a titled movie: the wave of a shot with the record that grows beside it, a sweep through a volume, the same earth from 5 Hz to high frequency, or a basin that fills. Choose a wide, square or tall picture, on white or in the colours of the screen, and save a video or a GIF.
+
+![A shot travels through a buried platform while the receivers record it](docs/v10/movie.png)
+
 ### Basin through time
 
 **Earth › Basin through time** grows an earth instead of drawing one. A river brings sediment, the floor sinks and the sea rises and falls. Over 220 steps the model lays down clinoforms, cuts valleys at low sea level, sends sand to the deep basin and lets reefs keep up with the water. Play it as a movie, read the chart of time and distance (Wheeler diagram), see the coast on a map, and look at the seismic of the result. **Use as my earth** then opens it to every survey, wave method and noise in the program. Six starting points are ready, as a line or as a volume with a wandering river.
+
+![A basin fills over five million years while the sea rises and falls](docs/v10/basin.gif)
 
 ![A basin filled over five million years, with lines of equal age and the sea level](docs/v10/basin-through-time.png)
 

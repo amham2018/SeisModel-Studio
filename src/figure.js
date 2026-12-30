@@ -4,14 +4,14 @@ const studioFigure=(()=>{
 const by=id=>document.getElementById(id),box=by('figureWindow'),view=by('pfView'),items=[],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),say=(t,bad)=>{by('pfStatus').textContent=t;by('pfStatus').classList.toggle('skBad',!!bad)};
 let chosen=-1,tool='zoom',spots=[],grab=null,typed=false;
 /* Panels */
-const kinds=[['velocity','P-wave velocity','km/s',1e-3],['shear','S-wave velocity','km/s',1e-3],['density','Density','g/cm³',1],['impedance','Acoustic impedance','km/s · g/cm³',1e-3]];
+const kinds=[['velocity','P-wave velocity','km/s',1e-3],['shear','S-wave velocity','km/s',1e-3],['density','Density','g/cm³',1],['impedance','Acoustic impedance','km/s · g/cm³',1]];
 const midLine=()=>{const c=D.c;return c.ny>1?clamp(Math.round(Number(by('line')?.value??-1)),0,c.ny-1):0};
-function earth(k){
- const [key,title,unit,to]=kinds[k],c=D.c,y=c.ny>1?(Number.isFinite(midLine())?midLine():c.ny>>1):0,g=c.importGrid,w=Math.min(c.nx,700),h=Math.min(500,g?g.nz:500),deep=g?(g.nz-1)*g.dz:c.maxDepth,a=new Float32Array(w*h);let lo=1/0,hi=-1/0;
+function earth(k,line=null){
+ const [key,title,unit,to]=kinds[k],c=D.c,y=line!==null?line:c.ny>1?(Number.isFinite(midLine())?midLine():c.ny>>1):0,g=c.importGrid,w=Math.min(c.nx,700),h=Math.min(500,g?g.nz:500),deep=g?(g.nz-1)*g.dz:c.maxDepth,a=new Float32Array(w*h);let lo=1/0,hi=-1/0;
  for(let i=0;i<w;i++){const x=w>1?i*(c.nx-1)/(w-1):0,col=g?{x,y}:earthColumn(c,x,y);for(let j=0;j<h;j++){const v=earthProperty(key,c,col,(j+.5)*deep/h)*to;a[i*h+j]=v;if(v<lo)lo=v;if(v>hi)hi=v}}
  return {kind:'earth',title,unit,w,h,get:(i,j)=>a[i*h+j],lo,hi,x0:0,x1:(c.nx-1)*c.dx,y0:0,y1:deep,ux:'m',uy:'m',xl:'Distance',yl:'Depth'};
 }
-function seismic(){const c=D.c,y=c.ny>1?(Number.isFinite(midLine())?midLine():c.ny>>1):0,a=D.arr.slice(y*c.nx*c.ns,(y+1)*c.nx*c.ns),s=a.map(Math.abs).sort(),top=s[Math.floor(.99*(s.length-1))]||1,depth=c.domain==='Depth';return {kind:'section',title:'Seismic section',w:c.nx,h:c.ns,get:(i,j)=>a[i*c.ns+j],lo:-top,hi:top,x0:0,x1:(c.nx-1)*c.dx,y0:0,y1:(c.ns-1)*verticalStep(c),ux:'m',uy:depth?'m':'ms',xl:'Distance',yl:depth?'Depth':'Two-way time'}}
+function seismic(line=null){const c=D.c,y=line!==null?line:c.ny>1?(Number.isFinite(midLine())?midLine():c.ny>>1):0,a=D.arr.slice(y*c.nx*c.ns,(y+1)*c.nx*c.ns),s=a.map(Math.abs).sort(),top=s[Math.floor(.99*(s.length-1))]||1,depth=c.domain==='Depth';return {kind:'section',title:'Seismic section',w:c.nx,h:c.ns,get:(i,j)=>a[i*c.ns+j],lo:-top,hi:top,x0:0,x1:(c.nx-1)*c.dx,y0:0,y1:(c.ns-1)*verticalStep(c),ux:'m',uy:depth?'m':'ms',xl:'Distance',yl:depth?'Depth':'Two-way time'}}
 // A result of any window. Its axis names carry their units in brackets.
 function result(p){
  const f=studioResults.freeze(p),cut=t=>{const m=/^(.*?)\s*\(([^)]*)\)\s*$/.exec(t||'');return m?[m[1],m[2]]:[t||'','']},[yl,uy]=cut(p.ylabel);let [xl,ux]=cut(p.xlabel),x0=Number(f.x(0)),x1=Number(f.x(p.w-1));if(p.sx>0&&p.ux&&/^(crossline|trace|inline)/i.test(xl)){xl='Distance';ux=p.ux;x0=0;x1=(p.w-1)*p.sx}
@@ -140,6 +140,6 @@ for(const [id,k,axis] of [['pfX0','x0','x'],['pfX1','x1','x'],['pfY0','y0','y'],
 for(const id of ['pfSize','pfOwn','pfCols','pfShape','pfText','pfLetters','pfDpi','pfLook','pfKm','pfBars','pfSame'])by(id).addEventListener('input',()=>{by('pfOwnBox').hidden=by('pfSize').value!=='own';changed()});
 by('pfClose').onclick=()=>box.close();for(const t of ['input','change','keydown'])box.addEventListener(t,e=>e.stopPropagation());new ResizeObserver(redraw).observe(by('pfPaper'));
 function open(list){if(!box.open)box.showModal();fill();if(Array.isArray(list))for(const p of list)add(()=>[result(p)]);else if(!items.length&&D)add(()=>[earth(0),seismic()]);changed()}
-return {open,add:list=>open(list),items,png,pdf,svg,earth,seismic,clear(){items.length=0;chosen=-1;typed=false;changed()}};
+return {open,add:list=>open(list),items,png,pdf,svg,earth,seismic,result,clear(){items.length=0;chosen=-1;typed=false;changed()}};
 })();
 window.studioFigure=studioFigure;

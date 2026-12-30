@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.34.0 — Movies
+
+- New window Movie for a talk or post (Results menu). Four movies: waves through the earth with the growing record, low to high frequency, a sweep through a volume, and a basin that fills.
+- Wide 1920 × 1080, square and tall pictures, with your title and name, on white or in the colours of the screen. Save a video, a GIF or one picture.
+- The program starts faster: windows are measured when they open and no longer all at the start.
+- Impedance in figures had a colour scale a thousand times too small. It is right now.
+- Horizons of the grown earths have short names.
+
 ## v15.33.0 — Earths grown through time
 
 - Two new earths grown through time: Shelf grown through time, and Reef platform buried by a delta. Both lie over tilted rift blocks with sandstone, coal, marl, limestone and anhydrite.
