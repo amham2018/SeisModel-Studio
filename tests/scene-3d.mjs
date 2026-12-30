@@ -15,7 +15,7 @@ const small={dim:'3D',lx:3000,ly:2000,dx:50,dy:50,noise:0};
 const parts={
  async line(){
   const {page,errors,ready,pos,differ}=await open();
-  assert.equal(await page.evaluate(()=>document.documentElement.dataset.layout),'trio');
+  assert.equal(await page.evaluate(()=>document.documentElement.dataset.layout),'quad');
   assert(await page.evaluate(()=>studioSpace.view.state.frame.line));const c=await pos();assert(c[0]>0&&c[0]<await page.evaluate(()=>D.c.nx-1));
   await differ(()=>studioSpace.view.set('block',false));await differ(()=>studioSpace.view.set('block',true));
   // The spectrum window leaves the seismic free to draw on.

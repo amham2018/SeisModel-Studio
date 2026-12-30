@@ -241,6 +241,8 @@ try {
  await p.keyboard.press('Escape');
  const lib=p.locator('#datasetLibrary');
  for(let j=0;j<3;j++){
+  // A closed viewer leads back to the model, so the library is opened again.
+  if(!await lib.isVisible()){await p.dispatchEvent('#wsCommands','click');await p.locator('#commandMenu').getByText('Dataset library').click()}
   await lib.getByText('Compare',{exact:true}).click();
   await p.locator('#abClose').waitFor();
   assert.equal(await p.evaluate(()=>studioLabSources.runs().filter(r=>r.id.startsWith('saved-')).length),1);

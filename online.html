@@ -22312,8 +22312,11 @@ const bring=w=>{if(w===front)return;const f=openers.get(w.id);f?.();if(front!==w
 // Called after a command: the command that opened a window brings it back later.
 const opened=f=>{if(front)openers.set(front.id,f)};
 function detach(w){const out=w.classList.contains('pro-docked');out?loose.add(w.id):loose.delete(w.id);try{localStorage.setItem(floatKey,JSON.stringify([...loose]))}catch{}if(out)shut(w);else w.close();setTimeout(()=>w.showModal())}
+// The window in front hears a key first, also when the focus went away after a drag. It may use Escape to put a tool down.
+let asking=false;const heard=e=>{asking=true;try{return !front.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,code:e.code,ctrlKey:e.ctrlKey,metaKey:e.metaKey,shiftKey:e.shiftKey,altKey:e.altKey,cancelable:true}))}finally{asking=false}};
 document.addEventListener('keydown',e=>{
- if(e.key!=='Escape'||e.defaultPrevented||!front||document.querySelector('dialog:modal,:popover-open'))return;if(e.target.matches?.('input[type=search]')&&e.target.value)return;
+ if(asking||e.defaultPrevented||!front||document.querySelector('dialog:modal,:popover-open'))return;if(e.key!=='Escape'){if(e.target===document.body&&heard(e)){e.preventDefault();e.stopPropagation()}return}
+ if(e.target.matches?.('input[type=search]')&&e.target.value)return;if(heard(e)){e.preventDefault();e.stopPropagation();return}
  e.preventDefault();e.stopPropagation();if(front.dispatchEvent(new Event('cancel',{cancelable:true})))shut(front);
 },true);
 let ready=false;

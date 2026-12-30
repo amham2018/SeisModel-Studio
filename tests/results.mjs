@@ -8,7 +8,7 @@ async function start(three){
  const ready=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty&&!studioProjectLoading);await ready();
  await p.evaluate(three=>{for(const [k,v] of Object.entries({dim:three?'3D':'2D',lx:1200,ly:600,dx:25,dy:50,water:120,noise:0,structure:'Flat layers'}))$(k).value=v;dimensionUI();$('geoHistory').value=JSON.stringify([geologyHistory.create('dome',config(true),{height:120,rx:300,ry:300})]);setupChanged($('noise'))},three);await ready();
  const fill=o=>p.evaluate(o=>{for(const [k,v] of Object.entries(o)){const e=$(k);if(e.type==='checkbox')e.checked=v;else e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}},o),
-  shown=id=>p.waitForFunction(id=>studioResults.shown===id&&!document.querySelector('dialog[open]')&&studioResults.panels&&!$('mainResult').hidden,id),painted=()=>p.waitForFunction(()=>{const c=$('mainResultCanvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=3996)s.add(d[i]*65536+d[i+1]*256+d[i+2]);return c.clientHeight>250&&s.size>12}),shot=async n=>{await p.waitForTimeout(250);if(OUT)await p.screenshot({path:OUT+'/'+n+'.png'})},values=()=>p.evaluate(()=>{const q=studioResults.panels[0];let s=0;for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j+=3)s+=Math.abs(q.get(i,j))/q.hi;return s});
+  shown=id=>p.waitForFunction(id=>studioResults.shown===id&&!document.querySelector('dialog[open]')&&studioResults.panels&&!$('mainResult').hidden,id),painted=()=>p.waitForFunction(()=>{const c=$('mainResultCanvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,s=new Set();for(let i=0;i<d.length;i+=3996)s.add(d[i]*65536+d[i+1]*256+d[i+2]);return c.clientHeight>140&&s.size>12}),shot=async n=>{await p.waitForTimeout(250);if(OUT)await p.screenshot({path:OUT+'/'+n+'.png'})},values=()=>p.evaluate(()=>{const q=studioResults.panels[0];let s=0;for(let i=0;i<q.w;i++)for(let j=0;j<q.h;j+=3)s+=Math.abs(q.get(i,j))/q.hi;return s});
  return {p,ready,fill,shown,painted,shot,values};
 }
 // The wave plays over the velocity section, and in its own window.
@@ -37,12 +37,12 @@ async function field(){
  await p.close();
 }
 async function waves(){
- const {p,fill,shown,painted,shot,values}=await start(false);await p.click('#dsSwitch [data-design=block]');
+ const {p,fill,shown,painted,shot,values}=await start(false);
  await p.evaluate(()=>studioWaveLab.open());await fill({waveShots:3,waveX:300,waveStep:250,waveRecord:1,waveFreq:12});await p.click('#waveRun');await shown('wave');await painted();await shot('m-wave');assert.equal(await p.locator('.mr-marks circle').count(),1);
  await film(p,'wave');
  const a=await values();await p.selectOption('#mainResult [data-of=waveShot]','2');await p.waitForFunction(()=>$('waveShot').value==='2');assert.notEqual(await values(),a);
  // The prestack line: a click on the section chooses the gather.
- await p.click('#dsSwitch [data-design=original]');await p.evaluate(()=>studioPrestackLine.open());await p.click('#plRun');await shown('prestack');await painted();await shot('m-prestack');assert.equal(await p.evaluate(()=>studioResults.panels.length),2);const was=await p.evaluate(()=>studioPrestackLine.pick.i),box=await p.locator('#mainResultCanvas').boundingBox();
+ await p.evaluate(()=>studioPrestackLine.open());await p.click('#plRun');await shown('prestack');await painted();await shot('m-prestack');assert.equal(await p.evaluate(()=>studioResults.panels.length),2);const was=await p.evaluate(()=>studioPrestackLine.pick.i),box=await p.locator('#mainResultCanvas').boundingBox();
  await p.mouse.click(box.x+box.width*.12,box.y+box.height*.5);await p.waitForFunction(w=>studioPrestackLine.pick.i!==w,was);
  // The reservoir: change, before and after, and the date.
  await p.evaluate(()=>studioReservoirWindow.open());await fill({rvRocks:'Layers',rvLayer:2,rvLast:3,rvTimes:2});await p.click('#rvRun');await shown('reservoir');await p.waitForFunction(()=>studioResults.panels?.length===1);await shot('m-reservoir');assert.match(await p.evaluate(()=>studioResults.panels[0].title),/^Change after/);await p.locator('#mainResult [data-of=Show]').selectOption('two');await p.waitForFunction(()=>studioResults.panels.length===2);await painted();

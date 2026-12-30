@@ -8,7 +8,7 @@ const open=async(width,height)=>{
  await p.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
  await p.goto('http://localhost/');await p.waitForFunction(()=>D&&!busy&&!liveDirty);await p.evaluate(()=>document.fonts.ready);return {p,errors};
 };
-const space=(p,name)=>p.locator('.pro-tabs button',{hasText:name}).first().click(),command=(p,name)=>p.locator('.pro-panel:not([hidden]) button',{hasText:name}).first().click();
+const command=(p,name)=>p.evaluate(n=>studioMenu.run(n),name);
 const change=async(p,work)=>{await p.evaluate(()=>{window.before=D});await work();await p.waitForFunction(()=>D!==window.before&&!busy&&!liveDirty)};
 async function layers(){
  const {p,errors}=await open(1500,900),area=await p.locator('#model').boundingBox();
@@ -21,29 +21,27 @@ async function layers(){
  const b=await top();assert(Math.abs(a.value-b.value-8*a.metres)<=2,'Drag distance '+(a.value-b.value));assert(b.z<a.z);
  await change(p,()=>p.locator('.pro-quick [aria-label=Undo]').click());assert.equal((await top()).value,a.value);
  // The layer workspace edits the same selection.
- const count=()=>p.evaluate(()=>D.c.layers.length),n=await count();await p.mouse.click(area.x+area.width*.4,area.y+area.height*.4);await space(p,'Layer');
- await change(p,()=>command(p,'Split'));assert.equal(await count(),n+1);await change(p,()=>command(p,'Delete'));assert.equal(await count(),n);
- await p.locator('#proTree').getByText('Wiggle traces').click();assert.equal(await p.locator('#toggleWiggle').getAttribute('aria-pressed'),'true');
+ const count=()=>p.evaluate(()=>D.c.layers.length),n=await count();await p.mouse.click(area.x+area.width*.4,area.y+area.height*.4);
+ await change(p,()=>p.evaluate(()=>$('proSplit').click()));assert.equal(await count(),n+1);await change(p,()=>p.evaluate(()=>$('proDelete').click()));assert.equal(await count(),n);
+ await command(p,'Wiggle traces');assert.equal(await p.locator('#toggleWiggle').getAttribute('aria-pressed'),'true');
  // The log uses the depth axis of the earth model, and the LAS file holds the values of the model.
  const align=await p.evaluate(()=>{const r=$('model').getBoundingClientRect(),q=document.querySelector('#proLog canvas').getBoundingClientRect();return [r.top-q.top,r.height-q.height]});assert(align.every(v=>Math.abs(v)<1),String(align));
- await space(p,'Geology');const wait=p.waitForEvent('download');await command(p,'Save log');const text=await readFile(await (await wait).path(),'utf8');
+ const wait=p.waitForEvent('download');await command(p,'Save log (LAS)');const text=await readFile(await (await wait).path(),'utf8');
  assert.match(text,/^~Version\nVERS\./);const x=Number(text.match(/X (\d+) m/)[1]),rows=text.split('~A\n')[1].trim().split('\n').map(l=>l.trim().split(/\s+/).map(Number));
  const model=await p.evaluate(({x,z})=>{const c=D.c,col=earthColumn(c,Math.round(x/c.dx),0);return z.map(v=>['velocity','shear','density','impedance'].map(k=>earthProperty(k,c,col,v)))},{x,z:rows.map(r=>r[0])});
  assert(rows.length>100&&rows.every((r,i)=>model[i].every((v,j)=>Math.abs(v-r[j+1])<.006)),'LAS values');
  assert.deepEqual(errors,[]);
 }
 async function commands(){
- const {p,errors}=await open(1500,900);let count=0;const seen=new Set();
- for(const name of await p.locator('.pro-tabs button:visible').allTextContents()){
-  await space(p,name);assert(await p.evaluate(()=>[...document.querySelectorAll('.pro-panel:not([hidden]) .pro-icon')].every(i=>i.childElementCount)),'Icons: '+name);
-  for(const b of await p.locator('.pro-panel:not([hidden]) button').all()){
-   if(/^(Open|Save|Regional|Save log)/.test(await b.textContent()))continue;
-   // The survey designer measures the model before it opens.
-   const designer=await b.textContent()==='Survey designer';await b.click();count++;if(designer)await p.waitForFunction(()=>$('surveyDesigner').open);await p.waitForTimeout(40);seen.add(await p.evaluate(()=>document.querySelector('.step-button[aria-selected=true]').dataset.step));
-   await p.evaluate(()=>{if(document.documentElement.dataset.focus)$('wsExit').click();document.querySelectorAll('dialog[open]').forEach(d=>d.close());document.querySelectorAll(':popover-open').forEach(d=>d.hidePopover())});
-  }
+ // Every menu opens from the bar, every entry has an icon, and every stage opens its settings.
+ const {p,errors}=await open(1500,900);let count=0;
+ for(const b of await p.locator('.dk-menus button').all()){
+  const name=await b.textContent();await b.click();const items=await p.evaluate(()=>[...document.querySelectorAll('#dkMenu button')].map(n=>[n.textContent,!!n.querySelector('svg')?.childElementCount]));
+  assert(items.length>=4&&items.every(([t,icon])=>t&&icon),name+': '+JSON.stringify(items.filter(q=>!q[1])));count+=items.length;await p.keyboard.press('Escape');assert(!await p.isVisible('#dkMenu'));
  }
- assert(count>60);assert.deepEqual([...seen].map(Number).sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i).filter(i=>i!==2),'Every settings page has a command, and page 2 opens as the Method and Wavelet windows');assert.deepEqual(errors,[]);
+ assert(count>120,String(count));
+ for(const b of await p.locator('.dk-row button').all()){await b.click();await p.waitForTimeout(60);assert.equal(await b.getAttribute('aria-current'),'true');assert(await p.locator('#dkParts button').count()>1);assert(await p.locator('#parameterScroll').isVisible())}
+ assert.deepEqual(errors,[]);
 }
 async function titles(){
  // Titles and ranges above the log tracks stay inside the panel and never touch each other.
@@ -59,7 +57,7 @@ async function titles(){
 }
 async function small(){
  const {p,errors}=await open(390,844);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
- await space(p,'Geology');await command(p,'Bodies');const aside=await p.locator('#workspace>aside').boundingBox(),head=await p.locator('#proTop').boundingBox();assert(aside.y>=head.y+head.height-1,'Settings open below the header');
+ await command(p,'Bodies');const aside=await p.locator('#workspace>aside').boundingBox(),head=await p.locator('#proTop').boundingBox();assert(aside.y>=head.y+head.height-1,'Settings open below the header');
  await p.locator('[aria-label="Close settings"]').click();assert(!await p.locator('#workspace>aside').isVisible());assert.deepEqual(errors,[]);
 }
 try{await Promise.all([layers(),commands(),titles(),small()]);console.log('Frame, layer dragging, well log and command checks passed')}finally{await browser.close()}

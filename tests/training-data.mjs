@@ -67,7 +67,7 @@ async function varied(){
  assert.match(q.note,/Hz, noise .*fault/);assert.equal(q.size,r.survey);assert.match(q.range,/range from/);assert.match(q.none,/at least one/);assert(q.kept>=2&&q.kept<30);assert.match(q.after,/Stopped/);assert.deepEqual(errors,[]);await p.close();
 }
 async function gallery(){
- const {p,errors}=await start(),run=n=>p.evaluate(n=>studioMenu.functions.Geology.find(a=>a[0]===n)[2](),n),drawn=()=>p.waitForFunction(()=>!$('fgSave').disabled);await run('Fault gallery');await drawn();
+ const {p,errors}=await start(),run=n=>p.evaluate(n=>studioMenu.run(n),n),drawn=()=>p.waitForFunction(()=>!$('fgSave').disabled);await run('Fault gallery');await drawn();
  const look=()=>p.evaluate(()=>[...document.querySelectorAll('.fgCard')].map(e=>({type:e.dataset.type,text:e.querySelector('p').textContent,views:[...e.querySelectorAll('canvas')].map(cv=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let red=0,sum=0;const tones=new Set();for(let i=0;i<d.length;i+=4){if(d[i]>170&&d[i+1]<110&&d[i+3])red++;tones.add(d[i]>>4);sum=(sum*31+d[i])|0}return {red,tones:tones.size,sum}})})));
  const a=await look();assert.equal(a.length,9);for(const c of a){assert.match(c.text,/Dip \d+.*throw/,c.type);for(const v of c.views)assert(v.red>60&&v.tones>5,c.type+' '+JSON.stringify(c.views))}
  await p.click('#fgRed');const b=await look();assert(b.every(c=>c.views.every(v=>v.red===0)));await p.click('#fgRed');assert.deepEqual(await look(),a);

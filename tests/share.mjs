@@ -16,7 +16,7 @@ const model=p=>p.evaluate(()=>{const o=JSON.parse(studioProjects.capture());for(
 const save=async(p,action)=>{const wait=p.waitForEvent('download');await action();const d=await wait;return [d.suggestedFilename(),await readFile(await d.path())]};
 async function links(){
  const {p,errors,close}=await open();
- await p.evaluate(()=>studioMenu.functions.Project.find(a=>a[0]==='Share and cite')[2]());await p.waitForFunction(()=>$('shLink').value);assert((await p.inputValue('#shLink')).length<300,'The default model has a short link');await p.click('#shClose');
+ await p.evaluate(()=>studioMenu.run('Share and cite'));await p.waitForFunction(()=>$('shLink').value);assert((await p.inputValue('#shLink')).length<300,'The default model has a short link');await p.click('#shClose');
  await p.evaluate(()=>{$('structure').value='Flat layers';$('structure').dispatchEvent(new Event('change',{bubbles:true}));$('geoHistory').value=JSON.stringify(geologyHistory.scenario('Salt basin with diapirs',config(true)));$('freq').value=31;$('noise').value=7;labFaults.push({x:1500,y:0,strike:0,dip:60,throw:60,width:0});document.dispatchEvent(new Event('seismodel-objects'));setupChanged($('freq'))});await p.waitForTimeout(700);await ready(p);
  await p.evaluate(()=>studioShare.open());await p.waitForFunction(()=>$('shLink').value);const url=await p.inputValue('#shLink');assert.match(url,/^https:\/\/amham2018\.github\.io\/SeisModel-Studio\/online\.html#m1=[\w-]+$/);assert(url.length<4000,'Link length '+url.length);
  await p.click('#shCopyLink');await p.waitForFunction(()=>/copied/.test($('shNote').textContent));assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),url);

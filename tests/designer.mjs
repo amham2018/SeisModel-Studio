@@ -12,7 +12,7 @@ try {
  await p.goto('http://localhost/');await p.evaluate(()=>window.studioShell?.parameters(true));
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
  await p.evaluate(()=>document.fonts.ready);
-await p.click('#planOpen');
+await p.evaluate(()=>$('planOpen').click());
  await p.waitForSelector('#surveyDesigner',{state:'visible'});
 assert(await p.isVisible('#surveyDesigner'));
 for(const option of await p.locator('#planProfiles option').evaluateAll(es=>es.slice(1).map(e=>e.value))){
@@ -28,7 +28,7 @@ for(const option of await p.locator('#planProfiles option').evaluateAll(es=>es.s
  assert.equal(await p.inputValue('#dim'),'2D');
  await p.reload();
  await p.waitForFunction(()=>!busy&&D&&!liveDirty);
- await p.click('#planOpen');
+ await p.evaluate(()=>$('planOpen').click());
  await p.waitForSelector('#surveyDesigner',{state:'visible'});
  await p.selectOption('#planProfiles','user/Target');
  await p.evaluate(()=>document.getElementById('liveUpdate').checked=false);

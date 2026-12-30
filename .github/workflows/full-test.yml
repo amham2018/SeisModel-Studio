@@ -5,10 +5,14 @@ on:
     # Twelve machines share the tests. A push starts it only when this file changes.
     paths: [.github/full-test]
   workflow_dispatch:
+    inputs:
+      only:
+        description: Names of tests, with spaces between them. Empty runs everything.
+        default: ''
 permissions:
   contents: read
 concurrency:
-  group: full-test
+  group: full-test-${{ inputs.only || 'all' }}
   cancel-in-progress: false
 jobs:
   everything:
@@ -21,6 +25,7 @@ jobs:
     env:
       SHARD: ${{ matrix.shard }}
       SHARDS: 11
+      ONLY: ${{ inputs.only }}
       PREVIOUS_RELEASE: ${{ github.event.before }}
     steps:
       - uses: actions/checkout@v5

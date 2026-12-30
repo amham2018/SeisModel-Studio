@@ -8,14 +8,14 @@ async function start(){
  await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await page.goto('http://localhost/');await page.waitForFunction(()=>D&&!busy&&!liveDirty);
  const ready=async()=>{await page.waitForTimeout(60);await page.waitForFunction(()=>!regionalSurveyPending&&D?.c.regional&&!busy&&!liveDirty)};
  await page.evaluate(()=>{window.arrSum=a=>{let s=0;for(let i=0;i<a.length;i+=3)s=(s*31+Math.round(a[i]*1e7))|0;return s};window.sum=()=>arrSum(D.arr);window.put=(id,v)=>{const e=$(id);if(e.type==='checkbox')e.checked=v;else e.value=v;for(const t of ['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}))};
-  window.fn=(g,n)=>studioMenu.functions[g].find(x=>x[0]===n)[2]()});
+  window.fn=(g,n)=>studioMenu.run(n)});
  return {page,errors,ready};
 }
 const regional=async a=>{await a.page.evaluate(()=>{$('chooseRegional').click();put('dx',400)});await a.ready()};
 async function windows(){
  const a=await start(),{page}=a;
  const names=()=>page.evaluate(async()=>{const o={};for(const [g,l] of Object.entries(studioMenu.functions))for(const [n,,f] of l){
-  if(['View','Project','Survey'].includes(g)||['Ray paths','Capture baseline'].includes(n))continue;f();await new Promise(r=>setTimeout(r,120));
+  if(['View','File','Help','Survey'].includes(g)||['Ray paths','Capture baseline','Save log (LAS)','Import grid','Regional model','Inspired models'].includes(n))continue;f();await new Promise(r=>setTimeout(r,120));
   o[g+' / '+n]=[...document.querySelectorAll('.pro-win')].filter(e=>e.getClientRects().length).map(e=>(e.parentElement.querySelector('#proToolTitle')||e.querySelector('strong')||e).textContent.trim().slice(0,40)+(e.parentElement.localName==='aside'&&![...e.parentElement.querySelectorAll('#parameterScroll :is(input,select,button)')].some(x=>x.getClientRects().length)?' EMPTY':'')).join(' + ');
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());[...document.querySelectorAll('.pro-win-close')].filter(x=>x.getClientRects().length).forEach(x=>x.click());await new Promise(r=>setTimeout(r,40))}return o});
  const normal=await names();await regional(a);const same=await names();assert(Object.keys(normal).length>45);

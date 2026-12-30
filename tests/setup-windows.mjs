@@ -7,7 +7,7 @@ try{
  const page=await browser.newPage({viewport:{width:1500,height:900}}),errors=[];page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await page.goto('http://localhost/');
  const ready=()=>page.waitForFunction(()=>D&&!busy&&!liveDirty);await ready();
- const keep=()=>page.evaluate(()=>{window.kept=D.arr.slice();}),changed=()=>page.evaluate(()=>{let e=0,q=0;kept.forEach((v,i)=>{e+=(v-D.arr[i])**2;q+=v*v;});return Math.sqrt(e/q);}),home=()=>page.evaluate(()=>['wave','freq','wavePhase','ormsbyControls'].map(k=>$(k).closest('dialog,section').id).join());
+ const keep=()=>page.evaluate(()=>{window.kept=D.arr.slice();window.keptD=D;}),changed=()=>page.evaluate(()=>{let e=0,q=0;kept.forEach((v,i)=>{e+=(v-D.arr[i])**2;q+=v*v;});return Math.sqrt(e/q);}),home=()=>page.evaluate(()=>['wave','freq','wavePhase','ormsbyControls'].map(k=>$(k).closest('dialog,section').id).join());
  await page.evaluate(()=>{$('noise').value=0;$('noise').dispatchEvent(new Event('change',{bubbles:true}));});await ready();await keep();
  await page.locator('[data-step="2"]').dispatchEvent('click');const place=await home();
  // Cancel keeps the section, the values and the panel.
@@ -20,7 +20,7 @@ try{
  assert.match(await page.locator('#waveSetup .setupError').textContent(),/Check Source depth/);await page.locator('#srcDepth').fill('6');await page.waitForTimeout(200);
  if(shots)await page.screenshot({path:shots+'/waveSetup.png'});
  const [file]=await Promise.all([page.waitForEvent('download'),page.locator('#waveSetupExport').click()]);const text=await readFile(await file.path(),'utf8');
- await page.locator('#waveSetup [type=submit]').click();assert.equal(await page.evaluate(()=>$('waveSetup').open),false);await ready();assert(await changed()>.3);
+ await page.locator('#waveSetup [type=submit]').click();assert.equal(await page.evaluate(()=>$('waveSetup').open),false);await page.waitForFunction(()=>D!==keptD);await ready();assert(await changed()>.3);
  assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('[data-source]')].map(n=>n.checked)),[true,true,true,true,false,true]);assert.match(await page.locator('#sourceNote').textContent(),/Source at 6 m.*Receiver at 8 m.*Bubble 87 ms/);
  if(shots)await page.screenshot({path:shots+'/wavePanel.png'});
  // The exported signature, loaded as a measured one, gives the same pulse.

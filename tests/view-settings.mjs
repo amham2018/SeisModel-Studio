@@ -65,7 +65,7 @@ const quality=async()=>{
 const lists=async()=>{
  const {p,errors}=await start();
  // Previews in windows share the settings of the main sections.
- await p.evaluate(()=>studioMenu.functions.Effects.find(([n])=>n==='Noise')[2]());await p.waitForTimeout(900);
+ await p.evaluate(()=>studioMenu.run('Noise'));await p.waitForTimeout(900);
  for(const [plot,label,value,id] of [['seismic','Palette','viridis','palette'],['velocity','Property palette','jet','vpPalette']]){const s='#workspace>aside [data-plot='+plot+']';if(!await p.locator(s).isVisible())await p.locator('#workspace>aside .pro-win-show',{hasText:'Velocity'}).click();await rightClick(p,s);await p.locator('#proMenu [role=menuitem]').first().click();const was=await hash(p,s);await p.locator('#viewSettings').getByLabel(label,{exact:true}).and(p.locator("input,select")).selectOption(value);assert.equal(await p.inputValue('#'+id),value);await settle(p);assert.notEqual(await hash(p,s),was,plot+' preview follows');await p.keyboard.press('Escape');assert(await p.locator(s).isVisible(),'The window stays')}
  // Every seismic and velocity canvas of the page is known to the menu.
  const missing=await p.evaluate(()=>['tunSection','largeViewCanvas','labCanvas','v50Canvas','rdPlot','sg47Geo','sg47Seis','pre46Canvas','waveGather'].filter(id=>!$(id)));assert.deepEqual(missing,[]);
