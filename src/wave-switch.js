@@ -16,7 +16,7 @@ const studioWaves=(()=>{
 'use strict';
 const by=id=>document.getElementById(id),windows={line:by('waveLab'),volume:by('waveVolume')},names={line:'2D line',volume:'3D volume'};let last='line';
 // The same setting in both windows.
-const pairs=[['waveMode','w3Mode'],['wavePhysics','w3Physics'],['waveSource','w3Source'],['waveQ','w3Q'],['waveQp','w3Qp'],['waveQs','w3Qs'],['waveSample','w3Sample'],['waveSZ','w3SZ'],['waveRZ','w3RZ']];
+const pairs=[['waveMode','w3Mode'],['wavePhysics','w3Physics'],['waveSource','w3Source'],['waveQ','w3Q'],['waveSoft','w3Soft'],['waveQp','w3Qp'],['waveQs','w3Qs'],['waveSample','w3Sample'],['waveSZ','w3SZ'],['waveRZ','w3RZ']];
 const tell=(id,type='input')=>by(id).dispatchEvent(new Event(type,{bubbles:true}));
 function carry(way){
  const to=way==='volume'?1:0;

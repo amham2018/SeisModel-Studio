@@ -13,12 +13,13 @@
  // Column sampler at any distance along the inline, clamped to the survey.
  function column(c,x,y){const i=Math.max(0,Math.min(c.nx-1,x/c.dx));return c.importGrid?{x:i,y}:earthColumn(c,i,y);}
  // Velocity grids without S-wave velocity have no water flag, so water is recognized by its velocity.
- const shearAt=(c,col,z,v)=>c.importGrid&&!c.importGrid.vsValues&&Math.abs(v-1500)<30?0:earthShear(c,col,z,v);
+ const softest=c=>{const t=$('waveSoft').value.trim(),f=Number(t);return t===''||!(f>=0)?shearFloor(c):f},shearAt=(c,col,z,v)=>c.importGrid&&!c.importGrid.vsValues&&Math.abs(v-1500)<30?0:firmShear(earthShear(c,col,z,v),v,soft);
+ let soft=0;const rawShear=(c,col,z,v)=>{const k=soft;soft=0;const s=shearAt(c,col,z,v);soft=k;return s};
  // Water has no attenuation.
  const quality=(s,col,z,v)=>waveQuality(s.c,col,z,v,s.q);
  // Velocity range on a coarse scan fixes the grid before the fine model is built.
  function range(c,y){
-  if(known?.c===c&&known.y===y)return known;
+  if(known?.c===c&&known.y===y&&known.soft===softest(c))return known;soft=softest(c);
   const {width,depth}=extents(c),cols=Math.min(c.nx,160),aniso=anisotropic(c);const fold=[Infinity,0,Infinity,0],seen=new Set();let vmin=Infinity,vmax=0,smin=Infinity,shallow=Infinity,deep=-Infinity;const shear=(col,z)=>shearAt(c,col,z,earthMaterial(c,col,z)[0]);
   for(let i=0;i<cols;i++){
    const col=column(c,cols>1?i*width/(cols-1):0,y);
@@ -34,7 +35,7 @@
    if(wet)deep=Infinity;
   }
   // A flat seabed can be placed exactly on the elastic grid.
-  return known={c,y,fold,beds:new Map(),vmin,vmax,smin:Math.min(smin,vmin),seabed:deep-shallow<.5&&deep>0?(deep+shallow)/2:0};
+  return known={c,y,soft,fold,beds:new Map(),vmin,vmax,smin:Math.min(smin,vmin),seabed:deep-shallow<.5&&deep>0?(deep+shallow)/2:0};
  }
  // Seabed depth at any X, or NaN where there is no water.
  function bedDepth(c,y,x){
@@ -108,7 +109,7 @@
    const s=settings(),p=s.plan;
    if(p.rays){$('wavePlanText').textContent='Ray tracing and Kirchhoff summation / '+(p.elastic?'P and converted S waves / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.columns+' columns at '+fmt(p.h)+' m'+layoutText(s);$('waveRun').disabled=false;status('');return;}
    const seconds=onGPU()?p.cells*p.nt*s.runs*rate[kind(p)]/rate.acoustic/gpuSpeed+.5:p.cells*p.nt*s.runs*rate[kind(p)]*1e-9/threads(s);
-   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.elastic?'Elastic / ':'')+(p.lossy?'Attenuation / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':layoutText(s))+(s.point?' / '+s.point.fades.length+' runs per shot for the point source':'')+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min')+(onGPU()?' on the GPU':'');
+   $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.elastic?'Elastic / '+(soft?'shear at least '+soft+' m/s / ':''):'')+(p.lossy?'Attenuation / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':layoutText(s))+(s.point?' / '+s.point.fades.length+' runs per shot for the point source':'')+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min')+(onGPU()?' on the GPU':'');
    $('waveRun').disabled=false;status('');
   }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;status(e.message,true);}
  }
@@ -144,7 +145,7 @@
   const {plan:p,c,y}=s,bent=anisotropic(c),degree=Math.PI/180,round=c.importGrid?10:1,known=new Map(),columns=[];let stamp=performance.now(),cuts=0;
   const intern=m=>{const key=m.join();if(!known.has(key))known.set(key,m);return known.get(key);};
   for(let i=0;i<p.columns;i++){
-   const col=column(c,i*p.h,y),at=z=>{const [v,r]=earthMaterial(c,col,z);return [Math.round(v/round)*round,Math.round(shearAt(c,col,z,v)/round)*round,Math.round(r*1000/round)*round,...(bent?anisoValues(c,col,z).map((v,k)=>k<2?Math.round(v*100)/100:Math.round(v/degree)):[])];};
+   const col=column(c,i*p.h,y),at=z=>{const [v,r]=earthMaterial(c,col,z);return [Math.round(v/round)*round,Math.round(rawShear(c,col,z,v)/round)*round,Math.round(r*1000/round)*round,...(bent?anisoValues(c,col,z).map((v,k)=>k<2?Math.round(v*100)/100:Math.round(v/degree)):[])];};
    const near=(a,b)=>Math.abs(a[0]-b[0])<=.004*a[0]&&Math.abs(a[1]-b[1])<=.004*a[0]&&Math.abs(a[2]-b[2])<=.004*a[2]&&!a[1]===!b[1]&&(!bent||Math.abs(a[3]-b[3])<=.011&&Math.abs(a[4]-b[4])<=.011&&Math.abs(a[5]-b[5])<=3),far=(a,b)=>Math.abs(a[0]-b[0])/a[0]+Math.abs(a[1]-b[1])/a[0]+Math.abs(a[2]-b[2])/a[2]+(!a[1]===!b[1]?0:1)+(bent?Math.abs(a[3]-b[3])+Math.abs(a[4]-b[4])+Math.abs(a[5]-b[5])/100:0),stone=(a,b)=>intern(a.map((v,k)=>k<5?(v+b[k])/2:Math.round((v+b[k])/2)*degree));
    const one={cuts:[],layers:[]};let first=at(0),last=first;
    for(let z=p.gap;z<s.depth;z+=p.gap){
@@ -349,7 +350,7 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   for(const [name,on] of [['waveNumbers',layout!=='table'],['waveTableRow',layout==='table'],['waveMoving',layout==='moving'],['waveBottom',layout==='bottom']])for(const el of lab.querySelectorAll('.'+name))el.hidden=!on;
   if(layout==='fixed')$('waveRZ').closest('label').hidden=false;
   $('wavePhysics').options[1].textContent=rays?'Elastic (P and converted S)':'Elastic (P, S and surface waves)';$('waveFree').nextSibling.textContent=rays?'Free surface (ghosts)':'Free surface (ghosts and surface multiples)';
-  $('wavePhysicsBox').hidden=zero;$('waveShapeBox').hidden=!canPoint();$('waveSourceBox').hidden=$('waveQBox').hidden=!elastic||rays;$('waveQpBox').hidden=$('waveQsBox').hidden=!elastic||rays||$('waveQ').value!=='uniform';
+  $('wavePhysicsBox').hidden=zero;$('waveShapeBox').hidden=!canPoint();$('waveSourceBox').hidden=$('waveQBox').hidden=$('waveSoftBox').hidden=!elastic||rays;$('waveSoft').placeholder=D&&shearFloor(D.c)?'Automatic, '+shearFloor(D.c):'As in the rocks';$('waveQpBox').hidden=$('waveQsBox').hidden=!elastic||rays||$('waveQ').value!=='uniform';
   $('waveDeviceBox').hidden=rays;$('waveNote').textContent=rays?'Rays from every shot and receiver give times, spreading and caustics. A Kirchhoff sum over all interfaces adds exact plane-wave coefficients, so dips, diffractions, bow ties and wide angles are included. '+(elastic?'Elastic runs add the change of P amplitude with angle, waves converted from P to S at a reflector, and three components. ':'')+(D&&anisotropic(D.c)?D.c.anisoMode+' anisotropy bends the rays and changes the coefficients. S waves that an explosion makes in anisotropic rock are left out. ':'')+'Ghosts come from the free surface. Multiples, head waves, surface waves, attenuation and out-of-plane energy are not modelled. Amplitudes are least accurate near critical angles. Use Shot gathers for the full wavefield.':elastic?'Elastic waves in the vertical plane of the inline, with P and S waves, conversions, surface waves and water layers. Vs comes from the earth model. The slowest S wave sets the grid, so runs take longer than acoustic ones. Pressure in rock is the mean normal stress'+(pointed()?'. The source is a point, so waves spread in 3D as in the field. The section is taken as unchanged across the line. ':' in the plane. The source is a line across the section, so waves spread in the plane only. For field amplitudes, set Spreading to 3D. ')+(D&&anisotropic(D.c)?D.c.anisoMode+' anisotropy from the earth model is included. ':'')+($('waveQ').value==='off'?'':'Attenuation keeps Q nearly constant over the signal band, and model velocities apply at the peak frequency. A body with its own Qp uses it, with Qs at half. ')+'Out-of-plane energy is not included. Effects & correction settings do not apply. Display gains do not change exported samples.':(zero?'Reflectors radiate together at time zero through half the model velocity. Shows unmigrated diffractions and bow ties. Multiples, transmission loss and vertical fault-plane reflections are not modelled.':'Acoustic variable-density waves in the vertical plane of the inline. Includes diffractions, refractions, internal multiples and, with a free surface, ghosts and surface multiples.'+(pointed()?' The source is a point, so waves spread in 3D as in the field. The section is taken as unchanged across the line.':' The source is a line across the section, so waves spread in the plane only. For field amplitudes, set Spreading to 3D.'))+(D&&anisotropic(D.c)?' '+D.c.anisoMode+' anisotropy from the earth model is included. A weak slow shear event can follow the P wave where epsilon exceeds delta.':' For VTI or TTI, turn on anisotropy in the earth model.')+(zero?' Shear waves, attenuation':' For shear waves or attenuation, choose Elastic. Attenuation')+' and out-of-plane energy are not included. Effects & correction settings do not apply. Display gains do not change exported samples.';
   $('waveShotFields').hidden=zero;$('waveShotFields').style.display=zero?'none':'';$('waveFree').closest('label').hidden=zero;$('waveFree').closest('label').style.display=zero?'none':'';describe();}
  function reset(c){
@@ -400,5 +401,5 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
   noise(q){if(!result)return;result.noise=q?{...q,part:component()}:null;paintGather()},get noisy(){return result?.noise||null},
   film(){if(!result||result.s.plan.rays)return null;const {s,shots}=result,p=s.plan,{movie,mx,mz,step}=shots[0];return movie.length?{run:filmed,frames:movie,nx:mx,nz:mz,x0:-p.pad*p.h,dx:step*p.h,dz:step*p.hz,name:s.shots>1?'first shot':''}:null},get busy(){return running()},get state(){return result?result.s.c===D?.c?'current':'old':'none'},get zero(){return !!result?.s.zero},get elastic(){return !!result?.s.plan.elastic},panels:()=>result&&shownPanel?[shownPanel]:null,
   marks(){if(!result||result.s.zero)return null;const {shots,stations,live}=result.s.layout,i=Number($('waveShot').value)||0,at=p=>({x:p.x,z:p.z});return byReceiver()?{sources:shots.filter((_,k)=>live[k].includes(i)).map(at),receivers:[at(stations[i])]}:{sources:[at(shots[i])],receivers:live[i].map(r=>at(stations[r]))}}};
- window.studioWaveParts={keep:keepSpeed,extents,range,build,raySettings,runRays,rate,kind,gpu:()=>gpuReady,speed:v=>v?gpuSpeed=v:gpuSpeed,async probe(){await probe();return gpuReady;}};
+ window.studioWaveParts={softest,keep:keepSpeed,extents,range,build,raySettings,runRays,rate,kind,gpu:()=>gpuReady,speed:v=>v?gpuSpeed=v:gpuSpeed,async probe(){await probe();return gpuReady;}};
 })();

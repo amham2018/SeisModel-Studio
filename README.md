@@ -1,4 +1,4 @@
-# SeisModel Studio 15.29.0
+# SeisModel Studio 15.30.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -170,6 +170,8 @@ The **Reservoir model** window works between these horizons: choose a package an
 **Results → Figure for a paper** puts any earth property, section, shot, image, 4D change and the 3D view side by side, at the width of a journal column. Choose colours, grey, wiggles or both, zoom each panel, add arrows, labels and boxes, and put all sections on one amplitude scale. The caption is drafted from the settings. Files: PNG at up to 1200 dpi with its size inside, PDF, and SVG with editable text and lines. Every result has a **Figure** button that brings its panels here.
 
 ![Velocity, seismic, density and the 3D view of a delta as one figure](docs/v10/figure.png)
+
+Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 600 m/s, or to 60 % of the median in soft ground, because they decide the grid of the whole run. **Slowest shear wave** in the wave windows sets another value, and 0 keeps the rocks as they are. **Earth to image** shoots acoustic or elastic lines, and its migration velocity can be wrong on purpose.
 
 ### Kind of data
 

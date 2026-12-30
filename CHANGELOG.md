@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.30.0 — Elastic waves over detailed earths
+
+- Elastic waves over detailed earths: soft mud no longer forces a tiny grid. The new Slowest shear wave field, in 2D and 3D, sets the floor. Runs that were refused before now fit.
+- Earth to image shoots elastic lines as well as acoustic ones, and can migrate with a wrong velocity on purpose. The table compares the match with the ideal section.
+- Earth to image lowers the frequency and the number of shots until a run fits, and says so when a run would take too long.
+
 ## v15.29.0 — Training data like real surveys
 
 - Training data: every model can take the character of a random kind of survey, at a strength that varies. The clean partner and the labels stay exact.
