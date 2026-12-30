@@ -14,7 +14,9 @@ const r=await p.evaluate(()=>{const {s,records}=studioWaveVolume.result,a=record
  // On the line through the shot along X nothing moves across it when the dome is symmetric.
  return {parts:s.parts,length:a.length,want:4*s.live[0].length*ns,power:[0,1,2,3].map(power),z:s.shots[0].z,frames:studioWaveVolume.live.frames.length,image:$('w3Image').hidden,box:$('w3PartBox').hidden,m,q}});console.log(JSON.stringify(r));
 assert(r.parts===4&&r.length===r.want&&r.z===0&&r.frames>30&&r.image&&!r.box);assert(r.power[1]>0&&r.power[2]>0&&r.power[3]>0&&Math.abs(r.power[2]/r.power[3]-1)<.3);
-const shot=()=>p.evaluate(()=>$('w3InX').toDataURL()),one=await shot();await set({w3Part:1});const two=await shot();await set({w3Part:2});assert(one!==two&&two!==await shot());
+// Pressure is zero at the free surface, so the window shows the vertical component.
+assert.deepEqual(await p.evaluate(()=>[$('w3Part').value,$('w3Part').options[0].disabled]),['1',true]);
+const shot=()=>p.evaluate(()=>$('w3InX').toDataURL()),one=await shot();await set({w3Part:2});const two=await shot();await set({w3Part:3});const three=await shot();await set({w3Part:2});assert(one!==two&&two!==three);
 const [file]=await Promise.all([p.waitForEvent('download'),p.click('#w3Segy')]);assert.equal(file.suggestedFilename(),'wave3d_shot_x.sgy');
 if(process.env.SHOT){await set({w3Part:1,w3Frame:24});await p.locator('#waveVolume').screenshot({path:process.env.SHOT})}
 // VTI and TTI rock change the elastic record. An acoustic TTI shot runs on the GPU as well.
@@ -23,4 +25,7 @@ assert(keep);assert.match(await again('VTI',{w3Physics:'elastic',w3Source:'force
 await p.evaluate(()=>{window.before=studioWaveVolume.result.records[0].slice()});await set({anisoTiltMode:'Constant',anisoTilt:40});assert.match(await again('TTI',{w3Physics:'elastic',w3Source:'force',w3Free:'on'}),/^Elastic 3D shot .* on the GPU\.$/);const lean=await p.evaluate(()=>{const {s,records:[a]}=studioWaveVolume.result;let e=0,q=0;a.forEach((v,i)=>{e+=(v-before[i])**2;q+=v*v});return [s.plan.dt>0&&s.tilt,Math.sqrt(e/q),a.every(Number.isFinite)]});console.log('TTI against VTI',lean);assert(lean[0]&&lean[1]>.01&&lean[1]<2&&lean[2]);
 {const [f]=await Promise.all([p.waitForEvent('download'),p.click('#w3Segy')]);assert.match((await readFile(await f.path())).subarray(0,3200).toString('latin1'),/3D TTI ELASTIC/)}
 assert.match(await again('TTI',{w3Physics:'acoustic',w3Free:'on'}),/^3D shot .* on the GPU\.$/);
+// Hydrophones at 8 m in the sea record pressure, also where the grid is coarser than 8 m.
+await p.click('#w3Close');await set({anisoMode:'None',water:150});await idle();await p.evaluate(()=>studioWaveVolume.open());await set({w3Device:'GPU',w3Physics:'elastic',w3Source:'explosion',w3Freq:4,w3Record:.4,w3Accuracy:'Fast',w3Depth:400,w3GX:50,w3GY:50,w3SZ:8,w3RZ:8,w3Part:0});assert.match(await p.textContent('#w3Plan'),/receivers [1-9]\d*(\.\d+)? m/);await p.click('#w3Run');await p.waitForFunction(()=>$('w3Stop').hidden);
+const sea=await p.evaluate(()=>{const {s,records:[a],level}=studioWaveVolume.result;return {node:s.receiverZ,part:$('w3Part').value,off:$('w3Part').options[0].disabled,peak:a.subarray(0,a.length/4).reduce((m,v)=>Math.max(m,Math.abs(v)),0),level}});console.log(JSON.stringify(sea));assert(sea.node>=1&&sea.part==='0'&&!sea.off&&sea.peak>0);
 await set({w3Mode:'zero'});assert(await p.isHidden('#w3Physics'));assert.deepEqual(errors,[]);await browser.close();console.log('3D elastic window passed');

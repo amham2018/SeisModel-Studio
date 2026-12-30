@@ -1,5 +1,11 @@
 # Changelog
 
+## v14.1.2 — 3D elastic records are never empty
+
+- Hydrophones in the sea stay below the surface when the 3D grid is coarser than their depth. They used to move up to the surface, where pressure is always zero, and the record came out empty.
+- With receivers at the surface, the window shows the vertical component, because pressure is zero there.
+- The line below Run tells how deep the shot and the receivers are on the grid.
+
 ## v14.1.1 — The wave plays by itself
 
 - **Wave video in the main window.** After a 2D or 3D shot, the wave plays over the velocity section, with Play, time and strength above it. **3D video** opens the three planes.

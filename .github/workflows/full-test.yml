@@ -7,7 +7,7 @@ permissions:
   contents: read
 concurrency:
   group: full-test
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   everything:
     runs-on: ubuntu-24.04
