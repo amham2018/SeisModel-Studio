@@ -1,4 +1,4 @@
-# SeisModel Studio 15.10.0
+# SeisModel Studio 15.11.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -813,6 +813,10 @@ The tectonic inversion example after **Use in my model**: the beds that filled t
 ### ML dataset generation
 
 **Project → Training data** makes 1–1000 models with their seismic and the true answer for every sample.
+
+The models can be **detailed earths**: salt sheets, salt walls, deltas, channels, reefs, rifts, thrust belts, volcanic margins, shelves and subduction margins, each with its own shape, faults, sand, water depth and place along the line. The generator writes the labels itself: fault planes, package of beds, relative age, rock and fluid.
+
+![Six detailed earths with the relative age of every sample drawn over the seismic](docs/v10/training-earths.png)
 
 ![Training data window with six examples from different geological scenarios and the rock class drawn over the seismic](docs/v10/training-data.png)
 

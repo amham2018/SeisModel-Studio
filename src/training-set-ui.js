@@ -4,7 +4,7 @@ const studioTrainingSet=(()=>{
 const box=$('trainingSet'),T=studioTraining,say=(t,bad)=>{$('tdStatus').textContent=t;$('tdStatus').classList.toggle('error',!!bad)},make=(tag,o={},...kids)=>{const n=Object.assign(document.createElement(tag),o);n.append(...kids);return n};
 // Files of one model. kind: what the values are. label files need a layered model.
 const files={
- clean:['Clean seismic','The same seismic without noise and recording effects'],fault_mask:['Fault mask','1 on a fault, as wide as chosen'],fault_id:['Fault numbers','0 away from faults, otherwise the number of the fault in the metadata'],layer:['Layers','0 water, 1 uppermost layer and so on, 101 and up for rock made by a geological event'],horizons:['Horizons','Number of the layer that starts at this sample, otherwise 0'],relative_age:['Relative age','Layer number plus the fraction of its thickness. Larger is older'],
+ clean:['Clean seismic','The same seismic without noise and recording effects'],fault_mask:['Fault mask','1 on a fault, as wide as chosen'],fault_id:['Fault numbers','0 away from faults, otherwise the number of the fault in the metadata'],layer:['Layers','0 water, 1 uppermost layer and so on, 101 and up for rock made by a geological event, in detailed earths 100 plus the number of the rock'],horizons:['Horizons','Number of the layer that starts at this sample, otherwise 0'],relative_age:['Relative age','Layer number plus the fraction of its thickness. Larger is older. In detailed earths 0 marks salt, channels and other bodies without an age'],
  rock_class:['Rock class',T.rockClasses.map((n,i)=>i+' '+n.toLowerCase()).join(', ')],deposit:['Deposits','0, or the number of the deposit in classes.json'],fluid:['Gas, oil or CO₂','1 where a fluid changes the rock'],velocity:['Vp','m/s'],shear:['Vs','m/s'],density:['Density','g/cm³'],impedance:['Acoustic impedance','km/s · g/cm³'],reflectivity:['Reflectivity','Normal-incidence coefficient on the nearest sample'],stacks:['Near, mid, far stacks','Angle stacks 5–15°, 15–25° and 25–35° with the noise of the model']
 };
 const tasks={
@@ -19,17 +19,30 @@ const tasks={
 };
 const views={none:'None',rock_class:'Rock class',deposit:'Deposits',fluid:'Gas, oil or CO₂',layer:'Layers',relative_age:'Relative age',fault_mask:'Faults',velocity:'Vp',impedance:'Impedance'};
 const rockColors=['#9cc3e6','#c9c2b2','#f2c230','#7d8a6a','#4aa5c9','#2b2b2b','#e46fb0','#b3402e','#8a63c9'],rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
-const facies=()=>geologyHistory.strata.facies,on=id=>$(id).checked,has=k=>box.querySelector('[data-file="'+k+'"]').checked,label=k=>k.startsWith('fault:')?T.classes[k.slice(6)]:k;
+const E=earthModels,facies=()=>[...geologyHistory.strata.facies,...E.rocks.map((name,i)=>({name:'Earth: '+name.toLowerCase(),color:'#'+studioEarthLibrary.color(i).map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}))],on=id=>$(id).checked,has=k=>box.querySelector('[data-file="'+k+'"]').checked,label=k=>k.startsWith('fault:')?T.classes[k.slice(6)]:k.startsWith('earth:')?E.recipes[k.slice(6)].name:k;
+// The rocks of a detailed earth in the classes of the labels.
+const classOf=E.rocks.map(n=>({Water:0,Sand:2,'Gas sand':2,'Oil sand':2,Shale:3,Siltstone:3,'Hydrate-bearing sediment':3,'Gas cloud':3,Limestone:4,Chalk:4,Marl:4,Dolomite:4,Reef:4,Coal:5,Salt:6,Anhydrite:6,Basalt:7,Intrusion:7,Basement:7,'Volcanic ash':7,'Oceanic crust':7,'Slump deposit':8})[n]??1),filled=new Set(['Gas sand','Oil sand','Gas cloud'].map(n=>E.rocks.indexOf(n)));
+// A window of a detailed earth on the survey of the present model, with labels from the generator itself.
+async function earth(base,name,o,seed,{line,tick}={}){
+ const R=T.random(seed),U=(a,b)=>a+(b-a)*R(),V=o.share,rec=E.recipes[name],deep=base.domain==='Depth',dz=deep?base.dz:10,nz=deep?base.ns:Math.floor(rec.H/dz)+1,wide=(base.nx-1)*base.dx,across=(base.ny-1)*base.dy;
+ const size=[base.nx,base.ny,base.dx,base.dy,dz,nz],k=v=>1+2*V*(R()-.5)*2,id=E.idOf(name,{seed:1+Math.floor(R()*99999),structure:+Math.max(.2,Math.min(1.6,k())).toFixed(3),faults:+Math.max(0,Math.min(2,k())).toFixed(3),sand:+Math.max(.1,Math.min(3,k())).toFixed(3),texture:+k().toFixed(3),water:Math.round(Math.min(rec.water||0,.25*(nz-1)*dz)*Math.max(.1,1+V*(2*R()-1))),gas:R()<.8}),at={size,x:Math.round(U(0,Math.max(0,E.L-wide))),y:Math.round(U(.15,.85)*E.W),y0:Math.round(U(0,Math.max(0,E.W-across)))};
+ const step=async v=>{if(stop)return false;await tick?.(.6*v);return !stop},grid=await E.make(id,{...at,step});halt();if(!grid)throw Error('Stopped.');delete grid.benchmarkId;grid.name=rec.name;
+ const c={...base,seed:seed%2147483647,importGrid:grid,regional:undefined,geoHistory:'',customBodies:[],customFaults:[],structure:'Flat layers',relief:0,fault:0,water:0,overridePreset:false,anisoMode:'None',convertedInterfaces:'',maxDepth:(nz-1)*dz,noise:+U(...o.noise).toFixed(1),earthRecipe:id,earthWindow:{x_m:at.x,y_m:base.ny>1?at.y0:at.y}};
+ const z=new Float64Array(c.ns),depths=deep?(()=>{for(let j=0;j<c.ns;j++)z[j]=j*c.dz;return()=>z})():(x,y)=>{const from=(y*grid.nx+x)*grid.nz;let k=0,t=0,s=2000*dz/grid.values[from];for(let j=0;j<c.ns;j++){const a=j*c.dt;while(k<grid.nz-1&&t+s<=a){t+=s;k++;s=2000*dz/grid.values[from+k]}z[j]=Math.min((grid.nz-1)*dz,k*dz+(a-t)/s*dz)}return z};
+ const a=await E.truth(id,{...at,ns:c.ns,depths,line:line??null,step:async v=>{await tick?.(.6+.4*v);halt()}});
+ return {c,found:{fault:a.fault,layer:a.layer,age:a.age,faults:a.faults,rocks:a.rock,notes:[]}};
+}
+const rockLabels=f=>{const first=geologyHistory.strata.facies.length+1;return {rock:f.rocks.map(k=>classOf[k]),facies:f.rocks.map(k=>k?first+k:0),fluid:f.rocks.map(k=>filled.has(k)?1:0)}};
 let running=false,stop=false,first=0,cards=[],pace=0,stats=null;
 
 /* Settings */
 const seedOf=()=>$('tdSeed').value===''?D.c.seed>>>0:num('tdSeed')>>>0;
 function read(){
- const g=val('rdGeology'),faults=[...$('rdClasses').querySelectorAll('input:checked')].map(b=>b.value),scenes=[...$('tdScenes').querySelectorAll('input:checked')].map(b=>b.value),o={mode:g,noise:[num('rdNoiseMin'),num('rdNoiseMax')],throw:[num('rdThrowMin'),num('rdThrowMax')],dip:[num('rdDipMin'),num('rdDipMax')],folds:on('rdFolds'),uneven:false,share:num('tdShare')/100,classes:faults.length?faults:['normal']};
+ const g=val('rdGeology'),faults=[...$('rdClasses').querySelectorAll('input:checked')].map(b=>b.value),scenes=[...$('tdScenes').querySelectorAll('input:checked')].map(b=>b.value),earths=[...$('tdEarths').querySelectorAll('input:checked')].map(b=>'earth:'+b.value),o={mode:g,noise:[num('rdNoiseMin'),num('rdNoiseMax')],throw:[num('rdThrowMin'),num('rdThrowMax')],dip:[num('rdDipMin'),num('rdDipMax')],folds:on('rdFolds'),uneven:false,share:num('tdShare')/100,classes:faults.length?faults:['normal']};
  const between=(v,a,b,name)=>{if(!(Number.isFinite(v)&&v>=a&&v<=b))throw Error(name+': enter '+a+' to '+b+'.');};
- if((g==='varied'||g==='both'&&!scenes.length)&&!faults.length)throw Error('Choose at least one structure.');if(g==='scenarios'&&!scenes.length)throw Error('Choose at least one scenario.');
+ if((g==='varied'||g==='both'&&!scenes.length)&&!faults.length)throw Error('Choose at least one structure.');if(g==='scenarios'&&!scenes.length)throw Error('Choose at least one scenario.');if(g==='earths'&&!earths.length)throw Error('Choose at least one earth.');
  between(o.share,0,.8,'Variation (as a share)');if(g!=='current')T.check(o);
- o.list=g==='varied'?faults.map(f=>'fault:'+f):g==='scenarios'?scenes:g==='both'?[...scenes,...faults.map(f=>'fault:'+f)]:[g==='near'?'Variation of my model':'My model'];
+ o.list=g==='earths'?earths:g==='every'?[...earths,...scenes,...faults.map(f=>'fault:'+f)]:g==='varied'?faults.map(f=>'fault:'+f):g==='scenarios'?scenes:g==='both'?[...scenes,...faults.map(f=>'fault:'+f)]:[g==='near'?'Variation of my model':'My model'];
  o.count=Math.max(1,Math.min(1000,Math.floor(num('rdCount'))||1));o.vary=on('tdVary')?{freq:[num('tdFreqMin'),num('tdFreqMax')],phase:num('tdPhase'),mix:num('tdMix'),q:num('tdQ'),dead:num('tdDead'),waves:on('tdWaves')}:null;
  if(o.vary){const v=o.vary;between(v.freq[0],2,200,'Lowest frequency (Hz)');between(v.freq[1],v.freq[0],200,'Highest frequency (Hz)');between(v.phase,0,180,'Phase (°)');between(v.mix,0,100,'Other noise (%)');between(v.q,0,500,'Lowest Q');between(v.dead,0,50,'Dead traces (%)');}
  o.method=val('tdMethod')==='model'?D?.c.modelMethod:val('tdMethod');o.files=Object.keys(files).filter(has);o.width=num('tdWidth');between(o.width,1,15,'Fault mask width');o.scale=val('tdScale');o.patch=Number(val('tdPatch'));o.patches=Math.floor(num('tdPatches'));if(o.patch)between(o.patches,1,500,'Patches per model');o.flip=on('tdFlip');o.format=o.patch&&val('tdFormat')==='segy'?'npy':val('tdFormat');o.depth=!o.patch&&val('tdGrid')==='depth';
@@ -39,7 +52,7 @@ function read(){
  return o;
 }
 function sync(){
- const g=val('rdGeology');$('tdSceneBox').hidden=!['scenarios','both'].includes(g);$('rdVaried').hidden=!['varied','both'].includes(g);box.querySelector('[data-share]').hidden=!['scenarios','both','near'].includes(g);$('tdNoise').hidden=g==='current';$('tdVaryBox').hidden=!on('tdVary');for(const n of box.querySelectorAll('[data-patch]'))n.hidden=val('tdPatch')==='0';box.querySelector('[data-whole]').hidden=val('tdPatch')!=='0';$('tdSplit').hidden=g==='current'||on('rdBlind');$('rdBlind').closest('label').hidden=g==='current';
+ const g=val('rdGeology');$('tdEarthBox').hidden=!['earths','every'].includes(g);$('tdEarthCount').textContent=$('tdEarths').querySelectorAll('input:checked').length+' of '+E.ids.length;$('tdSceneBox').hidden=!['scenarios','both','every'].includes(g);$('rdVaried').hidden=!['varied','both','every'].includes(g);box.querySelector('[data-share]').hidden=!['earths','scenarios','both','every','near'].includes(g);$('tdNoise').hidden=g==='current';$('tdVaryBox').hidden=!on('tdVary');for(const n of box.querySelectorAll('[data-patch]'))n.hidden=val('tdPatch')==='0';box.querySelector('[data-whole]').hidden=val('tdPatch')!=='0';$('tdSplit').hidden=g==='current'||on('rdBlind');$('rdBlind').closest('label').hidden=g==='current';
  const n=$('tdScenes').querySelectorAll('input:checked').length;$('tdSceneCount').textContent=n+' of '+$('tdScenes').children.length;$('tdNoScene').textContent=n?'Clear all':'Choose all';const segy=$('tdFormat').querySelector('[value=segy]');segy.disabled=val('tdPatch')!=='0';if(segy.disabled&&val('tdFormat')==='segy')$('tdFormat').value='npy';
  $('rdML').disabled=$('rdPreview').disabled=$('tdFolder').disabled=running;$('rdCancel').hidden=$('tdProgress').hidden=!running;
  try{
@@ -60,8 +73,8 @@ function crew(c){
 const halt=()=>{if(stop)throw Error('Stopped.')};
 async function geology(d,o,order,i,opts){
  const seed=seedOf(),own=(Math.imul(seed,0x9e3779b1)+Math.imul(i,7919))>>>0,key=order[i];let c,found;
- if(o.mode==='current')c={...d.c,seed:(seed+i)>>>0};else if(o.mode==='near')c=T.near(d.c,o,own);else if(key.startsWith('fault:'))({c,found}=await T.varied(d.c,key.slice(6),o,own,opts));else c=T.scene(d.c,key,o,own);
- const plain=c;if(o.vary)c=T.recording(c,o.vary,own);c={...c,modelMethod:o.method,nout:1};if(engineNames[o.method]){Object.assign(c,{engineBackend:'CPU',engineDims:'Each inline'});if(['Modelled','Loaded'].includes(c.psfKernel))c.psfKernel='Band-limited';if(val('tdMethod')!=='model')c.engineDensity='Model';}if(o.mode!=='current')geologyHistory.share(plain,c);
+ if(o.mode==='current')c={...d.c,seed:(seed+i)>>>0};else if(o.mode==='near')c=T.near(d.c,o,own);else if(key.startsWith('earth:'))({c,found}=await earth(d.c,key.slice(6),o,own,opts));else if(key.startsWith('fault:'))({c,found}=await T.varied(d.c,key.slice(6),o,own,opts));else c=T.scene(d.c,key,o,own);
+ const plain=c;if(o.vary)c=T.recording(c,o.vary,own);c={...c,modelMethod:o.method,nout:1};if(engineNames[o.method]){Object.assign(c,{engineBackend:'CPU',engineDims:'Each inline'});if(['Modelled','Loaded'].includes(c.psfKernel))c.psfKernel='Band-limited';if(val('tdMethod')!=='model'||c.importGrid)c.engineDensity='Model';}if(o.mode!=='current')geologyHistory.share(plain,c);
  const pool=opts.line===undefined?crew(c):null;
  return {c,key,pool,found:found||await T.labels(c,opts)};
 }
@@ -97,7 +110,7 @@ async function generate(folder){
   try{
    for(let i=0;i<o.count;i++){
     const at=(v,text)=>step((i+v)/o.count,'Model '+(i+1)+' of '+o.count+': '+text),want=k=>o.files.includes(k);await at(0,'geology');
-    const {c,key,found,pool}=await geology(d,o,order,i,{tick:v=>at(.12*v,'geology')}),arrays=new Map(),dep=found&&await T.deposits(c,{tick:v=>at(.12+.08*v,'rock labels')}),stacks=want('stacks'),share=.6/(1+want('clean')+3*stacks);let t0=.2;const shoot=async(q,text)=>{const a=await seismic(q,null,v=>at(t0+share*v,text),pool);t0+=share;return a};
+    const {c,key,found,pool}=await geology(d,o,order,i,{tick:v=>at(.12*v,'geology')}),arrays=new Map(),dep=found&&(found.rocks?rockLabels(found):await T.deposits(c,{tick:v=>at(.12+.08*v,'rock labels')})),stacks=want('stacks'),share=.6/(1+want('clean')+3*stacks);let t0=.2;const shoot=async(q,text)=>{const a=await seismic(q,null,v=>at(t0+share*v,text),pool);t0+=share;return a};
     const noisy=await shoot(c,'seismic');arrays.set(o.blind?'seismic':'noisy',noisy);if(want('clean'))arrays.set('clean',await shoot(studioCleanConfig(c),'clean seismic'));
     if(stacks)for(const [k,a,b] of [['near',5,15],['mid',15,25],['far',25,35]])arrays.set(k,await shoot({...c,angleStack:'On',angleFrom:a,angleTo:b},k+' stack'));
     if(found){const mask=T.mask(found.fault,c.ns,c.nx,o.width);if(want('fault_mask'))arrays.set('fault_mask',mask);if(want('fault_id'))arrays.set('fault_id',found.fault);if(want('layer'))arrays.set('layer',found.layer);if(want('horizons'))arrays.set('horizons',T.horizons(found.layer,c.ns));if(want('relative_age'))arrays.set('relative_age',found.age);if(want('rock_class'))arrays.set('rock_class',dep.rock);if(want('deposit'))arrays.set('deposit',dep.facies);if(want('fluid'))arrays.set('fluid',dep.fluid);}
@@ -144,12 +157,12 @@ function card(o,c,made){
 }
 
 /* Recipe */
-const controls=()=>[...$('tdForm').querySelectorAll('input[id],select[id]')],recipe=()=>JSON.stringify({application:'SeisModel Studio',version:'@@SEIS_VERSION@@',training_set:1,seed:seedOf(),settings:Object.fromEntries(controls().map(n=>[n.id,n.type==='checkbox'?n.checked:n.value])),files:Object.keys(files).filter(has),scenarios:[...$('tdScenes').querySelectorAll('input:checked')].map(b=>b.value),structures:[...$('rdClasses').querySelectorAll('input:checked')].map(b=>b.value),base_model:JSON.parse(studioProjects.capture())},null,1);
+const controls=()=>[...$('tdForm').querySelectorAll('input[id],select[id]')],recipe=()=>JSON.stringify({application:'SeisModel Studio',version:'@@SEIS_VERSION@@',training_set:1,seed:seedOf(),settings:Object.fromEntries(controls().map(n=>[n.id,n.type==='checkbox'?n.checked:n.value])),files:Object.keys(files).filter(has),scenarios:[...$('tdScenes').querySelectorAll('input:checked')].map(b=>b.value),earths:[...$('tdEarths').querySelectorAll('input:checked')].map(b=>b.value),structures:[...$('rdClasses').querySelectorAll('input:checked')].map(b=>b.value),base_model:JSON.parse(studioProjects.capture())},null,1);
 async function load(text){
  let r;try{r=JSON.parse(text)}catch{}if(r?.training_set!==1||typeof r.settings!=='object')throw Error('This is not a recipe of the Training data window.');
  if(r.base_model&&!await studioApplyProject(JSON.stringify(r.base_model),{keep:true}))throw Error($('status').textContent||'The base model of the recipe was not opened.');for(let i=0;i<1200&&(busy||liveDirty||!D);i++)await new Promise(q=>setTimeout(q,50));
  for(const n of controls()){const v=r.settings[n.id];if(v===undefined)continue;if(n.type==='checkbox')n.checked=v===true;else if(n.tagName==='SELECT'){if([...n.options].some(q=>q.value===String(v)))n.value=v}else n.value=String(v)}
- $('tdSeed').value=Number(r.seed)>>>0;for(const [id,list] of [['tdScenes',r.scenarios],['rdClasses',r.structures]])if(Array.isArray(list))for(const b of $(id).querySelectorAll('input'))b.checked=list.includes(b.value);if(Array.isArray(r.files))for(const k in files)box.querySelector('[data-file="'+k+'"]').checked=r.files.includes(k);clear();sync();say('Recipe loaded'+(r.version==='@@SEIS_VERSION@@'?'.':', made with version '+r.version+'. Another version can give small differences.'));
+ $('tdSeed').value=Number(r.seed)>>>0;for(const [id,list] of [['tdEarths',r.earths],['tdScenes',r.scenarios],['rdClasses',r.structures]])if(Array.isArray(list))for(const b of $(id).querySelectorAll('input'))b.checked=list.includes(b.value);if(Array.isArray(r.files))for(const k in files)box.querySelector('[data-file="'+k+'"]').checked=r.files.includes(k);clear();sync();say('Recipe loaded'+(r.version==='@@SEIS_VERSION@@'?'.':', made with version '+r.version+'. Another version can give small differences.'));
 }
 
 /* Examples: the first models of the dataset, one line of each */
@@ -159,7 +172,7 @@ async function examples(){
  await work('Training data examples',async d=>{
   const o=read(),order=T.schedule(o.list,o.count,seedOf()),line=d.c.ny>>1;if(first>=o.count)first=0;const last=Math.min(o.count,first+6),began=performance.now();cards=[];$('tdCards').replaceChildren();
   for(let i=first;i<last;i++){
-   const at=v=>step((i-first+v)/(last-first),'Example '+(i+1)+' of '+last);await at(0);const {c,key,found}=await geology(d,{...o,mode:o.mode},order,i,{line,tick:v=>at(.3*v)}),dep=found&&await T.deposits(c,{line,tick:v=>at(.3+.1*v)}),a=await seismic(c,line,v=>at(.4+.4*v)),p=await properties(c,line,v=>at(.8+.2*v));
+   const at=v=>step((i-first+v)/(last-first),'Example '+(i+1)+' of '+last);await at(0);const {c,key,found}=await geology(d,{...o,mode:o.mode},order,i,{line,tick:v=>at(.3*v)}),dep=found&&(found.rocks?rockLabels(found):await T.deposits(c,{line,tick:v=>at(.3+.1*v)})),a=await seismic(c,line,v=>at(.4+.4*v)),p=await properties(c,line,v=>at(.8+.2*v));
    const top=(s=>s[Math.floor(.985*(s.length-1))]||1)(a.filter((_,k)=>k%7===0).map(Math.abs).sort()),data={i,c,key,a,top,...p,...(found?{fault_mask:T.mask(found.fault,c.ns,c.nx,o.width),layer:found.layer,relative_age:found.age,rock_class:dep.rock,deposit:dep.facies,fluid:dep.fluid}:{})};
    const cv=make('canvas'),use=make('button',{type:'button',textContent:'Open this model'}),marks=found?.faults.filter(f=>f.samples).length||0,noise=Object.entries(T.noises).filter(([k])=>c[k]>0).map(([,n])=>n.toLowerCase());cv.setAttribute('role','img');cv.setAttribute('aria-label',label(key)+', seismic with labels');use.onclick=()=>adopt(data);
    data.el=make('div',{className:'tdCard'},make('h4',{textContent:(i+1)+'. '+label(key)}),make('p',{textContent:c.wave+' '+c.freq+' Hz'+(c.wavePhase?', '+c.wavePhase+'°':'')+', noise '+c.noise+'%'+(noise.length?' with '+noise.join(' and '):'')+(c.qFactor?', Q '+c.qFactor:'')+', '+(marks?marks+(marks===1?' fault':' faults'):'no faults')}),make('div',{className:'tdView'},cv),use);data.cv=cv;$('tdCards').append(data.el);cards.push(data);paint(data);
@@ -171,7 +184,7 @@ const look=studioLook(()=>{if(!running)redraw()});studioDisplays.add('.tdView ca
 const css=v=>getComputedStyle(box).getPropertyValue(v).trim();
 function colorOf(k){
  if(k==='rock_class'){const t=rockColors.map(rgb);return v=>t[v]}if(k==='deposit'){const t=facies().map(f=>rgb(f.color));return v=>v?t[v-1]:null}if(k==='fluid')return v=>v?[240,90,20]:null;if(k==='fault_mask')return v=>v?[225,40,40]:null;if(k==='velocity')return v=>velocityColor(v);
- const l=paletteLUT('viridis'),at=t=>{const q=3*Math.round(255*Math.max(0,Math.min(1,t)));return [l[q],l[q+1],l[q+2]]};if(k==='impedance')return v=>at((v-1.5)/14);if(k==='relative_age')return (v,d)=>v?at(v/(d.c.layers.length+1)):null;if(k==='layer')return v=>v?rgb(['#4c78a8','#f2b134','#6aa84f','#d1605e','#8e6bbf','#59a5a0','#c98b5a'][(v-1)%7]):null;return null;
+ const l=paletteLUT('viridis'),at=t=>{const q=3*Math.round(255*Math.max(0,Math.min(1,t)));return [l[q],l[q+1],l[q+2]]};if(k==='impedance')return v=>at((v-1.5)/14);if(k==='relative_age')return (v,d)=>v?at((v-1)/((d.oldest??=d.relative_age.reduce((a,b)=>Math.max(a,b),2))-1)):null;if(k==='layer')return v=>v?rgb(['#4c78a8','#f2b134','#6aa84f','#d1605e','#8e6bbf','#59a5a0','#c98b5a'][(v-1)%7]):null;return null;
 }
 function paint(d){
  const k=val('tdLayer'),{nx,ns}=d.c,v=d[k],col=v&&colorOf(k),al=num('tdAlpha')/100,im=new ImageData(nx,ns),lut=look.lut||paletteLUT('gray'),gray=k!=='none'&&!!col,gain=look.scale;
@@ -185,7 +198,8 @@ function key(){
 const redraw=()=>{for(const d of cards)paint(d);key()};
 // An example becomes the model of the main window.
 async function adopt(d){
- if(running)return;const now=JSON.parse(studioProjects.capture()),{c}=d;for(const k in now)if(k in c&&typeof c[k]===typeof now[k]&&!['projectName','modelMethod','nx','ny','ns','dim','processing'].includes(k))now[k]=c[k];Object.assign(now,{objectCounts:undefined,layers:c.layers,overridePreset:true,projectName:label(d.key)+' '+(d.i+1)});
+ if(running)return;if(d.c.importGrid){const g=d.c.importGrid;g.name=label(d.key)+' '+(d.i+1);box.close();$('freq').value=d.c.freq;$('noise').value=d.c.noise;$('modelMethod').value=d.c.modelMethod;$('engineDensity').value='Model';studioUseGrid(g);$('status').textContent=g.name+' of the training set is open.';return}
+ const now=JSON.parse(studioProjects.capture()),{c}=d;for(const k in now)if(k in c&&typeof c[k]===typeof now[k]&&!['projectName','modelMethod','nx','ny','ns','dim','processing'].includes(k))now[k]=c[k];Object.assign(now,{objectCounts:undefined,layers:c.layers,overridePreset:true,projectName:label(d.key)+' '+(d.i+1)});
  box.close();if(await studioApplyProject(JSON.stringify(now),{keep:true}))$('status').textContent=label(d.key)+', model '+(d.i+1)+' of the training set, is open.';
 }
 // What the finished dataset holds.
@@ -198,6 +212,7 @@ function table(){
 for(const [k,[name]] of Object.entries(tasks))$('tdTask').add(new Option(name,k));
 for(const [k,[name,text]] of Object.entries(files)){const b=make('input',{type:'checkbox',checked:tasks.all[1].includes(k)});b.dataset.file=k;$('tdLabels').append(make('label',{className:'check',title:text},b,name))}
 for(const [k,name] of Object.entries(T.classes))$('rdClasses').append(make('label',{className:'check'},make('input',{type:'checkbox',checked:true,value:k}),name));
+for(const k of E.ids)$('tdEarths').append(make('label',{className:'check',title:E.recipes[k].text},make('input',{type:'checkbox',checked:true,value:k}),E.recipes[k].name));
 for(const k of Object.keys(geologyHistory.scenarios))$('tdScenes').append(make('label',{className:'check'},make('input',{type:'checkbox',checked:true,value:k}),k));
 for(const [k,name] of Object.entries(views))$('tdLayer').add(new Option(name,k));$('tdLayer').value='rock_class';
 $('tdTask').onchange=()=>{const t=tasks[val('tdTask')];for(const k in files)box.querySelector('[data-file="'+k+'"]').checked=t[1].includes(k);if(views[t[2]])$('tdLayer').value=t[2];redraw()};

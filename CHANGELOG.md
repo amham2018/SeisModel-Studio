@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.11.0 — Training data from detailed earths
+
+- Training data from detailed earths: ten kinds of geology, varied in shape, faults, sand, water depth and position. "All of these" mixes them with the scenarios and structures.
+- Exact labels from the generator: fault planes and fault numbers, packages of beds, horizons, relative age, rock class, the rock of every sample, gas and oil.
+- "Open this model" brings an example into the main window with its density and shear velocity.
+- Relative age is coloured from the youngest to the oldest bed of each example.
+
 ## v15.10.0 — Migrated 3D images in a minute
 
 - Migrated 3D images take about a minute where they stopped with "about 2 hours". Volumes have a time budget that sets how finely the earth is sampled between the traces. Accurate still samples finely and takes longer.

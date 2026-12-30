@@ -35,6 +35,8 @@ function rock(k,d,o){
  default:v=900+.9*d;s=v*.42;r=1.75;}
  o[0]=v;o[1]=s;o[2]=r;return o;
 }
+// What the generator knows about a point besides its rock: the bed it lies in and the side of every fault. Recorded for labels only.
+const mark={on:false,q:NaN,B:null,list:[],sides:null,side(f,hanging,slip){if(!this.on||slip<3)return;let i=this.list.indexOf(f);if(i<0)i=this.list.push(f)-1;this.sides[i]=hanging?1:-1}};
 const stream=seed=>{let a=(seed*2654435761)>>>0;return ()=>{a=a+0x6d2b79f5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 // Smooth random fields: gradient-free value noise on a lattice, one table per model.
 function fields(seed){
@@ -49,12 +51,12 @@ function strata(packages,r,net){
  const top=[0],kind=[],jv=[],jr=[],pack=[];let z=0,last=-1;
  packages.forEach(([H,h,mix],p)=>{const end=z+H,e=mix.map(([k,w])=>[k,['Sand','Gas sand','Oil sand'].includes(k)?w*net:w]),sum=e.reduce((a,q)=>a+q[1],0);while(z<end-1){let t=h*(.35+1.5*r()*r()+.45*r());if(z+t>end-h*.3)t=end-z;let u,k,go=0;do{u=r()*sum;k=0;while((u-=e[k][1])>0&&k<e.length-1)k++;}while(R[e[k][0]]===last&&++go<2);last=R[e[k][0]];z+=t;top.push(z);kind.push(last);jv.push((r()-.5)*(last===R.Shale||last===R.Siltstone?.075:.06));jr.push((r()-.5)*.035);pack.push(p)}});
  const lut=new Uint16Array(Math.ceil(z)+2);for(let i=0,b=0;i<lut.length;i++){while(b<kind.length-1&&top[b+1]<=i)b++;lut[i]=b}
- return {H:z,top,kind,jv,jr,pack,at:q=>{if(q<=0)return 0;if(q>=z)return kind.length-1;let b=lut[floor(q)];while(b<kind.length-1&&top[b+1]<=q)b++;return b},base:p=>{let t=0;for(let i=0;i<=p&&i<packages.length;i++)t+=packages[i][0];return t}};
+ return {H:z,top,kind,jv,jr,pack,at(q){if(mark.on){mark.q=q;mark.B=this}if(q<=0)return 0;if(q>=z)return kind.length-1;let b=lut[floor(q)];while(b<kind.length-1&&top[b+1]<=q)b++;return b},base:p=>{let t=0;for(let i=0;i<=p&&i<packages.length;i++)t+=packages[i][0];return t}};
 }
 // Normal, listric and reverse faults, youngest first. A point in the hanging wall is carried back to where it was before the slip.
 // x: position at depth z0. run: horizontal metres per metre down. flat: depth where a listric fault becomes flat. slip grows below tip over grow.
 function unfault(list,p,y){
- for(const f of list){const z=p.z,z0=f.z0||0;if(z<z0&&!f.up)continue;const w=f.y===undefined?1:1-smooth(abs(y-f.y),f.ly*.45,f.ly);if(w<=0)continue;const q=z-z0,plane=f.x+(f.bend||0)*sin(y/2300+f.x)+(f.flat?f.run*f.flat*Math.asin(min(.999,max(0,q)/f.flat))*.9:f.run*q),side=(p.x-plane)*(f.run>0?1:-1);if(side<=0)continue;
+ for(const f of list){const z=p.z,z0=f.z0||0;if(z<z0&&!f.up)continue;const w=f.y===undefined?1:1-smooth(abs(y-f.y),f.ly*.45,f.ly);if(w<=0)continue;const q=z-z0,plane=f.x+(f.bend||0)*sin(y/2300+f.x)+(f.flat?f.run*f.flat*Math.asin(min(.999,max(0,q)/f.flat))*.9:f.run*q),side=(p.x-plane)*(f.run>0?1:-1);if(mark.on)mark.side(f,side>0,f.slip*w*(f.grow?clamp((q-(f.tip||0))/max(f.grow,1.7*f.slip),0,1):1));if(side<=0)continue;
   const s=f.slip*w*(f.grow?clamp((q-(f.tip||0))/max(f.grow,1.7*f.slip),0,1):1)*(f.reach?exp(-side/f.reach):1);p.z-=s;p.x-=s*f.run*(f.heave??.6);}
 }
 // A meandering channel belt: distance of a point from its centre line, in half widths.
@@ -151,6 +153,7 @@ const recipes={
    let near=-1e9,i=-1;const y0=420*sin(y/2300);for(let k=0;k<n;k++){const f=faults[k],q=f.x+y0*.6+f.run*(d-1500);if(q<x&&q>near){near=q;i=k}}
    const f=i<0?faults[0]:faults[i],next=i+1<n?faults[i+1].x+y0*.6+faults[i+1].run*(d-1500):L*1.2,wid=max(900,next-(i<0?-.2*L:near)),u=clamp((x-(i<0?-.2*L:near))/wid,0,1),crest=2150+260*F.n2(i*7.3+2,y/5200)+300*bump(x,.5*L,.33*L),surf=crest+f.slip*s*(1-u)**1.15;
    const un=1950+sagc*.55+90*F.f2(x/1900,y/1900);
+   if(mark.on&&d>un)for(const q of faults)mark.side(q,x>q.x+y0*.6+q.run*(d-1500),q.slip);
    if(d>surf&&d>un){p.x=x;p.z=d;unfault(minor,p,y);const b=B.at(B.base(3)+max(0,p.z-surf));c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];if(o.gas&&c.k===R.Sand&&d<crest+330&&d-surf<700)c.k=d<crest+230?R['Gas sand']:R['Oil sand'];return}
    if(d>un){// Growth wedge: beds fan open towards the fault.
     const k=(surf-d)/max(60,surf-un),e=F.n2(x/800,y/900);if(x-near<520*(1-k*.4)&&e>-.35){c.k=F.n2(x/160,d/24)>-.2?R.Sand:R.Shale;c.v=.05*F.n2(x/90,d/15);return}const b=B.at(U+20+(1-k)*1450);c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];return}
@@ -163,7 +166,7 @@ const recipes={
    const wz=70+45*F.f2(x/600,y/600);if(z-sea<wz){c.k=R['Weathered layer'];c.v=.18*F.n2(x/120,z/30+y/200);return}
    let px=x,pz=z,add=0;const y0=420*sin(y/2600);
    for(const t of T){const k=clamp((pz-500)/t.flat,0,.999),ramp=t.x+y0+2900*(1-sqrt(1-(1-k)**2))*-1+ (1-k)*0,over=px-ramp;// The fault plane climbs to the left.
-    const plane=t.x+y0-0+(k*k*2600+k*700);if(px>plane&&pz<4400){const o2=px-plane;pz+=t.slip*.42*exp(-o2/5200)*(1-.35*k);px+=t.slip*.5;add+=t.amp*bump(o2,t.w,t.w)*(1-k)}}
+    const plane=t.x+y0-0+(k*k*2600+k*700);if(mark.on&&pz<4400)mark.side(t,px>plane,t.slip);if(px>plane&&pz<4400){const o2=px-plane;pz+=t.slip*.42*exp(-o2/5200)*(1-.35*k);px+=t.slip*.5;add+=t.amp*bump(o2,t.w,t.w)*(1-k)}}
    const base=4500+und(x,y)*1.2+170*(x/L-.5)*-4;if(z>base){const b=B.at(B.base(4)+(z-base)*.6);c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];return}
    const q=pz+add-1250+und(px,y);const b=B.at(clamp(q,0,B.base(5)-1));c.k=B.kind[b];c.v=B.jv[b]+(c.k<=2?.12:0);c.r=B.jr[b]+(c.k<=2?.03:0);if(o.gas&&c.k===R.Dolomite&&add>.6*T[0].amp)c.v-=.04}}}},
 'volcanic-margin':{name:'Volcanic margin with sills',text:'Basalt flows with dipping reflectors hide a sedimentary basin. Saucer-shaped sills and vents cut the shale.',H:5600,water:900,freq:16,shot:.45,
@@ -188,13 +191,13 @@ const recipes={
    if(d<190){const b=B.at(max(0,d));c.k=B.kind[b];c.v=B.jv[b];return}
    if(d<floorB){// Find the pair of surfaces around the point.
     let a=190,i=0,b=floorB;const surf=q=>min(floorB,q.top+q.h*(1/(1+exp(-(x-q.x-yy)/q.w*2.6)))*1.55-60*bump(x,q.x+yy+1500,900));let prev=190;for(i=0;i<N;i++){const h=max(prev,surf(sets[i]));if(d<h){b=h;a=prev;break}prev=h}if(i===N){a=prev;b=floorB}
-    const q=sets[min(i,N-1)],t=(d-a)/max(4,b-a),below=x-q.x-yy,shelf=below<-300;for(const v of val)if(v.lv===i){const e=belt(x,y,v);if(abs(e)<1&&below<0&&d<a+v.deep*(1-e*e)){c.k=F.n2(x/110,d/9)>-.35?R.Sand:R.Shale;c.v=.02;return}}
+    const q=sets[min(i,N-1)],t=(d-a)/max(4,b-a),below=x-q.x-yy,shelf=below<-300;if(mark.on){mark.B=B;mark.q=B.base(0)+(min(i,N-1)+clamp(t,0,.999))/N*(B.base(1)-B.base(0))}for(const v of val)if(v.lv===i){const e=belt(x,y,v);if(abs(e)<1&&below<0&&d<a+v.deep*(1-e*e)){c.k=F.n2(x/110,d/9)>-.35?R.Sand:R.Shale;c.v=.02;return}}
     const lay=F.n2(i*3.7+t*max(1,(b-a)/17),x/2600),clean=q.sand?.05:.42;c.k=lay>(shelf?clean-.1:below<900?clean+.12:clean+.38)?R.Sand:lay<-.35?R.Shale:R.Siltstone;c.v=.05*lay+(q.k-.5)*.05;c.r=.02*lay;if(o.gas&&c.k===R.Sand&&i%5===2&&abs(below)<700&&t<.6)c.k=R['Gas sand'];return}
    for(const g of fans){const e=(x-g.x)/g.w;if(abs(e)<1&&d-floorB<g.t*(1-e*e)){c.k=R.Sand;c.v=.01;return}}
    const b=B.at(B.base(1)+(d-floorB)*1.05+90*F.f2(p.x/2100,y/2100)*smooth(d-floorB,0,500));c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b]}}}},
 'subduction-margin':{name:'Subduction margin',text:'Stacked thrust slices above a sinking oceanic plate, with slope basins, seamounts and a hydrate layer under the seabed.',H:8000,water:1700,freq:12,shot:.55,
  build(o){const {r,F,s,sand,flt,wet}=o,B=strata([[500,20,[['Shale',5],['Sand',1.4],['Siltstone',2]]],[900,28,[['Sand',3],['Shale',4],['Siltstone',1]]],[900,34,[['Shale',5],['Volcanic ash',.5],['Marl',1]]],[500,30,[['Marl',2],['Chalk',2],['Shale',1]]],[6000,500,[['Oceanic crust',1]]]],r,sand);
-  const n=9,T=spread(r,n,.13*L,.97*L),mount=[[.2,520,900],[.62,700,1100]].map(([a,h,w])=>({x:(a+.05*r())*L,h:h*s,w,y:mid+(r()-.5)*3000})),gb=Array.from({length:18},()=>({x:r()*L,run:(r()<.5?-1:1)*.4,slip:flt*(40+110*r())}));
+  const n=9,T=spread(r,n,.13*L,.97*L),slice=T.map(x=>({x,slip:900,thrust:true,run:.9})),mount=[[.2,520,900],[.62,700,1100]].map(([a,h,w])=>({x:(a+.05*r())*L,h:h*s,w,y:mid+(r()-.5)*3000})),gb=Array.from({length:18},()=>({x:r()*L,run:(r()<.5?-1:1)*.4,slip:flt*(40+110*r())}));
   const plate=(x,y)=>{let z=3650+.27*x+90*F.f2(x/2300,y/2300);for(const m of mount)z-=m.h*bump(x,m.x,m.w)*bump(y,m.y,m.w*1.2);return z};
   return {sea:(x,y)=>{const w=smooth(x,.1*L,L);let z=o.w+(1650-1900*w)*wet;for(let i=0;i<n;i++)z-=110*bump(x,T[i]+260,330)*wet;return max(180,z+40*F.f2(x/900,y/900)*wet)},cell(x,y,z,sea,c){
    const d=z-sea,pl=plate(x,y),n0=F.n3(x/300,y/300,z/200);if(z>pl){const u=z-pl;let cut=0;for(const g of gb)if((x-g.x-g.run*u)*(g.run>0?1:-1)>0)cut+=g.slip*(g.run>0?1:-1)*.5;c.k=u<140&&F.n2(x/200,u/40)>.1?R['Volcanic ash']:R['Oceanic crust'];c.v=(u<1400?-.1*(1-u/1400):0)+.02*n0;return}
@@ -203,7 +206,7 @@ const recipes={
    let i=0;const y0=480*sin(y/2900);while(i<n&&x>T[i]+y0)i++;const lo=i?T[i-1]+y0:0,hi=i<n?T[i]+y0:L*1.1,m=(x-lo)/(hi-lo),pond=330*s*sin(PI*clamp(m,0,1))**1.4*smooth(x,.2*L,.45*L);
    if(d<pond){const b=B.at(d*1.2+40*sin(m*3));c.k=B.kind[b];c.v=B.jv[b]+.0;c.r=B.jr[b]}
    else{// Imbricate slices: each thrust flattens downwards into the detachment.
-    const H=max(400,dec-sea),q=clamp((dec-z)/H,0,1);let k=0,near=-1e9,next=1e9;for(let j=0;j<n;j++){const f=T[j]+y0+2100*(1-q)**1.7*(.75+.05*j);if(f<=x&&f>near){near=f;k=j+1}else if(f>x&&f<next)next=f}
+    const H=max(400,dec-sea),q=clamp((dec-z)/H,0,1);let k=0,near=-1e9,next=1e9;for(let j=0;j<n;j++){const f=T[j]+y0+2100*(1-q)**1.7*(.75+.05*j);if(mark.on)mark.side(slice[j],x>f,900);if(f<=x&&f>near){near=f;k=j+1}else if(f>x&&f<next)next=f}
     const u=x-near,w=max(500,next-near),dip=.42+.035*k,fold=230*s*bump(u,.3*w,.4*w),b=B.at(clamp(2150-(dec-z)*.72*flt**.2-dip*0+u*dip*(near<0?0:1)*.75*(q*.6+.4)-fold+45*F.f2(x/1500,y/1500+z/1500)-120*k*.4,20,B.base(2)-1));c.k=B.kind[b];c.v=B.jv[b]+.07+.012*k;c.r=B.jr[b]+.02;if(abs(u)<26&&near>0){c.k=R.Shale;c.v=-.08}}
    const bsr=360+.03*(z-d-o.w)*-1;if(o.gas&&x>.3*L&&F.n2(x/1500,y/1500)>-.45){if(d>bsr-90&&d<=bsr)c.k=R['Hydrate-bearing sediment'];else if(d>bsr&&d<bsr+55)c.k=R['Gas cloud']}}}}}
 };
@@ -213,13 +216,13 @@ const defaults={shape:'line',detail:'Fine',seed:1,structure:1,faults:1,sand:1,te
 function idOf(name,o={}){const q={...defaults,...o},w=recipes[name].water;return ['earth',name,q.shape,q.detail,q.seed,q.structure,q.faults,q.sand,q.texture,q.water??w,q.gas?1:0].join(':')}
 function parse(id){const a=String(id).split(':');if(a[0]!=='earth'||!recipes[a[1]]||a.length!==11)return null;const [,name,shape,detail,...v]=a,n=v.map(Number);if(!presets[shape]?.[detail]||!n.every(Number.isFinite))return null;const [seed,structure,faults,sand,texture,water,gas]=n;return {name,shape,detail,seed:max(0,floor(seed)),structure:clamp(structure,.2,1.6),faults:clamp(faults,0,2),sand:clamp(sand,.1,3),texture:clamp(texture,0,3),water:clamp(water,0,4000),gas:!!gas}}
 function open(id,size){
- const q=parse(id);if(!q)throw Error('Unknown earth model');const rec=recipes[q.name],[nx,ny,dx,dy,dz]=size||presets[q.shape][q.detail],nz=floor(rec.H/dz)+1,r=stream(q.seed*97+ids.indexOf(q.name)*13+5);for(let i=0;i<5;i++)r();
+ const q=parse(id);if(!q)throw Error('Unknown earth model');const rec=recipes[q.name],[nx,ny,dx,dy,dz,own]=size||presets[q.shape][q.detail],nz=own||floor(rec.H/dz)+1,r=stream(q.seed*97+ids.indexOf(q.name)*13+5);for(let i=0;i<5;i++)r();
  const F=fields(q.seed*31+ids.indexOf(q.name)),w=rec.land?0:max(20,q.water),m=rec.build({r,F,s:q.structure,sand:q.sand,flt:q.faults,gas:q.gas,w,wet:rec.water?clamp(w/rec.water,0,1.3):1});
  return {id,rec,nx,ny,nz,dx,dy,dz,F,m,texture:q.texture,air:!!m.air};
 }
 // One column. Each cell takes the rock at its centre.
 function column(e,ix,iy,vp,vs,rho,rk,at){
- const {F,m,dz,nz}=e,x=ix*e.dx,y=e.ny>1?iy*e.dy:e.y,sea=m.sea(x,y),c={k:0,v:0,r:0},o=[0,0,0],tx=.012*e.texture;
+ const {F,m,dz,nz}=e,x=(e.x||0)+ix*e.dx,y=e.ny>1?(e.y0||0)+iy*e.dy:e.y,sea=m.sea(x,y),c={k:0,v:0,r:0},o=[0,0,0],tx=.012*e.texture;
  const cell=z=>{c.k=1;c.v=0;c.r=0;m.cell(x,y,z,sea,c);rock(c.k,z-sea,o);const solid=c.k===R.Salt||c.k===R.Anhydrite,g=1+c.v+(solid?.15:1)*tx*(F.n3(x/85,y/85,z/22)+.6*F.n3(x/33,y/33,z/11)),v=clamp(o[0]*g,c.k===R['Weathered layer']?500:1450,7200);o[0]=v;o[1]=clamp(o[1]*(1+(g-1)*1.25),280,v/1.5);o[2]=max(1.3,o[2]*(1+c.r+.25*c.v))};
  // Coarse cells average the thin beds inside them: layer thicknesses over velocity, and mean density.
  const parts=max(1,Math.ceil(dz/12.5-1e-9));
@@ -229,7 +232,7 @@ function column(e,ix,iy,vp,vs,rho,rk,at){
   vp[i]=parts/a;vs[i]=parts/b;rho[i]=d/parts}
 }
 // The same columns first to last − 1, for a worker.
-function part(id,{size,y:at=mid},first,last){const e=Object.assign(open(id,size),{y:at}),n=(last-first)*e.nz,vp=new Float32Array(n),vs=new Float32Array(n),rho=new Float32Array(n),rk=new Uint8Array(n);for(let k=first;k<last;k++)column(e,k%e.nx,floor(k/e.nx),vp,vs,rho,rk,(k-first)*e.nz);return [vp,vs,rho,rk]}
+function part(id,{size,y:at=mid,x:from=0,y0=0},first,last){const e=Object.assign(open(id,size),{y:at,x:from,y0}),n=(last-first)*e.nz,vp=new Float32Array(n),vs=new Float32Array(n),rho=new Float32Array(n),rk=new Uint8Array(n);for(let k=first;k<last;k++)column(e,k%e.nx,floor(k/e.nx),vp,vs,rho,rk,(k-first)*e.nz);return [vp,vs,rho,rk]}
 // Large models are shared among workers in the page. Every column is independent, so the result is the same.
 async function shared(id,e,options,into,step){
  const count=e.nx*e.ny,threads=Math.min(8,globalThis.navigator?.hardwareConcurrency||1);if(typeof Worker==='undefined'||typeof document==='undefined'||threads<2||count*e.nz<4e5)return false;
@@ -238,13 +241,30 @@ async function shared(id,e,options,into,step){
  catch(x){return false}
  finally{team.forEach(w=>w.terminate());URL.revokeObjectURL(url)}
 }
-async function make(id,{size,step,y:at=mid}={}){
- const e=Object.assign(open(id,size),{y:at}),n=e.nx*e.ny*e.nz,vp=new Float32Array(n),vs=new Float32Array(n),rho=new Float32Array(n),rk=new Uint8Array(n);let t=Date.now();
- const split=await shared(id,e,{size,y:at},[vp,vs,rho,rk],step);if(split===null)return null;
+async function make(id,{size,step,y:at=mid,x:from=0,y0=0}={}){
+ const e=Object.assign(open(id,size),{y:at,x:from,y0}),n=e.nx*e.ny*e.nz,vp=new Float32Array(n),vs=new Float32Array(n),rho=new Float32Array(n),rk=new Uint8Array(n);let t=Date.now();
+ const split=await shared(id,e,{size,y:at,x:from,y0},[vp,vs,rho,rk],step);if(split===null)return null;
  if(!split)for(let y=0,k=0;y<e.ny;y++)for(let x=0;x<e.nx;x++,k++){column(e,x,y,vp,vs,rho,rk,k*e.nz);if(step&&Date.now()-t>40){if(await step((k+1)/(e.nx*e.ny))===false)return null;t=Date.now()}}
  return {benchmarkId:id,name:e.rec.name,nx:e.nx,ny:e.ny,nz:e.nz,dx:e.dx,dy:e.dy,dz:e.dz,rho:2.2,values:vp,vsValues:vs,rhoValues:rho,rocks:rk};
 }
-return {recipes,ids,rocks,presets,defaults,idOf,parse,make,part,rock,L,W};
+// The true answers on any samples: rock, package of beds, relative age (package and the share of it above the point) and faults.
+// depths(ix, iy) gives the depth of every sample of a trace. A sample is on a fault when the next sample lies on its other side.
+async function truth(id,{size,y:at=mid,x:from=0,y0=0,ns,depths,line=null,step}={}){
+ const e=Object.assign(open(id,size),{y:at,x:from,y0}),{nx,m}=e,rows=line===null?e.ny:1,N=nx*ns,most=96,rk=new Int16Array(rows*N),layer=new Int16Array(rows*N),age=new Float32Array(rows*N),fault=new Int16Array(rows*N),count=new Float64Array(most),sides=new Int8Array(most),c={k:0,v:0,r:0};let t=Date.now();
+ Object.assign(mark,{list:[],sides});
+ const fill=async(row,store,out)=>{for(let ix=0;ix<nx;ix++){const z=depths(ix,row),x=e.x+ix*e.dx,y=e.ny>1?e.y0+row*e.dy:e.y,sea=m.sea(x,y);
+   mark.on=true;try{for(let j=0;j<ns;j++){const i=out+ix*ns+j,s=(ix*ns+j)*most;store.fill(0,s,s+most);if(z[j]<sea){rk[i]=e.air?R['Weathered layer']:0;continue}c.k=1;mark.q=NaN;sides.fill(0);m.cell(x,y,z[j],sea,c);store.set(sides,s);rk[i]=c.k;const B=mark.B,q=mark.q;
+    if(q===q&&!bodies.has(c.k)){const b=B.pack[B.at(q)],top=b?B.base(b-1):0,end=B.base(b);layer[i]=b+1;age[i]=b+1+clamp((q-top)/max(1,end-top),0,.999)}else layer[i]=100+c.k}}finally{mark.on=false}
+   if(step&&Date.now()-t>40){await step((out/N+ix/nx)/rows);t=Date.now();mark.sides=sides}}};
+ let now=new Int8Array(N*most),next=rows>1?new Int8Array(N*most):null;await fill(line??0,now,0);
+ for(let r=0;r<rows;r++){const down=next&&r<rows-1,f=mark.list.length;if(down)await fill(r+1,next,(r+1)*N);
+  for(let x=0;x<nx;x++)for(let j=0;j<ns;j++){const i=x*ns+j,s=i*most;for(let k=0;k<f;k++){const a=now[s+k];if(!a)continue;let b;if(j<ns-1&&(b=now[s+most+k])&&b!==a||x<nx-1&&(b=now[s+ns*most+k])&&b!==a||down&&(b=next[s+k])&&b!==a){fault[r*N+i]=k+1;count[k]++;break}}}
+  if(down)[now,next]=[next,now]}
+ const faults=mark.list.map((f,i)=>{const thrust=f.thrust||f.amp!==undefined;return {id:i+1,name:'Fault '+(i+1),type:thrust?'thrust':f.flat?'listric':'normal',dip_deg:+(Math.atan(1/Math.abs(f.run||.9))*180/PI).toFixed(1),throw_m:+Math.abs(f.slip).toFixed(1),samples:count[i]}});mark.list=[];
+ return {rock:rk,layer,age,fault,faults};
+}
+const bodies=new Set([R.Salt,R.Anhydrite,R['Slump deposit'],R.Intrusion,R.Basalt,R.Reef]);
+return {recipes,ids,rocks,presets,defaults,idOf,parse,make,part,truth,rock,L,W};
 }
 const earthModels=earthModelLibrary();
 if(typeof module!=='undefined')module.exports=earthModels;
