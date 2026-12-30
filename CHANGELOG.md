@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.52.0 — Paper package
+
+- **Results → Figure for a paper** has a **Paper package** button. One zip holds the figure (PNG and SVG), the numbers of every panel as NumPy files, a Python script that draws the panels again, the model file, a link that opens the model in the browser, a methods paragraph and the citation.
+- The methods paragraph names the model, the method, the sampling, the wavelet, the noise and its seed as they were used.
+
 ## v15.51.0 — Firefox polish
 
 - Sliders in Firefox now look like the rest of the workstation, in every window and in the 3D bar. Before, Firefox drew them with a white track.

@@ -1,4 +1,4 @@
-# SeisModel Studio 15.51.0
+# SeisModel Studio 15.52.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -196,6 +196,8 @@ The **Reservoir model** window works between these horizons: choose a package an
 ### Figures for papers
 
 **Results → Figure for a paper** puts any earth property, section, shot, image, 4D change and the 3D view side by side, at the width of a journal column. Choose colours, grey, wiggles or both, zoom each panel, add arrows, labels and boxes, and put all sections on one amplitude scale. The caption is drafted from the settings. Files: PNG at up to 1200 dpi with its size inside, PDF, and SVG with editable text and lines. Every result has a **Figure** button that brings its panels here.
+
+**Paper package** saves one zip with everything a reviewer needs: the figure, the numbers of every panel as NumPy files, a Python script that draws them again, the model file, a link that opens the model, a methods paragraph and the citation.
 
 ![Velocity, seismic, density and the 3D view of a delta as one figure](v10/figure.png)
 

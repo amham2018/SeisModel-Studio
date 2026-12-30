@@ -29,7 +29,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Waves** | Convolution, rays, eikonal, Born, one-way, and acoustic or elastic wave equation in 2D and 3D, with anisotropy and absorption, on the processor or the graphics card. |
 | **Surveys** | Marine, land and ocean-bottom shots, prestack lines and volumes, vertical seismic profiles, repeated surveys over a reservoir. |
 | **Noise** | Swell, cable, vessel, ground roll, machines, bursts, weak and dead traces, added to every shot and carried through the image. |
-| **Results** | Migrated sections, SEG-Y, NumPy and Parquet, figures, movies, a PDF report, and labelled training data. |
+| **Results** | Migrated sections, SEG-Y, NumPy and Parquet, figures with their data and a script that draws them again, movies, a PDF report, and labelled training data. |
 
 ## See it
 

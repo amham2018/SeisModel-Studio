@@ -105,7 +105,7 @@ function changed(){
  const list=by('pfList');list.replaceChildren(...items.map((it,i)=>{const r=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span');r.setAttribute('role','option');r.tabIndex=0;r.setAttribute('aria-selected',String(i===chosen));b.textContent=String.fromCharCode(97+i);t.textContent=it.title;t.title=it.title;const button=(s,l,f)=>{const n=document.createElement('button');n.type='button';n.textContent=s;n.title=l;n.setAttribute('aria-label',l);n.onclick=e=>{e.stopPropagation();f();changed()};return n};
   r.append(b,t,button('↑','Move up',()=>{if(i){[items[i-1],items[i]]=[items[i],items[i-1]];chosen=i-1}}),button('×','Remove',()=>{items.splice(i,1);chosen=Math.min(chosen,items.length-1)}));r.onclick=()=>{chosen=i;changed()};r.onkeydown=e=>{if(e.key==='Enter')r.click()};return r}));
  const it=items[chosen];by('pfOne').hidden=!it;if(it){by('pfName').value=it.title;by('pfStyle').value=it.style;by('pfGain').value=it.gain;for(const n of box.querySelectorAll('[data-section]'))n.hidden=it.p.kind!=='section';for(const n of box.querySelectorAll('[data-axes]'))n.hidden=it.p.kind==='image';if(it.p.kind!=='image'){const kx=unit(it,'x')[0],ky=unit(it,'y')[0];for(const [id,v] of [['pfX0',it.x0*kx],['pfX1',it.x1*kx],['pfY0',it.y0*ky],['pfY1',it.y1*ky]])by(id).value=+v.toPrecision(5)}}
- for(const id of ['pfPng','pfPdf','pfSvg'])by(id).disabled=!items.length;if(!typed)by('pfCaption').value=caption();redraw();
+ for(const id of ['pfPng','pfPdf','pfSvg','pfPack'])by(id).disabled=!items.length;if(!typed)by('pfCaption').value=caption();redraw();
 }
 /* Mouse: zoom, arrows, labels and boxes */
 const place=e=>{const r=view.getBoundingClientRect();return [(e.clientX-r.left)/look,(e.clientY-r.top)/look]},under=([x,y])=>spots.find(q=>x>=q.x-2&&x<=q.x+q.w+2&&y>=q.y-2&&y<=q.y+q.h+2),value=(q,[x,y])=>{const it=items[q.i];return [it.x0+clamp((x-q.x)/q.w,0,1)*(it.x1-it.x0),it.y0+clamp((y-q.y)/q.h,0,1)*(it.y1-it.y0)]};
@@ -130,7 +130,60 @@ async function pdf(){
 }
 function svg(){const o=layout(),s=300/72,out=draw(drawing(o.W*s,o.H*s,[o.mm,o.H/72*25.4]),s,o);return new Blob([out.svg],{type:'image/svg+xml'})}
 const save=(id,make,ext,type)=>{by(id).onclick=async()=>{const b=by(id);b.disabled=true;say('Drawing…');try{await new Promise(r=>setTimeout(r,30));download(file()+'.'+ext,[await make()],type);say('Saved as '+ext.toUpperCase()+'.')}catch(e){say(e.message,true)}finally{b.disabled=false;}}};
-save('pfPng',png,'png','image/png');save('pfPdf',pdf,'pdf','application/pdf');save('pfSvg',async()=>svg(),'svg','image/svg+xml');
+save('pfPng',png,'png','image/png');save('pfPdf',pdf,'pdf','application/pdf');save('pfSvg',async()=>svg(),'svg','image/svg+xml');save('pfPack',pack,'zip','application/zip');
+/* Everything a reader needs to draw and check the figure again. */
+const version=document.querySelector('meta[name=version]').content;
+// What the main window did, in the words of a methods section. Only settings that were in use are named.
+function methods(c=D.c){
+ const km=v=>+(v/1000).toPrecision(4)+' km',depth=c.domain==='Depth',name=c.importGrid?.name||(c.regional?'regional model':c.structure),area=c.ny>1?km((c.nx-1)*c.dx)+' by '+km((c.ny-1)*c.dy):km((c.nx-1)*c.dx)+' long',how=($('modelMethod').querySelector('option[value="'+c.modelMethod+'"]')?.textContent||c.modelMethod).replace(' (recommended)',''),q=Number(c.qFactor);
+ return ['The seismic of the model was computed with SeisModel Studio '+version+' (Hamdane, 2026). The earth model, "'+name+'", is '+area+(c.ny>1?', ':' and ')+(c.importGrid?km((c.importGrid.nz-1)*c.importGrid.dz):km(c.maxDepth))+' deep. The method is "'+how+'", with '+(c.nx*c.ny).toLocaleString('en')+' traces every '+c.dx+(c.ny>1?' by '+c.dy:'')+' m and '+c.ns.toLocaleString('en')+' samples of '+(depth?c.dz+' m in depth':c.dt+' ms in two-way time')+'.',
+  'The wavelet is "'+$('wave').value+'" with '+c.freq+' Hz.'+(q>0?' Attenuation is applied with Q = '+q+'.':'')+(c.noise>0?' Random noise of '+c.noise+' % is added, with seed '+c.seed+'.':noiseTypes.some(n=>c[n]>0)?' Noise is added as listed in the model file.':' No random noise is added.')].join(' ');
+}
+// NumPy file: a short header, then the numbers as they are, one row for each depth or time.
+function npy(p){
+ const head="{'descr': '<f4', 'fortran_order': False, 'shape': ("+p.h+', '+p.w+'), }',size=Math.ceil((11+head.length)/64)*64,out=new ArrayBuffer(size+4*p.w*p.h),u=new Uint8Array(out),v=new DataView(out);u.set([147,78,85,77,80,89,1,0]);v.setUint16(8,size-10,true);u.fill(32,10,size);for(let i=0;i<head.length;i++)u[10+i]=head.charCodeAt(i);u[size-1]=10;
+ for(let j=0,k=size;j<p.h;j++)for(let i=0;i<p.w;i++,k+=4)v.setFloat32(k,p.get(i,j),true);return out;
+}
+const script=`# Draws the panels of the figure again from their data. Needs numpy and matplotlib.
+import json, os
+import numpy as np, matplotlib.pyplot as plt
+
+here = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(here, "panels.json"), encoding="utf-8") as f:
+    panels = [p for p in json.load(f) if p["file"]]
+columns = min(2, len(panels))
+rows = -(-len(panels) // columns)
+figure, axes = plt.subplots(rows, columns, figsize=(6.85, 2.5 * rows), squeeze=False)
+for ax in axes.flat[len(panels):]:
+    ax.axis("off")
+for ax, p in zip(axes.flat, panels):
+    a = np.load(os.path.join(here, p["file"]))
+    dx = (p["x_last"] - p["x_first"]) / max(1, a.shape[1] - 1) / 2
+    dy = (p["y_last"] - p["y_first"]) / max(1, a.shape[0] - 1) / 2
+    image = ax.imshow(a, aspect="auto", cmap="seismic" if p["low"] == -p["high"] else "viridis",
+                      vmin=p["low"], vmax=p["high"],
+                      extent=(p["x_first"] - dx, p["x_last"] + dx, p["y_last"] + dy, p["y_first"] - dy))
+    ax.set_xlim(*p["x_shown"])
+    ax.set_ylim(*p["y_shown"][::-1])
+    ax.set_title(p["panel"] + "  " + p["title"], fontsize=8, loc="left")
+    ax.set_xlabel(p["x_name"], fontsize=7)
+    ax.set_ylabel(p["y_name"], fontsize=7)
+    ax.tick_params(labelsize=7)
+    figure.colorbar(image, ax=ax).set_label(p["unit"], fontsize=7)
+figure.tight_layout()
+figure.savefig(os.path.join(here, "figure_again.png"), dpi=300)
+`;
+async function pack(){
+ const text=t=>new TextEncoder().encode(t).buffer,files=[['figure.png',await(await png()).arrayBuffer()],['figure.svg',await svg().arrayBuffer()]],list=[],full=(l,u)=>l+(u?' ('+u+')':'');let bytes=0;for(const {p} of items)if(p.get&&!p.pixel)bytes+=4*p.w*p.h;studioCheckAllocation(2*bytes,'The package');
+ for(const [i,it] of items.entries()){
+  const p=it.p,letter=String.fromCharCode(97+i),data=!!p.get&&!p.pixel,name=data?'data/panel_'+letter+'.npy':null;say('Writing panel '+letter+'…');await new Promise(r=>setTimeout(r));if(data)files.push([name,npy(p)]);const top=p.kind==='section'?p.hi/it.gain:p.hi;
+  list.push({panel:letter,title:it.title,file:name,unit:p.unit||'',low:p.kind==='section'?-top:p.lo,high:top,x_name:full(p.xl,p.ux),y_name:full(p.yl,p.uy),x_first:p.x0,x_last:p.x1,y_first:p.y0,y_last:p.y1,x_shown:[it.x0,it.x1],y_shown:[it.y0,it.y1],marks:it.marks});
+ }
+ const link=await studioShare.link().catch(()=>''),lost=researchGrid&&!researchGrid.benchmarkId,other=list.filter(p=>!p.file).map(p=>p.panel),caption=by('pfCaption').value.trim();
+ files.push(['panels.json',text(JSON.stringify(list,null,1))],['plot.py',text(script)],['model.json',text(studioProjects.capture())],['citation.bib',text(studioShare.cite.bib)],['caption.txt',text(caption+'\n')],['methods.txt',text(methods()+'\n\n'+studioShare.cite.text+'\n')],
+  ['README.txt',text(['Figure made with SeisModel Studio '+version,'',caption,'','figure.png, figure.svg   The figure','data/panel_*.npy         Numbers of every panel, one row for each depth or time (NumPy, 32-bit)','panels.json              Axes, units, colour range and marks of every panel','plot.py                  Draws the panels again with Python','model.json               The model and all its settings. Open it with File, Open','methods.txt              How the seismic of the model was computed','citation.bib             Reference for BibTeX','',...(link?['Open the model in the browser:',link,'']:[]),...(lost?['The model uses an imported grid. Its numbers are not in model.json: add the project file that the app saves.','']:[]),...(other.length?['Panels kept as a picture only: '+other.join(', ')+'.','']:[]),'All data are synthetic. Read methods.txt before use: results of other windows have settings of their own.',''].join('\r\n'))]);
+ return new Blob(zipStore(files),{type:'application/zip'});
+}
 by('pfCopy').onclick=async()=>{try{await navigator.clipboard.writeText(by('pfCaption').value);say('Caption copied.')}catch{by('pfCaption').select();say('Press Ctrl+C to copy the caption.')}};by('pfCite').onclick=()=>{const n=by('pfCaption'),t='Made with SeisModel Studio ('+studioShare.cite.text.replace(/\s+/g,' ').trim()+')';if(!n.value.includes('SeisModel Studio')){n.value=n.value.trim()+' '+t;typed=true}};
 by('pfCaption').oninput=()=>{typed=!!by('pfCaption').value.trim()};
 by('pfAdd').onchange=()=>{const q=offer[Number(by('pfAdd').value)];if(by('pfAdd').value!==''&&q)add(q[2]);by('pfAdd').value=''};
@@ -140,6 +193,6 @@ for(const [id,k,axis] of [['pfX0','x0','x'],['pfX1','x1','x'],['pfY0','y0','y'],
 for(const id of ['pfSize','pfOwn','pfCols','pfShape','pfText','pfLetters','pfDpi','pfLook','pfKm','pfBars','pfSame'])by(id).addEventListener('input',()=>{by('pfOwnBox').hidden=by('pfSize').value!=='own';changed()});
 by('pfClose').onclick=()=>box.close();for(const t of ['input','change','keydown'])box.addEventListener(t,e=>e.stopPropagation());new ResizeObserver(redraw).observe(by('pfPaper'));
 function open(list){if(!box.open)box.showModal();fill();if(Array.isArray(list))for(const p of list)add(()=>[result(p)]);else if(!items.length&&D)add(()=>[earth(0),seismic()]);changed()}
-return {open,add:list=>open(list),items,png,pdf,svg,earth,seismic,result,clear(){items.length=0;chosen=-1;typed=false;changed()}};
+return {open,add:list=>open(list),items,png,pdf,svg,pack,methods,earth,seismic,result,clear(){items.length=0;chosen=-1;typed=false;changed()}};
 })();
 window.studioFigure=studioFigure;
