@@ -64,7 +64,7 @@ const studioDisplays=(()=>{
   from=document.activeElement;root(cv).append(menu);menu.showPopover();const box=cv.getBoundingClientRect(),r=menu.getBoundingClientRect(),x=e.clientX||box.left+box.width/2,y=e.clientY||box.top+box.height/2;
   set(menu,Math.max(4,Math.min(innerWidth-r.width-4,x)),Math.max(4,Math.min(innerHeight-r.height-4,y)));items[0].focus({preventScroll:true});
  }
- document.addEventListener('contextmenu',e=>{if(e.defaultPrevented)return;const cv=under(e.target),d=cv&&entry(cv);if(d&&!d.main)open(e,cv)});
+ document.addEventListener('contextmenu',e=>{if(e.defaultPrevented)return;const cv=under(e.target),d=cv&&entry(cv);if(d&&(!d.main||cv.closest('dialog')))open(e,cv)});
  // The right button opens the menu only: it does not pick, pan or rotate.
  const mac=/Mac/.test(navigator.platform);
  for(const type of ['pointerdown','mousedown'])document.addEventListener(type,e=>{if(e.button!==2&&!(mac&&e.ctrlKey))return;const cv=under(e.target);if(cv&&!entry(cv).main)e.stopPropagation()},true);

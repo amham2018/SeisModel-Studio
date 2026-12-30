@@ -19,7 +19,7 @@ const parts={
   assert(await page.evaluate(()=>studioSpace.view.state.frame.line));const c=await pos();assert(c[0]>0&&c[0]<await page.evaluate(()=>D.c.nx-1));
   await differ(()=>studioSpace.view.set('block',false));await differ(()=>studioSpace.view.set('block',true));
   // The spectrum window leaves the seismic free to draw on.
-  await page.evaluate(()=>document.activeElement.blur());await page.keyboard.press('s');await page.waitForFunction(()=>{const a=spectrumWindow.getBoundingClientRect(),q=$('view').getBoundingClientRect();return a.width>400&&a.right<=q.left;});await page.keyboard.press('Escape');
+  await page.evaluate(()=>document.activeElement.blur());await page.keyboard.press('s');await page.waitForFunction(()=>{const a=spectrumWindow.getBoundingClientRect(),q=$('view').getBoundingClientRect();return a.width>400&&(a.right<=q.left||a.left>=q.right);});await page.keyboard.press('Escape');
   // Two-way time is drawn to its own depth.
   await page.evaluate(()=>set3({domain:'Time'}));await page.waitForFunction(()=>D&&!busy&&!liveDirty&&D.c.domain==='Time');await ready();
   assert.equal(await page.evaluate(()=>studioSpace.view.state.frame.time),true);

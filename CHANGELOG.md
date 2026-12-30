@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.38.2 — Previews with settings
+
+- **Right click** on the seismic or velocity preview inside a window opens its view settings, like everywhere else.
+- **Wavelet and Method** leave the tab bar after Apply or Cancel.
+- The Earth editor has its icon in the menu.
+
 ## v15.38.1 — Windows that answer
 
 - **Reservoir model** runs its uncertainty study again. Three of its controls shared a name with the CO₂ monitoring window, so Run, the seed and the table went to the wrong place.

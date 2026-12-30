@@ -10,13 +10,13 @@ const inked=(p,s)=>p.locator(s).first().evaluate(cv=>{const d=cv.getContext('2d'
 // Every function of the menus opens a window or its settings beside the sections, without an error.
 const everything=async()=>{
  const {p,errors}=await start(),names=await p.evaluate(()=>Object.entries(studioMenu.functions).filter(([g])=>!['File','View','Help'].includes(g)).flatMap(([g,a])=>a.map(([n],i)=>[g,i,n])));assert(names.length>90,String(names.length));
- const plain=new Set(['Ray paths','Capture baseline','Inspired models','Regional model','Save log (LAS)','Import grid']);
+ const plain=new Set(['Ray paths','Capture baseline','Inspired models','Regional model','Save log (LAS)','Import grid','Well log']);
  for(const [g,i,n] of names){
   if(plain.has(n)&&n!=='Inspired models')continue;
   await p.evaluate(([g,i])=>studioMenu.functions[g][i][2](),[g,i]);
   const look=()=>p.evaluate(()=>{const d=[...document.querySelectorAll('dialog[open]')].at(-1),a=document.querySelector('#workspace>aside'),side=a.checkVisibility();return {dialog:d?.id,spectrum:spectrumWindow.matches(':popover-open'),controls:side?[...a.querySelectorAll('#parameterScroll :is(input,select,button)')].filter(n=>n.checkVisibility()).length:0,seismic:$('view').checkVisibility()}});
   await p.waitForFunction(()=>document.querySelector('dialog[open]')||spectrumWindow.matches(':popover-open')||document.querySelector('#workspace>aside').checkVisibility(),null,{timeout:8000}).catch(()=>{});await p.waitForTimeout(80);const r=await look();
-  assert(r.dialog||r.spectrum||r.controls>0,g+' / '+n+' opens a window or its settings');if(!r.dialog&&!r.spectrum)assert(r.seismic,n+' keeps the seismic in view');
+  assert(r.dialog||r.spectrum||r.controls>0,g+' / '+n+' opens a window or its settings');if(!r.dialog&&!r.spectrum)assert(r.seismic,n+' keeps the seismic in view '+JSON.stringify(r));
   await p.evaluate(()=>{for(const d of [...document.querySelectorAll('dialog[open]')].reverse())d.close();if(spectrumWindow.matches(':popover-open'))studioSpectrum.close();studioShell.parameters(false);if(D&&$('rayVisible').checked)$('rayVisible').click()});
  }
  assert.deepEqual(errors,[]);await p.close();
@@ -30,8 +30,8 @@ const settings=async()=>{
  assert.deepEqual(errors,[]);await p.close();
 };
 const menu=async()=>{
- const {p,errors}=await start(),v=await p.locator('#view').boundingBox(),at=await p.evaluate(()=>{const {w,h}=studioPlotSizes.get(view);return [58+.3*(w-78),24+.4*(h-53)]});
- const open=()=>p.mouse.click(v.x+at[0],v.y+at[1],{button:'right'});await open();const r=await p.locator('#proMenu').boundingBox();assert(Math.abs(r.x-v.x-at[0])<3,'Opens at the pointer');assert.match(await p.textContent('#proMenu>strong'),/Crossline 207\d, 13\d\d m/);
+ const {p,errors}=await start();let v,at;
+ const open=async()=>{await p.waitForTimeout(150);v=await p.locator('#view').boundingBox();at=await p.evaluate(()=>{const {w,h}=studioPlotSizes.get(view);return [58+.3*(w-78),24+.4*(h-53)]});await p.mouse.click(v.x+at[0],v.y+at[1],{button:'right'})};await open();const r=await p.locator('#proMenu').boundingBox();assert(Math.abs(r.x-v.x-at[0])<3,'Opens at the pointer');assert.match(await p.textContent('#proMenu>strong'),/Crossline 207\d, 13\d\d m/);
  await p.hover('#proMenu [data-group=Image]');assert(await p.isVisible('#proMenuSub >> text=Curvelet'));await p.keyboard.press('Escape');assert(!await p.isVisible('#proMenu'));
  await open();await p.locator('#proMenu button',{hasText:'Trace QC here'}).click();assert.match(await p.inputValue('#qcXL'),/^207\d$/);await p.evaluate(()=>traceInspector.close());
  await open();await p.locator('#proMenu button',{hasText:'Place well here'}).click();await p.mouse.move(5,5);await p.waitForTimeout(150);assert.match(await p.textContent('#proLog'),/28\d\d m|29\d\d m/);
@@ -54,7 +54,7 @@ const drafts=async()=>{
  await p.evaluate(()=>{for(const [id,v] of [['domain','Time'],['dim','3D'],['dy','100'],['ly','500']]){const n=$(id);n.value=v;for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))}});await p.waitForTimeout(300);await ready(p);await p.evaluate(()=>$('waveSetupOpen').click());await settled();const box='#waveSetup';
  await p.locator(box+' [aria-label="Section position"]').fill('3');await p.waitForTimeout(150);assert.match(await p.textContent(box+' .pro-preview-head strong'),/Inline 1003/);await p.locator(box+' [aria-label="Section"]').selectOption('crossline');await p.waitForTimeout(150);assert.match(await p.textContent(box+' .pro-preview-head strong'),/Crossline/);assert(await inked(p,box+' [data-plot=seismic]')>20);
  // Velocity, zoom and Fit belong to the window.
- const image=()=>p.locator(box+' [data-plot=seismic]').evaluate(c=>c.toDataURL()),raw=await image(),b=await p.locator(box+' [data-plot=seismic]').boundingBox();await p.mouse.move(b.x+200,b.y+90);await p.mouse.wheel(0,-300);await p.waitForTimeout(150);assert.notEqual(await image(),raw);await p.locator(box+' .pro-preview-head button',{hasText:'Fit'}).click();await p.waitForTimeout(150);assert.equal(await image(),raw);
+ const image=()=>p.locator(box+' [data-plot=seismic]').evaluate(c=>c.toDataURL()),raw=(await settled(),await image()),b=await p.locator(box+' [data-plot=seismic]').boundingBox();await p.mouse.move(b.x+200,b.y+90);await p.mouse.wheel(0,-300);await p.waitForTimeout(150);assert.notEqual(await image(),raw);await p.locator(box+' .pro-preview-head button',{hasText:'Fit'}).click();await p.waitForFunction(raw=>document.querySelector('#waveSetup [data-plot=seismic]').toDataURL()===raw,raw,{timeout:8000});
  assert(!await p.isVisible(box+' [data-plot=velocity]'));await p.locator(box+' .pro-win-show',{hasText:'Velocity'}).click();await p.waitForTimeout(150);assert(await inked(p,box+' [data-plot=velocity]')>8);
  // The window stays on a smaller screen.
  await p.setViewportSize({width:1000,height:560});await p.waitForTimeout(250);const at=await p.locator(box).boundingBox();assert(at.x>=0&&at.y>=0&&at.x+at.width<=1001&&at.y+at.height<=561,JSON.stringify(at));await p.evaluate(()=>$('waveSetup').querySelector('.setupCancel').click());

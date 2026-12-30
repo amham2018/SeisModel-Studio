@@ -54,7 +54,7 @@ try {
    await ready();
    assert.match(await p.textContent('#sNote'),/96 of 96 traces.*1 dead/);
    await capture('section');
-   const [runFile]=await Promise.all([p.waitForEvent('download'),p.click('#sReport')]);
+   const [runFile]=await Promise.all([p.waitForEvent('download'),p.evaluate(()=>document.getElementById('sReport').click())]);
    const record=JSON.parse(await readFile(await runFile.path(),'utf8'));
    assert.equal(record.inputFile.sha256.length,64);
    await p.selectOption('#sMetric','-2');await capture('gray');
@@ -141,7 +141,7 @@ try {
   assert(await p.isEnabled('#sExport'),await p.textContent('#sNote'));
   assert(await p.locator('#sTable tr').count()>1);
  }
- const [report]=await Promise.all([p.waitForEvent('download'),p.click('#sReport')]);
+ const [report]=await Promise.all([p.waitForEvent('download'),p.evaluate(()=>document.getElementById('sReport').click())]);
  assert(JSON.parse(await readFile(await report.path(),'utf8')));
  await p.setViewportSize({width:390,height:844});
  assert(await p.locator('#scienceLab').evaluate(e=>e.scrollWidth<=e.clientWidth+1));

@@ -56,7 +56,9 @@ HTMLDialogElement.prototype.showModal=function(){
  // Ten tabs are enough. The one left longest ago goes, unless it is calculating.
  while(docked.length>10){const old=docked.filter(w=>w!==this&&!running(w)).sort((a,b)=>(used.get(a)||0)-(used.get(b)||0))[0];if(!old)break;shut(old)}tell();
 };
-document.addEventListener('close',e=>{if(e.target===front){front=null;tell()}},true);
+document.addEventListener('close',e=>{const w=e.target;if(w===front){front=null;tell()}
+ // Cancel and Apply finish a setup window, so its tab goes too.
+ if(['waveSetup','methodSetup'].includes(w.id)&&docked.includes(w)){docked.splice(docked.indexOf(w),1);tell()}},true);
 const leave=()=>{if(front)park(front)},shut=w=>{const i=docked.indexOf(w);if(i>=0)docked.splice(i,1);const busyThere=!w.open&&running(w);if(w.open)w.close();else if(busyThere)w.dispatchEvent(new Event('close'));tell()};
 const bring=w=>{if(w===front)return;const f=openers.get(w.id);f?.();if(front!==w&&!w.open)setTimeout(()=>{if(!w.open)w.showModal()},60)};
 // Called after a command: the command that opened a window brings it back later.
