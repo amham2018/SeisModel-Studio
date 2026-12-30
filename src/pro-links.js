@@ -11,7 +11,7 @@ const historyOn=c=>!c.importGrid&&!c.regional&&!!c.geoHistory&&geologyHistory.on
 /* Rock, bed and reflection at one point. */
 function factsAt({x,y,z}){
  const c=D.c,column=c.importGrid?{x,y}:earthColumn(c,x,y),q=k=>earthProperty(k,c,column,z),m=timesAt(x,y),f={x,y,z,vp:q('velocity'),vs:q('shear'),rho:q('density'),ms:wellTie.lerp(m.z,m.t,z),layer:-1,event:-1,top:null,base:null,name:'',from:''};
- if(c.importGrid){f.name='Imported grid';return f}
+ if(c.importGrid){const g=c.importGrid,k=g.rocks?earthModels.rocks[g.rocks[(Math.round(y)*g.nx+Math.round(x))*g.nz+Math.min(g.nz-1,Math.max(0,Math.round(z/g.dz)))]]:'';f.name=k==='Water'?'Sea water':k||'Imported grid';return f}
  if(z<(column.water??c.water)){f.name='Sea water';f.water=true;return f}
  let k=-1;while(k+1<column.bounds.length&&z>=column.bounds[k+1])k++;f.layer=k;f.top=k<0?column.water??c.water:column.bounds[k];f.base=column.bounds[k+1]??null;f.name=k<0?'Sediment below the seabed':'Layer '+(k+1);
  if(column.history){

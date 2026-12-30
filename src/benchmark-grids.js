@@ -106,7 +106,14 @@ async function unpackGrid(data, count, nx, nz) {
     return values;
 }
 
-async function readBenchmarkGrid(id) {
+@@SEIS_INCLUDE:src/earth-models.js@@
+async function readBenchmarkGrid(id, tell) {
+    // A detailed earth model is built from the settings in its id.
+    if (earthModels.parse(id)) {
+        const {shape,detail,name} = earthModels.parse(id), [nx,ny,,,dz] = earthModels.presets[shape][detail];
+        studioCheckAllocation(nx*ny*(earthModels.recipes[name].H/dz+1)*13,'Detailed earth model');
+        return earthModels.make(id,{step:p=>{tell?.(p);return new Promise(r=>setTimeout(r,0,true));}});
+    }
     const source = benchmarkGrids.get(id);
     if (!source) throw Error('Unknown bundled benchmark grid');
     if (source.terms && !benchmarkTermsAccepted(source.terms))

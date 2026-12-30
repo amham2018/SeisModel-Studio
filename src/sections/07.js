@@ -68,6 +68,8 @@ sourceNotice.className='wide project-source';
 sourceNotice.innerHTML='<span></span><button type="button" id="studioUseAnalogue">Switch to analogue model</button>';
 e('earthAnaloguePanel').prepend(sourceNotice);
 e('studioUseAnalogue').onclick=clearGrid;
+const detailed=document.createElement('div');detailed.className='wide project-source';detailed.innerHTML='<button type="button" id="earthLibraryOpen">Detailed earth models</button><button type="button" id="earthLibraryEdit" hidden>Change this model</button>';
+(e('earthGridPanel').compareDocumentPosition(e('earthAnaloguePanel'))&4?e('earthGridPanel'):e('earthAnaloguePanel')).before(detailed);for(const id of ['earthLibraryOpen','earthLibraryEdit'])e(id).onclick=()=>studioEarthLibrary.open();
 // Offer the published grid where a procedural look-alike has one in the app.
 const publishedGrids={'Marmousi2-inspired':'marmousi2-vp-10m','SEG/EAGE Salt-inspired':'seg-eage-salt-vp','Overthrust-inspired':'seg-eage-overthrust-vp','BP 2004-inspired':'bp-2004-vp'};
 const gridOffer=document.createElement('div');
@@ -82,7 +84,7 @@ e('earthPublishedGrid').onclick=()=>{
 };
 function showGridStatus(){
  showGridOffer();
- sourceNotice.hidden=!researchGrid;
+ sourceNotice.hidden=!researchGrid;e('earthLibraryEdit').hidden=!earthModels.parse(researchGrid?.benchmarkId);
  sourceNotice.firstElementChild.textContent=researchGrid?
    (researchGrid.name||'Imported grid')+' remains active. Switch source to use the analogue model.':'';
  e('rdClearImport').disabled=!researchGrid;
@@ -127,6 +129,7 @@ function activateGrid(grid){
  showGridStatus();
  requestLive();
 }
+window.studioUseGrid=grid=>{gridRequest++;e('rdImport').value='';activateGrid(grid);setGridPanel(true);};
 e('earthAnalogueTab').onclick=()=>{gridRequest++;showGridStatus();setGridPanel(false);};
 e('earthGridTab').onclick=()=>setGridPanel(true);
 e('rdClearImport').onclick=clearGrid;
@@ -134,7 +137,7 @@ document.addEventListener('seismodel-project-load',event=>{
  if(!event.detail.ok)return;
  gridRequest++;
  e('rdImport').value='';
- if(researchGrid?.benchmarkId){benchmarkSelect.value=researchGrid.benchmarkId;showBenchmark();}
+ if(benchmarkGrids.has(researchGrid?.benchmarkId)){benchmarkSelect.value=researchGrid.benchmarkId;showBenchmark();}
  setGridPanel(!!researchGrid);
  showGridStatus();
 });

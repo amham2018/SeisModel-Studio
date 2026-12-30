@@ -1,0 +1,33 @@
+<style>
+#earthLibrary .elMain{flex:1;min-height:0;display:grid;grid-template-columns:300px minmax(0,1fr) 270px}
+#elCards{overflow:auto;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;border-right:1px solid var(--line)}
+#elCards button{display:block;height:auto;margin:0;padding:0 0 6px;text-align:left;white-space:normal;overflow:hidden;border:1px solid var(--line);background:none!important;color:var(--text)!important;border-radius:4px}
+#elCards button[aria-pressed=true]{border-color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--accent)!important}
+#elCards canvas{display:block;width:100%;height:auto;border:0;background:none;margin:0;padding:0}#elCards b{display:block;padding:5px 8px 0;font-size:12px;font-weight:550;line-height:1.3}
+#earthLibrary .elMid{min-width:0;display:flex;flex-direction:column;padding:12px 16px}#earthLibrary .elMid h3{margin:0;font-size:17px;color:var(--textStrong)}#elText{margin:4px 0 8px;color:var(--muted);max-width:90ch}
+#elLooks{display:flex;gap:4px;align-items:center;margin-bottom:8px}#elLooks button{width:auto;margin:0}#elLooks button[aria-pressed=true]{background:var(--ws-tint)!important;color:var(--textStrong)!important}
+#elView{flex:1;min-height:0;width:100%;border:0;background:none;padding:0}#elRead{min-height:18px;margin:6px 0 0;font-size:12px;font-variant-numeric:tabular-nums}
+#elKey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;min-height:18px}#elKey i{display:inline-block;width:11px;height:11px;margin-right:5px;border-radius:2px;vertical-align:-1px}
+#elForm{overflow:auto;padding:12px 14px;border-left:1px solid var(--line)}#elForm label{display:block;margin:0 0 10px}#elForm label.rsTick{display:flex;gap:6px;align-items:center}#elForm label.rsTick input{width:auto;margin:0}#elForm label:has(output){display:grid;grid-template-columns:1fr auto}#elForm label output{color:var(--muted)}#elForm label input[type=range]{grid-column:1/-1;width:100%}#elForm .elTwo{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}#elForm [hidden]{display:none!important}
+#earthLibrary .elFoot{display:flex;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}#earthLibrary .elFoot button{width:auto;margin:0}#elNote{flex:1;margin:0;font-size:12.5px}
+</style>
+<dialog id="earthLibrary" class="skWindow" aria-labelledby="elTitle"><strong id="elTitle">Detailed earth models</strong><button type="button" id="elClose">Close</button>
+<div class="elMain"><div id="elCards" role="group" aria-label="Models"></div>
+<div class="elMid"><h3 id="elName"></h3><p id="elText"></p><div id="elLooks" role="group" aria-label="Property"></div><canvas id="elView" role="img" aria-label="Section through the model"></canvas><p id="elRead"></p><div id="elKey"></div></div>
+<form id="elForm">
+<div class="elTwo"><label>Shape<select id="elShape"><option value="line">2D line</option><option value="volume">3D volume</option></select></label><label>Detail<select id="elDetail"><option>Quick</option><option>Fine</option><option>Very fine</option></select></label></div>
+<p id="elSize" class="skPlan"></p>
+<label id="elLineRow">Line shown<input type="range" id="elLine" min="0" max="1" step="0.02" value="0.5"></label>
+<label>Structure <output id="elStructureAt"></output><input type="range" id="elStructure" min="0.3" max="1.5" step="0.05"></label>
+<label>Fault slip <output id="elFaultsAt"></output><input type="range" id="elFaults" min="0" max="2" step="0.05"></label>
+<label>Sand <output id="elSandAt"></output><input type="range" id="elSand" min="0.2" max="3" step="0.1"></label>
+<label>Fine texture <output id="elTextureAt"></output><input type="range" id="elTexture" min="0" max="3" step="0.1"></label>
+<label id="elWaterRow">Water depth <output id="elWaterAt"></output><input type="range" id="elWater" min="20" max="3000" step="10"></label>
+<label class="rsTick"><input type="checkbox" id="elGas"> Gas, oil and hydrates</label>
+<div class="elTwo"><label>Seed<input type="number" id="elSeed" min="0" max="99999" step="1"></label><label>&nbsp;<button type="button" id="elAnother">Another like this</button></label></div>
+<label>Section<select id="elSection"><option value="psf">Migrated image</option><option value="convolution">Trace by trace</option><option value="ermmig">Exploding reflector, then migration</option><option value="">Keep the present method</option></select></label>
+<button type="button" id="elReset">Standard settings</button>
+</form></div>
+<div class="elFoot"><p id="elNote" role="status"></p><button type="button" id="elUse">Use this earth</button><button type="button" id="elShoot" class="primary" data-ui-role="primary">Use and shoot</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/earth-library.js@@</script>

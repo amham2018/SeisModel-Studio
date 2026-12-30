@@ -18,7 +18,7 @@ function paint(cv,name){
  cv.width=w;cv.height=h;cv.getContext('2d').putImageData(im,0,0);
 }
 let turn=0;
-async function pictures(){const id=++turn;for(const cv of box.querySelectorAll('canvas')){if(cv.dataset.done)continue;await new Promise(r=>setTimeout(r,15));if(id!==turn||!box.open)return;try{paint(cv,cv.dataset.of);cv.dataset.done=1}catch(e){console.warn(e)}}}
+async function pictures(){const id=++turn;for(const cv of box.querySelectorAll('canvas')){if(cv.dataset.done)continue;await new Promise(r=>setTimeout(r,15));if(id!==turn||!box.open)return;try{if(cv.dataset.earth)await studioEarthLibrary.picture(cv,cv.dataset.earth);else paint(cv,cv.dataset.of);cv.dataset.done=1}catch(e){console.warn(e)}}}
 const size=()=>box.querySelector('[name=stSize]:checked').value==='3D'?{dim:'3D',lx:4000,ly:3000,dx:40,dy:50,nx:101,ny:61}:{dim:'2D'};
 async function start(name,plan){
  if(busy){say('Wait until the present model is ready, or press Stop.');return false}
@@ -29,6 +29,10 @@ async function start(name,plan){
   return true;
  }catch(e){say(e.message);return false}finally{for(const b of all)b.disabled=false}
 }
+{const head=document.createElement('h3'),grid=document.createElement('div');head.textContent='Detailed earths';grid.className='stGrid';
+ for(const name of earthModels.ids){const r=earthModels.recipes[name],b=document.createElement('button'),cv=document.createElement('canvas'),t=document.createElement('b'),s=document.createElement('span');b.type='button';cv.width=240;cv.height=112;cv.dataset.earth=name;cv.setAttribute('aria-hidden','true');t.textContent=r.name;s.textContent=r.text.split('. ')[0].replace(/\.$/,'');b.append(cv,t,s);
+  b.onclick=async()=>{const all=[...box.querySelectorAll('button')];for(const n of all)n.disabled=true;try{say('Building the model…');await studioEarthLibrary.build(name,{shape:size().dim==='3D'?'volume':'line',section:'psf'});box.close()}catch(e){say(e.message)}finally{for(const n of all)n.disabled=false}};grid.append(b)}
+ $('stGoals').append(head,grid);}
 for(const [title,list] of Object.entries(goals)){
  const head=document.createElement('h3'),grid=document.createElement('div');head.textContent=title;grid.className='stGrid';
  for(const [name,label,text,plan] of list){const b=document.createElement('button'),cv=document.createElement('canvas'),t=document.createElement('b'),s=document.createElement('span');b.type='button';cv.dataset.of=name;cv.setAttribute('aria-hidden','true');t.textContent=label;s.textContent=text;b.append(cv,t,s);b.onclick=()=>start(name,plan);grid.append(b)}

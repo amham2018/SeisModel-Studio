@@ -1,4 +1,4 @@
-# SeisModel Studio 15.0.0
+# SeisModel Studio 15.1.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -38,6 +38,19 @@ The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**
 - **Settings** (right) belong to the stage or object you chose, while the sections stay in view.
 - Large tools open as **tabs** in the same window. The small panel button on a tool puts it in its own window.
 - Dark and light colours are in **View** and in **File → Preferences**.
+
+### Detailed earth models
+
+Ten large models are built in the app from a few settings: salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms and a subduction margin.
+
+![A rift model shown by rock type, with the gallery and its settings](docs/v10/detailed-earths.png)
+
+- Every cell has Vp, Vs, density and a **rock type**, from lithology and burial depth.
+- Change structure, fault slip, sand, texture, water depth and fluids, or ask for **Another like this**.
+- Choose a 2D line or a 3D volume, up to 1,921 columns or 241 × 181 traces.
+- **Use and shoot** builds the earth, makes its image and records a wave-equation shot.
+
+The properties follow general rock-physics trends. They are not measurements of a real field.
 
 ### Start, click, connect
 

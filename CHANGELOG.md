@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.1.0 — Ten detailed earth models
+
+- **Ten detailed earth models**, in **Earth → Detailed earth models** and in **New model**: salt sheets and minibasins, salt walls under chalk, growth-fault delta, deep-water channels, carbonate platform, rift, thrust belt, volcanic margin, prograding shelf, subduction margin.
+- They are built as fine grids, so salt overhangs, thrusts repeat beds and channels cut older rock. Every cell has Vp, Vs, density and a rock type.
+- Set the structure, fault slip, sand, texture, water depth and fluids, as a 2D line or a 3D volume. **Another like this** makes a new one with the same style.
+- **Use and shoot** builds the earth, its image and a wave-equation shot in one step.
+- Click the earth model to read the rock at any point. Projects and links rebuild the same model.
+
 ## v15.0.0 — One workspace
 
 - **One workspace.** The earth, the shots, the seismic and the 3D model stand together in four views, with the wave video over the earth model.
