@@ -7,11 +7,11 @@ const HEAD='#version 300 es\nprecision highp float;precision highp int;precision
 const shaders={
  mesh:[`in vec3 aP;in vec3 aN;in vec2 aV;uniform mat4 uM;uniform vec3 uS;out vec3 vP;out vec3 vN;out vec2 vV;
 void main(){vP=aP;vN=aN/uS;vV=aV;gl_Position=uM*vec4(aP,1.);}`,
- `in vec3 vP;in vec3 vN;in vec2 vV;uniform int uMode;uniform vec4 uColor;uniform sampler2D uTex,uLut;uniform float uGain;uniform vec3 uEye,uLight,uLo,uHi,uS;uniform vec4 uMapU,uMapV;uniform vec3 uCutA,uCutB;uniform float uLines,uAlpha,uMatte;uniform bool uCut,uFlat;out vec4 o;
+ `in vec3 vP;in vec3 vN;in vec2 vV;uniform int uMode;uniform vec4 uColor;uniform sampler2D uTex,uLut;uniform float uGain;uniform vec3 uEye,uLight,uLo,uHi,uS;uniform vec4 uMapU,uMapV;uniform vec3 uCutA,uCutB;uniform float uLines,uAlpha,uMatte;uniform int uCut;uniform bool uFlat;out vec4 o;
 void main(){
  if(vV.y>.5)discard;
  if(any(lessThan(vP,uLo))||any(greaterThan(vP,uHi)))discard;
- if(uCut&&all(greaterThan(vP,uCutA))&&all(lessThan(vP,uCutB)))discard;
+ if(uCut>0&&(all(greaterThan(vP,uCutA))&&all(lessThan(vP,uCutB)))==(uCut==1))discard;
  vec3 c=uColor.rgb;
  if(uMode==1)c=texture(uTex,vec2(dot(vec4(vP,1.),uMapU),dot(vec4(vP,1.),uMapV))).rgb;
  else if(uMode==3){float v=texture(uTex,vec2(dot(vec4(vP,1.),uMapU),dot(vec4(vP,1.),uMapV))).r*uGain;c=texture(uLut,vec2((clamp(v,-1.,1.)*.5+.5)*.996+.002,.5)).rgb;}
@@ -147,7 +147,7 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
   const mesh=it=>{
    const {p,u}=programs.mesh;gl.useProgram(p);gl.uniformMatrix4fv(u.uM,false,m32(M));gl.uniform3fv(u.uS,cam.S);gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uLight,light);gl.uniform3fv(u.uLo,it.lo||box.lo.map((v,i)=>v-1e-3*(box.hi[i]-v)-1e-6));gl.uniform3fv(u.uHi,it.hi||box.hi.map((v,i)=>v+1e-3*(v-box.lo[i])+1e-6));
    const byValue=!!it.image?.values;if(byValue){const t=table(it.lut);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,t);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(u.uGain,it.gain??1)}gl.uniform1i(u.uLut,byValue?3:0);gl.uniform1i(u.uMode,byValue?3:it.map?1:it.tex?2:0);gl.uniform4fv(u.uColor,[...(it.color||[.7,.7,.7]),1]);if(it.map){gl.uniform4fv(u.uMapU,it.map[0]);gl.uniform4fv(u.uMapV,it.map[1])}if(it.tex){gl.bindTexture(gl.TEXTURE_2D,it.tex)}gl.uniform1i(u.uTex,0);
-   gl.uniform1f(u.uLines,it.contour||0);gl.uniform1f(u.uAlpha,it.alpha);gl.uniform1i(u.uFlat,it.flat?1:0);gl.uniform1f(u.uMatte,it.matte?1:0);gl.uniform1i(u.uCut,it.cut?1:0);if(it.cut){gl.uniform3fv(u.uCutA,it.cut[0]);gl.uniform3fv(u.uCutB,it.cut[1])}
+   gl.uniform1f(u.uLines,it.contour||0);gl.uniform1f(u.uAlpha,it.alpha);gl.uniform1i(u.uFlat,it.flat?1:0);gl.uniform1f(u.uMatte,it.matte?1:0);gl.uniform1i(u.uCut,it.cut?it.within?2:1:0);if(it.cut){gl.uniform3fv(u.uCutA,it.cut[0]);gl.uniform3fv(u.uCutB,it.cut[1])}
    gl.bindVertexArray(it.vao);if(it.lift){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(it.lift,it.lift)}
    if(it.alpha<1&&it.closed){gl.enable(gl.CULL_FACE);for(const f of [gl.FRONT,gl.BACK]){gl.cullFace(f);gl.drawElements(gl.TRIANGLES,it.count,gl.UNSIGNED_INT,0)}gl.disable(gl.CULL_FACE)}else gl.drawElements(gl.TRIANGLES,it.count,gl.UNSIGNED_INT,0);gl.disable(gl.POLYGON_OFFSET_FILL);
   };

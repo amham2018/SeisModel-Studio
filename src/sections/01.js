@@ -616,6 +616,7 @@ function studioEventPreview(c,mode,x,y,o,s,arr){
 @@SEIS_INCLUDE:src/scene-file.js@@
 @@SEIS_INCLUDE:src/earth-maps.js@@
 @@SEIS_INCLUDE:src/earth-tools.js@@
+@@SEIS_INCLUDE:src/earth-bodies.js@@
 @@SEIS_INCLUDE:src/earth-scene.js@@
 // Interpolated samples of the section on display. Gain, polarity and palette only recolour them.
 let sectionField=null;

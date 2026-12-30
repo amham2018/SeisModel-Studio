@@ -1,5 +1,14 @@
 # Changelog
 
+## v15.9.0 — Rocks as bodies in 3D
+
+- Detailed earths show their rocks as bodies in the 3D view: salt, gas and oil sands, channels, reefs, hydrate, gas chimneys, basalt and more. Each has its own switch.
+- The bodies stand in the open corner of the block, in front of the sections, or alone.
+- The seabed of a detailed earth can be shown as a surface, with depth contours.
+- After building a detailed earth the gain is set so that the beds can be seen beside salt and seabed, and the default noise is lower.
+- 3D earths start with the trace by trace method, which takes seconds. A migrated 3D image stays a choice.
+- When a section cannot be made, the library says why at once.
+
 ## v15.8.0 — Figures for papers
 
 - Figure for a paper: earth properties, sections, shots, images, 4D changes and the 3D view side by side, at the width of a journal column or a slide.

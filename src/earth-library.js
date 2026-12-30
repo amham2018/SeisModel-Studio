@@ -31,21 +31,23 @@ function words(){
 }
 const fields={elShape:'shape',elDetail:'detail',elSeed:'seed',elStructure:'structure',elFaults:'faults',elSand:'sand',elTexture:'texture',elWater:'water',elGas:'gas'};
 function show(){for(const [i,k] of Object.entries(fields)){const n=$(i);if(n.type==='checkbox')n.checked=q[k];else n.value=k==='water'?q.water??E.recipes[q.name].water:q[k];const o=$(i+'At');if(o)o.textContent=k==='water'?n.value+' m':Math.round(n.value*100)+' %'}words()}
-function read(){for(const [i,k] of Object.entries(fields)){const n=$(i);q[k]=n.type==='checkbox'?n.checked:['shape','detail'].includes(k)?n.value:Number(n.value)}show()}
+function read(){if($('elShape').value!==q.shape)$('elSection').value=$('elShape').value==='volume'?'convolution':'psf';for(const [i,k] of Object.entries(fields)){const n=$(i);q[k]=n.type==='checkbox'?n.checked:['shape','detail'].includes(k)?n.value:Number(n.value)}show()}
 function pick(name){if(name!==q.name){q.name=name;q.water=null}show();preview()}
 for(const name of E.ids){const b=document.createElement('button'),cv=document.createElement('canvas'),t=document.createElement('b');b.type='button';b.dataset.name=name;cv.width=240;cv.height=112;cv.setAttribute('aria-hidden','true');t.textContent=E.recipes[name].name;b.append(cv,t);b.onclick=()=>pick(name);$('elCards').append(b)}
 async function picture(cv,name){if(cv.dataset.done)return;const g=await E.make(E.idOf(name),{size:[160,1,75,75,E.recipes[name].H/90]});put(cv,image(g,'Vp').im,0,0,cv.width,cv.height);cv.dataset.done=1}
 let painting=false;async function pictures(){if(painting)return;painting=true;for(const b of $('elCards').children){await rest(4);await picture(b.firstChild,b.dataset.name)}painting=false}
 const say=(t,bad)=>{$('elNote').textContent=t;$('elNote').classList.toggle('skBad',!!bad)};
-const idle=async()=>{for(let i=0;i<4000&&(busy||liveDirty||!D);i++)await rest(50)};
+const idle=async()=>{for(let i=0;i<4000&&(busy||liveDirty||!D);i++){await rest(50);if(!busy&&i>40&&/^Error/.test($('status').textContent))return}};
+// Salt and the seabed are far stronger than the beds. The gain is set so that the beds can be seen.
+function level(){const a=D.arr,few=[],hop=Math.max(1,Math.floor(a.length/60000)),n=$('gain');for(let i=0;i<a.length;i+=hop)if(a[i])few.push(Math.abs(a[i]));few.sort((p,q)=>p-q);const v=few[Math.floor(.97*few.length)],most=Number(n.max);if(!v)return;const g=Math.min(most,Math.max(1,D.peak/(v*2)));n.value=g.toFixed(1);n.dispatchEvent(new Event('input',{bubbles:true}))}
 // Builds the grid and makes it the project's earth.
 async function build(name,own={},shoot=false){
  if(working||busy)throw Error('Wait until the present calculation is ready, or press Stop.');working=true;const key=E.idOf(name,own),rec=E.recipes[name],status=$('status');
  try{
   if(regionalWorkspaceActive){$('chooseInspired').click();await rest(200);await idle()}
   const grid=await readBenchmarkGrid(key,p=>{const t='Building '+rec.name+', '+Math.round(p*100)+' %';say(t);status.textContent=t});
-  $('freq').value=rec.freq;if(own.section&&$('modelMethod').value!==own.section){$('modelMethod').value=own.section;$('modelMethod').dispatchEvent(new Event('change',{bubbles:true}))}
-  studioUseGrid(grid);await rest(50);say('Making the seismic…');await idle();if(D?.c.importGrid!==grid)throw Error(status.textContent||'The model was not built.');say('');status.textContent=rec.name+' is ready. Click the earth model to see the rock at any point.';
+  $('freq').value=rec.freq;if($('noise').value===$('noise').defaultValue)$('noise').value=1;if(own.section&&$('modelMethod').value!==own.section){$('modelMethod').value=own.section;$('modelMethod').dispatchEvent(new Event('change',{bubbles:true}))}
+  studioUseGrid(grid);await rest(50);say('Making the seismic…');await idle();if(D?.c.importGrid!==grid)throw Error(status.textContent||'The model was not built.');level();say('');status.textContent=rec.name+' is ready. Click the earth model to see the rock at any point.';
   if(shoot){studioWaves.change('line');studioWaves.open();const set=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new Event('change',{bubbles:true}))};set('waveMode','shot');set('waveFreq',Math.round(rec.freq*(await navigator.gpu?.requestAdapter().catch(()=>null)?.5:.4)));set('waveRecord',Math.min(12,Math.ceil(rec.H/1000*.85*2)/2));set('waveX',Math.round(rec.shot*E.L));await rest(60);$('waveRun').click()}
   return true;
  }finally{working=false}
@@ -56,6 +58,6 @@ $('elForm').addEventListener('input',e=>{if(!fields[e.target.id]&&e.target.id!==
 for(const k in looks){const b=document.createElement('button');b.type='button';b.textContent=k;b.setAttribute('aria-pressed',String(k===look));b.onclick=()=>{look=k;for(const o of $('elLooks').children)o.setAttribute('aria-pressed',String(o===b));draw()};$('elLooks').append(b)}
 $('elView').addEventListener('pointermove',e=>{const g=seen;if(!g)return;const cv=$('elView'),u=(e.offsetX-58)/(cv.clientWidth-132),v=(e.offsetY-10)/(cv.clientHeight-46);if(u<0||u>=1||v<0||v>=1){$('elRead').textContent='';return}const i=Math.floor(u*g.nx)*g.nz+Math.floor(v*g.nz);$('elRead').textContent=E.rocks[g.rocks[i]]+', '+Math.round(v*(g.nz-1)*g.dz)+' m deep: Vp '+Math.round(g.values[i])+' m/s, Vs '+Math.round(g.vsValues[i])+' m/s, density '+g.rhoValues[i].toFixed(2)+' g/cm³'});
 new ResizeObserver(draw).observe($('elView'));box.addEventListener('keydown',e=>{if(e.target.matches('input,select'))e.stopPropagation()});
-function open(key){const own=E.parse(key||researchGrid?.benchmarkId);if(own)Object.assign(q,own);show();if(!box.open)box.showModal();say('');preview();pictures()}
-return {open,build,picture,image,shade,get settings(){return id()}};
+function open(key){const own=E.parse(key||researchGrid?.benchmarkId);if(own)Object.assign(q,own);show();if(q.shape==='volume'&&$('elSection').value==='psf')$('elSection').value='convolution';if(!box.open)box.showModal();say('');preview();pictures()}
+return {open,build,picture,image,shade,color:i=>rgb[i].map(v=>v/255),get settings(){return id()}};
 })();

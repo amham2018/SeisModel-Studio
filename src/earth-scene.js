@@ -182,7 +182,7 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
  // Beds and bodies from the columns.
  function shapes(){
   if(!cols||!src)return;const {c}=src,{gx,gy,X,Y,raw,clock:tick}=cols,n=gx*gy,count=Math.max(0,...raw.map(r=>r.bounds.length));groups=[];const live2=new Set(),mark=[c.structure,count,c.geoHistory||'',c.importGrid?.name||''].join();if(mark!==kindOf){kindOf=mark;hidden=new Set();sorted=false}const strength=[];
-  if(c.importGrid)cubes(live2);else for(let k=0;k<count;k++){
+  if(c.importGrid)(c.importGrid.rocks?rocky:cubes)(live2);else for(let k=0;k<count;k++){
    const z=new Float32Array(n),gone=new Float32Array(n);let mid=0,m=0;for(let i=0;i<n;i++){const b=raw[i].bounds,t=tick[i];z[i]=b[k]===undefined?NaN:Math.min(V.bottom,t.to(b[k]));gone[i]=k&&b[k]-b[k-1]<.6||b[k]>=(c.maxDepth||1e9)-1e-3?1:0;}
    // The rock below the bed, where the bed is present.
    for(let i=0;i<n&&m<9;i+=Math.max(1,Math.floor(n/40))){const b=raw[i].bounds;if(b[k]===undefined||gone[i])continue;mid+=earthMaterial(c,{...raw[i],bodies:[],history:null},b[k]+Math.max(.1,((b[k+1]??c.maxDepth)-b[k])/2))[0];m++}strength.push(m?mid/m:NaN);
@@ -212,6 +212,17 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
    if(cols.full)spread(f,gx,gy,nz);shape(id,g.name,f,nz,z0,dz,.38,g.v/g.w,live2,{lo:g.lo,hi:g.hi,size:g.w/(gx*gy)*V.Lx*(V.line?1:V.y1-V.y0)})});
  }
  // A grid has no beds: its fast rock, such as salt, is drawn as a body.
+ // A detailed earth knows the rock of every cell. Its bodies are made once, in the background.
+ function rocky(live2){
+  const {c}=src,g=c.importGrid,job=studioRockBodies.build(g),{gx,gy,X,Y,clock:tick}=cols,col=(x,y)=>lim(Math.round(y/Math.max(1,g.ny-1)*(gy-1)),0,gy-1)*gx+lim(Math.round(x/(g.nx-1)*(gx-1)),0,gx-1);
+  if(!job.ready){const id=run;job.done.then(()=>{if(id===run&&src?.c===c&&cols)shapes()}).catch(e=>note(e.message));return}
+  const seabed=new Float32Array(gx*gy),none=new Float32Array(gx*gy);let wet=0;for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const x=Math.round(i/(gx-1)*(g.nx-1)),y=g.ny>1?Math.round(j/(gy-1)*(g.ny-1)):0,o=(y*g.nx+x)*g.nz;let k=0;while(k<g.nz&&g.rocks[o+k]===0)k++;if(k)wet++;seabed[j*gx+i]=k}
+  if(wet>gx*gy*.02){for(let t=0;t<2;t++)spread(seabed,gx,gy,1);for(let i=0;i<seabed.length;i++)seabed[i]=tick[i].to(Math.max(0,(seabed[i]-.5)*g.dz));const s=studioScene.surface(gx,gy,X,Y,seabed,null,none);if(s.index.length){if(!known.has(g))hidden.add('bed0');groups.push({id:'bed0',name:'Seabed',color:[.45,.55,.6],type:'bed',v:1700,z:seabed,gone:none});live2.add('bed0');scene.set('bed0',{kind:'mesh',...s,color:[.45,.55,.6],open:1,contour:S.contour?nice(V.bottom,25):0,alpha:S.alpha,show:visible(groups.at(-1)),at:[V.Lx/2,(V.y0+V.y1)/2,seabed[seabed.length>>1]]})}}
+  for(const s of job.list){const color=studioEarthLibrary.color(s.rock);if(!known.has(g)&&s.name==='Sand'&&s.share>.12)hidden.add(s.id);groups.push({id:s.id,name:s.name,color,type:'body',rock:true,v:c.importGrid.values[0]});live2.add(s.id);
+   scene.set(s.id,{kind:'mesh',data:studioRockBodies.place(s,x=>x/(g.nx-1)*V.Lx,y=>V.line?V.y0+lim(y,0,1)*(V.y1-V.y0):V.y0+y/(g.ny-1)*(V.y1-V.y0),(x,y,z)=>tick[col(x,y)].to(lim(z,0,g.nz-1)*g.dz)),index:s.index,color,closed:true,open:1,within:S.block,alpha:1,show:visible(groups.at(-1))})}
+  known.add(g);
+ }
+ const visible=g=>!hidden.has(g.id)&&(S.block?!!g.rock&&S.bodies&&!!cutBox():S[g.type==='bed'?'layers':'bodies']);
  function cubes(live2){
   const {c}=src,g=c.importGrid,{gx,gy,raw,clock:tick}=cols,nz=64,dz=V.bottom/nz,f=new Float32Array(gx*gy*nz),all=[];for(let n=0;n<gx*gy;n++)for(let k=0;k<nz;k++){const v=earthProperty('velocity',c,raw[n],tick[n].from((k+.5)*dz));f[n*nz+k]=v;if(!(n%7))all.push(v)}
   all.sort((a,b)=>a-b);const q=t=>all[Math.floor(t*(all.length-1))];let level=4300,share=all.filter(v=>v>level).length/all.length;if(share<.001||share>.4){level=q(.93);share=.07}const top=q(1);if(!(top>level))return;
@@ -404,10 +415,10 @@ function create({name='main',title='3D view',live=false,move=()=>{},pick=()=>{},
   tree.replaceChildren(el('h4',{},'Sections'),part('il',V?.line?'Line':'Inline',planes,tones.il),part('xl','Crossline',planes,tones.xl),part('z',V?.time?'Time slice':'Depth slice',planes,tones.z),
    ...(S.volume?[el('h4',{},'Volume'),...(fill()==='seismic'||fill()==='blend'?[slideRow('Strongest','thin',volume)]:[slideRow('From','from',volume),slideRow('To','to',volume)]),slideRow('Density','dense',volume),check('Only inside a box',()=>!!S.box,v=>{S.box=v?[.2,.8,.2,.8,.1,.9]:null;if(v&&V.line)S.box=[.2,.8,0,1,.1,.9];volume();note(v?'Pull the round handles to change the box.':hints)})]:[]),
    ...tools3.rows(check),...(maps3?.rows({check,pickRow,slideRow})||[]),
-   ...(S.block?[el('h4',{},'Block'),pickRow('Outside','out',{same:'As the sections',...fills},()=>{block();scene.draw()}),...(groups.length?[el('label',{className:'f one'},(()=>{const b=el('button',{type:'button',textContent:'Show the beds instead'});b.onclick=()=>{S.block=false;save();block();showing();fillTree(true);sync()};return b})())]:[])]:[]),...(S.block?[]:some('bed','layers','Beds')),...(S.block?[]:some('body','bodies','Bodies')),...(groups.length&&!S.block?[pickRow('Colour','surf',surfaces,shapes),slideRow('Bed opacity','alpha',()=>{for(const g of groups)if(g.type==='bed')scene.patch(g.id,{alpha:Math.max(.05,S.alpha)})}),part('contour','Contours',()=>{for(const g of groups)if(g.type==='bed')scene.patch(g.id,{contour:S.contour?nice(V.bottom,25):0})})]:[]),
+   ...(S.block?[el('h4',{},'Block'),pickRow('Outside','out',{same:'As the sections',...fills},()=>{block();scene.draw()}),...(groups.length?[el('label',{className:'f one'},(()=>{const b=el('button',{type:'button',textContent:groups.some(g=>g.rock)?'Show the bodies alone':'Show the beds instead'});b.onclick=()=>{S.block=false;save();block();showing();fillTree(true);sync()};return b})())]:[])]:[]),...(S.block?[]:some('bed','layers','Beds')),...(S.block&&!groups.some(g=>g.rock)?[]:some('body','bodies',S.block?'Bodies in the corner':'Bodies')),...(groups.length&&!S.block?[pickRow('Colour','surf',surfaces,shapes),slideRow('Bed opacity','alpha',()=>{for(const g of groups)if(g.type==='bed')scene.patch(g.id,{alpha:Math.max(.05,S.alpha)})}),part('contour','Contours',()=>{for(const g of groups)if(g.type==='bed')scene.patch(g.id,{contour:S.contour?nice(V.bottom,25):0})})]:[]),
    el('h4',{},'Other'),...(live?[part('wells','Wells',wells),...(window.studioWells?.list.length?[pickRow('Well colour','wellTone',{well:'Each its own',rock:'By rock'},wells)]:[]),part('survey','Shots and receivers',wells)]:[]),part('axes','Axes and grid',()=>{oct='';scene.draw()}),part('flat','Parallel lines',()=>{scene.view.flat=S.flat;scene.draw()}),slideRow('Light','light',()=>{scene.view.light=S.light;scene.draw()},-1));
  }
- const marks=()=>{for(const n of tree.querySelectorAll('input[type=checkbox]'))if(n.read)n.checked=n.read()},showing=()=>{for(const g of groups)scene.patch(g.id,{show:!S.block&&S[g.type==='bed'?'layers':'bodies']&&!hidden.has(g.id)});scene.draw()};
+ const marks=()=>{for(const n of tree.querySelectorAll('input[type=checkbox]'))if(n.read)n.checked=n.read()},showing=()=>{for(const g of groups)scene.patch(g.id,{show:visible(g),...(g.rock?{within:S.block}:{})});scene.draw()};
 
  /* Data in, and changes of the colours */
  let looked='';

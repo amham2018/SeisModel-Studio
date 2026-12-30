@@ -1,4 +1,4 @@
-# SeisModel Studio 15.8.0
+# SeisModel Studio 15.9.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -91,6 +91,12 @@ One press takes an earth to its finished seismic: shots with the wave equation, 
 - The table gives signal to noise in the shots and in the image, and how closely the image matches the ideal section. Save it as CSV.
 - **Save the data of every run** writes a ZIP file with shots and images in SEG-Y, the figure and the settings.
 - Open it with **Results → Earth to image**.
+
+### Rocks as bodies in 3D
+
+A detailed earth knows the rock of every cell, and the 3D view shows each rock as a body: salt, gas and oil sands, channels, reefs, hydrate, gas chimneys, basalt. They stand in the open corner in front of the sections, or alone. Each can be switched on and off.
+
+![Salt sheets and a gas sand below them in the open corner of a 3D earth](docs/v10/earth-bodies.png)
 
 ### Figures for papers
 
