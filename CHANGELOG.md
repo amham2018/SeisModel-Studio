@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.36.1 — Shots that fit
+
+- Wave equation, 2D: the first frequency and record length now suit the model, so a shot on a regional line runs at once.
+- A shot that is too large offers the highest frequency that fits, as a button.
+- A line that is too long for elastic waves says so.
+
 ## v15.36.0 — Start page
 
 - Start page: six examples that run with one click, ways to begin, and your recent projects. It opens with the program, and a tick turns that off. **File → Start page** brings it back.

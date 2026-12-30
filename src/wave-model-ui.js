@@ -111,7 +111,20 @@
    const seconds=onGPU()?p.cells*p.nt*s.runs*rate[kind(p)]/rate.acoustic/gpuSpeed+.5:p.cells*p.nt*s.runs*rate[kind(p)]*1e-9/threads(s);
    $('wavePlanText').textContent='Grid '+p.nx+' × '+p.nz+' at '+fmt(p.h)+' m / '+fmt(p.points,2)+' points per shortest wavelength / '+(p.elastic?'Elastic / '+(soft?'shear at least '+soft+' m/s / ':''):'')+(p.lossy?'Attenuation / ':'')+(anisotropic(s.c)?s.c.anisoMode+' / ':'')+p.nt+' steps of '+fmt(p.dt*1000)+' ms'+(s.zero?'':layoutText(s))+(s.point?' / '+s.point.fades.length+' runs per shot for the point source':'')+' / About '+(seconds<90?Math.max(1,Math.round(seconds))+' s':Math.round(seconds/60)+' min')+(onGPU()?' on the GPU':'');
    $('waveRun').disabled=false;status('');
-  }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;status(e.message,true);}
+  }catch(e){$('wavePlanText').textContent='';$('waveRun').disabled=true;const none=tooBig(e)&&!allowed();status(none?'This line is too long for '+(elasticOn()?'elastic waves':'the wave equation')+' at any useful frequency. '+(elasticOn()?'Choose acoustic waves, or r':'R')+'educe the length of the line.':e.message,true);if(!none)offer(e);}
+ }
+ // The highest peak frequency that the size limits allow, or 0. The settings stay as they are.
+ const tooBig=e=>/million cells exceeds|run is too large/.test(e.message);
+ function allowed(){
+  const box=$('waveFreq'),kept=box.value,works=f=>{box.value=f;try{settings();return true}catch(e){if(!tooBig(e))throw e;return false}};
+  try{let f=Math.floor(Number(kept));while(f>1&&!works(f))f-=f>20?2:1;return f>1?f:0}catch{return 0}finally{box.value=kept}
+ }
+ function offer(e){if(!tooBig(e))return;const f=allowed();if(!f)return;const b=document.createElement('button');b.type='button';b.id='waveFit';b.textContent='Use '+f+' Hz';b.onclick=()=>{$('waveFreq').value=f;describe();status('Peak frequency set to '+f+' Hz, the highest that fits this model.')};$('waveStatus').append(document.createElement('br'),b)}
+ // Until a frequency is typed, it follows the size of the model.
+ function suit(){
+  if(typed||!studioModelCurrent()||running())return;$('waveFreq').value=15;
+  try{settings()}catch(e){const f=tooBig(e)&&allowed();if(f)$('waveFreq').value=f}
+  describe();if($('waveFreq').value!=='15'&&!$('waveStatus').hasAttribute('data-error'))status('Peak frequency set to '+$('waveFreq').value+' Hz, the highest that fits this model.');
  }
  // Settings that fit the model. They return to defaults when the size of the survey changes.
  const sizeOf=c=>[c.nx,c.ny,c.dx,c.il,c.step].join();
@@ -356,20 +369,23 @@ const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  function reset(c){
   const {width}=extents(c);$('waveLine').value=c.il+Math.floor(c.ny/2)*c.step;$('waveLine').min=c.il;$('waveLine').max=c.il+(c.ny-1)*c.step;$('waveLineBox').hidden=c.ny<2;
   $('waveX').value=Math.round(width/2/c.dx)*c.dx;$('waveX').max=width;
+  // A regional line needs a record that reaches its deep layers.
+  if(c.regional&&!timed)$('waveRecord').value=Math.min(8,Math.max(3,Math.ceil(extents(c).depth/1450)));else if(!timed&&regional)$('waveRecord').value=3;regional=!!c.regional;
   // Layout defaults that fit this survey.
   $('waveGroup').value=fmt(Math.min(c.dx,width/8),6);$('waveChannels').value=Math.max(1,Math.min(96,Math.floor(width/3/$('waveGroup').value)));$('waveNear').value=fmt(Math.min(100,width/20),3);$('waveNodeStep').value=fmt(Math.max(c.dx,Math.round(width/10/c.dx)*c.dx),6);$('waveNodes').value=Math.floor(width/$('waveNodeStep').value+1e-9)+1;$('waveTable').value='';if($('waveSpread').value==='table')$('waveSpread').value='fixed';
  }
- let seen=null,sized='',before='fixed',typed=false,filmed=0;
- function open(){if(!lab.open)lab.showModal();if(!running())adopt(true);probe();mode();paint();if(result&&!running()&&Number($('waveFrame').max)&&waveMotion())play(true);}
+ let timed=false,regional=false,seen=null,sized='',before='fixed',typed=false,filmed=0;
+ function open(){if(!lab.open)lab.showModal();if(!running())adopt(true);probe();mode();suit();paint();if(result&&!running()&&Number($('waveFrame').max)&&waveMotion())play(true);}
  $('wsWave').addEventListener('click',open);
  $('waveClose').onclick=()=>lab.close();
  lab.addEventListener('close',()=>play(false));
  $('waveForm').onsubmit=e=>{e.preventDefault();run();};
  $('waveForm').addEventListener('input',e=>{e.stopPropagation();if(['waveMode','wavePhysics','waveShape','waveQ','waveSpread'].includes(e.target.id))mode();else describe();
   // Elastic grids are fine. A lower frequency keeps the first run short, unless one was typed.
-  if(e.target.id==='waveFreq')typed=true;
-  if(['waveMode','wavePhysics','waveShape'].includes(e.target.id)&&!typed&&studioModelCurrent()&&!running()&&$('waveMode').value==='shot'){
-   $('waveFreq').value=15;if(elasticOn())for(const q of [15,12,10,8,6,5]){$('waveFreq').value=q;try{const s=settings(),p=s.plan;if((onGPU()?p.cells*p.nt*s.runs*rate[kind(p)]/rate.acoustic/gpuSpeed:p.cells*p.nt*s.runs*rate[kind(p)]*1e-9/threads(s))<60)break;}catch{}}
+  if(e.target.id==='waveFreq')typed=true;if(e.target.id==='waveRecord')timed=true;
+  if(['waveMode','wavePhysics','waveShape'].includes(e.target.id)&&!typed&&studioModelCurrent()&&!running()&&!(elasticOn()&&$('waveMode').value==='shot'))suit();
+  else if(['waveMode','wavePhysics','waveShape'].includes(e.target.id)&&!typed&&studioModelCurrent()&&!running()){
+   $('waveFreq').value=15;for(const q of [15,12,10,8,6,5,4,3]){$('waveFreq').value=q;try{const s=settings(),p=s.plan;if((onGPU()?p.cells*p.nt*s.runs*rate[kind(p)]/rate.acoustic/gpuSpeed:p.cells*p.nt*s.runs*rate[kind(p)]*1e-9/threads(s))<60)break;}catch{}}
    describe();if($('waveFreq').value!=='15'&&!$('waveStatus').hasAttribute('data-error'))status('Peak frequency set to '+$('waveFreq').value+' Hz to keep the run short.');
   }});
  $('waveForm').addEventListener('change',e=>e.stopPropagation());
