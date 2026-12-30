@@ -45,6 +45,7 @@ const menus={
  View:[
   'Layout',plane('quad','Four views','quad'),plane('trio','3D and sections','trio'),plane('space','3D only','space'),plane('split','Side by side','split'),plane('stack','Stacked','stack'),plane('seismic','Seismic only','seismic'),plane('earth','Earth only','earth'),
   'Panels',['Project tree','pane',treePane,treeShown],['Settings','gear',settingsPane,settingsShown],['Display settings','display',()=>displayPanel(),()=>displayShown()],['Focus mode','focus',press('bFocus')],['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],
+  'Design',...[['desk','Workspace','quad'],['original','Original','split'],['chain','Signal chain','flow'],['sheet','Single sheet','notes'],['block','Earth block','cube']].map(([k,t,ic])=>[t,ic,()=>changeDesign(k),()=>designs.now===k]),
   'Sections',['Move features','move',()=>choose(tool==='move'?'select':'move'),()=>tool==='move'],['Fit views','fit',fit],['Wiggle traces','wiggle',press('toggleWiggle'),toggled('toggleWiggle')],['Velocity overlay','earth',press('seisVpOverlay'),()=>by('seisVpOverlay').checked],['Reference grid','all',press('surveyGrid'),()=>by('surveyGrid').checked]],
  Help:[
   'Learn',['Help','help',press('studioHelpTab')],['All commands','all',press('wsCommands')],['A tour','help',()=>open('https://amham2018.github.io/SeisModel-Studio/tour.html','_blank','noopener')],

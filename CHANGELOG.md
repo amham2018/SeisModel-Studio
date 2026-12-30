@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.58.0 — Five designs
+
+- **File → Preferences** has five designs of the main window, each with a small drawing: **Workspace**, **Original**, **Signal chain**, **Single sheet** and **Earth block**. They are also under View. One click changes the window. The model, the settings and open work stay.
+- **Original** has a ribbon with one tab for each menu. **Signal chain** shows the steps from earth to record as pictures of your model. **Single sheet** puts seismic, well and velocity on one sheet. **Earth block** shows the model as a solid that you turn and cut.
+- Every function is in every design, the new ones too. Windows and pages of settings take the place of the step and give it back when they close.
+- Earth block and the steps list the rocks of a detailed earth, and a click shows one in 3D.
+- Each design keeps its own layout and colours, and your choice opens again next time.
+
 ## v15.57.0 — Inversion on land
 
 - **Full-waveform inversion** works on hilly land. Air and loose ground above the hills are filled with the rock below, so the shots stand on rock.

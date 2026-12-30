@@ -1,4 +1,4 @@
-# SeisModel Studio 15.57.0
+# SeisModel Studio 15.58.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -773,6 +773,11 @@ Created by Ameur Hamdane · All rights reserved
 ## Developer build and validation
 
 Edit the ordered source fragments under `src/`, then run `node scripts/build.mjs` (Node 22). CI verifies byte equality using `node scripts/build.mjs --check`. See [architecture and release gates](history/PHASE4-ARCHITECTURE.md), [release notes](history/RELEASE-v4.5.md), and [CI results](history/CI-RESULTS.md).
+
+
+### Design of the main window
+
+**File → Preferences** offers five designs over the same model and functions: Workspace, Original (a ribbon), Signal chain (the steps as pictures), Single sheet, and Earth block (the model as a solid). Each one keeps its own layout and colours. A window narrower than 950 pixels always has the Workspace.
 
 ## Run
 

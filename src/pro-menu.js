@@ -28,6 +28,8 @@ menu.addEventListener('toggle',e=>{if(e.newState==='closed'){closeSub();menuItem
 menu.addEventListener('contextmenu',e=>e.preventDefault());
 // The strip above a main section, or the same settings above its preview in a window.
 function viewSettings(cv){
+ // The earth block takes its colours from the sections.
+ if(cv.id==='dsCanvas'){showBlock('sections');cv=blockAt.show==='seismic'?seismic:earth}
  if(cv.matches('.pro-preview-plot'))return studioDisplays.settings(cv);
  const n=strips[cv===earth?1:0];if(paired())foldDisplay(true);else{n.open=true;states()}n.scrollIntoView({block:'nearest'});n.querySelector('summary').focus({preventScroll:true});
 }

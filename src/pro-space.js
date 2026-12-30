@@ -10,7 +10,7 @@ const space=studioEarthScene.create({name:'main',title:'3D model',live:true,
  extras:()=>{if(!D)return {};const c=D.c,f=root.classList.contains('pro-log')?wellX():null,r=resultOn&&resultOf(resultOn);let marks=null;try{marks=r&&!r.kept&&r.state()==='current'?r.marks?.():null}catch{}return {well:f===null?null:[f*c.dx,clamp(num('iy')||0,c.ny-1)*c.dy],marks}}});
 const spaceFull=make('button',{type:'button',className:'space-full',title:'The 3D view alone, or beside the sections',innerHTML:icon('enlarge'),onclick:()=>layoutSpace(root.dataset.layout==='space'?'trio':'space')});spaceFull.setAttribute('aria-label','3D view alone');
 spaceBox.append(make('div',{className:'pro-head'},spaceTitle,spaceFull),space.host);one('#workspace>article').append(spaceBox);
-function layoutSpace(key='trio'){if(root.dataset.focus)by('bFocus').click();shell.layout(key);syncSpace()}
+function layoutSpace(key='trio'){if(root.dataset.focus)by('bFocus').click();if(designOn==='block'&&blockView==='block')showBlock('sections');shell.layout(key);syncSpace()}
 let spaceLine='';
 function syncSpace(){
  if(!inSpace()||!space.canvas.clientWidth)return;
@@ -23,11 +23,11 @@ function syncSpace(){
 }
 document.addEventListener('studio-draw',()=>{if(!inSpace())return;syncSpace();space.refresh()});
 document.addEventListener('studio-wells',()=>{if(inSpace())space.wells()});
-new MutationObserver(()=>requestAnimationFrame(syncSpace)).observe(root,{attributes:true,attributeFilter:['data-layout','data-focus']});new ResizeObserver(()=>syncSpace()).observe(space.host);
+new MutationObserver(()=>requestAnimationFrame(syncSpace)).observe(root,{attributes:true,attributeFilter:['data-layout','data-focus','data-design','data-block-view']});new ResizeObserver(()=>syncSpace()).observe(space.host);
 // The first visit opens with the 3D view, and so does the first 3D survey. A layout that is chosen by hand stays.
 document.addEventListener('seismodel-generated',()=>{
  if(!D||shell.narrow())return syncSpace();const wide=D.c.ny>1;
- if(!inSpace()&&(spaceAuto.first||wide&&spaceAuto.wide)&&studioScene.gpu()&&['split','stack'].includes(root.dataset.layout)&&!resultOn)layoutSpace('trio');
+ if(!inSpace()&&(spaceAuto.first||wide&&spaceAuto.wide)&&studioScene.gpu()&&['split','stack'].includes(root.dataset.layout)&&!resultOn&&!stepped())layoutSpace('trio');
  if(spaceAuto.first){spaceAuto.first=false;keepSpace()}syncSpace();
 });
 function flatLayout(){if(D?.c.ny>1&&spaceAuto.wide){spaceAuto.wide=false;keepSpace()}}

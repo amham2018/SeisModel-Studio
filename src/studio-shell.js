@@ -332,7 +332,7 @@ grip(inspector,'wsInspectorGrip','Resize inspector','width',e=>{
 });
 grip(explorer,'wsExplorerGrip','Resize explorer','rail',e=>e.clientX);
 const splitter=grip(article,'wsSplitGrip','Resize plots','ratio',e=>{
- const r=article.getBoundingClientRect();return 100*(root.dataset.inspectorSide==='middle'?(e.clientX-r.x-3)/(r.width-12-inspector.offsetWidth):root.dataset.layout==='stack'?(e.clientY-r.y-deck.offsetHeight)/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
+ const r=article.getBoundingClientRect();return 100*(root.dataset.inspectorSide==='middle'?(e.clientX-r.x-3)/(r.width-12-inspector.offsetWidth):root.dataset.layout==='stack'?(e.clientY-r.y-(root.dataset.design?0:deck.offsetHeight))/(r.height-deck.offsetHeight):(e.clientX-r.x)/r.width)
 });
 function layout(value,activate=true){
  if(!Object.hasOwn(layoutButtons,value))value='split';

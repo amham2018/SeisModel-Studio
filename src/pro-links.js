@@ -35,7 +35,8 @@ function showPoint(at,near){
 function hidePoint(){linkState.at=null;linkState.moved=false;pointCard.hidden=true;drawPoint()}
 function placeCard(){
  // The right side of the sections, or the first place where the card hides neither mark.
- const area=one('#workspace>article').getBoundingClientRect(),r=pointCard.getBoundingClientRect(),top=Math.max(6,Math.min(innerHeight-r.height-40,area.top+42)),marks=linkLayers.map(([,s])=>s.querySelector('circle')?.getBoundingClientRect()).filter(q=>q?.width);
+ const area=(designOn==='block'&&blockView==='block'?dsBlock:one('#workspace>article')).getBoundingClientRect(),r=pointCard.getBoundingClientRect(),top=Math.max(6,Math.min(innerHeight-r.height-40,area.top+42)),marks=linkLayers.map(([,s])=>s.querySelector('circle')?.getBoundingClientRect()).filter(q=>q?.width);
+ if(designOn==='block'&&blockAt.mark)marks.push(new DOMRect(blockAt.mark[0]+area.left,blockAt.mark[1]+area.top,1,1));
  const spots=[area.right-r.width-8,area.left+8,area.left+area.width/2-r.width/2,area.left+area.width*.72-r.width,area.left+area.width*.3],free=x=>marks.every(q=>q.right<x-14||q.left>x+r.width+14||q.bottom<top-14||q.top>top+r.height+14);
  studioWindows.place(pointCard,{left:Math.max(6,Math.min(innerWidth-r.width-6,spots.find(free)??spots[0]))+'px',top:top+'px'});
 }

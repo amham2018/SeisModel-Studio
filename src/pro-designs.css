@@ -1,0 +1,179 @@
+/* Other designs of the main window. The workspace is in pro-desk.css. */
+@layer design {
+/* Colours */
+:root[data-design=chain][data-theme=light]{--bg:#e7eaee!important;--bar:#e7eaee!important;--panel:#fff!important;--line:#dde2e8!important;--line2:#b8c1cc!important;--line3:#7a8696!important;--text:#16202e!important;--text2:#263243!important;--textStrong:#0c1420!important;--muted:#4f5d70!important;--accent:#16202e!important;--ws-hover:#dde2e9!important;--ws-tint:#fbeecb!important;--pro-head:#16202e!important;--pro-head-text:#e7eaee!important;--pro-icon:#f0c75e!important;--ds-mark:#e2a400}
+:root[data-design=chain][data-theme=dark]{--bg:#151b24!important;--bar:#151b24!important;--panel:#1c2430!important;--line:#2b3544!important;--line2:#425063!important;--line3:#7d8b9f!important;--text:#e4e9f0!important;--muted:#a3b0c1!important;--accent:#f0c75e!important;--ws-hover:#263141!important;--ws-tint:#4a3d18!important;--pro-head:#0d1219!important;--pro-icon:#8a7433!important;--ds-mark:#f0c75e}
+:root[data-design=sheet][data-theme=light]{--bg:#fff!important;--bar:#fff!important;--panel:#fff!important;--line:#111!important;--line2:#111!important;--line3:#555!important;--text:#111!important;--text2:#222!important;--textStrong:#000!important;--muted:#505050!important;--accent:#0b4fd6!important;--ws-hover:#eef2fb!important;--ws-tint:#dbe6fd!important;--pro-head:#111!important;--pro-head-text:#fff!important;--pro-icon:#a9c3f7!important;--ds-mark:#0b4fd6;--ws-radius:0px!important}
+:root[data-design=sheet][data-theme=dark]{--bg:#0e0e0e!important;--bar:#0e0e0e!important;--panel:#0e0e0e!important;--line:#8a8a8a!important;--line2:#8a8a8a!important;--line3:#b5b5b5!important;--text:#f2f2f2!important;--muted:#bdbdbd!important;--accent:#8db4ff!important;--ws-hover:#1c2436!important;--ws-tint:#20345f!important;--pro-head:#000!important;--pro-icon:#3a5fa8!important;--ds-mark:#8db4ff;--ws-radius:0px!important}
+:root[data-design=block][data-theme=dark]{--bg:#1b1e23!important;--bar:#1b1e23!important;--panel:#262a30!important;--seg:#2f343b!important;--line:#363b42!important;--line2:#4a5059!important;--line3:#868e99!important;--text:#e8eaed!important;--text2:#d5d9de!important;--muted:#aab1ba!important;--accent:#ff8a5c!important;--ws-input:#1b1e23!important;--ws-hover:#323740!important;--ws-tint:#4f3429!important;--pro-head:#121418!important;--pro-head-text:#e8eaed!important;--pro-icon:#85513b!important;--ds-mark:#ff8a5c}
+:root[data-design=block][data-theme=light]{--bg:#dcdfe3!important;--bar:#f3f4f6!important;--panel:#f3f4f6!important;--line:#d3d7dc!important;--line2:#b4bac2!important;--line3:#707882!important;--text:#1b1e23!important;--muted:#515861!important;--accent:#b2430f!important;--ws-hover:#e6e8ec!important;--ws-tint:#f8dccd!important;--pro-head:#1b1e23!important;--pro-head-text:#e8eaed!important;--pro-icon:#efb193!important;--ds-mark:#b2430f}
+
+/* Shared by the three designs */
+[data-design] :is(#proExplorer,.dk-menus,.dk-steps,.pro-mark){display:none!important}
+[data-design] .pro-title{background:var(--bar)!important;color:var(--text)!important}
+[data-design] .pro-title :focus-visible,[data-design] :is(#dsPanel,#dsChain,#dsSide,#dsBlock) :focus-visible{outline:2px solid var(--ds-mark)!important;outline-offset:1px!important}
+[data-design] .pro-name{font:650 14px/20px var(--font)!important;color:var(--text)!important}
+[data-design] .pro-title #wsName{margin-left:0!important}
+[data-design] .pro-quick button{color:var(--text)!important;--pro-icon:transparent!important}[data-design] .pro-quick button:hover:enabled{background:var(--ws-hover)!important}
+[data-design] .pro-title #bFind{background:none!important;border:0!important;border-bottom:1px solid var(--line3)!important;border-radius:0!important;color:var(--text)!important}
+[data-design] .pro-title #bFind:hover{background:var(--ws-hover)!important}
+[data-design] #wsExecution{display:flex!important;align-items:center!important;gap:8px!important;border:0!important;margin:0!important}
+[data-design] #wsExecution label.live-toggle{color:var(--text)!important;font:12px var(--font)!important;display:flex!important;align-items:center!important;gap:5px!important;margin:0!important;white-space:nowrap!important}
+[data-design] #wsExecution #run:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;height:31px!important;min-height:31px!important;padding:0 16px!important;border:0!important;border-radius:var(--ws-radius)!important;background:var(--accent)!important;color:var(--panel)!important;font:650 13px var(--font)!important;width:auto!important}
+[data-design] #wsExecution #run:hover{background:var(--ws-primary-hover)!important}
+[data-design] #wsExecution #run svg{width:11px!important;height:11px!important;fill:currentColor!important;stroke:none!important}
+[data-design] #wsExecution #studioCancelModel{height:31px!important;min-height:31px!important;padding:0 10px!important;border:1px solid var(--line2)!important;border-radius:var(--ws-radius)!important;background:none!important;color:var(--text)!important;font:12px var(--font)!important;width:auto!important}
+[data-design] #dsNav{display:flex!important;flex:none!important}
+[data-design] #dsNav button{all:unset!important;box-sizing:border-box!important;padding:0 12px!important;font:13px var(--font)!important;color:var(--text)!important;cursor:pointer!important;white-space:nowrap!important}
+[data-design] :is(#dsNav,#dsPanel,#dsChain,#dsSide,#dsBlock) button:focus-visible{outline:2px solid var(--ds-mark)!important;outline-offset:-2px!important}
+/* The section toolbar sits under the sections */
+[data-design]:not([data-focus]) #wsStage #workspace>article{position:relative!important;padding:0 0 var(--deck,35px)!important;box-sizing:border-box!important;grid-template-rows:0 minmax(0,1fr)!important}
+[data-design][data-layout=stack]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:0 minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important}
+[data-design] #wsStage #wsDeck{position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important}
+[data-design] #proTools{border-bottom:0!important;border-top:1px solid var(--line)!important}
+[data-design][data-inspector-side=middle] #wsStage #workspace>aside{top:0!important;bottom:var(--deck,35px)!important}
+/* Panel of the step */
+#dsPanel{box-sizing:border-box!important;flex:none!important;width:296px!important;overflow:auto!important;padding:16px 18px 18px!important;background:var(--panel)!important;color:var(--text)!important;font:13px/1.4 var(--font)!important;scrollbar-width:thin!important}
+#dsPanel section[hidden],#dsPanel label[hidden],[data-design] :is(#dsPanel,#dsSide) [hidden]{display:none!important}
+#dsPanel section{all:unset!important;display:block!important}
+#dsPanel h2{font:650 19px/1.2 var(--font)!important;color:var(--textStrong)!important;margin:0 0 3px!important;padding:0!important;border:0!important;background:none!important}
+#dsPanel p{margin:0 0 12px!important;color:var(--muted)!important;font:13px/1.4 var(--font)!important}
+:is(#dsPanel,#dsSide) h3{font:650 12px/1.2 var(--font)!important;color:var(--text)!important;margin:16px 0 6px!important;padding:0!important}
+.ds-fields{display:grid!important;gap:8px!important}
+.ds-fields label{display:grid!important;grid-template-columns:minmax(0,1fr) 138px!important;align-items:center!important;gap:8px!important;margin:0!important;color:var(--text)!important;font:13px var(--font)!important}
+.ds-fields :is(input,select){box-sizing:border-box!important;width:100%!important;height:27px!important;min-height:27px!important;margin:0!important;padding:0 6px!important;border:1px solid var(--line2)!important;border-radius:var(--ws-radius)!important;background:var(--ws-input)!important;color:var(--text)!important;font:13px var(--font)!important}
+.ds-fields input{text-align:right!important;font-variant-numeric:tabular-nums!important}
+.ds-tools{display:grid!important;grid-template-columns:1fr 1fr!important;gap:2px 6px!important}
+:is(.ds-tools,.ds-events,.ds-layers,.ds-steps) button{all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:7px!important;min-width:0!important;min-height:28px!important;padding:4px 7px!important;border-radius:var(--ws-radius)!important;color:var(--text)!important;font:13px/1.25 var(--font)!important;cursor:pointer!important}
+:is(.ds-tools,.ds-events,.ds-layers,.ds-steps) button:hover{background:var(--ws-hover)!important}
+.ds-tools button[aria-pressed=true],.ds-layers button[aria-pressed=true]{background:var(--ws-tint)!important;font-weight:600!important}
+.ds-tools .pro-icon{width:17px!important;height:17px!important}
+.ds-events button{display:block!important;width:100%!important;border-bottom:1px solid color-mix(in srgb,var(--line2) 45%,transparent)!important;border-radius:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+.ds-events button.add{border:0!important;color:var(--muted)!important}
+.ds-layers{max-height:178px!important;overflow:auto!important;scrollbar-width:thin!important}
+.ds-layers button{width:100%!important;min-height:24px!important;padding:2px 7px!important}
+.ds-layers i{width:20px!important;height:12px!important;flex:none!important;box-shadow:inset 0 0 0 1px #0005!important}
+.ds-layers em{margin-left:auto!important;font-style:normal!important;color:var(--muted)!important;font-variant-numeric:tabular-nums!important}
+#dsPanel #proEdit{margin:8px 0 14px!important;border:1px solid var(--line2)!important;border-radius:var(--ws-radius)!important}
+#dsPanel #proEdit.blocked{display:none!important}
+#dsPanel>footer:empty{display:none!important}
+[data-design][data-focus] :is(#dsPanel,#dsChain,#dsSide,#dsBlock,#dsNav){display:none!important}
+
+/* A: signal chain */
+[data-design=chain] .pro-title{height:46px!important;padding:0 18px!important}
+[data-design=chain] #dsNav{margin-left:auto!important}[data-design=chain] .pro-title .b-search{margin:0!important}
+[data-design=chain] #dsNav button{height:46px!important;display:flex!important;align-items:center!important}[data-design=chain] #dsNav button[aria-current=true]{box-shadow:inset 0 -3px var(--ds-mark)!important;font-weight:600!important}
+[data-design=chain] #dsPanel{border-top:4px solid var(--ds-mark)!important;margin:0 14px 0 8px!important}
+[data-design=chain] #workspace{padding-left:14px!important}
+[data-design=chain] #workspace article>:is(.seismic-section,.model-section){background:var(--panel)!important}
+[data-design=chain] #proTools{border-top:0!important;padding:0!important}
+[data-design=chain] #proTools>button:nth-of-type(-n+4),[data-design=chain] #proTools>button:nth-of-type(4)+hr{display:none!important}
+#dsChain{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0 22px!important;flex:none!important;padding:8px 14px 10px!important;background:var(--bg)!important}
+#dsChain button{all:unset!important;position:relative!important;display:block!important;min-width:0!important;cursor:pointer!important;font:12px/1.3 var(--font)!important;color:var(--muted)!important}
+#dsChain canvas{display:block!important;box-sizing:border-box!important;width:100%!important;height:82px!important;min-height:0!important;margin:0!important;border:2px solid var(--line2)!important;border-radius:0!important;background:var(--panel)!important}
+#dsChain button:hover canvas{border-color:var(--line3)!important}
+#dsChain button[aria-current=true] canvas{border-color:var(--ds-mark)!important;box-shadow:0 0 0 2px var(--ds-mark)!important}
+#dsChain button+button::before{content:""!important;position:absolute!important;left:-22px!important;top:40px!important;width:22px!important;height:3px!important;background:var(--text)!important}
+#dsChain b{display:block!important;margin-top:7px!important;font:650 13px/1.3 var(--font)!important;color:var(--text)!important}
+#dsChain small{display:block!important;font:12px/1.3 var(--font)!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+
+/* B: single sheet */
+[data-design=sheet] body{display:grid!important;grid-template:"rail sheet" minmax(0,1fr) "foot foot" auto/164px minmax(0,1fr)!important}
+[data-design=sheet][data-focus] body{grid-template-columns:0 minmax(0,1fr)!important}
+[data-design=sheet] #wsStage{grid-area:sheet!important;min-height:0!important}[data-design=sheet] #wsStatus{grid-area:foot!important}
+[data-design=sheet] #proTop{grid-area:rail!important;min-height:0!important;overflow:hidden auto!important;scrollbar-width:none!important;border-right:1px solid var(--line)!important}
+[data-design=sheet][data-focus] #proTop{display:none!important}
+[data-design=sheet] .pro-title{height:100%!important;min-height:max-content!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:18px 0 10px!important}
+[data-design=sheet] .pro-name{padding:0 16px!important;font:700 17px/19px var(--font)!important;white-space:normal!important}[data-design=sheet] .pro-name i{display:block!important;margin:4px 0 0!important}[data-design=sheet] .pro-title #wsName{padding:4px 16px 16px!important}
+[data-design=sheet] #dsNav{flex-direction:column!important}
+[data-design=sheet] #dsNav button{height:35px!important;line-height:35px!important;padding:0 16px!important;font-size:14px!important}
+[data-design=sheet] #dsNav button:hover{background:var(--ws-hover)!important}
+[data-design=sheet] #dsNav button[aria-current=true]{background:var(--accent)!important;color:var(--panel)!important;font-weight:600!important}
+[data-design=sheet] .pro-title .b-search{margin:auto 16px 4px!important}[data-design=sheet] .pro-title #bFind{width:100%!important;padding:0!important}
+[data-design=sheet] .pro-quick{padding:0 10px!important}
+[data-design=sheet] #dsPanel{width:310px!important;padding:18px 20px 0!important;border-left:1px solid var(--line)!important;display:flex!important;flex-direction:column!important}
+[data-design=sheet] #dsPanel h2{font-size:22px!important}
+[data-design=sheet] #dsPanel h3{margin:18px 0 8px!important;padding-top:10px!important;border-top:1px solid var(--line)!important}
+[data-design=sheet] .ds-tools .pro-icon{display:none!important}[data-design=sheet] .ds-tools button{padding:3px 0!important;min-height:25px!important}[data-design=sheet] .ds-tools button:hover{background:none!important;color:var(--accent)!important;text-decoration:underline!important}[data-design=sheet] .ds-tools button[aria-pressed=true]{background:none!important;color:var(--accent)!important}
+[data-design=sheet] .ds-fields :is(input,select){border:0!important;border-bottom:1px solid var(--line3)!important;padding:0 2px!important}
+[data-design=sheet] #dsPanel>footer{position:sticky!important;bottom:0!important;margin:auto -20px 0!important;padding:14px 20px!important;background:var(--panel)!important;border-top:1px solid var(--line)!important}
+[data-design=sheet] #dsPanel #wsExecution #run:not([hidden]){flex:1!important;height:38px!important}[data-design=sheet] #dsPanel #wsExecution #studioCancelModel{height:38px!important}
+[data-design=sheet]:not([data-focus]) #wsStage #workspace>article{padding:14px 14px var(--deck,35px)!important}
+[data-design=sheet] #workspace article>:is(.seismic-section,.model-section){border:1px solid var(--line)!important}
+[data-design=sheet] .pro-head{border-bottom:1px solid var(--line)!important}
+[data-design=sheet] #wsSplitGrip{background:none!important}
+[data-design=sheet] #proTools{border-top:0!important}
+/* The well stands between the two sections. */
+[data-design=sheet].pro-log:not(.pro-tight) #proLog{right:auto!important;left:0!important;border-left:0!important;border-right:1px solid var(--line)!important}
+[data-design=sheet].pro-log:not(.pro-tight) #workspace article>.model-section{padding-right:0!important;padding-left:clamp(149px,31%,291px)!important}
+
+/* C: earth block */
+[data-design=block] .pro-title{height:50px!important;padding:0 16px!important;border-bottom:1px solid var(--line)!important}
+[data-design=block] #dsNav{margin-left:10px!important}
+[data-design=block] #dsNav button{height:50px!important;display:flex!important;align-items:center!important;padding:0 14px!important;color:var(--muted)!important}
+[data-design=block] #dsNav button[aria-current=true]{color:var(--textStrong)!important;box-shadow:inset 0 -3px var(--ds-mark)!important;font-weight:600!important}
+[data-design=block] #dsPanel{margin:12px 12px 12px 0!important;border:1px solid var(--line2)!important;border-radius:5px!important;width:290px!important;max-height:calc(100% - 24px)!important;align-self:flex-start!important}
+[data-design=block] #wsStage{background:var(--bg)!important}
+#dsSide{box-sizing:border-box!important;flex:none!important;width:214px!important;margin:12px 0 12px 12px!important;padding:10px 12px 12px!important;display:flex!important;flex-direction:column!important;background:var(--panel)!important;border:1px solid var(--line2)!important;border-radius:5px!important;color:var(--text)!important;font:13px var(--font)!important;min-height:0!important;overflow:auto!important;scrollbar-width:none!important}
+#dsSide canvas{width:100%!important;flex:1 0 150px!important;height:0!important;min-height:150px!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important}
+#dsViews{display:flex!important;flex:none!important;margin-bottom:8px!important;border:1px solid var(--line2)!important;border-radius:4px!important}
+#dsViews button{all:unset!important;box-sizing:border-box!important;flex:1!important;height:26px!important;text-align:center!important;font:13px/26px var(--font)!important;color:var(--text)!important;border-radius:3px!important;cursor:pointer!important}
+#dsViews button[aria-pressed=true]{background:var(--accent)!important;color:var(--bg)!important;font-weight:600!important}
+#dsSide .ds-steps{flex:none!important}#dsSide .ds-steps button{width:100%!important}#dsSide .ds-steps button[aria-current=true]{background:var(--ws-tint)!important;font-weight:600!important}
+#dsSide .ds-events{flex:0 1 auto!important;min-height:58px!important;overflow:auto!important;scrollbar-width:thin!important}
+#dsBlock{display:none!important;height:100%!important;align-self:stretch!important}
+[data-design=block] .ds-history{display:none!important}
+[data-design=block][data-block-view=block]:not([data-focus]) #dsBlock{display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-width:0!important;min-height:0!important}
+[data-design=block][data-block-view=block]:not([data-focus]) #wsStage #workspace>article{display:none!important}
+#dsCanvas{flex:1!important;width:100%!important;height:0!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;cursor:grab!important;touch-action:none!important}
+#dsCanvas:active{cursor:grabbing!important}
+.ds-block-bar{display:flex!important;flex:none!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px 18px!important;padding:8px 14px 14px!important;font:12px var(--font)!important;color:var(--text)!important}
+.ds-block-bar label{display:flex!important;align-items:center!important;gap:7px!important;margin:0!important;font:inherit!important;color:inherit!important;white-space:nowrap!important}
+.ds-block-bar select{width:auto!important;height:27px!important;min-height:27px!important;padding:0 6px!important;border:1px solid var(--line2)!important;border-radius:4px!important;background:var(--ws-input)!important;color:var(--text)!important;font:inherit!important}
+.ds-block-bar input{width:88px!important;min-height:0!important;padding:0!important;margin:0!important;accent-color:var(--ds-mark)!important}
+.ds-scale{display:flex!important;align-items:center!important;gap:6px!important;font-variant-numeric:tabular-nums!important}.ds-scale canvas{width:120px!important;height:8px!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important}
+@media(max-width:1250px){[data-design=block] #dsNav button{padding:0 9px!important}[data-design=block] #dsPanel{width:260px!important}[data-design] .pro-title #bFind{width:120px!important}[data-design] #bFind kbd{display:none!important}}
+
+/* Windows and pages of settings take the place of the step while they are open. */
+[data-design][data-docked] #dsPanel,[data-design]:has(#workspace>aside:not([hidden])) #dsPanel{display:none!important}
+[data-design] #workspace>aside #dkParts{display:none!important}
+[data-design] #dkTabs{background:var(--bg)!important}
+[data-design=sheet] #dkTabs{flex-direction:column!important;height:auto!important;gap:0!important;margin:0 0 10px!important;border-top:1px solid var(--line)!important}
+[data-design=sheet] #dkTabs .dk-tab{flex:none!important;min-width:0!important;padding:0 5px!important}[data-design=sheet] .dk-tab:has([aria-selected=true]){box-shadow:inset 3px 0 var(--accent)!important}[data-design=sheet] #dkAll{margin:0!important;padding:0 16px!important}
+[data-design=sheet] #proTop{display:flex!important;flex-direction:column!important}[data-design=sheet] #proTop .pro-title{flex:1 0 auto!important;height:auto!important}
+[data-design=sheet] #workspace>aside #wsExecution{flex:none!important;padding:12px 16px!important;border-top:1px solid var(--line)!important}
+[data-design=sheet] #workspace>aside #wsExecution #run:not([hidden]){flex:1!important;height:38px!important}
+[data-design] #wsExecution #dkRegion:not([hidden]){all:unset!important;box-sizing:border-box!important;height:31px!important;padding:0 16px!important;border-radius:var(--ws-radius)!important;background:var(--accent)!important;color:var(--panel)!important;font:650 13px/31px var(--font)!important;cursor:pointer!important}
+:is([data-design],[data-ribbon]) #wsExecution :is(#run,label)[hidden]{display:none!important}
+[data-design] #wsExecution #dkRegion:disabled{opacity:.5!important}[data-design] #wsExecution #dkRegion[hidden]{display:none!important}
+[data-design][data-layout=trio]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:0 minmax(0,1fr) minmax(0,1fr)!important}
+[data-design][data-layout=quad]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:0 minmax(0,1fr) minmax(0,1fr)!important}
+[data-design=sheet] #workspace article>.scene-section{border:1px solid var(--line)!important}
+.ds-next{display:flex!important;gap:8px!important;margin-top:18px!important;padding-top:12px!important;border-top:1px solid var(--line)!important}
+#dsPanel .ds-next button{all:unset!important;box-sizing:border-box!important;cursor:pointer!important;padding:7px 11px!important;border:1px solid var(--line3)!important;border-radius:var(--ws-radius)!important;font:600 13px/1.2 var(--font)!important}
+#dsPanel .ds-next button:last-child{margin-left:auto!important}#dsPanel .ds-next button:hover{border-color:var(--ds-mark)!important}
+
+/* Original: green header and ribbon */
+:root[data-ribbon][data-theme=light]{--bg:#e9eeea!important;--bar:#fff!important;--panel:#fff!important;--seg:#fff!important;--line:#d9e0db!important;--line2:#c0cac3!important;--line3:#7d8a82!important;--text:#17211b!important;--text2:#26322b!important;--textStrong:#0b120e!important;--muted:#56645b!important;--accent:#0a6b43!important;--ws-hover:#ebf3ef!important;--ws-tint:#d8e7e1!important;--pro-icon:#a2c7b7!important;--ws-radius:4px!important}
+:root[data-ribbon][data-theme=dark]{--bg:#121815!important;--bar:#1c2420!important;--panel:#1a211d!important;--seg:#26302a!important;--line:#2d3832!important;--line2:#465349!important;--line3:#77867c!important;--text:#e1e8e3!important;--text2:#d0d9d3!important;--muted:#a5b3aa!important;--accent:#6fcf9b!important;--ws-hover:#26392f!important;--ws-tint:#30503f!important;--ws-input:#131915!important;--pro-icon:#417358!important;--pro-head:#0a2a1c!important;--ws-radius:4px!important}
+[data-ribbon] :is(.dk-menus,.dk-steps){display:none!important}
+[data-ribbon] .pro-title{height:42px!important;padding:0 10px!important;gap:10px!important;background:var(--pro-head)!important;color:var(--pro-head-text)!important}
+[data-ribbon] .pro-title :focus-visible{outline-color:#fff!important}
+[data-ribbon] .pro-mark svg{width:28px!important;height:28px!important;stroke:#fff!important;stroke-width:2!important}
+[data-ribbon] .pro-name{font:650 13px/16px var(--font)!important;color:#fff!important}[data-ribbon] .pro-name i{display:block!important;margin:0!important;font:11px/14px var(--font)!important;color:#a9c9b8!important}
+[data-ribbon] .pro-title #wsName{color:#dcebe2!important;max-width:170px!important}[data-ribbon] .pro-title #wsName:hover{color:#fff!important}
+[data-ribbon] .pro-title #bFind{height:28px!important;background:#ffffff1a!important;color:var(--pro-head-text)!important;border-radius:4px!important}[data-ribbon] .pro-title #bFind:hover{background:#ffffff2b!important;color:#fff!important}
+[data-ribbon] .pro-quick button{color:#fff!important}[data-ribbon] .pro-quick button:hover:enabled{background:#ffffff26!important}
+[data-ribbon] .pro-title #wsExecution label{color:#fff!important}
+[data-ribbon] .pro-title :is(#run,#dkRegion):not([hidden]){all:unset!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;gap:6px!important;height:29px!important;padding:0 13px!important;border-radius:4px!important;background:#fff!important;color:#0b3d28!important;font:650 13px var(--font)!important;cursor:pointer!important}[data-ribbon] .pro-title :is(#run,#dkRegion):hover{background:#d5f3e2!important}[data-ribbon] .pro-title #dkRegion[hidden]{display:none!important}
+[data-ribbon] .pro-panel{height:58px!important}
+[data-ribbon][data-focus] :is(.pro-commands,.pro-tabs){display:none!important}
+
+/* The choice in Preferences */
+#dsPickPart{padding:12px 16px 4px!important;font:13px var(--font)!important;color:var(--text)!important}#dsPickPart>strong{display:block!important;margin-bottom:8px!important;font:650 13px var(--font)!important}
+#dsPick{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#wsSettings #dsPick button{all:unset!important;box-sizing:border-box!important;display:block!important;min-width:0!important;padding:7px!important;border:1px solid var(--line2)!important;border-radius:var(--ws-radius)!important;font:12.5px/1.3 var(--font)!important;color:var(--text)!important;cursor:pointer!important;text-align:left!important}
+#wsSettings #dsPick button:hover{background:var(--ws-hover)!important}#wsSettings #dsPick button[aria-pressed=true]{background:var(--ws-tint)!important;border-color:var(--accent)!important;font-weight:650!important}#wsSettings #dsPick button:focus-visible{outline:2px solid var(--accent)!important;outline-offset:1px!important}
+#dsPick svg{display:block!important;width:100%!important;height:auto!important;margin-bottom:6px!important}#dsPick .a{fill:var(--accent)!important}#dsPick .b{fill:color-mix(in srgb,var(--text) 38%,var(--panel))!important}#dsPick .c{fill:color-mix(in srgb,var(--text) 15%,var(--panel))!important}
+@media(max-width:950px){#dsPickPart{display:none!important}}
+}

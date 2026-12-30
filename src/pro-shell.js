@@ -155,7 +155,7 @@ const fields=[...edit.querySelectorAll('input')];
 let selected=-1;
 const why=c=>!c?'Generate a model first.':c.importGrid?earthModels.parse(c.importGrid.benchmarkId)?'Geology changes the basin, and Draw puts new bodies in it.':'Draw on this earth in the Earth editor.':c.regional?'Edit regional horizons in the Survey stage.':c.geoHistory&&geologyHistory.on(c)?'Layers are shaped by geological events. Use the geology builder.':'';
 function pick(k,scroll=true){
- if(k>=0&&closed.delete('/Earth/Layers'))grow();selected=k;if(k>=0&&scroll&&!shell.docked()&&!shell.narrow())shell.parameters(true);[...list.children].forEach((r,i)=>r.setAttribute('aria-selected',String(i===k)));
+ if(k>=0&&closed.delete('/Earth/Layers'))grow();selected=k;if(k>=0&&scroll&&!root.dataset.design&&!shell.docked()&&!shell.narrow())shell.parameters(true);[...list.children].forEach((r,i)=>r.setAttribute('aria-selected',String(i===k)));
  if(scroll)list.children[k]?.scrollIntoView({block:'nearest'});
  const c=D?.c,reason=why(c),row=!reason&&c.layers[k];
  for(const f of fields){f.disabled=!row;f.value=row?Number(Number(row[f.dataset.k]??row[1]/1.8).toFixed(f.dataset.k==='2'?3:1)):''}
@@ -365,5 +365,6 @@ new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{att
 @@SEIS_INCLUDE:src/pro-links.js@@
 @@SEIS_INCLUDE:src/pro-results.js@@
 @@SEIS_INCLUDE:src/pro-space.js@@
-startDesk();
+@@SEIS_INCLUDE:src/pro-designs.js@@
+startDesk();wearDesign();if(!shell.narrow()&&designOn!=='desk')shell.parameters(designOn==='original'&&!!designs.looks.original?.docked);
 })();
