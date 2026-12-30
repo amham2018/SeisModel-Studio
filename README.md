@@ -10,7 +10,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 
 ### [Open the app](https://amham2018.github.io/SeisModel-Studio/online.html)
 
-[Manual](docs/manual.md) · [Tutorial](docs/tutorial.md) · [How it was checked](VALIDATION.md) · [What is new](CHANGELOG.md) · [Cite it](#cite)
+[A tour](https://amham2018.github.io/SeisModel-Studio/tour.html) · [Manual](docs/manual.md) · [Tutorial](docs/tutorial.md) · [How it was checked](VALIDATION.md) · [What is new](CHANGELOG.md) · [Cite it](#cite)
 
 </div>
 
@@ -35,7 +35,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 
 | | |
 | --- | --- |
-| ![Earths, their shots and their images](docs/v10/many-earths.png)<br>**Earth to image.** Shoot a line over an earth, add noise, migrate it, and get one figure for a paper. | ![A basin with salt, its oil and gas, and the way they took](docs/v10/oil-and-gas.png)<br>**Oil and gas** rise from the source rock, fill traps to the spill point, and escape again when a trap tilts. |
+| ![One earth, its shots, its ideal section and its image](docs/v10/earth-to-image.png)<br>**Earth to image.** Shoot a line over an earth, add noise, migrate it, and get one figure for a paper. | ![A basin with salt, its oil and gas, and the way they took](docs/v10/oil-and-gas.png)<br>**Oil and gas** rise from the source rock, fill traps to the spill point, and escape again when a trap tilts. |
 | ![Pressure in a fast delta, the drilling window and the speed of the rock](docs/v10/pressure.png)<br>**Pressure** below a fast delta, with the drilling window and the pipe strings of any well. | ![The chance of oil or gas in sixty versions of one basin](docs/v10/chances.png)<br>**Where would you drill?** Sixty versions of one basin, the chance of a find, and what decides it. |
 | ![Shots with seven kinds of noise](docs/v10/noise-shots.png)<br>**Noise in the shots**, as it is recorded, and what is left of it in the image. | ![Beds as surfaces around a salt diapir, with seismic sections](docs/v10/space-beds.png)<br>**3D view** with beds, bodies, sections, wells, shots and rays. |
 
@@ -67,7 +67,7 @@ Each link opens a finished model. Change anything.
 | [Effects and noise](docs/advanced-effects.md) · [Processing](docs/processing.md) · [Attributes](docs/attributes.md) | What happens to the data |
 | [Graphics card](docs/gpu-user-guide.md) | How to turn it on |
 
-It works in current versions of Chrome, Edge and Firefox. Large 3D runs need a computer with a graphics card.
+It works in current versions of Chrome, Edge and Firefox. **Help → Install and work offline** gives it its own window and icon, and it then starts without internet. Large 3D runs need a computer with a graphics card.
 
 ## Cite
 

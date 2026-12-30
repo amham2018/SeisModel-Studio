@@ -1,4 +1,4 @@
-# SeisModel Studio 15.45.0
+# SeisModel Studio 15.46.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -80,7 +80,7 @@ The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**
 
 ![Four frequencies on a prograding shelf, with the table of the study](v10/studies.png)
 
-More studies: how small a CO₂ plume repeat surveys can see, which source a wind site needs, whether seismic can find ore, whether angles find the gas, what each kind of survey hides, and how wrong the migration velocity may be.
+More studies: how small a CO₂ plume repeat surveys can see, which source a wind site needs, whether seismic can find ore, whether angles find the gas, what each kind of survey hides, how wrong the migration velocity may be, and whether layers inside salt matter for the depth of what lies below.
 
 ![Three frequencies over folded hard rock with ore lenses](v10/ore-study.png)
 
@@ -100,7 +100,7 @@ Rocks also carry anisotropy and attenuation. Shale, slate and coal get most of t
 
 ![Epsilon of each rock in a delta with growth faults](v10/rock-anisotropy.png)
 
-Nineteen large models are built in the app from a few settings: a shelf, a buried reef platform and minibasins on salt grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
+Twenty-two large models are built in the app from a few settings: **carbonates below layered salt**, a **contourite drift with sediment waves**, a **shale play with broken zones**, a shelf, a buried reef platform and minibasins on salt grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
 
 ![Rock types of the five models for new energy, storage and minerals](v10/energy-earths.png)
 

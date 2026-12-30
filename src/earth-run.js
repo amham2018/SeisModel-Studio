@@ -37,13 +37,15 @@ function match(a,b,n,ns,dt,to){
  for(let lag=-Math.round(.02/dt);lag<=Math.round(.02/dt);lag++){let x=0,p=0,q=0;for(let i=edge;i<n-edge;i++)for(let j=Math.max(w,-lag);j<Math.min(end,ns-Math.max(0,lag));j++){const u=A[i*ns+j],v=B[i*ns+j+lag];x+=u*v;p+=u*u;q+=v*v}best=Math.max(best,x/Math.sqrt(p*q||1))}return best;
 }
 const level=(a,p=.985)=>{const s=[];for(let k=0;k<a.length;k+=Math.max(1,Math.floor(a.length/40000)))if(a[k])s.push(Math.abs(a[k]));s.sort((x,y)=>x-y);return s[Math.floor(p*(s.length-1))]||1};
-async function one(name,o){
+async function one(name,o,part=()=>{}){
+ // Shots take most of the time, so they fill most of the bar and tell how long the rest takes.
+ let first=0;const tell=t=>{const m=/(\d+) of (\d+)/.exec(t);let left='';if(m){const a=+m[1],b=+m[2],at=performance.now();if(a<=1||!first)first=at;else if(a>2){const s=(at-first)/1000/(a-1)*(b-a+1);left=', about '+(s>90?Math.round(s/60)+' min':Math.max(1,Math.round(s/5)*5)+' s')+' left'}part(.05+.75*(a-1)/b)}say(label+t+left)};
  const id=turn,stopped=()=>id!==turn,began=performance.now();
  if(name){say('Building '+E.recipes[name].name+'…');await studioEarthLibrary.build(name,{seed:o.seed,section:'convolution'});if(!box.open)box.showModal()}
  const c=D.c,title=name?E.recipes[name].name:c.importGrid?.name||c.structure||'Present model';let q;const label=title+': ';
- q=await shoot({...o,stopped,tell:t=>say(label+t),begun:()=>{if(!box.open)box.showModal()}});if(!q||stopped())return null;if(!box.open)box.showModal();
+ q=await shoot({...o,stopped,tell,begun:()=>{if(!box.open)box.showModal()}});if(!q||stopped())return null;if(!box.open)box.showModal();
  const run=q.line,{ns,dt}=run.o,n=run.places.length,noisy=await studioNoiseLab.forLine(q,o.noise,o.seed,f=>say(label+'noise in shot '+Math.round(f*q.list.length)+' of '+q.list.length),stopped);if(!noisy||stopped())return null;
- say(label+'imaging the noise…');largeProcessing=true;let extra;try{extra=o.noise==='None'?{data:new Float32Array(n*ns)}:await studioPrestackLine.imageOf(noisy.all,stopped)}finally{largeProcessing=false}if(!extra||stopped())return null;
+ part(.88);say(label+'imaging the noise…');largeProcessing=true;let extra;try{extra=o.noise==='None'?{data:new Float32Array(n*ns)}:await studioPrestackLine.imageOf(noisy.all,stopped)}finally{largeProcessing=false}if(!extra||stopped())return null;
  const clean=run.stacks.full.slice(),with_=clean.map((v,i)=>v+extra.data[i]),freq=run.o.freq0||run.wave?.freq||Number($('plFreq').value),target=ideal(c,run.places,ns,dt,freq),model=earth(c,run.places,c.importGrid?(c.importGrid.nz-1)*c.importGrid.dz:c.maxDepth),k=q.list.length>>1,s=q.list[k],shot=new Float32Array(s.n*ns);for(let i=0;i<s.n;i++)shot.set(s.trace(i),i*ns);
  let end=0;for(const p of run.places){const {z,v}=forwardEngines.engineColumn(c,p.x,p.y);let t=0,l=0;for(let i=0;i<z.length;i++){t+=2*(z[i]-l)/v[i];l=z[i]}end=Math.max(end,t)}
  const sum=(a,b)=>a.reduce((x,v)=>x+v,0)/b;let signal=0,rough=0;q.list.forEach((r,i)=>{for(let j=0;j<r.n;j+=3)for(const v of r.trace(j))signal+=v*v;const b=noisy.shots[i];for(let j=0;j<r.n;j+=3)for(let m=j*ns;m<(j+1)*ns;m++)rough+=b[m]**2});
@@ -96,7 +98,7 @@ const chosen=()=>[...$('erEarths').querySelectorAll('input:checked')].map(n=>n.v
 async function plan(){const n=chosen().length,fast=await studioWaveParts.probe();$('erGo').disabled=!n||working;$('erGo').textContent=n>1?'Run '+n+' earths':'Run';const [share,places,count]=levels[$('erQuality').value][fast?'fast':'slow'];$('erPlan').textContent='About '+places+' image traces and '+count+' offsets, at '+Math.round(share*100)+' % of the frequency of the model, '+(fast?'on the graphics processor.':'on the processor. A graphics processor allows higher quality.')}
 $('erGo').onclick=async()=>{
  const names=chosen(),id=++turn,o={quality:$('erQuality').value,far:Number($('erFar').value)||4000,surface:$('erSurface').value,rock:$('erRock').value,velocity:Math.max(70,Math.min(130,Number($('erVelocity').value)||100)),noise:$('erNoise').value,seed:Math.max(1,Math.floor(Number($('erSeed').value)||1)),files:$('erFiles').checked};working=true;$('erGo').disabled=true;$('erStop').hidden=$('erProgress').hidden=false;const failed=[];
- try{for(let i=0;i<names.length;i++){$('erProgress').value=(i+.05)/names.length;try{const e=await one(names[i],o);if(id!==turn)break;if(e){shown=e;list()}}catch(x){failed.push((E.recipes[names[i]]?.name||'Present model')+': '+x.message)}$('erProgress').value=(i+1)/names.length}
+ try{for(let i=0;i<names.length;i++){$('erProgress').value=(i+.05)/names.length;try{const e=await one(names[i],o,f=>{$('erProgress').value=(i+f)/names.length});if(id!==turn)break;if(e){shown=e;list()}}catch(x){failed.push((E.recipes[names[i]]?.name||'Present model')+': '+x.message)}$('erProgress').value=(i+1)/names.length}
   if(!box.open)box.showModal();say(id!==turn?'Stopped.':failed.length?failed.join(' '):names.length>1?names.length+' earths are ready.':words(shown),failed.length>0)}
  finally{working=false;$('erStop').hidden=$('erProgress').hidden=true;plan();list()}
 };

@@ -1,5 +1,14 @@
 # Changelog
 
+## v15.46.0 — New earths, and the app without internet
+
+- Three new detailed earths. **Carbonates below layered salt**: lake carbonates on rift highs under folded halite, anhydrite and potash salts. **Contourite drift and sediment waves**: a mound, a moat, climbing waves, slumps, coral mounds, gas pipes and hydrate. **Shale play with broken zones**: a slow source shale on land with collapsed caves, strike-slip faults and fracture swarms.
+- New study **Do layers inside salt matter?** It draws the carbonates with one velocity for all the salt and measures the false relief.
+- **Install and work offline** (Help): its own window and icon through the browser, without a download or a warning, and it starts without internet.
+- **A tour** (Help): one page that follows a basin from the river to the image.
+- Earth to image shows how far a run is and about how long it still takes.
+- Fixed: an error when the Training data window left its first picture.
+
 ## v15.45.0 — A clear front page
 
 - The **front page on GitHub** is new: what the program does on one screen, with pictures, examples and the exact checks. The long text is now the manual in `docs/`, and old notes are in `docs/history/`. All links were checked.
