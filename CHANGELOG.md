@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.25.0 — Earth panel and well rates for detailed earths
+
+- On a detailed earth or a grid the Earth panel offers Model, Geology, Draw, Anisotropy and Rock. Tools that need layers are left out.
+- Reservoir and 4D seismic on a 3D detailed earth starts with a well rate that fits the size of the reservoir.
+
 ## v15.24.0 — Rocks and horizons in the project tree
 
 - The project tree lists the rocks of a detailed earth with their share of the volume, and its horizons.

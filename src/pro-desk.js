@@ -30,7 +30,8 @@ const noisesOn=()=>noiseKinds.filter(([id])=>Number(by(id).value)>0);
 const shotIds=['wave','waves3','field','prestack','reservoir'];
 const stages={
  earth:{name:'Earth',run:page(1),say:()=>{const c=D?.c;return c?c.importGrid?c.importGrid.name||'Imported grid':c.regional?'Regional model':c.structure:'No model'},
-  parts:[['Draw','pick',()=>studioEarthEdit.open()],['Layers','earth',page(1)],['History','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Anisotropy','earth',part(1,'anisoPanel','Anisotropy')],['Rock','rock',page(7)]]},
+  // A detailed earth or a grid has no layers, events or faults of its own to list.
+  get parts(){return D?.c.importGrid?[['Model','earth',page(1)],...(earthModels.parse(D.c.importGrid.benchmarkId)?[['Geology','geology',()=>studioEarthLibrary.open()]]:[]),['Draw','pick',()=>studioEarthEdit.open()],['Anisotropy','earth',part(1,'anisoPanel','Anisotropy')],['Rock','rock',page(7)]]:[['Draw','pick',()=>studioEarthEdit.open()],['Layers','earth',page(1)],['History','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Anisotropy','earth',part(1,'anisoPanel','Anisotropy')],['Rock','rock',page(7)]]}},
  survey:{name:'Survey',run:page(0),say:()=>D?many(D.c.nx*D.c.ny,'trace')+', '+Number(D.c.dx.toPrecision(4))+' m':'',parts:[['Geometry','survey',page(0)],['Designer','designer',designer],['Field survey','designer',()=>studioFieldSurvey.open()]]},
  waves:{name:'Waves',run:page(2),say:()=>{const r=window.studioResults?.list.filter(r=>shotIds.includes(r.id))||[],old=r.some(q=>q.state==='old');return old?'Shots are older':r.length?r[0].name:picked('modelMethod').split(/[,(:]/)[0]+(D?.c.freq?', '+D.c.freq+' Hz':'')},
   parts:[['Method','method',page(2)],['Wavelet','wavelet',press('waveSetupOpen')],['Shots','seismic',()=>studioWaves.open()],fx('Ghosts','wave'),fx('Secondary events','flow','Multiples'),fx('Attenuation','wave')]},
@@ -59,7 +60,7 @@ document.addEventListener('change',e=>{
  else if(box?.id==='geologyBuilder')k='earth';else if(['waveSetup','methodSetup'].includes(box?.id))k='waves';
  if(k)queueMicrotask(()=>{if(!liveDirty&&!busy)return;const i=stageKeys.indexOf(k);changed=changed<0?i:Math.min(changed,i);stepsNow()});
 },true);
-document.addEventListener('seismodel-generated',()=>{changed=-1;stepsNow()});
+document.addEventListener('seismodel-generated',()=>{changed=-1;stepsNow();const list=stages.earth.parts.map(q=>q[0]);if(stageOn==='earth'&&[...subNav.children].map(b=>b.textContent).join()!==list.join())stage('earth',list.includes(partOn)?partOn:list.find(q=>q==='Model'||q==='Layers'))});
 
 /* Tabs of the windows that are open in the workspace. The model is always the first one. */
 const dockTabs=make('div',{id:'dkTabs',hidden:true});dockTabs.setAttribute('role','tablist');dockTabs.setAttribute('aria-label','Open windows');head.append(dockTabs);

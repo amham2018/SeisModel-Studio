@@ -6,7 +6,7 @@ let run=null,worker=null,lines=null,turn=0,owner=null,found=null;
 const say=(t,bad)=>{$('rvStatus').textContent=t;$('rvStatus').style.color=bad?'var(--ws-danger)':''},all=q=>[...box.querySelectorAll(q)];
 const events=c=>{try{return JSON.parse(c.geoHistory||'[]').filter(a=>a.type!=='state').map(a=>a.type==='property'?{...a,p:{...a.p,fluid:'None'}}:a)}catch{return []}},named=c=>!!c.importGrid?.rocks&&!!c.importGrid.vsValues&&!!c.importGrid.rhoValues;
 // A detailed earth is measured from the sea surface.
-let seen=null,view=null;const model=()=>{if(!D||D.c.regional||D.c.importGrid&&!named(D.c))return null;if(!D.c.importGrid)return D.c;if(seen!==D.c){seen=D.c;view={...D.c,water:0,geoHistory:'',earth:D.c}}return view},flowCells=(c,o)=>c.importGrid?studioReservoirGrid.cells(c,o):R.grid(c,o);
+let seen=null,view=null,rated='';const model=()=>{if(!D||D.c.regional||D.c.importGrid&&!named(D.c))return null;if(!D.c.importGrid)return D.c;if(seen!==D.c){seen=D.c;view={...D.c,water:0,geoHistory:'',earth:D.c}}return view},flowCells=(c,o)=>c.importGrid?studioReservoirGrid.cells(c,o):R.grid(c,o);
 const why=()=>!D?'Generate a model first.':busy||liveDirty?'Wait until the model is up to date.':D.c.importGrid&&!named(D.c)?'This grid has no rock types. Open it in the Earth editor, put in a sand, and use that earth.':D.c.regional?'The regional model has no reservoir rock. Open it in the Earth editor, put in a sand, and use that earth.':'';
 const rock=()=>({rocks:val('rvRocks'),layer:num('rvLayer'),last:Math.max(num('rvLayer'),num('rvLast')),phi:num('rvPhi')/100,perm:num('rvPerm'),width:num('rvWidth')});
 // Rows that fit the case and the model.
@@ -37,6 +37,8 @@ function planGrid(c){
 function start(){
  if(worker)return;if(!$('rvForm').reportValidity())return;const q=plan();if(!q)return;const {c,o}=q;let m;
  try{m=flowCells(c,o);if(!(m.pore>0))throw Error('No porous rock in this depth range.')}catch(e){say(e.message,true);return}
+ // A detailed earth holds bodies of any size. Until a rate is typed, the wells move a tenth of the pore volume in the time of the run.
+ if(m.ny>1&&(c.importGrid||c.earth)&&[$('rvRate').defaultValue,rated].includes($('rvRate').value))$('rvRate').value=rated=String(Number((.1*m.pore/(365.25*num('rvYears'))).toPrecision(2)));
  const place=(a,b)=>[clip(Math.floor(num(a)/100*m.nx),0,m.nx-1),m.ny>1?clip(Math.floor(num(b)/100*m.ny),0,m.ny-1):0],plan2=R.cases[val('rvCase')],own={case:val('rvCase'),years:num('rvYears'),times:num('rvTimes'),rate:num('rvRate'),contact:o.contact,open:val('rvOpen')==='open',kvkh:num('rvKv'),inject:place('rvIx','rvIy'),produce:place('rvPx','rvPy')};
  const url=URL.createObjectURL(new Blob(['const R=('+reservoirLibrary+')();onmessage=e=>{try{let last=0;postMessage({r:R.run(e.data.m,e.data.o,v=>{const t=Date.now();if(t-last>150){last=t;postMessage({v})}})})}catch(x){postMessage({error:x.message})}}'],{type:'text/javascript'})),from=performance.now();
  worker=new Worker(url);URL.revokeObjectURL(url);busyUi(true);told();say('Running the reservoir…');
