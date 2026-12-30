@@ -126,6 +126,9 @@ W.click('rcUse',async()=>{
 });
 W.hooks.change=()=>{plan();W.redraw()};W.hooks.tab=()=>W.redraw();W.hooks.open=()=>{plan();if(!run&&!going&&D&&!busy&&!liveDirty)W.say('Press Run. The result is drawn after every step.')};
 K.report.push({id:'recover',name:'Full-waveform inversion',when:()=>!!run?.now&&!going,async make(p,add,picture){p.heading('Full-waveform inversion').text($('rcNote').textContent+' '+run.s.shots+' shots, bands '+run.plans.map(g=>g.hz.toFixed(1)).join(', ')+' Hz. '+NOTE);picture(await page(),'True velocity, starting velocity, recovered velocity and one profile')}});
-return {open:W.open,box:W.box,start,images,velocity,get run(){return run},get going(){return going}};
+// Runs by itself on the present earth, with bands that are quick.
+function demo(){W.pick('model');W.open();$('rcHigh').value=5;$('rcRounds').value=8;plan();W.guard(start)()}
+async function arrive(){if(new URLSearchParams(location.search).get('view')!=='inversion')return;await K.ready();if(D)demo()}
+return {open:W.open,box:W.box,demo,arrive,start,images,velocity,get run(){return run},get going(){return going}};
 })();
 window.studioRecover=studioRecover;

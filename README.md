@@ -41,7 +41,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 
 ## Recover the velocity from the waves
 
-Full-waveform inversion in the browser. Shoot your earth, start from a smooth velocity, and watch the layers and faults come back band by band. Try fewer shots, shorter offsets, missing low frequencies or noise, and see what is lost. **Waves → Full-waveform inversion**
+Full-waveform inversion in the browser. Shoot your earth, start from a smooth velocity, and watch the layers and faults come back band by band. Try fewer shots, shorter offsets, missing low frequencies or noise, and see what is lost. **Waves → Full-waveform inversion**, or [see it run now](https://amham2018.github.io/SeisModel-Studio/online.html?view=inversion).
 
 ![The velocity comes back step by step, beside the true one](docs/v10/inversion.gif)
 

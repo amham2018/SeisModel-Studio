@@ -2,7 +2,7 @@
 const studioHome=(()=>{
 'use strict';
 const K=studioKit,key='seismodel.home',kept=()=>{try{return localStorage.getItem(key)!=='off'}catch{return false}};
-const pictures={salt:'@@SEIS_PICTURE:src/home/salt.webp@@',waves:'@@SEIS_PICTURE:src/home/waves.webp@@',space:'@@SEIS_PICTURE:src/home/space.webp@@',bands:'@@SEIS_PICTURE:src/home/bands.webp@@',picture:'@@SEIS_PICTURE:src/home/picture.webp@@',find:'@@SEIS_PICTURE:src/home/find.webp@@',kinds:'@@SEIS_PICTURE:src/home/kinds.webp@@',oil:'@@SEIS_PICTURE:src/home/oil.webp@@',squeeze:'@@SEIS_PICTURE:src/home/squeeze.webp@@'};
+const pictures={salt:'@@SEIS_PICTURE:src/home/salt.webp@@',waves:'@@SEIS_PICTURE:src/home/waves.webp@@',space:'@@SEIS_PICTURE:src/home/space.webp@@',inversion:'@@SEIS_PICTURE:src/home/inversion.webp@@',picture:'@@SEIS_PICTURE:src/home/picture.webp@@',find:'@@SEIS_PICTURE:src/home/find.webp@@',kinds:'@@SEIS_PICTURE:src/home/kinds.webp@@',oil:'@@SEIS_PICTURE:src/home/oil.webp@@',squeeze:'@@SEIS_PICTURE:src/home/squeeze.webp@@'};
 const build=(name,o={},shoot)=>studioEarthLibrary.build(name,{section:'psf',...o},shoot),command=(menu,name)=>studioDesk.menus[menu].find(a=>a?.[0]===name)[2]();
 const shows=[
  ['salt','Watch salt rise','Seven million years as a movie. Sediment presses on salt, and walls and minibasins grow.',()=>studioBasin.demo('salt','block')],
@@ -10,7 +10,7 @@ const shows=[
  ['oil','Follow oil into its traps','Forty-five million years. The source rock gets hot, oil climbs through the sands and fills the traps over salt.',()=>studioBasin.demo('oil','charge')],
  ['squeeze','Bury mud too fast','Water is trapped, pressure builds up and the rock stays slow. See the drilling window of any well.',()=>studioBasin.demo('rapid','pressure')],
  ['space','Turn a volume in 3D','Salt and sands inside the seismic. Drag to turn, pull a frame to move a section.',async()=>{await build('grown-minibasins',{shape:'volume',detail:'Quick',seed:3,section:'convolution'});command('View','3D only')}],
- ['bands','See what bandwidth shows','The same earth from 5 Hz to high frequency, as a movie that you can save.',async()=>{await build('buried-platform',{detail:'Quick',section:'convolution'});studioMovies.open('bands')}],
+ ['inversion','Recover the velocity','Full-waveform inversion starts from a smooth guess, and the layers and faults come back step by step.',()=>studioRecover.demo()],
  ['picture','Turn a picture into seismic','Load a drawing or a cliff photo. Its colours become rocks, and you see how seismic would show them.',()=>studioPicture.open()],
  ['find','Find the oil','A hidden basin, five wells and a budget. You see only the seismic. Everyone gets the same basin of the day.',()=>studioProspect.open()],
  ['kinds','Make it look like field data','One earth as broadband marine, an old line, desert or mountains.',async()=>{await build('growth-delta',{detail:'Quick',section:'convolution'});studioDataKinds.open()}]

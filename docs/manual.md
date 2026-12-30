@@ -1,4 +1,4 @@
-# SeisModel Studio 15.55.0
+# SeisModel Studio 15.56.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -269,6 +269,8 @@ The section below is the reflectivity with a Ricker pulse, in depth. Use the ear
 - **Images** shoots the earth again at a higher frequency and migrates the shots with the starting, the recovered and the true velocity. It says how much each image agrees with that of the true velocity.
 - **Movie** plays the steps one after another, to save as a video or a GIF.
 - **Take the result as my earth** opens the recovered velocity as a grid, for images or shots.
+
+The link `online.html?view=inversion` opens the program and starts the inversion by itself, for a post or a class. **File → Guided work → Test an inversion** leads through all steps.
 
 The waves are 2D and acoustic with constant density. The gradient comes from running the wave equation backwards, and the steps are of a quasi-Newton search. The same wave equation makes and reads the records, and the water is known, so this is the best case. Real data are harder. Twice the highest frequency takes about eight times as long.
 

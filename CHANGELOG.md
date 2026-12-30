@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.56.0 — Inversion by one click
+
+- The start page has a card **Recover the velocity**. It runs the inversion of the present earth by itself.
+- **File → Guided work → Test an inversion** leads from the earth to the inversion, the images and the report.
+- The link `online.html?view=inversion` opens the program and starts the inversion, for a post or a class.
+- The Guided work window is as tall as its content.
+
 ## v15.55.0 — Images with every velocity
 
 - **Full-waveform inversion** has an **Images** tab. It shoots your earth at a higher frequency and migrates the same shots with the starting, the recovered and the true velocity, so you see what a better velocity is worth.
