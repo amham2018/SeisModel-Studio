@@ -1,4 +1,4 @@
-# SeisModel Studio 15.30.0
+# SeisModel Studio 15.31.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -41,7 +41,7 @@ The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**
 
 ### Studies
 
-**File → Studies** opens six questions on detailed earths. Each one runs by itself, says what to look at, and collects the measured answers of its variants in a table that you can save.
+**File → Studies** opens questions on detailed earths. Each one runs by itself, says what to look at, and collects the measured answers of its variants in a table that you can save.
 
 | Study | What it changes | What it measures |
 | --- | --- | --- |
@@ -54,7 +54,7 @@ The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**
 
 ![Four frequencies on a prograding shelf, with the table of the study](docs/v10/studies.png)
 
-Three studies cover newer work: how small a CO₂ plume repeat surveys can see, which source a wind site needs, and whether seismic can find ore.
+More studies: how small a CO₂ plume repeat surveys can see, which source a wind site needs, whether seismic can find ore, whether angles find the gas, what each kind of survey hides, and how wrong the migration velocity may be.
 
 ![Three frequencies over folded hard rock with ore lenses](docs/v10/ore-study.png)
 
@@ -172,6 +172,12 @@ The **Reservoir model** window works between these horizons: choose a package an
 ![Velocity, seismic, density and the 3D view of a delta as one figure](docs/v10/figure.png)
 
 Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 600 m/s, or to 60 % of the median in soft ground, because they decide the grid of the whole run. **Slowest shear wave** in the wave windows sets another value, and 0 keeps the rocks as they are. **Earth to image** shoots acoustic or elastic lines, and its migration velocity can be wrong on purpose.
+
+### Gravity and magnetics
+
+**Waves › Gravity and magnetics** calculates what a gravity meter, a gradiometer and a magnetometer would read over the same earth: free air or Bouguer gravity, its vertical gradient, and the anomaly of the total magnetic field for any inclination. Curves stand above the density section, and a volume gives maps. Take one rock out, such as salt or basalt, to see its share. Every rock has a susceptibility that you can change.
+
+![Gravity and magnetic curves over salt walls, with and without the salt](docs/v10/gravity-magnetics.png)
 
 ### Kind of data
 

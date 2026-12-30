@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.31.0 — Gravity and magnetics
+
+- New window, Gravity and magnetics: what a gravity meter, gradiometer and magnetometer read over your earth, along the line or as maps. Free air or Bouguer, any height, field strength and inclination, with noise.
+- Take one rock out, such as salt or basalt, to see how much of the signal it makes. The susceptibility of every rock can be changed.
+- Two new studies: What does the survey hide? and How wrong may the velocity be?
+
 ## v15.30.0 — Elastic waves over detailed earths
 
 - Elastic waves over detailed earths: soft mud no longer forces a tiny grid. The new Slowest shear wave field, in 2D and 3D, sets the floor. Runs that were refused before now fit.
