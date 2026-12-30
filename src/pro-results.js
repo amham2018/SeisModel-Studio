@@ -1,19 +1,25 @@
 /* Results in the main window. Every window that makes seismic gives its output here: it fills the seismic panel,
-   with the choices of its window above it, and stands in the model tree. Kept results are copies. */
+   with the choices of its window above it, and stands in the project tree. Kept results are copies. */
 const resultList=[],keptResults=[],mainResult=make('div',{id:'mainResult',hidden:true}),resultHead=make('div',{className:'mr-head'}),resultPick=make('select',{id:'mrPick',title:'What the seismic panel shows'}),resultTools=make('div',{className:'mr-tools'}),resultNote=make('span',{className:'mr-note'}),resultFrame=make('div',{className:'mr-frame'}),resultCanvas=make('canvas',{id:'mainResultCanvas'});
 resultPick.setAttribute('aria-label','Shown in the seismic panel');resultCanvas.setAttribute('role','img');resultCanvas.setAttribute('aria-label','Seismic result');
-resultFrame.append(resultCanvas);mainResult.append(resultHead,resultNote,resultFrame);by('view').closest('.seismic-section').append(mainResult);
+resultFrame.append(resultCanvas);mainResult.append(resultHead,resultNote,resultFrame);const shotBox=make('section',{className:'shot-section'}),shotEmpty=make('div',{className:'shot-empty'});shotBox.setAttribute('aria-label','Shots and results');
+shotEmpty.append(make('strong',{textContent:'Shots and results'}),make('p',{textContent:'Shoot the model and the record stays here, beside the earth and the seismic.'}),make('div',{},...[['Shoot',()=>studioWaves.open()],['Prestack line',()=>studioPrestackLine.open()],['Field survey',()=>studioFieldSurvey.open()]].map(([t,f])=>make('button',{type:'button',textContent:t,onclick:()=>runCommand(f)}))));
+shotBox.append(shotEmpty);one('#workspace>article').append(shotBox);
+// With four views the results have a view of their own. Otherwise they stand in the seismic panel.
+const four=()=>root.dataset.layout==='quad';
+function seatResult(){const to=four()?shotBox:by('view').closest('.seismic-section');if(mainResult.parentElement!==to){to.append(mainResult);redraw()}if(four()&&!resultOn&&resultsReady().length)showResult(resultsReady()[0].id)}
+by('view').closest('.seismic-section').append(mainResult);new MutationObserver(()=>seatResult()).observe(root,{attributes:true,attributeFilter:['data-layout']});
 let resultOn=null,resultViewer=null,resultQueued=false,resultSignature='';
 const resultOf=id=>resultList.find(r=>r.id===id)||keptResults.find(r=>r.id===id),resultState=r=>r.kept?'kept':r.state(),resultsReady=()=>[...resultList.filter(r=>r.state()!=='none'),...keptResults];
 const mrButton=(text,title,fn)=>{const b=make('button',{type:'button',textContent:text,title,onclick:fn});resultHead.append(b);return b};
 resultHead.append(resultPick);
-const mrBack=mrButton('Model seismic','Show the seismic of the model again',()=>showResult(null)),mrOpen=mrButton('Settings…','Open the window that made this result',()=>resultOf(resultOn)?.open?.()),mrKeep=mrButton('Keep','Keep a copy in the model tree, to look at it after the next run',()=>keepResult()),mrSave=mrButton('Save','Save this result as SEG-Y',()=>resultOf(resultOn)?.save?.());
+const mrBack=mrButton('Model seismic','Show the seismic of the model again',()=>showResult(null)),mrOpen=mrButton('Settings…','Open the window that made this result',()=>resultOf(resultOn)?.open?.()),mrKeep=mrButton('Keep','Keep a copy in the project tree, to look at it after the next run',()=>keepResult()),mrSave=mrButton('Save','Save this result as SEG-Y',()=>resultOf(resultOn)?.save?.());
 resultHead.append(resultTools);by('palette').addEventListener('input',()=>{if(resultOn)resultChanged()});
 resultPick.onchange=()=>showResult(resultPick.value==='model'?null:resultPick.value);
 function showResult(id){
- const r=id&&resultOf(id);resultOn=r&&resultState(r)!=='none'?id:null;mainResult.hidden=!resultOn;root.classList.toggle('pro-result',!!resultOn);resultSignature='';
- if(resultOn){if(['earth','space'].includes(root.dataset.layout)||resultOf(resultOn).film?.()&&earth.getBoundingClientRect().width<40||by('seismicFlatFrame').closest('.seismic-section').getBoundingClientRect().width<40)shell.layout(root.dataset.layout==='space'?'trio':'split');if(designOn==='block')showBlock('sections')}
- by('status').textContent=resultOn?'Now in the seismic panel: '+r.name+'.'+(r.open?' Settings… opens its window.':''):'The seismic panel shows the model.';
+ const r=id&&resultOf(id);resultOn=r&&resultState(r)!=='none'?id:null;mainResult.hidden=!resultOn;root.classList.toggle('pro-result',!!resultOn&&!four());resultSignature='';
+ if(resultOn&&!four()){if(['earth','space'].includes(root.dataset.layout)||resultOf(resultOn).film?.()&&earth.getBoundingClientRect().width<40||by('seismicFlatFrame').closest('.seismic-section').getBoundingClientRect().width<40)shell.layout(root.dataset.layout==='space'?'trio':'split');}
+ by('status').textContent=resultOn?(four()?'Now beside the earth: ':'Now in the seismic panel: ')+r.name+'.'+(r.open?' Settings… opens its window.':''):'The seismic panel shows the model.';
  paintResult();grow();resultMarks();filmShow();
 }
 // Choices of the window, repeated above the panel. Each one drives the control of the window itself.
@@ -57,7 +63,7 @@ function keepPanels(name,panels){
  const list=panels.map(frozenPanel),bytes=list.reduce((s,p)=>s+4*p.w*p.h,0),total=keptResults.reduce((s,r)=>s+r.bytes,0);if(total+bytes>4e8){by('status').textContent='The kept results need too much memory. Remove one first.';return null}
  let n=1,title=name;while(keptResults.some(r=>r.name===title))title=name+' ('+(++n)+')';const r={id:'kept'+performance.now(),kept:true,name:title,bytes,panels:()=>list};keptResults.push(r);return r;
 }
-function keepResult(){const r=resultOf(resultOn);if(!r||r.kept)return;const p=r.panels(),k=p&&keepPanels(r.name+': '+(p[0].title||'').slice(0,40),p);if(k){by('status').textContent='Kept in the model tree under Results.';paintResult();grow()}}
+function keepResult(){const r=resultOf(resultOn);if(!r||r.kept)return;const p=r.panels(),k=p&&keepPanels(r.name+': '+(p[0].title||'').slice(0,40),p);if(k){by('status').textContent='Kept in the project tree under Results.';paintResult();grow()}}
 function removeResult(id){const i=keptResults.findIndex(r=>r.id===id);if(i<0)return;keptResults.splice(i,1);if(resultOn===id)showResult(null);else{paintResult();grow()}}
 // Source and receivers of the record on view, drawn on the earth model.
 const resultLayer=overlay(earth);resultLayer.setAttribute('class','pro-pick mr-marks');

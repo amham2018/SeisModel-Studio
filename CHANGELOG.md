@@ -1,5 +1,14 @@
 # Changelog
 
+## v15.0.0 — One workspace
+
+- **One workspace.** The earth, the shots, the seismic and the 3D model stand together in four views, with the wave video over the earth model.
+- **Six stages in order**: Earth, Survey, Waves, Noise, Image, Output. Each one shows what is set, and turns amber when it waits for an update.
+- **A real menu bar** holds every function once, grouped by stage. It replaces the seven tabs of large icons.
+- **No more pop-ups for the work.** The 32 large tools open as tabs inside the workspace and keep their settings. A button on each one still opens it in its own window.
+- **Settings stay beside the sections** and follow the stage or object you choose. The project tree now lists noise, shots, images, results and real data too.
+- New dark and light colours. One design replaces the four earlier ones.
+
 ## v14.1.2 — 3D elastic records are never empty
 
 - Hydrophones in the sea stay below the surface when the 3D grid is coarser than their depth. They used to move up to the surface, where pressure is always zero, and the record came out empty.

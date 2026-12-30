@@ -2,6 +2,8 @@ name: SeisModel full test
 on:
   push:
     branches: [main]
+    # The test takes about 90 minutes. A push starts it only when this file changes.
+    paths: [.github/full-test]
   workflow_dispatch:
 permissions:
   contents: read

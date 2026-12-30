@@ -45,7 +45,7 @@ flowchart TD
   I --> J
 ```
 
-This guide uses the original design; the **Design** switch in the status bar offers three others with the same tools. The header holds the workspaces, and the bar below it shows the commands of the current one. The model tree is on the left, the seismic section and earth model are in the centre, and the settings of the current step are on the right. **Live updates** are enabled by default. For a sequence of many edits, turn them off, enter all values, then press **Regenerate now**. Re-enable live updates when convenient.
+The menus stand at the top, with the six stages below them: Earth, Survey, Waves, Noise, Image and Output. The project tree is on the left, the views are in the centre, and the settings of the chosen stage are on the right. **Live updates** are enabled by default. For a sequence of many edits, turn them off, enter all values, then press **Regenerate now**. Re-enable live updates when convenient.
 
 ### First model recipe
 

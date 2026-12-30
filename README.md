@@ -1,4 +1,4 @@
-# SeisModel Studio 14.1.2
+# SeisModel Studio 15.0.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -26,28 +26,26 @@ The memory budget goes up to 16 GiB. One volume can take about 8 GiB in most bro
 
 The geology builder and the pop-up windows have the same 3D view.
 
-### Choose a design
+### One workspace, six stages
 
-The **Design** switch in the status bar changes the main window with one click. The model, settings and tools are the same in all four.
+![The workspace: earth model with the wave video, shot record, seismic and 3D view](docs/v10/workspace.png)
 
-- **Original**: command bar, model tree and sections.
-- **Signal chain**: the steps from earth to record as live pictures.
-- **Single sheet**: seismic, well and velocity on one sheet.
-- **Earth block**: the model as a solid that you turn and cut.
+The work runs from left to right: **Earth, Survey, Waves, Noise, Image, Output**. Each stage shows what is set, and turns amber when it waits for an update.
 
-![Signal chain design](docs/v10/design-chain.png)
-
-![Earth block design](docs/v10/design-block.png)
-
-![Single sheet design](docs/v10/design-sheet.png)
+- **Menus** hold every function once, in the order of the work.
+- **Project** (left) lists the earth, survey, waves, noise, images, results, wells and real data. Click one to open its settings.
+- **Four views** (centre) show the earth, the shots, the seismic and the 3D model together. **View** has six other layouts.
+- **Settings** (right) belong to the stage or object you chose, while the sections stay in view.
+- Large tools open as **tabs** in the same window. The small panel button on a tool puts it in its own window.
+- Dark and light colours are in **View** and in **File → Preferences**.
 
 ### Start, click, connect
 
-**New model** (first button in **Project**, and in the **Earth** step of the other designs) starts from what you want to study: a reservoir rock, a trap, or a change with time such as CO₂ storage. The pictures show the real geology of each choice. Undo brings the previous model back.
+**New model** (in **File**) starts from what you want to study: a reservoir rock, a trap, or a change with time such as CO₂ storage. The pictures show the real geology of each choice. Undo brings the previous model back.
 
 ![New model window with the geology of every choice](docs/v10/new-model.png)
 
-**What is here**: click the earth model, or right-click any section or the earth block. A card gives the rock, the event that made it, its velocities, density and porosity, and whether the bed is thick enough to resolve. The same point is marked on the seismic, the model, the log and the block, in depth and in time. From the card you can:
+**What is here**: click the earth model, or right-click any section. A card gives the rock, the event that made it, its velocities, density and porosity, and whether the bed is thick enough to resolve. The same point is marked on the seismic, the model and the log, in depth and in time. From the card you can:
 
 - open the event or layer that made the rock,
 - add a fault, salt dome, river sands, dunes or other geology at that point, then drag it,
@@ -63,7 +61,7 @@ When a field survey, wave-equation shots, 3D waves, a prestack line or a reservo
 
 ![A shot record of a faulted delta beside its earth model, with the source and receivers marked](docs/v10/results-main.png)
 
-- **Results** in the model tree changes between the model seismic and each run.
+- **Results** in the project tree changes between the model seismic and each run.
 - **Keep** holds a copy, to compare with the next run.
 - **Settings…** opens the window of the run again.
 
@@ -800,15 +798,15 @@ Copyright (c) 2026 Ameur Hamdane. The current application release is proprietary
 
 The two former SRAC/SCAD controls are replaced by a single **Surface-consistent amplitude compensation (%)** slider (0–100%, step 5%, default 0) under Effects & correction → Amplitude imbalance & compensation. The algorithm estimates per-trace log RMS, excludes zero-energy traces, robustly clips amplitude outliers using median absolute deviation, and smooths the log-RMS field using the existing lateral balancing radius. Correction factors are bounded by the maximum estimated correction in dB and normalized to zero mean log gain over valid traces (unit geometric mean). This is not a guarantee of unchanged arithmetic RMS or preservation of geological amplitude variations. Known synthetic gain removal remains a separate benchmark control. Older project files without the new setting inherit the maximum of the two former correction percentages, not their exact old processing behavior. The post-stack proxy cannot independently estimate source and receiver terms; true surface-consistent decomposition requires prestack redundancy. See Yilmaz, *Seismic Data Analysis* (2001), SEG, for general processing context.
 
-## Main window · 10.0
+## Main window
 
-In the original design, the header holds the workspaces: Project, Survey, Geology, Modelling, Processing, Interpretation and View. Each one shows its own command bar. A **Layer** workspace appears while a layer is selected.
+The menu bar, the six stages and the tabs of open tools stand at the top.
 
-- **Model tree** (left): survey, layers with their Vp, geological events, faults, bodies, wavelet and seismic display switches.
+- **Project** (left): layers with their Vp, geological events, faults, bodies, survey, waves, noise, results, wells and real data.
 - **Edit layers in the section**: click a layer in the earth model, then drag its top up or down, or type its top, Vp, density and Vs in the settings panel. Split and Delete are beside the fields. Layers of imported grids, regional models and geological histories are edited in their own tools.
-- **Well log** (right of the earth model): Vp, density, impedance, Vs and the synthetic trace on the depth axis of the section. The log follows the pointer, and a click keeps the well in place. It hides when the earth model is narrower than 400 pixels; choose **Earth only** to give it room. The synthetic trace is scaled to its own peak and shows for depth sections. **Geology → Save log (LAS)** writes a LAS 2.0 file with depth, Vp, Vs, density and impedance. These are model values, not measured logs.
+- **Well log** (right of the earth model): Vp, density, impedance, Vs and the synthetic trace on the depth axis of the section. The log follows the pointer, and a click keeps the well in place. It hides when the earth model is narrower than 400 pixels; choose **Earth only** to give it room. The synthetic trace is scaled to its own peak and shows for depth sections. **Earth → Save log (LAS)** writes a LAS 2.0 file with depth, Vp, Vs, density and impedance. These are model values, not measured logs.
 - **Settings** (right): the parameters of the current step. Drag the header of a panel to move it. Press **P** to hide the tree and the settings.
-- Saved layouts are in the list at the right of the section toolbar. Themes, text size and control height are in **Project → Preferences**. Light is the default theme.
+- Saved layouts are in the list at the right of the section toolbar. Themes, text size and control height are in **File → Preferences**.
 
 ## Interface controls
 
@@ -824,7 +822,7 @@ Advance the patch in `src/version.txt` for routine releases. A documented featur
 
 ### Workstation menu · 6.1.63
 
-Open **Project → All commands** for projects, views and analysis. In **Dataset library**, store an up-to-date generated run with its settings and inspect, rename, compare or delete it. Runs are grouped by persistent project ID (older runs use the project name) and stored in this browser's IndexedDB, up to 256 MiB per run and subject to device quota. Choose **Back up project** to bundle all stored runs in a group, including their settings, processing recipes, bookmarks and samples. The active project’s latest settings are saved separately from each run’s original settings. Store any new sample data first. For inactive projects the library uses the latest available local project or stored run. Packages support up to 512 MiB of data and 48 MiB of metadata per run, subject to memory limits. **Import backup** verifies SHA-256 checksums and creates a separate project group. Use **Restore project** on the imported group to open the backed-up project, or **Restore settings** to revisit an individual run. Older SeisPack-1 backups remain readable and contain only run settings. **Unload comparison** releases the cached comparison without deleting the stored run. Raw sample order is crossline index, inline-direction bin, offset, vertical sample (fastest). Keep original imported grids for relinking.
+Open **Help → All commands** for projects, views and analysis. In **Dataset library**, store an up-to-date generated run with its settings and inspect, rename, compare or delete it. Runs are grouped by persistent project ID (older runs use the project name) and stored in this browser's IndexedDB, up to 256 MiB per run and subject to device quota. Choose **Back up project** to bundle all stored runs in a group, including their settings, processing recipes, bookmarks and samples. The active project’s latest settings are saved separately from each run’s original settings. Store any new sample data first. For inactive projects the library uses the latest available local project or stored run. Packages support up to 512 MiB of data and 48 MiB of metadata per run, subject to memory limits. **Import backup** verifies SHA-256 checksums and creates a separate project group. Use **Restore project** on the imported group to open the backed-up project, or **Restore settings** to revisit an individual run. Older SeisPack-1 backups remain readable and contain only run settings. **Unload comparison** releases the cached comparison without deleting the stored run. Raw sample order is crossline index, inline-direction bin, offset, vertical sample (fastest). Keep original imported grids for relinking.
 
 **Linked sections** shares one cursor across inline, crossline, horizontal slice and trace. Click a panel or use arrow keys. The viewer scales against the full absolute peak. In linked sections and run comparisons, each compressed image pixel shows its strongest signed sample. Pointing at a comparison or clicking a section selects that same sample. Use arrow keys to inspect neighboring samples. The trace draws every sample in the selected vertical window. A 2D line displays the section and trace only. Comparison and linked sections require one trace per bin.
 

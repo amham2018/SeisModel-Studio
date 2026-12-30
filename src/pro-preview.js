@@ -45,10 +45,10 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  function layout(grow){
   const any=shown.seismic||shown.velocity||shown.space,was=!pane.hidden;for(const [k,b] of Object.entries(buttons)){b.setAttribute('aria-pressed',shown[k]);if(plots[k])plots[k].hidden=labels[k].hidden=!shown[k]}if(space)space.host.hidden=!shown.space;
   pane.hidden=!any||innerWidth<900;if(!open())return;
-  if(pane.hidden){w.classList.remove('has-preview');w.style.removeProperty('--preview');if(was&&base&&!w.classList.contains('pro-max'))studioWindows.place(w,{width:base+'px'});base=0;window.dispatchEvent(new Event('resize'));return}
+  if(pane.hidden){w.classList.remove('has-preview');w.style.removeProperty('--preview');if(was&&base&&!w.classList.contains('pro-max')&&!w.classList.contains('pro-docked'))studioWindows.place(w,{width:base+'px'});base=0;window.dispatchEvent(new Event('resize'));return}
   if(!was||!w.classList.contains('has-preview')){
    const r=w.getBoundingClientRect();if(!was||!base)base=r.width;pads=parseFloat(css(w).paddingRight)||0;w.classList.add('has-preview');
-   if(grow&&!w.classList.contains('pro-max')){const width=Math.min(innerWidth-24,Math.max(r.width+430,Math.min(r.width*1.75,1240)));studioWindows.place(w,{width:width+'px'})}
+   if(grow&&!w.classList.contains('pro-max')&&!w.classList.contains('pro-docked')){const width=Math.min(innerWidth-24,Math.max(r.width+430,Math.min(r.width*1.75,1240)));studioWindows.place(w,{width:width+'px'})}
   }
   place();queue();
  }
@@ -59,7 +59,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  }
  w.studioMoved=place;
  const watch=new ResizeObserver(place);watch.observe(w);w.addEventListener('scroll',place);addEventListener('resize',()=>requestAnimationFrame(place));
- new MutationObserver(()=>{if(open()){if(!w.classList.contains('has-preview'))pane.hidden=true;begin();layout(true);later()}else{run++;clearTimeout(wait);if(w.localName==='dialog'){pane.hidden=true;w.classList.remove('has-preview');w.style.removeProperty('--preview');if(base){studioWindows.place(w,{width:null});base=0}}first=draft=null}}).observe(w,{attributes:true,attributeFilter:['open']});
+ new MutationObserver(()=>{if(open()){if(!w.classList.contains('has-preview'))pane.hidden=true;begin();layout(true);later()}else{run++;clearTimeout(wait);if(w.localName==='dialog'){pane.hidden=true;w.classList.remove('has-preview');w.style.removeProperty('--preview');if(base){if(!w.classList.contains('pro-docked'))studioWindows.place(w,{width:null});base=0}}first=draft=null}}).observe(w,{attributes:true,attributeFilter:['open']});
 
  // Unapplied settings: model the displayed line in short steps so that typing stays smooth.
  const later=()=>{if(!drafts.has(w.id)||!active()||busy)return;clearTimeout(wait);wait=setTimeout(modelDraft,220)};

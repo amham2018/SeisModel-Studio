@@ -8,7 +8,7 @@ const place=(w,s)=>{for(const [k,v] of Object.entries(s))v===null?w.style.remove
 const fresh={position:null,left:null,top:null,right:null,bottom:null,margin:null,width:null,height:null};
 // Keep the window where it is before it is moved or resized, so that it no longer recentres itself.
 function pin(w){const r=w.getBoundingClientRect();place(w,{position:'fixed',left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',margin:'0'});return r}
-function inside(w){if(!w.style.left||w.classList.contains('pro-max'))return;const r=w.getBoundingClientRect();if(!r.width)return;place(w,{left:Math.max(80-r.width,Math.min(innerWidth-80,r.left))+'px',top:Math.max(0,Math.min(innerHeight-40,r.top))+'px'})}
+function inside(w){if(!w.style.left||w.classList.contains('pro-max')||w.classList.contains('pro-docked'))return;const r=w.getBoundingClientRect();if(!r.width)return;place(w,{left:Math.max(80-r.width,Math.min(innerWidth-80,r.left))+'px',top:Math.max(0,Math.min(innerHeight-40,r.top))+'px'})}
 const stored=new WeakMap();
 function enlarge(w,b){
  const on=w.classList.toggle('pro-max');if(on){stored.set(w,Object.fromEntries(Object.keys(fresh).map(k=>[k,w.style.getPropertyValue(k)||null])));place(w,fresh)}else place(w,stored.get(w));
@@ -27,19 +27,39 @@ function frame(w){
  bar.className='pro-win';mark.className='pro-win-icon';mark.innerHTML=icon(icons[w.id]||'summary');title.classList.add('pro-win-title');tools.className='pro-win-tools';
  Object.assign(big,{type:'button',title:'Enlarge',innerHTML:icon('enlarge')});big.setAttribute('aria-label','Enlarge');big.className='pro-win-big';big.onclick=()=>enlarge(w,big);
  close.classList.add('pro-win-close');close.title='Close';if(!/^close/i.test(label(close)))close.setAttribute('aria-label','Close');
- bar.append(mark,title,tools,big,close);w.prepend(bar);w.classList.add('pro-window');edges(w);
+ const out=document.createElement('button');Object.assign(out,{type:'button',className:'pro-win-out',title:'Open in its own window, or back in the workspace',innerHTML:icon('pane')});out.setAttribute('aria-label','Own window or workspace');out.onclick=()=>detach(w);out.hidden=w.localName!=='dialog'||!w.id||inFront.has(w.id);close.addEventListener('click',()=>{const i=docked.indexOf(w);if(i>=0){docked.splice(i,1);tell()}});
+ bar.append(mark,title,tools,out,big,close);w.prepend(bar);w.classList.add('pro-window');edges(w);
  for(const row of old)if(row&&row!==w&&row!==bar&&!row.children.length)row.classList.add('pro-win-gone');
  if(w.id&&window.studioSpectrum?.serves(w.id)){const b=document.createElement('button');b.type='button';b.className='pro-win-spectrum';b.title='Spectrum of this window';b.innerHTML=icon('spectrum')+'<span>Spectrum</span>';b.onclick=()=>studioSpectrum.open(w);tools.append(b)}
  if(w.localName==='dialog'&&!w.querySelector('[autofocus]')){bar.tabIndex=-1;bar.autofocus=true}
  let grab=null;
- bar.addEventListener('pointerdown',e=>{if(e.button||small()||w.classList.contains('pro-max')||e.target.closest('button,input,select'))return;const r=pin(w);grab={x:e.clientX-r.left,y:e.clientY-r.top};bar.setPointerCapture(e.pointerId);e.preventDefault()});
+ bar.addEventListener('pointerdown',e=>{if(e.button||small()||w.classList.contains('pro-max')||w.classList.contains('pro-docked')||e.target.closest('button,input,select'))return;const r=pin(w);grab={x:e.clientX-r.left,y:e.clientY-r.top};bar.setPointerCapture(e.pointerId);e.preventDefault()});
  bar.addEventListener('pointermove',e=>{if(!grab)return;place(w,{left:e.clientX-grab.x+'px',top:Math.max(0,e.clientY-grab.y)+'px'})});
  const drop=()=>{if(grab){grab=null;inside(w)}};bar.addEventListener('pointerup',drop);bar.addEventListener('pointercancel',drop);
- bar.addEventListener('dblclick',e=>{if(!e.target.closest('button'))big.click()});
+ bar.addEventListener('dblclick',e=>{if(!e.target.closest('button')&&!w.classList.contains('pro-docked'))big.click()});
  // The browser's own corner grip changes width and height.
  w.addEventListener('pointerdown',e=>{const r=w.getBoundingClientRect();if(e.target===w&&r.right-e.clientX<20&&r.bottom-e.clientY<20)pin(w)},true);
 }
 // Called once, when every window of the page exists. Windows made later are framed as they appear.
+/* Windows open inside the workspace, one tab each. Short questions stay in front of the page. */
+const inFront=new Set(['libraryPrompt','projectRelink','wsSettings','wsLog','wsInfo','commandMenu','stCommandDialog','studioProjects','tuneDialog','qFlat','qOrbit','qStudy','psLab','mappingWindow','shareWindow','startWindow','guidesWindow','studioHelp']),floatKey='seismodel.floating.v1',openers=new Map(),docked=[],modal=HTMLDialogElement.prototype.showModal;
+let loose=new Set(),front=null;try{loose=new Set(JSON.parse(localStorage.getItem(floatKey))||[])}catch{}
+const docks=w=>w.classList.contains('pro-window')&&!!w.id&&!inFront.has(w.id)&&!loose.has(w.id)&&innerWidth>950,tell=()=>document.dispatchEvent(new Event('studio-dock'));
+const nameOf=w=>w.querySelector('.pro-win-title')?.textContent.trim()||'Window';
+HTMLDialogElement.prototype.showModal=function(){
+ if(this.open)return;if(!docks(this)){this.classList.remove('pro-docked');modal.call(this);return}
+ const was=front;front=this;if(was&&was!==this&&was.open)was.close();this.classList.remove('pro-max');this.classList.add('pro-docked');place(this,fresh);if(!docked.includes(this))docked.push(this);this.show();tell();
+};
+document.addEventListener('close',e=>{if(e.target===front){front=null;tell()}},true);
+const leave=()=>{front?.close()},shut=w=>{const i=docked.indexOf(w);if(i>=0)docked.splice(i,1);if(w.open)w.close();tell()};
+const bring=w=>{if(w===front)return;const f=openers.get(w.id);f?.();if(front!==w&&!w.open)setTimeout(()=>{if(!w.open)w.showModal()},60)};
+// Called after a command: the command that opened a window brings it back later.
+const opened=f=>{if(front)openers.set(front.id,f)};
+function detach(w){const out=w.classList.contains('pro-docked');out?loose.add(w.id):loose.delete(w.id);try{localStorage.setItem(floatKey,JSON.stringify([...loose]))}catch{}if(out)shut(w);else w.close();setTimeout(()=>w.showModal())}
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Escape'||e.defaultPrevented||!front||document.querySelector('dialog:modal,:popover-open'))return;if(e.target.matches?.('input[type=search]')&&e.target.value)return;
+ e.preventDefault();e.stopPropagation();if(front.dispatchEvent(new Event('cancel',{cancelable:true})))shut(front);
+},true);
 let ready=false;
 function all(){
  for(const w of document.querySelectorAll('dialog'))frame(w);if(ready)return;ready=true;
@@ -47,5 +67,5 @@ function all(){
 }
 new MutationObserver(list=>{for(const {target:w} of list)if(w.localName==='dialog'&&w.open){edges(w);if(small())place(w,fresh);else inside(w)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('resize',()=>{for(const w of document.querySelectorAll('.pro-window')){if(w.localName==='dialog'&&w.open)edges(w);inside(w)}});
-return {frame,all,icon,pin,place,small,inside,fresh};
+return {frame,all,icon,pin,place,small,inside,fresh,opened,leave,shut,bring,nameOf,get docked(){return docked},get front(){return front}};
 })();

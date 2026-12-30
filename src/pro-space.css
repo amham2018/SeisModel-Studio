@@ -1,11 +1,10 @@
 /* The 3D view as a pane of the main window: beside the two sections, or alone. */
 @layer design{
 #workspace article>.scene-section{display:none!important}
-:is([data-layout=trio],[data-layout=space]) #workspace article>.scene-section{display:flex!important;flex-direction:column!important;grid-area:2/1/4/2!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--panel)!important;overflow:hidden!important}
+:is([data-layout=trio],[data-layout=space],[data-layout=quad]) #workspace article>.scene-section{display:flex!important;flex-direction:column!important;grid-area:2/1/4/2!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:var(--panel)!important;overflow:hidden!important}
 .space-full{all:unset!important;display:grid!important;place-items:center!important;width:26px!important;height:26px!important;border-radius:4px!important;cursor:pointer!important}.space-full:hover{background:var(--ws-hover)!important}.space-full:focus-visible{outline:2px solid var(--accent)!important}[data-layout=space] .space-full{background:var(--ws-tint)!important;color:var(--accent)!important}
 .scene-section>.es-host{flex:1!important;min-height:0!important}
 [data-layout=trio]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:var(--deck,35px) minmax(0,1fr) minmax(0,1fr)!important}
-[data-design][data-layout=trio]:not([data-focus]) #wsStage #workspace>article{grid-template-rows:0 minmax(0,1fr) minmax(0,1fr)!important}
 [data-layout=trio]:not([data-focus]) #workspace article>.seismic-section{grid-area:2/3/3/4!important;border-bottom:1px solid var(--line2)!important}
 [data-layout=trio]:not([data-focus]) #workspace article>.model-section{grid-area:3/3/4/4!important}
 html[data-plot-order=earth][data-layout=trio]:not([data-focus]) #wsStage #workspace article>.seismic-section{grid-area:3/3/4/4!important}
@@ -15,8 +14,21 @@ html[data-plot-order=earth][data-layout=trio]:not([data-focus]) #wsStage #worksp
 [data-layout=space] #workspace article>.scene-section,[data-focus][data-layout=trio] #workspace article>.scene-section{grid-area:2/1/-1/-1!important}
 [data-layout=space] #workspace article>:is(.seismic-section,.model-section),[data-layout=space] #wsSplitGrip,[data-focus][data-layout=trio] #workspace article>:is(.seismic-section,.model-section){display:none!important}
 #workspace article:has(>.seismic-section.studio-result-inactive)>.scene-section{display:none!important}
-[data-design=sheet] #workspace article>.scene-section{border:1px solid var(--line)!important}
 [data-layout=trio]:not([data-focus]) #wsStage #workspace article .studio-plot-frame{min-height:105px!important;flex-basis:105px!important}
+#workspace article>.shot-section{display:none!important}
+[data-layout=quad]:not([data-focus]) #wsStage #workspace>article{grid-template:var(--deck,35px) minmax(0,1fr) minmax(0,1fr)/minmax(0,var(--ws-a)) 6px minmax(0,var(--ws-b))!important;row-gap:0!important}
+[data-layout=quad]:not([data-focus]) #wsStage #workspace article>.model-section{grid-area:2/1/3/2!important;border-bottom:1px solid var(--bg)!important}
+[data-layout=quad]:not([data-focus]) #wsStage #workspace article>.seismic-section{grid-area:3/1/4/2!important}
+[data-layout=quad]:not([data-focus]) #workspace article>.shot-section{display:flex!important;flex-direction:column!important;position:relative!important;grid-area:2/3/3/4!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid var(--bg)!important;border-radius:0!important;background:var(--panel)!important;overflow:hidden!important}
+[data-layout=quad]:not([data-focus]) #workspace article>.scene-section{grid-area:3/3/4/4!important}
+[data-layout=quad][data-focus] #workspace article>:is(.scene-section,.shot-section){display:none!important}
+[data-layout=quad]:not([data-focus]) #wsSplitGrip{grid-area:2/2/4/3!important}
+[data-layout=quad] #workspace article>.studio-special-result{grid-area:2/1/-1/-1!important}
+[data-layout=quad]:not([data-focus]) #wsStage #workspace article .studio-plot-frame{min-height:105px!important;flex-basis:105px!important}
+.shot-empty{margin:auto!important;max-width:360px!important;padding:16px!important;text-align:center!important;font:12px/1.5 var(--font)!important;color:var(--muted)!important}
+.shot-empty strong{font:650 13px var(--font)!important;color:var(--text)!important}.shot-empty p{margin:4px 0 12px!important}.shot-empty>div{display:flex!important;gap:6px!important;justify-content:center!important}
+.shot-empty button{all:unset!important;height:28px!important;padding:0 12px!important;font:600 12px/28px var(--font)!important;color:var(--text)!important;background:var(--seg)!important;cursor:pointer!important;border-radius:2px!important}.shot-empty button:hover{background:var(--ws-tint)!important}
+.shot-section>#mainResult:not([hidden])~*,.shot-section:has(>#mainResult:not([hidden]))>.shot-empty{display:none!important}
 @media(max-width:760px){:is([data-layout=trio],[data-layout=space]):not([data-focus]) #wsStage #workspace>article{grid-template:38px 460px 340px 340px/minmax(0,1fr)!important;overflow:auto!important}
  :is([data-layout=trio],[data-layout=space]) #workspace article>.scene-section{grid-area:2/1/3/2!important}[data-layout=trio] #workspace article>.seismic-section{grid-area:3/1/4/2!important}[data-layout=trio] #workspace article>.model-section{grid-area:4/1/5/2!important}}
 }

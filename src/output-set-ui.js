@@ -61,7 +61,7 @@ async function run(){
    if(list.includes('ai'))q.ai=q.vp.map((v,i)=>v*q.rho[i]/1000);if(list.includes('ratio'))q.ratio=q.vp.map((v,i)=>q.vs[i]?v/q.vs[i]:0);for(const k of list)if(items[k].rock)out[k]=q[k];
   }
   set={d,c,r,m,A,B,out,made,method:$('osMethod').value};for(const k of list)share(k);
-  if(!parts().some(([v])=>v===part))part='stacks';say(list.length+' outputs are ready. They are in the model tree, and in Compare, Well tie, Real sections and Spectrum.');
+  if(!parts().some(([v])=>v===part))part='stacks';say(list.length+' outputs are ready. They are in the project tree, and in Compare, Well tie, Real sections and Spectrum.');
  }catch(e){if(id===job)say(e.message==='Stopped.'&&D!==d?'The model changed. Run again.':e.message,e.message!=='Stopped.')}
  finally{if(id===job){$('osStop').hidden=$('osProgress').hidden=true;plan();told()}}
 }

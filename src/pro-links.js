@@ -35,8 +35,7 @@ function showPoint(at,near){
 function hidePoint(){linkState.at=null;linkState.moved=false;pointCard.hidden=true;drawPoint()}
 function placeCard(){
  // The right side of the sections, or the first place where the card hides neither mark.
- const area=(designOn==='block'&&blockView==='block'?dsBlock:one('#workspace>article')).getBoundingClientRect(),r=pointCard.getBoundingClientRect(),top=Math.max(6,Math.min(innerHeight-r.height-40,area.top+42)),marks=linkLayers.map(([,s])=>s.querySelector('circle')?.getBoundingClientRect()).filter(q=>q?.width);
- if(designOn==='block'&&blockAt.mark)marks.push(new DOMRect(blockAt.mark[0]+area.left,blockAt.mark[1]+area.top,1,1));
+ const area=one('#workspace>article').getBoundingClientRect(),r=pointCard.getBoundingClientRect(),top=Math.max(6,Math.min(innerHeight-r.height-40,area.top+42)),marks=linkLayers.map(([,s])=>s.querySelector('circle')?.getBoundingClientRect()).filter(q=>q?.width);
  const spots=[area.right-r.width-8,area.left+8,area.left+area.width/2-r.width/2,area.left+area.width*.72-r.width,area.left+area.width*.3],free=x=>marks.every(q=>q.right<x-14||q.left>x+r.width+14||q.bottom<top-14||q.top>top+r.height+14);
  studioWindows.place(pointCard,{left:Math.max(6,Math.min(innerWidth-r.width-6,spots.find(free)??spots[0]))+'px',top:top+'px'});
 }
@@ -79,15 +78,8 @@ function drawPoint(){
   svg.setAttribute('viewBox','0 0 '+w+' '+h);const x=X.toFixed(1),y=Y.toFixed(1),d='M'+(X-15).toFixed(1)+' '+y+'h9m12 0h9M'+x+' '+(Y-15).toFixed(1)+'v9m0 12v9';
   svg.innerHTML='<path class="under" d="'+d+'"/><path d="'+d+'"/><circle class="under" cx="'+x+'" cy="'+y+'" r="6"/><circle cx="'+x+'" cy="'+y+'" r="6"'+(on?'':' stroke-dasharray="3 3"')+'/>';
  }
- drawBlock();
 }
 for(const [cv] of linkLayers)new MutationObserver(()=>{if(linkState.at)drawPoint()}).observe(cv.parentElement.querySelector('.studio-native-axes'),{childList:true});
-// Mark in the block, called while it is painted. P gives the pixel of a place in the model, all from 0 to 1.
-function markBlock(g,P,ink){
- const p=linkState.at,c=D?.c;if(!p||!c)return;const a=p.x/Math.max(1,c.nx-1),b=c.ny>1?p.y/(c.ny-1):front01,z=p.z/c.maxDepth,q=P(a,b,z),t=P(a,b,0);blockAt.mark=q;
- for(const [color,width] of [['#fff',3.5],['#111',1.5]]){g.strokeStyle=color;g.lineWidth=width;g.beginPath();g.moveTo(...t);g.lineTo(...q);g.stroke();g.beginPath();g.arc(q[0],q[1],6,0,7);g.stroke()}
-}
-let front01=0;
 // A click answers where layers cannot be picked, and moves the point while the card is open.
 for(const cv of [earth,seismic])cv.addEventListener('click',e=>{if(tool!=='select'||!D||busy)return;const at=pointAt(cv,e);if(at&&(!pointCard.hidden||cv===earth&&(historyOn(D.c)||D.c.importGrid)))showPoint(at,e)});
 document.addEventListener('seismodel-generated',()=>{if(linkState.at){const c=D.c;if(linkState.at.x>=c.nx||linkState.at.y>=c.ny||linkState.at.z>c.maxDepth)hidePoint();else{fillPoint();drawPoint()}}});
@@ -129,8 +121,8 @@ function checkLinks(){
  const w=window.studioReservoirWindow,old=linked(),a=old[0],running=w?.working;linkChip.hidden=!a&&!running;linkChip.disabled=!!running;
  linkChip.textContent=running?'Reservoir is running…':a?a.name+' is older than the model. '+a.verb:'';linkChip.onclick=()=>{if(!a)return;if(a.name==='Reservoir')again();else a.tool.open()};
 }
-async function again(){const w=studioReservoirWindow;try{await w.again();by('status').textContent='The reservoir run follows the new model.'}catch(e){by('status').textContent=e.message}checkLinks();paintDesign()}
+async function again(){const w=studioReservoirWindow;try{await w.again();by('status').textContent='The reservoir run follows the new model.'}catch(e){by('status').textContent=e.message}checkLinks();stepsNow()}
 let linkWait=0;
 document.addEventListener('seismodel-generated',()=>{clearTimeout(linkWait);const settle=()=>{if(busy||liveDirty){linkWait=setTimeout(settle,80);return}if(window.studioReservoirWindow?.state==='old'&&by('rvFollow').checked&&!studioReservoirWindow.working)again();checkLinks()};linkWait=setTimeout(settle)});
-document.addEventListener('studio-reservoir',()=>{checkLinks();paintDesign()});document.addEventListener('close',checkLinks,true);
+document.addEventListener('studio-reservoir',()=>{checkLinks();stepsNow()});document.addEventListener('close',checkLinks,true);
 window.studioLinks={show:showPoint,hide:hidePoint,add:addHere,facts:factsAt,get at(){return linkState.at},get card(){return linkState.facts},check:checkLinks};
