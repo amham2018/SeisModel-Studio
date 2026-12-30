@@ -43,3 +43,6 @@
 .piTop{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.piTop canvas,.piBelow canvas{width:100%;height:100%;min-height:0}.piBelow{flex:1.1;min-height:0;display:flex}#piSource,#piEarth{cursor:crosshair;touch-action:none}
 .piRocks{display:grid;gap:4px;margin:6px 0}.piRocks label{display:grid!important;grid-template-columns:22px 1fr 34px;align-items:center;gap:8px;margin:0!important}.piRocks i{height:20px;border-radius:3px;border:1px solid var(--line2)}.piRocks select{width:100%;margin:0!important}.piRocks span{font-size:12px;color:var(--muted);text-align:right}
 .frTable{min-width:0;overflow:auto;padding:26px 14px}
+/* Firefox draws its own light slider, so it gets ours by name. */
+input[type=range]::-moz-range-track{height:5px;border:0;border-radius:3px;background:var(--line2)}input[type=range]::-moz-range-progress{height:5px;border-radius:3px;background:var(--accent)}input[type=range]::-moz-range-thumb{width:14px;height:14px;box-sizing:border-box;border:2px solid var(--panel);border-radius:50%;background:var(--accent)}
+@supports (-moz-appearance:none){input[type=range]{appearance:none!important;background:none!important}}

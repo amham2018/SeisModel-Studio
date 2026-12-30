@@ -1,4 +1,4 @@
-# SeisModel Studio 15.50.0
+# SeisModel Studio 15.51.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 

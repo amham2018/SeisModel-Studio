@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.51.0 — Firefox polish
+
+- Sliders in Firefox now look like the rest of the workstation, in every window and in the 3D bar. Before, Firefox drew them with a white track.
+
 ## v15.50.0 — Fractures and azimuth
 
 - **Fractures and azimuth** (Waves menu): the exact reflection from a bed with one or two sets of vertical fractures, in every direction. Gas, oil, water or empty cracks.
