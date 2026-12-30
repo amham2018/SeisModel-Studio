@@ -74,7 +74,20 @@ This covers acoustic waves on the processor. `tests/wave-volume-reference.mjs` r
 
 The elastic case is displacement of fourth order in time here, and velocity and stress in Devito. In the TTI case the anisotropy fades out around the shot in both programs, so that the slow S wave of these equations is not excited there. Devito runs with 64 bits and 2.6 km of extra rock on all sides, because rounding and echoes of its simple absorbing zone otherwise changed the reference by several percent.
 
-Against the exact wave of a line source in uniform rock the engine is off by 0.12–0.20%, with and without a free surface. The equations with loss are not compared with another program. `tests/equation-engine.mjs` repeats all of this.
+### The library
+
+`tests/equation-library.mjs` checks all 49 ready equations, each in the way its card says:
+
+| Label | Check | Result |
+|---|---|---|
+| Compared with Devito | the table above | 0.1–1.1% |
+| Exact wave | line source in uniform rock, also with flow, drag, Q or a free surface; Love waves also by their speed in a slow layer | 0.05–0.7%, Love speed 1.7% at 4 Hz |
+| Exact speeds | P and S speeds in seven directions, from rotated stiffness tensors, linear slip, Backus’ mean and Biot’s 2 by 2 problem | below 0.01% |
+| Separate runs | difference and scattering equations against separate shots; Born orders against weak contrasts | 0.0–2.3% |
+
+Exact speeds test the equation, not every amplitude. The elastic solver itself is compared with Devito above.
+
+Against the exact wave of a line source in uniform rock the engine is off by 0.12–0.20%, with and without a free surface. The equations with loss are compared with exact waves, not with another program. `tests/equation-engine.mjs` repeats all of this.
 
 ## Exact checks
 

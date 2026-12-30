@@ -1,4 +1,4 @@
-# SeisModel Studio 15.63.0
+# SeisModel Studio 15.64.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -261,11 +261,28 @@ The section below is the reflectivity with a Ricker pulse, in depth. Use the ear
 
 ### Equation engine
 
-**Waves → Equation engine** shoots your earth with a wave equation that you write yourself. Start from one of six ready ones (acoustic, changing density, elastic, VTI, TTI, loss), or type your own:
+**Waves → Equation engine** shoots your earth with a wave equation that you write yourself. Take one of 49 from the **Library**, or type your own:
 
     p.tt = vp^2 * (dx(dx(p)) + dz(dz(p)) + source)
 
 `p.tt` is the second change with time, `dx` and `dz` are changes along the line and with depth, `source` is the wavelet at the shot, and `vp`, `vs`, `rho`, `epsilon`, `delta`, `dip`, `x` and `z` come from your earth. A line such as `delta = 0.1` gives a value of your own. `record = …` chooses what the receivers and the movie show. **Words you can use** lists the rest.
+
+The library holds:
+
+| Group | Equations |
+|---|---|
+| Pressure | constant and changing density, transmission only, fluid as motion, two opposite shots, flowing water, waves that leave the plane |
+| Shale and tilted rock, P waves | elliptical, five forms of VTI, TTI with a fixed lean and along the beds |
+| Solid rock | elastic, pressure record, P only, S only, VTI, TTI, upright fractures, thin layers, any stiffness |
+| S waves across the line | SH, Love waves, SH in shale, splitting with three motions |
+| Other sources | vertical and horizontal push, slip on a flat or leaning fault, opening crack |
+| Loss | drag, thick fluid, Q, Q over a wide band, Q in one zone, elastic Q, sticky rock |
+| Porous rock | Biot with and without drag |
+| Studies in one shot | single and double scattering, reflections without the direct wave, density alone, 4D, what anisotropy or loss changes |
+
+Every card shows the wavefronts, the source in the literature, and how the equation was checked. **Keep as mine** puts your own equations into the library of this browser. **Open** reads a text file, and **Copy link** makes a link that opens the app with your equations.
+
+Equations for S waves need a shot in rock. When it stands in water, the app moves it to just below the seabed and says so.
 
 The engine places every quantity on a staggered grid, sets the time step from the equations, adds absorbing edges, and writes machine code for your browser. It refuses equations that are not linear or that grow without limit, and says why.
 
@@ -273,7 +290,7 @@ The engine places every quantity on a staggered grid, sets the time step from th
 - **Speeds** draws the wavefronts that the equations give in the rock at one depth. Click higher or lower in the left picture for another depth.
 - **Code** shows what the engine wrote. Save the code, the equations, or the record.
 
-Limits: 2D, up to six waves and four million cells. A zero wave at the top is the sea surface for a pressure. For a displacement it is a rigid lid, so use the absorbing top there. The comparison with Devito is in [VALIDATION.md](../VALIDATION.md).
+Limits: 2D, up to nine waves and memories, and four million cells. A zero wave at the top is the sea surface for a pressure. For a displacement it is a rigid lid, so use the absorbing top there. The comparison with Devito is in [VALIDATION.md](../VALIDATION.md).
 
 ### Full-waveform inversion
 

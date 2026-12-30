@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.64.0 — A library of wave equations
+
+- **Equation engine, library**: 49 ready wave equations with their wavefronts, source in the literature and how each was checked. Shale and tilted rock, fractures, shear wave splitting, Love waves, other sources, Q, Biot's porous rock, 4D, Born scattering and more.
+- Keep your own equations in the library, open them from a text file, or share them as a link.
+- New words: `m.t = …` for a memory of the rock, `smooth(vp, 300)`, `xs`, `zs`, `hz` and `pi`, and a free surface for SH waves.
+- Every equation is tested against exact waves, exact speeds, separate runs or another program.
+
 ## v15.63.0 — Write your own wave equation
 
 - **Waves → Equation engine**: type a wave equation and shoot your earth with it. The engine places the staggered grid, finds the time step, absorbs the edges and writes machine code in the browser. Six equations are ready: acoustic, changing density, elastic, VTI, TTI and loss.
