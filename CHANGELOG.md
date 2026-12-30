@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.68.0 — Compare physics over several earths
+
+- **Compare physics over several earths**: tick up to six ready-made earths next to your own, and one table shows where simpler physics helps the rock and where it harms it. Your model stays as it is.
+- The numbers of all earths go into one file, and the project report holds every earth with its pictures.
+
 ## v15.67.0 — What simpler physics costs
 
 - **Compare physics** in Inversion with your equations: one earth, searched with up to six kinds of physics. A table and pictures show how wrong the velocity is and how much of the records stays unexplained.

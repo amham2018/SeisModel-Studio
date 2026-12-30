@@ -90,6 +90,20 @@ The gradient comes from the loops of the engine read backwards, so no equation n
 
 Two of these equations are written in different ways, so the second row also checks one against the other. A search with the same equations as the records is an easy case. It shows that the method works, not what real data would give.
 
+**Compare** over seven earths, elastic pressure records, 3 km wide and 1.2 km deep, 4 shots, one band at 3 Hz, 5 steps, S velocities raised to at least 600 m/s. Error of the P velocity at the start and at the end:
+
+| Earth | Acoustic, constant density | Acoustic, changing density | Elastic |
+|---|---|---|---|
+| Marmousi-inspired | 11.5 → 15.4% | 11.5 → 18.6% | 11.5 → 10.0% |
+| Delta with growth faults | 6.0 → 5.7% | 6.0 → 5.7% | 6.0 → 5.3% |
+| Prograding shelf and valleys | 7.0 → 6.1% | 7.0 → 6.6% | 7.0 → 6.0% |
+| Rift with tilted blocks | 5.2 → 5.0% | 5.2 → 5.4% | 5.2 → 4.7% |
+| Carbonate platform and reefs | 10.8 → 10.5% | 10.8 → 10.7% | 10.8 → 10.2% |
+| Salt walls under chalk | 18.7 → 19.0% | 18.7 → 19.0% | 18.7 → 18.7% |
+| CO₂ storage site | 6.6 → 6.3% | 6.6 → 6.6% | 6.6 → 6.2% |
+
+The elastic search is given the true S velocity and density. The strong failure of the acoustic searches appears in one earth only, and the raised S velocities make the elastic effects weaker than in soft sediments. One band and few shots are not enough for a general statement.
+
 ### The library
 
 `tests/equation-library.mjs` checks all 49 ready equations, each in the way its card says:

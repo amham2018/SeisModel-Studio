@@ -47,7 +47,7 @@ Type the equation, press **Shoot**, and it runs through your earth. The engine p
 
 **A library of 49 equations** is ready: elastic, shale (VTI and TTI), fractures, shear wave splitting, Love waves, Q, Biot’s porous rock, earthquakes, 4D and Born scattering. Each names its source and how it was checked. **Inversion with your equations** turns them around: it finds P and S velocity, density or anisotropy from the records, and shows what happens when the search uses simpler physics than the earth.
 
-![One elastic earth, searched with three kinds of physics](docs/v10/compare-physics.webp)
+![Seven elastic earths, each searched with three kinds of physics](docs/v10/compare-physics.webp)
  Keep your own, or share them as a link.
 
 ![The library](docs/v10/equation-library.webp)
