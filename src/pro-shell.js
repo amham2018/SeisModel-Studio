@@ -141,7 +141,7 @@ tree.onkeydown=e=>{
 /* Layers: k lies between interface k and k+1. The list, both outlines and the fields share one selection. */
 const fields=[...edit.querySelectorAll('input')];
 let selected=-1;
-const why=c=>!c?'Generate a model first.':c.importGrid?earthModels.parse(c.importGrid.benchmarkId)?'Use Change this model to edit its geology.':'An imported grid has no layers to edit.':c.regional?'Edit regional horizons in the Survey stage.':c.geoHistory&&geologyHistory.on(c)?'Layers are shaped by geological events. Use the geology builder.':'';
+const why=c=>!c?'Generate a model first.':c.importGrid?earthModels.parse(c.importGrid.benchmarkId)?'Use Change this model for its geology, or the Earth editor to draw on it.':'Draw on this earth in the Earth editor.':c.regional?'Edit regional horizons in the Survey stage.':c.geoHistory&&geologyHistory.on(c)?'Layers are shaped by geological events. Use the geology builder.':'';
 function pick(k,scroll=true){
  if(k>=0&&closed.delete('/Earth/Layers'))grow();selected=k;if(k>=0&&scroll&&!shell.docked()&&!shell.narrow())shell.parameters(true);[...list.children].forEach((r,i)=>r.setAttribute('aria-selected',String(i===k)));
  if(scroll)list.children[k]?.scrollIntoView({block:'nearest'});

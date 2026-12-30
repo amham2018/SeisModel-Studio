@@ -1,4 +1,4 @@
-# SeisModel Studio 15.4.0
+# SeisModel Studio 15.5.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -51,6 +51,20 @@ Ten large models are built in the app from a few settings: salt sheets that over
 - **Use and shoot** builds the earth, makes its image and records a wave-equation shot.
 
 The properties follow general rock-physics trends. They are not measurements of a real field.
+
+### Earth editor
+
+Draw on any earth: a layered model, a detailed one, a regional line or an imported grid. The seismic below follows while you draw.
+
+![Earth editor with a salt dome, a channel and a sill drawn into a delta](docs/v10/earth-editor.png)
+
+- **Brush** and **Outline** put in any of 21 rocks, with the velocity and density of its depth, or make the rock faster or slower.
+- **Body** draws a salt dome, salt sheet, reef, channel, sand lens, fan, gas cloud, sill, lava flow or block.
+- **Fill a bed** changes one connected bed, for example a sand to gas above a flat contact.
+- **Push beds** bends the beds with the pointer and keeps them sharp.
+- **Change** shows the difference in the seismic, including the time shift below. Every step can be undone.
+- In 3D, the drawing reaches across the lines and closes at its ends.
+- **Use this earth** makes it the model of the project, for sections, shots, migration and training data. Open the editor with **Earth → Earth editor**.
 
 ### Earth to image
 

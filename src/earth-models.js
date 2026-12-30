@@ -4,7 +4,7 @@
 function earthModelLibrary(){
 'use strict';
 const {exp,max,min,abs,floor,sqrt,sin,cos,PI}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,bump=(x,c,w)=>exp(-(((x-c)/w)**2)),smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-const rocks=['Water','Shale','Sand','Gas sand','Oil sand','Limestone','Chalk','Marl','Dolomite','Anhydrite','Salt','Coal','Basalt','Intrusion','Basement','Slump deposit','Hydrate-bearing sediment','Gas cloud','Volcanic ash','Reef','Oceanic crust','Weathered layer','Siltstone'];
+const rocks=['Water','Shale','Sand','Gas sand','Oil sand','Limestone','Chalk','Marl','Dolomite','Anhydrite','Salt','Coal','Basalt','Intrusion','Basement','Slump deposit','Hydrate-bearing sediment','Gas cloud','Volcanic ash','Reef','Oceanic crust','Weathered layer','Siltstone','Unnamed rock'];
 const R=Object.fromEntries(rocks.map((n,i)=>[n,i]));
 // Vp (m/s), Vs (m/s) and density (g/cm3) from rock type and burial below the surface or seabed.
 const down=(d,a,b,s)=>a+(b-a)*(1-exp(-d/s)),mud=v=>max(300,.862*v-1172),snd=v=>max(330,.804*v-856);

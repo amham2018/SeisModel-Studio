@@ -68,7 +68,7 @@ sourceNotice.className='wide project-source';
 sourceNotice.innerHTML='<span></span><button type="button" id="studioUseAnalogue">Switch to analogue model</button>';
 e('earthAnaloguePanel').prepend(sourceNotice);
 e('studioUseAnalogue').onclick=clearGrid;
-const detailed=document.createElement('div');detailed.className='wide project-source';detailed.innerHTML='<button type="button" id="earthLibraryOpen">Detailed earth models</button><button type="button" id="earthLibraryEdit" hidden>Change this model</button>';
+const detailed=document.createElement('div');detailed.className='wide project-source';detailed.innerHTML='<button type="button" id="earthLibraryOpen">Detailed earth models</button><button type="button" id="earthLibraryEdit" hidden>Change this model</button><button type="button" id="earthEditOpen" title="Draw salt, gas, channels and other rocks on the present model">Earth editor</button>';
 (e('earthGridPanel').compareDocumentPosition(e('earthAnaloguePanel'))&4?e('earthGridPanel'):e('earthAnaloguePanel')).before(detailed);for(const id of ['earthLibraryOpen','earthLibraryEdit'])e(id).onclick=()=>studioEarthLibrary.open();
 // Offer the published grid where a procedural look-alike has one in the app.
 const publishedGrids={'Marmousi2-inspired':'marmousi2-vp-10m','SEG/EAGE Salt-inspired':'seg-eage-salt-vp','Overthrust-inspired':'seg-eage-overthrust-vp','BP 2004-inspired':'bp-2004-vp'};
@@ -129,6 +129,7 @@ function activateGrid(grid){
  showGridStatus();
  requestLive();
 }
+document.getElementById('earthEditOpen').onclick=()=>window.studioEarthEdit.open();
 window.studioUseGrid=grid=>{gridRequest++;e('rdImport').value='';activateGrid(grid);setGridPanel(true);};
 e('earthAnalogueTab').onclick=()=>{gridRequest++;showGridStatus();setGridPanel(false);};
 e('earthGridTab').onclick=()=>setGridPanel(true);

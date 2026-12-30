@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.5.0 — Earth editor
+
+- **Earth editor** (menu **Earth**). Draw on any model: layered, detailed, regional or an imported grid, in 2D and 3D. The seismic below follows while you draw.
+- Tools: brush, outline, ten bodies (salt dome, salt sheet, reef, channel, lens, fan, gas cloud, sill, lava flow, block), fill a bed up to a flat contact, push beds, smooth, and bring back. Every step can be undone.
+- 21 rocks with velocity, shear velocity and density that follow depth, or your own velocity.
+- **Change** shows the difference in the seismic and the time shift below the change.
+- The edited earth works with sections, shots, migration, noise and Earth to image. It is saved in the project file with its rock types.
+
 ## v15.4.0 — From the earth to its image
 
 - **Earth to image** (menu **Results**). Choose one earth or several and press Run. Each line is shot with the wave equation, noise is added to every shot, and the shots are migrated in depth.

@@ -2,7 +2,7 @@
 const studioEarthLibrary=(()=>{
 'use strict';
 const E=earthModels,box=$('earthLibrary'),q={...E.defaults,name:E.ids[0]},css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(),rest=ms=>new Promise(r=>setTimeout(r,ms));
-const tint={Water:'#1d3d5c',Shale:'#6f7f7a',Siltstone:'#8f9c86',Sand:'#e3c669','Gas sand':'#e2574c','Oil sand':'#4f9a5b',Limestone:'#7fb2d6',Chalk:'#c6dcea',Marl:'#8aa7a6',Dolomite:'#8d86c9',Anhydrite:'#d79bd0',Salt:'#e8a0b4',Coal:'#1f1f22',Basalt:'#4a4550',Intrusion:'#b0382f',Basement:'#b98a72','Slump deposit':'#a08a5c','Hydrate-bearing sediment':'#dfe9f2','Gas cloud':'#d98a7e','Volcanic ash':'#9d8f98',Reef:'#4fb3bf','Oceanic crust':'#5b6d57','Weathered layer':'#c9a878'};
+const tint={Water:'#1d3d5c',Shale:'#6f7f7a',Siltstone:'#8f9c86',Sand:'#e3c669','Gas sand':'#e2574c','Oil sand':'#4f9a5b',Limestone:'#7fb2d6',Chalk:'#c6dcea',Marl:'#8aa7a6',Dolomite:'#8d86c9',Anhydrite:'#d79bd0',Salt:'#e8a0b4',Coal:'#1f1f22',Basalt:'#4a4550',Intrusion:'#b0382f',Basement:'#b98a72','Slump deposit':'#a08a5c','Hydrate-bearing sediment':'#dfe9f2','Gas cloud':'#d98a7e','Volcanic ash':'#9d8f98',Reef:'#4fb3bf','Oceanic crust':'#5b6d57','Weathered layer':'#c9a878','Unnamed rock':'#98a4a6'};
 const rgb=E.rocks.map(n=>[1,3,5].map(k=>parseInt(tint[n].slice(k,k+2),16)));
 const looks={Rocks:null,Vp:['values','m/s'],Vs:['vsValues','m/s'],Density:['rhoValues','g/cm³'],Reflections:null};let look='Vp',seen=null,turn=0,line=.5,working=false;
 function image(g,kind,w=g.nx){
@@ -50,12 +50,12 @@ async function build(name,own={},shoot=false){
   return true;
  }finally{working=false}
 }
-const go=shoot=>async()=>{read();const buttons=[$('elUse'),$('elShoot')];for(const b of buttons)b.disabled=true;try{await build(q.name,{...q,section:$('elSection').value},shoot);box.close()}catch(e){say(e.message,true)}finally{for(const b of buttons)b.disabled=false}};
-$('elUse').onclick=go(false);$('elShoot').onclick=go(true);$('elClose').onclick=()=>box.close();$('elAnother').onclick=()=>{$('elSeed').value=1+Math.floor(Math.random()*9999);read();preview()};
+const go=shoot=>async()=>{read();const buttons=[$('elUse'),$('elShoot'),$('elEdit')];for(const b of buttons)b.disabled=true;try{await build(q.name,{...q,section:$('elSection').value},shoot);box.close()}catch(e){say(e.message,true)}finally{for(const b of buttons)b.disabled=false}};
+$('elEdit').onclick=async()=>{await go(false)();if(!box.open)studioEarthEdit.open()};$('elUse').onclick=go(false);$('elShoot').onclick=go(true);$('elClose').onclick=()=>box.close();$('elAnother').onclick=()=>{$('elSeed').value=1+Math.floor(Math.random()*9999);read();preview()};
 $('elForm').addEventListener('input',e=>{if(!fields[e.target.id]&&e.target.id!=='elLine')return;if(e.target.id==='elLine')line=Number(e.target.value);else read();preview()});$('elForm').addEventListener('submit',e=>e.preventDefault());$('elReset').onclick=()=>{Object.assign(q,E.defaults);line=.5;$('elLine').value=.5;show();preview()};
 for(const k in looks){const b=document.createElement('button');b.type='button';b.textContent=k;b.setAttribute('aria-pressed',String(k===look));b.onclick=()=>{look=k;for(const o of $('elLooks').children)o.setAttribute('aria-pressed',String(o===b));draw()};$('elLooks').append(b)}
 $('elView').addEventListener('pointermove',e=>{const g=seen;if(!g)return;const cv=$('elView'),u=(e.offsetX-58)/(cv.clientWidth-132),v=(e.offsetY-10)/(cv.clientHeight-46);if(u<0||u>=1||v<0||v>=1){$('elRead').textContent='';return}const i=Math.floor(u*g.nx)*g.nz+Math.floor(v*g.nz);$('elRead').textContent=E.rocks[g.rocks[i]]+', '+Math.round(v*(g.nz-1)*g.dz)+' m deep: Vp '+Math.round(g.values[i])+' m/s, Vs '+Math.round(g.vsValues[i])+' m/s, density '+g.rhoValues[i].toFixed(2)+' g/cm³'});
 new ResizeObserver(draw).observe($('elView'));box.addEventListener('keydown',e=>{if(e.target.matches('input,select'))e.stopPropagation()});
 function open(key){const own=E.parse(key||researchGrid?.benchmarkId);if(own)Object.assign(q,own);show();if(!box.open)box.showModal();say('');preview();pictures()}
-return {open,build,picture,get settings(){return id()}};
+return {open,build,picture,image,shade,get settings(){return id()}};
 })();

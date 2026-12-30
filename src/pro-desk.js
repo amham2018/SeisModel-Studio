@@ -30,7 +30,7 @@ const noisesOn=()=>noiseKinds.filter(([id])=>Number(by(id).value)>0);
 const shotIds=['wave','waves3','field','prestack','reservoir'];
 const stages={
  earth:{name:'Earth',run:page(1),say:()=>{const c=D?.c;return c?c.importGrid?c.importGrid.name||'Imported grid':c.regional?'Regional model':c.structure:'No model'},
-  parts:[['Layers','earth',page(1)],['History','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Anisotropy','earth',part(1,'anisoPanel','Anisotropy')],['Rock','rock',page(7)]]},
+  parts:[['Draw','pick',()=>studioEarthEdit.open()],['Layers','earth',page(1)],['History','geology',press('geologyOpen')],['Features','inspired',part(3,'geoMode','Features')],['Faults','fault',part(3,'labFaultList','Faults and texture')],['Bodies','body',part(3,'rdBody','Bodies')],['Anisotropy','earth',part(1,'anisoPanel','Anisotropy')],['Rock','rock',page(7)]]},
  survey:{name:'Survey',run:page(0),say:()=>D?many(D.c.nx*D.c.ny,'trace')+', '+Number(D.c.dx.toPrecision(4))+' m':'',parts:[['Geometry','survey',page(0)],['Designer','designer',designer],['Field survey','designer',()=>studioFieldSurvey.open()]]},
  waves:{name:'Waves',run:page(2),say:()=>{const r=window.studioResults?.list.filter(r=>shotIds.includes(r.id))||[],old=r.some(q=>q.state==='old');return old?'Shots are older':r.length?r[0].name:picked('modelMethod').split(/[,(:]/)[0]+(D?.c.freq?', '+D.c.freq+' Hz':'')},
   parts:[['Method','method',page(2)],['Wavelet','wavelet',press('waveSetupOpen')],['Shots','seismic',()=>studioWaves.open()],fx('Ghosts','wave'),fx('Secondary events','flow','Multiples'),fx('Attenuation','wave')]},

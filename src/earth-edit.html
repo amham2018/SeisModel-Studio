@@ -1,0 +1,35 @@
+<style>
+#earthEdit .eeMain{flex:1;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr)}
+#eeSide{overflow:auto;padding:12px 14px;border-right:1px solid var(--line)}#eeSide h3{margin:14px 0 6px}#eeSide h3:first-child{margin-top:0}
+#eeTools{display:grid;grid-template-columns:1fr 1fr;gap:4px}#eeTools button{width:auto;margin:0;text-align:left}#eeTools button[aria-pressed=true]{background:var(--ws-tint)!important;color:var(--textStrong)!important;border-color:var(--accent)!important}
+#eeHint{margin:8px 0 10px;color:var(--muted);font-size:12px;line-height:1.45}
+#eeSide label{display:block;margin:0 0 10px}#eeSide label:has(output){display:grid;grid-template-columns:1fr auto}#eeSide label output{color:var(--muted);font-variant-numeric:tabular-nums}#eeSide label input[type=range]{grid-column:1/-1;width:100%}#eeSide label.rsTick{display:flex;gap:6px;align-items:center}#eeSide label.rsTick input{width:auto;margin:0}
+.eePlots{min-width:0;min-height:0;display:flex;flex-direction:column;padding:8px 14px 6px;gap:4px}.eeHead{display:flex;align-items:center;gap:4px 10px;font-size:12px;flex-wrap:wrap}.eeHead strong{font-size:13px;color:var(--textStrong);min-width:58px}.eeHead button{width:auto;margin:0}.eeHead button[aria-pressed=true]{background:var(--ws-tint)!important;color:var(--textStrong)!important}.eeHead span{flex:1}.eeHead output{color:var(--muted);font-variant-numeric:tabular-nums}.eeHead label{display:flex;align-items:center;gap:6px;margin:0}.eeHead input[type=range]{width:150px;margin:0}
+.eePlots canvas{flex:1 1 0;min-height:0;width:100%;height:0;border:0;background:none;padding:0;touch-action:none}#eeView{cursor:crosshair}
+#earthEdit .eeFoot{display:flex;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}#earthEdit .eeFoot button{width:auto;margin:0}#eeNote{flex:1;margin:0;font-size:12.5px}#earthEdit [hidden]{display:none!important}
+</style>
+<dialog id="earthEdit" class="skWindow" aria-labelledby="eeTitle"><strong id="eeTitle">Earth editor</strong><button type="button" id="eeClose">Close</button>
+<div class="eeMain"><div id="eeSide">
+<h3>Tool</h3><div id="eeTools" role="group" aria-label="Tool"></div><p id="eeHint"></p>
+<div id="eeRockBox"><label>Put in<select id="eeRock"></select></label>
+<label id="eeSpeedRow">Change of velocity <output id="eeSpeedAt"></output><input type="range" id="eeSpeed" min="-30" max="30" step="1" value="-8"></label>
+<label id="eeOwnRow">Vp (m/s)<input type="number" id="eeVp" min="340" max="8000" step="10" value="3000"></label></div>
+<label id="eeShapeRow">Body<select id="eeShape"></select></label>
+<label id="eeSizeRow">Width <output id="eeSizeAt"></output><input type="range" id="eeSize" min="0" max="1" step="0.01" value="0.35"></label>
+<label id="eeFlatRow">Height <output id="eeFlatAt"></output><input type="range" id="eeFlat" min="0" max="1" step="0.01" value="0.3"></label>
+<label id="eeAlikeRow">How alike the rock must be <output id="eeAlikeAt"></output><input type="range" id="eeAlike" min="0.5" max="15" step="0.5" value="4"></label>
+<label id="eeContactRow" class="rsTick" title="The filling stops at the depth of your click, so the contact is flat."><input type="checkbox" id="eeContact" checked> Fill only above the click</label>
+<label id="eeOnlyRow" class="rsTick" title="Other rocks stay as they are."><input type="checkbox" id="eeOnly"> Only in the rock under the first point</label>
+<label id="eeReachRow">Reach across lines <output id="eeReachAt"></output><input type="range" id="eeReach" min="0" max="1" step="0.02" value="0.3"></label>
+<h3>Steps</h3><div class="rsRow" style="display:flex;gap:4px"><button type="button" id="eeUndo">Undo</button><button type="button" id="eeRedo">Redo</button><button type="button" id="eeFresh">Start again</button></div>
+<p id="eeSum" class="skPlan"></p>
+</div>
+<div class="eePlots">
+<div class="eeHead"><strong>Earth</strong><div id="eeLooks" role="group" aria-label="Property" style="display:flex;gap:4px"></div><label id="eeLineRow">Line<input type="range" id="eeLine" min="0" max="0" step="1" value="0"></label><span></span><output id="eeRead"></output></div>
+<canvas id="eeView" role="img" aria-label="Earth model to edit"></canvas>
+<div class="eeHead"><strong>Seismic</strong><div id="eeKinds" role="group" aria-label="Seismic" style="display:flex;gap:4px"></div><label>Peak frequency (Hz)<input type="number" id="eeFreq" min="3" max="120" step="1" value="20" style="width:70px"></label><span></span><output id="eeShift"></output></div>
+<canvas id="eeWave" role="img" aria-label="Seismic of the edited earth in two-way time"></canvas>
+</div></div>
+<div class="eeFoot"><p id="eeNote" role="status"></p><button type="button" id="eePresent">Take the present earth</button><button type="button" id="eeUse">Use this earth</button><button type="button" id="eeShoot" class="primary" data-ui-role="primary">Use and shoot</button></div>
+</dialog>
+<script>@@SEIS_INCLUDE:src/earth-edit.js@@</script>
