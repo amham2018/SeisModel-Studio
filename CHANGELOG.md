@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.63.0 — Write your own wave equation
+
+- **Waves → Equation engine**: type a wave equation and shoot your earth with it. The engine places the staggered grid, finds the time step, absorbs the edges and writes machine code in the browser. Six equations are ready: acoustic, changing density, elastic, VTI, TTI and loss.
+- Movie, record, wavefronts from the equations, and the code that was written. Keep a record to compare two equations.
+- Checked against Devito, an independent program: acoustic and elastic shots over a salt body agree within 0.3 % at every receiver, tilted anisotropy within 1.5 %. See VALIDATION.md.
+
 ## v15.62.0 — 3D waves against an independent program
 
 - The **3D waves** are now compared with an independent program, Devito: a shot over a dipping bed and a salt ball agrees within 1 % at every receiver. See VALIDATION.md for the table, the limits, and how to repeat it.

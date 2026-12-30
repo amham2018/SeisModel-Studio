@@ -1,0 +1,12 @@
+{
+  "traces": 9,
+  "cpuMs": 4.099999999627471,
+  "gpuMs": 11,
+  "backend": "CPU or hybrid fallback",
+  "result": [
+    2,
+    3,
+    4,
+    -3
+  ]
+}

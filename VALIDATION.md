@@ -5,7 +5,7 @@ The app's solvers are compared with two independent open-source codes and with e
 | Code | Method | Used for |
 |---|---|---|
 | [SPECFEM2D](https://github.com/SPECFEM/specfem2d) 8.1.0 | Spectral elements | Elastic layers, water over rock, free surface, VTI, TTI, attenuation |
-| [Devito](https://www.devitoproject.org/) 4.8.23 | Finite differences on a finer grid | Marmousi2, acoustic and elastic; a 3D acoustic shot |
+| [Devito](https://www.devitoproject.org/) 4.8.23 | Finite differences on a finer grid | Marmousi2, acoustic and elastic; a 3D acoustic shot; the equation engine |
 
 ![App traces drawn over reference traces](validation/overlay.svg)
 
@@ -62,6 +62,20 @@ In plain rock, where the answer is exact, the app is off by 0.15% and Devito wit
 
 This covers acoustic waves on the processor. `tests/wave-volume-reference.mjs` repeats it.
 
+## The equation engine against Devito
+
+**Waves → Equation engine** writes its own code from equations that are typed as text. Three of its ready equations shoot a 2D earth of 2.4 by 1.6 km with a dipping bed and a salt body of 4300 m/s. The wavelet has a peak of 8 Hz, the record is 1.4 s, both programs use 10 m cells, and the receivers are 160 m below the shot at offsets of 0 to 1.6 km.
+
+| Equations | Misfit of all traces | Smallest and largest of one receiver |
+|---|---|---|
+| Acoustic with changing density | 0.12% | 0.08–0.29% |
+| Elastic, mean stress | 0.12% | 0.08–0.29% |
+| Tilted anisotropy (TTI) | 1.14% | 0.04–1.48% |
+
+The elastic case is displacement of fourth order in time here, and velocity and stress in Devito. In the TTI case the anisotropy fades out around the shot in both programs, so that the slow S wave of these equations is not excited there. Devito runs with 64 bits and 2.6 km of extra rock on all sides, because rounding and echoes of its simple absorbing zone otherwise changed the reference by several percent.
+
+Against the exact wave of a line source in uniform rock the engine is off by 0.12–0.20%, with and without a free surface. The equations with loss are not compared with another program. `tests/equation-engine.mjs` repeats all of this.
+
 ## Exact checks
 
 The window **Results › Proof** repeats twelve of these problems in the browser, with the version that is running, and draws the answers over the exact ones. Two more compare the graphics card with the processor and with an exact 3D wave. The table and the pictures can be saved.
@@ -104,7 +118,12 @@ For the 3D shot, run:
     node validation/volume.mjs OUT.json
     python validation/devito_volume.py OUT.json 8
 
-Replace `land` with `marine`, `vti`, `tti` or `attenuation`, and `elastic` with `acoustic`. Case definitions are in `validation/cases.json` and `validation/marmousi2.json`. `tests/wave-validation.mjs` repeats the default-grid comparisons on every release, with elastic Marmousi2 on the 5 m grid.
+For the equation engine:
+
+    node validation/equations.mjs OUT.json 10
+    python validation/devito_equations.py OUT.json density 10
+
+The other cases are `elastic` and `tti`. Replace `land` with `marine`, `vti`, `tti` or `attenuation`, and `elastic` with `acoustic`. Case definitions are in `validation/cases.json` and `validation/marmousi2.json`. `tests/wave-validation.mjs` repeats the default-grid comparisons on every release, with elastic Marmousi2 on the 5 m grid.
 
 ## Fractured rock
 

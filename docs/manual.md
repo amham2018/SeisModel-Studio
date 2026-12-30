@@ -1,4 +1,4 @@
-# SeisModel Studio 15.62.0
+# SeisModel Studio 15.63.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -258,6 +258,22 @@ The section below is the reflectivity with a Ricker pulse, in depth. Use the ear
 - A link with `?find=` and the number opens the same basin.
 
 ![A finished game](v10/find-the-oil.png)
+
+### Equation engine
+
+**Waves → Equation engine** shoots your earth with a wave equation that you write yourself. Start from one of six ready ones (acoustic, changing density, elastic, VTI, TTI, loss), or type your own:
+
+    p.tt = vp^2 * (dx(dx(p)) + dz(dz(p)) + source)
+
+`p.tt` is the second change with time, `dx` and `dz` are changes along the line and with depth, `source` is the wavelet at the shot, and `vp`, `vs`, `rho`, `epsilon`, `delta`, `dip`, `x` and `z` come from your earth. A line such as `delta = 0.1` gives a value of your own. `record = …` chooses what the receivers and the movie show. **Words you can use** lists the rest.
+
+The engine places every quantity on a staggered grid, sets the time step from the equations, adds absorbing edges, and writes machine code for your browser. It refuses equations that are not linear or that grow without limit, and says why.
+
+- **Wave** is the movie, **Record** the shot. **Keep to compare** holds a record: change the equations, shoot again, and the difference appears. Both records are brought to one size first. Compare like with like: to hold an elastic record against a pressure, write `record = -(sxx + szz)/2`.
+- **Speeds** draws the wavefronts that the equations give in the rock at one depth. Click higher or lower in the left picture for another depth.
+- **Code** shows what the engine wrote. Save the code, the equations, or the record.
+
+Limits: 2D, up to six waves and four million cells. A zero wave at the top is the sea surface for a pressure. For a displacement it is a rigid lid, so use the absorbing top there. The comparison with Devito is in [VALIDATION.md](../VALIDATION.md).
 
 ### Full-waveform inversion
 
