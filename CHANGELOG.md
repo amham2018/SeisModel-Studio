@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.47.0 — Find the oil
+
+- **Find the oil** (File menu and start page): the seismic of a hidden basin, a budget and five wells. Every basin has grown, sunk, got warm and filled its traps by the rules of Basin through time.
+- Buy sharper seismic, a fluid section or a heat study before you drill. Each well shows its rocks and says why it is dry.
+- The answer shows the oil and gas, the ways they took, and the wells that would have earned most.
+- Everyone gets the same basin of the day. Share the result with a link, save the picture, or take the basin as your earth and shoot it.
+
 ## v15.46.0 — New earths, and the app without internet
 
 - Three new detailed earths. **Carbonates below layered salt**: lake carbonates on rift highs under folded halite, anhydrite and potash salts. **Contourite drift and sediment waves**: a mound, a moat, climbing waves, slumps, coral mounds, gas pipes and hydrate. **Shale play with broken zones**: a slow source shale on land with collapsed caves, strike-slip faults and fracture swarms.

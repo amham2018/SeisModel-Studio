@@ -1,4 +1,4 @@
-# SeisModel Studio 15.46.0
+# SeisModel Studio 15.47.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -228,6 +228,18 @@ Three of these basins, over a floor of tilted rift blocks, are also in the libra
 ![Minibasins grown on salt as a volume, with its seismic and the salt in 3D](v10/grown-minibasins.png)
 
 Sediment moves by diffusion, fast on land and slow in deep water, and its volume is kept. Salt creeps between the floor and its cover with the cube of its thickness, and the cover bends with a stiffness that grows with its thickness. Salt that reaches the surface wears away. Every column moves up and down only, so salt sheets that overhang are not part of this model, and neither are compaction and faults that cut the growing layers.
+
+### Find the oil
+
+**File → Find the oil** draws a hidden basin from a number. It has grown, sunk, got warm and trapped its oil and gas by the same rules as **Basin through time**. You see its seismic at 22 Hz with noise.
+
+- Point at the section to see depth and cost, and click to drill. You have five wells and $250 M.
+- Sharper seismic, a fluid section (R<sub>P</sub> − 1.16 V<sub>S</sub>/V<sub>P</sub> R<sub>S</sub>) and a heat study cost money too.
+- A pool pays once. The value assumes 3 km of width across the line, 35 % recovery and $10 a barrel, or $5 as gas. These numbers are a rule of the game, not an appraisal.
+- **Show the answer** draws the rocks, the oil and gas, and the best wells. **Take this basin as my earth** hands it to the main window for shots and images.
+- A link with `?find=` and the number opens the same basin.
+
+![A finished game](v10/find-the-oil.png)
 
 ### Gravity and magnetics
 

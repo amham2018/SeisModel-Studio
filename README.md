@@ -39,6 +39,12 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | ![Pressure in a fast delta, the drilling window and the speed of the rock](docs/v10/pressure.png)<br>**Pressure** below a fast delta, with the drilling window and the pipe strings of any well. | ![The chance of oil or gas in sixty versions of one basin](docs/v10/chances.png)<br>**Where would you drill?** Sixty versions of one basin, the chance of a find, and what decides it. |
 | ![Shots with seven kinds of noise](docs/v10/noise-shots.png)<br>**Noise in the shots**, as it is recorded, and what is left of it in the image. | ![Beds as surfaces around a salt diapir, with seismic sections](docs/v10/space-beds.png)<br>**3D view** with beds, bodies, sections, wells, shots and rays. |
 
+## Find the oil
+
+[**Play the basin of the day.**](https://amham2018.github.io/SeisModel-Studio/online.html?find=today) You get the seismic of a hidden basin, a budget and five wells. Buy better data or drill at once. At the end the basin shows its oil, and what the best wells would have earned. The same number always gives the same basin, so a class or a team can compare.
+
+![A finished game: the wells, the oil and gas in the basin, and the best wells](docs/v10/find-the-oil.png)
+
 ## Can you trust it?
 
 One click on **Results → Proof** solves twelve problems with exact answers on your own computer and draws the answers of the program over them. The largest difference is below 3 %, and most are below 1 %. Waves in layered rock were also compared with SPECFEM2D and Devito. [Results, limits, and what is not checked](VALIDATION.md).
