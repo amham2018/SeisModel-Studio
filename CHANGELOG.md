@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.64.1 — Runs that no longer stop each other
+
+- Repaired: a preview could stop at "Modelling cancelled" and stay there when the section was updated at the same time.
+- Repaired: **Compare methods** and other long runs could wait for ever when the section was generated meanwhile. Runs now share the workers, and stopping one leaves the others alone.
+
 ## v15.64.0 — A library of wave equations
 
 - **Equation engine, library**: 49 ready wave equations with their wavefronts, source in the literature and how each was checked. Shale and tilted rock, fractures, shear wave splitting, Love waves, other sources, Q, Biot's porous rock, 4D, Born scattering and more.

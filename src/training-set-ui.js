@@ -68,7 +68,7 @@ function crew(c){
  const n=c.nx*c.ny,threads=cpuCount();if(c.modelMethod!=='convolution'||n<64||threads<2||typeof Worker==='undefined')return null;
  const size=Math.max(16,Math.ceil(n/threads/2)),jobs=Math.ceil(n/size),run=++enginePool.run;enginePool.start(threads);
  let sent=!geologyHistory.on(c);
- return {c,async each(kind,args,use){const first=!sent;sent=true;const timer=setInterval(()=>{if(stop)enginePool.fail(Error('Stopped.'))},60);try{await Promise.all(Array.from({length:jobs},async(_,k)=>{const from=k*size,to=Math.min(n,from+size);const own=first?{columns:Array.from({length:to-from},(_,i)=>geologyHistory.column(c,(from+i)%c.nx,Math.floor((from+i)/c.nx)))}:{};use(await enginePool.call(kind,{c,p:null,from,to,...args,...own},Math.floor(k*threads/jobs),()=>{},run),from)}))}finally{clearInterval(timer)}}};
+ return {c,async each(kind,args,use){const first=!sent;sent=true;const timer=setInterval(()=>{if(stop)enginePool.cancel(run,Error('Stopped.'))},60);try{await Promise.all(Array.from({length:jobs},async(_,k)=>{const from=k*size,to=Math.min(n,from+size);const own=first?{columns:Array.from({length:to-from},(_,i)=>geologyHistory.column(c,(from+i)%c.nx,Math.floor((from+i)/c.nx)))}:{};use(await enginePool.call(kind,{c,p:null,from,to,...args,...own},Math.floor(k*threads/jobs),()=>{},run),from)}))}finally{clearInterval(timer)}}};
 }
 const halt=()=>{if(stop)throw Error('Stopped.')};
 async function geology(d,o,order,i,opts){

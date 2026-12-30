@@ -62,23 +62,25 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  new MutationObserver(()=>{if(open()){if(!w.classList.contains('has-preview'))pane.hidden=true;begin();layout(true);later()}else{run++;clearTimeout(wait);if(w.localName==='dialog'){pane.hidden=true;w.classList.remove('has-preview');w.style.removeProperty('--preview');if(base){if(!w.classList.contains('pro-docked'))studioWindows.place(w,{width:null});base=0}}first=draft=null}}).observe(w,{attributes:true,attributeFilter:['open']});
 
  // Unapplied settings: model the displayed line in short steps so that typing stays smooth.
- const later=()=>{if(!drafts.has(w.id)||!active()||busy)return;clearTimeout(wait);wait=setTimeout(modelDraft,220)};
+ const later=()=>{if(!drafts.has(w.id)||!active())return;clearTimeout(wait);wait=setTimeout(busy?later:modelDraft,220)};
+ // The section itself was being modelled, which ends a preview. It starts again afterwards.
+ const again=e=>{if(e&&e.message!==engineCancelled&&!busy)return false;draft=null;queue();later();return true};
  async function modelDraft(){
   const id=++run,p=line();if(!p||!active())return;let c;try{c=config(true);effectsConfig(c);waveValidate(c);if(quick(c)||engineNames[c.modelMethod]){if(c.regional&&D.c.regional){c.maxDepth=D.c.maxDepth;c.regional.qc=D.c.regional.qc;if(c.domain!=='Depth')c.ns=regionalTimeSamples(c)}else c.maxDepth=await modelBottomAsync(c,liveRevision);if(id!==run||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;validate(c)}}catch(e){if(id===run){draft=w.id==='methodSetup'?{error:e.message}:null;queue()}return}
   // The forward engines model the displayed inline, when that takes a few seconds at most.
   if(engineNames[c.modelMethod]&&!p.cross&&c.nx===p.c.nx&&c.ny===p.c.ny)try{
    if(['Modelled','Loaded'].includes(c.psfKernel))c.psfKernel='Band-limited';Object.assign(c,{engineBackend:'CPU',engineDims:'Each inline'});const plan=forwardEngines.enginePlan(c,undefined,cpuCount()),seconds=plan.seconds/(c.ny||1);
    if(seconds>8){draft={blocked:true,text:'About '+Math.round(seconds)+' s for this line. Press Apply to model it.'};queue();return}
-   draft={...(draft?.a?draft:{}),busy:true};queue();const a=await studioMethodCompare.line(c,p.at,()=>id!==run||!active()||busy,()=>{});if(!a||id!==run)return;let peak=0;for(const v of a)peak=Math.max(peak,Math.abs(v));const vp=new Map(),scale=c.domain==='Depth'?c.dz:c.dt/1000;
+   draft={...(draft?.a?draft:{}),busy:true};queue();const a=await studioMethodCompare.line(c,p.at,()=>id!==run||!active()||busy,()=>{});if(id!==run)return;if(!a){again();return}let peak=0;for(const v of a)peak=Math.max(peak,Math.abs(v));const vp=new Map(),scale=c.domain==='Depth'?c.dz:c.dt/1000;
    draft={a,c,w:p.w,h:c.ns,at:p.at,cross:false,peak,vp:(i,j)=>{let q=vp.get(i);if(!q)vp.set(i,q=overlayVelocityColumn(c,i,p.at));return overlayVelocityAt(q,j*scale,c.domain==='Depth')}};queue();return;
-  }catch(e){if(id!==run)return;draft={error:e.message};queue();return}
+  }catch(e){if(id!==run||again(e))return;draft={error:e.message};queue();return}
   if(!quick(c)||c.nx!==p.c.nx||c.ny!==p.c.ny){draft={blocked:true};queue();return}
   try{
    draft={busy:true,...(draft?.a?draft:{})};draft.busy=true;queue();const a=new Float32Array(p.w*c.ns),peak={v:0};
    for(let i=0;i<p.w;i+=p.cross?1:12){const end=p.cross?i+1:Math.min(p.w,i+12),from=p.cross?i*c.nx+p.at:p.at*c.nx+i,out=traceBlock(c,from,from+end-i);a.set(out.subarray(0,(end-i)*c.ns),i*c.ns);if(i%48<12){await new Promise(r=>setTimeout(r));if(id!==run||!active())return}}
    for(const v of a)peak.v=Math.max(peak.v,Math.abs(v));const vp=new Map(),scale=c.domain==='Depth'?c.dz:c.dt/1000;
    draft={a,c,w:p.w,h:c.ns,at:p.at,cross:p.cross,peak:peak.v,vp:(i,j)=>{let q=vp.get(i);if(!q)vp.set(i,q=overlayVelocityColumn(c,p.cross?p.at:i,p.cross?i:p.at));return overlayVelocityAt(q,j*scale,c.domain==='Depth')}};
-  }catch(e){if(id!==run)return;draft={error:e.message}}
+  }catch(e){if(id!==run||again(e))return;draft={error:e.message}}
   queue();
  }
  for(const type of ['input','change','click'])w.addEventListener(type,later);

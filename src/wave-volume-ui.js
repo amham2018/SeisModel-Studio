@@ -70,7 +70,7 @@ function reset(whole){
 /* Model on the grid. Every node takes the average over its cell where the two ends of the cell differ. */
 async function build(s,stopped){
  const {c,plan:p}=s,threads=cpuCount(),run=++enginePool.run,rows=s.flat?1:p.ny,plane=p.ny*p.nz,all=s.elastic?volumeElasticModel(p.nx*plane,!!s.q,s.tilt):{vp:new Float32Array(p.nx*plane),rho:new Float32Array(p.nx*plane),...(s.q?{loss:new Float32Array(p.nx*plane)}:{}),...(s.aniso?Object.fromEntries(['eps','delta',...(s.tilt?['ax','ay']:[])].map(k=>[k,new Float32Array(p.nx*plane)])):{})},block=Math.max(1,Math.ceil(p.nx/threads/6));let done=0,raised=0;
- const watch=setInterval(()=>{if(stopped())enginePool.fail(Error(engineCancelled))},60);
+ const watch=setInterval(()=>{if(stopped())enginePool.cancel(run,Error(engineCancelled))},60);
  try{
   enginePool.start(threads);await Promise.all(Array.from({length:Math.ceil(p.nx/block)},async(_,k)=>{
    const from=k*block,to=Math.min(p.nx,from+block),q=await enginePool.call('grid',{c,p:{nz:p.nz,hx:p.hx,hy:p.hy,hz:p.hz,x0:s.x0,y0:s.y0,rows,depth:s.depth,elastic:s.elastic,tilt:s.tilt,q:s.q,soft:s.soft,freq:s.freq,run},from,to},k,()=>{},run);

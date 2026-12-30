@@ -15,10 +15,13 @@ function engineWorkerSource(){
 }
 // Workers stay alive between runs, so their traveltime tables and line models can be reused.
 // Each task slot always goes to the same worker for that reason.
+// Several runs can share the pool: the section, a preview, a comparison. Each one ends only its own tasks.
 const enginePool={workers:[],run:0,next:0,waiting:new Map(),
- start(count){if(this.workers.length===count)return;this.stop();const url=URL.createObjectURL(new Blob([engineWorkerSource()],{type:'text/javascript'}));for(let i=0;i<count;i++){const w=new Worker(url);w.queue=[];w.sent=0;w.onmessage=({data:m})=>{const job=this.waiting.get(m.id);if(!job)return;if(m.progress!==undefined){job.tick(m.progress);return;}this.waiting.delete(m.id);w.active=null;this.pump(w);m.error?job.reject(Error(m.error)):job.resolve(m.result);};w.onerror=e=>this.fail(Error(e.message||'Modelling worker failed'));this.workers.push(w);}setTimeout(()=>URL.revokeObjectURL(url),10000);},
- pump(w){if(w.active||!w.queue.length)return;const {id,kind,args,run,context}=w.queue.shift();w.active=id;w.postMessage({id,kind,args,run,context:w.sent===run?null:context});w.sent=run;},
- call(kind,{c,p,...args},slot,tick,run){return new Promise((resolve,reject)=>{const id=++this.next,w=this.workers[slot%this.workers.length];this.waiting.set(id,{resolve,reject,tick});w.queue.push({id,kind,args,run,context:{c,p}});this.pump(w);});},
+ make(){const url=URL.createObjectURL(new Blob([engineWorkerSource()],{type:'text/javascript'})),w=new Worker(url);setTimeout(()=>URL.revokeObjectURL(url),10000);w.queue=[];w.sent=0;w.active=null;w.onmessage=({data:m})=>{const job=this.waiting.get(m.id);if(!job)return;if(m.progress!==undefined){job.tick(m.progress);return;}this.waiting.delete(m.id);w.active=null;this.pump(w);m.error?job.reject(Error(m.error)):job.resolve(m.result);};w.onerror=e=>this.fail(Error(e.message||'Modelling worker failed'));return w;},
+ start(count){if(this.workers.length>count&&!this.waiting.size)this.stop();while(this.workers.length<count)this.workers.push(this.make());},
+ pump(w){if(w.active||!w.queue.length)return;const {id,kind,args,run,context}=w.queue.shift();w.active={id,run};w.postMessage({id,kind,args,run,context:w.sent===run?null:context});w.sent=run;},
+ call(kind,{c,p,...args},slot,tick,run){return new Promise((resolve,reject)=>{if(!this.workers.length)throw Error(engineCancelled);const id=++this.next,w=this.workers[slot%this.workers.length];this.waiting.set(id,{resolve,reject,tick,run});w.queue.push({id,kind,args,run,context:{c,p}});this.pump(w);});},
+ cancel(run,error){const mine=[...this.waiting].filter(([,j])=>j.run===run);for(const [id] of mine)this.waiting.delete(id);this.workers.forEach((w,i)=>{w.queue=w.queue.filter(q=>q.run!==run);if(w.active?.run!==run)return;w.terminate();const n=this.workers[i]=this.make();n.queue=w.queue;this.pump(n);});for(const [,j] of mine)j.reject(error);},
  fail(error){const all=[...this.waiting.values()];this.waiting.clear();this.stop();for(const j of all)j.reject(error);},
  stop(){for(const w of this.workers)w.terminate();this.workers=[];}
 };
@@ -30,7 +33,7 @@ async function generateEngine(c,arr,cancelled,progress){
  let kernels=null,key='';
  if(o.method==='psf'&&o.kernel==='loaded'){if(!engineLoaded)throw Error('Load a PSF file first.');kernels=engineLoaded;}
  if(o.method==='psf'&&o.kernel==='modelled'){key=JSON.stringify([c,o]);if(c.importGrid)key+=c.importGrid.name+c.importGrid.values.length+c.importGrid.values[0];if(engineKernels?.key===key)kernels=engineKernels.kernels;}
- const run=++enginePool.run,timer=setInterval(()=>{if(cancelled())enginePool.fail(Error(engineCancelled));},50);let note='';
+ const run=++enginePool.run,timer=setInterval(()=>{if(cancelled())enginePool.cancel(run,Error(engineCancelled));},50);let note='';
  try{
   enginePool.start(threads);studioPerf.workerLimit=threads;studioPerf.workers=threads;studioPerf.workerBytes=plan.bytes;
   const usable=navigator.gpu&&plan.erm&&(o.backend==='GPU'||o.backend==='Automatic'&&await engineRealGPU()),halt=()=>{if(cancelled())throw Error(engineCancelled);},guard=async work=>{try{return await work();}catch(e){if(e.message===engineCancelled)throw e;note='GPU unavailable ('+e.message+'). CPU used.';return null;}};
@@ -48,7 +51,7 @@ async function generateEngine(c,arr,cancelled,progress){
   // Noise, statics and gain effects, in blocks.
   const n=c.nx*c.ny,block=Math.max(1,Math.min(256,Math.ceil(n/threads)));await Promise.all(Array.from({length:Math.ceil(n/block)},async(_,k)=>{const start=k*block,end=Math.min(n,start+block),q=await enginePool.call('effects',{c,p:plan,data:arr.slice(start*c.ns,end*c.ns),start},k,()=>{},run);arr.set(q.data,start*c.ns);}));
   if(cancelled())return false;progress(1);engineLast={method:o.method,seconds:(performance.now()-started)/1000,backend:r.stats.backend,notes:[...plan.notes,...(note?[note]:[])],plan,threads};return true;
- }catch(e){if(e.message===engineCancelled||cancelled())return false;enginePool.fail(e);throw e;}
+ }catch(e){if(e.message===engineCancelled||cancelled())return false;enginePool.cancel(run,e);throw e;}
  finally{clearInterval(timer);studioPerf.workers=0;studioPerf.workerLimit=0;studioPerf.workerBytes=0;engineSummary();}
 }
 // Settings checked before a run.
