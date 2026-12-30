@@ -28,7 +28,7 @@ try{
   await p.click('[aria-label="Close settings"]');assert(await p.locator('#dsPanel').isVisible()&&await p.locator('#run').isVisible(),name+': step is back');
   // A window fills the workspace. Its tab closes it.
   await p.locator('#dsPanel section:not([hidden]) button',{hasText:'Detailed earth models'}).click();await p.waitForFunction(()=>studioWindows.front);const w=await p.evaluate(()=>{const r=studioWindows.front.getBoundingClientRect(),q=document.querySelector('#workspace').getBoundingClientRect();return [r.x-q.x,r.y-q.y,r.width-q.width,r.height-q.height,q.width].map(Math.round)});assert(w.slice(0,4).every(v=>Math.abs(v)<=1)&&w[4]>1100,name+': window '+w);assert(await p.locator('#dkTabs').isVisible());await shot(name+'-window');
-  await p.locator('#dkTabs [aria-label^="Close "]').first().click();assert(await p.locator('#dsPanel').isVisible(),name+': step after the window');
+  await p.locator('#dkTabs [aria-label^="Close "]').first().click();await p.locator('#dsPanel').waitFor({timeout:3000});assert(!await p.evaluate(()=>studioWindows.front),name+': the window stays closed');
   await p.evaluate(()=>document.getElementById('bFocus').click());await p.waitForTimeout(150);assert(await p.locator('#view').isVisible()&&!await p.locator('#dsPanel').isVisible(),name+': focus');await p.evaluate(()=>document.getElementById('bFocus').click());
  }
  // The block turns, is cut, shows the seismic, and gives way to the sections.
