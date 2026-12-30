@@ -65,7 +65,7 @@ Load a drawing of a section or a photo of a cliff. Every colour becomes a rock, 
 
 ## Can you trust it?
 
-One click on **Results → Proof** solves twelve problems with exact answers on your own computer and draws the answers of the program over them. The largest difference is below 3 %, and most are below 1 %. Waves in layered rock were also compared with SPECFEM2D and Devito. [Results, limits, and what is not checked](VALIDATION.md).
+One click on **Results → Proof** solves twelve problems with exact answers on your own computer and draws the answers of the program over them. The largest difference is below 3 %, and most are below 1 %. Waves in layered rock were also compared with SPECFEM2D and Devito, two independent programs. A 3D shot over a salt ball agrees with Devito within 1 % at every receiver. [Results, limits, and what is not checked](VALIDATION.md).
 
 ![Answers of the program over exact answers](docs/v10/proof.png)
 

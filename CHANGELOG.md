@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.62.0 — 3D waves against an independent program
+
+- The **3D waves** are now compared with an independent program, Devito: a shot over a dipping bed and a salt ball agrees within 1 % at every receiver. See VALIDATION.md for the table, the limits, and how to repeat it.
+
 ## v15.61.0 — A safer start for the inversion
 
 - **Full-waveform inversion** that starts too far off now says which lowest band would be safer, with a button that starts again there. It says so when no useful band is low enough.

@@ -5,7 +5,7 @@ The app's solvers are compared with two independent open-source codes and with e
 | Code | Method | Used for |
 |---|---|---|
 | [SPECFEM2D](https://github.com/SPECFEM/specfem2d) 8.1.0 | Spectral elements | Elastic layers, water over rock, free surface, VTI, TTI, attenuation |
-| [Devito](https://www.devitoproject.org/) 4.8.23 | Finite differences on a finer grid | Marmousi2, acoustic and elastic |
+| [Devito](https://www.devitoproject.org/) 4.8.23 | Finite differences on a finer grid | Marmousi2, acoustic and elastic; a 3D acoustic shot |
 
 ![App traces drawn over reference traces](validation/overlay.svg)
 
@@ -45,6 +45,23 @@ A 5 km window with published Vp, Vs and density, a free surface, a source 50 m d
 
 The larger acoustic misfits are at offsets of 2 km and more. They fall with grid spacing.
 
+## A 3D shot against Devito
+
+A volume of 1000 by 800 by 800 m with a dipping bed, a salt ball of 4300 m/s and changing density. The wavelet has a peak of 12 Hz, the record is 0.8 s, and the edges absorb. The app runs on its default grid (10 by 10 by 15.7 m), Devito on 12.5 m with order 12 in space and a short time step.
+
+| Offset | Misfit | Amplitude, app over Devito |
+|---|---|---|
+| 100 m | 0.2% | 0.9996 |
+| 200 m | 0.3% | 0.9995 |
+| 316 m | 0.5% | 0.9991 |
+| 500 m, along the line | 0.6% | 0.9990 |
+| 500 m, oblique | 0.6% | 0.9989 |
+| 671 m | 0.8% | 0.9989 |
+
+In plain rock, where the answer is exact, the app is off by 0.15% and Devito with these settings by 0.2–1.5%, so much of the difference is likely to come from the reference. With twice the time step in Devito the misfit of all traces was 0.82% in place of 0.55%. The absorbing zone of the reference starts 400 m outside the model, because a zone that touches the model changed the far traces by several percent.
+
+This covers acoustic waves on the processor. `tests/wave-volume-reference.mjs` repeats it.
+
 ## Exact checks
 
 The window **Results › Proof** repeats twelve of these problems in the browser, with the version that is running, and draws the answers over the exact ones. Two more compare the graphics card with the processor and with an exact 3D wave. The table and the pictures can be saved.
@@ -69,7 +86,7 @@ Exact checks of the acoustic, VTI and TTI solvers are in [wave-equation modellin
 - **Absorbing surface at long offset.** With the source 50 m below an absorbing top, the acoustic direct wave is off by up to 6.5% at 3 km. The free surface does not have this problem.
 - **Strong contrasts at the model edges.** Random blocks with extreme contrasts can make the absorbing layers unstable. The run then repeats with stronger layers. In a layered test, the strongest setting raised edge reflections from under 1% to 5–32% of the trace, most at long offset. Side padding moves the edges away.
 - **Not compared with another code:** pseudo-acoustic VTI and TTI, zero-offset sections, ray and eikonal methods, ray-based shot gathers, and prestack gathers. They have exact or internal checks only. Prestack PP times in a marine model agree with the elastic solver here within 2.5 ms at offsets of 200, 700 and 1200 m (`tests/prestack.mjs`).
-- **3D wave equation:** compared with exact solutions (direct wave, ghost, reflection, anisotropic travel times, absorption) in `tests/wave-volume*.mjs`, but not with another code.
+- **3D wave equation:** one acoustic shot is compared with Devito above. 3D elastic waves, anisotropy, absorption and the free surface are compared with exact solutions (direct wave, ghost, reflection, anisotropic travel times, absorption) in `tests/wave-volume*.mjs`, but not with another code in 3D.
 
 ## Repeat the comparison
 
@@ -81,6 +98,11 @@ To regenerate the references, build SPECFEM2D and install Devito, then run:
 
     python validation/specfem.py SPECFEM2D_FOLDER WORK_FOLDER land
     python validation/devito_marmousi2.py elastic
+
+For the 3D shot, run:
+
+    node validation/volume.mjs OUT.json
+    python validation/devito_volume.py OUT.json 8
 
 Replace `land` with `marine`, `vti`, `tti` or `attenuation`, and `elastic` with `acoustic`. Case definitions are in `validation/cases.json` and `validation/marmousi2.json`. `tests/wave-validation.mjs` repeats the default-grid comparisons on every release, with elastic Marmousi2 on the 5 m grid.
 
