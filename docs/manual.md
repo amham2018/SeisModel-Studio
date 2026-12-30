@@ -104,6 +104,8 @@ Twenty-two large models are built in the app from a few settings: **carbonates b
 
 ![Rock types of the five models for new energy, storage and minerals](v10/energy-earths.png)
 
+![Carbonates below folded halite, anhydrite and potash salts, with a shot, the ideal section and the image](v10/layered-salt.png)
+
 **Wells.** In the **Well panel**, *Drill 5 wells across the model* adds wells with logs, tops and a rock column.
 
 ![Five wells through the CO₂ storage site](v10/well-panel-earth.png)
