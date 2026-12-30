@@ -83,7 +83,7 @@ const why=()=>!D?'Generate a model first.':busy||liveDirty?'Wait until the model
 async function apply(patch){
  if(busy||studioProjectLoading)throw Error('Wait until the model is up to date.');studioProjects.flush();const now=JSON.parse(studioProjects.capture()),next={...now,...patch};delete next.objectCounts;if(!await studioApplyProject(JSON.stringify(next),{keep:true}))throw Error($('status').textContent||'The model was not changed.');
 }
-const ready=async()=>{for(let i=0;i<2400&&(busy||liveDirty||!D);i++){await new Promise(r=>setTimeout(r,50));if(!$('liveUpdate').checked&&!busy&&liveDirty)generate()}};
+const ready=async()=>{for(let i=0;i<2400&&(busy||liveDirty||!D);i++){await new Promise(r=>setTimeout(r,50));if(!$('liveUpdate').checked&&!busy&&liveDirty)generate();if(!busy&&i>60&&/^Error/.test($('status').textContent))throw Error($('status').textContent)}};
 const cell=s=>{s=String(s);return typeof s==='string'&&/[",\n]|^[=+@-](?![\d.])/.test(s)?'"'+(/^[=+@-]/.test(s)?"'":'')+s.replace(/"/g,'""')+'"':s},csv=(name,rows)=>download(name,[rows.map(r=>r.map(cell).join(',')).join('\n')+'\n'],'text/csv');
 const table=(node,head,rows)=>{const t=document.createElement('table'),h=t.createTHead().insertRow(),b=t.createTBody();t.className='skTable';for(const v of head){const c=document.createElement('th');c.textContent=v;h.append(c)}for(const r of rows){const tr=b.insertRow();for(const v of r){const td=tr.insertCell();if(v instanceof Node)td.append(v);else td.textContent=v}}node.replaceChildren(t);return t};
 // A picture on white paper, drawn by the same code as the window.

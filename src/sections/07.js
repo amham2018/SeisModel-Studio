@@ -118,7 +118,7 @@ function activateGrid(grid){
  e('ly').value=Math.max(1,ny-1)*n('dy');
  e('domain').value='Depth';
  // Only refine the output sampling. Preserve the grid spacing and wavelet.
- const refine=!!(grid.benchmarkId||grid.units);
+ const refine=!!(grid.benchmarkId||grid.units||grid.rocks);
  let interval=refine?Math.min(dz,10):dz;
  if(refine&&e('wave').value==='Ricker'&&n('freq')>0){
   let minVp=1500;

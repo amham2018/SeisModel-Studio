@@ -1,4 +1,4 @@
-# SeisModel Studio 15.18.0
+# SeisModel Studio 15.19.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -63,6 +63,10 @@ Fifteen large models are built in the app from a few settings: salt sheets that 
 **Wells.** In the **Well panel**, *Drill 5 wells across the model* adds wells with logs, tops and a rock column.
 
 ![Five wells through the CO₂ storage site](docs/v10/well-panel-earth.png)
+
+**Many versions.** *Waves → Test many models* varies structure, faults, sand, depth, velocity and fluid of a detailed earth, ranks hundreds of versions against a target, and shows which settings the data can resolve.
+
+![Two hundred versions of a rift ranked against a hidden model](docs/v10/many-earths.png)
 
 ### CO₂ monitoring
 

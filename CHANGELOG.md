@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.19.0 — Test hundreds of earths against a target
+
+- "Test many geological models" works on detailed earths: structure, fault slip, sand, water depth, velocity, density and fluid vary, and the models are ranked against a hidden test or your real data.
+- New way to match: strength of the reflections. It finds the way from further off than matching every wiggle.
+- Edited or refilled earths keep the fine sampling of the original.
+
 ## v15.18.0 — Wells through detailed earths
 
 - Well panel: "Drill 5 wells across the model" puts five wells in with logs and tops from the model, ready to compare.
