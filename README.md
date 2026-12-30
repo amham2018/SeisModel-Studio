@@ -1,4 +1,4 @@
-# SeisModel Studio 15.25.0
+# SeisModel Studio 15.26.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -85,6 +85,18 @@ Sixteen large models are built in the app from a few settings: salt sheets that 
 **Many versions.** *Waves → Test many models* varies structure, faults, sand, depth, velocity and fluid of a detailed earth, ranks hundreds of versions against a target, and shows which settings the data can resolve.
 
 ![Two hundred versions of a rift ranked against a hidden model](docs/v10/many-earths.png)
+
+### Rocks and angles
+
+**Waves › Rocks and angles** makes near, mid and far stacks of a detailed earth from exact plane-wave reflection coefficients, each with its own noise. It then reads every top of a bed and shows which rock makes which amplitude.
+
+- **Crossplot:** intercept against gradient, coloured by rock. Drag a frame to see where its points lie in the section.
+- **What stands out:** the rotation χ that separates one rock best, how often its tops rank above others, and how many false finds come with it.
+- **Rocks:** mean amplitude with angle and a table for every rock.
+
+Points save as CSV and the three stacks as SEG-Y. The stacks are images of flat-layer reflections in time. They hold no offset-dependent moveout error and no illumination effects.
+
+![Intercept and gradient of every bed top, with gas sand in red, beside the section where these tops lie](docs/v10/rocks-angles.png)
 
 ### CO₂ monitoring
 

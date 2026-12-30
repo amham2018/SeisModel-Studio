@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.26.0 — Rocks and angles
+
+- New window, Rocks and angles: near, mid and far stacks of a detailed earth, an intercept and gradient crossplot coloured by rock, and the mix of the two that makes one rock stand out best.
+- It says how often a rock ranks above the others and how many false finds come with it.
+- Drag a frame in the crossplot to see its points in the section. Points save as CSV and stacks as SEG-Y.
+- New study: Do angles find the gas?
+- Coal and other dark rocks can be seen on dark colours.
+
 ## v15.25.0 — Earth panel and well rates for detailed earths
 
 - On a detailed earth or a grid the Earth panel offers Model, Geology, Draw, Anisotropy and Rock. Tools that need layers are left out.

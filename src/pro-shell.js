@@ -134,7 +134,7 @@ function grow(){
   if(nest)row.setAttribute('aria-expanded',String(!closed.has(key)));
   const twist=make('b',{textContent:nest?(closed.has(key)?'▸':'▾'):''});row.append(twist);
   if(n.check){const box=make('input',{type:'checkbox',checked:n.check.on(),tabIndex:-1});box.setAttribute('aria-label',n.name);row.append(box);box.onclick=e=>{e.stopPropagation();n.check.set();setTimeout(grow,60)};row.onclick=()=>n.run?n.run():box.click()}
-  if(n.color){if(!n.check)row.append(make('u'));const i=make('i');i.style.background=n.color;row.append(i)}
+  if(n.color){const v=n.color.match(/\d+/g);if(root.dataset.theme==='dark'&&v[0]*1+v[1]*1+v[2]*1<150)n.color='rgb('+v.map(q=>q*1+95)+')';if(!n.check)row.append(make('u'));const i=make('i');i.style.background=n.color;row.append(i)}
   if(n.hint)row.title=n.hint;
   if(!n.check){if(!n.color)row.insertAdjacentHTML('beforeend',icon(n.icon));row.onclick=()=>n.run()}
   row.append(make('span',{textContent:n.name}));if(n.info)row.append(make('em',{textContent:n.info}));if(n.remove){const x=make('button',{type:'button',textContent:'×',title:'Remove '+n.name,tabIndex:-1,className:'mr-remove',onclick:e=>{e.stopPropagation();n.remove()}});x.setAttribute('aria-label','Remove '+n.name);row.append(x)}
