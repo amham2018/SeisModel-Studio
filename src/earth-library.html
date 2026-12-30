@@ -25,7 +25,7 @@
 <label id="elWaterRow">Water depth <output id="elWaterAt"></output><input type="range" id="elWater" min="20" max="3000" step="10"></label>
 <label class="rsTick"><input type="checkbox" id="elGas"> Gas, oil and hydrates</label>
 <div class="elTwo"><label>Seed<input type="number" id="elSeed" min="0" max="99999" step="1"></label><label>&nbsp;<button type="button" id="elAnother">Another like this</button></label></div>
-<label>Section<select id="elSection"><option value="psf">Migrated image</option><option value="convolution">Trace by trace</option><option value="ermmig">Exploding reflector, then migration</option><option value="">Keep the present method</option></select></label>
+<label>Section<select id="elSection"><option value="psf">Migrated image (a volume takes about a minute)</option><option value="convolution">Trace by trace, in seconds</option><option value="ermmig">Exploding reflector, then migration</option><option value="">Keep the present method</option></select></label>
 <button type="button" id="elReset">Standard settings</button>
 </form></div>
 <div class="elFoot"><p id="elNote" role="status"></p><button type="button" id="elEdit" title="Draw salt, gas, channels and more on it">Edit it</button><button type="button" id="elUse">Use this earth</button><button type="button" id="elShoot" class="primary" data-ui-role="primary">Use and shoot</button></div>

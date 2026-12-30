@@ -46,7 +46,7 @@ async function build(name,own={},shoot=false){
  try{
   if(regionalWorkspaceActive){$('chooseInspired').click();await rest(200);await idle()}
   const grid=await readBenchmarkGrid(key,p=>{const t='Building '+rec.name+', '+Math.round(p*100)+' %';say(t);status.textContent=t});
-  $('freq').value=rec.freq;if($('noise').value===$('noise').defaultValue)$('noise').value=1;if(own.section&&$('modelMethod').value!==own.section){$('modelMethod').value=own.section;$('modelMethod').dispatchEvent(new Event('change',{bubbles:true}))}
+  $('freq').value=rec.freq;$('engineDensity').value='Model';if($('noise').value===$('noise').defaultValue)$('noise').value=1;if(own.section&&$('modelMethod').value!==own.section){$('modelMethod').value=own.section;$('modelMethod').dispatchEvent(new Event('change',{bubbles:true}))}
   studioUseGrid(grid);await rest(50);say('Making the seismic…');await idle();if(D?.c.importGrid!==grid)throw Error(status.textContent||'The model was not built.');level();say('');status.textContent=rec.name+' is ready. Click the earth model to see the rock at any point.';
   if(shoot){studioWaves.change('line');studioWaves.open();const set=(i,v)=>{$(i).value=v;$(i).dispatchEvent(new Event('change',{bubbles:true}))};set('waveMode','shot');set('waveFreq',Math.round(rec.freq*(await navigator.gpu?.requestAdapter().catch(()=>null)?.5:.4)));set('waveRecord',Math.min(12,Math.ceil(rec.H/1000*.85*2)/2));set('waveX',Math.round(rec.shot*E.L));await rest(60);$('waveRun').click()}
   return true;

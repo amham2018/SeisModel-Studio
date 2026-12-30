@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.10.0 — Migrated 3D images in a minute
+
+- Migrated 3D images take about a minute where they stopped with "about 2 hours". Volumes have a time budget that sets how finely the earth is sampled between the traces. Accurate still samples finely and takes longer.
+- Detailed earths use their density in every wave method. Before, the engines took constant density, so the seabed and many sands were too weak.
+- The run details say when sampling was reduced and which dips may alias.
+
 ## v15.9.0 — Rocks as bodies in 3D
 
 - Detailed earths show their rocks as bodies in the 3D view: salt, gas and oil sands, channels, reefs, hydrate, gas chimneys, basalt and more. Each has its own switch.

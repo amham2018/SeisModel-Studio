@@ -33,15 +33,17 @@ function enginePlan(c,o=engineOptions(c),workers=1){
   const wide=c.ny>1&&!o.lit;
   if(o.kernel==='modelled'||o.kernel==='loaded')if(!depthOut)throw Error('Modelled and loaded PSFs work in depth. Set the output domain to Depth.');
   const target=s.vmin/(4*wave.high*sin)*o.lateral,dv=depthOut?c.dz:c.dt/1000,rv=refine(dv,depthOut?o.vertical*s.vmin/(2*wave.high):o.vertical/wave.high,16);let rx=refine(c.dx,target,32),ry=wide?refine(c.dy,target,32):1;
-  const lambda=(s.vmin+s.vmax)/2/(2*effectFreq(c)),halo=Math.min(W+c.dx,o.size*lambda/2+c.dx),nv=(c.ns-1)*rv+1,padv=Math.ceil(Math.min(depthOut?engineTail(c,wave,s.vmax*1.0001,halo)/(dv/rv):wave.half/(dv/rv),(c.ns-1)*rv/2+64)),Nv=engineSize(nv+2*padv),band=engineBandCells(depthOut,s.vmin,wave.high,Nv,dv/rv),budget=6e6;let bx,by,cells;
+  const lambda=(s.vmin+s.vmax)/2/(2*effectFreq(c)),halo=Math.min(W+c.dx,o.size*lambda/2+c.dx),nv=(c.ns-1)*rv+1,padv=Math.ceil(Math.min(depthOut?engineTail(c,wave,s.vmax*1.0001,halo)/(dv/rv):wave.half/(dv/rv),(c.ns-1)*rv/2+64)),Nv=engineSize(nv+2*padv),band=engineBandCells(depthOut,s.vmin,wave.high,Nv,dv/rv),budget=6e6,wait={Fast:45,Accurate:1500}[o.level]||100,speeds=Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+1;let bx,by,cells,hurried=false;
   for(;;){
    // Of the transform sizes that fit the budget, take the one that finishes first on these workers.
    const px=Math.ceil(halo*rx/c.dx),py=wide?Math.ceil(halo*ry/c.dy):0,sizes=(n,r,p)=>{const all=[];for(let m=engineSize(2*p+1);m<=65536;m*=2){const q=Math.min(n,Math.floor((m-2*p-1)/r)+1);if(q<1)continue;all.push([m,q]);if(q===n)break;}return all;};let best=Infinity,least=Infinity;
    for(const [mx,qx] of sizes(c.nx,rx,px))for(const [my,qy] of wide?sizes(c.ny,ry,py):[[1,1]]){const size=mx*my*band;least=Math.min(least,size);if(size>budget)continue;const cost=Math.ceil(Math.ceil(c.nx/qx)*Math.ceil(c.ny/qy)/workers)*mx*my*Math.log2(mx*my*Nv);if(cost<best*.98){best=cost;bx=qx;by=qy;cells=size;}}
-   if(best<Infinity)break;if(rx===1&&ry===1)throw Error('The PSF patches do not fit in memory. Lower the maximum frequency or the kernel half-width.');
+   // A volume also has a time budget. Fewer columns between the traces shorten the run.
+   const slow=wide&&best<Infinity&&(rx>1||ry>1)&&cells*speeds*2.1e-7*Math.ceil(Math.ceil(c.nx/bx)*Math.ceil(c.ny/by)/workers)>wait;hurried||=slow;
+   if(best<Infinity&&!slow)break;if(rx===1&&ry===1)throw Error('The PSF patches do not fit in memory. Lower the maximum frequency or the kernel half-width.');
    if(rx>1&&rx/c.dx>=ry/c.dy||ry===1)rx--;else ry--;
   }
-  const clean=Math.asin(Math.min(1,s.vmin/(4*effectFreq(c)*Math.max(c.dx/rx,wide?c.dy/ry:0))))*180/Math.PI;if(clean<o.angle)notes.push('Lateral sampling was reduced to fit memory. Dips above '+Math.floor(clean)+'° in the slowest layer may alias.');
+  const clean=Math.asin(Math.min(1,s.vmin/(4*effectFreq(c)*Math.max(c.dx/rx,wide?c.dy/ry:0))))*180/Math.PI;if(clean<o.angle)notes.push('Lateral sampling was reduced to '+(hurried?'finish in minutes. Accurate takes longer and samples more finely':'fit memory')+'. Dips above '+Math.floor(clean)+'° in the slowest layer may alias.');
   const patches=[];if(!wide)by=1;for(let y=0;y<c.ny;y+=by)for(let x=0;x<c.nx;x+=bx)patches.push({ix0:x,ix1:Math.min(c.nx,x+bx),iy0:y,iy1:Math.min(c.ny,y+by),rx,ry,rv,halo,vmin:s.vmin,vmax:s.vmax*1.0001,tmax:s.tmax});
   return {o,s,patches,bytes:(cells*16+Math.min(1.5e8,cells*8*(Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+2)))*Math.min(workers,patches.length),seconds:(o.lit?.4*c.ny/workers:0)+cells*(Math.ceil(Math.log(s.vmax/s.vmin)/Math.log(o.refRatio))+1)*(o.lit?5:1)*2.1e-7*Math.ceil(patches.length/workers),notes,grid:{hx:c.dx/rx,hy:wide?c.dy/ry:0,dv:dv/rv}};
  }
