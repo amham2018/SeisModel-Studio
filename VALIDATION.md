@@ -96,3 +96,15 @@ Replace `land` with `marine`, `vti`, `tti` or `attenuation`, and `elastic` with 
 | Reflection time of one flat layer: hyperbola | 10⁻⁷ s |
 
 All four passed.
+
+## Full-waveform inversion
+
+`tests/wave-recover.mjs` checks the search for the velocity.
+
+| Check | Result | Limit |
+|---|---|---|
+| Gradient against differences of the misfit | 0.008 % | 0.1 % |
+| Echo of the border, waves at 1500, 2500 and 4000 m/s | 0.5, 2.9 and 5.5 % | 3, 5 and 12 % |
+| Part of the Marmousi-inspired model, 6 shots, bands up to 4 Hz: velocity error | from 12.7 to 8.5 % | falls by a fifth |
+
+The records come from the same wave equation that reads them. This checks the method, not how it does on field data.

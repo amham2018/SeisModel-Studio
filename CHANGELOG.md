@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.53.0 — Full-waveform inversion
+
+- **Waves → Full-waveform inversion** is new. It shoots your earth, starts from a wrong velocity, and brings the layers and faults back band by band, on all cores of the processor. You see the velocity after every step.
+- Choose the start, the shots, the offsets, the lowest and highest band, and noise. The window warns when too many arrivals start half a cycle away from the records.
+- See what is still wrong, how the misfit falls, and what the records still hold. Take the result as your earth, save the picture or the numbers, or add it to the report.
+- **Results → Benchmarks** opens on its settings again.
+
 ## v15.52.0 — Paper package
 
 - **Results → Figure for a paper** has a **Paper package** button. One zip holds the figure (PNG and SVG), the numbers of every panel as NumPy files, a Python script that draws the panels again, the model file, a link that opens the model in the browser, a methods paragraph and the citation.

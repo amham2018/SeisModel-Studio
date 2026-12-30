@@ -23,7 +23,7 @@ const menus={
   'Seismic of the model',['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Compare methods','compare',()=>studioMethodCompare.open()],fx('Ghosts','wave'),fx('Secondary events','flow','Multiples'),fx('Attenuation','wave'),
   'Shoot',['Wave equation','seismic',()=>studioWaves.open()],['Prestack line, 3D','flow',()=>studioPrestackLine.open()],['Borehole seismic','well',()=>studioBorehole.open()],['Reservoir, 4D','time',()=>studioReservoirWindow.open()],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked],
   'Angles and fields',['Prestack, AVO','prestack',page(13)],['Rocks and angles','prestack',()=>studioAngles.open()],['Fractures and azimuth','prestack',()=>studioFractures.open()],['Gravity and magnetics','spectrum',()=>studioFields.open()],
-  'Study',['Test many models','grains',()=>studioScenarios.open()],['Scientific lab','lab',press('wsScience')],['Compute','compute',page(16)]],
+  'Study',['Full-waveform inversion','earth',()=>studioRecover.open()],['Test many models','grains',()=>studioScenarios.open()],['Scientific lab','lab',press('wsScience')],['Compute','compute',page(16)]],
  Noise:[
   'As it is recorded',['Kind of data','seismic',()=>studioDataKinds.open()],['Noise in the shots','trace',()=>studioNoiseLab.open()],
   'On the section',fx('Noise','trace'),fx('Trace defects','wiggle'),fx('Amplitude','fx'),fx('Spatial effects','grains'),fx('Imaging artifacts','mig'),
@@ -41,7 +41,7 @@ const menus={
   'Show',['Figure for a paper','camera',()=>studioFigure.open()],['Movie for a talk or post','camera',()=>studioMovies.open()],['Earth to image','flow',()=>studioEarthRun.open()],
   'Data',['Output set','export',()=>studioOutputs.open()],['Training data','library',()=>studioTrainingSet.open()],['SEG-Y tools','seismic',press('wsSegy')],
   'Compare',['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')],
-  'Check',['Proof','check',()=>studioProof.open()],['Benchmarks','check',page(5)],['Image quality','quality',press('openQuality')],['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Attribute QC','fx',()=>openTool(5,detail(5,'Attribute QC'),'Attribute QC','fx')],['Model summary','summary',press('wsSummary')]],
+  'Check',['Proof','check',()=>studioProof.open()],['Benchmarks','check',()=>openTool(5,detail(5,'Validation & speed'),'Benchmarks','check')],['Image quality','quality',press('openQuality')],['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Attribute QC','fx',()=>openTool(5,detail(5,'Attribute QC'),'Attribute QC','fx')],['Model summary','summary',press('wsSummary')]],
  View:[
   'Layout',plane('quad','Four views','quad'),plane('trio','3D and sections','trio'),plane('space','3D only','space'),plane('split','Side by side','split'),plane('stack','Stacked','stack'),plane('seismic','Seismic only','seismic'),plane('earth','Earth only','earth'),
   'Panels',['Project tree','pane',treePane,treeShown],['Settings','gear',settingsPane,settingsShown],['Display settings','display',()=>displayPanel(),()=>displayShown()],['Focus mode','focus',press('bFocus')],['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],
