@@ -9,7 +9,7 @@ const header=async()=>{const [file]=await Promise.all([p.waitForEvent('download'
 await idle();await set({dim:'3D',lx:600,ly:600,dx:25,dy:25,structure:'Dome',relief:60,noise:0,water:60});await idle();await p.evaluate(()=>studioWaveVolume.open());
 const small={w3Device:'CPU',w3Freq:8,w3Record:.5,w3Accuracy:'Fast',w3Depth:500,w3X0:0,w3X1:600,w3Y0:0,w3Y1:600,w3GX:50,w3GY:50,w3X:300,w3Y:300,w3RZ:440};await set(small);
 assert(await p.isHidden('#w3Qp')&&await p.isHidden('#w3Qs'));assert.match(await run(),/^3D shot/);await p.evaluate(()=>{window.dry=studioWaveVolume.result.records[0].slice()});
-await set({w3Q:'uniform',w3Qp:5});assert(await p.isVisible('#w3Qp')&&await p.isHidden('#w3Qs'));assert.match(await status(),/Check qp/i);assert(await p.isDisabled('#w3Run'));await set({w3Qp:20});assert.match(await p.textContent('#w3Plan'),/, attenuation\. About/);
+await set({w3Q:'uniform',w3Qp:5});assert(await p.isVisible('#w3Qp')&&await p.isHidden('#w3Qs'));assert.match(await status(),/Check qp/i);assert(await p.isDisabled('#w3Run'));await set({w3Qp:20});assert.match(await p.textContent('#w3Plan'),/, attenuation\. On this grid the shot is [\d.]+ m deep and the receivers [\d.]+ m\. About/);
 assert.match(await run(),/^3D shot/);
 const look=()=>p.evaluate(()=>{const {s,records:[a]}=studioWaveVolume.result,ns=s.plan.ns,ny=s.ry.length,band=x=>{// Share of the energy above the peak frequency in records that crossed the rock.
   let low=0,high=0;for(let i=0;i<s.rx.length;i++){const t=x.subarray((i*ny+(ny>>1))*ns,(i*ny+(ny>>1)+1)*ns);for(let f=2;f<=20;f+=2){let c=0,d=0;for(let j=0;j<ns;j++){const w=2*Math.PI*f*j*s.plan.sample/1000;c+=t[j]*Math.cos(w);d+=t[j]*Math.sin(w)}if(f>s.freq)high+=c*c+d*d;else low+=c*c+d*d}}return [high/low,low]};
