@@ -42,7 +42,7 @@ const geologyTools=(()=>{
   const list=events(c),out=[],add=(ok,text,at,label,fix)=>out.push({ok,text,at,label,fix}),share=effects(c),on=list.filter(a=>a.on!==false);if(!on.length)return out;const m=geologyHistory.model(c),name=a=>a.name||types[a.type].name,sample=c.domain==='Depth'?c.dz:null;let k=-1;
   list.forEach((a,i)=>{
    if(a.on===false)return;k++;const p=a.p,built=m.events[k],hide=l=>l.map((b,j)=>j===i?{...b,on:false}:b),swap=o=>l=>l.map((b,j)=>j===i?{...b,p:{...b.p,...o}}:b);
-   if(!share[i]&&a.type!=='state'){
+   if(!share[i]&&!['state','property'].includes(a.type)){
     const away=['x','y'].some(q=>p[q]<0||p[q]>100);
     if(a.type==='fluid')add(false,name(a)+' finds no reservoir above its contact.',i,'Find traps','traps');
     else if(away)add(false,name(a)+' lies outside the survey.',i,'Move to the middle',swap({x:50,...(p.y!==undefined?{y:50}:{})}));

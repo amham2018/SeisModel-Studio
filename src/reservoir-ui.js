@@ -4,7 +4,7 @@ const studioReservoirWindow=(()=>{
 const box=$('reservoirWindow'),R=studioReservoir,LIGHT=[214,219,215],clip=(v,a,b)=>Math.max(a,Math.min(b,v)),fmt=(v,d=3)=>Number(v.toPrecision(d)).toLocaleString('en-US'),css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
 let run=null,worker=null,lines=null,turn=0,owner=null,found=null;
 const say=(t,bad)=>{$('rvStatus').textContent=t;$('rvStatus').style.color=bad?'var(--ws-danger)':''},all=q=>[...box.querySelectorAll(q)];
-const events=c=>{try{return JSON.parse(c.geoHistory||'[]').filter(a=>a.type!=='state')}catch{return []}},model=()=>D&&!D.c.importGrid&&!D.c.regional?D.c:null;
+const events=c=>{try{return JSON.parse(c.geoHistory||'[]').filter(a=>a.type!=='state').map(a=>a.type==='property'?{...a,p:{...a.p,fluid:'None'}}:a)}catch{return []}},model=()=>D&&!D.c.importGrid&&!D.c.regional?D.c:null;
 const why=()=>!D?'Generate a model first.':busy||liveDirty?'Wait until the model is up to date.':D.c.importGrid?'An imported grid has no layers or simulated deposits. Unload it to use this window.':D.c.regional?'Choose Inspired models first. The regional model has its own horizons.':'';
 const rock=()=>({rocks:val('rvRocks'),layer:num('rvLayer'),last:Math.max(num('rvLayer'),num('rvLast')),phi:num('rvPhi')/100,perm:num('rvPerm'),width:num('rvWidth')});
 // Rows that fit the case and the model.
@@ -17,7 +17,7 @@ function plan(){
  const c=model(),bad=why();rows();$('rvRun').disabled=!!bad||!!worker;if(bad){$('rvPlan').textContent=bad;return null}
  const o={...rock(),events:events(c)},key=JSON.stringify([o.rocks,o.layer,o.last,c.geoHistory,c.layers,c.nx,c.ny,c.dx,c.dy]);
  if(found?.key!==key)found={key,span:R.span(c,o)};
- if(!found.span){$('rvPlan').textContent=o.rocks==='Layers'?'These layers are not in the model.':'No simulated deposits with porous rock. Add an event from Simulated deposition in the geology builder, or choose Layers.';$('rvRun').disabled=true;return null}
+ if(!found.span){$('rvPlan').textContent=o.rocks==='Layers'?'These layers are not in the model.':'No simulated deposits with porous rock. Build a reservoir model, add an event from Simulated deposition in the geology builder, or choose Layers.';$('rvRun').disabled=true;return null}
  const top=$('rvTop').value===''?found.span[0]:num('rvTop'),base=$('rvBase').value===''?found.span[1]:num('rvBase'),contact=$('rvContact').value===''?Math.round(top+.4*(base-top)):num('rvContact');
  if(!(base>top+2)){$('rvPlan').textContent='The depth range must be more than 2 m.';$('rvRun').disabled=true;return null}
  $('rvPlan').textContent='Reservoir from '+Math.round(top)+' to '+Math.round(base)+' m below the seabed.'+(R.cases[val('rvCase')].start?' Contact at '+contact+' m.':'')+' About '+fmt(R.hydro((top+base)/2+c.water)/1e6)+' MPa at the start.';
@@ -132,7 +132,7 @@ function volumes(){if(!run||owner!==D)return;if(!at()){say('Choose a later date 
 function table(){const {r,plan}=run,rows=[['years','injected_m3','produced_'+r.fluid.toLowerCase().replace('₂','2')+'_m3','produced_water_m3','in_place_m3','left_the_model_m3','highest_pressure_change_MPa','producer_pressure_change_MPa','water_cut'],...r.log.map(a=>[a.t,a.injected,a.oil,a.water,a.stored,a.left,a.rise/1e6,a.fall/1e6,a.cut].map(v=>+v.toPrecision(7)))];download('reservoir.csv',[rows.map(a=>a.join(',')).join('\n')+'\n'],'text/csv')}
 function picture(){const list=['rvMap','rvFlow','rvCurve','rvOne','rvTwo','rvDiff'].map($),w=Math.max(...list.map(c=>c.width)),h=Math.max(...list.map(c=>c.height)),cv=document.createElement('canvas');cv.width=3*w;cv.height=2*h;const g=cv.getContext('2d');g.fillStyle=css('--bg')||'#fff';g.fillRect(0,0,cv.width,cv.height);list.forEach((c,i)=>g.drawImage(c,(i%3)*w,Math.floor(i/3)*h));cv.toBlob(b=>download('reservoir.png',[b],'image/png'))}
 function open(){
- if(!box.open)box.showModal();const c=model();if(c&&owner!==D){run=lines=null;for(const id of ['rvVolumes','rvField','rvApply','rvCsv','rvPng','rvDate'])$(id).disabled=true;const has=geologyHistory.on(c)&&geologyHistory.model({...c,geoHistory:JSON.stringify(events(c))}).events.some(a=>a.strata);$('rvRocks').value=has?'Simulated deposits':'Layers';$('rvMineral').value=37;if(!has){$('rvLayer').value=$('rvLast').value=Math.min(c.layers.length,Math.max(2,Math.ceil(c.layers.length/2)))}say('')}
+ if(!box.open)box.showModal();const c=model();if(c&&owner!==D){run=lines=null;for(const id of ['rvVolumes','rvField','rvApply','rvCsv','rvPng','rvDate'])$(id).disabled=true;const has=geologyHistory.on(c)&&geologyHistory.model({...c,geoHistory:JSON.stringify(events(c))}).events.some(a=>a.strata||a.porous);$('rvRocks').value=has?'Simulated deposits':'Layers';$('rvMineral').value=37;if(!has){$('rvLayer').value=$('rvLast').value=Math.min(c.layers.length,Math.max(2,Math.ceil(c.layers.length/2)))}say('')}
  wells2();plan();draw();if(run&&owner===D&&!lines)seismic();
 }
 // Injector and producer at wells of the project, read where the well crosses the middle of the reservoir.

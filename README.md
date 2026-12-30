@@ -1,4 +1,4 @@
-# SeisModel Studio 12.2.0
+# SeisModel Studio 13.0.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -310,6 +310,18 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 ![Rivers simulated through time in the geology builder: a depth slice of channel sands, levees and mud plugs, and the seismic of the faulted dome above them](docs/v10/simulated-rivers.png)
 
 ![A simulated carbonate platform with reefs and karst, sills and dykes below it, and its seismic, velocity and well logs](docs/v10/simulated-carbonate.png)
+
+### Reservoir model
+
+**Modelling → Reservoir model** fills a zone between two beds with rock types, porosity and fluid. The cells follow the beds through folds and faults. Choose how much sand there is, how long and wide the bodies are and which way they run. Logs of your wells are matched exactly. No wells yet? **Drill practice wells** puts four in the project.
+
+![Reservoir model in 3D: sand, silty sand and shale between two folded beds, with the sand thickness map, a section and the variogram](docs/v10/reservoir-model.png)
+
+**Volumes** gives the rock, pores and oil, gas or CO₂ in place, with P90, P50 and P10 from hundreds of models and the inputs that matter most.
+
+![Volumes in place of 300 models with P90, P50 and P10, the ranking of the inputs, the map of the oil column and the section with its contact](docs/v10/reservoir-volumes.png)
+
+**Put in the model** turns the rock into velocity and density, so every modelling method shows the seismic of this reservoir. The flow window below can then produce from it. See [the method and its limits](GEOLOGY.md#reservoir-model).
 
 ### Reservoir and 4D seismic
 

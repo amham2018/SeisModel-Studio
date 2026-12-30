@@ -104,7 +104,7 @@ function addHere(type,p,f){
  const c=D.c,G=geologyHistory,t=G.types[type],list=studioGeology.list();if(list.length>=60){by('status').textContent='The history holds 60 events at most.';return}
  const base={...config(true),importGrid:undefined,regional:undefined},simulated=t.group==='Simulated deposition',late=a=>!['Simulated deposition','Layering'].includes(G.types[a.type]?.group)&&a.type!=='layering';
  // Deposits go in before the first movement, so that later folds and faults act on them. A saved reservoir date stays the youngest.
- let n=list.length;if(simulated){const i=list.findIndex(late);if(i>=0)n=i}else while(n&&list[n-1].type==='state')n--;
+ let n=list.length;if(simulated){const i=list.findIndex(late);if(i>=0)n=i}else while(n&&['state','property'].includes(list[n-1].type))n--;
  const q={x:p.x*c.dx,y:p.y*c.dy,z:Math.max(1,p.z-c.water)};
  if(simulated&&historyOn(c)){const on=list.map((a,i)=>[a,i]).filter(([a])=>a.on!==false),m=G.model(c);for(let i=on.length-1;i>=0&&on[i][1]>=n;i--)m.events[i]?.map?.(q)}
  const own={};if(t.fields.some(a=>a.key==='x'))own.x=Math.round(1e4*q.x/Math.max(1,(c.nx-1)*c.dx))/100;if(t.fields.some(a=>a.key==='y')&&c.ny>1)own.y=Math.round(1e4*q.y/((c.ny-1)*c.dy))/100;

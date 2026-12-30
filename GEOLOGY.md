@@ -90,6 +90,22 @@ These events run a process in 10 to 120 time steps on a map of up to 24,000 cell
 
 Limits: the deposits replace the layers between their top and base. Older beds follow the first surface. The processes are simplified: they do not solve the flow of water, and the amounts are relative to the chosen thickness, not to years. Beds thinner than the depth step may be missed. Sizes finer than about 1/200 of the survey length are not resolved.
 
+## Reservoir model
+
+**Cells.** The zone runs from the top of one bed to the base of another. Each bed gets its part of the layers by its mean thickness, and layers keep their share of the bed everywhere. Folds, faults, erosion and salt act on the cells as on the beds. Depth ranges of the cells are read from the model itself, so volumes and seismic use the same rock.
+
+**Rock types.** A normal random field with the chosen continuity is made from 240 waves drawn from the spectrum of a Gaussian (smooth), Matérn 3/2 (medium) or exponential (rough) covariance. Two limits on the field give sand, silty sand and shale their shares, so silty sand lies between sand and shale. At the wells the field gets values that agree with the logged rock and with each other (Gibbs sampling), and kriging carries the difference into the cells around. Cells crossed by a well have the logged rock in every pattern.
+
+**Logs.** Clay comes from gamma between its 3rd and 97th percentile. Below 35% clay is sand, below 60% silty sand. Porosity comes from density (matrix 2.65, water 1.03 g/cm³), or from velocity by the relation of Raymer and others (1980).
+
+**Porosity** has a mean and a spread per rock type and its own field with ranges 0.7 times as long. A guide map adds the chosen correlation.
+
+**Velocity and density.** Quartz and clay mix by Hill's average. The dry frame follows the soft-sand or stiff-sand model (Dvorkin and Nur, 1996) with a critical porosity of 40% and nine contacts per grain, at the pressure of its depth. Gassmann's relation adds the fluid.
+
+**Volumes.** Area × thickness × porosity × saturation, over net cells above the contact, divided by the volume factor. In the uncertainty run each ± covers 80% of the chances of a normal distribution, and inputs are independent. P90 is reached or passed by 90% of the models.
+
+**Limits.** At most 200,000 cells. At most 500 well cells steer the pattern; the others only keep their own value. Contacts are level, and one zone holds one fluid. Permeability and flow are in the next section. Channels with a drawn shape come from the simulated deposits of the geology builder. The volumes describe the model you made and are not a reserves estimate.
+
 ## Reservoir and 4D
 
 **Modelling → Reservoir, 4D** takes a grid of up to 64 × 48 × 18 cells (120 × 30 on a 2D line) from the model.

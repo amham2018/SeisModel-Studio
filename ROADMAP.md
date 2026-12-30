@@ -1,11 +1,12 @@
 # SeisModel Studio — development roadmap
 
-## After v12.2
+## After v13.0
 
 | Priority | Next development |
 |---|---|
-| 1 | Several wells per reservoir run, and overburden that stretches above a depleted reservoir |
-| 2 | Traps that fill from a source and spill from one to the next |
+| 1 | Well panel with tops that can be dragged, and horizons tracked through the volume, as the top and base of a reservoir model |
+| 2 | Several wells per reservoir run, and overburden that stretches above a depleted reservoir |
+| 3 | Traps that fill from a source and spill from one to the next |
 
 The sections below are the history of earlier versions.
 

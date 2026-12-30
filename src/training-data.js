@@ -106,11 +106,13 @@ const studioTraining=(()=>{
  const rockClasses=['Water','Layered beds','Sand','Mud','Carbonate','Coal','Salt','Igneous rock or basement','Channel, delta or other body'],fluidTypes=['fluid','state','plume','leak'];
  const bodyClass={diapir:6,pillow:6,minibasins:6,sheet:6,sills:7,dykes:7,sdr:7,volcano:7,basement:7,platform:4,reefs:4,injectites:2,unconformity:1,markers:1};
  const depositClass=(a)=>{const f=geologyHistory.strata.facies[a.facies];return f.name==='Coal'?5:['Rock salt','Gypsum'].includes(f.name)?6:f.lime?4:a.clay<=.4?2:3;};
+ // The reservoir model brings rock and fluid: without its fluid the rock stays.
+ const wetted=e=>e.type==='property'?{...e,p:{...e.p,fluid:'None'}}:e;
  // Rock class, deposit (1 = first of the list of deposits) and fluid of every sample. Fluids are found against the same rock without its fluid events.
  async function deposits(c,{line=null,tick=null}={}){
   if(c.importGrid)return null;
   const rows=line===null?c.ny:1,{nx,ns}=c,N=rows*nx*ns,rock=new Int16Array(N),facies=new Int16Array(N),fluid=new Int16Array(N),z=new Float64Array(ns),on=geologyHistory.on(c),types=new Map();let dry=null;
-  if(on){const list=JSON.parse(c.geoHistory);for(const e of geologyHistory.read(c))types.set(e.name,e.type);if(list.some(e=>e.on!==false&&fluidTypes.includes(e.type)))dry={...c,geoHistory:JSON.stringify(list.filter(e=>!fluidTypes.includes(e.type)))};}
+  if(on){const list=JSON.parse(c.geoHistory);for(const e of geologyHistory.read(c))types.set(e.name,e.type);if(list.some(e=>e.on!==false&&(fluidTypes.includes(e.type)||e.type==='property'&&e.p.fluid!=='None')))dry={...c,geoHistory:JSON.stringify(list.filter(e=>!fluidTypes.includes(e.type)).map(wetted))};}
   for(let r=0;r<rows;r++)for(let x=0;x<nx;x++){
    const y=r+(line??0),col=earthColumn(c,x,y),sea=col.water??c.water,own=on?geologyHistory.column(c,x,y):null,base=dry&&geologyHistory.on(dry)?geologyHistory.column(dry,x,y):null;sampleDepths(c,col,z);
    for(let j=0;j<ns;j++){

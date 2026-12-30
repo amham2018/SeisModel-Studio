@@ -224,6 +224,24 @@ function geologyHistoryLibrary(){
  add('state',g,'Reservoir at a date','Saturation and pressure from the reservoir window. Keep it as the youngest event.',[f('rocks','Reservoir','Simulated deposits',0,0,['Layers','Simulated deposits']),f('layer','First layer (1 = uppermost)',2,1,200),f('last','Last layer',(e,p)=>p.layer,1,200),f('fluid','Fluid','CO₂',0,0,['Gas','Oil','CO₂']),f('mixing','Fluid mixing','Uniform',0,0,['Uniform','Patchy']),f('phi','Porosity of layers (%)',25,3,45),f('mineral','Mineral bulk modulus (GPa)',37,20,95),f('stress','Stress sensitivity of the frame',.4,0,3),f('scale','Pressure scale (MPa)',7,1,60)],(p,e,data)=>{
   if(!data)return {down:0};const {nx,ny,nz,dx,dy,dz,x0,y0,z0}=data,n=nx*ny*nz,s=unpack(data.s,n),q8=unpack(data.p,n);
   return {down:0,tint(q,o){if(q.z<z0||q.z>=z0+nz*dz||!pays(o,p))return;const i=clamp(floor((q.x-x0)/dx),0,nx-1),j=ny>1?clamp(floor((q.y-y0)/dy),0,ny-1):0,c=(floor((q.z-z0)/dz)*ny+j)*nx+i,S=s[c]/100,dp=(q8[c]-128)*data.step/1e6;if(S||abs(dp)>.05)charge(o,e,p,S,dp,z0+(floor((q.z-z0)/dz)+.5)*dz);}};});types.state.data=true;
+ // Velocities and density of porous rock. Quartz and clay mix by Hill's average. Grains under pressure (Hertz and Mindlin) are the soft end, the mineral the stiff end,
+ // joined by the lower (soft sand) or upper (stiff sand) bound of Hashin and Shtrikman after Dvorkin and Nur (1996). Gassmann adds the fluid. Moduli in GPa.
+ function poreRock(phi,clay,depth,frame,S,fluid,mixing,Kq){
+  const mix=(a,b)=>((1-clay)*a+clay*b+1/((1-clay)/a+clay/b))/2,K0=mix(Kq,21),G0=mix(44,7),r0=(1-clay)*2.65+clay*2.58,pc=.4,P=.001*max(1,.0116*depth),nu=(3*K0-2*G0)/(2*(3*K0+G0)),C=9;phi=clamp(phi,1e-6,pc);
+  const a=(C*(1-pc)*G0)**2*P/(PI2*(1-nu)**2),Kh=(a/18)**(1/3),Gh=(5-4*nu)/(5*(2-nu))*(1.5*a)**(1/3),[Kb,Gb]=frame==='Stiff sand'?[K0,G0]:[Kh,Gh],Z=Gb/6*(9*Kb+8*Gb)/(Kb+2*Gb),t=phi/pc;
+  const Kd=1/(t/(Kh+4/3*Gb)+(1-t)/(K0+4/3*Gb))-4/3*Gb,G=1/(t/(Gh+Z)+(1-t)/(G0+Z))-Z,[Kg,Rg]=fluids[fluid]||[2.6,1.03],Kf=!S?2.6:mixing==='Patchy'?(1-S)*2.6+S*Kg:1/((1-S)/2.6+S/Kg),b=1-Kd/K0,K=Kd+b*b/(phi/Kf+(1-phi)/K0-Kd/(K0*K0)),r=(1-phi)*r0+phi*(1.03+S*(Rg-1.03));
+  return {v:1000*sqrt((K+4/3*G)/r),s:1000*sqrt(G/r),r,Kd,G,K};
+ }
+ const PI2=Math.PI**2,raw=text=>{const s=atob(text),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a;},KINDS=[strata.F.channel,strata.F.levee,strata.F.shale];
+ add('property',g,'Reservoir model','Rock types, porosity and fluid from the reservoir model window. The cells follow the beds. Keep it younger than folds and faults.',[f('layer','First layer (1 = uppermost)',2,1,200),f('last','Last layer',(e,p)=>p.layer,1,200),f('fluid','Fluid','None',0,0,['None','Oil','Gas','CO₂']),f('contact','Contact depth below the seabed (m)',e=>round(.5*e.H),0,30000),f('sw','Water saturation (%)',25,0,100),f('transition','Transition zone (m)',0,0,1000),f('cutPhi','Net rock: porosity above (%)',10,0,45),f('cutClay','Net rock: clay below (%)',50,0,100),f('sand','Clay in sand (%)',5,0,100),f('silt','Clay in silty sand (%)',30,0,100),f('mud','Clay in shale (%)',75,0,100),f('frame','Rock frame','Soft sand',0,0,['Soft sand','Stiff sand']),f('mixing','Fluid mixing','Uniform',0,0,['Uniform','Patchy']),f('mineral','Mineral bulk modulus (GPa)',37,20,95)],(p,e,data)=>{
+  if(!data)return {down:0};const {nx,ny,nz,dx,dy,parts}=data,n=nx*ny*nz,kind=unpack(data.f,n),phi=raw(data.p),k0=round(p.layer)-2,k1=min(round(p.last)-2,k0+parts.length-2),clay=[p.sand,p.silt,p.mud].map(v=>v/100),made=new Map(),slice=p.transition>0?max(1,p.transition/12):0;
+  // Pressure in steps of 50 m and saturation in steps of the transition zone keep the rock constant within a cell.
+  const rock=(k,f,d,h)=>{const id=((k*256+f)*2048+d)*64+h;let a=made.get(id);if(!a){const S=h?(1-p.sw/100)*(slice&&h<60?1-exp(-3*(h-.5)*slice/p.transition):1):0;made.set(id,a=poreRock(f/500,clay[k],50*d+25,p.frame,S,p.fluid,p.mixing,p.mineral));}return a;};
+  return {down:0,porous:true,fine:e.layers.length?{from:k0,to:k1,step:.45*thinnest(e.layers,k0,k1,parts,nz)}:null,tint(q,o){
+   if(o.k<k0||o.k>k1||!(o.thick>0))return;const a=o.k-k0,i=clamp(floor((q.x-data.x0)/dx),0,nx-1),j=ny>1?clamp(floor((q.y-data.y0)/dy),0,ny-1):0,l=min(nz-1,floor(nz*(parts[a]+(parts[a+1]-parts[a])*clamp(o.t/o.thick,0,.999999)))),c=(l*ny+j)*nx+i,k=kind[c],f=phi[c],up=p.contact-q.z,net=p.fluid!=='None'&&up>0&&f>=5*p.cutPhi&&clay[k]*100<=p.cutClay,h=!net?0:slice?min(60,1+floor(up/slice)):60,r=rock(k,f,min(600,floor(max(0,q.z)/50)),h);
+   o.v=r.v;o.s=r.s;o.r=r.r;o.phi=f/500;o.clay=clay[k];o.facies=KINDS[k];}};});types.property.data=true;
+ // Thickness of the thinnest cell where every bed has its mean thickness.
+ const thinnest=(L,k0,k1,parts,nz)=>{let b=1e9;for(let k=k0;k<=k1&&k<L.length-1;k++){const t=k<0?L[0][0]:L[k+1][0]-L[k][0];b=min(b,t/max(1,nz*(parts[k-k0+1]-parts[k-k0])));}return max(.3,b);};
  add('plume',g,'CO₂ plume','Stack of thin gas layers under shale baffles, as at storage sites.',[X(),Y,f('top','Top layer depth (m)',e=>round(.35*e.H),0,30000),f('space','Spacing (m)',e=>round(.03*e.H),2,1000),f('count','Layers',7,1,30),f('radius','Widest radius (m)',e=>round(.14*e.L),5,50000),f('thick','Layer thickness (m)',e=>max(6,round(.011*e.H)),1,200),f('fluid','Fluid','CO₂',0,0,['CO₂','Gas']),f('sat','Saturation (%)',70,1,100),f('phi','Porosity (%)',34,3,45),SEED],(p,e)=>{
   const F=frame(p,e,0),s=seedOf(p,e);return {down:0,tint(q,o){const u=F.u(q),v=F.v(q),d=hypot(u,v),z=q.z-p.top-.15*p.space*noise(q.x/p.radius*2,q.y/p.radius*2,0,s),i=floor(z/p.space);if(i<0||i>=p.count)return;const R=p.radius*(.45+.55*hash(i,1,1,s))*(1+.25*noise(u/p.radius*3,v/p.radius*3,i*2.7,s)),r=d/R;if(r<1&&z-i*p.space<p.thick*sqrt(1-r*r))substitute(o,e,p.fluid,p.sat/100,p.phi/100,37);}};});
  add('leak',g,'Gas chimney','Leakage zone with patchy gas that lowers velocity above a trap.',[X(),Y,f('top','Top depth (m)',e=>round(.12*e.H),0,30000),f('base','Base depth (m)',e=>round(.55*e.H),1,30000),f('radius','Radius (m)',e=>round(.06*e.L),5,20000),f('soft','Vp reduction (%)',14,0,60),f('patch','Patch size (m)',e=>round(.02*e.L),5,5000),f('cover','Gas-bearing part (%)',65,5,100),SEED,f('qp','Qp (0 = none)',35,0,5000)],(p,e)=>{
@@ -259,7 +277,7 @@ function geologyHistoryLibrary(){
    const p={};for(const d of t.fields){const v=a.p[d.key]??(typeof d.value==='function'?d.value(scene(c),p):d.value);if(d.options?!d.options.includes(v):!(Number.isFinite(v)&&v>=d.low&&v<=d.high))throw Error(at+': '+d.label+(d.options?' is not an available choice.':' must be '+d.low+' to '+d.high+'.'));p[d.key]=v;}
    if(p.vs&&p.vs>=p.vp*sqrt(.75))throw Error(at+': Vs must be below 0.87 × Vp.');
    if(p.base!==undefined&&p.top!==undefined&&!(p.base>p.top)&&!(a.type==='pressure'&&!p.base))throw Error(at+': the base must be deeper than the top.');
-   let data;if(t.data&&a.data){const d=a.data,size=d.nx*d.ny*d.nz;if(![d.nx,d.ny,d.nz].every(v=>Number.isInteger(v)&&v>0&&v<=200)||size>2e5||![d.dx,d.dy,d.dz,d.step].every(v=>v>0&&Number.isFinite(v))||![d.x0,d.y0,d.z0].every(Number.isFinite)||![d.s,d.p].every(v=>typeof v==='string'&&v.length<6e5&&/^[A-Za-z0-9+/=]*$/.test(v)))throw Error(at+': the reservoir data are damaged.');data=d;}
+   let data;if(a.type==='property'&&a.data){const d=a.data;if(![d.nx,d.ny,d.nz].every(v=>Number.isInteger(v)&&v>0&&v<=200)||d.nx*d.ny*d.nz>2e5||![d.dx,d.dy].every(v=>v>0&&Number.isFinite(v))||![d.x0,d.y0].every(Number.isFinite)||!Array.isArray(d.parts)||d.parts.length<2||d.parts.length>201||!d.parts.every((v,k)=>Number.isFinite(v)&&(k?v>d.parts[k-1]:v===0)&&v<=1+1e-9)||![d.f,d.p].every(v=>typeof v==='string'&&v.length<6e5&&/^[A-Za-z0-9+/=]*$/.test(v))||raw(d.p).length!==d.nx*d.ny*d.nz)throw Error(at+': the reservoir data are damaged.');data=d;}else if(t.data&&a.data){const d=a.data,size=d.nx*d.ny*d.nz;if(![d.nx,d.ny,d.nz].every(v=>Number.isInteger(v)&&v>0&&v<=200)||size>2e5||![d.dx,d.dy,d.dz,d.step].every(v=>v>0&&Number.isFinite(v))||![d.x0,d.y0,d.z0].every(Number.isFinite)||![d.s,d.p].every(v=>typeof v==='string'&&v.length<6e5&&/^[A-Za-z0-9+/=]*$/.test(v)))throw Error(at+': the reservoir data are damaged.');data=d;}
    return {type:a.type,name:a.name||t.name,on:a.on!==false,p,data};});
  }
  function model(c){
@@ -278,7 +296,7 @@ function geologyHistoryLibrary(){
   // Between bins the beds are straight, except across a fault.
   const at=k=>!b2?b[k]:abs(b2[k]-b[k])>1.2*c.dx?(u<.5?b[k]:b2[k]):b[k]*(1-u)+b2[k]*u;
   let k=-1,l=layers.length;while(l-k>1){const m=(k+l)>>1;if(q.z<at(m))l=m;else k=m;}const top=k<0?0:at(k);
-  o.phi=o.facies=o.clay=-1;o.k=k;o.t=q.z-top;o.next=k<layers.length-1?at(k+1):0;if(k<0){o.v=2000;o.r=2;}else{o.v=layers[k][1];o.r=layers[k][2];o.s=layers[k][3]||0;}
+  o.phi=o.facies=o.clay=-1;o.k=k;o.t=q.z-top;o.next=k<layers.length-1?at(k+1):0;o.thick=o.next?o.next-top:0;if(k<0){o.v=2000;o.r=2;}else{o.v=layers[k][1];o.r=layers[k][2];o.s=layers[k][3]||0;}
  }
  function trace(m,x,y,z,o,home){
   const {events,q,saved}=m;q.x=x;q.y=y;q.z=z;let i=events.length-1;o.t=0;
@@ -303,9 +321,9 @@ function geologyHistoryLibrary(){
  function column(c,x,y){
   const m=model(c),key=x*4096+y*1e9;let col=m.columns.get(key);if(col)return col;
   const home={x:x*c.dx,y:y*c.dy,b:layersAt(m,x,y)},end=max(m.end,home.b.at(-1)+m.down+200),step=clamp(end/900,.5,5),o={},p={},parts=[];
-  let from=0,now=copy(trace(m,home.x,home.y,1e-4,o,home));
-  for(let z=step;;z+=step){
-   const stop=z>=end;if(stop)z=end;trace(m,home.x,home.y,z,o,home);let a=max(1e-4,z-step);
+  let from=0,now=copy(trace(m,home.x,home.y,1e-4,o,home));const fine=m.events.find(a=>a.fine)?.fine;let seen=0;
+  for(let z=step;;z+=fine&&now.k>=fine.from&&now.k<=fine.to?min(step,fine.step):step){
+   const stop=z>=end;if(stop)z=end;trace(m,home.x,home.y,z,o,home);let a=max(1e-4,fine?seen:z-step);seen=z;
    for(let n=0;n<12&&!same(now,o);n++){
     let b=z;while(b-a>.01){const c1=(a+b)/2;if(same(now,trace(m,home.x,home.y,c1,p,home)))a=c1;else b=c1;}
     parts.push({top:from,base:b,...now});from=b;now=copy(trace(m,home.x,home.y,min(z,b+.005),p,home));a=b;
@@ -365,6 +383,6 @@ function geologyHistoryLibrary(){
    for(const [k,v] of Object.entries(own))p[k]=typeof v==='function'?v(e,top):v;list.push(create(type,c,p));}
   return list;
  };
- return {strata,pays,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,share,hold,material,bottom,slowest,scene};
+ return {strata,pays,poreRock,types,rocks,scenarios,scenario,create,read,on,model,trace,faults,label,column,share,hold,material,bottom,slowest,scene};
 }
 const geologyHistory=geologyHistoryLibrary();

@@ -1,5 +1,16 @@
 # Changelog
 
+## v13.0.0 — Reservoir model
+
+- **Modelling → Reservoir model** fills a zone of your model with rock types, porosity and fluid, on layered cells that follow the beds through folds and faults.
+- **Rock types** (sand, silty sand, shale) with the shares, body size and direction that you choose. Every pattern number is another equally likely model. With well logs, every pattern has the logged rock at the wells.
+- **Porosity** inside each rock type. It can follow the seismic amplitude of the zone or the depth.
+- **Fluid**: oil, gas or CO₂ above a contact, with a transition zone. See how much the fluid alone changes the seismic.
+- **Volumes**: rock, net rock, pores and volume in place, with P90, P50 and P10 from hundreds of models, and which input matters most. Make the P90, P50 or P10 case your model with one click.
+- **Put in the model**: velocity, density and Vs follow from rock type, porosity, fluid and pressure. All modelling methods, the 3D view, the training data and the reservoir flow window then use this rock.
+- **Practice wells** through the reservoir model, with gamma, density, velocity and shear logs. Logs made from the earth model now include gamma where the clay is known.
+- Tables of all cells and of all models, and pictures, for reports.
+
 ## v12.2.0 — Maps, bodies and rays in 3D, and a 3D file for talks
 
 - **Maps along a bed**: amplitude, strongest nearby, energy nearby, or likeness of neighbouring traces. Move the map up and down, or run it part of the way between two beds.

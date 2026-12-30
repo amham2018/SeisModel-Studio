@@ -12,7 +12,7 @@
 </style>
 <dialog id="reservoirWindow" aria-labelledby="rvTitle"><strong id="rvTitle">Reservoir and 4D seismic</strong><button type="button" id="rvClose">Close</button>
 <div class="rsMain"><form class="rsSide" id="rvForm">
-<h3>Reservoir</h3><div class="rsGrid"><label class="wide">Rock<select id="rvRocks"><option>Simulated deposits</option><option>Layers</option></select></label>
+<h3>Reservoir</h3><div class="rsGrid"><label class="wide">Rock<select id="rvRocks"><option value="Simulated deposits">Porous rock of the model</option><option>Layers</option></select></label>
 <label data-layers>First layer<input type="number" id="rvLayer" min="1" max="200" step="1" value="2"></label><label data-layers>Last layer<input type="number" id="rvLast" min="1" max="200" step="1" value="2"></label><label data-layers>Porosity (%)<input type="number" id="rvPhi" min="3" max="45" step="any" value="25"></label>
 <label title="1 follows porosity: 80 mD at 20%, 1300 mD at 30%.">Permeability factor<input type="number" id="rvPerm" min="0.001" max="100" step="any" value="1"></label>
 <label title="Empty: the whole depth range of the rock. Metres below the seabed.">From depth (m)<input type="number" id="rvTop" min="0" step="any" placeholder="Automatic"></label><label>To depth (m)<input type="number" id="rvBase" min="1" step="any" placeholder="Automatic"></label><label data-flat>Width off the line (m)<input type="number" id="rvWidth" min="10" step="any" value="1000"></label></div>

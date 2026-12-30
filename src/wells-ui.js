@@ -89,10 +89,10 @@ async function importFiles(files){
  say((n?n+(n===1?' well':' wells')+' imported.'+(out?' '+out+' outside the survey.':'')+' Check the position and reference elevation.':'')+(failed.length?' Not read: '+failed.slice(0,3).join(' '):''),!!failed.length);
 }
 // The log a tool would record along the path through the earth model.
-function modelLog(w){
- if(!D)throw Error('Generate a model first.');const c=D.c,end=endOf(w),step=Math.max(.5,Math.min(5,end/5000)),raw={depth:[],velocity:[],density:[],shear:[],gamma:null},columns=new Map();
+function modelLog(w,c=D?.c){
+ if(!c)throw Error('Generate a model first.');const end=endOf(w),step=Math.max(.5,Math.min(5,end/5000)),raw={depth:[],velocity:[],density:[],shear:[],gamma:[]},columns=new Map();
  for(let md=0;md<=end+1e-6;md+=step){const p=spot(w,md,c);if(p.z<0||p.z>c.maxDepth||!inside(p,c))continue;const {x,y}=bin(p,c),key=y*c.nx+x;let k=columns.get(key);if(!k)columns.set(key,k=c.importGrid?{x,y}:earthColumn(c,x,y));if(!c.importGrid&&p.z<k.water)continue;
-  const q=n=>earthProperty(n,c,k,p.z);raw.depth.push(md);raw.velocity.push(q('velocity'));raw.density.push(q('density'));raw.shear.push(q('shear'))}
+  const q=n=>earthProperty(n,c,k,p.z);raw.depth.push(md);raw.velocity.push(q('velocity'));raw.density.push(q('density'));raw.shear.push(q('shear'));const clay=k.history?geologyHistory.material(k.history,p.z).clay:-1;raw.gamma.push(clay>=0?20+110*clay:NaN)}
  if(raw.depth.length<8)throw Error('The path does not pass through the earth model. Check the position and depth.');return R.packLog(raw,'Earth model');
 }
 function saveLas(w){
@@ -155,7 +155,7 @@ function open(id){if(id&&find(id))picked=id;if(!current())picked=set.list[0]?.id
 /* Project: the running journal holds a reference to each log, files hold the log itself. */
 const swap=(text,log)=>{if(!text||!text.includes('"wells":'))return text;const o=JSON.parse(text);if(o.wells)o.wells.list=o.wells.list.map(w=>w.log?{...w,log:log(w.log)}:w);return JSON.stringify(o)};
 return {
- open,add,replace,spot,twt,curves:curvesOf,vertical,relation,modelTwt,bin,pathOf,endOf,get list(){return set.list},get reach(){return set.reach},find,
+ open,add,replace,modelLog,mapAt,spot,twt,curves:curvesOf,vertical,relation,modelTwt,bin,pathOf,endOf,get list(){return set.list},get reach(){return set.reach},find,
  toggle:id=>replace(find(id),{show:!find(id).show}),
  record:()=>set.list.length?{...set,list:set.list.map(w=>w.log?{...w,log:{id:w.log.id}}:w)}:undefined,
  validate:data=>R.validate(data,id=>pool.get(id)),
