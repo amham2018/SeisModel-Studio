@@ -86,7 +86,8 @@ const recipes={
  drown:{name:'Drowned delta',text:'The sea rises faster than the river can fill. The coast retreats and mud covers the sand.',o:{rise:260,a1:25,p1:900,supply:4.6,sag0:30}},
  reef:{name:'Carbonate platform',text:'Little mud, clear warm water. Limestone keeps up with the sea and builds a steep edge.',o:{supply:.12,edge:.42,sand:.3,carbonate:180,a1:22,p1:900,a2:8,p2:220,deep:500,land:8,sag0:40,sag1:55,time:6000}},
  mixed:{name:'Reefs, then a delta',text:'A platform grows while the river is weak, and is buried when the delta arrives.',o:{supply:2.6,edge:.42,late:.5,carbonate:160,a1:30,p1:1000,deep:500,land:0,sag0:35,sag1:60,time:6000}},
- salt:{name:'Minibasins on moving salt',text:'Sediment presses on a thick layer of salt. The salt flows from under it and rises beside it, so minibasins sink and walls and stocks of salt grow between them.',o:{salt:1100,flow:1,supply:6,time:7000,deep:900,edge:.05,sag0:30,sag1:60,a1:45,p1:1100,a2:15,p2:300,sand:.4}}
+ salt:{name:'Minibasins on moving salt',text:'Sediment presses on a thick layer of salt. The salt flows from under it and rises beside it, so minibasins sink and walls and stocks of salt grow between them.',o:{salt:1100,flow:1,supply:6,time:7000,deep:900,edge:.05,sag0:30,sag1:60,a1:45,p1:1100,a2:15,p2:300,sand:.4}},
+ oil:{name:'Oil and gas beside salt',text:'Forty-five million years of burial. A source rock near the base gets hot enough for oil and gas, which rise along the sands and collect beside the salt.',o:{L:60000,time:45000,supply:4.5,edge:.06,sand:.55,land:-10,deep:1300,sag0:20,sag1:95,a1:120,p1:11000,a2:30,p2:1600,salt:1000,flow:.2,seed:6},charge:{toc:6,thick:150,seal:1.4}}
 };
 const sea=(o,t)=>o.rise*t/o.time+o.a1/2*sin(2*PI*t/o.p1)+o.a2/2*sin(2*PI*t/o.p2+1.3);
 // Solves (1 + Σ) z = d along one line of n nodes with conductances g between them.

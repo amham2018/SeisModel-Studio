@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.39.0 — Oil and gas
+
+- **Oil and gas in a grown basin.** Earth → Basin through time has a new tab. It follows the heat and maturity of the source rock while it is buried, lets oil and gas rise along the easiest way, and fills the traps. Gas lies on oil.
+- See **maturity, temperature or fluids** on the section. Click a place for its burial history, with the moment of the first oil and gas.
+- New ready-made basin **Oil and gas beside salt**: 45 million years, with three filled sands above each other. Used as your earth, its gas and oil sands show in the seismic.
+- Maturity uses EASY%Ro (Sweeney and Burnham, 1990). How much oil leaves the source, and how much the shale holds back, are simple rules that you can change.
+
 ## v15.38.2 — Previews with settings
 
 - **Right click** on the seismic or velocity preview inside a window opens its view settings, like everywhere else.

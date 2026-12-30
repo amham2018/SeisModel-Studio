@@ -1,7 +1,7 @@
 // Basins grown through time: volumes, layers, moving salt, the block in space, and the GIF writer.
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-const get=createRequire(import.meta.url),E=get('../src/earth-models.js'),B=E.basin,block=get('../src/basin-block.js'),gif=get('../src/gif.js');
+const get=createRequire(import.meta.url),E=get('../src/earth-models.js'),B=E.basin,block=get('../src/basin-block.js'),C=get('../src/basin-charge.js'),gif=get('../src/gif.js');
 const end=g=>{let r;while(!(r=g.next()).done);return r.value},near=(a,b,e,t)=>assert(Math.abs(a-b)<=e,t+': '+a+' against '+b);
 // What the river and the sea brought is what lies in the basin, whatever was moved or washed away between.
 const volume=b=>{const m=new Float64Array(b.nt+1);let v=0;for(let i=0;i<b.nx*b.ny;i++){B.column(b,i,b.nt-1,m);v+=(m[b.nt]-m[0])*b.dx}return v};
@@ -29,6 +29,14 @@ for(const [name,recipe] of Object.entries(B.recipes)){
  const turned=block.draw(B,b,150,{...o,az:150}),cut=block.draw(B,b,150,{...o,cut:.5});assert(turned.px.some((v,i)=>v!==p.px[i]));near(cut.Y1-cut.Y0,b.o.W*.53,1,'Half is cut away');
  // The seismic of the last moment: flat rock gives nothing, a boundary gives its sign.
  const n=200,k=E.rocks,rock=new Uint8Array(n).fill(k.indexOf('Shale')),layer=new Int16Array(n).fill(-3),out=new Float32Array(n);for(let j=100;j<n;j++)rock[j]=k.indexOf('Basement');B.echo(b,rock,layer,5,n,30,out);assert(out[100]>.1&&out[99]>.1,'A harder rock below is positive');let far=0;for(let j=20;j<60;j++)far=Math.max(far,Math.abs(out[j]));assert(far<.02*out[100]);}
+// Maturity: rock that warms by 3 °C in a million years begins to give oil near 100 °C and is past oil near 160 °C. Slower heating needs less heat.
+{const at=(speed,want)=>{const left=new Float64Array(20).fill(1);let was=0;for(let T=10;T<240;T++){C.ripen(left,T,1000/speed);const v=C.ro(left);assert(v>=was);was=v;if(v>=want)return T}};const a=at(3,.55),b=at(3,1.2);assert(a>90&&a<110,String(a));assert(b>150&&b<175,String(b));assert(at(1,1)<at(10,1)-10);near(C.ro(new Float64Array(20).fill(1)),Math.exp(-1.6),1e-9,'Fresh rock');}
+// Oil and gas: nothing is lost from the books, more heat gives more, and pools lie in sand with the gas on top.
+{const {o,charge}=B.recipes.oil,b=end(B.grow(o)),g=end(B.earth(b)),run=x=>{const q=end(C.cook(b,{...charge,...x}));return {q,c:end(C.charge(q,g))}},{q,c}=run({}),cold=run({flow:25}).c,S=E.rocks.indexOf('Sand');
+ near((c.trapped+c.lost+c.trail)/c.made,1,.02,'Volume of oil and gas');assert(c.trapped>.2*c.made);assert(cold.made<.05*c.made,'A cool basin gives little');assert.equal(c.pools.length>5,true);
+ for(let i=0;i<g.nx;i++){let was=0;for(let j=0;j<g.nz;j++){const k=i*g.nz+j,f=c.full[k];if(f)assert(![E.rocks.indexOf('Shale'),E.rocks.indexOf('Salt')].includes(g.rocks[k]))}}
+ const big=c.pools.find(p=>p.gas>.2&&p.gas<.8&&p.cells>20);assert(big);const f=C.fill(g,c.full);let gas=0,oil=0;for(let k=0;k<f.rocks.length;k++){if(f.rocks[k]!==g.rocks[k]){assert.equal(g.rocks[k],S);if(E.rocks[f.rocks[k]]==='Gas sand'){gas++;assert(f.values[k]*f.rhoValues[k]<g.values[k]*g.rhoValues[k],'Gas makes sand softer')}else oil++}}assert(gas>30&&oil>30,gas+' '+oil);
+ for(const h of q.hist)for(let k=q.src+1;k<h.ro.length;k++)assert(h.ro[k]>=h.ro[k-1]-1e-6,'Maturity never goes back')}
 // A GIF has its header, size, pictures and end, and its table holds the colours that were drawn.
 {const w=40,h=30,frame=k=>{const d=new Uint8ClampedArray(4*w*h);for(let i=0;i<w*h;i++)d.set(i%w<k*4?[200,30,20,255]:[20,60,180,255],4*i);return d},parts=await gif.make({w,h,count:5,delay:8,get:frame,tell:async()=>true}),all=Buffer.concat(parts.map(p=>Buffer.from(p)));
  assert.equal(all.toString('latin1',0,6),'GIF89a');assert.equal(all.readUInt16LE(6),w);assert.equal(all.readUInt16LE(8),h);assert.equal(all.at(-1),0x3b);let count=0;for(let i=0;i<all.length-3;i++)if(all[i]===0x21&&all[i+1]===0xf9&&all[i+2]===4)count++;assert.equal(count,5);assert(all.includes(Buffer.from('NETSCAPE2.0')),'It repeats')}
