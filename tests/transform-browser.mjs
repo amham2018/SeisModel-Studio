@@ -16,7 +16,7 @@ const open=async()=>{
 const parts={
  async lab(){
   const {page,errors}=await open();await page.evaluate(()=>go({noise:12}));await page.evaluate(()=>studioShell.step(6));await page.locator('#openTransformLab').click();
-  const ready=()=>page.waitForFunction(()=>!$('tlRun').disabled||$('tlStatus').textContent);await ready();
+  const ready=()=>page.waitForFunction(()=>$('tlStatus').textContent!=='Calculating…'&&(!$('tlRun').disabled||$('tlStatus').textContent));await ready();
   for(const op of await page.evaluate(()=>Object.keys(panelFx.ops))){await page.locator('#tlOp').selectOption(op);await ready();const text=await page.locator('#tlStatus').textContent();assert.match(text,['tpSrme','tpStolt','tpPhase'].includes(op)?/time section/:op==='tpKxky'?/3D survey/:/^$/,op+': '+text);}
   await page.locator('#tlOp').selectOption('tpCurvelet');await ready();if(shots)await page.screenshot({path:shots+'/tlSection.png'});
   await page.locator('#tlOp').selectOption('tpTaup');await ready();

@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.40.1 — Back where you were
+
+- Closing a window that was opened from another window brings you back to that one, not to the model
+- The SEG-Y window keeps its survey while you look at the volume or at another tab
+- A tidy title bar on small screens
+
 ## v15.40.0 — Traps that fill
 
 - Oil and gas through time: drag the time or press Play, and watch the source rock give oil, the oil climb and the traps fill

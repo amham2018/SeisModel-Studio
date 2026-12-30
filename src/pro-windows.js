@@ -27,7 +27,7 @@ function frame(w){
  bar.className='pro-win';mark.className='pro-win-icon';mark.innerHTML=icon(icons[w.id]||'summary');title.classList.add('pro-win-title');tools.className='pro-win-tools';
  Object.assign(big,{type:'button',title:'Enlarge',innerHTML:icon('enlarge')});big.setAttribute('aria-label','Enlarge');big.className='pro-win-big';big.onclick=()=>enlarge(w,big);
  close.classList.add('pro-win-close');close.title='Close';if(!/^close/i.test(label(close)))close.setAttribute('aria-label','Close');
- const out=document.createElement('button');Object.assign(out,{type:'button',className:'pro-win-out',title:'Open in its own window, or back in the workspace',innerHTML:icon('pane')});out.setAttribute('aria-label','Own window or workspace');out.onclick=()=>detach(w);out.hidden=w.localName!=='dialog'||!w.id||inFront.has(w.id);close.addEventListener('click',()=>{const i=docked.indexOf(w);if(i>=0){docked.splice(i,1);tell()}});
+ const out=document.createElement('button');Object.assign(out,{type:'button',className:'pro-win-out',title:'Open in its own window, or back in the workspace',innerHTML:icon('pane')});out.setAttribute('aria-label','Own window or workspace');out.onclick=()=>detach(w);out.hidden=w.localName!=='dialog'||!w.id||inFront.has(w.id);close.addEventListener('click',()=>{const i=docked.indexOf(w);if(i>=0){docked.splice(i,1);tell()}back(w)});
  bar.append(mark,title,tools,out,big,close);w.prepend(bar);w.classList.add('pro-window');if(w.localName!=='dialog'||w.open)edges(w);// a closed dialog is measured when it opens
 
  for(const row of old)if(row&&row!==w&&row!==bar&&!row.children.length)row.classList.add('pro-win-gone');
@@ -44,23 +44,26 @@ function frame(w){
 // Called once, when every window of the page exists. Windows made later are framed as they appear.
 /* Windows open inside the workspace, one tab each. Short questions stay in front of the page. */
 const inFront=new Set(['libraryPrompt','projectRelink','wsSettings','wsLog','wsInfo','commandMenu','stCommandDialog','studioProjects','tuneDialog','qFlat','qOrbit','qStudy','psLab','mappingWindow','shareWindow','startWindow','guidesWindow','studioHelp']),floatKey='seismodel.floating.v1',openers=new Map(),docked=[],modal=HTMLDialogElement.prototype.showModal;
-let loose=new Set(),front=null,turn=0;const used=new WeakMap();try{loose=new Set(JSON.parse(localStorage.getItem(floatKey))||[])}catch{}
+let loose=new Set(),front=null,turn=0;const used=new WeakMap(),from=new WeakMap();try{loose=new Set(JSON.parse(localStorage.getItem(floatKey))||[])}catch{}
 const docks=w=>w.classList.contains('pro-window')&&!!w.id&&!inFront.has(w.id)&&!loose.has(w.id)&&innerWidth>950,tell=()=>document.dispatchEvent(new Event('studio-dock'));
 // A window that is left for another tab keeps its run. Only its own close button, or the one of its tab, ends it.
-const parked=new Set(),running=w=>[...w.querySelectorAll('button')].some(b=>/^stop$/i.test(b.textContent.trim())&&!b.disabled&&!b.closest('[hidden]')),park=w=>{if(running(w))parked.add(w);w.close()};
+const parked=new Set(),running=w=>[...w.querySelectorAll('button')].some(b=>/^stop$/i.test(b.textContent.trim())&&!b.disabled&&!b.closest('[hidden]')),keeps=w=>w.id==='scienceLab'||running(w),park=w=>{if(keeps(w))parked.add(w);w.close()};
 addEventListener('close',e=>{if(!parked.delete(e.target))return;e.stopImmediatePropagation();if(e.target===front){front=null;tell()}document.dispatchEvent(new Event('studio-parked'))},true);
 const nameOf=w=>w.querySelector('.pro-win-title')?.textContent.trim()||'Window';
 HTMLDialogElement.prototype.showModal=function(){
  if(this.open)return;if(!docks(this)){this.classList.remove('pro-docked');modal.call(this);return}
- const was=front;front=this;if(was&&was!==this&&was.open)park(was);this.classList.remove('pro-max');this.classList.add('pro-docked');place(this,fresh);if(!docked.includes(this))docked.push(this);used.set(this,++turn);this.show();
+ const was=front;front=this;if(was&&was!==this){if(from.get(was)!==this)from.set(this,was);if(was.open)park(was)}else if(!was)from.delete(this);this.classList.remove('pro-max');this.classList.add('pro-docked');place(this,fresh);if(!docked.includes(this))docked.push(this);used.set(this,++turn);this.show();
  // Ten tabs are enough. The one left longest ago goes, unless it is calculating.
  while(docked.length>10){const old=docked.filter(w=>w!==this&&!running(w)).sort((a,b)=>(used.get(a)||0)-(used.get(b)||0))[0];if(!old)break;shut(old)}tell();
 };
-document.addEventListener('close',e=>{const w=e.target;if(w===front){front=null;tell()}
+// A window that was opened from another one gives the place back to it when it is closed. After Apply or Use the model is what you want to see.
+const back=w=>{const f=from.get(w);from.delete(w);if(f&&f!==w)setTimeout(()=>{if(!front&&docked.includes(f)&&!f.open)bring(f)},40)};
+document.addEventListener('close',e=>{const w=e.target;if(w===front){front=null;tell();}
  // Cancel and Apply finish a setup window, so its tab goes too.
  if(['waveSetup','methodSetup'].includes(w.id)&&docked.includes(w)){docked.splice(docked.indexOf(w),1);tell()}},true);
-const leave=()=>{if(front)park(front)},shut=w=>{const i=docked.indexOf(w);if(i>=0)docked.splice(i,1);const busyThere=!w.open&&running(w);if(w.open)w.close();else if(busyThere)w.dispatchEvent(new Event('close'));tell()};
-const bring=w=>{if(w===front)return;const f=openers.get(w.id);f?.();if(front!==w&&!w.open)setTimeout(()=>{if(!w.open)w.showModal()},60)};
+const leave=()=>{if(front)park(front)},shut=w=>{const i=docked.indexOf(w);if(i>=0)docked.splice(i,1);const busyThere=!w.open&&keeps(w),here=w===front;if(w.open){w.close();if(here)back(w)}else if(busyThere)w.dispatchEvent(new Event('close'));tell()};
+const bring=w=>{if(w===front)return;// The SEG-Y window keeps its survey; its command would begin anew.
+ const f=w.id!=='scienceLab'&&openers.get(w.id);f&&f();if(front!==w&&!w.open)setTimeout(()=>{if(!w.open)w.showModal()},60)};
 // Called after a command: the command that opened a window brings it back later.
 const opened=f=>{if(front)openers.set(front.id,f)};
 function detach(w){const out=w.classList.contains('pro-docked');out?loose.add(w.id):loose.delete(w.id);try{localStorage.setItem(floatKey,JSON.stringify([...loose]))}catch{}if(out)shut(w);else w.close();setTimeout(()=>w.showModal())}
@@ -78,5 +81,5 @@ function all(){
 }
 new MutationObserver(list=>{for(const {target:w} of list)if(w.localName==='dialog'&&w.open){edges(w);if(small())place(w,fresh);else inside(w)}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 addEventListener('resize',()=>{for(const w of document.querySelectorAll('.pro-window')){if(w.localName==='dialog'&&w.open)edges(w);inside(w)}});
-return {frame,all,icon,pin,place,small,inside,fresh,opened,leave,shut,bring,nameOf,running,get docked(){return docked},get front(){return front}};
+return {frame,all,icon,back,pin,place,small,inside,fresh,opened,leave,shut,bring,nameOf,running,get docked(){return docked},get front(){return front}};
 })();

@@ -19,6 +19,8 @@ try {
     await page.locator('#earthGridTab').click();
     assert.equal(await page.locator('#earthAnaloguePanel').isVisible(),false);
 
+    // The list stands in a section that folds away after a grid is loaded.
+    await page.evaluate(()=>{const n=document.getElementById('earthBenchmark').closest('details');if(n){const open=()=>{n.open=true};open();n.addEventListener('toggle',open)}});
     const geoFwiOptions = await page.locator('#earthBenchmark optgroup').evaluateAll(groups =>
         groups.filter(group => group.label.startsWith('GeoFWI')).map(group => ({
             label:group.label, ids:[...group.children].map(option => option.value),

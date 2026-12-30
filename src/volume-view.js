@@ -374,7 +374,7 @@ $('volumeTrace').onclick=()=>{
     if(!data?.field)return;
     const id=data.field.ids[+sliders[1].value*data.c.nx+(+sliders[0].value)];
     const inspect=data.onTrace;
-    dialog.close();inspect(id);
+    dialog.close();studioWindows.back(dialog);inspect(id);
 };
 window.openQCCube=dataset=>openVolumeData(dataset);
 $('openVolume').onclick=()=>openVolumeData(D);

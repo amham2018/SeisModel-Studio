@@ -82,7 +82,7 @@ dialog::backdrop{background:#000a!important}
 #wsStatus{border-top:1px solid var(--bg)!important}
 html[data-theme] #workspace article .pro-strip,html[data-theme] #workspace article .pro-strip>summary{border-radius:0!important}
 @media(max-width:1500px){.dk-steps p{display:none!important}}
-@media(max-width:950px){.dk-menus{overflow:auto hidden!important}.dk-row{overflow:auto hidden!important}.dk-row button{flex:0 0 108px!important}.pro-title .b-search,.pro-name i{display:none!important}}
+@media(max-width:950px){.pro-title{flex-wrap:nowrap!important;overflow:hidden!important}.pro-title #wsName{display:none!important}.dk-menus{flex:1 1 0!important;min-width:0!important;overflow:auto hidden!important}.dk-row{overflow:auto hidden!important}.dk-row button{flex:0 0 108px!important}.pro-title .b-search,.pro-name i{display:none!important}}
 }
 /* The Lab and the other wide results use the whole centre. */
 @layer design{html:has(.studio-result-tabs button[aria-selected=true]:not([data-result=seismic])) #workspace article>.shot-section.shot-section.shot-section.shot-section{display:none!important}}
