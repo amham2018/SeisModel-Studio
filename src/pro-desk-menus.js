@@ -22,7 +22,7 @@ const menus={
  Waves:[
   'Seismic of the model',['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Compare methods','compare',()=>studioMethodCompare.open()],fx('Ghosts','wave'),fx('Secondary events','flow','Multiples'),fx('Attenuation','wave'),
   'Shoot',['Wave equation','seismic',()=>studioWaves.open()],['Prestack line, 3D','flow',()=>studioPrestackLine.open()],['Borehole seismic','well',()=>studioBorehole.open()],['Reservoir, 4D','time',()=>studioReservoirWindow.open()],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked],
-  'Angles and fields',['Prestack, AVO','prestack',page(13)],['Rocks and angles','prestack',()=>studioAngles.open()],['Gravity and magnetics','spectrum',()=>studioFields.open()],
+  'Angles and fields',['Prestack, AVO','prestack',page(13)],['Rocks and angles','prestack',()=>studioAngles.open()],['Fractures and azimuth','prestack',()=>studioFractures.open()],['Gravity and magnetics','spectrum',()=>studioFields.open()],
   'Study',['Test many models','grains',()=>studioScenarios.open()],['Scientific lab','lab',press('wsScience')],['Compute','compute',page(16)]],
  Noise:[
   'As it is recorded',['Kind of data','seismic',()=>studioDataKinds.open()],['Noise in the shots','trace',()=>studioNoiseLab.open()],

@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.50.0 — Fractures and azimuth
+
+- **Fractures and azimuth** (Waves menu): the exact reflection from a bed with one or two sets of vertical fractures, in every direction. Gas, oil, water or empty cracks.
+- A gather by azimuth with the top and base of the bed, maps of amplitude and delay in all directions, and the speeds of P and both shear waves.
+- **Can a survey read it?** 400 surveys with other noise show how often amplitudes and times give the right direction.
+- Take the rocks from your own earth, save the amplitudes as CSV, or add the gather to the report.
+
 ## v15.49.0 — Picture to earth
 
 - **Picture to earth** (Earth menu and start page): load, drop or paste a drawing of a section or a photo of a cliff. Its colours become rocks, and the seismic is shown at once.

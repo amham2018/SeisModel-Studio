@@ -83,3 +83,16 @@ To regenerate the references, build SPECFEM2D and install Devito, then run:
     python validation/devito_marmousi2.py elastic
 
 Replace `land` with `marine`, `vti`, `tti` or `attenuation`, and `elastic` with `acoustic`. Case definitions are in `validation/cases.json` and `validation/marmousi2.json`. `tests/wave-validation.mjs` repeats the default-grid comparisons on every release, with elastic Marmousi2 on the 5 m grid.
+
+## Fractured rock
+
+`tests/fractures.mjs` compares the reflection from rock with vertical fractures with three references.
+
+| Check | Limit |
+|---|---|
+| Without fractures: exact isotropic coefficients at 0–42° | 10⁻⁹ |
+| Weak fractures: gradient with azimuth after Rüger (1997) | 1 % |
+| Phase speeds with flat beds: Thomsen's exact formula | 0.01 m/s |
+| Reflection time of one flat layer: hyperbola | 10⁻⁷ s |
+
+All four passed.

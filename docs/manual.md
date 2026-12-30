@@ -1,4 +1,4 @@
-# SeisModel Studio 15.49.0
+# SeisModel Studio 15.50.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -256,6 +256,20 @@ The section below is the reflectivity with a Ricker pulse, in depth. Use the ear
 - A link with `?find=` and the number opens the same basin.
 
 ![A finished game](v10/find-the-oil.png)
+
+### Fractures and azimuth
+
+**Waves → Fractures and azimuth** shows what vertical fractures in a bed do to the seismic, in every direction.
+
+- Choose the rocks and their depth, or take them from your earth. Set the crack density, the direction, what fills the cracks, and a second set if you like.
+- **Gather by azimuth**: the top and the base of the fractured bed at three angles, all around. The base comes later across the fractures.
+- **All directions**: the change of the top with azimuth, and the delay of the base.
+- **Can a survey read it?** 400 surveys with other noise read the direction from amplitudes and from times. Amplitudes alone cannot tell along from across.
+- **Speeds**: P and both shear waves from vertical to horizontal, and the split of the shear waves.
+
+The reflection is exact for plane waves between rocks with flat beds and vertical fractures (Schoenberg and Protázio, 1992). The fractures are planes of weakness (Schoenberg and Sayers, 1995) with the weaknesses of penny-shaped cracks (Hudson, 1981). Without fractures it equals the exact isotropic solution to nine digits, and for weak fractures it goes over into Rüger's (1997) approximation. Losses on the way through the top are left out, and past a critical angle no value is given. The angle is the phase angle in the rock above.
+
+![A gather by azimuth, and the directions that 400 surveys would read](v10/fractures.png)
 
 ### Gravity and magnetics
 
