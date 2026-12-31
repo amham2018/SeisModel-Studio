@@ -12,6 +12,8 @@ const cite={
 };
 function difference(){
  const now=JSON.parse(studioProjects.capture()),out={};
+ // S velocities that follow from the rock need no place in the link.
+ const rock=a=>a.map(r=>r.slice(0,3)),plain=now.vsRule==='rock'&&!now.overridePreset&&now.structure===base.structure&&same(rock(now.layers),rock(base.layers));if(plain)now.layers=base.layers;
  for(const [k,v] of Object.entries(now))if(!own.includes(k)&&!same(v,k in base?base[k]:k==='layerShape'?'':effectDefaults[k]??engineDefaults[k])&&!(k==='projectName'&&v==='Untitled model'))out[k]=v;
  return out;
 }

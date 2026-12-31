@@ -8,7 +8,7 @@ const idle=async()=>{await p.waitForTimeout(300);await p.waitForFunction(()=>D&&
 if(!await p.evaluate(async()=>!!await navigator.gpu?.requestAdapter())){assert(!process.env.REQUIRE_WEBGPU,'WebGPU is required');console.log('No WebGPU adapter, elastic window test skipped');await browser.close();process.exit(0)}
 await idle();await set({dim:'3D',lx:400,ly:400,dx:25,dy:25,structure:'Dome',relief:60,noise:0,water:0});await idle();await p.evaluate(()=>studioWaveVolume.open());await p.waitForTimeout(400);
 assert(await p.isHidden('#w3Source'));await set({w3Physics:'elastic'});assert(await p.isVisible('#w3Source'));assert.match(await status(),/GPU/);assert(await p.isDisabled('#w3Run'));
-await set({w3Device:'GPU',w3Source:'force',w3Freq:4,w3Record:.4,w3Accuracy:'Fast',w3Depth:400,w3GX:50,w3GY:50,w3SZ:0,w3RZ:0});assert.match(await p.textContent('#w3Plan'),/on the GPU/);
+await set({w3Device:'GPU',w3Source:'force',w3Soft:1111,w3Freq:4,w3Record:.4,w3Accuracy:'Fast',w3Depth:400,w3GX:50,w3GY:50,w3SZ:0,w3RZ:0});assert.match(await p.textContent('#w3Plan'),/on the GPU/);
 await p.click('#w3Run');await p.waitForFunction(()=>$('w3Stop').hidden);assert.match(await status(),/^Elastic 3D shot .* on the GPU\.$/);
 const r=await p.evaluate(()=>{const {s,records}=studioWaveVolume.result,a=records[0],n=a.length/4,at=c=>a.subarray(c*n,(c+1)*n),power=c=>Math.sqrt(at(c).reduce((e,v)=>e+v*v,0)),m=s.rx.length,q=s.ry.length,ns=s.plan.ns;
  // On the line through the shot along X nothing moves across it when the dome is symmetric.

@@ -198,7 +198,7 @@ dialog.append(panel);
 document.body.append(dialog);
 finder.setAttribute('aria-haspopup','dialog');
 finder.setAttribute('aria-keyshortcuts','Control+k Meta+k');
-input.placeholder='Search workflows, settings and exports';
+input.placeholder='Search, or say what to do';
 const dismiss=button('Esc',()=>close());
 dismiss.title='Close command palette';
 dismiss.setAttribute('aria-label','Close command palette (Esc)');
@@ -245,6 +245,7 @@ function catalog(){
     add('Advanced QC','Seismic section',null,{run:()=>qc(),alias:'quality control'});
     for(const command of qcButtons())add(text(command),'Advanced QC',null,{run:()=>qc(command),alias:command.title});
     add('Seismic display','Seismic section',by('advancedDisplay').querySelector('summary'),{display:true});
+    for(const [group,list] of Object.entries(window.studioFunctions||{}))for(const [label,,run] of list)if(!entries.some(e=>e.label===label))add(label,group,null,{run});
     for(const option of file.options)add(option.textContent,'Data export',go,{kind:option.value});
     for(const group of groups)add(group.name,'Effects',group.panel.querySelector('summary'),{effect:true});
     const regions=regional()?['#regionalWorkspace','#parameterScroll > .workflow-page:not(#step0,#step1)','#anisoPanel']:['#parameterScroll > .workflow-page'];
@@ -332,10 +333,12 @@ function render(){
         results.append(item);
     }
     results.scrollTop=0;
+    window.studioAsk?.show(input.value,found.length);
     by('bSearchStatus').textContent=found.length?(found.length>50?'First 50 of ':'')+found.length+' results / ↑ ↓ to navigate / Home and End in results / Enter to open':'No matching tools or workflows';
 }
+window.studioFinder={close,settings:()=>catalog().filter(e=>e.node?.id&&e.node.matches('input[type=number],input[type=range]')).map(e=>({id:e.node.id,name:e.label}))};
 function open(){
-    if(document.querySelector('dialog[open]'))return;
+    if(document.querySelector('dialog:modal'))return;
     index=catalog();
     input.value='';
     render();
@@ -358,12 +361,14 @@ dialog.addEventListener('keydown',event=>{
     }
     else if(event.key==='ArrowDown'){event.preventDefault();items[Math.min(i+1,items.length-1)]?.focus();}
     else if(event.key==='ArrowUp'){event.preventDefault();if(i<=0)input.focus();else items[i-1].focus();}
+    else if(event.key==='Enter'&&document.activeElement===input&&window.studioAsk?.enter(matches.length)){event.preventDefault();close();}
     else if(event.key==='Enter'&&document.activeElement===input&&matches.length){event.preventDefault();choose(matches[0]);}
 });
-document.addEventListener('keydown',event=>{
+// Before the tool windows see the key, so that it also works inside them.
+window.addEventListener('keydown',event=>{
     if(!event.isComposing && event.keyCode!==229 && (event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
         event.preventDefault();
         if(!event.repeat)open();
     }
-});
+},true);
 })();

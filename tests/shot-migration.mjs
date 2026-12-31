@@ -9,7 +9,7 @@ const start=async()=>{
  await p.evaluate(()=>{
   // Shots over a dome, migrated. Rows hold [offset number, reflector, time error in ms, amplitude over the exact one, angle found, exact angle].
   window.imaged=async({relief=300,rays=true,elastic=false,scale=1,at=[1500,2000],count=6,more={},freq=20,smooth=50})=>{
-   const dx=25,step=50,ns=451,dt=.004,c={...config(),water:0,geoMode:'seismic',geoHetero:0,geoCyclic:0,geoCompact:0,geoPressure:0,customBodies:[],customFaults:[],geoHistory:'',nx:141,ny:1,dx,structure:relief?'Dome':'Horizontal layers',relief,layers:[[820,2000,2.1,1000],[1420,2500,2.2,1250],[2000,3100,2.35,1700]],maxDepth:2000,...more},bins=Array.from({length:71},(_,i)=>i*step),free={stopped:()=>false,say(){}};
+   const dx=25,step=50,ns=451,dt=.004,c={...config(),vsRule:'ratio',water:0,geoMode:'seismic',geoHetero:0,geoCyclic:0,geoCompact:0,geoPressure:0,customBodies:[],customFaults:[],geoHistory:'',nx:141,ny:1,dx,structure:relief?'Dome':'Horizontal layers',relief,layers:[[820,2000,2.1,1000],[1420,2500,2.2,1250],[2000,3100,2.35,1700]],maxDepth:2000,...more},bins=Array.from({length:71},(_,i)=>i*step),free={stopped:()=>false,say(){}};
    const s=studioShotLine.plan({c,y:0,bins,spacing:step,max:1000,count,freq,ns,dt,rays,elastic,free:false,shotDepth:6,receiverDepth:8,margin:400}),{max}=s.geometry,n=s.geometry.count,raw=new Float32Array(bins.length*n*ns).fill(NaN);
    await studioShotLine.run(s,{...free,take(k,a){s.geometry.shots[k].live.forEach(({bin,k:q},i)=>raw.set(a.subarray(i*ns,(i+1)*ns),(bin*n+q)*ns))}});
    const rock=bins.map(x=>pre46Column(c,x/dx,0,true)),reflectors=rock.map(e=>e.map(q=>({t:pre46Ray(q.layers,0,'PP').t,z:q.z,v:q.a.vp}))),strength=rock.map(e=>elastic?1/(1-(e[0].layers[0].vs/e[0].layers[0].vp)**2):1);

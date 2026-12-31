@@ -53,7 +53,7 @@ try{
  // Each run shows the vertical component first.
  const traces=async()=>{await page.selectOption('#waveComponent','1');v=await save();const t=[];for(let i=20;i<61;i++)for(let j=0;j<ns;j++)t.push(v.getFloat32(3600+i*stride+240+4*j));return t;},change=(a,b)=>Math.sqrt(a.reduce((s,x,i)=>s+(x-b[i])**2,0)/b.reduce((s,x)=>s+x*x,0)),plain=await traces();
  await page.selectOption('#waveQ','uniform');assert(await page.isVisible('#waveQp'));await page.fill('#waveQs','5');assert.match(await page.textContent('#waveStatus'),/Check qs/);
- await page.fill('#waveQp','30');await page.fill('#waveQs','15');assert.match(await page.textContent('#wavePlanText'),/Elastic \/ Attenuation/);await page.click('#waveRun');await done();
+ await page.fill('#waveQp','30');await page.fill('#waveQs','15');assert.match(await page.textContent('#wavePlanText'),/Elastic \/ shear at least 600 m\/s \/ Attenuation/);await page.click('#waveRun');await done();
  const lossy=await traces();assert(change(lossy,plain)>.01&&change(lossy,plain)<1,'attenuation '+change(lossy,plain));assert.match(String.fromCharCode(...new Uint8Array(v.buffer,0,800)),/VISCOELASTIC[^]*QP 30 QS 15/);
  await page.evaluate(()=>{Object.assign(D.c,{anisoMode:'TTI',anisoSource:'Uniform',anisoEps:.2,anisoDelta:.1,anisoTiltMode:'Constant',anisoTilt:30});});await page.selectOption('#waveQ','velocity');assert(!await page.isVisible('#waveQp'));
  assert.match(await page.textContent('#wavePlanText'),/Attenuation \/ TTI/);await page.click('#waveRun');await done();const tilted=await traces();assert(change(tilted,lossy)>.01&&change(tilted,lossy)<2,'tilt '+change(tilted,lossy));assert.match(String.fromCharCode(...new Uint8Array(v.buffer,0,800)),/TTI VISCOELASTIC/);

@@ -54,6 +54,8 @@ Type the equation, press **Shoot**, and it runs through your earth. The engine p
 
 Acoustic and elastic shots over a salt body agree with Devito, an independent program, within 0.3 % at every receiver. [How it was compared](VALIDATION.md). Open **Waves → Equation engine**.
 
+**Say what to do.** Press Ctrl K and type *Salt model in 200 m of water, 20 Hz and 10 % noise, then shoot at 5 km with elastic waves at 6 Hz*. The app lists the steps, runs them on your word, and can undo them all. It works offline and names the words it does not know.
+
 ![A wave from a typed equation](docs/v10/equation.webp)
 
 ## Five designs, one model

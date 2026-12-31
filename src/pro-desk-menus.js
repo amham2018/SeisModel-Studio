@@ -51,6 +51,6 @@ const menus={
   'Learn',['Help','help',press('studioHelpTab')],['All commands','all',press('wsCommands')],['A tour','help',()=>open('https://amham2018.github.io/SeisModel-Studio/tour.html','_blank','noopener')],['Privacy','check',()=>open('https://amham2018.github.io/SeisModel-Studio/privacy.html','_blank','noopener')],
   'Program',['Install and work offline','save',()=>studioInstall.open()],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]
 };
-const functions=Object.fromEntries(Object.entries(menus).map(([k,a])=>[k,a.filter(Array.isArray)]));
+const functions=window.studioFunctions=Object.fromEntries(Object.entries(menus).map(([k,a])=>[k,a.filter(Array.isArray)]));
 // Noise that is added to the seismic: control, name.
 const noiseKinds=[['noise','Random'],['bandNoise','Band-limited'],['swellNoise','Swell'],['interferenceNoise','Other vessels'],['surfaceNoise','Surface waves'],['groundRoll','Ground roll'],['scatterNoise','Scattered'],['machineNoise','Machinery'],['blendNoise','Blending'],['humNoise','Power line'],['coloredNoise','Coloured'],['linearNoise','Linear'],['burstNoise','Bursts'],['spikeNoise','Spikes'],['stripeNoise','Stripes']].filter(([id])=>by(id));

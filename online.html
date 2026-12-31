@@ -5061,8 +5061,8 @@ function elasticVs(c,v,layer,col,z){const vs=col?.bodies?.findLast(b=>b.top<=z&&
 // Soft mud at the seabed has very slow shear waves, which would decide the grid of a whole elastic run. The floor makes it stiffer.
 function firmShear(vs,vp,floor){return vs>0&&floor>0?Math.max(vs,Math.min(floor,.6*vp)):vs;}
 const shearFloors=new WeakMap();
-// Chosen from the rocks: 600 m/s, or 60 % of the median in soft ground. Layered models have 600 m/s when their S velocity follows the rock, otherwise none.
-function shearFloor(c){const g=c.importGrid;if(!g?.rocks||!g.vsValues)return c.vsRule==='rock'&&!g?.vsValues&&!c.regional?600:0;let f=shearFloors.get(g);if(f===undefined){const a=[],v=g.vsValues,k=Math.max(1,Math.floor(v.length/20000));for(let i=0;i<v.length;i+=k)if(v[i]>0)a.push(v[i]);a.sort((x,y)=>x-y);f=Math.round(Math.min(600,.6*(a[a.length>>1]||0))/10)*10;shearFloors.set(g,f)}return f}
+// Chosen from the rocks: 600 m/s, or 60 % of the median in soft ground. Layered models have 600 m/s, in 3D shots 800, when their S velocity follows the rock, otherwise none.
+function shearFloor(c,volume=false){const g=c.importGrid;if(!g?.rocks||!g.vsValues)return c.vsRule==='rock'&&!g?.vsValues&&!c.regional?volume?800:600:0;let f=shearFloors.get(g);if(f===undefined){const a=[],v=g.vsValues,k=Math.max(1,Math.floor(v.length/20000));for(let i=0;i<v.length;i+=k)if(v[i]>0)a.push(v[i]);a.sort((x,y)=>x-y);f=Math.round(Math.min(600,.6*(a[a.length>>1]||0))/10)*10;shearFloors.set(g,f)}return f}
 // Shear velocity at one point. Water carries no shear waves.
 function earthShear(c,col,z,vp){if(c.importGrid){const g=c.importGrid;if(!g.vsValues)return plainShear(c,vp);const ix=Math.max(0,Math.min(g.nx-1,Math.round(col.x))),iy=Math.max(0,Math.min(g.ny-1,Math.round(col.y)));return g.vsValues[(iy*g.nx+ix)*g.nz+Math.max(0,Math.min(g.nz-1,Math.floor(z/g.dz+1e-9)))];}return z<col.water?0:elasticVs(c,vp,col.bounds.filter(b=>b<=z).length-1,col,z);}
 function psIntervalTime(c,col,z0,z1,v){if(z1<=z0)return 0;if(c.importGrid){const g=c.importGrid,base=(col.y*g.nx+col.x)*g.nz;let t=0;for(let j=Math.floor(z0/g.dz);j<g.nz&&j*g.dz<z1;j++){const h=Math.min(z1,(j+1)*g.dz)-Math.max(z0,j*g.dz);if(h>0)t+=h/(g.vsValues?g.vsValues[base+j]||g.values[base+j]:plainShear(c,g.values[base+j]));}return t;}const cuts=[z0,...col.bounds.filter(z=>z>z0&&z<z1),...(col.bodies||[]).flatMap(b=>[b.top,b.base]).filter(z=>z>z0&&z<z1),z1];if(materialCells(c))for(let z=Math.ceil(z0/(c.geoCell||20))*(c.geoCell||20);z<z1;z+=c.geoCell||20)if(z>z0)cuts.push(z);cuts.sort((a,b)=>a-b);let t=0;for(let i=1;i<cuts.length;i++){const h=cuts[i]-cuts[i-1];if(!h)continue;const mid=(cuts[i]+cuts[i-1])/2,layer=col.bounds.filter(b=>b<=mid).length-1,vp=col.bodies?earthMaterial(c,col,mid)[0]:v;t+=h/elasticVs(c,vp,layer,col,mid);}return t;}
@@ -20885,7 +20885,7 @@ async function latestProjects(){
     }
     return latest;
 }
-window.studioProjects={...commands,capture,changed,loaded,flush,relink,latestProjects,openEntry,
+window.studioProjects={...commands,steps:()=>history.length,capture,changed,loaded,flush,relink,latestProjects,openEntry,
     identity:()=>({libraryId,projectName}),readSettings:key=>database('get',key)};
 for(const [id,action] of Object.entries({wsName:'open',wsSave:'save',wsUndo:'undo',wsRedo:'redo'}))$(id).onclick=commands[action];
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});
@@ -21100,7 +21100,7 @@ dialog.append(panel);
 document.body.append(dialog);
 finder.setAttribute('aria-haspopup','dialog');
 finder.setAttribute('aria-keyshortcuts','Control+k Meta+k');
-input.placeholder='Search workflows, settings and exports';
+input.placeholder='Search, or say what to do';
 const dismiss=button('Esc',()=>close());
 dismiss.title='Close command palette';
 dismiss.setAttribute('aria-label','Close command palette (Esc)');
@@ -21147,6 +21147,7 @@ function catalog(){
     add('Advanced QC','Seismic section',null,{run:()=>qc(),alias:'quality control'});
     for(const command of qcButtons())add(text(command),'Advanced QC',null,{run:()=>qc(command),alias:command.title});
     add('Seismic display','Seismic section',by('advancedDisplay').querySelector('summary'),{display:true});
+    for(const [group,list] of Object.entries(window.studioFunctions||{}))for(const [label,,run] of list)if(!entries.some(e=>e.label===label))add(label,group,null,{run});
     for(const option of file.options)add(option.textContent,'Data export',go,{kind:option.value});
     for(const group of groups)add(group.name,'Effects',group.panel.querySelector('summary'),{effect:true});
     const regions=regional()?['#regionalWorkspace','#parameterScroll > .workflow-page:not(#step0,#step1)','#anisoPanel']:['#parameterScroll > .workflow-page'];
@@ -21234,10 +21235,12 @@ function render(){
         results.append(item);
     }
     results.scrollTop=0;
+    window.studioAsk?.show(input.value,found.length);
     by('bSearchStatus').textContent=found.length?(found.length>50?'First 50 of ':'')+found.length+' results / ↑ ↓ to navigate / Home and End in results / Enter to open':'No matching tools or workflows';
 }
+window.studioFinder={close,settings:()=>catalog().filter(e=>e.node?.id&&e.node.matches('input[type=number],input[type=range]')).map(e=>({id:e.node.id,name:e.label}))};
 function open(){
-    if(document.querySelector('dialog[open]'))return;
+    if(document.querySelector('dialog:modal'))return;
     index=catalog();
     input.value='';
     render();
@@ -21260,14 +21263,16 @@ dialog.addEventListener('keydown',event=>{
     }
     else if(event.key==='ArrowDown'){event.preventDefault();items[Math.min(i+1,items.length-1)]?.focus();}
     else if(event.key==='ArrowUp'){event.preventDefault();if(i<=0)input.focus();else items[i-1].focus();}
+    else if(event.key==='Enter'&&document.activeElement===input&&window.studioAsk?.enter(matches.length)){event.preventDefault();close();}
     else if(event.key==='Enter'&&document.activeElement===input&&matches.length){event.preventDefault();choose(matches[0]);}
 });
-document.addEventListener('keydown',event=>{
+// Before the tool windows see the key, so that it also works inside them.
+window.addEventListener('keydown',event=>{
     if(!event.isComposing && event.keyCode!==229 && (event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){
         event.preventDefault();
         if(!event.repeat)open();
     }
-});
+},true);
 })();
 </script>
 <style>#wsProbePanel {
@@ -26962,7 +26967,7 @@ const extent=c=>({width:(c.nx-1)*c.dx,length:c.ny>1?(c.ny-1)*c.dy:0,depth:c.impo
 const column=(c,x,y)=>{const i=clip(x/c.dx,0,c.nx-1),j=c.ny>1?clip(y/c.dy,0,c.ny-1):0;return c.importGrid?{x:i,y:j}:earthColumn(c,i,j)};
 // Velocity range and mean time to the base, from a coarse scan.
 function range(c){
- const f0=$('w3Soft').value.trim(),soft=f0===''||!(Number(f0)>=0)?shearFloor(c):Number(f0);if(scan?.c===c&&scan.soft===soft)return scan;const {width,length,depth}=extent(c),mx=Math.min(c.nx,24),my=Math.min(c.ny,16);let vmin=Infinity,vmax=0,slow=0,count=0,smin=Infinity,bed=Infinity,low=0;const flat=anisotropic(c)?{...c,anisoMode:'VTI'}:null,wet=c.importGrid&&!c.importGrid.vsValues;
+ const f0=$('w3Soft').value.trim(),soft=f0===''||!(Number(f0)>=0)?shearFloor(c,true):Number(f0);if(scan?.c===c&&scan.soft===soft)return scan;const {width,length,depth}=extent(c),mx=Math.min(c.nx,24),my=Math.min(c.ny,16);let vmin=Infinity,vmax=0,slow=0,count=0,smin=Infinity,bed=Infinity,low=0;const flat=anisotropic(c)?{...c,anisoMode:'VTI'}:null,wet=c.importGrid&&!c.importGrid.vsValues;
  for(let i=0;i<mx;i++)for(let j=0;j<my;j++){const col=column(c,i*width/Math.max(1,mx-1),j*length/Math.max(1,my-1));if(!c.importGrid){bed=Math.min(bed,col.water);low=Math.max(low,col.water)}for(let k=0;k<200;k++){const z=(k+.5)*depth/200,v=earthMaterial(c,col,z)[0],w=wet&&Math.abs(v-1500)<30?0:firmShear(earthShear(c,col,z,v),v,soft),[e,d]=flat?anisoValues(flat,col,z):[0,0];if(w>0)smin=Math.min(smin,w*Math.sqrt(Math.max(.3,1+Math.min(0,.5*(e-d)*v*v/(w*w)))));vmin=Math.min(vmin,v*Math.sqrt(1+2*Math.min(0,d)));vmax=Math.max(vmax,v*Math.sqrt(1+2*Math.max(0,e,d)));slow+=1/v;count++}}
  return scan={c,soft,vmin,vmax,smin:Math.min(smin,vmin),seabed:low-bed<.5&&low>0?low:0,wet:c.importGrid?vmin<1550:bed>0&&bed<Infinity,slow:slow/count};
 }
@@ -28044,6 +28049,8 @@ const cite={
 };
 function difference(){
  const now=JSON.parse(studioProjects.capture()),out={};
+ // S velocities that follow from the rock need no place in the link.
+ const rock=a=>a.map(r=>r.slice(0,3)),plain=now.vsRule==='rock'&&!now.overridePreset&&now.structure===base.structure&&same(rock(now.layers),rock(base.layers));if(plain)now.layers=base.layers;
  for(const [k,v] of Object.entries(now))if(!own.includes(k)&&!same(v,k in base?base[k]:k==='layerShape'?'':effectDefaults[k]??engineDefaults[k])&&!(k==='projectName'&&v==='Untitled model'))out[k]=v;
  return out;
 }
@@ -29828,6 +29835,9 @@ html[data-plot-order=earth][data-layout=trio]:not([data-focus]) #wsStage #worksp
 @layer shell{.eqOwn{display:flex;gap:6px;margin:6px 0}#eqLibrary{overflow:auto;padding:4px 14px 20px}#eqLibrary[hidden]{display:none}.eqFind{display:flex;gap:12px;align-items:center;position:sticky;top:0;background:var(--panel,var(--bg));padding:8px 0;z-index:1}.eqFind input{width:min(340px,60%)}.eqFind span{white-space:nowrap;color:var(--muted)}.eqCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}.eqCard{display:grid;grid-template-columns:66px 1fr;gap:14px;border:1px solid var(--line);padding:12px;border-radius:4px;align-items:start}.eqCard.eqNow{border-color:var(--accent)}.eqCard canvas{width:66px;height:66px}.eqCard h4{margin:0 0 4px;font-size:14px}.eqCard p{margin:0 0 6px;font-size:12.5px;line-height:1.45}.eqCard .eqFrom{color:var(--muted);font-size:11.5px}.eqCard .eqTest{font-size:11.5px;color:var(--accent)}.eqDo{display:flex;gap:8px;margin-top:8px}}
 
 @layer design{#tnStudyBox{overflow:auto;padding:4px 2px}#tnStudyBox[hidden]{display:none!important}#tnPictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}#tnPictures canvas{width:100%!important;height:250px!important}#tnPictures canvas[hidden]{display:none!important}.tnRivals{display:grid;gap:7px;margin-bottom:12px}#tnWhich{margin:12px 0 6px}#tnCurve{width:100%!important;height:270px!important;margin:8px 0 12px}#tnCurve[hidden]{display:none!important}#tnWhich[hidden],#tnTour[hidden]{display:none!important}.tnRivals label{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}.tnRivals input{width:auto!important}}
+
+@layer design{#askPlan{margin:10px 0;padding:10px 12px;border:1px solid var(--line2);border-radius:8px}#askPlan[hidden],#askRun[hidden]{display:none!important}#askPlan b{display:block;margin-bottom:6px}#askPlan ol,#askRun ol{margin:0 0 8px;padding-left:20px;line-height:1.6}#askPlan p{margin:4px 0;font-size:12px;color:var(--text2)}#askPlan p.askBad{color:var(--text)}#askPlan .askTry{display:block;width:100%!important;text-align:left!important;margin:4px 0!important}
+#askRun{position:fixed;inset:auto auto 44px 50%;transform:translateX(-50%);width:min(460px,calc(100vw - 32px));z-index:400;margin:0;padding:12px 14px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:10px;box-shadow:0 8px 28px #0005}#askRun li{color:var(--text2)}#askRun li[data-now]{color:var(--text);font-weight:600}#askRun li[data-done]{color:var(--text)}#askRun li[data-done]::marker{content:'\2713  '}#askRun p{margin:0 0 8px;overflow-wrap:anywhere}#askRun .askFoot{display:flex;gap:8px;justify-content:flex-end}#askRun .askFoot button{width:auto!important;padding:5px 14px;border:1px solid var(--line2);border-radius:6px;background:var(--panel2,#2a3034)!important;color:var(--text)!important}#stCommandDialog #bSearchPanel{width:min(720px,calc(100vw - 32px))!important;max-width:none!important}}
 </style>
 <style>/* Other designs of the main window. The workspace is in pro-desk.css. */
 @layer design {
@@ -30087,7 +30097,7 @@ const menus={
   'Learn',['Help','help',press('studioHelpTab')],['All commands','all',press('wsCommands')],['A tour','help',()=>open('https://amham2018.github.io/SeisModel-Studio/tour.html','_blank','noopener')],['Privacy','check',()=>open('https://amham2018.github.io/SeisModel-Studio/privacy.html','_blank','noopener')],
   'Program',['Install and work offline','save',()=>studioInstall.open()],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]
 };
-const functions=Object.fromEntries(Object.entries(menus).map(([k,a])=>[k,a.filter(Array.isArray)]));
+const functions=window.studioFunctions=Object.fromEntries(Object.entries(menus).map(([k,a])=>[k,a.filter(Array.isArray)]));
 // Noise that is added to the seismic: control, name.
 const noiseKinds=[['noise','Random'],['bandNoise','Band-limited'],['swellNoise','Swell'],['interferenceNoise','Other vessels'],['surfaceNoise','Surface waves'],['groundRoll','Ground roll'],['scatterNoise','Scattered'],['machineNoise','Machinery'],['blendNoise','Blending'],['humNoise','Power line'],['coloredNoise','Coloured'],['linearNoise','Linear'],['burstNoise','Bursts'],['spikeNoise','Spikes'],['stripeNoise','Stripes']].filter(([id])=>by(id));
 
@@ -38866,6 +38876,172 @@ W.hooks.change=()=>{what();plan();W.redraw()};W.hooks.tab=()=>W.redraw();W.hooks
 K.report.push({id:'turn',name:'Inversion with my equations',when:()=>!!run&&!going,make(p,add,picture){const w=shown();p.heading('Inversion with my equations').text('Searched with: '+run.s.find.name+'. Records made with: '+run.s.make.name+'. '+report());picture(K.onPaper(1200,520,c=>rockPicture(c,'True '+NAMES[w],run.truth[w],w)),'True rock');picture(K.onPaper(1200,520,c=>rockPicture(c,'Recovered '+NAMES[w],run.now[w],w)),'Recovered rock')}});
 K.report.push({id:'physics',name:'Physics compared',when:()=>!!tour?.done&&!going&&tour.list.some(q=>q.rows.length),make(p,add,picture){const many=tour.list.length>1,here=study;p.heading('Physics compared').text('Records made with: '+tour.make+'. '+(many?total():verdict())+raised()+' '+KNOWN+' Synthetic records from known earths.');if(many){if(tour.stiff)picture(K.onPaper(1200,460,stiffness),'Error of the P velocity after the search against the S velocity of the seabed');p.text('Error of the P velocity at the start and at the end:').table(tourRows(),TOUR(),[1.6,...tour.kinds.map(()=>1)])}for(const e of tour.list){if(!e.rows.length)continue;study=e;if(many)p.heading(e.name);p.table(cells(),HEAD,[2.4,1,1,1,1.3,1,.8]);const l=e.rows,w=1000,h=420,n=Math.ceil((l.length+1)/2),cv=document.createElement('canvas');cv.width=2*w;cv.height=n*h;const c=cv.getContext('2d');for(let i=0;i<=l.length;i++){const q=l[Math.max(0,i-1)];c.drawImage(K.onPaper(w,h,x=>rockPicture(x,i?q.name+', wrong by '+say(q.now)+' %':'True P velocity',i?q.run.now.vp:q.run.truth.vp,'vp',q.run,false)),i%2*w,Math.floor(i/2)*h,w,h)}picture(cv,e.name+': the true rock and what every search made of it')}study=here}});
 return {open:()=>W.open(),get run(){return run},get study(){return study},get tour(){return tour},get going(){return going}};
+})();
+</script>
+<script>/* Reads a request in plain English and turns it into steps the program knows. No network, no language model:
+   the same words always give the same steps, and words it does not know are named instead of guessed. */
+const askLibrary=(({earths=[],presets=[],methods=[],settings=[],tools=[]}={})=>{
+
+const plain=s=>s.toLowerCase().replace(/₂/g,'2').replace(/[’‘]/g,"'").replace(/[–—]/g,'-').replace(/[^a-z0-9.,;%+\-/'? \n]/g,' ').replace(/\s+/g,' ').trim(),safe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,twenty:20},N='(\\d+(?:\\.\\d+)?)';
+// Everyday names of the detailed earths. The longest name in the text wins.
+const nick={'salt-walls':['salt','salt wall','salt walls','salt dome','diapir'],'salt-sheets':['salt sheet','salt sheets','minibasins'],'growth-delta':['delta','growth faults'],'channel-levee':['channels','deep water channels','deep-water channels','turbidites','fans'],'carbonate-platform':['carbonate','carbonates','carbonate platform','reef','reefs'],'rift-blocks':['rift','tilted blocks','fault blocks'],'thrust-belt':['thrust belt','fold belt','thrusts'],'volcanic-margin':['volcanic','volcanic margin','sills','basalt'],'shelf-clinoforms':['shelf','clinoforms','shelf clinoforms'],'subduction-margin':['subduction'],'co2-store':['co2','co2 storage','co2 store','carbon storage'],'wind-site':['wind site','wind farm','offshore wind'],'geothermal-graben':['geothermal'],'ore-body':['ore','ore body','hard rock'],'salt-caverns':['salt caverns','caverns'],own:['own basin','my own basin'],'layered-salt':['layered salt','pre-salt','presalt'],drift:['contourite','contourites','sediment waves'],'shale-play':['shale play','shale gas']};
+const places=[...earths.flatMap(([id,name])=>[name,...(nick[id]||[])].map(w=>({words:plain(w),kind:'library',id,name}))),...presets.flatMap(name=>[name,name.replace(/-inspired$/,'')].map(w=>({words:plain(w),kind:'preset',id:name,name})))].filter(p=>p.words).sort((a,b)=>b.words.length-a.words.length||(a.kind==='library'?-1:1));
+const ways=[['one-way wave equation|one-way|one way','oneway'],['exploding reflectors? (?:and|with|\\+) migration','ermmig'],['exploding reflectors?','erm'],['ray tracing|rays?','ray'],['kirchhoff','kirchhoff'],['fast sweeping|eikonal','eikonal'],['fast marching','fmm'],['dijkstra|shortest paths?','dijkstra'],['full 1d reflectivity|reflectivity','reflectivity'],['elastic layered(?: response)?|elastic layers','elastic'],['psf|point spread(?: function)?','psf'],['convolution(?:al)?','convolution']].filter(([,id])=>methods.some(m=>m[0]===id));
+const rivals=[['acoustic(?: waves)? (?:with )?(?:changing |variable )?density|density','density'],['acoustic','acoustic'],['anisotropic|anisotropy|vti|shale','vtiearth'],['attenuation|loss|q','q'],['elastic','pressure']];
+const kinds=new Map(settings.map(s=>[s.id,s]));
+const verb='shoot|fire|compare|make|build|create|generate|open|show|go to|save|export|set|change|use|add|run|invert|find|undo|remove|write|start|load|take|test|repeat';
+const filler=new Set(("a an the me my i we our want would like to please can could you with of at for in on it its that this these those is are be do let us lets let's now from using by into as and also some then new model models earth earths section line seismic image picture app program window tool wide long deep depth length offshore need get give just here there which one all both against versus vs or then after that next first finally same how result results data waves wave survey see display method methods physics search searches searched repeat steps equation equations by via m simulate modelling modeling model's "+verb.replace(/\|/g,' ')).split(' '));
+/* One part of the sentence. Every pattern takes its words away, so that the rest is what was not understood. */
+function reader(text){
+ let left=' '+text.replace(new RegExp('\\b('+Object.keys(words).join('|')+')\\b(?= (?:shots?|steps?|layers?))','g'),w=>words[w])+' ';
+ return {take(re){const m=left.match(new RegExp('(?<![a-z0-9.])(?:'+re+')(?![a-z0-9])'));if(!m)return null;left=left.slice(0,m.index)+' '.repeat(m[0].length)+left.slice(m.index+m[0].length);return m},has:re=>new RegExp('(?<![a-z0-9.])(?:'+re+')(?![a-z0-9])').test(left),get rest(){return left},drop(s){left=left.replace(s,' ')}};
+}
+const metres=(v,u)=>Number(v)*(u==='km'?1000:u==='ft'||u==='feet'?.3048:1),L='(km|m|metres|meters|ft|feet)';
+function parse(input){
+ const text=plain(input),steps=[],unknown=[],problems=[],notes=[];if(!text)return {steps,unknown,problems,notes};
+ if(/(?<![a-z])(don't|do not|never|not|except|unless|if|but)(?![a-z])/.test(text))return {steps,unknown,notes,problems:['Say what to do, without "not", "if" or "but".']};
+ const parts=text.replace(/[;\n?]/g,'|').replace(/\.(?!\d)/g,'|').replace(/,(?! ?\d)/g,'~').replace(/(?<![a-z])(?:and )?(?:then|after that|afterwards)(?![a-z])/g,'|').replace(new RegExp(' and (?=(?:'+verb+'|(?:the )?seabed|inversion|comparison)(?![a-z]))','g'),'|').split('|').map(s=>s.trim()).filter(s=>s&&s!=='and').flatMap(s=>{const l=[];for(const q of s.split('~').map(v=>v.trim()).filter(Boolean)){const open=l.length&&/compare|stiffness|invert|inversion/.test(l.at(-1))&&!new RegExp('^(?:and )?(?:'+verb+')(?![a-z])').test(q);if(open)l[l.length-1]+=' , '+q;else l.push(q)}return l});
+ let last=null;const earth=()=>steps.find(s=>s.do==='earth'),push=s=>{steps.push(s);return s};
+ const number=(id,v,label)=>{const k=kinds.get(id);if(!k)return;if(k.min!==null&&v<k.min||k.max!==null&&v>k.max){problems.push(k.name+' takes '+(k.min??'any number')+' to '+(k.max??'any number')+', not '+v+'.');return}const old=steps.find(s=>s.do==='set'&&s.id===id);if(old){old.value=v;old.label=label}else push({do:'set',id,value:v,label})};
+ for(const part of parts){
+  const r=reader(part);let m,act=null;
+  // Things that are named as a whole.
+  if(m=r.take('undo(?: (?:the )?last(?: change| step)?)?')){act=push({do:'undo',label:'Undo the last change'})}
+  if(m=r.take('(?:what|how)(?: is|\'s| are)? ?(?:the )?(?:fast |heavy |rock |p |vp |s |vs )?(?:velocity|velocities|speed|density|rock|properties)?')){
+   const a=r.take('(?:at|x) ?(?:x ?=? ?)?'+N+' ?'+L+'(?! ?(?:deep|depth|down|below))'),b=r.take('(?:at )?(?:a )?(?:depth of )?'+N+' ?'+L+'(?: (?:deep|depth|down|below(?: sea level)?))?');
+   if(a&&b)act=push({do:'ask',x:metres(a[1],a[2]),z:metres(b[1],b[2]),label:'Read the rock '+metres(a[1],a[2])/1000+' km along the line, '+metres(b[1],b[2])+' m deep'});else problems.push('Ask with a place and a depth, for example: what is the velocity at 3 km, 1200 m deep.');
+  }
+  if(!act&&(m=r.take('save(?: (?:the |my |this )?project)?')))act=push({do:'save',label:'Save the project'});
+  if(!act&&r.has('export|segy|seg-y')&&!r.has('open|seg-y tools')){r.take('export');const v=r.take('velocity|velocities|vp'),f=r.take('seg-?y|su|png|picture|numpy|npy');const id=v?'vpsegy':f?.[0]==='su'?'su':['png','picture'].includes(f?.[0])?'png':['numpy','npy'].includes(f?.[0])?'exportNpy':'segy';act=push({do:'export',id,label:'Export '+{vpsegy:'the P velocity as SEG-Y',su:'the seismic as SU',png:'the seismic as a picture',exportNpy:'the seismic for NumPy',segy:'the seismic as SEG-Y'}[id]})}
+  const study=!act&&r.take('seabed stiffness|(?:stiffness|hardness) of the seabed|(?:soft|hard|stiff)(?:er)? (?:and|to|against|or) (?:a )?(?:soft|hard|stiff)(?:er)? seabeds?'),compare=!act&&!study&&r.take('compare|comparison'),turn=!act&&!study&&!compare&&r.take('invert|inversion|recover (?:the )?(?:velocity|rock)|find (?:the )?(?:p |s )?velocity');
+  if(study||compare||turn){
+   const s={do:study?'stiff':compare?'compare':'invert',physics:[],earths:[],set:{}};
+   if(compare&&r.take('(?:different )?(?:modelling |modeling )?methods')){act=push({do:'open',tool:'Compare methods',label:'Open Compare methods'})}
+   else{
+    if(turn){if(r.take('(?:of |from |in |on )?(?:an? |the )?elastic (?:records?|earth|data|shots?)'))s.make='pressure'}
+    if(study){const l=[];let q;const range=r.take('from '+N+' (?:m/s )?(?:to|-) '+N+' ?m/s');if(range){const a=+range[1],b=+range[2];for(let i=0;i<5;i++)l.push(Math.round((a+(b-a)*i/4)/10)*10)}else if(q=r.take('((?:\\d+(?:,? and |, ?| ))+\\d+) ?(?:m/s)?')){l.push(...q[1].match(/\d+/g).map(Number))}if(l.length)s.beds=l}
+    for(const [re,id] of rivals)if(r.take(re)&&!s.physics.includes(id))s.physics.push(id);
+    for(const p of places)if(p.kind==='library'&&!study&&!turn&&r.take(safe(p.words)))s.earths.push(p);
+    if(r.take('all (?:the )?earths|every earth|several earths'))s.earths='all';if(r.take('my earth'))s.mine=true;
+    act=push(s);
+   }
+  }
+  if(!act&&(r.has('shoot|shots?|fire|gathers?'))&&!r.has('noise in the shots')){
+   r.take('shoot|fire');const s={do:'shoot',set:{},physics:null};if(r.take('3d')){s.volume=true}
+   if(m=r.take(N+' ?(?:(?:elastic|acoustic) )?shots?'))s.set.shots=+m[1],/elastic/.test(m[0])&&(s.physics='elastic'),/acoustic/.test(m[0])&&(s.physics='acoustic');else r.take('shots?(?: gathers?)?|gathers?|records?');
+   if(m=r.take('every '+N+' ?'+L))s.set.step=metres(m[1],m[2]);act=push(s);
+  }
+  if(act&&['shoot','stiff','compare','invert'].includes(act.do))last=act;
+  // Numbers that belong to the shots or the search, also when they come in the next part.
+  const near=act||(!r.has(verb)&&last);
+  if(near&&['shoot','stiff','compare','invert'].includes(near.do)){
+   const s=near,search=s.do!=='shoot';
+   if(!search){if(m=r.take('elastic|acoustic'))s.physics=m[0];if(m=r.take('(?:at |from )(?:x ?=? ?)?'+N+' ?'+L+'(?! (?:deep|of water|water))'))s.set.x=metres(m[1],m[2]);if(m=r.take('(?:for |record(?:s|ing)? (?:of )?)?'+N+' ?(?:s|sec|seconds)(?: (?:long|records?|recording))?'))s.set.record=+m[1]}
+   else{if(m=r.take(N+' shots?'))s.set.shots=+m[1];if(m=r.take(N+' (?:steps?|iterations?)'))s.set.rounds=+m[1];if(m=r.take('(?:down to |to )'+N+' ?'+L+'(?: deep| depth)?'))s.set.down=metres(m[1],m[2]);if(m=r.take('(?:over |the first |first )'+N+' ?'+L))s.set.to=metres(m[1],m[2]);
+    if(m=r.take('(?:from |at |with )?'+N+' ?(?:hz )?(?:to|-) ?'+N+' ?hz'))s.set.low=+m[1],s.set.high=+m[2]}
+   if(m=r.take('(?:at |with )?'+N+' ?hz'))search?(s.set.low=s.set.high=+m[1]):s.set.freq=+m[1];
+  }
+  // The earth.
+  let named=null;const opening=r.has('open|go to')&&!r.has('earth|model');
+  if((!act||act.do==='shoot')&&!opening){
+   const p=places.find(q=>r.has(safe(q.words)+(q.words.length<5&&!/^(?:please )?(?:make|build|create|use|load|generate) /.test(part)?'(?= (?:earth|model|basin|structure|walls?|dome))|'+safe(q.words)+'$':'')));
+   named=p&&!(tools.some(t=>plain(t)===part)&&p.words!==part);
+   if(named&&!earth()){r.take(safe(p.words));const s={do:'earth',kind:p.kind,id:p.id,name:p.name,label:'Build the earth: '+p.name};steps.splice(act?steps.indexOf(act):steps.length,0,s);act||=s}
+  }
+  if(m=r.take('(?:(?:in|with|under) )?'+N+' ?'+L+' (?:of |deep )?water(?: depth)?|water(?: depth)?(?: (?:of|to|at|=))? ?'+N+' ?'+L)){const v=metres(m[1]??m[3],m[2]??m[4]);if(earth()?.kind==='library')Object.assign(earth(),{water:v,label:'Build the earth: '+earth().name+', '+v+' m of water'});else push({do:'water',value:v,label:'Water depth '+v+' m'});act||={}}
+  if(m=r.take(N+' ?'+L+'(?: long| wide)|(?:length|width)(?: (?:of|to|=))? ?'+N+' ?'+L)||(!act||earth()&&named)&&r.take(N+' ?'+L)){const v=metres(m[1]??m[3],m[2]??m[4]);if(earth()?.kind==='library'||!earth()&&parts.some(q=>places.some(p=>p.kind==='library'&&reader(q).has(safe(p.words)))))notes.push('The detailed earths have a length of their own, so '+v/1000+' km is not used.');else number('lx',v,'Length '+v/1000+' km');act||={}}
+  if(m=r.take('3d(?: (?:model|earth|volume))?')){if(earth())earth().volume=true,earth().label+=', in 3D';else push({do:'set',id:'dim',value:'3D',label:'Make the model 3D'});act||={}}
+  for(const [re,id] of ways)if((!act||act.do==='earth')&&(m=r.take(re))){push({do:'set',id:'modelMethod',value:id,label:'Method: '+methods.find(q=>q[0]===id)[1]});act={};break}
+  if(m=r.take('(?:peak )?(?:frequency|wavelet)?(?: (?:of|to|at|=))? ?'+N+' ?hz(?: (?:wavelet|peak))?')){number('freq',+m[1],'Peak frequency '+m[1]+' Hz');act||={}}
+  if(m=r.take('(?:no|without|remove(?: the)?) (?:random )?noise')){number('noise',0,'No random noise');act||={}}
+  else if(m=r.take(N+' ?(?:%|percent) (?:of )?(?:random )?noise|(?:random )?noise(?: (?:of|to|at|=))? ?'+N+' ?(?:%|percent)?')){const v=+(m[1]??m[2]);number('noise',v,'Random noise '+v+' %');act||={}}
+  // Any setting by its name.
+  if(!act||!act.do){const k=settings.filter(s=>s.words&&r.has(safe(s.words)+'(?: (?:of|to|at|=))? ?-?\\d+')).sort((a,b)=>b.words.length-a.words.length)[0];if(k){m=r.take(safe(k.words)+'(?: (?:of|to|at|=))? ?(-?\\d+(?:\\.\\d+)?) ?(?:%|percent|km|ms|m/s|m|s|hz|degrees)?');if(m){number(k.id,+m[1],k.name+': '+m[1]);act={}}}}
+  // A window by its name.
+  if(!act){const bare=part.replace(new RegExp('^(?:please )?(?:open|show|go to|start|run|make|take)(?: me)?(?: (?:the|a|an))? '),''),t=[...tools].sort((a,b)=>b.length-a.length).find(t=>plain(t)===bare||r.has(safe(plain(t))));if(t){r.take(safe(plain(t)));act=push({do:'open',tool:t,label:'Open '+t})}}
+  if(!act&&/^(?:please )?(?:generate|run|build|make)(?: (?:the |a )?(?:model|seismic|section|image))?$/.test(part))act=push({do:'run',label:'Generate the seismic'});
+  const rest=r.rest.replace(/[,.'+](?!\d)/g,' ').split(/\s+/).filter(w=>w&&!filler.has(w)&&w!=='-'&&w!=='/');if(rest.length)unknown.push(rest.join(' '));else if(!act)unknown.push(part);
+ }
+ // The earth comes before its settings, and names for the longer steps.
+ const at=steps.findIndex(s=>s.do==='earth');if(at>0){const first=steps.findIndex(s=>['set','water'].includes(s.do));if(first>=0&&first<at)steps.splice(first,0,...steps.splice(at,1))}
+ const water=steps.find(s=>s.do==='water');if(water&&earth()?.kind==='library'){earth().water=water.value;earth().label+=', '+water.value+' m of water';steps.splice(steps.indexOf(water),1)}
+ const km=v=>+(v/1000).toFixed(3)+' km',title={acoustic:'acoustic',density:'acoustic with density',vtiearth:'shale',q:'loss with Q',pressure:'elastic'};
+ for(const s of steps){const e=s.set||{},tail=[e.shots&&e.shots+(e.shots>1?' shots':' shot'),e.freq&&e.freq+' Hz',e.low&&(e.low===e.high?e.low+' Hz':e.low+' to '+e.high+' Hz'),e.x!==undefined&&'at '+km(e.x),e.step&&'every '+e.step+' m',e.record&&e.record+' s long',e.rounds&&e.rounds+' steps',e.to&&'the first '+km(e.to),e.down&&'down to '+km(e.down)].filter(Boolean).join(', ');
+  if(s.do==='shoot')s.label='Shoot'+(s.volume?' in 3D':'')+(s.physics?', '+s.physics:'')+(tail?', '+tail:'');
+  if(s.do==='compare'){if(s.physics.length<2)s.physics=[...new Set([...s.physics,...(s.physics.includes('pressure')?['acoustic']:['pressure']),...(s.physics.length?[]:['acoustic'])])];s.label='Compare the inversion with '+s.physics.map(p=>title[p]).join(', ')+' physics'+(s.earths==='all'?', in all ready earths':s.earths.length?', in '+s.earths.map(p=>p.name).join(', '):'')+(tail?', '+tail:'')}
+  if(s.do==='stiff')s.label='Seabed stiffness'+(s.beds?' '+s.beds.join(', ')+' m/s':'')+(s.physics.length?', searched with '+s.physics.map(p=>title[p]).join(', ')+' physics':'')+(tail?', '+tail:'');
+  if(s.do==='invert'){s.physics=s.physics[0]||'acoustic';s.label='Find the P velocity with '+title[s.physics]+' physics'+(s.make?' from elastic records':'')+(tail?', '+tail:'')}}
+ return {steps,unknown,problems,notes};
+}
+return {parse,plain};
+});
+</script>
+<script>/* Say what to do: the plan is shown under the search field, and runs only on the user's word. */
+const studioAsk=window.studioAsk=(()=>{
+'use strict';
+const K=studioKit,rest=K.rest,make=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n},box=make('section',{id:'askPlan',hidden:true}),panel=make('section',{id:'askRun',hidden:true});box.setAttribute('aria-live','polite');panel.setAttribute('role','status');$('bSearchResults').before(box);document.body.append(panel);
+const TRY=['Salt model in 200 m of water, 20 Hz and 10 % noise, then shoot at 5 km with elastic waves at 6 Hz','Compare acoustic with elastic at 3 Hz with 4 shots','Seabed stiffness 400, 800, 1200 m/s with acoustic at 3 Hz','What is the velocity at 3 km, 1200 m deep?'];
+let library=null,plan=null,text='',running=0;
+const limits=id=>{const n=$(id),v=k=>n[k]===''||n[k]===undefined?null:Number(n[k]);return {min:v('min'),max:v('max')}};
+function known(){
+ const own=[['freq','Peak frequency'],['noise','Random noise'],['lx','Length']],extra=studioFinder.settings().filter(s=>!own.some(o=>o[0]===s.id));
+ return askLibrary({earths:earthModels.ids.map(k=>[k,earthModels.recipes[k].name]),presets:[...$('structure').options].map(o=>o.value),methods:[...$('modelMethod').options].map(o=>[o.value,o.textContent]),tools:Object.values(window.studioFunctions||{}).flat().map(m=>m[0]),
+  settings:[...own.map(([id,name])=>({id,name})),...extra].map(s=>({...s,...limits(s.id),words:s.name.toLowerCase().replace(/₂/g,'2').replace(/\(.*?\)/g,' ').replace(/[^a-z0-9 %+\-/']/g,' ').replace(/\s+/g,' ').trim()}))});
+}
+function show(value,found){
+ text=value.trim();if(!text){library=null;plan=null;box.hidden=false;box.replaceChildren(make('b',{textContent:'Or say what to do'}),...TRY.map(t=>make('button',{type:'button',className:'askTry',textContent:t,onclick(){const i=$('bSearchInput');i.value=t;i.dispatchEvent(new Event('input',{bubbles:true}));i.focus()}})));return}
+ library||=known();plan=library.parse(text);const {steps,unknown,problems,notes}=plan,sentence=text.split(/\s+/).length>2;
+ plan.clear=steps.length>0&&!unknown.length&&!problems.length;box.hidden=!(plan.clear&&!(found&&steps.every(s=>s.do==='open'))||sentence&&!found&&(steps.length||problems.length||unknown.length));if(box.hidden)return;
+ if(!found&&steps.length)$('bSearchStatus').textContent='';const l=make('ol',{},...steps.map(s=>make('li',{textContent:s.label})));box.replaceChildren(make('b',{textContent:steps.length?'Do this':'Not understood'}),...(steps.length?[l]:[]),...(unknown.length?[make('p',{className:'askBad',textContent:'I do not know: '+unknown.map(u=>'“'+u+'”').join(', ')+(steps.length?'':'. Try the name of a tool, an earth or a setting.')})]:[]),...[...problems,...notes].map(t=>make('p',{className:'askBad',textContent:t})));
+ if(steps.length&&!problems.length)box.append(make('button',{type:'button',id:'askGo',textContent:unknown.length?'Run only these steps':'Run',onclick(){const p=plan;studioFinder.close();run(p.steps)}}));
+}
+// Enter runs a plan that was understood completely. A search result goes first when the words are only a name.
+function enter(found){if(!plan?.clear||box.hidden||found&&plan.steps.every(s=>s.do==='open'))return false;const s=plan.steps;setTimeout(()=>run(s));return true}
+/* The steps */
+const change=(id,v)=>{const n=$(id);if(!n)throw Error('This setting is not here.');if(n.disabled)throw Error((n.closest('label')?.textContent.trim()||id)+' cannot be changed now.');n.value=v;if(n.localName==='select'&&n.value!==String(v))throw Error('This choice is not there.');for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))};
+async function until(ok,id,minutes=60){const end=performance.now()+minutes*6e4;while(!ok()){if(id!==running)throw null;if(performance.now()>end)throw Error('This took too long.');await rest(60)}if(id!==running)throw null}
+async function settle(id){await rest(120);if(liveDirty&&!busy&&!$('liveUpdate').checked)$('run').click();let quiet=0;await until(()=>{if(/^Error/.test($('status').textContent)&&!busy)throw Error($('status').textContent.replace(/^Error:? ?/,''));quiet=D&&!busy&&!liveDirty?quiet+1:0;return quiet>2},id)}
+const inspired=()=>{if(!$('chooseInspired').disabled&&$('chooseInspired').getAttribute('aria-pressed')==='false')$('chooseInspired').click()};
+const act={
+ async earth(s,id){
+  if(s.kind==='library'){const own={...(s.fine?{detail:'Very fine'}:{}),...(s.water===undefined?{}:{water:s.water}),...(s.volume?{shape:'volume',section:'convolution'}:{})};await studioEarthLibrary.build(s.id,own);return settle(id)}
+  inspired();await settle(id);if(researchGrid)$('rdClearImport').click();change('structure',s.name);if(s.water!==undefined)change('water',s.water);if(s.volume)change('dim','3D');await settle(id);
+ },
+ async water(s,id){const e=researchGrid&&earthModels.parse(researchGrid.benchmarkId);if(e){await studioEarthLibrary.build(e.name,{...e,water:s.value})}else if(researchGrid)throw Error('This earth is a finished grid. Its water cannot be changed here.');else change('water',s.value);await settle(id)},
+ async set(s,id){if(['lx','dim'].includes(s.id)&&researchGrid)throw Error('This earth is a finished grid. Its size cannot be changed here.');const old=$(s.id).value;change(s.id,s.value);try{await settle(id)}catch(e){if(e&&$(s.id).value!==old){change(s.id,old);await settle(id).catch(()=>{})}throw e}},
+ async run(s,id){$('run').click();await settle(id)},
+ async undo(s,id){if($('wsUndo').disabled)throw Error('There is nothing to undo.');$('wsUndo').click();await settle(id)},
+ async save(){$('wsSave').click();await rest(300)},
+ async export(s){change('studioExportType',s.id);if($('studioExportGo').disabled)throw Error('This export is not ready for the present model.');$('studioExportGo').click();await rest(300)},
+ async open(s){const m=Object.values(studioFunctions).flat().find(q=>q[0]===s.tool);m[2]();await rest(200)},
+ async ask(s){const c=D.c,x=s.x/c.dx,G=c.importGrid,bottom=G?(G.nz-1)*G.dz:c.maxDepth;if(x>c.nx-1||s.z>=bottom)throw Error('The model is '+((c.nx-1)*c.dx/1000).toFixed(1)+' km long and '+Math.round(bottom)+' m deep.');const q={c,y:c.ny>1?K.clip(Math.round(num('iy')||0),0,c.ny-1):0,from:s.x,width:1e-6,depth:s.z},r=studioEquations.rocks(q,2,2,['vp','vs','rho']);return 'Vp '+Math.round(r.vp[1])+' m/s, Vs '+Math.round(r.vs[1])+' m/s, density '+r.rho[1].toFixed(2)+' g/cm³'+(r.vs[1]?'':' (water)')+'.'},
+ async shoot(s,id){
+  const e=s.set,v=s.volume,lab=()=>v?studioWaveVolume:studioWaveLab;studioWaves.change(v?'volume':'line');studioWaves.open();await rest(200);if(lab().busy)throw Error('Shots are running already.');
+  const go=(a,b,x)=>{if(x!==undefined&&x!==null)change(v?b:a,x)};if(!v)change('waveMode','shot');else if($('w3Mode').value!=='shot')change('w3Mode','shot');go('wavePhysics','w3Physics',s.physics);go('waveFreq','w3Freq',e.freq);go('waveRecord','w3Record',e.record);
+  if(v&&(e.shots>1||e.step))throw Error('Several 3D shots are set in the window itself.');if(!v){if(e.shots){change('waveShots',e.shots);if(e.shots>1&&e.step===undefined){const all=(D.c.nx-1)*D.c.dx,step=Math.max(D.c.dx,Math.round(all/(e.shots+1)/10)*10);change('waveStep',step);if(e.x===undefined)change('waveX',step)}}if(e.step!==undefined)change('waveStep',e.step)}
+  go('waveX','w3X',e.x);await rest(150);const b=$(v?'w3Run':'waveRun'),form=b.form;if(form&&!form.reportValidity())throw Error('One of the numbers does not fit. See the marked field.');b.click();await rest(300);const said=()=>$(v?'w3Status':'waveStatus').textContent,time=$(v?'w3Plan':'wavePlanText')?.textContent.match(/About [^/.]+/i)?.[0];if(time)panel.querySelector('p').textContent=time+' on this computer.';await until(()=>!lab().busy,id);if(!(v?studioWaveVolume.result:studioWaveLab.state))throw Error(said()||'The shot did not run.');return said();
+ },
+ async search(s,id,button){
+  studioTurn.open();await rest(200);if(studioTurn.going)throw Error('A search is running already.');const e=s.set;for(const [k,f,d] of [['shots','tnShots',1],['rounds','tnRounds',1],['low','tnLow',1],['high','tnHigh',1],['to','tnTo',1000],['down','tnDown',1000]])if(e[k]!==undefined)change(f,e[k]/d);
+  $(button).click();await rest(300);const bad=()=>$('turnWindowStatus').classList.contains('skBad');await until(()=>!studioTurn.going&&(button==='tnRun'?studioTurn.run?.done||bad():studioTurn.tour?.done||bad()),id);if(bad())throw Error($('turnWindowStatus').textContent);return $('turnWindowStatus').textContent;
+ },
+ async tick(s){studioTurn.open();await rest(150);if(s.physics.length)for(const k of ['acoustic','density','vtiearth','q','pressure','own'])$('tnR'+k).checked=s.physics.includes(k)},
+ async compare(s,id){await act.tick(s);const all=[...document.querySelectorAll('.tnRivals [id^=tnE]')];if(s.earths==='all')for(const n of all)n.checked=true;else{for(const p of s.earths)if(!$('tnE'+p.id))throw Error(p.name+' is not among the earths of this study.');for(const n of all)n.checked=s.earths.length?s.earths.some(p=>'tnE'+p.id===n.id)||s.mine&&n.id==='tnEmine':n.id==='tnEmine'}return act.search(s,id,'tnCompare')},
+ async stiff(s,id){await act.tick(s);if(s.beds)change('tnBeds',s.beds.join(', '));return act.search(s,id,'tnStiff')},
+ async invert(s,id){studioTurn.open();await rest(200);change('tnFind',s.physics);change('tnMake',s.make||'same');change('tnWhat','vp');return act.search(s,id,'tnRun')}
+};
+const halt=()=>{running++;if(studioWaveLab.busy)$('waveRun').click();if(studioWaveVolume.busy)$('w3Stop').click();if(studioTurn.going)$('tnStop').click();if(busy)$('studioCancelModel').click()};
+async function run(steps){
+ if(!panel.hidden&&panel.dataset.busy)return;const id=++running,items=steps.map(s=>make('li',{textContent:s.label})),said=make('p'),end=make('button',{type:'button',textContent:'Stop',onclick:()=>{if(panel.dataset.busy)halt();else panel.hidden=true}});
+ panel.replaceChildren(make('ol',{},...items),said,make('div',{className:'askFoot'},end));panel.dataset.busy='1';panel.hidden=false;let ok=true;studioProjects.flush();const before=studioProjects.steps(),e=steps.find(s=>s.do==='earth'&&s.kind==='library'),hz=steps.find(s=>s.id==='freq')?.value;
+ // A sharper wavelet needs a finer grid.
+ if(e&&hz&&!e.volume&&1.5*hz>1450/(4*earthModels.sizeOf({name:e.id,shape:'line',detail:'Fine'})[4]))e.fine=true;
+ for(const [i,s] of steps.entries()){items[i].dataset.now='';try{const a=await act[s.do](s,id);if(id!==running)throw null;if(typeof a==='string')said.textContent=a}catch(e){ok=false;said.textContent=e?'Step '+(i+1)+' did not work. '+e.message:'Stopped at step '+(i+1)+'.'}delete items[i].dataset.now;if(!ok)break;items[i].dataset.done=''}
+ delete panel.dataset.busy;end.textContent='Close';if(ok&&!said.textContent)said.textContent='Done.';studioProjects.flush();const n=studioProjects.steps()-before;
+ if(n>0&&!steps.some(s=>s.do==='undo'))end.before(make('button',{type:'button',textContent:n>1?'Undo all':'Undo',async onclick(){this.disabled=true;const me=++running;panel.dataset.busy='1';try{while(studioProjects.steps()>before){const k=studioProjects.steps();await studioProjects.undo();await settle(me);if(studioProjects.steps()>=k)throw Error('It could not be undone completely.')}said.textContent='Everything is as before.'}catch(e){said.textContent=e?.message||'Stopped.'}delete panel.dataset.busy;this.remove()}}));
+}
+return {show,enter,run,get busy(){return !!panel.dataset.busy},get said(){return panel.querySelector('p')?.textContent||''}};
 })();
 </script>
 <script>/* An earth from a picture: a drawing of a section, or a photo of a cliff. Colours become rocks, lines and words are filled from their

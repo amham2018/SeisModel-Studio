@@ -79,11 +79,11 @@ def verify_materials(dim):
         # At 10 m the first sediment sample replaces seawater.
         vp = np.tile([1500, 1500, 2000, 2000], (3, 1))
         rho = np.tile([1.03, 1.03, 2, 2], (3, 1))
-        vs = np.tile([0, 0, 2000 / 1.8, 2000 / 1.8], (3, 1))
+        vs = np.tile([0, 0, 552, 552], (3, 1))
     else:
         vp = 1800 + 25 * np.arange(24).reshape(2, 3, 4)
         rho = np.full(vp.shape, 2.25)
-        vs = vp / 1.8
+        vs = np.minimum(vp / 1.7, np.maximum(250, 0.862 * vp - 1172))
     for kind, column, unit, expected in [
         ("velocity", "vp_m_s", "m/s", vp),
         ("shear", "vs_m_s", "m/s", vs),

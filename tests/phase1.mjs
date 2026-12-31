@@ -11,7 +11,7 @@ const ctx={TextEncoder,materialCells:()=>false};vm.createContext(ctx);vm.runInCo
 assert.equal(ctx.zipCapacity([['a',{byteLength:10}]]),110);
 assert.throws(()=>ctx.zipCapacity([['a',{byteLength:0xffffffff-10}]]),/capacity/);
 assert.throws(()=>ctx.zipCapacity(Array(65535)),/count/);
-vm.runInContext(extract('elasticVs','waterReverberations'),ctx);
+vm.runInContext(extract('rockShear','waterReverberations'),ctx);
 const c={vpvs:2,layers:[[100,2500,2.2,1250]]};
 assert.equal(ctx.psIntervalTime(c,{bounds:[100]},0,100,2000),.1);
 assert.equal(ctx.psIntervalTime(c,{bounds:[100]},100,200,2500),.08);

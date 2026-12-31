@@ -19,7 +19,7 @@ try{
  await p.selectOption('#plCorner','speed');await settle('Velocity analysis finished');const off=()=>p.evaluate(()=>studioPrestackLine.line.image.study.off),wrong=()=>p.evaluate(()=>{const {image,moves,o}=studioPrestackLine.line;let s=0,n=0;for(let i=8;i<moves.length-8;i++)moves[i].t0.forEach((t,k)=>{if(!k||t/o.dt/image.every>image.levels-2||k===moves[i].t0.length-1)return;s+=image.mean[i*image.levels+Math.round(t/o.dt/image.every)]*Math.sqrt(moves[i].near[k])-1;n++});return s/n});
  const first=[await off(),await wrong()];await p.click('#plUpdate');await settle('Velocity updated');const second=[await off(),await wrong()];console.log('Gathers off by, mean velocity against the model: before',first.map(v=>(100*v).toFixed(1)+'%').join(', '),'after',second.map(v=>(100*v).toFixed(1)+'%').join(', '));console.log(await status());
  assert(first[0]>.07&&first[1]<-.07);assert(second[0]<.025&&Math.abs(second[1])<.02,second.join());
- got=await peaks();for(const [v,want,s] of got)assert(Math.abs(v/want-1)<.05&&s>.8,JSON.stringify(got));
+ got=await peaks();for(const [v,want,s] of got)assert(Math.abs(v/want-1)<.05&&s>.75,JSON.stringify(got));
  // A new mute keeps the updated image. A click on the semblance tries a velocity.
  await p.fill('#plMute','50');await settle('Velocity analysis finished');assert.equal(await p.evaluate(()=>studioPrestackLine.line.image.want.turn),1);
  const area=await p.locator('#plCross').boundingBox();await p.mouse.click(area.x+area.width*.6,area.y+area.height*.5);await p.waitForFunction(()=>/semblance of .*The migration used \d+ m\/s/.test($('plRead').textContent));

@@ -138,7 +138,7 @@ try {
             }
             const middle=[Math.floor(nx/2),Math.floor(nz/2)],k=middle[0]*nz+middle[1],col={x:middle[0],y:0};
             return {rho:at(r,3),vs:at(s,0),worst,events,
-                shear:earthProperty('shear',D.c,col,middle[1]*dz)===(s?s[k]:v[k]/D.c.vpvs)};
+                shear:earthProperty('shear',D.c,col,middle[1]*dz)===(s?s[k]:rockShear(v[k]))};
         }, elastic?.[0]??[]);
         assert(found.events&&found.worst<1e-12&&found.shear,id);
         if (elastic) assert.deepEqual([found.rho,found.vs],elastic.slice(1),id);

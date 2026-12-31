@@ -458,7 +458,7 @@ async function latestProjects(){
     }
     return latest;
 }
-window.studioProjects={...commands,capture,changed,loaded,flush,relink,latestProjects,openEntry,
+window.studioProjects={...commands,steps:()=>history.length,capture,changed,loaded,flush,relink,latestProjects,openEntry,
     identity:()=>({libraryId,projectName}),readSettings:key=>database('get',key)};
 for(const [id,action] of Object.entries({wsName:'open',wsSave:'save',wsUndo:'undo',wsRedo:'redo'}))$(id).onclick=commands[action];
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});

@@ -284,6 +284,20 @@ Every card shows the wavefronts, the source in the literature, and how the equat
 
 **Runs on** chooses the graphics card or the processor. Your equations are turned into a program for either one. Automatic takes the graphics card when the browser gives access to a real one. If the card cannot do a shot, the processor makes it and the app says so.
 
+### Say what to do
+
+**Find a tool** (Ctrl K) also takes a request in plain English:
+
+- *Salt model in 200 m of water, 20 Hz and 10 % noise, then shoot at 5 km with elastic waves at 6 Hz*
+- *Compare acoustic with elastic in the delta and the shelf at 3 Hz with 4 shots*
+- *Seabed stiffness 400, 800, 1200 m/s with acoustic at 3 Hz*
+- *What is the velocity at 3 km, 1200 m deep?*
+- *Undo*, *save*, *export the seismic as SEG-Y*, *open the spectrum*
+
+The steps appear first. **Run** or Enter does them, one after the other. A small panel shows the progress, with **Stop**, and afterwards **Undo all**. Words the program does not know are named, and Enter then does nothing.
+
+It knows the ready earths, water depth, length, frequency, noise, the method, any setting by its name with a number, shots, the inversion studies and every tool of the menus. It is a list of rules and not a language model: it works without a network, sends nothing, and the same words always give the same steps. It reads English only and does not understand "not", "if" or "but".
+
 ### Inversion with your equations
 
 **Waves → Study → Inversion with your equations** searches for the rock with any equations of the engine that do not use `smooth()`. It finds P velocity, S velocity, density, epsilon, delta or dip, one or two at a time.
@@ -310,7 +324,7 @@ Layers without an S velocity of their own, and imported grids with P velocity on
 - **From the rock, slow in soft beds** follows the mudrock line, Vs = 0.862 Vp − 1172 m/s (Castagna and others, 1985). It gives at least 250 m/s, and never more than Vp / 1.7. New models use it.
 - **One Vp/Vs ratio** divides the P velocity by the ratio you set. Projects and links made before version 15.69 keep it, so their results stay the same.
 
-Elastic waves in 2D and 3D, the Equation engine and the inversion raise S velocities below 600 m/s to save time. Each has a field for that limit.
+Elastic waves in 2D and 3D, the Equation engine and the inversion raise S velocities below 600 m/s, in 3D 800 m/s, to save time. Each has a field for that limit.
 
 Equations for S waves need a shot in rock. When it stands in water, the app moves it to just below the seabed and says so.
 
