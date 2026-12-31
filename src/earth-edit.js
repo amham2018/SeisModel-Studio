@@ -11,7 +11,7 @@ const arrays=q=>names.filter(k=>q[k]),wet=k=>g.vsValues[k]<=0||g.rocks[k]===0;
 async function take(c,tell){
  const own=c.importGrid,out={name:own?.name||(c.regional?'Regional model':c.structure||'Earth'),rho:own?.rho||2.2};let {nx,ny,dx,dy}=c;
  if(own){const {nz,dz}=own,n=nx*ny*nz;studioCheckAllocation(n*39,'Earth editor');Object.assign(out,{nx,ny,nz,dx,dy,dz});for(const k of names)if(own[k])out[k]=own[k].slice();
-  if(!out.vsValues)out.vsValues=out.values.map(v=>Math.abs(v-1500)<30?0:v/(c.vpvs||1.8));if(!out.rhoValues)out.rhoValues=new Float32Array(n).fill(out.rho);if(!out.rocks)out.rocks=Uint8Array.from(out.vsValues,v=>v>0?E.rocks.length-1:0);return out}
+  if(!out.vsValues)out.vsValues=out.values.map(v=>Math.abs(v-1500)<30?0:plainShear(c,v));if(!out.rhoValues)out.rhoValues=new Float32Array(n).fill(out.rho);if(!out.rocks)out.rocks=Uint8Array.from(out.vsValues,v=>v>0?E.rocks.length-1:0);return out}
  const depth=c.maxDepth,dz=[2,2.5,4,5,8,10,12.5,20,25,50].find(d=>depth/d<=(ny>1?320:700))||50,nz=Math.ceil(depth/dz)+1,n=nx*ny*nz;studioCheckAllocation(n*39,'Earth editor');
  Object.assign(out,{nx,ny,nz,dx,dy,dz,values:new Float32Array(n),vsValues:new Float32Array(n),rhoValues:new Float32Array(n),rocks:new Uint8Array(n)});let last=performance.now();
  for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const col=earthColumn(c,x,y),o=(y*nx+x)*nz;for(let j=0;j<nz;j++){const z=Math.min(depth-1e-3,(j+.5)*dz),[v,r]=earthMaterial(c,col,z),s=earthShear(c,col,z,v);out.values[o+j]=v;out.rhoValues[o+j]=r;out.vsValues[o+j]=s;out.rocks[o+j]=s>0?E.rocks.length-1:0}

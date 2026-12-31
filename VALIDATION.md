@@ -102,6 +102,8 @@ Two of these equations are written in different ways, so the second row also che
 | Salt walls under chalk | 18.7 → 19.0% | 18.7 → 19.0% | 18.7 → 18.7% |
 | CO₂ storage site | 6.6 → 6.3% | 6.6 → 6.6% | 6.6 → 6.2% |
 
+These runs used the S velocity of that time for the Marmousi-inspired earth, Vp / 1.8 everywhere. That is far too stiff for soft seabeds and causes most of its failure: with slow S waves in the top 100 m only, the error with constant density stays at 11.5% instead of 17.2% (on a finer grid). With Vp / 1.8, the delta and the shelf fail too, 6.2 → 6.9% and 7.1 → 8.6%. Since version 15.69 new models have slow S waves in soft beds.
+
 The elastic search is given the true S velocity and density. The strong failure of the acoustic searches appears in one earth only, and the raised S velocities make the elastic effects weaker than in soft sediments. One band and few shots are not enough for a general statement.
 
 ### The library

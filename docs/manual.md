@@ -299,7 +299,18 @@ Every card shows the wavefronts, the source in the literature, and how the equat
 
 **Save the numbers** writes the table, and the project report can hold it with the pictures.
 
+**Seabed stiffness** repeats the comparison in your own earth with different S velocities in the top of the rock. The curve shows from which stiffness on simpler physics makes the rock worse than the start.
+
 Water and the ground above the shots stay fixed. The search is in 2D and runs on the processor.
+
+### S velocity of the rock
+
+Layers without an S velocity of their own, and imported grids with P velocity only, get one from the rule under **Conversion & imaging → S velocity**:
+
+- **From the rock, slow in soft beds** follows the mudrock line, Vs = 0.862 Vp − 1172 m/s (Castagna and others, 1985). It gives at least 250 m/s, and never more than Vp / 1.7. New models use it.
+- **One Vp/Vs ratio** divides the P velocity by the ratio you set. Projects and links made before version 15.69 keep it, so their results stay the same.
+
+Elastic waves in 2D and 3D, the Equation engine and the inversion raise S velocities below 600 m/s to save time. Each has a field for that limit.
 
 Equations for S waves need a shot in rock. When it stands in water, the app moves it to just below the seabed and says so.
 

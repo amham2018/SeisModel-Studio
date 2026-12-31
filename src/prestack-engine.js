@@ -87,7 +87,7 @@ if(c.regional){
  layers.push({vp:1500,h:last,fluid:true});
  if(seabed&&last>0)interfaces.push({z:last,a:{vp:1500,vs:0,rho:1.03},b:a,layers:layers.slice()});
  if(!col.bounds.length)throw Error('Regional prestack requires at least one included geological horizon.');
-}else if(!layerGap(c)){const [,vp,rho,vs]=c.layers[0];a=pre46Medium(vp,vs||vp/(c.vpvs||1.8),rho);}for(let i=0;i<c.layers.length;i++){const z=col.bounds[i],row=c.layers[i],b=pre46Medium(row[1],row[3]||row[1]/(c.vpvs||1.8),row[2]);if(anisotropic(c)){const v=anisoValues(c,col,(z+last)/2);a.eps=v[0];a.delta=v[1];if(v[2])a.dip=side*v[2];const w=anisoValues(c,col,i+1<col.bounds.length?(z+col.bounds[i+1])/2:z+1);b.eps=w[0];b.delta=w[1];if(w[2])b.dip=side*w[2];}
+}else if(!layerGap(c)){const [,vp,rho,vs]=c.layers[0];a=pre46Medium(vp,vs||plainShear(c,vp),rho);}for(let i=0;i<c.layers.length;i++){const z=col.bounds[i],row=c.layers[i],b=pre46Medium(row[1],row[3]||plainShear(c,row[1]),row[2]);if(anisotropic(c)){const v=anisoValues(c,col,(z+last)/2);a.eps=v[0];a.delta=v[1];if(v[2])a.dip=side*v[2];const w=anisoValues(c,col,i+1<col.bounds.length?(z+col.bounds[i+1])/2:z+1);b.eps=w[0];b.delta=w[1];if(w[2])b.dip=side*w[2];}
  // Beds that pinch out leave one interface between the remaining beds.
  if(!layerGap(c)&&z<=last){if(interfaces.length)interfaces.at(-1).b=b;a=b;continue;}
  layers.push({...a,h:z-last});interfaces.push({z,a,b,layers:layers.slice()});last=z;a=b;}return interfaces;}

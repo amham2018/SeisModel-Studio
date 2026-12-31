@@ -212,7 +212,7 @@ function geologyHistoryLibrary(){
  g='Fluids & rock properties';
  const fluids={Gas:[.06,.2],Oil:[1.2,.78],'CO₂':[.09,.65]};
  // Gassmann: replace part of the brine. Moduli in GPa, velocities in km/s inside.
- const substitute=(o,e,fluid,sat,phi,K0)=>{const v=o.v/1000,s=(o.s||o.v/e.vpvs)/1000,G=o.r*s*s,K=o.r*v*v-4/3*G,Kb=2.6,[Kh,Rh]=fluids[fluid],Kf=1/((1-sat)/Kb+sat/Kh),term=f=>f/(phi*(K0-f)),x=K/(K0-K)-term(Kb)+term(Kf);if(!(K>0&&K<K0))return;const dry=max(.05*K,x/(1+x)*K0),K2=x>0?dry:.35*K,r=o.r+phi*sat*(Rh-1.04);o.v=1000*sqrt((K2+4/3*G)/r);o.s=1000*sqrt(G/r);o.r=r;};
+ const substitute=(o,e,fluid,sat,phi,K0)=>{const v=o.v/1000,s=(o.s||e.shear(o.v))/1000,G=o.r*s*s,K=o.r*v*v-4/3*G,Kb=2.6,[Kh,Rh]=fluids[fluid],Kf=1/((1-sat)/Kb+sat/Kh),term=f=>f/(phi*(K0-f)),x=K/(K0-K)-term(Kb)+term(Kf);if(!(K>0&&K<K0))return;const dry=max(.05*K,x/(1+x)*K0),K2=x>0?dry:.35*K,r=o.r+phi*sat*(Rh-1.04);o.v=1000*sqrt((K2+4/3*G)/r);o.s=1000*sqrt(G/r);o.r=r;};
  add('fluid',g,'Oil and gas with flat contacts','Replaces brine in the reservoir above level contacts by Gassmann. The reservoir is a range of layers, or the sands and porous limestones of simulated deposits with their own porosity. Place it after the folds and faults that form the trap.',[X(),Y,f('rocks','Reservoir','Layers',0,0,['Layers','Simulated deposits']),{...layerField,label:'First layer (1 = uppermost)'},f('last','Last layer',(e,p)=>p.layer,1,200),f('contact','Hydrocarbon–water contact depth (m)',e=>round(.5*e.H),1,30000),f('cap','Gas–oil contact depth (m, 0 = no oil)',0,0,30000),f('radius','Only within radius (m, 0 = everywhere)',0,0,1e5),f('fluid','Main fluid','Gas',0,0,['Gas','Oil','CO₂']),f('sat','Saturation (%)',80,1,100),f('phi','Porosity (%)',25,3,45),f('mineral','Mineral bulk modulus (GPa)',37,20,95),QP],(p,e)=>{
   const F=frame(p,e,0);return {down:0,tint(q,o){const own=p.rocks!=='Layers';if(own?!(o.phi>=.08&&o.clay<=.4):o.k<round(p.layer)-2||o.k>round(p.last)-2||o.k<-1)return;if(q.z>=p.contact||p.radius&&hypot(F.u(q),F.v(q))>p.radius)return;substitute(o,e,p.cap>0?q.z<p.cap?'Gas':'Oil':p.fluid,p.sat/100,own?o.phi:p.phi/100,own&&strata.facies[o.facies]?.lime?max(p.mineral,65):p.mineral);if(p.qp)o.q=p.qp;}};});
  // Rock that can hold the moving fluid: sands and porous limestones of simulated deposits, or whole layers.
@@ -220,7 +220,7 @@ function geologyHistoryLibrary(){
  const unpack=(text,n)=>{const s=atob(text),a=new Uint8Array(n);let i=0;for(let j=0;j+1<s.length;j+=2){a.fill(s.charCodeAt(j+1),i,i+s.charCodeAt(j));i+=s.charCodeAt(j);}return a;};
  // Saturation and pressure of a flow simulation at one date. Gassmann (1951) for the fluid, and a dry frame that stiffens with effective pressure as in MacBeth (2004).
  function charge(o,e,p,S,dp,depth){
-  const own=p.rocks!=='Layers',phi=own?o.phi:p.phi/100,lime=own&&strata.facies[o.facies]?.lime,K0=lime?max(p.mineral,65):p.mineral,v=o.v/1000,s=(o.s||o.v/e.vpvs)/1000,G0=o.r*s*s,K=o.r*v*v-4/3*G0,Kb=2.6,[Kh0,Rh0]=fluids[p.fluid];if(!(K>0&&K<K0))return;
+  const own=p.rocks!=='Layers',phi=own?o.phi:p.phi/100,lime=own&&strata.facies[o.facies]?.lime,K0=lime?max(p.mineral,65):p.mineral,v=o.v/1000,s=(o.s||e.shear(o.v))/1000,G0=o.r*s*s,K=o.r*v*v-4/3*G0,Kb=2.6,[Kh0,Rh0]=fluids[p.fluid];if(!(K>0&&K<K0))return;
   const p0=.0101*(depth+e.water),gas=p.fluid==='Gas'?clamp(1+dp/p0,.1,3):1,Kh=Kh0*gas,Rh=Rh0*gas,term=f=>f/(phi*(K0-f)),x=K/(K0-K)-term(Kb),dry0=x>0?max(.05*K,x/(1+x)*K0):.05*K;
   const Pe=max(.5,.0116*depth),stiff=q=>1/(1+p.stress*exp(-max(.1,q)/p.scale)),m=stiff(Pe-dp)/stiff(Pe),dry=dry0*m,G=G0*m,wet=Kf=>{const y=dry/(K0-dry)+term(Kf);return y/(1+y)*K0;};
   const base=x>0?0:K-wetOf(dry0,term(Kb),K0),k=p.mixing==='Patchy'?1/((1-S)/(wet(Kb)+4/3*G)+S/(wet(Kh)+4/3*G))-4/3*G:wet(1/((1-S)/Kb+S/Kh)),r=o.r+phi*S*(Rh-1.03);
@@ -273,7 +273,7 @@ function geologyHistoryLibrary(){
 
  // ── Evaluation ──
  const on=c=>!!c.geoHistory&&!c.importGrid&&!c.regional,models=new WeakMap();
- const scene=c=>{const L=(c.nx-1)*c.dx,layers=c.layers,H=max(50,layers.at(-1)[0]);return {L,W:c.ny>1?(c.ny-1)*c.dy:0,H,water:c.water,seed:c.seed|0,layers,vpvs:c.vpvs||1.8,V:z=>{let v=2000;for(const a of layers)if(z>=a[0])v=a[1];return v;}};};
+ const scene=c=>{const L=(c.nx-1)*c.dx,layers=c.layers,H=max(50,layers.at(-1)[0]);return {L,W:c.ny>1?(c.ny-1)*c.dy:0,H,water:c.water,seed:c.seed|0,layers,vpvs:c.vpvs||1.8,shear:v=>c.vsRule==='rock'?Math.min(v/1.7,Math.max(250,.862*v-1172)):v/(c.vpvs||1.8),V:z=>{let v=2000;for(const a of layers)if(z>=a[0])v=a[1];return v;}};};
  // A new event with sizes that suit the survey.
  const create=(type,c,own={})=>{const t=types[type],e=scene(c),p={};for(const a of t.fields){const v=own[a.key]??a.value;p[a.key]=typeof v==='function'?v(e,p):v;}return {type,on:true,p};};
  function read(c){
