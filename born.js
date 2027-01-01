@@ -1,60 +1,100 @@
 // SeisModel Studio | 2-D Born modeling. All data stay in the browser.
 (function(){
 'use strict';
-function solver(){
- const F=n=>new Float32Array(n), clamp=(v,h)=>Math.max(0,Math.min(h,v));
- function grid(l){
+// kernel: src/born-kernel.js, compiled from src/born-kernel.c
+function solver(kernel){
+ const F=n=>new Float32Array(n), clamp=(v,h)=>Math.max(0,Math.min(h,v)), LIMIT=1.6e6, NEAR=120, FADE=150;
+ const bytes=Uint8Array.from(atob(kernel),c=>c.charCodeAt(0));let code=null;
+ // Highest frequency that matters, and the grid that carries it: 3.6 points in its shortest wave.
+ const top=o=>(o.wave==='Ricker'?2.4:o.wave==='Klauder'?1:1.25)*o.f;
+ function spacing(l,o){
+  let slow=1e9;for(const v of l.values)if(v<slow)slow=v;
+  return Math.max(1,slow)/(3.6*top(o));
+ }
+ // l: one line of the earth in cells of dx by dz, as columns. Vp, Vs, density and, if it has them, epsilon, delta and dip.
+ function grid(l,o){
   const width=(l.nx-1)*l.dx, depth=(l.nz-1)*l.dz;
   if(!(width>=1&&depth>=1&&Number.isFinite(width+depth)))throw Error('Choose a line with lateral and vertical extent.');
-  const h=Math.max(width/260,depth/136,Math.min(l.dx,l.dz)), nx=Math.round(width/h)+1,nz=Math.round(depth/h)+1;
-  if(Math.min(nx,nz)<8)throw Error('Choose a less elongated line.');
-  const m=F(nx*nz),v=F(m.length),bed=F(nx);
+  for(let i=0;i<l.values.length;i++)if(!(l.rhoValues[i]>0&&l.values[i]>=300&&l.values[i]<=12000))throw Error('Invalid Vp or density on this line.');
+  const h=l.h||spacing(l,o),nx=Math.floor(width/h+1e-6)+1,nz=Math.floor(depth/h+1e-6)+1;
+  if(Math.min(nx,nz)<8)throw Error('Choose a larger part of the earth or a higher frequency.');
+  if(nx*nz>LIMIT)throw Error('The grid would hold '+(nx*nz/1e6).toFixed(1)+' million points, limit '+LIMIT/1e6+'. Reduce the frequency or the part of the line.');
+  const m=F(nx*nz),v=F(m.length),bed=F(nx),sea=F(l.nx),R=F(l.values.length),Z=l.nz;
+  for(let x=0;x<l.nx;x++){
+   const a=x*Z;let j=0;while(j<Z-1&&l.vsValues[a+j]<1)j++;
+   sea[x]=j===Z-1?0:j*l.dz;
+   for(let z=1;z<Z;z++){const p=l.values[a+z-1]*l.rhoValues[a+z-1],q=l.values[a+z]*l.rhoValues[a+z];R[a+z]=(q-p)/(q+p)}
+  }
+  const name={e:'epsValues',d:'deltaValues',t:'dipValues'},has=!!l.epsValues,own=has?{e:F(m.length),d:F(m.length),t:F(m.length)}:{};
   for(let x=0;x<nx;x++){
-   const a=Math.round(x*(l.nx-1)/(nx-1))*l.nz;
-   let j=0;while(j<l.nz-1&&l.vsValues[a+j]<1)j++;
-   bed[x]=j===l.nz-1?0:Math.round(j*l.dz/h);
-   let prev=0;
+   const u=Math.min(l.nx-1,x*h/l.dx),i=Math.min(l.nx-2,Math.floor(u)),f=u-i,n=f>.5?i+1:i;
+   bed[x]=Math.round(((1-f)*sea[i]+f*sea[i+1])/h);
+   // Each contrast keeps its depth and its strength. Two points share it.
+   for(const [c,w] of [[i,1-f],[i+1,f]])for(let z=1;z<Z;z++){
+    const r=w*R[c*Z+z];if(!r)continue;
+    const d=z*l.dz/h,j=Math.floor(d),g=d-j;if(j<nz)m[x*nz+j]+=r*(1-g);if(j+1<nz)m[x*nz+j+1]+=r*g;
+   }
    for(let z=0;z<nz;z++){
-    const i=a+Math.round(z*(l.nz-1)/(nz-1)),k=x*nz+z;
-    const imp=l.values[i]*l.rhoValues[i];
-    if(!(imp>0&&Number.isFinite(imp)&&l.values[i]>=300&&l.values[i]<=12000))throw Error('Invalid Vp or density on this line.');
-    if(z)m[k]=(imp-prev)/(imp+prev);
-    prev=imp;v[k]=l.values[i];
+    const k=x*nz+z,d=Math.min(Z-1,Math.floor(z*h/l.dz+.5)),a=i*Z+d;
+    v[k]=1/((1-f)/l.values[a]+f/l.values[a+Z]);
+    for(const s in own)own[s][k]=l[name[s]][n*Z+d];
    }
   }
-  for(let j=0;j<10;j++){
-   const b=v.slice();
-   for(let x=0;x<nx;x++)for(let z=0;z<nz;z++){
-    const k=x*nz+z;
-    v[k]=z<bed[x]?1500:(4*b[k]+b[x?k-nz:k]+b[x<nx-1?k+nz:k]+b[z?k-1:k]+b[z<nz-1?k+1:k])/8;
-   }
-  }
-  return {nx,nz,h,m,v,bed};
+  // The waves travel through smooth rock: about 60 m, in slowness.
+  const again=Math.max(1,Math.round(60/h));
+  for(const a of [v,...Object.values(own)]){const s=a===v;if(s)for(let i=0;i<a.length;i++)a[i]=1/a[i];blur(a,nx,nz,again);if(s)for(let i=0;i<a.length;i++)a[i]=1/a[i]}
+  return {nx,nz,h,m,v,bed,...(has?{eps:own.e,del:own.d,tilt:own.t}:{})};
  }
- function wave(o,dt,G){
-  if(o.wave==='Image'){
-   const {m,v,nz,h}=G,ac=F(Math.min(nz,48));let speed=0;
-   for(let i=0;i<m.length;i++){
-    speed+=v[i];
-    for(let j=0;j<ac.length&&i%nz+j<nz;j++)ac[j]+=m[i]*m[i+j];
-   }
-   const step=2*h*m.length/speed,n=Math.ceil(Math.min(.4,(ac.length-1)*step)/dt),w=F(2*n+1);
-   for(let i=0;i<=n;i++){
-    const t=i*dt/step,j=Math.floor(t),f=t-j;
-    w[n+i]=w[n-i]=((1-f)*(ac[j]||0)+f*(ac[j+1]||0))/(ac[0]||1)*(.5+.5*Math.cos(Math.PI*i/n));
-   }
-   return {n,w};
+ function blur(a,nx,nz,r){
+  const t=F(Math.max(nx,nz));
+  for(let turn=0;turn<2;turn++)for(const [n,lines,s,g] of [[nx,nz,nz,1],[nz,nx,1,nz]])for(let c=0;c<lines;c++){
+   let sum=0;const o=c*g;for(let i=-r;i<=r;i++)sum+=a[o+clamp(i,n-1)*s];
+   for(let i=0;i<n;i++){t[i]=sum/(2*r+1);sum+=a[o+clamp(i+r+1,n-1)*s]-a[o+clamp(i-r,n-1)*s]}
+   for(let i=0;i<n;i++)a[o+i*s]=t[i];
   }
-  const f=o.f,T=o.wave==='Klauder'?o.sweep:1.5/f,n=Math.ceil(T/dt),w=F(2*n+1);
-  const sinc=x=>x?Math.sin(Math.PI*x)/(Math.PI*x):1;
+ }
+ // Zero-phase wavelet, one at its middle sample.
+ function wave(o,dt,G){
+  const f=o.f,T=o.wave==='Klauder'?o.sweep:o.wave==='Ricker'?1.5/f:3/f,n=Math.ceil(T/dt),w=F(2*n+1);
+  const sinc=x=>x?Math.sin(Math.PI*x)/(Math.PI*x):1,r=(t,a,b)=>(b*b*sinc(b*t)**2-a*a*sinc(a*t)**2)/(b-a),band=t=>(r(t,f,1.25*f)-r(t,.15*f,.3*f))*Math.cos(Math.PI*t/(2*T))**2;
+  let ac=null,step=0;
+  if(o.wave==='Image'){
+   const {m,v,nz,h}=G;ac=F(Math.min(nz,Math.ceil(600/h)));let speed=0;
+   for(let i=0;i<m.length;i++){speed+=v[i];if(m[i])for(let j=0;j<ac.length&&i%nz+j<nz;j++)ac[j]+=m[i]*m[i+j]}
+   step=2*h*m.length/speed;if(!ac[0])throw Error('The image holds no contrast.');
+  }
   for(let i=-n;i<=n;i++){
-   const t=i*dt,u=Math.PI*f*t,r=(a,b)=>(b*b*sinc(b*t)**2-a*a*sinc(a*t)**2)/(b-a);
-   w[n+i]=o.wave==='Ricker'?(1-2*u*u)*Math.exp(-u*u):o.wave==='Ormsby'?r(f,1.25*f)-r(.15*f,.3*f):
-    Math.cos(2*Math.PI*.6*f*t)*sinc(.8*f*t*(1-Math.abs(t)/T))*Math.max(0,1-Math.abs(t)/T);
+   const t=i*dt,u=Math.PI*f*t;let s;
+   if(ac){s=band(t);for(let j=1;j<ac.length;j++)s+=ac[j]/ac[0]*(1-j/ac.length)*((Math.abs(t-j*step)<T?band(t-j*step):0)+(Math.abs(t+j*step)<T?band(t+j*step):0))}
+   else s=o.wave==='Ricker'?(1-2*u*u)*Math.exp(-u*u):o.wave==='Ormsby'?band(t):Math.cos(2*Math.PI*.6*f*t)*sinc(.8*f*t*(1-Math.abs(t)/T))*Math.max(0,1-Math.abs(t)/T);
+   w[n+i]=s;
   }
   const peak=w[n];for(let i=0;i<w.length;i++)w[i]/=peak;
   return {w,n};
  }
+ // Spectrum of a zero-phase wavelet without its lowest part, which would stay in anisotropic rock as a slow drift, and back with a real gain and a phase of turn·90°.
+ const BINS=420,freqs=o=>{const high=1.6*top(o);const l=Array.from({length:BINS},(_,i)=>(i+.5)*high/BINS);l.mid=o.wave==='Ricker'?o.f:.5*o.f;return l};
+ function spectrum({w,n},dt,fs){return fs.map(f=>{let s=w[n];for(let i=1;i<=n;i++)s+=2*w[n+i]*Math.cos(2*Math.PI*f*i*dt);return Math.max(0,s*dt)*(1-Math.exp(-((f/(.22*fs.mid))**4)))})}
+ function signal(a,fs,dt,n,turn=0){
+  const w=F(2*n+1),df=2*(fs[1]-fs[0]),p=turn*Math.PI/2;
+  for(let i=-n;i<=n;i++){let s=0;for(let k=0;k<fs.length;k++)if(a[k])s+=a[k]*Math.cos(2*Math.PI*fs[k]*i*dt+p);w[n+i]=s*df*(i===0?1:Math.cos(Math.PI*i/(2*n+2))**2)}
+  return {w,n};
+ }
+ // The source that gives the chosen wavelet, at zero phase and with the sign of the contrast, in a gather.
+ // For imaging, the gathers and the source are brought to the square root of it, so that the image holds the wavelet once.
+ const whole=(w,o)=>Math.max(...w)*.015;
+ function source(o,dt,G,imaging){
+  const fs=freqs(o),W=spectrum(wave(o,dt,G),dt,fs),q=imaging?shape(W,fs,o):null,n=Math.ceil((o.wave==='Klauder'?Math.max(o.sweep,5/fs.mid):5/fs.mid)/dt);
+  return signal(W.map((v,k)=>v*(q?q[k]:1)/Math.sqrt(2*Math.PI*fs[k])),fs,dt,n,-.5);
+ }
+ function shape(W,fs,o){const e=whole(W,o),b=fs.map((f,k)=>Math.sqrt(W[k]*f**POWER)/(W[k]+e)),p=Math.max(...b);return b.map(v=>v/p)}
+ const POWER=0;
+ // Gathers as the imaging sees them.
+ function prepare(g,o,rows){
+  const dt=.001*o.dt,all=freqs(o),fs=Object.assign(all.filter(f=>f<.5/dt),{mid:all.mid}),W=spectrum(wave(o,Math.min(dt,.0005),sig(g)),Math.min(dt,.0005),fs),n=Math.ceil(.6/dt),{w}=signal(shape(W,fs,o),fs,dt,n);
+  return rows.map(r=>{const out=F(r.data.length);for(let a=0;a<out.length;a+=r.ns)for(let t=0;t<r.ns;t++){const v=r.data[a+t];if(v)for(let j=Math.max(0,t-n);j<=Math.min(r.ns-1,t+n);j++)out[a+j]+=v*w[n+j-t]*dt}return {...r,data:out}});
+ }
+ const sig=g=>g.signature?{...g,m:g.signature}:g;
  function geometry(g,o){
   const {nx,h,bed}=g,rows=[];
   if(o.step<h*.99)throw Error('Shot spacing must be at least '+Math.ceil(h)+' m for this grid.');
@@ -71,158 +111,154 @@ function solver(){
   }
   return rows;
  }
- function run(g,o,records,notify=()=>{},predict=false,illum=null){
-  const {nx,nz,h,v,m,bed}=g,back=!!records,rows=geometry(g,o);
-  if(o.wave!=='Image'&&o.f*o.dt>=400)throw Error('Reduce the output interval or F3.');
-  if(o.wave!=='Image'&&o.f*h>Math.min(...v)/3)throw Error('F3 is too high for this grid. Reduce F3.');
-  const iso=o.mode==='ISO',e=iso?0:o.eps,d=iso?0:o.del;
-  if(d>e||d<0)throw Error('This solver requires 0 ≤ δ ≤ ε.');
-  const a=1+2*e,b=Math.sqrt(1+2*d),angle=o.mode==='TTI'?o.dip*Math.PI/180:0,
-   sx=Math.sin(angle)*Math.cos(o.azi*Math.PI/180),sz=Math.cos(angle),xx=sx*sx,zz=sz*sz,xz=.5*sx*sz;
-  const pad=16,mirror=o.field==='Downgoing',top=pad+(mirror?Math.max(...bed):0),
-   H=nz+top+pad,W=nx+2*pad,N=H*W,idx=(x,z)=>(x+pad)*H+top+z,
-   scale=(back||predict)?o.velocity/100:1,vmax=Math.max(...v,1500)*scale,
-   stride=Math.max(1,Math.ceil(o.dt*.001*vmax*Math.sqrt(a)/(h*.38))),dt=.001*o.dt/stride,
-   ns=Math.floor(o.time*1000/o.dt)+1,{w,n}=wave(o,dt,g.signature?{...g,m:g.signature}:g),steps=n+(ns-1)*stride+1;
-  if(steps>24000||N*steps*rows.length>3e9||N>250000)throw Error('Reduce duration or node count for this browser run.');
-  const damp=F(N),c=F(N),A=F(N),B=F(N),X=F(N),Z=F(N),M=F(N);
-  for(let x=0;x<W;x++)for(let z=0;z<H;z++){
-   const k=x*H+z,i=clamp(x-pad,nx-1),j=clamp(z-top,nz-1),water=z<top+bed[i];
-   c[k]=(((water?1500:v[i*nz+j])*scale*dt/h)**2);
-   damp[k]=Math.exp(-.045*Math.max(0,pad-Math.min(x,W-1-x,z,H-1-z))**2);
-   A[k]=water?1:a;B[k]=water?1:b;X[k]=water?0:xx;Z[k]=water?1:zz;M[k]=water?0:xz;
+ // What one node needs: a window of the line with absorbing edges, the steps, and the rock on that window.
+ function plan(g,o,row,imaging){
+  const {nx,nz,h,v,bed}=g,hi=top(o);
+  if(hi*o.dt>=400)throw Error('Reduce the output interval or F3.');
+  let slow=1e9,fast=1500;for(const q of v){if(q<slow)slow=q;if(q>fast)fast=q}
+  if(hi*h*2.2>slow)throw Error('F3 is too high for this grid. Reduce F3.');
+  const iso=o.mode==='ISO',scale=imaging?o.velocity/100:1,from=o.rock==='Model';let most=0;
+  if(!iso){
+   if(from&&!g.eps)throw Error('This model brings no anisotropy. Type epsilon and delta instead.');
+   if(from)for(let i=0;i<g.eps.length;i++)most=Math.max(most,g.eps[i],g.del[i]);
+   else{if(o.del>o.eps||o.del<=-.5)throw Error('This solver requires −0.5 < δ ≤ ε.');most=o.eps}
   }
-  const state=()=>({p:F(N),q:F(N),u:F(N),r:F(N)}),L=F(N),R=F(N);
-  // Spatial increment C diag(D_perp,D_axis). Transpose scatters each
-  // stencil with its own coefficients, including at the water interface.
-  function step(s,adj){
-   const {p,q,u,r}=s;
-   if(adj){L.fill(0);R.fill(0)}
-   for(let x=1;x<W-1;x++)for(let k=x*H+1,end=k+H-2;k<end;k++){
-    const h1=k-H,h2=k+H;
-    if(adj){
-     const t=c[k]*damp[k],l=t*(A[k]*p[k]+B[k]*q[k]),y=t*(B[k]*p[k]+q[k]);
-     const f=(1-X[k])*l,g1=(1-Z[k])*l,j=-M[k]*l;
-     L[k]-=2*(f+g1);L[h1]+=f;L[h2]+=f;L[k-1]+=g1;L[k+1]+=g1;
-     L[h2+1]+=j;L[h1-1]+=j;L[h2-1]-=j;L[h1+1]-=j;
-     const f2=X[k]*y,g2=Z[k]*y,j2=M[k]*y;
-     R[k]-=2*(f2+g2);R[h1]+=f2;R[h2]+=f2;R[k-1]+=g2;R[k+1]+=g2;
-     R[h2+1]+=j2;R[h1-1]+=j2;R[h2-1]-=j2;R[h1+1]-=j2;
-    }else{
-     const l=(1-X[k])*(p[h1]+p[h2]-2*p[k])+(1-Z[k])*(p[k-1]+p[k+1]-2*p[k])-M[k]*(p[h2+1]+p[h1-1]-p[h2-1]-p[h1+1]),
-      y=X[k]*(q[h1]+q[h2]-2*q[k])+Z[k]*(q[k-1]+q[k+1]-2*q[k])+M[k]*(q[h2+1]+q[h1-1]-q[h2-1]-q[h1+1]);
-     L[k]=c[k]*(A[k]*l+B[k]*y);R[k]=c[k]*(B[k]*l+y);
-    }
-   }
-   for(let x=1;x<W-1;x++)for(let k=x*H+1,end=k+H-2;k<end;k++){
-    const t=damp[k];
-    u[k]=t*(2*p[k]-t*u[k])+(adj?1:t)*L[k];
-    r[k]=t*(2*q[k]-t*r[k])+(adj?1:t)*R[k];
-   }
-   s.p=u;s.q=r;s.u=p;s.r=q;
-  }
-  const image=F(m.length),out=[],sign=mirror?-1:1,loc=Int32Array.from(m,(_,k)=>idx(Math.floor(k/nz),k%nz));
-  for(let node=0;node<rows.length;node++){
-   const row=rows[node],src=idx(row.x,sign*row.z),rec=row.sx.map(x=>idx(x,Math.round(o.source/h))),
-    data=back?records[node].data:F(ns*rec.length),s=state(),incident=state();
-   if(Math.round(o.source/h)>=nz)throw Error('Source lies below model.');
-   function light(t,field,offset){
-    step(incident,false);
-    if(t<w.length){incident.p[src]+=sign*w[t];incident.q[src]+=sign*w[t]}
-    for(let i=0;i<m.length;i++){const k=loc[i];field[offset+i]=.5*(L[k]+R[k])}
-   }
-   const frame=F(m.length),block=Math.ceil(Math.sqrt(4*N*steps/m.length)),check=[],chunk=back?F(block*m.length):null;
-   if(back&&4*(4*N*Math.ceil(steps/block)+chunk.length)>290e6)throw Error('Reduce time or sweep duration for checkpoint memory.');
-   for(let t=0;t<steps;t++){
-    if(back&&t%block===0)check.push([incident.p.slice(),incident.q.slice(),incident.u.slice(),incident.r.slice()]);
-    light(t,frame,0);
-    if(illum)for(let i=0;i<m.length;i++)illum[i]+=frame[i]*frame[i];
-    if(!back){
-     step(s,false);
-     for(let i=0;i<m.length;i++){const k=loc[i],f=m[i]*frame[i];s.p[k]+=f;s.q[k]+=f}
-     if(t>=n&&(t-n)%stride===0)for(let j=0;j<rec.length;j++)data[j*ns+(t-n)/stride]=.5*(s.p[rec[j]]+s.q[rec[j]]);
-    }
-    if(t%40===0)notify((node+t/steps*(back?.33:1))/rows.length);
-   }
-   if(back)while(check.length){
-    [incident.p,incident.q,incident.u,incident.r]=check.pop();
-    const first=check.length*block,last=Math.min(steps,first+block);
-    for(let t=first;t<last;t++)light(t,chunk,(t-first)*m.length);
-    for(let t=last-1;t>=first;t--){
-     if(t>=n&&(t-n)%stride===0)for(let j=0;j<rec.length;j++){
-      const r=.5*data[j*ns+(t-n)/stride];s.p[rec[j]]+=r;s.q[rec[j]]+=r;
-     }
-     const off=(t-first)*m.length;
-     for(let i=0;i<m.length;i++){const k=loc[i];image[i]+=chunk[off+i]*(s.p[k]+s.q[k])}
-     step(s,true);
-    }
-    notify((node+1-.67*first/steps)/rows.length);
-   }
-   out.push({...row,data,ns});
-   if(!back&&data.some(x=>!Number.isFinite(x)))throw Error('Unstable wavefield. Lower anisotropy.');
-  }
-  if(back&&image.some(x=>!Number.isFinite(x)))throw Error('Unstable image.');
-  return back?image:out;
+  const edge=36,pad=edge+8,mirror=o.field==='Downgoing',reach=Math.max(1200,.35*o.offset)/h;
+  const x0=Math.max(0,Math.floor(Math.min(row.x,row.sx[0])-reach)),x1=Math.min(nx-1,Math.ceil(Math.max(row.x,row.sx.at(-1))+reach)),wide=x1-x0+1;
+  let deep=0;for(let x=x0;x<=x1;x++)deep=Math.max(deep,bed[x]);
+  const up=pad+(mirror?row.z+4:0),H=nz+up+pad,W=wide+2*pad,N=W*H;
+  const stride=Math.max(1,Math.ceil(.001*o.dt*fast*scale*Math.sqrt(1+2*most)/(h*.5))),dt=.001*o.dt/stride,ns=Math.floor(o.time*1000/o.dt+1e-9)+1;
+  const {w,n}=source(o,dt,sig(g),imaging),steps=n+(ns-1)*stride+1;
+  return {g,o,row,iso,scale,from,edge,pad,mirror,x0,wide,up,H,W,N,stride,dt,ns,w,n,steps,cells:wide*nz,tilted:o.mode==='TTI'};
  }
-  // CGLS on the discrete Born pair. Only the scattering weights vary.
- // Keep the source (including an image-derived wavelet) fixed for all passes.
- const dot=(x,y)=>{let r=0;for(let i=0;i<x.length;i++)r+=x[i]*y[i];return r};
- const power=r=>r.reduce((s,t)=>s+dot(t.data,t.data),0);
- function migrate(g,o,data,notify=()=>{}){
+ function memory(p,back){
+  const fields=(p.iso?2:4),area=p.N*4,part=p.cells*4,fixed=area*(2*fields+2+(p.iso?0:p.tilted?5:2))+part*4+(p.tilted?128*p.H*4:0);
+  return {fields,area,part,fixed};
+ }
+ function setup(p,back){
+  const {g,o,N,H,W,x0,wide,up,pad,edge,row,scale,dt,iso,from}=p,{nz,h,v,bed}=g,need=memory(p,back);
+  // Keep the wave of the source in pieces and make it again from saved states on the way back.
+  const room=Math.max(24*need.part,back?180e6:0),piece=back?Math.min(p.steps,Math.max(8,Math.floor(.6*room/need.part))):1,slots=back?Math.max(2,Math.floor(.4*room/(need.fields*need.area))):0;
+  const start=65536,total=start+need.fixed+(back?piece*need.part+slots*need.fields*need.area:0)+16*(piece+slots*4)+4096,mem=new WebAssembly.Memory({initial:Math.ceil(total/65536)+1});
+  code=code||new WebAssembly.Module(bytes);const K=new WebAssembly.Instance(code,{env:{memory:mem}}).exports;let next=start;
+  const A=n=>{const a=new Float32Array(mem.buffer,next,n);next+=4*Math.ceil(n/4)*4;return a};
+  const d=A(N),e=A(N),E=iso?null:A(N),G=iso?null:A(N),[ax,az,mx]=p.tilted?[A(N),A(N),A(N)]:[],ring=p.tilted?A(128*H):null;
+  const tip=p.tilted&&!from?Math.atan(Math.tan(o.dip*Math.PI/180)*Math.cos(o.azi*Math.PI/180)):0,ang=p.tilted?F(N):null;
+  for(let x=0;x<W;x++)for(let z=0;z<H;z++){
+   const k=x*H+z,i=x0+clamp(x-pad,wide-1),y=z-up,j=clamp(y,nz-1),q=i*nz+j,wet=y<bed[i],c=((y<0&&bed[i]?1500:v[q])*scale*dt/h)**2;
+   const out=Math.max(0,pad-Math.min(x,W-1-x,z,H-1-z))/edge;
+   d[k]=Math.exp(-.11*out*out*out*Math.min(1,36/edge));e[k]=c*d[k];
+   if(iso)continue;
+   // Water is isotropic. Below it ε approaches δ over 150 m, which keeps the node and the shots free of false shear waves.
+   let a=wet?0:from?Math.max(g.eps[q],g.del[q]):o.eps,b=wet?0:from?g.del[q]:o.del;const s=Math.min(1,Math.max(0,(y-bed[i])*h/FADE));a=b+(a-b)*s*s*(3-2*s);
+   E[k]=1+2*a;G[k]=Math.sqrt(1+2*b);if(ang)ang[k]=wet?0:(from?g.tilt[q]:tip)*(1-Math.min(1,out));
+  }
+  if(ang)for(let k=0;k<N;k++){const a=ang[k],b=k+H<N?ang[k+H]:a,c=k+1<N?ang[k+1]:a;ax[k]=(Math.cos(a)**2+Math.cos(b)**2)/2;az[k]=(Math.cos(a)**2+Math.cos(c)**2)/2;mx[k]=Math.sin(a)*Math.cos(a)}
+  const state=()=>({a:Array.from({length:need.fields},()=>A(N)),t:0});
+  function step(s){const [p0,q0,u,r]=iso?[s.a[0],null,s.a[1]]:s.a,b=a=>a.byteOffset;
+   if(iso){K.iso(W,H,b(p0),b(u),b(d),b(e));s.a=[u,p0]}
+   else{if(p.tilted)K.tti(W,H,...[p0,q0,u,r,d,e,E,G,ax,az,mx,ring].map(b));else K.vti(W,H,...[p0,q0,u,r,d,e,E,G].map(b));s.a=[u,r,p0,q0]}}
+  const P=s=>s.a[0].byteOffset,Q=s=>s.a[iso?0:1].byteOffset,at=pad*H+up,cell=(x,z)=>(x-x0+pad)*H+up+z;
+  // A pressure put into both stresses, with the stiffness of the rock.
+  const put=(s,k,a)=>{s.a[0][k]+=a*(iso?1:(E[k]+G[k])/2);if(!iso)s.a[1][k]+=a*(G[k]+1)/2},get=(s,k)=>iso?s.a[0][k]:.5*(s.a[0][k]+s.a[1][k]);
+  const src=cell(row.x,p.mirror?-row.z:row.z),deepest=Math.round(o.source/h);if(deepest>=nz)throw Error('Source lies below model.');const rec=row.sx.map(x=>cell(x,deepest)),sign=p.mirror?-1:1;
+  const light=s=>{const t=s.t++;step(s);if(t<p.w.length)put(s,src,sign*p.w[t])};
+  // Contrasts close to the node or the shots are left out: there a contrast is not a reflector. So is the water, half a wave above its floor.
+  // Vp turns the reflectivity into a scatterer: the longer the wave in the rock, the more of it one reflector returns.
+  const guard=F(p.cells);for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const a=Math.hypot(i+x0-row.x,j-(p.mirror?-row.z:row.z))*h/NEAR,b=(j-deepest)*h/NEAR,f=s=>{s=clamp(s,1);return s*s*(3-2*s)};const sea=(j-bed[i+x0])*h*top(o)/1500+2.5;guard[i*nz+j]=f(a)*(o.field==='Surface'||bed[i+x0]*h<NEAR?f(b):1)*(bed[i+x0]?f(sea):1)*f((Math.min(i,wide-1-i)-4)/16)*(j>nz-5?0:1)*v[(i+x0)*nz+j]/1500}
+  return {K,A,d,e,E,G,state,step,P,Q,at,rec,put,get,light,guard,piece,slots,need};
+ }
+ const curve=(a,nx,nz)=>{const c=[-205/72,8/5,-1/5,8/315,-1/560],b=F(a.length);
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=i*nz+j;let s=2*c[0]*a[k];for(let n=1;n<5;n++)s+=c[n]*((i>=n?a[k-n*nz]:0)+(i<nx-n?a[k+n*nz]:0)+(j>=n?a[k-n]:0)+(j<nz-n?a[k+n]:0));b[k]=.5*s}return b};
+ // One node. The contrast scatters as a change of impedance: strong back, nothing ahead. That equals half the curvature of the
+ // contrast times the field of the source, so image() below is the exact transpose of it.
+ function shoot(g,o,row,m,notify,imaging){
+  const p=plan(g,o,row,imaging),s=setup(p,false),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),M=s.A(p.cells),f=s.A(p.cells),data=F(ns*row.sx.length);
+  const part=F(p.cells);for(let i=0;i<part.length;i++)part[i]=m[p.x0*nz+i]*s.guard[i];M.set(curve(part,wide,nz));
+  const dip=p.iso?null:[s.A(p.cells),s.A(p.cells)];
+  for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const k=s.at+i*H+j,o=i*nz+j,e=s.e[k]*M[o];if(dip){dip[0][o]=e*(s.E[k]+s.G[k])/2;dip[1][o]=e*(s.G[k]+1)/2}else M[o]=e}
+  for(let t=0;t<steps;t++){
+   if(t>=n&&(t-n)%stride===0)for(let j=0;j<s.rec.length;j++)data[j*ns+(t-n)/stride]=s.get(b,s.rec[j]);
+   if(t===steps-1)break;
+   K.keep(wide,nz,H,s.at,s.P(a),s.Q(a),f.byteOffset);s.light(a);s.step(b);
+   if(dip)for(let c=0;c<2;c++)K.scatter(wide,nz,H,s.at,f.byteOffset,dip[c].byteOffset,b.a[c].byteOffset);else K.scatter(wide,nz,H,s.at,f.byteOffset,M.byteOffset,b.a[0].byteOffset);
+   if(t%40===0)notify(t/steps);
+  }
+  for(const x of data)if(!Number.isFinite(x))throw Error('Unstable wavefield. Lower anisotropy.');
+  return {...row,data,ns};
+ }
+ function migrateNode(g,o,row,data,notify){
+  const p=plan(g,o,row,true),s=setup(p,true),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),S=s.A(p.cells),L=s.A(p.cells),shelf=Array.from({length:s.piece},()=>s.A(p.cells)),saved=Array.from({length:s.slots},()=>Array.from({length:s.need.fields},()=>s.A(p.N)));
+  let done=0,all=3*steps;const tell=()=>{if(++done%40===0)notify(Math.min(.99,done/all))};
+  const receive=t=>{if(t>=n&&(t-n)%stride===0)for(let j=0;j<s.rec.length;j++){const k=s.rec[j];s.put(b,k,s.e[k]*data[j*ns+(t-n)/stride])}};
+  const keep=(i)=>({i,t:a.t,parts:a.a.map((q,c)=>(saved[i][c].set(q),saved[i][c]))}),load=c=>{a.a.forEach((q,i)=>q.set(c.parts[i]));a.t=c.t};
+  // States from..to-1 in reverse, starting from the saved state c at "from".
+  function back(c,to,free){
+   const from=c.t;if(a.t!==from)load(c);
+   if(to-from<=s.piece){
+    for(let t=from;t<to;t++){K.keep(wide,nz,H,s.at,s.P(a),s.Q(a),shelf[t-from].byteOffset);s.light(a);tell()}
+    for(let t=to-1;t>=from;t--){K.image(wide,nz,H,s.at,shelf[t-from].byteOffset,s.P(b),s.Q(b),S.byteOffset,L.byteOffset);s.step(b);receive(t);tell()}
+    return;
+   }
+   // Divide what is left among the free places, in whole pieces.
+   const use=Math.min(free.length,Math.ceil((to-from)/s.piece)-1)||0;if(!use)throw Error('Reduce time or frequency: not enough memory.');
+   const pieces=Math.ceil((to-from)/s.piece),each=Math.ceil(pieces/(use+1))*s.piece,list=[c];
+   for(let k=1;k<=use&&from+k*each<to;k++){while(a.t<from+k*each){s.light(a);tell()}list.push(keep(free[k-1]))}
+   let end=to,rest=free.slice(list.length-1);while(list.length){const q=list.pop();back(q,end,rest);end=q.t;if(q.i!==c.i)rest=[...rest,q.i]}
+  }
+  receive(steps-1);const first=keep(0);back(first,steps-1,Array.from({length:s.slots-1},(_,i)=>i+1));
+  const near=curve(S,wide,nz),image=F(g.m.length),lit=F(g.m.length);for(let i=0;i<near.length;i++){image[p.x0*nz+i]=near[i]*s.guard[i];lit[p.x0*nz+i]=L[i]}
+  for(const x of near)if(!Number.isFinite(x))throw Error('Unstable image.');
+  return {image,lit};
+ }
+ // One node is one job, so that several workers can share the nodes.
+ const job=(g,o,t,notify)=>t.back?migrateNode(g,o,t.row,t.row.data,notify):shoot(g,o,t.row,t.m||g.m,notify,t.imaging);
+ // Each job in turn. The window gives a runner that uses several workers.
+ const serial=async(g,o,jobs,notify)=>jobs.map((t,i)=>job(g,o,t,v=>notify((i+v)/jobs.length)));
+ const run=(g,o,records,notify=()=>{},predict=false)=>{const rows=records||geometry(g,o),out=rows.map((row,i)=>job(g,o,{back:!!records,row,imaging:predict},v=>notify((i+v)/rows.length)));return records?out.reduce((s,r)=>(s.forEach((_,i)=>s[i]+=r.image[i]),s),F(g.m.length)):out};
+ const dot=(x,y)=>{let r=0;for(let i=0;i<x.length;i++)r+=x[i]*y[i];return r},power=r=>r.reduce((s,t)=>s+dot(t.data,t.data),0);
+ const sum=list=>{const a=F(list[0].length);for(const b of list)for(let i=0;i<a.length;i++)a[i]+=b[i];return a};
+ // Migration, or CGLS on the discrete Born pair. Only the contrast varies, the source stays.
+ async function migrate(g,o,data,notify=()=>{},runner=serial){
   const it=o.method==='LSRTM'?o.iterations:0;
-  if(!Number.isInteger(it)||it<0||it>12)throw Error('Use 1 to 12 iterations.');
-  const energy=power(data);
-  if(!energy)throw Error('No energy in these gathers. Increase trace length or change the selection.');
-  const pass=(k,label)=>p=>notify((k+p)/Math.max(1,2*it),label);
-  const illum=it&&o.balance==='On'?new Float64Array(g.m.length):null;
-  const first=run(g,o,data,pass(0,'Adjoint imaging'),false,illum);
-  // Restrict the unknowns to the picked rectangle, never to the true
-  // nonzero samples. Use the same diagonal transform at every iteration.
-  const bounds=o.region==='Selection'?g.bounds:null;
-  const high=illum?Math.max(...illum):0;
-  const weights=first.map((_,i)=>{
-   const x=Math.floor(i/g.nz),z=i%g.nz;
-   if(bounds&&(x<bounds[0]||z<bounds[1]||x>bounds[2]||z>bounds[3]))return 0;
-   return high?Math.sqrt(high/(illum[i]+.0025*high)):1;
-  });
-  const apply=a=>a.map((v,i)=>v*weights[i]);
-  if(!it)return {image:apply(first)};
-  const x=F(first.length),p=apply(first),residual=data.map(r=>({...r,data:r.data.slice()}));
-  let gamma=dot(first,p);
-  const history=[1];
+  if(!Number.isInteger(it)||it<0||it>20)throw Error('Use 1 to 20 iterations.');
+  if(!power(data))throw Error('No energy in these gathers. Increase trace length or change the selection.');
+  const seen=prepare(g,o,data),energy=power(seen),turns=2*Math.max(.5,it);let k=0;
+  const all=async(rows,back,m,label)=>{const at=k++,r=await runner(g,o,rows.map(row=>({back,row,m,imaging:true})),v=>notify((at+v)/turns,label));return r};
+  const bounds=o.region==='Selection'?g.bounds:null,outside=i=>{const x=Math.floor(i/g.nz),z=i%g.nz;return bounds&&(x<bounds[0]||z<bounds[1]||x>bounds[2]||z>bounds[3])};
+  const parts=await all(seen,true,null,it?'Migrating the gathers':'Migrating'),lit=sum(parts.map(p=>p.lit)),balance=o.balance!=='Off';
+  // The light of the source grows weak with depth and beside the nodes. Migration divides by it, the inversion by its root on either side.
+  const even=(l,power)=>{const w=F(l.length);let high=0;const s=l.slice();blur(s,g.nx,g.nz,Math.max(1,Math.round(150/g.h)));for(const v of s)if(v>high)high=v;for(let i=0;i<w.length;i++)w[i]=outside(i)?0:balance?(high/(s[i]+.002*high))**power:1;return w};
+  const times=(a,w)=>a.map((v,i)=>v*w[i]),nodes=parts.map(p=>times(p.image,even(p.lit,1))),first=times(sum(parts.map(p=>p.image)),even(lit,1));
+  if(!it)return {image:first,nodes};
+  const w=even(lit,1),b=parts.map(p=>p.image),x=F(first.length);let gradient=sum(b),p=times(gradient,w),gamma=dot(gradient,p);const residual=seen.map(r=>({...r,data:r.data.slice()})),history=[1];
   for(let j=0;j<it&&gamma>0;j++){
-   const name='LSRTM '+(j+1)+' / '+it;
-   const q=run({...g,m:p,signature:g.signature||g.m},o,null,pass(2*j+1,name+' · predicting gathers'),true);
-   const denominator=power(q);
-   if(!(denominator>0))break;
-   const alpha=gamma/denominator;
-   for(let i=0;i<x.length;i++)x[i]+=alpha*p[i];
-   residual.forEach((r,k)=>{
-    const a=r.data,b=q[k].data;
-    for(let i=0;i<a.length;i++)a[i]-=alpha*b[i];
-   });
+   const name='Iteration '+(j+1)+' of '+it,q=await all(seen,false,p,name+', modeling');
+   const size=power(q);if(!(size>0))break;
+   const a=gamma/size;for(let i=0;i<x.length;i++)x[i]+=a*p[i];
+   residual.forEach((r,n)=>{const d=r.data,e=q[n].data;for(let i=0;i<d.length;i++)d[i]-=a*e[i]});
    const misfit=Math.sqrt(power(residual)/energy);
-   if(!Number.isFinite(misfit)||misfit>history.at(-1)+1e-5)throw Error('Solver lost precision. Reduce the iteration count.');
-   history.push(misfit);
-   if(j+1===it||misfit<1e-5)break;
-   const gradient=run(g,o,residual,pass(2*j+2,name+' · migrating residual'));
-   const z=apply(gradient),next=dot(gradient,z),beta=next/gamma;
-   for(let i=0;i<x.length;i++)p[i]=z[i]+beta*p[i];
-   gamma=next;
+   if(!Number.isFinite(misfit)||misfit>history.at(-1)+1e-4)throw Error('The inversion lost precision. Use fewer iterations.');
+   history.push(misfit);if(j+1===it||misfit<1e-5)break;
+   gradient=sum((await all(residual,true,null,name+', migrating what is left')).map(v=>v.image));
+   const z=times(gradient,w),now=dot(gradient,z),beta=now/gamma;for(let i=0;i<x.length;i++)p[i]=z[i]+beta*p[i];gamma=now;
   }
   if(history.length===1)throw Error('No recoverable energy in this model.');
-  return {image:x,first,residual,history};
+  return {image:x,first,nodes,residual,seen,history};
  }
- function model(g,o,tick=()=>{}){
-  if(!g.bounds||o.event!=='Subtract')return {rows:run(g,o,null,tick)};
-  // Both forward runs share the original image-derived source and Vp.
-  const rows=run(g,o,null,p=>tick(.5*p,'Selected event'));
-  const full=run({...g,m:g.signature},o,null,p=>tick(.5+.5*p,'Full image'));
-  const clean=full.map((r,j)=>({...r,data:r.data.map((v,k)=>v-rows[j].data[k])}));
-  return {rows,full,clean};
+ async function model(g,o,tick=()=>{},runner=serial){
+  const rows=geometry(g,o),pair=g.bounds&&o.event==='Subtract',jobs=rows.map(row=>({row}));if(pair)jobs.push(...rows.map(row=>({row,m:g.signature})));
+  const out=await runner(g,o,jobs,tick);if(!pair)return {rows:out};
+  // Both runs share the source and Vp of the whole image.
+  const near=out.slice(0,rows.length),full=out.slice(rows.length);return {rows:near,full,clean:full.map((r,j)=>({...r,data:r.data.map((v,k)=>v-near[j].data[k])}))};
  }
- return {grid,run,geometry,wave,migrate,model};
-
+ // The contrasts as the chosen wavelet shows them, in depth, for comparison.
+ function seen(g,o,m=g.m){
+  const dt=.0005,{w,n}=wave(o,dt,sig(g)),out=F(m.length),{nz,h,v}=g;
+  for(let k=0;k<m.length;k++)if(m[k]){const s=2*h/v[k]/dt,z=k%nz,r=Math.floor(n/s);for(let j=Math.max(-r,-z);j<=Math.min(r,nz-1-z);j++)out[k+j]+=m[k]*w[n+Math.round(j*s)]}
+  return out;
+ }
+ return {grid,run,geometry,wave,migrate,model,job,seen,plan,memory,spacing,top,prepare};
 }
 function segy(rows,o,g,residual=false,kind=""){
  const ns=rows[0].ns,len=240+4*ns,total=rows.reduce((n,r)=>n+r.sx.length,0);
@@ -230,7 +266,7 @@ function segy(rows,o,g,residual=false,kind=""){
  u.fill(32,0,3200);
  [(residual?'LSRTM RESIDUAL / ':'SEISMODEL STUDIO / ')+'2D ACOUSTIC BORN '+o.mode+' / '+o.field,
   'FIELD RECORD = NODE. OFFSET = SX - RX. LOCAL METRES. RELATIVE AMPLITUDE.',
-  'X GRID '+g.h.toFixed(3)+' M. SOURCE WAVELET '+o.wave+(o.wave==='Image'?'':' F3 '+o.f+' HZ'),
+  'X GRID '+g.h.toFixed(3)+' M. SOURCE WAVELET '+o.wave+' F3 '+o.f+' HZ',
   'Y IS ZERO IN LINE COORDINATES. ELEVATIONS POSITIVE UP.',kind].forEach((s,i)=>u.set(new TextEncoder().encode('C0'+(i+1)+' '+s),80*i));
  const h=(i,x)=>view.setUint16(i,x),w=(i,x)=>view.setInt32(i,Math.round(x));
  h(3216,o.dt*1000);h(3220,ns);h(3224,5);h(3254,1);h(3500,256);h(3502,1);
@@ -239,7 +275,7 @@ function segy(rows,o,g,residual=false,kind=""){
   const k=3600+i*len;++i;
   w(k,i);w(k+4,i);w(k+8,n+1);w(k+12,j+1);w(k+16,x+1);h(k+28,1);
   w(k+36,(x-r.x)*g.h);w(k+40,-r.z*g.h);w(k+48,Math.round(o.source/g.h)*g.h);
-  w(k+64,r.z*g.h);h(k+68,1);h(k+70,1);w(k+72,x*g.h);w(k+80,r.x*g.h);h(k+88,1);
+  w(k+64,r.z*g.h);h(k+68,1);h(k+70,1);w(k+72,(g.x0||0)+x*g.h);w(k+80,(g.x0||0)+r.x*g.h);h(k+88,1);
   h(k+114,ns);h(k+116,o.dt*1000);w(k+196,x+1);
   for(let t=0;t<ns;t++)view.setFloat32(k+240+t*4,r.data[j*ns+t]);
  }));

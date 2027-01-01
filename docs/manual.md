@@ -1,4 +1,4 @@
-# SeisModel Studio 16.10.0
+# SeisModel Studio 16.11.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -189,18 +189,21 @@ A geologist sees beds of centimetres, seismic sees tens of metres. **Waves → O
 
 ### Born modeling
 
-**Waves → Born modeling** turns the depth image of the displayed line into the gathers that would give it, and turns them back into an image.
+**Waves → Born modeling** turns the depth image of a line into the gathers that would give it, and turns them back into an image.
 
-![One event of the image, its gather, and the record without it](v10/born.png)
+![The input image, the migration of five nodes, and their difference](v10/born.png)
 
-1. **Select image.** Drag a rectangle over an event to use it alone. **Full image** goes back to the whole line.
-2. **Demigrate.** Choose the medium (ISO, VTI or TTI), the nodes and shots, and the wavelet. **Without the event** models the whole line and the event with the same source and takes one from the other.
-3. **Remigrate.** One migration, or least squares (LSRTM), which models the image again and migrates what is left over. **Migration Vp** other than 100 % shows what a wrong velocity does.
-4. **Compare images.** The reflectivity, the image and their difference, the gathers with what the image predicts, and the misfit of each iteration.
+1. **Select image.** Choose the **Model**: the one on display, any preset or any earth of the library. Only this window uses it. **From**, **To** and **Down to** take a part of it. Drag a rectangle over an event to use it alone. **Full image** goes back to the whole line. **View** shows the velocity, epsilon, delta and tilt that the waves will meet.
+2. **Demigrate.** Choose the medium (ISO, VTI or TTI), the nodes and shots, and the wavelet. **Anisotropy, From the model** lets epsilon, delta and the tilt follow the rock. **One value** uses the same numbers everywhere. **Without the event** models the whole line and the event with the same source and takes one from the other.
+3. **Remigrate.** One migration, or least squares (LSRTM), which models the image again and migrates what is left over. **Gathers used** takes all nodes or a single one. **Migration Vp** other than 100 % shows what a wrong velocity does.
+4. **Compare images.** The input, the image and their difference. **Node** shows the image of one node, and **Node by node** sets them side by side. After LSRTM there are also the gathers with what the image predicts, and the misfit of each iteration.
 
-- Waves scatter once. There are no multiples, and amplitudes are relative.
+- The grid follows the wavelet and the slowest rock. A higher frequency needs a finer grid and more time. The estimate is shown below the settings.
+- TTI takes several times longer than VTI. Nodes run side by side on the processor's cores.
+- Waves scatter once. There is no direct wave and there are no multiples. Amplitudes are relative. With **Downgoing** the sea surface turns the sign over, as in real records.
+- One node lights only a part of the line. Use more nodes, or a smaller spacing, for a whole image.
 - The first node's gather is kept under **Saved data**. Gathers, the residual and the record without the event go to SEG-Y, the image to CSV.
-- A change of the nodes, shots, wavelet or medium discards the gathers. **Reload the line** reads the model again after a change.
+- A change of the nodes, shots, wavelet or medium discards the gathers. **Read the model again** is needed after a change of the model on display.
 
 ### Which physics matters
 

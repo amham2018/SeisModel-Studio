@@ -31,7 +31,7 @@ async function studioLoadGrid(value){
     }
     return (await gridFiles.get(hash)).slice(+start,+start+Number(length));
 }
-</script><meta charset="utf-8"/><style>@layer design,pro,shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="16.10.0"/><title>SeisModel Studio: seismic modelling in the browser</title><meta name="description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><link rel="canonical" href="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:type" content="website"/><meta property="og:site_name" content="SeisModel Studio"/><meta property="og:title" content="SeisModel Studio: seismic modelling in the browser"/><meta property="og:description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><meta property="og:url" content="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:image" content="https://amham2018.github.io/SeisModel-Studio/docs/social.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Synthetic seismic section beside its earth model"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SeisModel Studio","softwareVersion":"16.10.0","applicationCategory":"Science","operatingSystem":"Any modern browser, Windows","url":"https://amham2018.github.io/SeisModel-Studio/","image":"https://amham2018.github.io/SeisModel-Studio/docs/social.png","description":"Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install.","author":{"@type":"Person","name":"Ameur Hamdane"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>
+</script><meta charset="utf-8"/><style>@layer design,pro,shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="16.11.0"/><title>SeisModel Studio: seismic modelling in the browser</title><meta name="description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><link rel="canonical" href="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:type" content="website"/><meta property="og:site_name" content="SeisModel Studio"/><meta property="og:title" content="SeisModel Studio: seismic modelling in the browser"/><meta property="og:description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><meta property="og:url" content="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:image" content="https://amham2018.github.io/SeisModel-Studio/docs/social.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Synthetic seismic section beside its earth model"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SeisModel Studio","softwareVersion":"16.11.0","applicationCategory":"Science","operatingSystem":"Any modern browser, Windows","url":"https://amham2018.github.io/SeisModel-Studio/","image":"https://amham2018.github.io/SeisModel-Studio/docs/social.png","description":"Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install.","author":{"@type":"Person","name":"Ameur Hamdane"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>
 :root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55}
 
@@ -84,7 +84,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 #workspace #geologicalBodies>.note{font-size:.72rem;line-height:1.4;margin:8px 0}
 #workspace #geologicalBodies label,#workspace #geologicalBodies select{font-size:.78rem}
 #workspace #geologicalBodies .effect-slider output,#workspace #geologicalBodies .effect-count{font-size:.72rem}
-</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation / <strong id="studioBuildVersion">v16.10.0</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
+</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"><style id="studio-logo-style">.topbar .studio-logo{display:block;width:44px;height:44px;flex:0 0 44px;border-radius:7px}.topbar .brand{gap:9px;font-weight:500}</style></head><body><header class="topbar"><div class="topbar-inner"><a class="brand" href="#workspace"><img class="studio-logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20160%20160%22%20role%3D%22img%22%20aria-label%3D%22SeisModel%20Studio%22%3E%3Crect%20width%3D%22160%22%20height%3D%22160%22%20rx%3D%2223%22%20fill%3D%22%23075b35%22%2F%3E%3Cg%20fill%3D%22%23fff%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22700%22%3E%3Ctext%20x%3D%2218%22%20y%3D%2240%22%20font-size%3D%2219%22%20textLength%3D%22124%22%20lengthAdjust%3D%22spacingAndGlyphs%22%3ESEISMODEL%3C%2Ftext%3E%3Ctext%20x%3D%2218%22%20y%3D%2262%22%20font-size%3D%2219%22%20letter-spacing%3D%221%22%3ESTUDIO%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.45%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M18%2083%20C60%2059%2083%20106%20142%2081%22%2F%3E%3Cpath%20d%3D%22M18%2089%20C60%2065%2083%20112%20142%2087%22%2F%3E%3Cpath%20d%3D%22M18%2095%20C60%2071%2083%20118%20142%2093%22%2F%3E%3Cpath%20d%3D%22M18%20101%20C60%2077%2083%20124%20142%2099%22%2F%3E%3Cpath%20d%3D%22M18%20107%20C60%2083%2083%20130%20142%20105%22%2F%3E%3Cpath%20d%3D%22M18%20113%20C60%2089%2083%20136%20142%20111%22%2F%3E%3Cpath%20d%3D%22M18%20119%20C60%2095%2083%20142%20142%20117%22%2F%3E%3Cpath%20d%3D%22M18%20125%20C60%20101%2083%20148%20142%20123%22%2F%3E%3Cpath%20d%3D%22M18%20131%20C60%20107%2083%20154%20142%20129%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E" alt="SeisModel Studio logo" width="44" height="44">SeisModel Studio</a><div><small>Local computation / <strong id="studioBuildVersion">v16.11.0</strong></small> &nbsp; <a href="#license">License</a></div><div class="b-theme-tools"><div class="b-theme-control"><label for="bTheme">Theme</label><select id="bTheme"></select></div><button type="button" id="bFocus" aria-pressed="false">Focus mode</button><div class="b-search"><button type="button" id="bFind" aria-expanded="false" aria-controls="bSearchPanel">Find a tool or workflow</button><button type="button" id="workflowLoad">Load project</button><div id="bSearchPanel" hidden><label for="bSearchInput">Find a tool or workflow</label><input type="search" id="bSearchInput" autocomplete="off" placeholder="Type a workflow or tool…" aria-controls="bSearchResults"><p id="bSearchStatus" role="status"></p><div id="bSearchResults" aria-label="Search results"></div></div></div></div></div></header><div id="modelingWorkflow" aria-label="Modeling tool">
   <button type="button" id="chooseInspired" aria-pressed="true">Inspired models</button>
   <button type="button" id="chooseRegional" aria-pressed="false">Regional modeling</button>
   <button type="button" id="studioHelpTab" aria-haspopup="dialog" aria-controls="studioHelp" aria-keyshortcuts="F1" title="Equations and algorithms (F1)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Help</button>
@@ -615,7 +615,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
 <div id="sectionFooter"><p class="note" id="cursor">Hover to inspect / M to measure</p>
 <span id="sectionScale" hidden><canvas id="sectionBar" width="256" height="12" aria-label="Amplitude colors, negative to positive"></canvas><span id="scaleValue"></span></span></div>
 </section>
-<section class="model-section"><h2>Earth model / material properties</h2><div class="property-tabs" role="group" aria-label="Earth model property"><button type="button" data-property="velocity" aria-pressed="true">Vp</button><button type="button" data-property="shear" aria-pressed="false">Vs</button><button type="button" data-property="density" aria-pressed="false">Density</button><button type="button" data-property="impedance" aria-pressed="false">Impedance</button><button type="button" class="anisoProperty" data-property="epsilon" aria-pressed="false" title="Epsilon" hidden>ε</button><button type="button" class="anisoProperty" data-property="delta" aria-pressed="false" title="Delta" hidden>δ</button><button type="button" class="anisoProperty" data-property="dip" aria-pressed="false" hidden>Dip</button></div><details id="propertyDisplay"><summary>Property display<small>Palette &amp; zoom</small></summary><div class="toolbar velocity-tools"><div><label for="earthProperty">Display property</label><select id="earthProperty"><option value="velocity">Interval Vp (m/s)</option><option value="shear">S-wave velocity (m/s)</option><option value="density">Density (g/cm³)</option><option value="impedance">Acoustic impedance (MRayl)</option><option value="epsilon">Epsilon</option><option value="delta">Delta</option><option value="dip">Bed dip (°)</option></select></div><div><label for="vpPalette">Property palette</label><select id="vpPalette"><option value="original">Original velocity</option></select></div><div><label for="earthMin">Color minimum</label><input id="earthMin" type="number" step="any" value="1500"></div><div><label for="earthMax">Color maximum</label><input id="earthMax" type="number" step="any" value="5500"></div><div><button id="earthRangeReset" type="button" data-ui-role="tool">Reset color limits</button><small id="earthRangeInfo" aria-live="polite"></small></div><div><label for="vpZoomX">Horizontal zoom <output id="vpXValue">1×</output></label><input id="vpZoomX" type="range" min="1" max="20" step="0.25" value="1"></div><div><label for="vpZoomY">Vertical zoom <output id="vpYValue">1×</output></label><input id="vpZoomY" type="range" min="1" max="20" step="0.25" value="1"></div><div class="vp-buttons"><button id="vpPlus" type="button" data-ui-role="tool">Zoom +</button><button id="vpMinus" type="button" data-ui-role="tool">Zoom −</button><button id="vpReset" type="button" data-ui-role="tool">Fit / reset</button></div></div><p class="note">Scroll to zoom / drag to pan / double-click to reset. Shift / Alt + scroll: horizontal / vertical.</p></details><div class="studio-plot-frame"><canvas height="520" id="model" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p class="note" id="modelnote">Physical interval velocity palette and depth section.</p></section><section id="rdOutput" hidden><h2>Research results</h2><canvas id="rdPlot" width="1000" height="450"></canvas><pre id="rdReport" style="white-space:pre-wrap;font:inherit;font-size:.8rem"></pre></section><section id="dem48Results" hidden><h2>Particle mechanics simulation</h2><p class="note">Color: original lithology; darkening: fraction of broken incident bonds; red segments: broken bond endpoints. No stress tensor interpretation.</p><canvas id="dem48Canvas" width="1050" height="500" aria-label="Particle model with broken bonds"></canvas><p id="dem48Readout" class="note"></p></section><section id="sg47Results" hidden><h2>Structural model &amp; seismic tie</h2><p class="note">Click any section to synchronize distance and depth. Local depth convolution, optionally with lateral PSF proxy; not migrated shot data. Vertical axes: depth (m).</p><h3>Lithology / stratigraphy</h3><canvas id="sg47Geo" width="1050" height="390" aria-label="Structural lithology section"></canvas><h3>Synthetic seismic depth image</h3><canvas id="sg47Seis" width="1050" height="390" aria-label="Synthetic depth seismic"></canvas><details><summary>Velocity damage proxy</summary><canvas id="sg47Damage" width="1050" height="390" aria-label="Prescribed damage proxy"></canvas></details><h3>Linked well logs</h3><p id="sg47Readout" class="note"></p><canvas id="sg47Logs" width="1050" height="460" aria-label="Linked stratigraphy, elastic properties, damage and seismic"></canvas></section><section id="pre46Results" hidden><h2>Prestack gather results</h2><p id="pre46ResultSummary" class="note"></p><p class="note">Multiple gathers use consecutive inline bins starting at the selected inline bin, at the same crossline. The SEG-Y file holds every gather. The other exports and the AVA fit use the displayed one.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end"><label>Display<select id="pre46Display"><option selected value="color">Color amplitude</option><option value="gray">Grayscale amplitude</option><option value="wiggle">Wiggle (positive fill)</option><option value="wiggleNeg">Wiggle (negative fill)</option></select></label><label>Traces per gather<input id="pre46ToolbarTraces" type="number" min="2" max="221" step="1" value="21"></label><label>Number of gathers<input id="pre46GatherCount" type="number" min="1" max="16" step="1" value="1"></label><button id="pre46ApplySampling" type="button">Update gathers</button><label>View gather<select id="pre46GatherSelect" aria-label="Select generated gather"></select></label><label>Amplitude gain<input id="pre46Gain" type="range" min=".25" max="20" step=".25" value="1"></label><label><input id="pre46Boost" type="checkbox"> Enhance weak arrivals</label><label>Horizontal zoom<input id="pre46ZoomX" type="range" min="1" max="10" step=".25" value="1"></label><label>Time zoom<input id="pre46ZoomT" type="range" min="1" max="10" step=".25" value="1"></label><button id="pre46ResetView" type="button">Reset view</button></div><div class="studio-plot-frame"><canvas id="pre46Canvas" width="1050" height="650" style="touch-action:none;cursor:crosshair" aria-label="Interactive prestack gather, time increasing downwards"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><div style="display:flex;align-items:center;gap:8px"><span>−</span><span id="pre46Legend" style="width:140px;height:10px;border:1px solid #b8cad6"></span><span>+</span></div><p class="note" id="pre46DisplayInfo"></p><p class="note">Click a trace to select it; drag to pan when zoomed. Display controls never modify exported amplitudes.</p><h3>Selected trace</h3><label for="pre46Pick">Trace index</label><input id="pre46Pick" type="range" min="0" max="20" step="1" value="0"><p id="pre46Selected" class="note"></p><canvas id="pre46Trace" width="1050" height="210" aria-label="Selected prestack trace"></canvas><details id="pre46EventDetails"><summary>Event reference table</summary><div style="overflow:auto;max-height:320px"><table><thead><tr><th>Interface</th><th>Time (s)</th><th>Angle (°)</th><th>Offset (m)</th><th>PP</th><th>PS</th></tr></thead><tbody id="pre46EventRows"></tbody></table></div></details></section><section id="labResults" hidden><h2>Laboratory results</h2><div class="studio-plot-frame studio-lab-frame"><canvas id="labCanvas" width="1050" height="520" hidden></canvas><svg id="studioLabAxes" class="studio-native-axes" aria-hidden="true" focusable="false" style="display:none"></svg></div><pre id="labResultText" style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere"></pre></section><section id="studioRGBResults" hidden><h2 title="RGB spectral decomposition">RGB spectrum</h2><div class="studio-rgb-tools studio-rgb-navigation"><label>Display <select id="studioRGBSlice"><option value="inline">Inline</option><option value="crossline">Crossline</option><option value="horizontal">Depth slice</option></select></label><label><span id="studioRGBIndexLabel">Inline</span> <input id="studioRGBIndex" type="range" min="0" max="0" step="1" value="0"><output id="studioRGBIndexValue">—</output></label><button id="studioRGBRefresh" type="button">Refresh slice</button><button id="studioRGBExport" type="button">Export PNG</button></div><div class="studio-rgb-tools"><label>Red gain <input id="studioRGBGainR" type="range" min="0" max="2" step=".05" value="1"></label><label>Green gain <input id="studioRGBGainG" type="range" min="0" max="2" step=".05" value="1"></label><label>Blue gain <input id="studioRGBGainB" type="range" min="0" max="2" step=".05" value="1"></label><label><input id="studioRGBSeis" type="checkbox">Seismic overlay</label><label>Opacity <input id="studioRGBSeisOpacity" type="range" min="0" max="100" value="35"></label><label><input id="studioRGBVp" type="checkbox">Velocity overlay</label><label>Opacity <input id="studioRGBVpOpacity" type="range" min="0" max="100" value="30"></label></div><div class="studio-plot-frame"><canvas id="studioRGBCanvas" width="1050" height="520" aria-label="RGB spectral decomposition section"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p id="studioRGBReport" class="note"></p></section><section id="tunResults" hidden><h2>Resolution &amp; tuning results</h2><canvas id="tunSection" width="1000" height="420" aria-label="Synthetic wedge section"></canvas><canvas id="tunFigure" width="1200" height="780" style="width:100%;height:auto;background:#fff"></canvas><div id="tunTable" style="overflow:auto"></div><p class="note">Quarter wavelength is a conventional reference, not a universal resolution threshold. Peak-to-peak tuning depends on the chosen amplitude metric, wavelet and sampling. No noise, transmission losses, multiples or angle dependence are modeled.</p></section><footer class="app-footer studio-footer"><div class="footer-identity"><span>SeisModel Studio v16.10.0 / Experimental seismic modeling</span><strong>Created by Ameur Hamdane</strong><a href="#license">License</a></div><details id="references"><summary>References, documentation &amp; license</summary><div class="footer-docs"><p class="note">All 50 geological choices are custom structural styles or locally generated analogues, not original grids. Regional Angola, North Sea and Brazil presets are illustrative regional styles, not named benchmark datasets.</p><p><a href="https://wiki.seg.org/wiki/Open_data" rel="noopener" style="color:var(--accent)" target="_blank">Marmousi / Marmousi2, BP 2004 / 2007, Hess VTI, Sigsbee 2A, SEG/EAGE Salt &amp; Overthrust, F3 Netherlands</a></p><p><a href="https://seg.org/seam/open-data/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Phase I and Gulf deepwater benchmark context</a></p><p><a href="https://openfwi-lanl.github.io/docs/data.html" rel="noopener" style="color:var(--accent)" target="_blank">OpenFWI FlatVel, CurveVel, FlatFault, CurveFault, Kimberlina-CO2 and 3D Kimberlina</a></p><p><a href="https://seg.org/seam/foothills-model/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Foothills model</a></p><h3>Additional geological context</h3><p class="note">The 24 new structural, depositional, overburden and regional models are original procedural interpretations, not reproductions of published velocity grids. The following institutional resources provide general geological context, not numerical source data.</p><p><a href="https://www.usgs.gov/programs/energy-resources-program" rel="noopener" target="_blank">USGS Energy Resources Program — regional basin and petroleum geology context</a></p><p><a href="https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program" rel="noopener" target="_blank">USGS Coastal and Marine Hazards and Resources Program — marine geology and sedimentary processes</a></p><p><a href="https://www.usgs.gov/programs/volcano-hazards-program" rel="noopener" target="_blank">USGS Volcano Hazards Program — volcanic geology context</a></p><p><a href="https://www.usgs.gov/mission-areas/water-resources" rel="noopener" target="_blank">USGS Water Resources — karst and subsurface hydrology context</a></p><h3 title="Technical references">References</h3><p class="note">Format specifications and general scientific background; these links do not establish validation of the experimental implementation.</p><p><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html" target="_blank" rel="noopener">NumPy NPY file format</a></p><p><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a></p><p><a href="https://seg.org/technical-standards/" target="_blank" rel="noopener">SEG technical standards</a></p><p><a href="https://wiki.seg.org/wiki/Seismic_Data_Analysis" target="_blank" rel="noopener">SEG Wiki — Seismic Data Analysis</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener">MDN Web Workers</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank" rel="noopener">MDN File System API</a></p><h3>Seismic attribute methods</h3><p class="note">References provide methodological background for independent implementations and simplified proxies.</p><p><a href="https://doi.org/10.1190/1.1440994" target="_blank" rel="noopener">Taner, Koehler &amp; Sheriff (1979), Complex seismic trace analysis</a></p><p><a href="https://doi.org/10.1190/1.1444415" target="_blank" rel="noopener">Marfurt et al. (1998), 3-D seismic attributes using a semblance-based coherency algorithm</a></p><p><a href="https://doi.org/10.1190/1.1438295" target="_blank" rel="noopener">Partyka, Gridley &amp; Lopez (1999), Interpretational applications of spectral decomposition in reservoir characterization</a></p><p><a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick, Shanmugam &amp; Dinstein (1973), Textural features for image classification</a></p><h3>Project documentation</h3><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/docs/tutorial.md" target="_blank" rel="noopener">Tutorial</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/docs/attributes.md" target="_blank" rel="noopener">Advanced attribute methods</a></p><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/docs/manual.md" target="_blank" rel="noopener">Manual</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/VALIDATION.md" target="_blank" rel="noopener">How it was checked</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What is new</a></p><details id="license"><summary>Proprietary software / Copyright (c) 2026 Ameur Hamdane</summary><pre>SeisModel Studio — Proprietary Software
+<section class="model-section"><h2>Earth model / material properties</h2><div class="property-tabs" role="group" aria-label="Earth model property"><button type="button" data-property="velocity" aria-pressed="true">Vp</button><button type="button" data-property="shear" aria-pressed="false">Vs</button><button type="button" data-property="density" aria-pressed="false">Density</button><button type="button" data-property="impedance" aria-pressed="false">Impedance</button><button type="button" class="anisoProperty" data-property="epsilon" aria-pressed="false" title="Epsilon" hidden>ε</button><button type="button" class="anisoProperty" data-property="delta" aria-pressed="false" title="Delta" hidden>δ</button><button type="button" class="anisoProperty" data-property="dip" aria-pressed="false" hidden>Dip</button></div><details id="propertyDisplay"><summary>Property display<small>Palette &amp; zoom</small></summary><div class="toolbar velocity-tools"><div><label for="earthProperty">Display property</label><select id="earthProperty"><option value="velocity">Interval Vp (m/s)</option><option value="shear">S-wave velocity (m/s)</option><option value="density">Density (g/cm³)</option><option value="impedance">Acoustic impedance (MRayl)</option><option value="epsilon">Epsilon</option><option value="delta">Delta</option><option value="dip">Bed dip (°)</option></select></div><div><label for="vpPalette">Property palette</label><select id="vpPalette"><option value="original">Original velocity</option></select></div><div><label for="earthMin">Color minimum</label><input id="earthMin" type="number" step="any" value="1500"></div><div><label for="earthMax">Color maximum</label><input id="earthMax" type="number" step="any" value="5500"></div><div><button id="earthRangeReset" type="button" data-ui-role="tool">Reset color limits</button><small id="earthRangeInfo" aria-live="polite"></small></div><div><label for="vpZoomX">Horizontal zoom <output id="vpXValue">1×</output></label><input id="vpZoomX" type="range" min="1" max="20" step="0.25" value="1"></div><div><label for="vpZoomY">Vertical zoom <output id="vpYValue">1×</output></label><input id="vpZoomY" type="range" min="1" max="20" step="0.25" value="1"></div><div class="vp-buttons"><button id="vpPlus" type="button" data-ui-role="tool">Zoom +</button><button id="vpMinus" type="button" data-ui-role="tool">Zoom −</button><button id="vpReset" type="button" data-ui-role="tool">Fit / reset</button></div></div><p class="note">Scroll to zoom / drag to pan / double-click to reset. Shift / Alt + scroll: horizontal / vertical.</p></details><div class="studio-plot-frame"><canvas height="520" id="model" width="1100"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p class="note" id="modelnote">Physical interval velocity palette and depth section.</p></section><section id="rdOutput" hidden><h2>Research results</h2><canvas id="rdPlot" width="1000" height="450"></canvas><pre id="rdReport" style="white-space:pre-wrap;font:inherit;font-size:.8rem"></pre></section><section id="dem48Results" hidden><h2>Particle mechanics simulation</h2><p class="note">Color: original lithology; darkening: fraction of broken incident bonds; red segments: broken bond endpoints. No stress tensor interpretation.</p><canvas id="dem48Canvas" width="1050" height="500" aria-label="Particle model with broken bonds"></canvas><p id="dem48Readout" class="note"></p></section><section id="sg47Results" hidden><h2>Structural model &amp; seismic tie</h2><p class="note">Click any section to synchronize distance and depth. Local depth convolution, optionally with lateral PSF proxy; not migrated shot data. Vertical axes: depth (m).</p><h3>Lithology / stratigraphy</h3><canvas id="sg47Geo" width="1050" height="390" aria-label="Structural lithology section"></canvas><h3>Synthetic seismic depth image</h3><canvas id="sg47Seis" width="1050" height="390" aria-label="Synthetic depth seismic"></canvas><details><summary>Velocity damage proxy</summary><canvas id="sg47Damage" width="1050" height="390" aria-label="Prescribed damage proxy"></canvas></details><h3>Linked well logs</h3><p id="sg47Readout" class="note"></p><canvas id="sg47Logs" width="1050" height="460" aria-label="Linked stratigraphy, elastic properties, damage and seismic"></canvas></section><section id="pre46Results" hidden><h2>Prestack gather results</h2><p id="pre46ResultSummary" class="note"></p><p class="note">Multiple gathers use consecutive inline bins starting at the selected inline bin, at the same crossline. The SEG-Y file holds every gather. The other exports and the AVA fit use the displayed one.</p><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end"><label>Display<select id="pre46Display"><option selected value="color">Color amplitude</option><option value="gray">Grayscale amplitude</option><option value="wiggle">Wiggle (positive fill)</option><option value="wiggleNeg">Wiggle (negative fill)</option></select></label><label>Traces per gather<input id="pre46ToolbarTraces" type="number" min="2" max="221" step="1" value="21"></label><label>Number of gathers<input id="pre46GatherCount" type="number" min="1" max="16" step="1" value="1"></label><button id="pre46ApplySampling" type="button">Update gathers</button><label>View gather<select id="pre46GatherSelect" aria-label="Select generated gather"></select></label><label>Amplitude gain<input id="pre46Gain" type="range" min=".25" max="20" step=".25" value="1"></label><label><input id="pre46Boost" type="checkbox"> Enhance weak arrivals</label><label>Horizontal zoom<input id="pre46ZoomX" type="range" min="1" max="10" step=".25" value="1"></label><label>Time zoom<input id="pre46ZoomT" type="range" min="1" max="10" step=".25" value="1"></label><button id="pre46ResetView" type="button">Reset view</button></div><div class="studio-plot-frame"><canvas id="pre46Canvas" width="1050" height="650" style="touch-action:none;cursor:crosshair" aria-label="Interactive prestack gather, time increasing downwards"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><div style="display:flex;align-items:center;gap:8px"><span>−</span><span id="pre46Legend" style="width:140px;height:10px;border:1px solid #b8cad6"></span><span>+</span></div><p class="note" id="pre46DisplayInfo"></p><p class="note">Click a trace to select it; drag to pan when zoomed. Display controls never modify exported amplitudes.</p><h3>Selected trace</h3><label for="pre46Pick">Trace index</label><input id="pre46Pick" type="range" min="0" max="20" step="1" value="0"><p id="pre46Selected" class="note"></p><canvas id="pre46Trace" width="1050" height="210" aria-label="Selected prestack trace"></canvas><details id="pre46EventDetails"><summary>Event reference table</summary><div style="overflow:auto;max-height:320px"><table><thead><tr><th>Interface</th><th>Time (s)</th><th>Angle (°)</th><th>Offset (m)</th><th>PP</th><th>PS</th></tr></thead><tbody id="pre46EventRows"></tbody></table></div></details></section><section id="labResults" hidden><h2>Laboratory results</h2><div class="studio-plot-frame studio-lab-frame"><canvas id="labCanvas" width="1050" height="520" hidden></canvas><svg id="studioLabAxes" class="studio-native-axes" aria-hidden="true" focusable="false" style="display:none"></svg></div><pre id="labResultText" style="font:inherit;white-space:pre-wrap;overflow-wrap:anywhere"></pre></section><section id="studioRGBResults" hidden><h2 title="RGB spectral decomposition">RGB spectrum</h2><div class="studio-rgb-tools studio-rgb-navigation"><label>Display <select id="studioRGBSlice"><option value="inline">Inline</option><option value="crossline">Crossline</option><option value="horizontal">Depth slice</option></select></label><label><span id="studioRGBIndexLabel">Inline</span> <input id="studioRGBIndex" type="range" min="0" max="0" step="1" value="0"><output id="studioRGBIndexValue">—</output></label><button id="studioRGBRefresh" type="button">Refresh slice</button><button id="studioRGBExport" type="button">Export PNG</button></div><div class="studio-rgb-tools"><label>Red gain <input id="studioRGBGainR" type="range" min="0" max="2" step=".05" value="1"></label><label>Green gain <input id="studioRGBGainG" type="range" min="0" max="2" step=".05" value="1"></label><label>Blue gain <input id="studioRGBGainB" type="range" min="0" max="2" step=".05" value="1"></label><label><input id="studioRGBSeis" type="checkbox">Seismic overlay</label><label>Opacity <input id="studioRGBSeisOpacity" type="range" min="0" max="100" value="35"></label><label><input id="studioRGBVp" type="checkbox">Velocity overlay</label><label>Opacity <input id="studioRGBVpOpacity" type="range" min="0" max="100" value="30"></label></div><div class="studio-plot-frame"><canvas id="studioRGBCanvas" width="1050" height="520" aria-label="RGB spectral decomposition section"></canvas><svg class="studio-native-axes" aria-hidden="true" focusable="false"></svg></div><p id="studioRGBReport" class="note"></p></section><section id="tunResults" hidden><h2>Resolution &amp; tuning results</h2><canvas id="tunSection" width="1000" height="420" aria-label="Synthetic wedge section"></canvas><canvas id="tunFigure" width="1200" height="780" style="width:100%;height:auto;background:#fff"></canvas><div id="tunTable" style="overflow:auto"></div><p class="note">Quarter wavelength is a conventional reference, not a universal resolution threshold. Peak-to-peak tuning depends on the chosen amplitude metric, wavelet and sampling. No noise, transmission losses, multiples or angle dependence are modeled.</p></section><footer class="app-footer studio-footer"><div class="footer-identity"><span>SeisModel Studio v16.11.0 / Experimental seismic modeling</span><strong>Created by Ameur Hamdane</strong><a href="#license">License</a></div><details id="references"><summary>References, documentation &amp; license</summary><div class="footer-docs"><p class="note">All 50 geological choices are custom structural styles or locally generated analogues, not original grids. Regional Angola, North Sea and Brazil presets are illustrative regional styles, not named benchmark datasets.</p><p><a href="https://wiki.seg.org/wiki/Open_data" rel="noopener" style="color:var(--accent)" target="_blank">Marmousi / Marmousi2, BP 2004 / 2007, Hess VTI, Sigsbee 2A, SEG/EAGE Salt &amp; Overthrust, F3 Netherlands</a></p><p><a href="https://seg.org/seam/open-data/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Phase I and Gulf deepwater benchmark context</a></p><p><a href="https://openfwi-lanl.github.io/docs/data.html" rel="noopener" style="color:var(--accent)" target="_blank">OpenFWI FlatVel, CurveVel, FlatFault, CurveFault, Kimberlina-CO2 and 3D Kimberlina</a></p><p><a href="https://seg.org/seam/foothills-model/" rel="noopener" style="color:var(--accent)" target="_blank">SEAM Foothills model</a></p><h3>Additional geological context</h3><p class="note">The 24 new structural, depositional, overburden and regional models are original procedural interpretations, not reproductions of published velocity grids. The following institutional resources provide general geological context, not numerical source data.</p><p><a href="https://www.usgs.gov/programs/energy-resources-program" rel="noopener" target="_blank">USGS Energy Resources Program — regional basin and petroleum geology context</a></p><p><a href="https://www.usgs.gov/programs/coastal-and-marine-hazards-and-resources-program" rel="noopener" target="_blank">USGS Coastal and Marine Hazards and Resources Program — marine geology and sedimentary processes</a></p><p><a href="https://www.usgs.gov/programs/volcano-hazards-program" rel="noopener" target="_blank">USGS Volcano Hazards Program — volcanic geology context</a></p><p><a href="https://www.usgs.gov/mission-areas/water-resources" rel="noopener" target="_blank">USGS Water Resources — karst and subsurface hydrology context</a></p><h3 title="Technical references">References</h3><p class="note">Format specifications and general scientific background; these links do not establish validation of the experimental implementation.</p><p><a href="https://numpy.org/doc/stable/reference/generated/numpy.lib.format.html" target="_blank" rel="noopener">NumPy NPY file format</a></p><p><a href="https://parquet.apache.org/docs/file-format/" target="_blank" rel="noopener">Apache Parquet file format</a></p><p><a href="https://seg.org/technical-standards/" target="_blank" rel="noopener">SEG technical standards</a></p><p><a href="https://wiki.seg.org/wiki/Seismic_Data_Analysis" target="_blank" rel="noopener">SEG Wiki — Seismic Data Analysis</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API" target="_blank" rel="noopener">MDN Web Workers</a></p><p><a href="https://developer.mozilla.org/en-US/docs/Web/API/File_System_API" target="_blank" rel="noopener">MDN File System API</a></p><h3>Seismic attribute methods</h3><p class="note">References provide methodological background for independent implementations and simplified proxies.</p><p><a href="https://doi.org/10.1190/1.1440994" target="_blank" rel="noopener">Taner, Koehler &amp; Sheriff (1979), Complex seismic trace analysis</a></p><p><a href="https://doi.org/10.1190/1.1444415" target="_blank" rel="noopener">Marfurt et al. (1998), 3-D seismic attributes using a semblance-based coherency algorithm</a></p><p><a href="https://doi.org/10.1190/1.1438295" target="_blank" rel="noopener">Partyka, Gridley &amp; Lopez (1999), Interpretational applications of spectral decomposition in reservoir characterization</a></p><p><a href="https://doi.org/10.1109/TSMC.1973.4309314" target="_blank" rel="noopener">Haralick, Shanmugam &amp; Dinstein (1973), Textural features for image classification</a></p><h3>Project documentation</h3><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/docs/tutorial.md" target="_blank" rel="noopener">Tutorial</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/docs/attributes.md" target="_blank" rel="noopener">Advanced attribute methods</a></p><p><a href="https://github.com/amham2018/SeisModel-Studio/blob/main/docs/manual.md" target="_blank" rel="noopener">Manual</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/VALIDATION.md" target="_blank" rel="noopener">How it was checked</a> / <a href="https://github.com/amham2018/SeisModel-Studio/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What is new</a></p><details id="license"><summary>Proprietary software / Copyright (c) 2026 Ameur Hamdane</summary><pre>SeisModel Studio — Proprietary Software
 
 Copyright (c) 2026 Ameur Hamdane. All rights reserved.
 
@@ -9710,7 +9710,7 @@ function parquetParts(d,kind){
   groups.push([field(1,A,list(T,chunks)),field(2,L,total),field(3,L,count),field(5,L,groupOffset),field(6,L,total)]);
  }
  const metadata={dataset:d.attribute||kind,domain:c.domain,shape:[c.ny,c.nx,c.ns],dimension:c.dim,axis_order:'inline,crossline,sample',sample_interval:c.domain==='Depth'?c.dz:c.dt/1000,vertical_unit:c.domain==='Depth'?'m':'s',value_unit:d.attributeUnit|| (kind==='velocity'||kind==='shear'?'m/s':kind==='density'?'g/cm3':kind==='impedance'?'MRayl':kind==='dip'?'degrees':anisoKinds.includes(kind)?'dimensionless':'relative amplitude'),first_inline:c.il,first_crossline:c.xl,line_step:c.step,dx:c.dx,dy:c.dy,origin_x:c.x0,origin_y:c.y0,azimuth:c.az,structure:c.structure};
- metadata.exporter_version='16.10.0';
+ metadata.exporter_version='16.11.0';
  if(kind==='seismic'&&!d.attribute){
   metadata.model_method=c.modelMethod;
   metadata.section_type=c.stage;
@@ -9719,13 +9719,13 @@ function parquetParts(d,kind){
   metadata.configured_frequency_hz=c.freq;
  }
  const kv=Object.entries(metadata).map(([k,v])=>[field(1,S,k),field(2,S,typeof v==='string'?v:JSON.stringify(v))]);
- const footer=compact([field(1,I,1),field(2,A,list(T,schema)),field(3,L,n),field(4,A,list(T,groups)),field(5,A,list(T,kv)),field(6,S,'SeisModel Studio 16.10.0')]);
+ const footer=compact([field(1,I,1),field(2,A,list(T,schema)),field(3,L,n),field(4,A,list(T,groups)),field(5,A,list(T,kv)),field(6,S,'SeisModel Studio 16.11.0')]);
  const length=new Uint8Array(4);new DataView(length.buffer).setUint32(0,footer.length,true);parts.push(footer,length,magic);return parts;
 }
 function exportArray(d,kind,format){const data=kind==='seismic'?d:velocityData(d.c,kind),name=(kind==='seismic'?'synthetic':kind==='velocity'?'interval_velocity':kind==='impedance'?'acoustic_impedance':kind==='shear'?'shear_velocity':kind)+'_'+data.c.domain.toLowerCase();if(format==='npy')download(name+'.npy',numpyParts(data));else download(name+'.parquet',parquetParts(data,kind));}
 
 for(const [id,format] of [['exportNpy','npy'],['exportParquet','parquet']])$(id).onclick=()=>{const kind=$('arrayDataset').value;return (kind==='seismic'?requireSeismicExport(d=>exportArray(d,kind,format)):requireData(d=>exportArray(d,kind,format)))();};
-function traceHeader(d,su,kind){const c=d.c,le=su,b=new ArrayBuffer(su?0:3600),v=new DataView(b),bytes=new Uint8Array(b),i16=(p,x)=>v.setInt16(p,x,le),u16=(p,x)=>v.setUint16(p,x,le);if(!su){let lines=[d.attribute?'SEISMIC ATTRIBUTE '+d.attribute.toUpperCase():kind==='density'?'DENSITY (G/CM3) - SEISMODEL STUDIO':kind==='impedance'?'ACOUSTIC IMPEDANCE (MRAYL) - SEISMODEL STUDIO':kind==='shear'?'S-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':anisoKinds.includes(kind)?'THOMSEN '+kind.toUpperCase()+' - SEISMODEL STUDIO':kind==='velocity'?'INTERVAL P-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':'SYNTHETIC SEISMIC - SEISMODEL STUDIO','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN','MODE: '+c.dim+' '+c.stack+' '+c.stage,kind==='density'?'DENSITY IN G/CM3':kind==='impedance'?'ACOUSTIC IMPEDANCE IN MRAYL':kind==='dip'?'BED DIP IN DEGREES; POSITIVE DEEPENS WITH X; AXIS IS NORMAL TO BEDS':anisoKinds.includes(kind)?'DIMENSIONLESS; VP IS THE VELOCITY ALONG THE SYMMETRY AXIS':kind==='shear'?'VS IN M/S; ZERO IN WATER; '+(c.importGrid?.vsValues?'PUBLISHED GRID':'LAYER VS OR VP/VS RATIO'):kind==='velocity'?'INTERVAL VP IN M/S; NOT RMS OR STACKING VELOCITY':'CMP-CENTERED APPROXIMATE REFLECTIVITY MODEL','INLINE BYTE 189; CROSSLINE BYTE 193; XY METRES; SCALAR -100','SAMPLE INTERVAL '+(c.domain==='Depth'?'MM (DEPTH CONVENTION) ':'US ')+headerStep(c)+'; SAMPLES '+c.ns,'SYNTHETIC DATA ONLY - NOT FIELD ACQUISITION',`ORIGIN X ${c.x0} Y ${c.y0}; AZIMUTH ${c.az} DEG CLOCKWISE FROM NORTH`,`BIN SIZE ALONG IL ${c.dx} M; ALONG XL ${c.dy} M`,c.domain==='Depth'?'DEPTH METRES FROM MODEL DATUM; SET DEPTH DOMAIN ON IMPORT':'TIME SECONDS FROM DATUM'];if(c.regional)lines.splice(5,0,'REGIONAL / '+(c.regional.seabed?.mode==='constant'?'ASSIGNED SEABED':c.regional.regionId===regionalDefaultId?'EMODNET DTM 2024':'NOAA ETOPO 2022')+' / '+c.regional.source.datum+' / '+regionalCrs(c.regional.zone,c.regional.south),'ASSIGNED INTERVAL PROPERTIES; SEE REGIONAL MODEL PROVENANCE');if(d.attributeUnit)lines.splice(4,0,'ATTRIBUTE UNITS: '+d.attributeUnit);if(!c.regional&&window.studioMapping?.crs)lines.push('COORDINATE SYSTEM '+studioMapping.crs);lines.push('EXPORTED BY SEISMODEL STUDIO 16.10.0');
+function traceHeader(d,su,kind){const c=d.c,le=su,b=new ArrayBuffer(su?0:3600),v=new DataView(b),bytes=new Uint8Array(b),i16=(p,x)=>v.setInt16(p,x,le),u16=(p,x)=>v.setUint16(p,x,le);if(!su){let lines=[d.attribute?'SEISMIC ATTRIBUTE '+d.attribute.toUpperCase():kind==='density'?'DENSITY (G/CM3) - SEISMODEL STUDIO':kind==='impedance'?'ACOUSTIC IMPEDANCE (MRAYL) - SEISMODEL STUDIO':kind==='shear'?'S-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':anisoKinds.includes(kind)?'THOMSEN '+kind.toUpperCase()+' - SEISMODEL STUDIO':kind==='velocity'?'INTERVAL P-WAVE VELOCITY (M/S) - SEISMODEL STUDIO':'SYNTHETIC SEISMIC - SEISMODEL STUDIO','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN','MODE: '+c.dim+' '+c.stack+' '+c.stage,kind==='density'?'DENSITY IN G/CM3':kind==='impedance'?'ACOUSTIC IMPEDANCE IN MRAYL':kind==='dip'?'BED DIP IN DEGREES; POSITIVE DEEPENS WITH X; AXIS IS NORMAL TO BEDS':anisoKinds.includes(kind)?'DIMENSIONLESS; VP IS THE VELOCITY ALONG THE SYMMETRY AXIS':kind==='shear'?'VS IN M/S; ZERO IN WATER; '+(c.importGrid?.vsValues?'PUBLISHED GRID':'LAYER VS OR VP/VS RATIO'):kind==='velocity'?'INTERVAL VP IN M/S; NOT RMS OR STACKING VELOCITY':'CMP-CENTERED APPROXIMATE REFLECTIVITY MODEL','INLINE BYTE 189; CROSSLINE BYTE 193; XY METRES; SCALAR -100','SAMPLE INTERVAL '+(c.domain==='Depth'?'MM (DEPTH CONVENTION) ':'US ')+headerStep(c)+'; SAMPLES '+c.ns,'SYNTHETIC DATA ONLY - NOT FIELD ACQUISITION',`ORIGIN X ${c.x0} Y ${c.y0}; AZIMUTH ${c.az} DEG CLOCKWISE FROM NORTH`,`BIN SIZE ALONG IL ${c.dx} M; ALONG XL ${c.dy} M`,c.domain==='Depth'?'DEPTH METRES FROM MODEL DATUM; SET DEPTH DOMAIN ON IMPORT':'TIME SECONDS FROM DATUM'];if(c.regional)lines.splice(5,0,'REGIONAL / '+(c.regional.seabed?.mode==='constant'?'ASSIGNED SEABED':c.regional.regionId===regionalDefaultId?'EMODNET DTM 2024':'NOAA ETOPO 2022')+' / '+c.regional.source.datum+' / '+regionalCrs(c.regional.zone,c.regional.south),'ASSIGNED INTERVAL PROPERTIES; SEE REGIONAL MODEL PROVENANCE');if(d.attributeUnit)lines.splice(4,0,'ATTRIBUTE UNITS: '+d.attributeUnit);if(!c.regional&&window.studioMapping?.crs)lines.push('COORDINATE SYSTEM '+studioMapping.crs);lines.push('EXPORTED BY SEISMODEL STUDIO 16.11.0');
 if(kind==='seismic'&&!d.attribute){
  lines.push('MODEL METHOD '+c.modelMethod+' / SEED '+c.seed,
             'WAVELET '+c.wave.replace('ü','u')+' / CONFIGURED FREQUENCY '+c.freq+' HZ');
@@ -12620,7 +12620,7 @@ function procMove(delta){const i=procSelected(),j=i+delta;if(i<0||j<0||j>=procSt
 e('procUp').onclick=procEdit(()=>procMove(-1));e('procDown').onclick=procEdit(()=>procMove(1));
 e('procClear').onclick=procEdit(()=>{procStages=[];procRefresh();});
 e('procOriginal').onchange=procEdit(()=>{e('procSourceNote').hidden=e('procOriginal').checked;});
-e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'16.10.0',
+e('procExport').onclick=procEdit(()=>{if(!procStages.length)throw Error('Workflow is empty');download('processing-workflow.json',[JSON.stringify({version:procStages.some(s=>s.bypass)?2:1,applicationVersion:'16.11.0',
  domain:procDomain,sampling:procSampling,samplingUnit:procDomain==='Depth'?'m':'s',
  startFromOriginal:e('procOriginal').checked,stages:procStages},null,2)],'application/json');});
 e('procExecute').onclick=safe(async()=>{const original=ready(),ctx=procCheckContext(),stages=procStages.filter(s=>!s.bypass).map(s=>({op:s.op,params:{...s.params}}));if(!stages.length)throw Error('Enable a stage before running.');for(const s of stages){const p=s.params;stageFx(s.op)?.check(s.op,p,original.c);if(!Object.values(p).every(Number.isFinite))throw Error('Invalid stage parameters');if(['bandpass','notch'].includes(s.op)&&!(p.labLo>=0&&p.labHi>p.labLo&&p.labHi<=.5/ctx.dt))throw Error('Invalid frequency band in '+procName(s.op));if(['agc','median','dip','deconv'].includes(s.op)&&!(p.labWindow>=3&&p.labWindow<=201))throw Error('Invalid window in '+procName(s.op));if(s.op==='deconv'&&!(Number.isInteger(p.labLag)&&p.labLag>=1&&p.labLag<original.c.ns))throw Error('Invalid prediction lag');if(s.op==='fk'&&!(p.labSlope>0&&p.labSlope<=100))throw Error('Invalid F-K slope');}
@@ -13559,7 +13559,7 @@ $('physicsTests').onclick=()=>{
         const passed=rows.filter(row=>row[5]==='PASS').length;
         const stamp=new Date().toISOString();
         output.textContent=[
-            passed+'/'+rows.length+' passed / v16.10.0',
+            passed+'/'+rows.length+' passed / v16.11.0',
             'Reference cases only. The current survey is excluded.',
             'Travel times use 10 m cells at 2000 m/s. Oblique paths allow 8 ms of grid error.',
             ...rows.map(([name,value,target,error,tol,status])=>
@@ -13567,8 +13567,8 @@ $('physicsTests').onclick=()=>{
                 '\nAbsolute error '+error.toExponential(2)+' / limit '+tol)
         ].join('\n');
         const csv=['Version,UTC,Check,Measured,Expected,Absolute error,Tolerance,Status',
-            ...rows.map(row=>['16.10.0',stamp,...row].join(','))].join('\r\n');
-        save.onclick=()=>download('SeisModel-validation-16.10.0.csv',[csv],'text/csv;charset=utf-8');
+            ...rows.map(row=>['16.11.0',stamp,...row].join(','))].join('\r\n');
+        save.onclick=()=>download('SeisModel-validation-16.11.0.csv',[csv],'text/csv;charset=utf-8');
         save.disabled=false;
     }catch(e){output.textContent='Validation interrupted / '+e.message}
 };
@@ -19118,7 +19118,7 @@ $('qSummaryJSON').onclick=()=>{
     }
     const requested=targets*expected;
     const report={
-        schema:'seismodel.inline-qc/1',applicationVersion:'16.10.0',
+        schema:'seismodel.inline-qc/1',applicationVersion:'16.11.0',
         model:{method:source.modelMethod,structure:c.structure,seed:c.seed,domain:c.domain,
             sampleInterval:state.time?c.dt:c.dz,sampleUnit:state.time?'ms':'m',
             wavelet:c.wave,frequencyHz:state.f},
@@ -33256,11 +33256,11 @@ const plainText=t=>t.replace(/[–−]/g,'-').replace(/χ/g,'chi').replace(/·/g
 // The text header says what the file holds.
 function bytes(k){
  const b=traceFile(data(k),false,'seismic',true),u=new Uint8Array(b),c=set.c,made=set.made[k],words=items[k].use.split(' '),use=[''];for(const w of words){if((use.at(-1)+' '+w).length>72)use.push('');use[use.length-1]+=(use.at(-1)?' ':'')+w}
- const lines=[title(k).toUpperCase()+(items[k].unit?' ('+items[k].unit+')':'')+' - SEISMODEL STUDIO 16.10.0','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN',items[k].rock?'TRUE ROCK OF THE MODEL ON THE SAMPLES OF THE SEISMIC':made?'SYNTHETIC SEISMIC, METHOD '+made.modelMethod.toUpperCase():'MADE FROM THE NEAR, MID AND FAR STACKS, METHOD '+set.method.toUpperCase(),c.nx+' CROSSLINES X '+c.ny+' INLINES, '+c.dx+' X '+c.dy+' M','INLINE BYTES 189-192, CROSSLINE 193-196, X 181-184, Y 185-188',...use];
+ const lines=[title(k).toUpperCase()+(items[k].unit?' ('+items[k].unit+')':'')+' - SEISMODEL STUDIO 16.11.0','CREATOR OF SEISMODEL STUDIO: AMEUR HAMDANE','SEG-Y REV 1 / IEEE FLOAT / BIG ENDIAN / '+c.domain.toUpperCase()+' DOMAIN',items[k].rock?'TRUE ROCK OF THE MODEL ON THE SAMPLES OF THE SEISMIC':made?'SYNTHETIC SEISMIC, METHOD '+made.modelMethod.toUpperCase():'MADE FROM THE NEAR, MID AND FAR STACKS, METHOD '+set.method.toUpperCase(),c.nx+' CROSSLINES X '+c.ny+' INLINES, '+c.dx+' X '+c.dy+' M','INLINE BYTES 189-192, CROSSLINE 193-196, X 181-184, Y 185-188',...use];
  for(let i=0;i<40;i++){const line=plainText('C'+String(i+1).padStart(2)+' '+(i===39?'END TEXTUAL HEADER':lines[i]||'')).padEnd(80).slice(0,80);for(let j=0;j<80;j++)u[80*i+j]=line.charCodeAt(j)}return b;
 }
 function readme(names){
- const {c,r}=set,depth=c.domain==='Depth';return ['SeisModel Studio 16.10.0: output set','','Model: '+(c.importGrid?.name||c.structure),'Grid: '+c.nx+' crosslines x '+c.ny+' inlines, '+c.dx+' x '+c.dy+' m, '+c.ns+' samples of '+(depth?c.dz+' m':c.dt+' ms'),'Method of the angle stacks: '+methods[set.method],'Background trend: B = '+set.m.toFixed(3)+' A. Fluid section at chi = '+chi+' degrees.','','All SEG-Y files have the same traces and samples. Inline is in bytes 189-192, crossline in 193-196, coordinates in 181-188.','The seismic is what a survey would give you. The rock files are the answer.','',...names.map(k=>file(k).padEnd(26)+title(k)+(items[k].unit?' ('+items[k].unit+')':'')+'. '+items[k].use),...(set.beds?['horizons.csv'.padEnd(26)+'Exact depth of the seabed and of the top of every package of beds.','faults.csv'.padEnd(26)+'Number, type, dip and slip of every fault, with the samples it cuts.','rock_types.csv'.padEnd(26)+'Names of the numbers in rock_type.sgy.','','This earth can be made again from its recipe: '+studioReservoirEarth.from(c.importGrid)]:c.importGrid?[]:['horizons.csv'.padEnd(26)+'Depth and two-way time of the base of every layer.']),'model.json'.padEnd(26)+'Every setting of the model and of each output.','look.py'.padEnd(26)+'Reads and plots the set. Needs segyio, numpy and matplotlib.','',
+ const {c,r}=set,depth=c.domain==='Depth';return ['SeisModel Studio 16.11.0: output set','','Model: '+(c.importGrid?.name||c.structure),'Grid: '+c.nx+' crosslines x '+c.ny+' inlines, '+c.dx+' x '+c.dy+' m, '+c.ns+' samples of '+(depth?c.dz+' m':c.dt+' ms'),'Method of the angle stacks: '+methods[set.method],'Background trend: B = '+set.m.toFixed(3)+' A. Fluid section at chi = '+chi+' degrees.','','All SEG-Y files have the same traces and samples. Inline is in bytes 189-192, crossline in 193-196, coordinates in 181-188.','The seismic is what a survey would give you. The rock files are the answer.','',...names.map(k=>file(k).padEnd(26)+title(k)+(items[k].unit?' ('+items[k].unit+')':'')+'. '+items[k].use),...(set.beds?['horizons.csv'.padEnd(26)+'Exact depth of the seabed and of the top of every package of beds.','faults.csv'.padEnd(26)+'Number, type, dip and slip of every fault, with the samples it cuts.','rock_types.csv'.padEnd(26)+'Names of the numbers in rock_type.sgy.','','This earth can be made again from its recipe: '+studioReservoirEarth.from(c.importGrid)]:c.importGrid?[]:['horizons.csv'.padEnd(26)+'Depth and two-way time of the base of every layer.']),'model.json'.padEnd(26)+'Every setting of the model and of each output.','look.py'.padEnd(26)+'Reads and plots the set. Needs segyio, numpy and matplotlib.','',
  'Ways to use it','  Interpretation   Pick on full_stack.sgy, then check against horizons.csv.','  AVO              Load near, mid and far stacks. Check your intercept and gradient against the files.','  Inversion        Invert the stacks and compare with acoustic_impedance.sgy and vp_vs.sgy.','  Machine learning The seismic files are the input, the rock files are the labels.','  Processing tests Start from unmigrated.sgy when it is in the set.',''].map(plainText).join('\n');
 }
 const python=names=>`# Reads every SEG-Y file of this set and plots the first inline.
@@ -33293,7 +33293,7 @@ async function save(){
   studioCheckAllocation(names.length*(3600+c.nx*c.ny*(240+4*c.ns)),'The package');const text=t=>new TextEncoder().encode(t).buffer,files=[];
   for(const k of names){say('Writing '+file(k)+'…');await new Promise(f=>setTimeout(f));files.push([file(k),bytes(k)])}
   const h=set.beds?earthHorizons(c,set.beds):M.horizons(c);if(set.faults)files.push(['faults.csv',text('id,type,dip_deg,slip_m,samples\n'+set.faults.map(f=>[f.id,f.type,f.dip_deg,f.throw_m,f.samples].join(',')).join('\n')+'\n')],['rock_types.csv',text('number,rock\n'+earthModels.rocks.map((n,i)=>i+','+n).join('\n')+'\n')]);if(h)files.push(['horizons.csv',text(h)]);const plain=q=>({...q,importGrid:q.importGrid?.name,earthRecipe:q.importGrid?studioReservoirEarth.from(q.importGrid)||undefined:undefined,regional:q.regional?regionalManifest(q):undefined});
-  files.push(['README.txt',text(readme(names))],['look.py',text(python(names))],['model.json',text(JSON.stringify({application:'SeisModel Studio 16.10.0',angles_deg:set.r,background_slope:set.m,chi_deg:chi,model:plain(c),outputs:Object.fromEntries(Object.entries(set.made).map(([k,q])=>[k,Object.fromEntries(Object.entries(q).filter(([n,v])=>v!==c[n]&&n!=='importGrid'&&n!=='regional'))]))},null,1))]);
+  files.push(['README.txt',text(readme(names))],['look.py',text(python(names))],['model.json',text(JSON.stringify({application:'SeisModel Studio 16.11.0',angles_deg:set.r,background_slope:set.m,chi_deg:chi,model:plain(c),outputs:Object.fromEntries(Object.entries(set.made).map(([k,q])=>[k,Object.fromEntries(Object.entries(q).filter(([n,v])=>v!==c[n]&&n!=='importGrid'&&n!=='regional'))]))},null,1))]);
   download('output_set.zip',zipStore(files),'application/zip');say(files.length+' files saved in output_set.zip. Start with README.txt.');
  }catch(e){say(e.message,true)}finally{$('osSave').disabled=!set}
 }
@@ -33765,7 +33765,7 @@ function pythonFor(o){
 const percent=(a,b)=>{const v=100*a/Math.max(1,b);return (v>=10?v.toFixed(0):v>=.1?v.toFixed(1):v>0?'<0.1':'0')+'%'};
 function card(o,c,made){
  const depth=c.domain==='Depth',N=stats.samples,python=Object.keys(pythonFor(o)),done=n=>stats.rows.filter(r=>r[2]===n).length;
- return ['# Synthetic seismic training data','','Made with SeisModel Studio 16.10.0. Goal: '+tasks[o.task][0].toLowerCase()+'.','','| | |','|---|---|','| Models | '+made+(o.blind?', blind test':': '+done('train')+' train, '+done('validation')+' validation, '+done('test')+' test')+' |','| Survey | '+c.nx+' traces × '+c.ny+' lines, '+c.dx+' × '+c.dy+' m |','| Samples | '+c.ns+' of '+(depth?c.dz+' m':c.dt+' ms')+' |','| Arrays | '+(o.patch?o.patches+' patches per model, '+o.patch+' in every direction':'Whole surveys, '+(c.dim==='2D'?'[trace, sample]':'[inline, trace, sample]'))+' |','| Seismic | '+(engineNames[o.method]||'1D convolution')+(o.vary?', '+o.vary.freq.join('–')+' Hz, phase ±'+o.vary.phase+'°':', '+c.wave+' '+c.freq+' Hz')+' |','| Amplitudes | '+({none:'As modelled',std:'Divided by the standard deviation of each model',clip:'Divided by the 99th percentile of each model'})[o.scale]+' |','',
+ return ['# Synthetic seismic training data','','Made with SeisModel Studio 16.11.0. Goal: '+tasks[o.task][0].toLowerCase()+'.','','| | |','|---|---|','| Models | '+made+(o.blind?', blind test':': '+done('train')+' train, '+done('validation')+' validation, '+done('test')+' test')+' |','| Survey | '+c.nx+' traces × '+c.ny+' lines, '+c.dx+' × '+c.dy+' m |','| Samples | '+c.ns+' of '+(depth?c.dz+' m':c.dt+' ms')+' |','| Arrays | '+(o.patch?o.patches+' patches per model, '+o.patch+' in every direction':'Whole surveys, '+(c.dim==='2D'?'[trace, sample]':'[inline, trace, sample]'))+' |','| Seismic | '+(engineNames[o.method]||'1D convolution')+(o.vary?', '+o.vary.freq.join('–')+' Hz, phase ±'+o.vary.phase+'°':', '+c.wave+' '+c.freq+' Hz')+' |','| Amplitudes | '+({none:'As modelled',std:'Divided by the standard deviation of each model',clip:'Divided by the 99th percentile of each model'})[o.scale]+' |','',
  '## Files','','| File | Content |','|---|---|',o.blind?'| `seismic` | In the blind_test files, without labels |':'| `noisy` | Seismic with noise and recording effects |',...o.files.filter(k=>k!=='stacks').map(k=>'| `'+k+'` | '+files[k][0]+'. '+files[k][1]+' |'),...(o.files.includes('stacks')?['| `near`, `mid`, `far` | '+files.stacks[1]+' |']:[]),...(o.depth?['','Rock properties are on the depth grid, not on the samples of the seismic. `body_mask` marks bodies.']:[]),'','Faults, throws, wavelet and all settings of a model are in its JSON file. `recipe.json` holds the settings and the base model: load it in the Training data window to make this dataset again or a larger one.','',
  '## Content','','| Geology | Models |','|---|---|',...[...stats.classes].map(([k,v])=>'| '+k+' | '+v+' |'),'','| Label | Share of samples |','|---|---|',...T.rockClasses.map((n,i)=>[n,stats.rock[i]]).filter(a=>a[1]).map(([n,v])=>'| '+n+' | '+percent(v,N)+' |'),'| On a fault | '+percent(stats.fault,N)+' |','| Gas, oil or CO₂ | '+percent(stats.fluid,N)+' |','',
  ...(python.length?['## Use','','Unpack all parts into one folder.','','```','pip install numpy'+(o.blind?'':' torch')+(o.format==='segy'?' segyio':''),'python load_dataset.py      # what is in the set',...(o.blind?['python score.py             # after your answers are in predictions/<id>.npy']:['python train_unet.py        # a small U-Net as a first result','python score.py             # its score on the test models']),'```','']:[]),
@@ -33773,12 +33773,12 @@ function card(o,c,made){
 }
 
 /* Recipe */
-const controls=()=>[...$('tdForm').querySelectorAll('input[id],select[id]')],recipe=()=>JSON.stringify({application:'SeisModel Studio',version:'16.10.0',training_set:1,seed:seedOf(),settings:Object.fromEntries(controls().map(n=>[n.id,n.type==='checkbox'?n.checked:n.value])),files:Object.keys(files).filter(has),scenarios:[...$('tdScenes').querySelectorAll('input:checked')].map(b=>b.value),earths:[...$('tdEarths').querySelectorAll('input:checked')].map(b=>b.value),structures:[...$('rdClasses').querySelectorAll('input:checked')].map(b=>b.value),base_model:JSON.parse(studioProjects.capture())},null,1);
+const controls=()=>[...$('tdForm').querySelectorAll('input[id],select[id]')],recipe=()=>JSON.stringify({application:'SeisModel Studio',version:'16.11.0',training_set:1,seed:seedOf(),settings:Object.fromEntries(controls().map(n=>[n.id,n.type==='checkbox'?n.checked:n.value])),files:Object.keys(files).filter(has),scenarios:[...$('tdScenes').querySelectorAll('input:checked')].map(b=>b.value),earths:[...$('tdEarths').querySelectorAll('input:checked')].map(b=>b.value),structures:[...$('rdClasses').querySelectorAll('input:checked')].map(b=>b.value),base_model:JSON.parse(studioProjects.capture())},null,1);
 async function load(text){
  let r;try{r=JSON.parse(text)}catch{}if(r?.training_set!==1||typeof r.settings!=='object')throw Error('This is not a recipe of the Training data window.');
  if(r.base_model&&!await studioApplyProject(JSON.stringify(r.base_model),{keep:true}))throw Error($('status').textContent||'The base model of the recipe was not opened.');for(let i=0;i<1200&&(busy||liveDirty||!D);i++)await new Promise(q=>setTimeout(q,50));
  for(const n of controls()){const v=r.settings[n.id];if(v===undefined)continue;if(n.type==='checkbox')n.checked=v===true;else if(n.tagName==='SELECT'){if([...n.options].some(q=>q.value===String(v)))n.value=v}else n.value=String(v)}
- $('tdSeed').value=Number(r.seed)>>>0;for(const [id,list] of [['tdEarths',r.earths],['tdScenes',r.scenarios],['rdClasses',r.structures]])if(Array.isArray(list))for(const b of $(id).querySelectorAll('input'))b.checked=list.includes(b.value);if(Array.isArray(r.files))for(const k in files)box.querySelector('[data-file="'+k+'"]').checked=r.files.includes(k);clear();sync();say('Recipe loaded'+(r.version==='16.10.0'?'.':', made with version '+r.version+'. Another version can give small differences.'));
+ $('tdSeed').value=Number(r.seed)>>>0;for(const [id,list] of [['tdEarths',r.earths],['tdScenes',r.scenarios],['rdClasses',r.structures]])if(Array.isArray(list))for(const b of $(id).querySelectorAll('input'))b.checked=list.includes(b.value);if(Array.isArray(r.files))for(const k in files)box.querySelector('[data-file="'+k+'"]').checked=r.files.includes(k);clear();sync();say('Recipe loaded'+(r.version==='16.11.0'?'.':', made with version '+r.version+'. Another version can give small differences.'));
 }
 
 /* Examples: the first models of the dataset, one line of each */
@@ -38412,7 +38412,7 @@ return {list,rms};
 <script>/* Proof: every engine against an exact answer, calculated here and now. */
 const studioProof=(()=>{
 'use strict';
-const K=studioKit,F=K.field,P=studioProofs,version='16.10.0',done=new Map();let job=0,running=false;
+const K=studioKit,F=K.field,P=studioProofs,version='16.11.0',done=new Map();let job=0,running=false;
 const W=K.dialog({id:'proofWindow',title:'Proof',side:F.button('pfRunAll','Check again',{main:true})+'<p>Each picture is a problem with an exact answer. The program solves it now, on this computer, with the same engines that make your data. The number is the difference between both, as a share of the exact answer.</p><div id="pfTable" class="pfTable"></div>'+'<p>Waves in layers were also compared with SPECFEM2D and Devito. Those results come with the source code.</p>',
  main:'<div class="pfGrid">'+P.list.map(q=>'<figure><canvas id="pf_'+q.id+'" class="skPlot" role="img" aria-label="'+K.tidy(q.name)+'"></canvas><figcaption><b id="pfn_'+q.id+'"></b> '+K.tidy(q.engine)+'. '+K.tidy(q.against)+'. <span id="pft_'+q.id+'"></span></figcaption></figure>').join('')+'</div>',
  foot:F.button('pfCsv','Save the table (CSV)')+F.button('pfSheet','Save the picture')});
@@ -40238,7 +40238,7 @@ model();
 return {probe,solve,get busy(){return working},get open(){return !pop.hidden}};
 })();
 </script>
-<script type="text/markdown" data-name="Manual"># SeisModel Studio 16.10.0
+<script type="text/markdown" data-name="Manual"># SeisModel Studio 16.11.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -40429,18 +40429,21 @@ A geologist sees beds of centimetres, seismic sees tens of metres. **Waves → O
 
 ### Born modeling
 
-**Waves → Born modeling** turns the depth image of the displayed line into the gathers that would give it, and turns them back into an image.
+**Waves → Born modeling** turns the depth image of a line into the gathers that would give it, and turns them back into an image.
 
-![One event of the image, its gather, and the record without it](v10/born.png)
+![The input image, the migration of five nodes, and their difference](v10/born.png)
 
-1. **Select image.** Drag a rectangle over an event to use it alone. **Full image** goes back to the whole line.
-2. **Demigrate.** Choose the medium (ISO, VTI or TTI), the nodes and shots, and the wavelet. **Without the event** models the whole line and the event with the same source and takes one from the other.
-3. **Remigrate.** One migration, or least squares (LSRTM), which models the image again and migrates what is left over. **Migration Vp** other than 100 % shows what a wrong velocity does.
-4. **Compare images.** The reflectivity, the image and their difference, the gathers with what the image predicts, and the misfit of each iteration.
+1. **Select image.** Choose the **Model**: the one on display, any preset or any earth of the library. Only this window uses it. **From**, **To** and **Down to** take a part of it. Drag a rectangle over an event to use it alone. **Full image** goes back to the whole line. **View** shows the velocity, epsilon, delta and tilt that the waves will meet.
+2. **Demigrate.** Choose the medium (ISO, VTI or TTI), the nodes and shots, and the wavelet. **Anisotropy, From the model** lets epsilon, delta and the tilt follow the rock. **One value** uses the same numbers everywhere. **Without the event** models the whole line and the event with the same source and takes one from the other.
+3. **Remigrate.** One migration, or least squares (LSRTM), which models the image again and migrates what is left over. **Gathers used** takes all nodes or a single one. **Migration Vp** other than 100 % shows what a wrong velocity does.
+4. **Compare images.** The input, the image and their difference. **Node** shows the image of one node, and **Node by node** sets them side by side. After LSRTM there are also the gathers with what the image predicts, and the misfit of each iteration.
 
-- Waves scatter once. There are no multiples, and amplitudes are relative.
+- The grid follows the wavelet and the slowest rock. A higher frequency needs a finer grid and more time. The estimate is shown below the settings.
+- TTI takes several times longer than VTI. Nodes run side by side on the processor's cores.
+- Waves scatter once. There is no direct wave and there are no multiples. Amplitudes are relative. With **Downgoing** the sea surface turns the sign over, as in real records.
+- One node lights only a part of the line. Use more nodes, or a smaller spacing, for a whole image.
 - The first node's gather is kept under **Saved data**. Gathers, the residual and the record without the event go to SEG-Y, the image to CSV.
-- A change of the nodes, shots, wavelet or medium discards the gathers. **Reload the line** reads the model again after a change.
+- A change of the nodes, shots, wavelet or medium discards the gathers. **Read the model again** is needed after a change of the model on display.
 
 ### Which physics matters
 
@@ -47701,63 +47704,106 @@ return {create};
 })();
 if(typeof module!=='undefined')module.exports=studioSlides;
 </script>
+<script>// Generated from src/born-kernel.c by scripts/build-wave-kernel.mjs.
+const bornKernel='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';
+</script>
 <script>// SeisModel Studio | 2-D Born modeling. All data stay in the browser.
 (function(){
 'use strict';
-function solver(){
- const F=n=>new Float32Array(n), clamp=(v,h)=>Math.max(0,Math.min(h,v));
- function grid(l){
+// kernel: src/born-kernel.js, compiled from src/born-kernel.c
+function solver(kernel){
+ const F=n=>new Float32Array(n), clamp=(v,h)=>Math.max(0,Math.min(h,v)), LIMIT=1.6e6, NEAR=120, FADE=150;
+ const bytes=Uint8Array.from(atob(kernel),c=>c.charCodeAt(0));let code=null;
+ // Highest frequency that matters, and the grid that carries it: 3.6 points in its shortest wave.
+ const top=o=>(o.wave==='Ricker'?2.4:o.wave==='Klauder'?1:1.25)*o.f;
+ function spacing(l,o){
+  let slow=1e9;for(const v of l.values)if(v<slow)slow=v;
+  return Math.max(1,slow)/(3.6*top(o));
+ }
+ // l: one line of the earth in cells of dx by dz, as columns. Vp, Vs, density and, if it has them, epsilon, delta and dip.
+ function grid(l,o){
   const width=(l.nx-1)*l.dx, depth=(l.nz-1)*l.dz;
   if(!(width>=1&&depth>=1&&Number.isFinite(width+depth)))throw Error('Choose a line with lateral and vertical extent.');
-  const h=Math.max(width/260,depth/136,Math.min(l.dx,l.dz)), nx=Math.round(width/h)+1,nz=Math.round(depth/h)+1;
-  if(Math.min(nx,nz)<8)throw Error('Choose a less elongated line.');
-  const m=F(nx*nz),v=F(m.length),bed=F(nx);
+  for(let i=0;i<l.values.length;i++)if(!(l.rhoValues[i]>0&&l.values[i]>=300&&l.values[i]<=12000))throw Error('Invalid Vp or density on this line.');
+  const h=l.h||spacing(l,o),nx=Math.floor(width/h+1e-6)+1,nz=Math.floor(depth/h+1e-6)+1;
+  if(Math.min(nx,nz)<8)throw Error('Choose a larger part of the earth or a higher frequency.');
+  if(nx*nz>LIMIT)throw Error('The grid would hold '+(nx*nz/1e6).toFixed(1)+' million points, limit '+LIMIT/1e6+'. Reduce the frequency or the part of the line.');
+  const m=F(nx*nz),v=F(m.length),bed=F(nx),sea=F(l.nx),R=F(l.values.length),Z=l.nz;
+  for(let x=0;x<l.nx;x++){
+   const a=x*Z;let j=0;while(j<Z-1&&l.vsValues[a+j]<1)j++;
+   sea[x]=j===Z-1?0:j*l.dz;
+   for(let z=1;z<Z;z++){const p=l.values[a+z-1]*l.rhoValues[a+z-1],q=l.values[a+z]*l.rhoValues[a+z];R[a+z]=(q-p)/(q+p)}
+  }
+  const name={e:'epsValues',d:'deltaValues',t:'dipValues'},has=!!l.epsValues,own=has?{e:F(m.length),d:F(m.length),t:F(m.length)}:{};
   for(let x=0;x<nx;x++){
-   const a=Math.round(x*(l.nx-1)/(nx-1))*l.nz;
-   let j=0;while(j<l.nz-1&&l.vsValues[a+j]<1)j++;
-   bed[x]=j===l.nz-1?0:Math.round(j*l.dz/h);
-   let prev=0;
+   const u=Math.min(l.nx-1,x*h/l.dx),i=Math.min(l.nx-2,Math.floor(u)),f=u-i,n=f>.5?i+1:i;
+   bed[x]=Math.round(((1-f)*sea[i]+f*sea[i+1])/h);
+   // Each contrast keeps its depth and its strength. Two points share it.
+   for(const [c,w] of [[i,1-f],[i+1,f]])for(let z=1;z<Z;z++){
+    const r=w*R[c*Z+z];if(!r)continue;
+    const d=z*l.dz/h,j=Math.floor(d),g=d-j;if(j<nz)m[x*nz+j]+=r*(1-g);if(j+1<nz)m[x*nz+j+1]+=r*g;
+   }
    for(let z=0;z<nz;z++){
-    const i=a+Math.round(z*(l.nz-1)/(nz-1)),k=x*nz+z;
-    const imp=l.values[i]*l.rhoValues[i];
-    if(!(imp>0&&Number.isFinite(imp)&&l.values[i]>=300&&l.values[i]<=12000))throw Error('Invalid Vp or density on this line.');
-    if(z)m[k]=(imp-prev)/(imp+prev);
-    prev=imp;v[k]=l.values[i];
+    const k=x*nz+z,d=Math.min(Z-1,Math.floor(z*h/l.dz+.5)),a=i*Z+d;
+    v[k]=1/((1-f)/l.values[a]+f/l.values[a+Z]);
+    for(const s in own)own[s][k]=l[name[s]][n*Z+d];
    }
   }
-  for(let j=0;j<10;j++){
-   const b=v.slice();
-   for(let x=0;x<nx;x++)for(let z=0;z<nz;z++){
-    const k=x*nz+z;
-    v[k]=z<bed[x]?1500:(4*b[k]+b[x?k-nz:k]+b[x<nx-1?k+nz:k]+b[z?k-1:k]+b[z<nz-1?k+1:k])/8;
-   }
-  }
-  return {nx,nz,h,m,v,bed};
+  // The waves travel through smooth rock: about 60 m, in slowness.
+  const again=Math.max(1,Math.round(60/h));
+  for(const a of [v,...Object.values(own)]){const s=a===v;if(s)for(let i=0;i<a.length;i++)a[i]=1/a[i];blur(a,nx,nz,again);if(s)for(let i=0;i<a.length;i++)a[i]=1/a[i]}
+  return {nx,nz,h,m,v,bed,...(has?{eps:own.e,del:own.d,tilt:own.t}:{})};
  }
- function wave(o,dt,G){
-  if(o.wave==='Image'){
-   const {m,v,nz,h}=G,ac=F(Math.min(nz,48));let speed=0;
-   for(let i=0;i<m.length;i++){
-    speed+=v[i];
-    for(let j=0;j<ac.length&&i%nz+j<nz;j++)ac[j]+=m[i]*m[i+j];
-   }
-   const step=2*h*m.length/speed,n=Math.ceil(Math.min(.4,(ac.length-1)*step)/dt),w=F(2*n+1);
-   for(let i=0;i<=n;i++){
-    const t=i*dt/step,j=Math.floor(t),f=t-j;
-    w[n+i]=w[n-i]=((1-f)*(ac[j]||0)+f*(ac[j+1]||0))/(ac[0]||1)*(.5+.5*Math.cos(Math.PI*i/n));
-   }
-   return {n,w};
+ function blur(a,nx,nz,r){
+  const t=F(Math.max(nx,nz));
+  for(let turn=0;turn<2;turn++)for(const [n,lines,s,g] of [[nx,nz,nz,1],[nz,nx,1,nz]])for(let c=0;c<lines;c++){
+   let sum=0;const o=c*g;for(let i=-r;i<=r;i++)sum+=a[o+clamp(i,n-1)*s];
+   for(let i=0;i<n;i++){t[i]=sum/(2*r+1);sum+=a[o+clamp(i+r+1,n-1)*s]-a[o+clamp(i-r,n-1)*s]}
+   for(let i=0;i<n;i++)a[o+i*s]=t[i];
   }
-  const f=o.f,T=o.wave==='Klauder'?o.sweep:1.5/f,n=Math.ceil(T/dt),w=F(2*n+1);
-  const sinc=x=>x?Math.sin(Math.PI*x)/(Math.PI*x):1;
+ }
+ // Zero-phase wavelet, one at its middle sample.
+ function wave(o,dt,G){
+  const f=o.f,T=o.wave==='Klauder'?o.sweep:o.wave==='Ricker'?1.5/f:3/f,n=Math.ceil(T/dt),w=F(2*n+1);
+  const sinc=x=>x?Math.sin(Math.PI*x)/(Math.PI*x):1,r=(t,a,b)=>(b*b*sinc(b*t)**2-a*a*sinc(a*t)**2)/(b-a),band=t=>(r(t,f,1.25*f)-r(t,.15*f,.3*f))*Math.cos(Math.PI*t/(2*T))**2;
+  let ac=null,step=0;
+  if(o.wave==='Image'){
+   const {m,v,nz,h}=G;ac=F(Math.min(nz,Math.ceil(600/h)));let speed=0;
+   for(let i=0;i<m.length;i++){speed+=v[i];if(m[i])for(let j=0;j<ac.length&&i%nz+j<nz;j++)ac[j]+=m[i]*m[i+j]}
+   step=2*h*m.length/speed;if(!ac[0])throw Error('The image holds no contrast.');
+  }
   for(let i=-n;i<=n;i++){
-   const t=i*dt,u=Math.PI*f*t,r=(a,b)=>(b*b*sinc(b*t)**2-a*a*sinc(a*t)**2)/(b-a);
-   w[n+i]=o.wave==='Ricker'?(1-2*u*u)*Math.exp(-u*u):o.wave==='Ormsby'?r(f,1.25*f)-r(.15*f,.3*f):
-    Math.cos(2*Math.PI*.6*f*t)*sinc(.8*f*t*(1-Math.abs(t)/T))*Math.max(0,1-Math.abs(t)/T);
+   const t=i*dt,u=Math.PI*f*t;let s;
+   if(ac){s=band(t);for(let j=1;j<ac.length;j++)s+=ac[j]/ac[0]*(1-j/ac.length)*((Math.abs(t-j*step)<T?band(t-j*step):0)+(Math.abs(t+j*step)<T?band(t+j*step):0))}
+   else s=o.wave==='Ricker'?(1-2*u*u)*Math.exp(-u*u):o.wave==='Ormsby'?band(t):Math.cos(2*Math.PI*.6*f*t)*sinc(.8*f*t*(1-Math.abs(t)/T))*Math.max(0,1-Math.abs(t)/T);
+   w[n+i]=s;
   }
   const peak=w[n];for(let i=0;i<w.length;i++)w[i]/=peak;
   return {w,n};
  }
+ // Spectrum of a zero-phase wavelet without its lowest part, which would stay in anisotropic rock as a slow drift, and back with a real gain and a phase of turn·90°.
+ const BINS=420,freqs=o=>{const high=1.6*top(o);const l=Array.from({length:BINS},(_,i)=>(i+.5)*high/BINS);l.mid=o.wave==='Ricker'?o.f:.5*o.f;return l};
+ function spectrum({w,n},dt,fs){return fs.map(f=>{let s=w[n];for(let i=1;i<=n;i++)s+=2*w[n+i]*Math.cos(2*Math.PI*f*i*dt);return Math.max(0,s*dt)*(1-Math.exp(-((f/(.22*fs.mid))**4)))})}
+ function signal(a,fs,dt,n,turn=0){
+  const w=F(2*n+1),df=2*(fs[1]-fs[0]),p=turn*Math.PI/2;
+  for(let i=-n;i<=n;i++){let s=0;for(let k=0;k<fs.length;k++)if(a[k])s+=a[k]*Math.cos(2*Math.PI*fs[k]*i*dt+p);w[n+i]=s*df*(i===0?1:Math.cos(Math.PI*i/(2*n+2))**2)}
+  return {w,n};
+ }
+ // The source that gives the chosen wavelet, at zero phase and with the sign of the contrast, in a gather.
+ // For imaging, the gathers and the source are brought to the square root of it, so that the image holds the wavelet once.
+ const whole=(w,o)=>Math.max(...w)*.015;
+ function source(o,dt,G,imaging){
+  const fs=freqs(o),W=spectrum(wave(o,dt,G),dt,fs),q=imaging?shape(W,fs,o):null,n=Math.ceil((o.wave==='Klauder'?Math.max(o.sweep,5/fs.mid):5/fs.mid)/dt);
+  return signal(W.map((v,k)=>v*(q?q[k]:1)/Math.sqrt(2*Math.PI*fs[k])),fs,dt,n,-.5);
+ }
+ function shape(W,fs,o){const e=whole(W,o),b=fs.map((f,k)=>Math.sqrt(W[k]*f**POWER)/(W[k]+e)),p=Math.max(...b);return b.map(v=>v/p)}
+ const POWER=0;
+ // Gathers as the imaging sees them.
+ function prepare(g,o,rows){
+  const dt=.001*o.dt,all=freqs(o),fs=Object.assign(all.filter(f=>f<.5/dt),{mid:all.mid}),W=spectrum(wave(o,Math.min(dt,.0005),sig(g)),Math.min(dt,.0005),fs),n=Math.ceil(.6/dt),{w}=signal(shape(W,fs,o),fs,dt,n);
+  return rows.map(r=>{const out=F(r.data.length);for(let a=0;a<out.length;a+=r.ns)for(let t=0;t<r.ns;t++){const v=r.data[a+t];if(v)for(let j=Math.max(0,t-n);j<=Math.min(r.ns-1,t+n);j++)out[a+j]+=v*w[n+j-t]*dt}return {...r,data:out}});
+ }
+ const sig=g=>g.signature?{...g,m:g.signature}:g;
  function geometry(g,o){
   const {nx,h,bed}=g,rows=[];
   if(o.step<h*.99)throw Error('Shot spacing must be at least '+Math.ceil(h)+' m for this grid.');
@@ -47774,158 +47820,154 @@ function solver(){
   }
   return rows;
  }
- function run(g,o,records,notify=()=>{},predict=false,illum=null){
-  const {nx,nz,h,v,m,bed}=g,back=!!records,rows=geometry(g,o);
-  if(o.wave!=='Image'&&o.f*o.dt>=400)throw Error('Reduce the output interval or F3.');
-  if(o.wave!=='Image'&&o.f*h>Math.min(...v)/3)throw Error('F3 is too high for this grid. Reduce F3.');
-  const iso=o.mode==='ISO',e=iso?0:o.eps,d=iso?0:o.del;
-  if(d>e||d<0)throw Error('This solver requires 0 ≤ δ ≤ ε.');
-  const a=1+2*e,b=Math.sqrt(1+2*d),angle=o.mode==='TTI'?o.dip*Math.PI/180:0,
-   sx=Math.sin(angle)*Math.cos(o.azi*Math.PI/180),sz=Math.cos(angle),xx=sx*sx,zz=sz*sz,xz=.5*sx*sz;
-  const pad=16,mirror=o.field==='Downgoing',top=pad+(mirror?Math.max(...bed):0),
-   H=nz+top+pad,W=nx+2*pad,N=H*W,idx=(x,z)=>(x+pad)*H+top+z,
-   scale=(back||predict)?o.velocity/100:1,vmax=Math.max(...v,1500)*scale,
-   stride=Math.max(1,Math.ceil(o.dt*.001*vmax*Math.sqrt(a)/(h*.38))),dt=.001*o.dt/stride,
-   ns=Math.floor(o.time*1000/o.dt)+1,{w,n}=wave(o,dt,g.signature?{...g,m:g.signature}:g),steps=n+(ns-1)*stride+1;
-  if(steps>24000||N*steps*rows.length>3e9||N>250000)throw Error('Reduce duration or node count for this browser run.');
-  const damp=F(N),c=F(N),A=F(N),B=F(N),X=F(N),Z=F(N),M=F(N);
-  for(let x=0;x<W;x++)for(let z=0;z<H;z++){
-   const k=x*H+z,i=clamp(x-pad,nx-1),j=clamp(z-top,nz-1),water=z<top+bed[i];
-   c[k]=(((water?1500:v[i*nz+j])*scale*dt/h)**2);
-   damp[k]=Math.exp(-.045*Math.max(0,pad-Math.min(x,W-1-x,z,H-1-z))**2);
-   A[k]=water?1:a;B[k]=water?1:b;X[k]=water?0:xx;Z[k]=water?1:zz;M[k]=water?0:xz;
+ // What one node needs: a window of the line with absorbing edges, the steps, and the rock on that window.
+ function plan(g,o,row,imaging){
+  const {nx,nz,h,v,bed}=g,hi=top(o);
+  if(hi*o.dt>=400)throw Error('Reduce the output interval or F3.');
+  let slow=1e9,fast=1500;for(const q of v){if(q<slow)slow=q;if(q>fast)fast=q}
+  if(hi*h*2.2>slow)throw Error('F3 is too high for this grid. Reduce F3.');
+  const iso=o.mode==='ISO',scale=imaging?o.velocity/100:1,from=o.rock==='Model';let most=0;
+  if(!iso){
+   if(from&&!g.eps)throw Error('This model brings no anisotropy. Type epsilon and delta instead.');
+   if(from)for(let i=0;i<g.eps.length;i++)most=Math.max(most,g.eps[i],g.del[i]);
+   else{if(o.del>o.eps||o.del<=-.5)throw Error('This solver requires −0.5 < δ ≤ ε.');most=o.eps}
   }
-  const state=()=>({p:F(N),q:F(N),u:F(N),r:F(N)}),L=F(N),R=F(N);
-  // Spatial increment C diag(D_perp,D_axis). Transpose scatters each
-  // stencil with its own coefficients, including at the water interface.
-  function step(s,adj){
-   const {p,q,u,r}=s;
-   if(adj){L.fill(0);R.fill(0)}
-   for(let x=1;x<W-1;x++)for(let k=x*H+1,end=k+H-2;k<end;k++){
-    const h1=k-H,h2=k+H;
-    if(adj){
-     const t=c[k]*damp[k],l=t*(A[k]*p[k]+B[k]*q[k]),y=t*(B[k]*p[k]+q[k]);
-     const f=(1-X[k])*l,g1=(1-Z[k])*l,j=-M[k]*l;
-     L[k]-=2*(f+g1);L[h1]+=f;L[h2]+=f;L[k-1]+=g1;L[k+1]+=g1;
-     L[h2+1]+=j;L[h1-1]+=j;L[h2-1]-=j;L[h1+1]-=j;
-     const f2=X[k]*y,g2=Z[k]*y,j2=M[k]*y;
-     R[k]-=2*(f2+g2);R[h1]+=f2;R[h2]+=f2;R[k-1]+=g2;R[k+1]+=g2;
-     R[h2+1]+=j2;R[h1-1]+=j2;R[h2-1]-=j2;R[h1+1]-=j2;
-    }else{
-     const l=(1-X[k])*(p[h1]+p[h2]-2*p[k])+(1-Z[k])*(p[k-1]+p[k+1]-2*p[k])-M[k]*(p[h2+1]+p[h1-1]-p[h2-1]-p[h1+1]),
-      y=X[k]*(q[h1]+q[h2]-2*q[k])+Z[k]*(q[k-1]+q[k+1]-2*q[k])+M[k]*(q[h2+1]+q[h1-1]-q[h2-1]-q[h1+1]);
-     L[k]=c[k]*(A[k]*l+B[k]*y);R[k]=c[k]*(B[k]*l+y);
-    }
-   }
-   for(let x=1;x<W-1;x++)for(let k=x*H+1,end=k+H-2;k<end;k++){
-    const t=damp[k];
-    u[k]=t*(2*p[k]-t*u[k])+(adj?1:t)*L[k];
-    r[k]=t*(2*q[k]-t*r[k])+(adj?1:t)*R[k];
-   }
-   s.p=u;s.q=r;s.u=p;s.r=q;
-  }
-  const image=F(m.length),out=[],sign=mirror?-1:1,loc=Int32Array.from(m,(_,k)=>idx(Math.floor(k/nz),k%nz));
-  for(let node=0;node<rows.length;node++){
-   const row=rows[node],src=idx(row.x,sign*row.z),rec=row.sx.map(x=>idx(x,Math.round(o.source/h))),
-    data=back?records[node].data:F(ns*rec.length),s=state(),incident=state();
-   if(Math.round(o.source/h)>=nz)throw Error('Source lies below model.');
-   function light(t,field,offset){
-    step(incident,false);
-    if(t<w.length){incident.p[src]+=sign*w[t];incident.q[src]+=sign*w[t]}
-    for(let i=0;i<m.length;i++){const k=loc[i];field[offset+i]=.5*(L[k]+R[k])}
-   }
-   const frame=F(m.length),block=Math.ceil(Math.sqrt(4*N*steps/m.length)),check=[],chunk=back?F(block*m.length):null;
-   if(back&&4*(4*N*Math.ceil(steps/block)+chunk.length)>290e6)throw Error('Reduce time or sweep duration for checkpoint memory.');
-   for(let t=0;t<steps;t++){
-    if(back&&t%block===0)check.push([incident.p.slice(),incident.q.slice(),incident.u.slice(),incident.r.slice()]);
-    light(t,frame,0);
-    if(illum)for(let i=0;i<m.length;i++)illum[i]+=frame[i]*frame[i];
-    if(!back){
-     step(s,false);
-     for(let i=0;i<m.length;i++){const k=loc[i],f=m[i]*frame[i];s.p[k]+=f;s.q[k]+=f}
-     if(t>=n&&(t-n)%stride===0)for(let j=0;j<rec.length;j++)data[j*ns+(t-n)/stride]=.5*(s.p[rec[j]]+s.q[rec[j]]);
-    }
-    if(t%40===0)notify((node+t/steps*(back?.33:1))/rows.length);
-   }
-   if(back)while(check.length){
-    [incident.p,incident.q,incident.u,incident.r]=check.pop();
-    const first=check.length*block,last=Math.min(steps,first+block);
-    for(let t=first;t<last;t++)light(t,chunk,(t-first)*m.length);
-    for(let t=last-1;t>=first;t--){
-     if(t>=n&&(t-n)%stride===0)for(let j=0;j<rec.length;j++){
-      const r=.5*data[j*ns+(t-n)/stride];s.p[rec[j]]+=r;s.q[rec[j]]+=r;
-     }
-     const off=(t-first)*m.length;
-     for(let i=0;i<m.length;i++){const k=loc[i];image[i]+=chunk[off+i]*(s.p[k]+s.q[k])}
-     step(s,true);
-    }
-    notify((node+1-.67*first/steps)/rows.length);
-   }
-   out.push({...row,data,ns});
-   if(!back&&data.some(x=>!Number.isFinite(x)))throw Error('Unstable wavefield. Lower anisotropy.');
-  }
-  if(back&&image.some(x=>!Number.isFinite(x)))throw Error('Unstable image.');
-  return back?image:out;
+  const edge=36,pad=edge+8,mirror=o.field==='Downgoing',reach=Math.max(1200,.35*o.offset)/h;
+  const x0=Math.max(0,Math.floor(Math.min(row.x,row.sx[0])-reach)),x1=Math.min(nx-1,Math.ceil(Math.max(row.x,row.sx.at(-1))+reach)),wide=x1-x0+1;
+  let deep=0;for(let x=x0;x<=x1;x++)deep=Math.max(deep,bed[x]);
+  const up=pad+(mirror?row.z+4:0),H=nz+up+pad,W=wide+2*pad,N=W*H;
+  const stride=Math.max(1,Math.ceil(.001*o.dt*fast*scale*Math.sqrt(1+2*most)/(h*.5))),dt=.001*o.dt/stride,ns=Math.floor(o.time*1000/o.dt+1e-9)+1;
+  const {w,n}=source(o,dt,sig(g),imaging),steps=n+(ns-1)*stride+1;
+  return {g,o,row,iso,scale,from,edge,pad,mirror,x0,wide,up,H,W,N,stride,dt,ns,w,n,steps,cells:wide*nz,tilted:o.mode==='TTI'};
  }
-  // CGLS on the discrete Born pair. Only the scattering weights vary.
- // Keep the source (including an image-derived wavelet) fixed for all passes.
- const dot=(x,y)=>{let r=0;for(let i=0;i<x.length;i++)r+=x[i]*y[i];return r};
- const power=r=>r.reduce((s,t)=>s+dot(t.data,t.data),0);
- function migrate(g,o,data,notify=()=>{}){
+ function memory(p,back){
+  const fields=(p.iso?2:4),area=p.N*4,part=p.cells*4,fixed=area*(2*fields+2+(p.iso?0:p.tilted?5:2))+part*4+(p.tilted?128*p.H*4:0);
+  return {fields,area,part,fixed};
+ }
+ function setup(p,back){
+  const {g,o,N,H,W,x0,wide,up,pad,edge,row,scale,dt,iso,from}=p,{nz,h,v,bed}=g,need=memory(p,back);
+  // Keep the wave of the source in pieces and make it again from saved states on the way back.
+  const room=Math.max(24*need.part,back?180e6:0),piece=back?Math.min(p.steps,Math.max(8,Math.floor(.6*room/need.part))):1,slots=back?Math.max(2,Math.floor(.4*room/(need.fields*need.area))):0;
+  const start=65536,total=start+need.fixed+(back?piece*need.part+slots*need.fields*need.area:0)+16*(piece+slots*4)+4096,mem=new WebAssembly.Memory({initial:Math.ceil(total/65536)+1});
+  code=code||new WebAssembly.Module(bytes);const K=new WebAssembly.Instance(code,{env:{memory:mem}}).exports;let next=start;
+  const A=n=>{const a=new Float32Array(mem.buffer,next,n);next+=4*Math.ceil(n/4)*4;return a};
+  const d=A(N),e=A(N),E=iso?null:A(N),G=iso?null:A(N),[ax,az,mx]=p.tilted?[A(N),A(N),A(N)]:[],ring=p.tilted?A(128*H):null;
+  const tip=p.tilted&&!from?Math.atan(Math.tan(o.dip*Math.PI/180)*Math.cos(o.azi*Math.PI/180)):0,ang=p.tilted?F(N):null;
+  for(let x=0;x<W;x++)for(let z=0;z<H;z++){
+   const k=x*H+z,i=x0+clamp(x-pad,wide-1),y=z-up,j=clamp(y,nz-1),q=i*nz+j,wet=y<bed[i],c=((y<0&&bed[i]?1500:v[q])*scale*dt/h)**2;
+   const out=Math.max(0,pad-Math.min(x,W-1-x,z,H-1-z))/edge;
+   d[k]=Math.exp(-.11*out*out*out*Math.min(1,36/edge));e[k]=c*d[k];
+   if(iso)continue;
+   // Water is isotropic. Below it ε approaches δ over 150 m, which keeps the node and the shots free of false shear waves.
+   let a=wet?0:from?Math.max(g.eps[q],g.del[q]):o.eps,b=wet?0:from?g.del[q]:o.del;const s=Math.min(1,Math.max(0,(y-bed[i])*h/FADE));a=b+(a-b)*s*s*(3-2*s);
+   E[k]=1+2*a;G[k]=Math.sqrt(1+2*b);if(ang)ang[k]=wet?0:(from?g.tilt[q]:tip)*(1-Math.min(1,out));
+  }
+  if(ang)for(let k=0;k<N;k++){const a=ang[k],b=k+H<N?ang[k+H]:a,c=k+1<N?ang[k+1]:a;ax[k]=(Math.cos(a)**2+Math.cos(b)**2)/2;az[k]=(Math.cos(a)**2+Math.cos(c)**2)/2;mx[k]=Math.sin(a)*Math.cos(a)}
+  const state=()=>({a:Array.from({length:need.fields},()=>A(N)),t:0});
+  function step(s){const [p0,q0,u,r]=iso?[s.a[0],null,s.a[1]]:s.a,b=a=>a.byteOffset;
+   if(iso){K.iso(W,H,b(p0),b(u),b(d),b(e));s.a=[u,p0]}
+   else{if(p.tilted)K.tti(W,H,...[p0,q0,u,r,d,e,E,G,ax,az,mx,ring].map(b));else K.vti(W,H,...[p0,q0,u,r,d,e,E,G].map(b));s.a=[u,r,p0,q0]}}
+  const P=s=>s.a[0].byteOffset,Q=s=>s.a[iso?0:1].byteOffset,at=pad*H+up,cell=(x,z)=>(x-x0+pad)*H+up+z;
+  // A pressure put into both stresses, with the stiffness of the rock.
+  const put=(s,k,a)=>{s.a[0][k]+=a*(iso?1:(E[k]+G[k])/2);if(!iso)s.a[1][k]+=a*(G[k]+1)/2},get=(s,k)=>iso?s.a[0][k]:.5*(s.a[0][k]+s.a[1][k]);
+  const src=cell(row.x,p.mirror?-row.z:row.z),deepest=Math.round(o.source/h);if(deepest>=nz)throw Error('Source lies below model.');const rec=row.sx.map(x=>cell(x,deepest)),sign=p.mirror?-1:1;
+  const light=s=>{const t=s.t++;step(s);if(t<p.w.length)put(s,src,sign*p.w[t])};
+  // Contrasts close to the node or the shots are left out: there a contrast is not a reflector. So is the water, half a wave above its floor.
+  // Vp turns the reflectivity into a scatterer: the longer the wave in the rock, the more of it one reflector returns.
+  const guard=F(p.cells);for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const a=Math.hypot(i+x0-row.x,j-(p.mirror?-row.z:row.z))*h/NEAR,b=(j-deepest)*h/NEAR,f=s=>{s=clamp(s,1);return s*s*(3-2*s)};const sea=(j-bed[i+x0])*h*top(o)/1500+2.5;guard[i*nz+j]=f(a)*(o.field==='Surface'||bed[i+x0]*h<NEAR?f(b):1)*(bed[i+x0]?f(sea):1)*f((Math.min(i,wide-1-i)-4)/16)*(j>nz-5?0:1)*v[(i+x0)*nz+j]/1500}
+  return {K,A,d,e,E,G,state,step,P,Q,at,rec,put,get,light,guard,piece,slots,need};
+ }
+ const curve=(a,nx,nz)=>{const c=[-205/72,8/5,-1/5,8/315,-1/560],b=F(a.length);
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=i*nz+j;let s=2*c[0]*a[k];for(let n=1;n<5;n++)s+=c[n]*((i>=n?a[k-n*nz]:0)+(i<nx-n?a[k+n*nz]:0)+(j>=n?a[k-n]:0)+(j<nz-n?a[k+n]:0));b[k]=.5*s}return b};
+ // One node. The contrast scatters as a change of impedance: strong back, nothing ahead. That equals half the curvature of the
+ // contrast times the field of the source, so image() below is the exact transpose of it.
+ function shoot(g,o,row,m,notify,imaging){
+  const p=plan(g,o,row,imaging),s=setup(p,false),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),M=s.A(p.cells),f=s.A(p.cells),data=F(ns*row.sx.length);
+  const part=F(p.cells);for(let i=0;i<part.length;i++)part[i]=m[p.x0*nz+i]*s.guard[i];M.set(curve(part,wide,nz));
+  const dip=p.iso?null:[s.A(p.cells),s.A(p.cells)];
+  for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const k=s.at+i*H+j,o=i*nz+j,e=s.e[k]*M[o];if(dip){dip[0][o]=e*(s.E[k]+s.G[k])/2;dip[1][o]=e*(s.G[k]+1)/2}else M[o]=e}
+  for(let t=0;t<steps;t++){
+   if(t>=n&&(t-n)%stride===0)for(let j=0;j<s.rec.length;j++)data[j*ns+(t-n)/stride]=s.get(b,s.rec[j]);
+   if(t===steps-1)break;
+   K.keep(wide,nz,H,s.at,s.P(a),s.Q(a),f.byteOffset);s.light(a);s.step(b);
+   if(dip)for(let c=0;c<2;c++)K.scatter(wide,nz,H,s.at,f.byteOffset,dip[c].byteOffset,b.a[c].byteOffset);else K.scatter(wide,nz,H,s.at,f.byteOffset,M.byteOffset,b.a[0].byteOffset);
+   if(t%40===0)notify(t/steps);
+  }
+  for(const x of data)if(!Number.isFinite(x))throw Error('Unstable wavefield. Lower anisotropy.');
+  return {...row,data,ns};
+ }
+ function migrateNode(g,o,row,data,notify){
+  const p=plan(g,o,row,true),s=setup(p,true),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),S=s.A(p.cells),L=s.A(p.cells),shelf=Array.from({length:s.piece},()=>s.A(p.cells)),saved=Array.from({length:s.slots},()=>Array.from({length:s.need.fields},()=>s.A(p.N)));
+  let done=0,all=3*steps;const tell=()=>{if(++done%40===0)notify(Math.min(.99,done/all))};
+  const receive=t=>{if(t>=n&&(t-n)%stride===0)for(let j=0;j<s.rec.length;j++){const k=s.rec[j];s.put(b,k,s.e[k]*data[j*ns+(t-n)/stride])}};
+  const keep=(i)=>({i,t:a.t,parts:a.a.map((q,c)=>(saved[i][c].set(q),saved[i][c]))}),load=c=>{a.a.forEach((q,i)=>q.set(c.parts[i]));a.t=c.t};
+  // States from..to-1 in reverse, starting from the saved state c at "from".
+  function back(c,to,free){
+   const from=c.t;if(a.t!==from)load(c);
+   if(to-from<=s.piece){
+    for(let t=from;t<to;t++){K.keep(wide,nz,H,s.at,s.P(a),s.Q(a),shelf[t-from].byteOffset);s.light(a);tell()}
+    for(let t=to-1;t>=from;t--){K.image(wide,nz,H,s.at,shelf[t-from].byteOffset,s.P(b),s.Q(b),S.byteOffset,L.byteOffset);s.step(b);receive(t);tell()}
+    return;
+   }
+   // Divide what is left among the free places, in whole pieces.
+   const use=Math.min(free.length,Math.ceil((to-from)/s.piece)-1)||0;if(!use)throw Error('Reduce time or frequency: not enough memory.');
+   const pieces=Math.ceil((to-from)/s.piece),each=Math.ceil(pieces/(use+1))*s.piece,list=[c];
+   for(let k=1;k<=use&&from+k*each<to;k++){while(a.t<from+k*each){s.light(a);tell()}list.push(keep(free[k-1]))}
+   let end=to,rest=free.slice(list.length-1);while(list.length){const q=list.pop();back(q,end,rest);end=q.t;if(q.i!==c.i)rest=[...rest,q.i]}
+  }
+  receive(steps-1);const first=keep(0);back(first,steps-1,Array.from({length:s.slots-1},(_,i)=>i+1));
+  const near=curve(S,wide,nz),image=F(g.m.length),lit=F(g.m.length);for(let i=0;i<near.length;i++){image[p.x0*nz+i]=near[i]*s.guard[i];lit[p.x0*nz+i]=L[i]}
+  for(const x of near)if(!Number.isFinite(x))throw Error('Unstable image.');
+  return {image,lit};
+ }
+ // One node is one job, so that several workers can share the nodes.
+ const job=(g,o,t,notify)=>t.back?migrateNode(g,o,t.row,t.row.data,notify):shoot(g,o,t.row,t.m||g.m,notify,t.imaging);
+ // Each job in turn. The window gives a runner that uses several workers.
+ const serial=async(g,o,jobs,notify)=>jobs.map((t,i)=>job(g,o,t,v=>notify((i+v)/jobs.length)));
+ const run=(g,o,records,notify=()=>{},predict=false)=>{const rows=records||geometry(g,o),out=rows.map((row,i)=>job(g,o,{back:!!records,row,imaging:predict},v=>notify((i+v)/rows.length)));return records?out.reduce((s,r)=>(s.forEach((_,i)=>s[i]+=r.image[i]),s),F(g.m.length)):out};
+ const dot=(x,y)=>{let r=0;for(let i=0;i<x.length;i++)r+=x[i]*y[i];return r},power=r=>r.reduce((s,t)=>s+dot(t.data,t.data),0);
+ const sum=list=>{const a=F(list[0].length);for(const b of list)for(let i=0;i<a.length;i++)a[i]+=b[i];return a};
+ // Migration, or CGLS on the discrete Born pair. Only the contrast varies, the source stays.
+ async function migrate(g,o,data,notify=()=>{},runner=serial){
   const it=o.method==='LSRTM'?o.iterations:0;
-  if(!Number.isInteger(it)||it<0||it>12)throw Error('Use 1 to 12 iterations.');
-  const energy=power(data);
-  if(!energy)throw Error('No energy in these gathers. Increase trace length or change the selection.');
-  const pass=(k,label)=>p=>notify((k+p)/Math.max(1,2*it),label);
-  const illum=it&&o.balance==='On'?new Float64Array(g.m.length):null;
-  const first=run(g,o,data,pass(0,'Adjoint imaging'),false,illum);
-  // Restrict the unknowns to the picked rectangle, never to the true
-  // nonzero samples. Use the same diagonal transform at every iteration.
-  const bounds=o.region==='Selection'?g.bounds:null;
-  const high=illum?Math.max(...illum):0;
-  const weights=first.map((_,i)=>{
-   const x=Math.floor(i/g.nz),z=i%g.nz;
-   if(bounds&&(x<bounds[0]||z<bounds[1]||x>bounds[2]||z>bounds[3]))return 0;
-   return high?Math.sqrt(high/(illum[i]+.0025*high)):1;
-  });
-  const apply=a=>a.map((v,i)=>v*weights[i]);
-  if(!it)return {image:apply(first)};
-  const x=F(first.length),p=apply(first),residual=data.map(r=>({...r,data:r.data.slice()}));
-  let gamma=dot(first,p);
-  const history=[1];
+  if(!Number.isInteger(it)||it<0||it>20)throw Error('Use 1 to 20 iterations.');
+  if(!power(data))throw Error('No energy in these gathers. Increase trace length or change the selection.');
+  const seen=prepare(g,o,data),energy=power(seen),turns=2*Math.max(.5,it);let k=0;
+  const all=async(rows,back,m,label)=>{const at=k++,r=await runner(g,o,rows.map(row=>({back,row,m,imaging:true})),v=>notify((at+v)/turns,label));return r};
+  const bounds=o.region==='Selection'?g.bounds:null,outside=i=>{const x=Math.floor(i/g.nz),z=i%g.nz;return bounds&&(x<bounds[0]||z<bounds[1]||x>bounds[2]||z>bounds[3])};
+  const parts=await all(seen,true,null,it?'Migrating the gathers':'Migrating'),lit=sum(parts.map(p=>p.lit)),balance=o.balance!=='Off';
+  // The light of the source grows weak with depth and beside the nodes. Migration divides by it, the inversion by its root on either side.
+  const even=(l,power)=>{const w=F(l.length);let high=0;const s=l.slice();blur(s,g.nx,g.nz,Math.max(1,Math.round(150/g.h)));for(const v of s)if(v>high)high=v;for(let i=0;i<w.length;i++)w[i]=outside(i)?0:balance?(high/(s[i]+.002*high))**power:1;return w};
+  const times=(a,w)=>a.map((v,i)=>v*w[i]),nodes=parts.map(p=>times(p.image,even(p.lit,1))),first=times(sum(parts.map(p=>p.image)),even(lit,1));
+  if(!it)return {image:first,nodes};
+  const w=even(lit,1),b=parts.map(p=>p.image),x=F(first.length);let gradient=sum(b),p=times(gradient,w),gamma=dot(gradient,p);const residual=seen.map(r=>({...r,data:r.data.slice()})),history=[1];
   for(let j=0;j<it&&gamma>0;j++){
-   const name='LSRTM '+(j+1)+' / '+it;
-   const q=run({...g,m:p,signature:g.signature||g.m},o,null,pass(2*j+1,name+' · predicting gathers'),true);
-   const denominator=power(q);
-   if(!(denominator>0))break;
-   const alpha=gamma/denominator;
-   for(let i=0;i<x.length;i++)x[i]+=alpha*p[i];
-   residual.forEach((r,k)=>{
-    const a=r.data,b=q[k].data;
-    for(let i=0;i<a.length;i++)a[i]-=alpha*b[i];
-   });
+   const name='Iteration '+(j+1)+' of '+it,q=await all(seen,false,p,name+', modeling');
+   const size=power(q);if(!(size>0))break;
+   const a=gamma/size;for(let i=0;i<x.length;i++)x[i]+=a*p[i];
+   residual.forEach((r,n)=>{const d=r.data,e=q[n].data;for(let i=0;i<d.length;i++)d[i]-=a*e[i]});
    const misfit=Math.sqrt(power(residual)/energy);
-   if(!Number.isFinite(misfit)||misfit>history.at(-1)+1e-5)throw Error('Solver lost precision. Reduce the iteration count.');
-   history.push(misfit);
-   if(j+1===it||misfit<1e-5)break;
-   const gradient=run(g,o,residual,pass(2*j+2,name+' · migrating residual'));
-   const z=apply(gradient),next=dot(gradient,z),beta=next/gamma;
-   for(let i=0;i<x.length;i++)p[i]=z[i]+beta*p[i];
-   gamma=next;
+   if(!Number.isFinite(misfit)||misfit>history.at(-1)+1e-4)throw Error('The inversion lost precision. Use fewer iterations.');
+   history.push(misfit);if(j+1===it||misfit<1e-5)break;
+   gradient=sum((await all(residual,true,null,name+', migrating what is left')).map(v=>v.image));
+   const z=times(gradient,w),now=dot(gradient,z),beta=now/gamma;for(let i=0;i<x.length;i++)p[i]=z[i]+beta*p[i];gamma=now;
   }
   if(history.length===1)throw Error('No recoverable energy in this model.');
-  return {image:x,first,residual,history};
+  return {image:x,first,nodes,residual,seen,history};
  }
- function model(g,o,tick=()=>{}){
-  if(!g.bounds||o.event!=='Subtract')return {rows:run(g,o,null,tick)};
-  // Both forward runs share the original image-derived source and Vp.
-  const rows=run(g,o,null,p=>tick(.5*p,'Selected event'));
-  const full=run({...g,m:g.signature},o,null,p=>tick(.5+.5*p,'Full image'));
-  const clean=full.map((r,j)=>({...r,data:r.data.map((v,k)=>v-rows[j].data[k])}));
-  return {rows,full,clean};
+ async function model(g,o,tick=()=>{},runner=serial){
+  const rows=geometry(g,o),pair=g.bounds&&o.event==='Subtract',jobs=rows.map(row=>({row}));if(pair)jobs.push(...rows.map(row=>({row,m:g.signature})));
+  const out=await runner(g,o,jobs,tick);if(!pair)return {rows:out};
+  // Both runs share the source and Vp of the whole image.
+  const near=out.slice(0,rows.length),full=out.slice(rows.length);return {rows:near,full,clean:full.map((r,j)=>({...r,data:r.data.map((v,k)=>v-near[j].data[k])}))};
  }
- return {grid,run,geometry,wave,migrate,model};
-
+ // The contrasts as the chosen wavelet shows them, in depth, for comparison.
+ function seen(g,o,m=g.m){
+  const dt=.0005,{w,n}=wave(o,dt,sig(g)),out=F(m.length),{nz,h,v}=g;
+  for(let k=0;k<m.length;k++)if(m[k]){const s=2*h/v[k]/dt,z=k%nz,r=Math.floor(n/s);for(let j=Math.max(-r,-z);j<=Math.min(r,nz-1-z);j++)out[k+j]+=m[k]*w[n+Math.round(j*s)]}
+  return out;
+ }
+ return {grid,run,geometry,wave,migrate,model,job,seen,plan,memory,spacing,top,prepare};
 }
 function segy(rows,o,g,residual=false,kind=""){
  const ns=rows[0].ns,len=240+4*ns,total=rows.reduce((n,r)=>n+r.sx.length,0);
@@ -47933,7 +47975,7 @@ function segy(rows,o,g,residual=false,kind=""){
  u.fill(32,0,3200);
  [(residual?'LSRTM RESIDUAL / ':'SEISMODEL STUDIO / ')+'2D ACOUSTIC BORN '+o.mode+' / '+o.field,
   'FIELD RECORD = NODE. OFFSET = SX - RX. LOCAL METRES. RELATIVE AMPLITUDE.',
-  'X GRID '+g.h.toFixed(3)+' M. SOURCE WAVELET '+o.wave+(o.wave==='Image'?'':' F3 '+o.f+' HZ'),
+  'X GRID '+g.h.toFixed(3)+' M. SOURCE WAVELET '+o.wave+' F3 '+o.f+' HZ',
   'Y IS ZERO IN LINE COORDINATES. ELEVATIONS POSITIVE UP.',kind].forEach((s,i)=>u.set(new TextEncoder().encode('C0'+(i+1)+' '+s),80*i));
  const h=(i,x)=>view.setUint16(i,x),w=(i,x)=>view.setInt32(i,Math.round(x));
  h(3216,o.dt*1000);h(3220,ns);h(3224,5);h(3254,1);h(3500,256);h(3502,1);
@@ -47942,7 +47984,7 @@ function segy(rows,o,g,residual=false,kind=""){
   const k=3600+i*len;++i;
   w(k,i);w(k+4,i);w(k+8,n+1);w(k+12,j+1);w(k+16,x+1);h(k+28,1);
   w(k+36,(x-r.x)*g.h);w(k+40,-r.z*g.h);w(k+48,Math.round(o.source/g.h)*g.h);
-  w(k+64,r.z*g.h);h(k+68,1);h(k+70,1);w(k+72,x*g.h);w(k+80,r.x*g.h);h(k+88,1);
+  w(k+64,r.z*g.h);h(k+68,1);h(k+70,1);w(k+72,(g.x0||0)+x*g.h);w(k+80,(g.x0||0)+r.x*g.h);h(k+88,1);
   h(k+114,ns);h(k+116,o.dt*1000);w(k+196,x+1);
   for(let t=0;t<ns;t++)view.setFloat32(k+240+t*4,r.data[j*ns+t]);
  }));
@@ -47955,90 +47997,133 @@ else window.studioBornEngine={solver,segy};
 <script>/* Born modeling: pick an event of the depth image, demigrate it into gathers, migrate them back, and compare. The solver is born.js. */
 const studioBorn=window.studioBorn=(()=>{
 'use strict';
-const K=studioKit,F=K.field,{solver,segy}=studioBornEngine,S=solver(),look=studioLook(()=>W.redraw(),{name:'Palette'}),m=v=>Math.round(v).toLocaleString('en-US')+' m',share=v=>(100*v).toFixed(1)+' %';
+const K=studioKit,F=K.field,{solver,segy}=studioBornEngine,S=solver(bornKernel),look=studioLook(()=>W.redraw(),{name:'Palette'}),m=v=>Math.round(v).toLocaleString('en-US')+' m',share=v=>(100*v).toFixed(1)+' %';
+// Models of the window: the one on display, every preset and the earth library. None of them touches the project.
+const shelves=[...$('structure').children].map(n=>n.localName==='optgroup'?[n.label,[...n.children].map(o=>o.value)]:['Basic structures',[n.value]]);
+const models='<label class="wide" title="Only this window uses it. The project stays as it is">Model<select id="boModel"><option value="">The model on display</option><optgroup label="Earth library">'+earthModels.ids.filter(k=>k!=='own').map(k=>'<option value="earth:'+k+'">'+K.tidy(earthModels.recipes[k].name)+'</option>').join('')+'</optgroup>'+shelves.reduce((a,[n,l])=>{if(a.at(-1)?.[0]===n)a.at(-1)[1].push(...l);else a.push([n,[...l]]);return a},[]).map(([n,l])=>'<optgroup label="'+K.tidy(n)+'">'+l.map(v=>'<option value="'+K.tidy('preset:'+v)+'">'+K.tidy(v)+'</option>').join('')+'</optgroup>').join('')+'</select></label>';
 // Names of the solver's settings, their fields, and the numbers among them
-const ids={mode:'boMode',eps:'boEps',del:'boDel',dip:'boDip',azi:'boAzi',field:'boField',nodes:'boNodes',spacing:'boSpacing',step:'boStep',offset:'boOffset',source:'boSource',wave:'boWave',sweep:'boSweep',f:'boF',dt:'boDt',time:'boTime',event:'boEvent',region:'boRegion',balance:'boBalance',method:'boMethod',iterations:'boIter',velocity:'boVel'};
-const late=['velocity','method','iterations','region','balance'];
+const ids={mode:'boMode',rock:'boRock',eps:'boEps',del:'boDel',dip:'boDip',azi:'boAzi',field:'boField',nodes:'boNodes',spacing:'boSpacing',step:'boStep',offset:'boOffset',source:'boSource',wave:'boWave',sweep:'boSweep',f:'boF',dt:'boDt',time:'boTime',event:'boEvent',region:'boRegion',balance:'boBalance',method:'boMethod',iterations:'boIter',velocity:'boVel'};
+const late=['velocity','method','iterations','region','balance'],shape=['wave','f','sweep'];
 const W=K.dialog({id:'bornWindow',title:'Born modeling',tabs:[['pick','1. Select image'],['shoot','2. Demigrate'],['image','3. Remigrate'],['compare','4. Compare images']],
- view:'<label>Node <select id="boNode" aria-label="Node"></select></label><label>Show <select id="boShow" aria-label="Comparison"><option value="images">Images</option><option value="gathers">Gathers</option></select></label>',
- side:'<div data-in="pick">'+F.head('Event')+F.note('boPicked')+F.button('boWhole','Full image')+'</div><div data-in="pick shoot">'+F.head('Propagation')+F.grid(F.choice('boMode','Medium',['ISO','VTI','TTI']),F.number('boEps','Epsilon',.12,{min:0,max:.45}),F.number('boDel','Delta',.06,{min:0,max:.45}),F.number('boDip','Tilt (°)',25,{min:-90,max:90}),F.number('boAzi','Azimuth from line (°)',0,{min:0,max:360}))+
-  F.head('Nodes and shots')+F.grid(F.choice('boField','Geometry',['Downgoing','Upgoing','Surface']),F.number('boNodes','Nodes',1,{min:1,max:32,step:1}),F.number('boSpacing','Node spacing (m)',1000,{min:1,max:100000}),F.number('boStep','Shot spacing (m)',200,{min:1,max:20000}),F.number('boOffset','Largest offset (m)',3000,{min:1,max:100000}),F.number('boSource','Source depth (m)',10,{min:0,max:1000}))+
-  F.head('Wavelet and record')+F.grid(F.choice('boWave','Wavelet',['Ricker','Ormsby','Klauder',['Image','From the image']]),F.number('boF','F3 (Hz)',10,{min:.1,max:100,hint:'Peak of Ricker, upper corner of Ormsby, end of the Klauder sweep'}),F.number('boSweep','Sweep (s)',.5,{min:.1,max:5}),F.number('boDt','Sample interval (ms)',4,{min:1,max:16,step:1}),F.number('boTime','Record (s)',2,{min:.1,max:20}),F.choice('boEvent','Event output',[['Isolate','The event alone'],['Subtract','Without the event']]))+'</div>'+
-  '<div data-in="image">'+F.head('Imaging')+F.grid(F.choice('boMethod','Method',[['Adjoint','Migration (adjoint)'],['LSRTM','Least squares (LSRTM)']]),F.number('boIter','Iterations',3,{min:1,max:12,step:1}),F.number('boVel','Migration Vp (%)',100,{min:60,max:140}),F.choice('boRegion','Image area',[['Selection','The selection'],['Full','Full section']]),F.choice('boBalance','Balance illumination',['On','Off']))+'</div>'+
-  F.button('boRun','Demigrate',{main:true})+F.button('boStop','Stop')+F.button('boLoad','Reload the line',{hint:'Read the displayed line of the current model again'})+F.note('boPlan')+F.note('boNote')+
-  '<details><summary>Physics, grid and limits</summary><p>Single scattering with relative amplitudes. The image holds vertical impedance contrasts, and the waves travel through a smoothed Vp. The 2D pseudo-acoustic solver uses one ε and δ below the water. TTI projects the symmetry axis into the line. Water is isotropic.</p><p>Downgoing uses a mirror node with opposite sign above the water, upgoing the node itself. Surface puts receivers at zero depth. Positions snap to the grid, and shots end at the edges of the line.</p><p>Ricker uses F3 as its peak. Ormsby has corners at 0.15, 0.3, 1 and 1.25 × F3. Klauder sweeps from 0.2 × F3 to F3. The wavelet from the image is the autocorrelation of its reflectivity in two-way time, always of the full image.</p><p>Subtract models the whole line and the selection with one source and takes one from the other. Every contrast inside the rectangle counts.</p><p>LSRTM fits the gathers by conjugate gradients. Each iteration costs one migration and one demigration. The misfit is what remains of the gathers, as a share of their size over all nodes. The image correlation is measured against the selected reflectivity. A good fit of the data alone does not prove a good image.</p><p>Balancing divides updates by the square root of the incident energy, by at most 20 times. An image limited to the selection can correlate better only because other places are left out. Migration is the matched adjoint at 100 % Vp. It recovers no multiples.</p></details>',
+ view:'<label>View <select id="boView" aria-label="View"><option value="seismic">Depth image</option><option value="v">P velocity</option><option value="eps">Epsilon</option><option value="del">Delta</option><option value="tilt">Tilt of the beds</option></select></label><label>Node <select id="boNode" aria-label="Node"></select></label><label>Show <select id="boShow" aria-label="Comparison"><option value="images">Images</option><option value="nodes">Node by node</option><option value="gathers">Gathers</option></select></label>',
+ side:'<div data-in="pick">'+F.head('Model')+'<div class="rsGrid">'+models+'</div>'+F.grid(F.number('boFrom','From (km)',0,{min:0}),F.number('boTo','To (km)','',{min:0,empty:'End'}),F.number('boDown','Down to (km)','',{min:.1,empty:'Bottom'}))+F.button('boLoad','Read the model again')+F.head('Event')+F.note('boPicked')+F.button('boWhole','Full image')+'</div><div data-in="pick shoot">'+F.head('Propagation')+F.grid(F.choice('boMode','Medium',['ISO','VTI','TTI']),F.choice('boRock','Anisotropy',[['Model','From the model'],['Typed','One value']]),F.number('boEps','Epsilon',.12,{min:0,max:.45}),F.number('boDel','Delta',.06,{min:0,max:.45}),F.number('boDip','Tilt (°)',25,{min:-90,max:90}),F.number('boAzi','Azimuth from line (°)',0,{min:0,max:360}))+
+  F.head('Nodes and shots')+F.grid(F.choice('boField','Geometry',['Downgoing','Upgoing','Surface']),F.number('boNodes','Nodes',5,{min:1,max:32,step:1}),F.number('boSpacing','Node spacing (m)',1000,{min:1,max:100000}),F.number('boStep','Shot spacing (m)',50,{min:1,max:20000}),F.number('boOffset','Largest offset (m)',3000,{min:1,max:100000}),F.number('boSource','Source depth (m)',10,{min:0,max:1000}))+
+  F.head('Wavelet and record')+F.grid(F.choice('boWave','Wavelet',['Ricker','Ormsby','Klauder',['Image','From the image']]),F.number('boF','F3 (Hz)',15,{min:.1,max:100,hint:'Peak of Ricker, upper corner of Ormsby, end of the Klauder sweep'}),F.number('boSweep','Sweep (s)',.5,{min:.1,max:5}),F.number('boDt','Sample interval (ms)',4,{min:1,max:16,step:1}),F.number('boTime','Record (s)',2,{min:.1,max:20}),F.choice('boEvent','Event output',[['Isolate','The event alone'],['Subtract','Without the event']]))+'</div>'+
+  '<div data-in="image">'+F.head('Imaging')+F.grid('<label>Gathers used<select id="boUse"><option value="all">All nodes</option></select></label>',F.choice('boMethod','Method',[['Adjoint','Migration (adjoint)'],['LSRTM','Least squares (LSRTM)']]),F.number('boIter','Iterations',4,{min:1,max:20,step:1}),F.number('boVel','Migration Vp (%)',100,{min:60,max:140}),F.choice('boRegion','Image area',[['Selection','The selection'],['Full','Full section']]),F.choice('boBalance','Balance illumination',['On','Off']))+'</div>'+
+  F.button('boRun','Demigrate',{main:true})+F.button('boStop','Stop')+F.note('boPlan')+F.note('boNote')+
+  '<details><summary>Physics, grid and limits</summary><p>Single scattering with relative amplitudes. The image holds vertical impedance contrasts, and the waves travel through Vp smoothed over about 60 m. Contrasts scatter as changes of impedance. The direct wave, multiples and shear waves are not modelled.</p><p>The grid follows the wavelet, with 3.6 points in the shortest wave. Space is eighth order, time second order, and every edge absorbs. Vp below 1,400 m/s is raised to it.</p><p>VTI and TTI solve the 2D pseudo-acoustic equations. Epsilon, delta and the tilt of the beds change from point to point as in the model, or hold one value. Water is isotropic, and epsilon grows from delta to its own value over the first 150 m of rock.</p><p>Downgoing uses a mirror node with opposite sign above the water, so a hard bed shows with opposite sign. Upgoing uses the node itself. Surface puts receivers at zero depth. Contrasts within 120 m of a node are left out.</p><p>Ricker uses F3 as its peak. Ormsby has corners at 0.15, 0.3, 1 and 1.25 × F3. Klauder sweeps from 0.2 × F3 to F3. The wavelet from the image is the autocorrelation of its reflectivity in two-way time, up to F3.</p><p>Migration is the exact transpose of the modelling. The gathers are first whitened, so that the image holds the wavelet once. One node alone lights only a part of the line: its image shows which part.</p><p>LSRTM fits the gathers by conjugate gradients. Each iteration costs one migration and one demigration. The misfit is the part of the whitened gathers that is not explained. A good fit of the data alone does not prove a good image.</p></details>',
  main:'<div id="boNone"><p>Turn the depth image of this line into the gathers that would give it, and back.</p><p>Drag a rectangle over an event to model it alone, or to take it out of the gathers.</p></div><div class="skPair" id="boPics" hidden>'+F.plot('boA','Depth image')+F.plot('boB','Second section')+F.plot('boC','Third section')+F.plot('boD','Misfit')+'</div>',
  foot:F.button('boCsv','Save the image (CSV)')+F.button('boRes','Save the residual (SEG-Y)')+F.button('boClean','Save without the event (SEG-Y)')+F.button('boSave','Save the gathers (SEG-Y)')});
 studioDisplays.add('#boA,#boB,#boC',{name:cv=>cv.getAttribute('aria-label'),fields:()=>look.fields()});
-let g=null,raw=null,mask=null,of=null,rows=null,pair=null,opt=null,fit=null,worker=null,turn=0,settings='',drag=null,f0=null;
-const val=k=>$(ids[k]).value,peak=(a,k=1)=>{let p=0;for(const v of a)p=Math.max(p,Math.abs(v));return k*p||1},node=()=>Math.min(Number($('boNode').value)||0,(rows?.length||1)-1);
-const old=()=>of&&of!==D?' The model has changed since. Reload the line to use it.':'';
-function hides(){const mode=val('mode'),none=new Set();if(mode==='ISO')none.add('eps').add('del');if(mode!=='TTI')none.add('dip').add('azi');if(Number(val('nodes'))===1)none.add('spacing');if(val('wave')!=='Klauder')none.add('sweep');if(val('wave')==='Image')none.add('f');if(!mask)none.add('event').add('region');if(val('method')!=='LSRTM')none.add('iterations').add('balance');return none}
+let g=null,raw=null,earth=null,area=null,ghost=null,mask=null,rate={ISO:3e8,VTI:1.6e8,TTI:4e7},of=null,rows=null,pair=null,opt=null,fit=null,worker=null,turn=0,settings='',drag=null,f0=null;
+const val=k=>$(ids[k]).value,peak=(a,k=1)=>{let p=0;for(const v of a)p=Math.max(p,Math.abs(v));return k*p||1},node=()=>Math.min(Number($('boNode').value)||0,(rows?.length||1)-1),now=()=>fit?.only>=0&&W.tab==='compare'?fit.only:node();
+const old=()=>of&&of!==D&&!$('boModel').value?' The model has changed since. Read the model again to use it.':'';
+function hides(){const mode=val('mode'),none=new Set();if(mode==='ISO')none.add('rock');if(mode==='ISO'||val('rock')==='Model')none.add('eps').add('del');if(mode!=='TTI'||val('rock')==='Model')none.add('dip').add('azi');if(Number(val('nodes'))===1)none.add('spacing');if(val('wave')!=='Klauder')none.add('sweep');if(!mask)none.add('event').add('region');if(val('method')!=='LSRTM')none.add('iterations');return none}
 const state=()=>Object.keys(ids).map(val),early=()=>Object.keys(ids).filter(k=>!late.includes(k)).map(val).join();
 function read(){const none=hides(),o={};for(const [k,id] of Object.entries(ids)){const n=$(id);o[k]=n.localName==='select'?n.value:none.has(k)?Number(n.value)||Number(n.defaultValue):K.read(id)}return o}
 function paintForm(){
  const none=hides(),busyNow=!!worker,back=W.tab==='image';for(const [k,id] of Object.entries(ids)){const n=$(id);n.closest('label').hidden=none.has(k);n.disabled=busyNow}
  for(const b of W.all('[data-tab]'))b.disabled=busyNow||b.dataset.tab!=='pick'&&!g||b.dataset.tab==='image'&&!rows||b.dataset.tab==='compare'&&!fit;
- $('boRun').hidden=W.tab==='compare';$('boRun').textContent=back?(val('method')==='LSRTM'?'Run LSRTM':'Remigrate'):'Demigrate';$('boStop').hidden=!busyNow;$('boLoad').disabled=busyNow;$('boWhole').disabled=!mask||busyNow;
- const qc=W.tab==='compare'&&!!fit?.history,records=qc&&$('boShow').value==='gathers';$('boShow').closest('label').hidden=!qc;$('boNode').closest('label').hidden=!rows||rows.length<2||W.tab==='pick'||W.tab==='compare'&&!records;
+ $('boRun').hidden=W.tab==='compare'||W.tab==='pick'&&!g;$('boRun').textContent=back?(val('method')==='LSRTM'?'Run LSRTM':'Remigrate'):'Demigrate';$('boStop').hidden=!busyNow;for(const i of ['boLoad','boModel','boFrom','boTo','boDown','boUse'])$(i).disabled=busyNow;$('boWhole').disabled=!mask||busyNow;
+ const qc=W.tab==='compare'&&!!fit;$('boShow').closest('label').hidden=!qc;for(const q of $('boShow').options)q.hidden=q.disabled=q.value==='gathers'&&!fit?.history||q.value==='nodes'&&!(fit?.nodes.length>1);if($('boShow').selectedOptions[0]?.disabled)$('boShow').value='images';$('boNode').closest('label').hidden=!rows||rows.length<2||W.tab==='pick'||qc&&($('boShow').value==='nodes'?fit.nodes.length<=4:fit.nodes.length<2);if($('boNode').options[0])$('boNode').options[0].hidden=$('boNode').options[0].disabled=!(qc&&$('boShow').value==='images');$('boUse').closest('label').hidden=!rows||rows.length<2;
+ $('boView').closest('label').hidden=W.tab!=='pick';for(const q of $('boView').options)q.hidden=q.disabled=['eps','del','tilt'].includes(q.value)&&!g?.eps;
  $('boSave').disabled=!rows||busyNow;$('boSave').textContent=rows&&opt.masked?'Save the event (SEG-Y)':'Save the gathers (SEG-Y)';$('boClean').hidden=!pair?.clean;$('boRes').hidden=!fit?.residual;$('boCsv').disabled=!g;
  $('boPicked').textContent=!g?'':mask?m(mask[0]*g.h)+' to '+m(mask[2]*g.h)+' along the line, '+m(mask[1]*g.h)+' to '+m(mask[3]*g.h)+' deep.':'The full image. Drag a rectangle over an event to use it alone.';
- let ok=!!g&&!busyNow;try{if(!g)throw Error('');const o=read(),r=S.geometry(g,o),limit=Math.min(...g.v)/g.h/10,n=r.reduce((a,b)=>a+b.sx.length,0);
-  $('boPlan').textContent=g.nx+' × '+g.nz+' points of '+K.fmt(g.h,3)+' m. '+r.length+(r.length===1?' node, ':' nodes, ')+n.toLocaleString('en-US')+' traces.'+(o.wave!=='Image'&&o.f>limit?' Above '+limit.toFixed(1)+' Hz the grid bends the waves.':'')+(o.field!=='Surface'&&r.some(b=>!b.z)?' Some nodes have no water and sit at the surface.':'')}catch(e){$('boPlan').textContent=e.message;ok=false}
+ let ok=!!g&&!busyNow;try{if(!g)throw Error('');const o=read(),r=S.geometry(g,o),n=r.reduce((a,b)=>a+b.sx.length,0),used=back&&$('boUse').value!=='all'?1:r.length,runs=back?o.method==='LSRTM'?5*o.iterations:3:2*(mask&&o.event==='Subtract'?2:1),p=S.plan(g,o,r[0],back),s=p.N*p.steps*runs*Math.ceil(used/crew(p,used,back))/rate[o.mode];
+  $('boPlan').textContent=g.nx+' × '+g.nz+' points of '+K.fmt(g.h,3)+' m. '+r.length+(r.length===1?' node, ':' nodes, ')+n.toLocaleString('en-US')+' traces.'+(s>=90?' About '+Math.round(s/60)+' min.':' About '+Math.max(1,Math.round(s))+' s.')+(o.field!=='Surface'&&r.some(b=>!b.z)?' Some nodes have no water and sit at the surface.':'')}catch(e){$('boPlan').textContent=e.message;ok=false}
  $('boRun').disabled=!ok;
 }
-const match=a=>{let ab=0,aa=0,bb=0;for(let k=0;k<a.length;k++){ab+=g.m[k]*a[k];aa+=g.m[k]**2;bb+=a[k]**2}return aa*bb?ab/Math.sqrt(aa*bb):NaN},fitted=a=>{let ab=0,bb=0;for(let k=0;k<a.length;k++){ab+=g.m[k]*a[k];bb+=a[k]**2}return a.map(v=>v*ab/(bb||1))};
-function words(){if(!fit)return '';const c=v=>Number.isFinite(v)?v.toFixed(3):'not defined';return fit.history?'LSRTM leaves '+share(fit.history.at(-1))+' of the gathers unexplained after '+(fit.history.length-1)+(fit.history.length===2?' iteration':' iterations')+'. The image correlates '+c(match(fit.image))+' with the reflectivity, against '+c(match(fit.first))+' for one migration.':'One migration at '+opt.velocity+' % Vp gives an image that correlates '+c(match(fit.image))+' with the reflectivity.'}
-function section(cv,title,a,level,box){const X=(g.nx-1)*g.h,Z=(g.nz-1)*g.h,f=K.plot(cv,title,{x:[0,X],y:[0,Z],xlabel:'Distance (m)',ylabel:'Depth (m)',L:56});K.seismic(f,(i,j)=>a[i*g.nz+j],g.nx,g.nz,{level,look});
- if(box)f.inside(c=>{const [x0,z0,x1,z1]=box,l=f.X(x0*g.h),r=f.X(x1*g.h),t=f.Y(z0*g.h),b=f.Y(z1*g.h);c.fillStyle=K.css('--panel');c.globalAlpha=.6;c.beginPath();c.rect(f.L,f.T,f.W,f.H);c.rect(l,t,r-l,b-t);c.fill('evenodd');c.globalAlpha=1;c.strokeStyle=K.css('--accent');c.lineWidth=2;c.strokeRect(l,t,r-l,b-t)});f.axes();return f}
-function gather(cv,title,a,level){const r=rows[node()],n=r.sx.length,st=n>1?(r.sx[1]-r.sx[0])*g.h:g.h,f=K.plot(cv,title,{x:[(r.sx[0]-r.x)*g.h-st/2,(r.sx[n-1]-r.x)*g.h+st/2],y:[0,(r.ns-1)*opt.dt],xlabel:'Offset (m)',ylabel:'Time (ms)',L:56});K.seismic(f,(i,j)=>a[i*r.ns+j],n,r.ns,{level,look});f.axes();return f}
+// Images are compared with the selected contrasts as the wavelet shows them.
+const aim=()=>fit.aim||(fit.aim=S.seen(g,opt)),match=a=>{const b=aim();let ab=0,aa=0,bb=0;for(let k=0;k<a.length;k++){ab+=b[k]*a[k];aa+=b[k]**2;bb+=a[k]**2}return aa*bb?ab/Math.sqrt(aa*bb):NaN},fitted=a=>{const b=aim();let ab=0,bb=0;for(let k=0;k<a.length;k++){ab+=b[k]*a[k];bb+=a[k]**2}return a.map(v=>v*Math.abs(ab)/(bb||1))};
+function words(){if(!fit)return '';const c=v=>Number.isFinite(v)?v.toFixed(3):'not defined';return fit.history?'LSRTM leaves '+share(fit.history.at(-1))+' of the gathers unexplained after '+(fit.history.length-1)+(fit.history.length===2?' iteration':' iterations')+'. The image correlates '+c(match(fit.image))+' with the input image, against '+c(match(fit.first))+' for one migration.':(fit.nodes.length>1?'Migration of '+fit.nodes.length+' nodes':'Migration of one node')+' at '+opt.velocity+' % Vp. The image correlates '+c(match(fit.image))+' with the input image.'}
+// The nodes that the settings give
+function marks(f,only=-1){let list;try{list=S.geometry(g,read())}catch{return}f.inside(c=>{list.forEach((r,i)=>{if(only>=0&&i!==only)return;const x=f.X(earth.x0+r.x*g.h),y=Math.max(f.T+8,f.Y(r.z*g.h));c.beginPath();c.moveTo(x,y);c.lineTo(x-5,y-8);c.lineTo(x+5,y-8);c.closePath();c.fillStyle='#ffd23f';c.strokeStyle='#17211b';c.lineWidth=1;c.fill();c.stroke()})})}
+const KIND={v:['P velocity (m/s)',1],eps:['Epsilon',1],del:['Delta',1],tilt:['Tilt of the beds (°)',180/Math.PI]};
+function rock(cv,k,box){const [name,by]=KIND[k],a=g[k],[lo,hi]=K.range(a),X=(g.nx-1)*g.h,Z=(g.nz-1)*g.h,flat=hi-lo<1e-6,f=K.plot(cv,name+(flat?': '+K.fmt(lo*by)+' everywhere':', '+K.fmt(lo*by)+' to '+K.fmt(hi*by)),{x:[earth.x0,earth.x0+X],y:[0,Z],xlabel:'Distance (m)',ylabel:'Depth (m)',L:56});
+ const nx=Math.min(g.nx,700),nz=Math.min(g.nz,500),far=Math.max(Math.abs(lo),Math.abs(hi))||1;K.cells(f,nx,nz,(i,j)=>{const v=a[Math.round(i*(g.nx-1)/(nx-1))*g.nz+Math.round((nz-1-j)*(g.nz-1)/(nz-1))];return k==='tilt'?K.two(.5+v/far/2):K.earthy(flat?.3:(v-lo)/(hi-lo))},true);
+ if(box)f.inside(c=>{const [x0,z0,x1,z1]=box,l=f.X(earth.x0+x0*g.h),t=f.Y(z0*g.h);c.strokeStyle=K.css('--accent');c.lineWidth=2;c.strokeRect(l,t,f.X(earth.x0+x1*g.h)-l,f.Y(z1*g.h)-t)});marks(f);f.axes();return f}
+function section(cv,title,a,level,box){const X=(g.nx-1)*g.h,Z=(g.nz-1)*g.h,f=K.plot(cv,title,{x:[earth.x0,earth.x0+X],y:[0,Z],xlabel:'Distance (m)',ylabel:'Depth (m)',L:56});K.seismic(f,(i,j)=>a[i*g.nz+j],g.nx,g.nz,{level,look});
+ if(box)f.inside(c=>{const [x0,z0,x1,z1]=box,l=f.X(earth.x0+x0*g.h),r=f.X(earth.x0+x1*g.h),t=f.Y(z0*g.h),b=f.Y(z1*g.h);c.fillStyle=K.css('--panel');c.globalAlpha=.6;c.beginPath();c.rect(f.L,f.T,f.W,f.H);c.rect(l,t,r-l,b-t);c.fill('evenodd');c.globalAlpha=1;c.strokeStyle=K.css('--accent');c.lineWidth=2;c.strokeRect(l,t,r-l,b-t)});marks(f);f.axes();return f}
+function gather(cv,title,a,level){const r=rows[now()],n=r.sx.length,st=n>1?(r.sx[1]-r.sx[0])*g.h:g.h,f=K.plot(cv,title,{x:[(r.sx[0]-r.x)*g.h-st/2,(r.sx[n-1]-r.x)*g.h+st/2],y:[0,(r.ns-1)*opt.dt],xlabel:'Offset (m)',ylabel:'Time (ms)',L:56});K.seismic(f,(i,j)=>a[i*r.ns+j],n,r.ns,{level,look});f.axes();return f}
 function misfit(cv){const h=fit.history,n=h.length-1,f=K.plot(cv,'Part of the gathers not explained',{x:[0,Math.max(1,n)],y:[105,0],xlabel:'Iteration',ylabel:'Misfit (%)',L:56});K.curve(f,h.length,i=>i,i=>100*h[i],K.css('--accent'),2.4);f.inside(c=>{c.fillStyle=K.css('--accent');h.forEach((v,i)=>{c.beginPath();c.arc(f.X(i),f.Y(100*v),4,0,7);c.fill()})});f.axes();return f}
 const pictures={
- pick:()=>[cv=>f0=section(cv,mask?'Selected event of the depth image':'Depth image, vertical impedance contrasts',raw,K.strong(raw),drag||mask)],
- shoot(){const list=[cv=>section(cv,mask?'Selected event':'Depth image',g.m,K.strong(raw))];if(!rows)return list;const at=rows.length>1?', node '+(node()+1):'',r=rows[node()];if(!pair?.clean)return [...list,cv=>gather(cv,(opt.masked?'Gather of the event':'Gather')+at+' at '+m(r.x*g.h),r.data,K.strong(r.data))];
-  const full=pair.full[node()].data,l=peak(full,.45);return [...list,cv=>gather(cv,'Whole line'+at,full,l),cv=>gather(cv,'The event alone, same scale',r.data,l),cv=>gather(cv,'Record without the event, same scale',pair.clean[node()].data,l)]},
+ pick:()=>[cv=>f0=$('boView').value==='seismic'||!g[$('boView').value]?section(cv,mask?'Selected event of the depth image':'Depth image, '+earth.name,ghost,K.strong(ghost),drag||mask):rock(cv,$('boView').value,drag||mask)],
+ shoot(){const list=[cv=>section(cv,mask?'Selected event':'Depth image, '+earth.name,ghost,K.strong(ghost),mask)];if(!rows)return list;const at=rows.length>1?', node '+(node()+1):'',r=rows[node()];if(!pair?.clean)return [...list,cv=>gather(cv,(opt.masked?'Gather of the event':'Gather')+at+' at '+m(earth.x0+r.x*g.h),r.data,K.strong(r.data))];
+  const full=pair.full[node()].data,l=K.strong(full);return [...list,cv=>gather(cv,'Whole line'+at,full,l),cv=>gather(cv,'The event alone, same scale',r.data,l),cv=>gather(cv,'Record without the event, same scale',pair.clean[node()].data,l)]},
  image:()=>pictures.shoot().slice(0,2),
  compare(){
-  if(fit.history&&$('boShow').value==='gathers'){const r=rows[node()],e=fit.residual[node()].data,l=peak(r.data,.45);return [cv=>gather(cv,'Gather that goes in',r.data,l),cv=>gather(cv,'What the image predicts',r.data.map((v,k)=>v-e[k]),l),cv=>gather(cv,'Left over, same scale',e,l),misfit]}
-  const a=fitted(fit.image),l=K.strong(raw);return [cv=>section(cv,mask?'Selected event':'Reflectivity',g.m,l),cv=>section(cv,fit.history?'LSRTM':'Migration',a,l),cv=>section(cv,'Difference, same scale',g.m.map((v,k)=>v-a[k]),l),...(fit.history?[misfit]:[])]}
+  const show=$('boShow').value,a=aim(),l=K.strong(a),alone=i=>'Node '+((fit.only>=0?fit.only:i)+1)+' alone';
+  if(fit.history&&show==='gathers'){const i=fit.only>=0?0:node(),r=fit.seen[i],e=fit.residual[i].data,l=K.strong(r.data);return [cv=>gather(cv,'Gather that goes in, whitened',r.data,l),cv=>gather(cv,'What the image predicts',r.data.map((v,k)=>v-e[k]),l),cv=>gather(cv,'Left over, same scale',e,l),misfit]}
+  if(show==='nodes'&&fit.nodes.length>1){const from=fit.nodes.length>4?Math.min(node(),fit.nodes.length-4):0;return fit.nodes.slice(from,from+4).map((q,i)=>{const b=fitted(q);return cv=>section(cv,alone(from+i)+', correlation '+match(q).toFixed(2),b,l)})}
+  const one=fit.nodes.length>1&&$('boNode').value!=='all'?node():-1,b=fitted(one>=0?fit.nodes[one]:fit.image);
+  return [cv=>section(cv,mask?'Input: the selected event':'Input image',a,l),cv=>section(cv,one>=0?alone(one)+', migrated':(fit.history?'LSRTM':'Migration')+(fit.nodes.length>1?' of '+fit.nodes.length+' nodes':fit.only>=0?' of node '+(fit.only+1):' of one node'),b,l),cv=>section(cv,'Difference, same scale',a.map((v,k)=>v-b[k]),l),...(fit.history&&one<0?[misfit]:[])]}
 };
 W.hooks.draw=()=>{paintForm();$('boNone').hidden=!!g;$('boPics').hidden=!g;if(!g)return;const list=pictures[W.tab](),cvs=['boA','boB','boC','boD'].map($),n=list.length,s=$('boPics').style;s.gridTemplateColumns=n>2?'1fr 1fr':'1fr';s.gridTemplateRows=n>1?'1fr 1fr':'1fr';cvs.forEach((cv,i)=>{cv.hidden=i>=n;cv.style.gridColumn=n===3&&i===2?'1 / -1':'';cv.style.cursor=W.tab==='pick'&&!worker?'crosshair':'';cv.style.touchAction=W.tab==='pick'?'none':''});list.forEach((d,i)=>d(cvs[i]));
  $('boNote').textContent=(W.tab==='compare'?words():W.tab==='image'&&val('method')==='LSRTM'?'Each iteration models the image and migrates what is left over. Start with 2 or 3.':'')+old()};
 W.hooks.tab=()=>{paintForm();W.redraw()};
-function changed(){const now=state().join();if(!g||worker||now===settings)return;settings=now;if(early()!==W.early_){rows=pair=null;W.early_=early();if(W.tab==='image'||W.tab==='compare')return fit=null,W.pick('shoot')}fit=null;paintForm();W.redraw()}
-const mark=()=>{settings=state().join();W.early_=early()};
-W.hooks.input=W.hooks.change=e=>{if(e.target.id==='boNode'||e.target.id==='boShow')W.redraw();else changed()};
-function select(box){if(!g||worker)return;mask=g.bounds=box;g.signature=raw;g.m=box?raw.map((v,k)=>{const x=Math.floor(k/g.nz),z=k%g.nz;return x>=box[0]&&x<=box[2]&&z>=box[1]&&z<=box[3]?v:0}):raw;rows=pair=fit=null;paintForm();W.redraw()}
+function changed(){const now=state().join();if(!g||worker||now===settings)return;settings=now;if(form()!==W.form_)try{regrid()}catch(e){W.say(e.message,true)}if(early()!==W.early_){rows=pair=null;W.early_=early();if(W.tab==='image'||W.tab==='compare')return fit=null,W.pick('shoot')}fit=null;paintForm();W.redraw()}
+const form=()=>shape.map(val).join(),mark=()=>{settings=state().join();W.early_=early();W.form_=form()};
+let last='Ricker';W.hooks.input=W.hooks.change=e=>{const id=e.target.id;if(['boNode','boShow','boView'].includes(id))W.redraw();else if(id==='boModel'){if(e.type==='change'){for(const i of ['boTo','boDown'])$(i).value='';$('boFrom').value=0;W.guard(load)()}}else if(['boFrom','boTo','boDown'].includes(id)){if(e.type==='change')W.guard(load)()}else if(id==='boUse'){fit=null;paintForm()}else{if(id==='boWave'&&e.type==='change'){const now=val('wave'),by=w=>w==='Ricker'?1:2,f=Number(val('f'));if(now!==last){$('boF').value=K.fmt(f*by(now)/by(last),3);last=now}}if(e.type==='change'||id!=='boF')changed()}};
+function select(box){if(!g||worker)return;area=box?box.map(v=>v*g.h):null;cut();rows=pair=fit=null;paintForm();W.redraw()}
+// The rectangle is kept in metres, because the grid changes with the wavelet.
+function cut(){const box=mask=g.bounds=area?[K.clip(Math.round(area[0]/g.h),0,g.nx-2),K.clip(Math.round(area[1]/g.h),0,g.nz-2),K.clip(Math.round(area[2]/g.h),1,g.nx-1),K.clip(Math.round(area[3]/g.h),1,g.nz-1)]:null;g.signature=raw;g.m=box?raw.map((v,k)=>{const x=Math.floor(k/g.nz),z=k%g.nz;return x>=box[0]&&x<=box[2]&&z>=box[1]&&z<=box[3]?v:0}):raw}
+function regrid(){const o=read();W.form_=form();g=S.grid(earth.l,o);g.x0=earth.x0;raw=g.m;cut();ghost=S.seen(g,o,raw)}
 {const cv=$('boA'),at=e=>{const p=studioPlotPointer(cv,e);return [Math.round(K.clip((p.x-f0.L)/f0.W,0,1)*(g.nx-1)),Math.round(K.clip((p.y-f0.T)/f0.H,0,1)*(g.nz-1))]};let from=null;
  const box=([x,z])=>[Math.min(x,from[0]),Math.min(z,from[1]),Math.max(x,from[0]),Math.max(z,from[1])];
  cv.addEventListener('pointerdown',e=>{if(W.tab!=='pick'||!g||worker||e.button||!f0?.at(e))return;from=at(e);cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(from){drag=box(at(e));W.redraw()}});
  cv.addEventListener('pointerup',e=>{if(!from)return;const b=box(at(e));from=drag=null;if(b[2]>b[0]&&b[3]>b[1])select(b);else W.redraw()});cv.addEventListener('pointercancel',()=>{from=drag=null;W.redraw()})}
-function halt(){worker?.terminate();worker=null}
-async function load(){
- const id=++turn;halt();W.say('Reading the line…');const now=D,l=await studioWhatIf.line();if(id!==turn)return;g=S.grid(l);raw=g.m;of=now;mask=rows=pair=fit=null;
- const width=g.h*g.nx;$('boStep').value=Math.ceil(Math.max(g.h,Math.min(200,width/16)));$('boOffset').value=Math.min(3000,Math.floor(width/2));$('boF').value=Math.max(.1,Math.min(12,Math.floor(Math.min(...g.v)/g.h)/10));$('boTime').value=Math.min(12,Math.max(1,Math.ceil(2*g.nz*g.h/1800)));mark();W.say('');W.pick('pick');W.redraw();
+function halt(){for(const w of worker?.list||[])w.terminate();worker=null}
+// The earth of the chosen model along one line: settings for its rock, its size, and the place of the line across it.
+async function rockOf(name,gone){
+ if(!name){if(!D||busy||liveDirty)throw Error('Wait until the model is up to date, then read it again.');const c=D.c,G=c.importGrid;return {c,name:G?.name||(c.regional?'regional model':c.structure),width:(c.nx-1)*c.dx,depth:G?(G.nz-1)*G.dz:c.maxDepth,y:c.ny>1?K.clip(Math.round(num('iy')||0),0,c.ny-1):0}}
+ const E=earthModels,base=D?.c||{},[kind,id]=[name.slice(0,name.indexOf(':')),name.slice(name.indexOf(':')+1)];
+ if(kind==='earth'){const q=E.recipes[id],dx=25,nx=Math.floor(E.L/dx)+1,G=await E.make(E.idOf(id),{size:[nx,1,dx,dx,Math.max(4,q.H/900)],y:E.W/2,step:()=>!gone()});if(!G||gone())throw null;return {c:{...base,...anisoDefaults,importGrid:{...G,nx,ny:1},nx,ny:1,dx,dy:dx,regional:null,geoHistory:'',anisoSource:'By rock',anisoTiltMode:'Follow bedding',maxDepth:(G.nz-1)*G.dz},name:q.name,width:(nx-1)*dx,depth:(G.nz-1)*G.dz,y:0}}
+ const p=earthPresets[id],c={...base,...anisoDefaults,...anisoPresets[id],structure:id,importGrid:null,regional:null,geoHistory:'',layerShape:'',customBodies:[],customFaults:[],overridePreset:false,nx:401,ny:1,dx:25,dy:25,dim:'2D',maxDepth:0};
+ if(p){c.water=p[2];c.relief=p[3];c.fault=p[4];if(p[5].length)c.layers=p[5].map(a=>a.slice())}else if(!(c.layers?.length>1)||base.importGrid||base.regional||earthPresets[base.structure])Object.assign(c,{layers:[[500,2100,2.1],[1100,2500,2.25],[1700,3000,2.35],[2400,3500,2.45]],water:200,relief:250,fault:120});
+ c.layers=c.layers.map(a=>a.length===3?[...a,plainShear(c,a[1])]:a);c.maxDepth=modelBottom(c);return {c,name:id,width:(c.nx-1)*c.dx,depth:c.maxDepth,y:0,aniso:anisoPresets[id]?.anisoMode};
 }
-function work(back){
- if(!g)throw Error('Generate a model first.');if(worker)return;const o=read();if(!g.m.some(Boolean))throw Error('The selection holds no contrast. Draw it over an event.');
- const url=URL.createObjectURL(new Blob([solver.toString()+'\nonmessage=({data:{g,o,r}})=>{try{const S=solver(),tick=(p,label)=>postMessage({p,label});postMessage({data:r?S.migrate(g,o,r,tick):S.model(g,o,tick)})}catch(e){postMessage({error:e.message})}}'],{type:'text/javascript'})),t0=performance.now(),id=++turn;
- const what=back?(o.method==='LSRTM'?'LSRTM':'Migrating'):'Demigrating';W.say(what+'…');const w=worker=new Worker(url);URL.revokeObjectURL(url);W.redraw();
- return new Promise((ok,no)=>{w.onerror=e=>no(Error(e.message||'The run failed.'));w.onmessage=({data:d})=>{if(d.p!==undefined)W.say((d.label||what)+', '+Math.floor(100*d.p)+' %');else if(d.error)no(Error(d.error));else ok(d.data)};w.end=()=>ok(null);w.postMessage({g,o,r:back?rows:null})}).then(d=>{
-  if(!d||id!==turn)return null;halt();
-  if(back){fit=d;opt={...opt,velocity:o.velocity,method:o.method};$('boShow').value='images';W.pick('compare')}
-  else{pair=d;rows=d.rows;fit=null;opt={...o,masked:!!mask};$('boNode').replaceChildren(...rows.map((r,i)=>new Option((i+1)+' at '+m(r.x*g.h),i)));const r=rows[0];if(r.sx.length>1)studioStore.keep('shots',opt.masked?'Born gather of an event':'Born gather',{n:r.sx.length,rows:r.ns,x:[(r.sx[0]-r.x)*g.h,(r.sx.at(-1)-r.x)*g.h],z:[0,(r.ns-1)*o.dt],unit:'ms'},r.data);W.pick('shoot')}
-  W.say('Ready in '+K.fmt((performance.now()-t0)/1000,2)+' s.'+(back?'':' Remigrate turns the gathers back into an image.'));W.redraw();return d;
- }).finally(()=>{if(worker===w)halt();W.redraw()});
+const FAR=12000,DEEP=8000;
+async function load(){
+ const id=++turn,gone=()=>id!==turn;halt();W.say('Reading the model…');await K.rest();const now=D,s=await rockOf($('boModel').value,gone);if(gone())return;
+ const km=(k,v)=>$(k).value===''?v:1000*K.read(k);let x0=km('boFrom',0),x1=Math.min(s.width,km('boTo',Math.min(s.width,x0+FAR)));const depth=Math.min(s.depth,km('boDown',Math.min(s.depth,DEEP)));if(!(x1-x0>=200)||x0<0)throw Error('The part of the line is too short. The model is '+K.fmt(s.width/1000)+' km long.');
+ const width=x1-x0,nx=Math.min(601,Math.max(41,Math.round(width/Math.max(5,Math.min(25,s.c.dx)))+1)),nz=Math.min(1201,Math.max(81,Math.round(depth/4)+1)),mode=s.aniso||(anisotropic(s.c)?s.c.anisoMode:'ISO'),r=studioEquations.rocks({c:{...s.c,anisoMode:'TTI'},from:x0,width,depth,y:s.y},nx,nz,['vp','vs','rho','epsilon','delta','dip']);if(gone())return;
+ const l={nx,nz,dx:width/(nx-1),dz:depth/(nz-1),values:r.vp.map(v=>Math.max(1400,v)),vsValues:r.vs,rhoValues:r.rho.map(v=>v>20?v/1000:v>0?v:1),epsValues:r.epsilon,deltaValues:r.delta,dipValues:r.dip};
+ earth={l,name:s.name,x0,rocky:r.epsilon.some(v=>v)||r.delta.some(v=>v)};of=now;area=mask=rows=pair=fit=null;
+ // A frequency that keeps a node to some seconds, and a record that holds the bottom.
+ let slow=1e9,time=0,sea=0;const mid=(nx>>1)*nz;for(const v of l.values)slow=Math.min(slow,v);for(let j=0;j<nz;j++){time+=2*l.dz/l.values[mid+j];if(l.vsValues[mid+j]<1&&sea===j)sea++}
+ last=val('wave');const most=slow/3.6/Math.sqrt(width*depth/3e5)/(last==='Ricker'?2.4:1.25);$('boF').value=K.fmt(Math.min(last==='Ricker'?20:40,most),2);$('boMode').value=mode;$('boRock').value=earth.rocky?'Model':'Typed';
+ $('boOffset').value=Math.round(Math.min(3000,width/2));$('boTime').value=Math.min(12,Math.ceil(10*(1.08*time+2*sea*l.dz/1500+.2))/10);$('boField').value=sea?'Downgoing':'Surface';$('boNodes').value=5;$('boSpacing').value=Math.round(Math.min(2000,width/6)/10)*10;regrid();$('boStep').value=Math.max(50,Math.ceil(g.h));mark();
+ W.say((s.width>width+1||s.depth>depth+1?'This is a part of the model: '+K.fmt(width/1000)+' of '+K.fmt(s.width/1000)+' km, down to '+K.fmt(depth/1000)+' km. ':'')+(earth.rocky?'Epsilon, delta and the tilt of the beds come from the model.':''));W.pick('pick');W.redraw();
+}
+// How many nodes run side by side
+const crew=(p,n,back)=>Math.max(1,Math.min(n,8,(navigator.hardwareConcurrency||4)-1,Math.floor(2.4e9/(S.memory(p,back).fixed+(back?2e8:0)))));
+function team(g,o,n){
+ const url=URL.createObjectURL(new Blob([solver.toString()+'\nlet S,g,o;onmessage=({data:d})=>{try{if(d.g){S=solver(d.kernel);g=d.g;o=d.o;return}const r=S.job(g,o,d.t,p=>postMessage({p}));postMessage({r},[r.data||r.image,...(r.lit?[r.lit]:[])].map(a=>a.buffer))}catch(e){postMessage({error:e.message})}}'],{type:'text/javascript'})),list=Array.from({length:n},()=>{const w=new Worker(url);w.postMessage({g,o,kernel:bornKernel});return w});URL.revokeObjectURL(url);
+ const own={list,end:null,run:(g,o,jobs,notify)=>new Promise((ok,no)=>{own.end=()=>no(null);const out=[],part=jobs.map(()=>0);let next=0,left=jobs.length;for(const w of list){const more=()=>{if(next<jobs.length){const i=next++;w.onmessage=({data:d})=>{if(d.p!==undefined){part[i]=d.p;notify(part.reduce((a,b)=>a+b)/jobs.length)}else if(d.error)no(Error(d.error));else{out[i]=d.r;part[i]=1;if(!--left)ok(out);else more()}};w.postMessage({t:jobs[i]})}};w.onerror=e=>no(Error(e.message||'The run failed.'));more()}})};
+ return own;
+}
+async function work(back){
+ if(!g)throw Error('Read a model first.');if(worker)return;const o=read();if(!g.m.some(Boolean))throw Error('The selection holds no contrast. Draw it over an event.');
+ const only=back&&rows.length>1&&$('boUse').value!=='all'?Number($('boUse').value):-1,use=back?only>=0?[rows[only]]:rows:S.geometry(g,o),p=S.plan(g,o,use[0],back),jobs=back?use.length:use.length*(mask&&o.event==='Subtract'?2:1),n=crew(p,jobs,back),t0=performance.now(),id=++turn;
+ const what=back?'Migrating':'Demigrating',own=worker=team(g,o,n),tick=(p,label)=>{if(id===turn)W.say((label||what)+', '+Math.floor(100*p)+' %')};W.say(what+'…');W.redraw();
+ try{
+  const d=back?await S.migrate(g,o,use,tick,own.run):await S.model(g,o,tick,own.run);if(id!==turn)return null;halt();const took=(performance.now()-t0)/1000;
+  rate[o.mode]=p.N*p.steps*(back?o.method==='LSRTM'?5*o.iterations:3:2)*Math.ceil(jobs/n)/Math.max(.2,took);
+  if(back){fit={...d,only};opt={...opt,velocity:o.velocity,method:o.method};$('boShow').value='images';$('boNode').value='all';W.pick('compare')}
+  else{pair=d;rows=d.rows;fit=null;opt={...o,masked:!!mask};const names=rows.map((r,i)=>[(i+1)+' at '+m(earth.x0+r.x*g.h),i]);$('boNode').replaceChildren(new Option('All nodes','all'),...names.map(q=>new Option(...q)));$('boNode').value=rows.length>>1;$('boUse').replaceChildren(new Option('All nodes','all'),...names.map(([t,i])=>new Option('Node '+t,i)));const r=rows[node()];if(r.sx.length>1)studioStore.keep('shots',opt.masked?'Born gather of an event':'Born gather',{n:r.sx.length,rows:r.ns,x:[(r.sx[0]-r.x)*g.h,(r.sx.at(-1)-r.x)*g.h],z:[0,(r.ns-1)*o.dt],unit:'ms'},r.data);W.pick('shoot')}
+  W.say('Ready in '+K.fmt(took,2)+' s.'+(back?'':' Remigrate turns the gathers back into an image.'));return d;
+ }catch(e){if(e&&id===turn)throw e;return null}finally{if(worker===own)halt();W.redraw()}
 }
 const stop=()=>{const w=worker;halt();turn++;w?.end();W.redraw()};
 W.click('boRun',()=>work(W.tab==='image'));W.click('boStop',()=>{stop();W.say('Stopped.')});W.click('boLoad',load);W.click('boWhole',()=>select(null));
 const sgy=(name,...a)=>download(name,[segy(...a)],'application/octet-stream');
 W.click('boSave',()=>sgy((opt.masked?'event-':'born-')+opt.mode+'.sgy',rows,opt,g,false,opt.masked?'SELECTED EVENT':'FULL SYNTHETIC'));W.click('boRes',()=>sgy('residual-'+opt.mode+'.sgy',fit.residual,opt,g,true));W.click('boClean',()=>sgy('event-removed-'+opt.mode+'.sgy',pair.clean,opt,g,false,'SYNTHETIC FULL MINUS SELECTED EVENT'));
-W.click('boCsv',()=>{const back=W.tab==='compare'&&fit,a=back?fit.image:g.m;K.csv(back?'remigrated.csv':'reflectivity.csv',[['x_m','z_m','amplitude'],...Array.from(a,(v,k)=>[Math.floor(k/g.nz)*g.h,k%g.nz*g.h,v])])});
-W.hooks.open=()=>{if(!g||of!==D&&!rows&&!worker)W.guard(load)()};W.hooks.close=()=>{if(worker){stop();W.say('Stopped.')}};
-K.report.push({id:'born',name:'Born modeling',when:()=>!!fit&&of===D,make(p,add,pic){p.heading('Born modeling').text(words());pictures.compare().slice(0,2).forEach((d,i)=>pic(K.onPaper(1000,380,d),i?'The image from the gathers':'The reflectivity that was modelled'))}});
+W.click('boCsv',()=>{const back=W.tab==='compare'&&fit,a=back?fit.nodes.length>1&&$('boNode').value!=='all'?fit.nodes[node()]:fit.image:ghost;K.csv(back?'remigrated.csv':'depth-image.csv',[['x_m','z_m','amplitude'],...Array.from(a,(v,k)=>[earth.x0+Math.floor(k/g.nz)*g.h,k%g.nz*g.h,v])])});
+W.hooks.open=()=>{if(!g||of!==D&&!$('boModel').value&&!rows&&!worker)W.guard(load)()};W.hooks.close=()=>{if(worker){stop();W.say('Stopped.')}};
+K.report.push({id:'born',name:'Born modeling',when:()=>!!fit&&(of===D||!!$('boModel').value),make(p,add,pic){p.heading('Born modeling').text(words());pictures.compare().slice(0,2).forEach((d,i)=>pic(K.onPaper(1000,380,d),i?'The image from the gathers':'The image that was modelled'))}});
 if(new URLSearchParams(location.search).get('view')==='born')addEventListener('load',async()=>{await K.ready();W.open()},{once:true});
-return {open:W.open,box:W.box,load,select,work,stop,pick:W.pick,get working(){return !!worker},get grid(){return g},get rows(){return rows},get pair(){return pair},get fit(){return fit},get tab(){return W.tab}};
+return {open:W.open,box:W.box,load,select,work,get earth(){return earth},stop,pick:W.pick,get working(){return !!worker},get grid(){return g},get rows(){return rows},get pair(){return pair},get fit(){return fit},get tab(){return W.tab}};
 })();
 </script>
 <script>/* A PDF report of the project: model, settings, figures, volumes and the results of the interpretation windows. */

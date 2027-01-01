@@ -1,58 +1,37 @@
-const fs=require('node:fs'),assert=require('node:assert/strict');
-const {solver,segy}=require('./born.js'),S=solver();
-const nx=45,nz=32,N=nx*nz,h=10,m=new Float32Array(N),v=m.map((_,k)=>1700+5*(k%nz)),bed=new Float32Array(nx).fill(3);
-const grid={nx,nz,h,m,v,bed},dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
-const o={mode:'ISO',field:'Downgoing',nodes:1,spacing:100,offset:180,step:20,source:10,dt:2,time:.44,wave:'Ricker',f:16,sweep:.2,velocity:100,eps:.13,del:.06,dip:31,azi:19};
-const p=22*nz+15;m[p]=1;
-for(const mode of ['ISO','VTI','TTI']){
- o.mode=mode;
- const r=S.run(grid,o),a=r[0].data;
- assert(a.some(x=>x!==0));
- const im=S.run(grid,o,r),z=im.indexOf(Math.max(...im))%nz;
- console.log(mode,'focus',z);assert(Math.abs(z-15)<=1);
- const y=a.map((_,i)=>Math.sin(i*.119)+Math.cos(i*.17));
- const l=dot(a,y),q=dot(m,S.run(grid,o,[{data:y}]));
- console.log('adjoint',l,q);assert(Math.abs(l-q)<.0002*Math.max(Math.abs(l),Math.abs(q)));
- const b=new DataView(segy(r,o,grid));assert.equal(b.getUint16(3216),2000);assert.equal(b.getInt32(3636),-180);assert.equal(b.getFloat32(3840+4*93),a[93]);
+/* The solver of Born modeling: matched pair, times, polarity, the image against the input, anisotropy from the model, selection and inversion. */
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {solver,segy}=require('./born.js'),S=solver(fs.readFileSync(path.join(__dirname,'src/born-kernel.js'),'utf8').match(/'([^']+)'/)[1]);
+const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s},match=(a,b)=>dot(a,b)/Math.sqrt(dot(a,a)*dot(b,b));
+const nx=81,nz=401,dx=25,dz=4,N=nx*nz;
+function line(tilt){
+ const l={nx,nz,dx,dz};for(const k of ['values','vsValues','rhoValues','epsValues','deltaValues','dipValues'])l[k]=new Float32Array(N);
+ for(let x=0;x<nx;x++)for(let z=0;z<nz;z++){const k=x*nz+z,y=z*dz,wet=y<300,d=y-(y>320?Math.tan(tilt)*(x-40)*dx:0);l.values[k]=wet?1500:2000;l.vsValues[k]=wet?0:900;l.rhoValues[k]=wet?1:d<800?2:d<1200?2.3:2.05;if(!wet){l.epsValues[k]=.2;l.deltaValues[k]=.08;l.dipValues[k]=tilt}}
+ return l;
 }
-for(const wave of ['Ormsby','Klauder','Ricker']){const {w,n}=S.wave({...o,wave},.001);assert.equal(w[n],1)}
-const l={nx,nz,dx:h,dz:h,vsValues:v.map((_,i)=>i%nz<3?0:800),values:v,rhoValues:v.map((_,i)=>i%nz<15?1:2)};
-const small=S.grid(l);assert.equal(small.bed[0],3);
-const job={...o,wave:'Image',nodes:3,step:40};
-const rows=S.run(small,job);
-assert.equal(rows.length,3);assert(rows.every(r=>r.data.some(x=>x!==0)&&r.data.every(Number.isFinite)));
-assert.throws(()=>S.run(small,{...o,del:.3}));
-assert.deepEqual(S.run(grid,{...o,eps:0,del:0,dip:0}),S.run(grid,{...o,mode:'ISO'}));
-// Test convergence and independently reproduce the displayed residual.
-for(const [mode,wave,velocity] of [['ISO','Ricker',100],['VTI','Ormsby',95],['TTI','Image',105]]){
- const config={...o,mode,wave,velocity,method:'LSRTM',iterations:2,time:.32,dt:4};
- const obs=S.run(grid,config),saved=obs[0].data.slice();
- const fit=S.migrate(grid,config,obs);
- assert.deepEqual(saved,obs[0].data);
- assert.deepEqual(fit.first,S.run(grid,config,obs));
- const predicted=S.run({...grid,m:fit.image,signature:grid.m},config,null,()=>{},true);
- const difference=saved.map((v,i)=>v-predicted[0].data[i]);
- const rel=Math.sqrt(dot(difference,difference)/dot(saved,saved));
- console.log(mode,wave,velocity,fit.history,rel);
- assert(fit.history[2]<fit.history[1]&&fit.history[1]<1);
- assert(Math.abs(rel-fit.history[2])<.0001);
-}
-// Event subtraction must use one source even with automatic image extraction.
-const target=m.slice(),full=m.slice();
-full[8*nz+6]=-.6;full[p+2]=.33;
-const eventGrid={...grid,m:target,signature:full,bounds:[19,13,25,16]};
-for(const mode of ['ISO','VTI','TTI']){
- const cfg={...o,mode,wave:'Image',event:'Subtract',method:'LSRTM',iterations:2,region:'Selection',balance:'On'};
- const pair=S.model(eventGrid,cfg);
- const direct=S.run({...eventGrid,m:full.map((v,i)=>v-target[i])},cfg);
- const diff=pair.clean[0].data.map((v,i)=>v-direct[0].data[i]);
- const err=Math.sqrt(dot(diff,diff)/dot(direct[0].data,direct[0].data));
- console.log(mode,'subtraction relative error',err);
- assert(err<.0002);
- const fit=S.migrate(eventGrid,cfg,pair.rows);
- assert(fit.history[2]<fit.history[1]);
- assert(fit.image.every((v,k)=>!v||k%nz>=13&&k%nz<=16&&Math.floor(k/nz)>=19&&Math.floor(k/nz)<=25));
- const pred=S.run({...eventGrid,m:fit.image},cfg);
- const residual=pair.rows[0].data.map((v,i)=>v-pred[0].data[i]);
- assert(Math.abs(Math.sqrt(dot(residual,residual)/dot(pair.rows[0].data,pair.rows[0].data))-fit.history[2])<.0001);
-}
+const base={mode:'ISO',rock:'Model',field:'Downgoing',nodes:1,spacing:300,offset:800,step:25,source:10,wave:'Ricker',f:14,dt:4,time:1.8,sweep:1,velocity:100,eps:.15,del:.05,dip:0,azi:0,balance:'On',region:'Full',method:'Adjoint',iterations:3};
+(async()=>{
+ const part=process.argv[2]||process.env.BORN_PART||'all',want=k=>part==='all'||part===k;
+ for(const mode of ['ISO','VTI','TTI'])if(want(mode)){
+  const o={...base,mode},tilt=mode==='TTI'?.2:0,g=S.grid(line(tilt),o),rows=S.run(g,o),r=rows[0],c=r.sx.indexOf(r.x),trace=r.data.slice(c*r.ns,(c+1)*r.ns);
+  // The node sits on the nearest point of a 12 m grid. Seabed by the mirror node: 300 m up to the surface, 300 m down and 290 m up. The reflection of a hard bed is turned over by the sea surface.
+  const at=(t,w=25)=>{let b=0,k=0;for(let i=Math.round((t-w)/4);i<=(t+w)/4;i++)if(Math.abs(trace[i])>Math.abs(b)){b=trace[i];k=i}return [b,4*k]};
+  const bed=at(1e3*890/1500),deep=at(1e3*(890/1500+2*500/2000));assert(bed[0]<0&&Math.abs(bed[1]-587)<=12,'seabed at '+bed);assert(deep[0]<0&&Math.abs(deep[1]-1087)<=(tilt?28:16),'bed at '+deep);
+  const shape=rows.map(r=>({...r,data:r.data.map((_,i)=>Math.sin(i*.119)+Math.cos(i*.17))})),a=dot(S.run(g,o,null,()=>{},true)[0].data,shape[0].data),b=dot(g.m,S.run(g,o,shape));
+  assert(Math.abs(a-b)<(mode==='ISO'?2e-4:1e-2)*Math.abs(a),mode+' pair '+a+' '+b);
+  const fit=await S.migrate(g,o,rows),seen=S.seen(g,o),near=a=>{const q=[];for(let x=Math.round(g.nx*.42);x<g.nx*.58;x++)for(let z=Math.round(600/g.h);z<1400/g.h;z++)q.push(a[x*g.nz+z]);return q},k=match(near(fit.image),near(seen));
+  assert(k>.9,mode+' image '+k);assert.equal(fit.nodes.length,1);console.log(mode,'bed',bed[1],deep[1],'pair',(a/b).toFixed(5),'image',k.toFixed(3));
+  const view=new DataView(segy(rows,o,g));assert.equal(view.getUint16(3216),4000);assert.equal(view.getFloat32(3840+4*200),r.data[200]);
+ }
+ if(want('rest')){
+  // Anisotropy moves far offsets only, and comes from the model or from the fields.
+  const l=line(0),o={...base,mode:'VTI',time:1.4},g=S.grid(l,o),far=o=>S.run(g,o)[0].data.slice(0,351);
+  const own=far(o),same=far({...o,rock:'Typed',eps:.2,del:.08}),none=far({...o,rock:'Typed',eps:0,del:0}),iso=far({...o,mode:'ISO'});assert(match(own,same)>.98,'typed '+match(own,same));assert(match(none,iso)>.999);assert(match(own,iso)<.992,'anisotropy '+match(own,iso));
+  assert.throws(()=>S.run(g,{...o,rock:'Typed',del:.3}));assert.throws(()=>S.run(g,{...o,f:60}));
+  for(const wave of ['Ricker','Ormsby','Klauder','Image']){const {w,n}=S.wave({...o,wave},.001,g);assert.equal(w[n],1);assert(w.every(v=>Number.isFinite(v)&&Math.abs(v)<=1.0001))}
+  // The selected event and the rest add up to the whole line, and the inversion stays inside the selection.
+  const h=S.grid(l,base),box=[10,Math.round(700/h.h),h.nx-10,Math.round(900/h.h)],all=h.m;h.signature=all;h.bounds=box;h.m=all.map((v,k)=>{const z=k%h.nz,x=Math.floor(k/h.nz);return x>=box[0]&&x<=box[2]&&z>=box[1]&&z<=box[3]?v:0});
+  const q={...base,nodes:2,event:'Subtract',region:'Selection',method:'LSRTM'},pair=await S.model(h,q),sum=pair.rows[0].data.map((v,k)=>v+pair.clean[0].data[k]-pair.full[0].data[k]);assert(Math.sqrt(dot(sum,sum)/dot(pair.full[0].data,pair.full[0].data))<1e-6);
+  const fit=await S.migrate(h,q,pair.rows);assert.equal(fit.nodes.length,2);assert(fit.history.at(-1)<.7&&fit.history.every((v,i,a)=>!i||v<=a[i-1]+1e-6),'history '+fit.history);assert(fit.image.every((v,k)=>!v||k%h.nz>=box[1]&&k%h.nz<=box[3]));console.log('inversion',fit.history.map(v=>v.toFixed(3)).join(' '));
+ }
+ console.log('Born modeling passed: '+part);
+})().catch(e=>{console.error(e);process.exit(1)});

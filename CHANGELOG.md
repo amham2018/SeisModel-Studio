@@ -1,5 +1,12 @@
 # Changelog
 
+## v16.11.0 — Born modeling rebuilt
+
+- **Born modeling has a new engine.** The grid follows the wavelet, so gathers hold real frequencies with clean arrivals, and the migrated image shows the beds and faults of the input.
+- **Any model.** Choose the model on display, a preset or an earth of the library, and a part of the line.
+- **VTI and TTI from the model.** Epsilon, delta and the tilt of the beds follow the rock, and can be viewed.
+- **Images of single nodes.** One node alone, or node by node side by side.
+
 ## v16.10.0 — A portable Windows program
 
 - **Install** now offers a **portable Windows program**: one `.exe` with the whole application, without internet and without an installer. Every release brings a new one, built, scanned and tested by GitHub.
