@@ -67,12 +67,13 @@ function capture(name=projectName){
     let externalGrid;
     if(researchGrid&&!researchGrid.benchmarkId){
         const {name,size,nx,ny,nz,dz,rho,sha256,units}=researchGrid;
-        externalGrid={name,size,nx,ny,nz,dz,rho,sha256,units};
+        externalGrid={name,size,nx,ny,nz,dz,rho,sha256,units,stamp:studioGrids.stamp(researchGrid)};
+        studioGrids.keep(researchGrid);
     }
     return JSON.stringify({...c,projectSchema:1,applicationVersion:document.querySelector('meta[name="version"]').content,
         objectCounts:{layers:c.layers.length,bodies:c.customBodies?.length||0,faults:c.customFaults?.length||0},importGrid:undefined,benchmarkGrid:researchGrid?.benchmarkId,
         externalGrid,regionalProject:regionalProjectRecord(),projectName:name,libraryId,
-        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record(),wells:window.studioWells?.record(),realSections:window.studioSections?.record(),surfaces:window.studioSurfaces?.record(),mapping:window.studioMapping?.record()});
+        bookmarks:window.studioViews?.record()||[],processing:window.studioLabSources.recipe(),interpretation:window.studioInterpretation.record(),wells:window.studioWells?.record(),realSections:window.studioSections?.record(),surfaces:window.studioSurfaces?.record(),mapping:window.studioMapping?.record(),notes:window.studioNotes?.record()});
 }
 // Keep history bounded. No generated trace volume is retained by the project journal.
 function remember(stack,record){
@@ -105,6 +106,7 @@ function commit(){
         }
     }catch(error){state='Autosave paused / '+error.message;}
     paint();
+    document.dispatchEvent(new Event('studio-history'));
 }
 function flush(){if(timer)commit();}
 function loaded(c,opts){
@@ -126,11 +128,11 @@ function loaded(c,opts){
     state=opts.history?'Restored settings':opts.draft?'Recovered local draft':'Opened project';
     paint();
 }
-async function travel(back){
+async function travel(back,steps=1){
     if(writing)return;
     flush();
     const from=back?history:future,to=back?future:history;
-    const text=from.at(-1);
+    const text=from.at(-steps);
     if(!text)return;
     const previous=current;
     writing=true;
@@ -138,13 +140,14 @@ async function travel(back){
     try{
         // Picking and renaming do not invalidate the generated traces.
         const a=JSON.parse(previous),b=JSON.parse(text);
-        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,wells:undefined,realSections:undefined,surfaces:undefined,mapping:undefined,projectName:undefined});
+        const model=c=>JSON.stringify({...c,interpretation:undefined,bookmarks:undefined,processing:undefined,wells:undefined,realSections:undefined,surfaces:undefined,mapping:undefined,notes:undefined,projectName:undefined});
         if(model(a)===model(b)){
             if(JSON.stringify(a.interpretation)!==JSON.stringify(b.interpretation))
                 window.studioInterpretation.restore(window.studioInterpretation.validate(b.interpretation),true);
             if(JSON.stringify(a.wells)!==JSON.stringify(b.wells))window.studioWells.restore(window.studioWells.validate(b.wells));
             if(JSON.stringify(a.realSections)!==JSON.stringify(b.realSections))window.studioSections.restore(window.studioSections.validate(b.realSections));
             if(JSON.stringify(a.surfaces)!==JSON.stringify(b.surfaces))window.studioSurfaces.restore(window.studioSurfaces.validate(b.surfaces));
+            if(JSON.stringify(a.notes)!==JSON.stringify(b.notes))window.studioNotes.restore(window.studioNotes.validate(b.notes));
             if(JSON.stringify(a.mapping)!==JSON.stringify(b.mapping))window.studioMapping.restore(window.studioMapping.validate(b.mapping));
             window.studioViews.restore(b.bookmarks);
             window.studioLabSources.restoreRecipe(b.processing);
@@ -152,9 +155,10 @@ async function travel(back){
             current=text;
             if(auto.checked)persist('draft',current);
         }else if(!await studioApplyProject(text,{history:true}))return;
-        from.pop();
         remember(to,previous);
-    }finally{writing=false;paint();}
+        for(let i=1;i<steps;i++)remember(to,from.pop());
+        from.pop();
+    }finally{writing=false;paint();document.dispatchEvent(new Event('studio-history'));}
 }
 async function save(asCopy=false,withGrid=false){
     try{
@@ -384,6 +388,9 @@ async function relink(meta,stored){
     const matches=g=>g&&['nx','ny','nz','size','dz','rho','units'].every(k=>meta[k]===g[k])&&
         (meta.sha256?meta.sha256===g.sha256:g.name===meta.name);
     if(stored){if(!matches(stored))throw Error('The grid in the project file does not match its settings.');return stored;}
+    if(meta.stamp&&researchGrid?.stamp===meta.stamp)return researchGrid;
+    const kept=await studioGrids.find(meta.stamp);
+    if(kept&&matches(kept))return kept;
     if(matches(researchGrid))return researchGrid;
     const dialog=document.createElement('dialog');
     dialog.id='projectRelink';
@@ -458,7 +465,7 @@ async function latestProjects(){
     }
     return latest;
 }
-window.studioProjects={...commands,steps:()=>history.length,capture,changed,loaded,flush,relink,latestProjects,openEntry,
+window.studioProjects={...commands,states:()=>({past:[...history],now:current,next:[...future].reverse()}),go:n=>n?travel(n<0,Math.abs(n)):null,steps:()=>history.length,capture,changed,loaded,flush,relink,latestProjects,openEntry,
     identity:()=>({libraryId,projectName}),readSettings:key=>database('get',key)};
 for(const [id,action] of Object.entries({wsName:'open',wsSave:'save',wsUndo:'undo',wsRedo:'redo'}))$(id).onclick=commands[action];
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();});

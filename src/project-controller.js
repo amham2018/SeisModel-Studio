@@ -29,6 +29,7 @@ async function studioApplyProject(source, options = {}) {
         const sections=window.studioSections.validate(c.realSections);
         const surfaces=window.studioSurfaces?.validate(c.surfaces);
         const mapping=window.studioMapping?.validate(c.mapping);
+        const notes=window.studioNotes?.validate(c.notes);
         if (c.externalGrid && c.benchmarkGrid!==undefined) throw Error('Project contains conflicting grid sources');
         const nextRegional = regionalReadProject(c.regionalProject);
         // Before 10.4.2 a regional model ignored these settings. Older projects keep the result they had.
@@ -78,6 +79,7 @@ async function studioApplyProject(source, options = {}) {
         window.studioSections.restore(sections);
         if (surfaces) window.studioSurfaces?.restore(surfaces);
         if (mapping) window.studioMapping?.restore(mapping);
+        if (notes) window.studioNotes?.restore(notes);
         window.studioViews?.restore(c.bookmarks);
         window.studioLabSources.restoreRecipe(c.processing);
         projects.loaded(c,options);

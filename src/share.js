@@ -4,7 +4,7 @@ const studioShare=(()=>{
 const site='https://amham2018.github.io/SeisModel-Studio/',page=site+'online.html',version=document.querySelector('meta[name="version"]').content;
 // The settings of version 10.7.0. A link stores what differs from them, so this file must never change.
 const base=JSON.parse($('shareBase').textContent),box=$('shareWindow'),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-const own=['wells','realSections','surfaces','mapping','interpretation','bookmarks','libraryId','applicationVersion','objectCounts'],longest=30000;
+const own=['notes','wells','realSections','surfaces','mapping','interpretation','bookmarks','libraryId','applicationVersion','objectCounts'],longest=30000;
 const slug=s=>s.toLowerCase().replace(/₂/g,'2').replace(/[^a-z0-9]+/g,'-'),examples=new Map(Object.keys(geologyHistory.scenarios).map(n=>[slug(n),n]));
 const cite={
  text:`Hamdane, A. (2026). SeisModel Studio (Version ${version}) [Computer software]. ${site}`,

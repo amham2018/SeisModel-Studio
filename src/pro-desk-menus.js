@@ -7,7 +7,7 @@ const plane=(key,label,ic)=>[label,ic,()=>['trio','space','quad'].includes(key)?
 const menus={
  File:[
   'Begin',['Start page','inspired',()=>studioHome.open()],['New model','inspired',()=>studioStart.open()],['Studies','check',()=>studioStart.open()],['Guided work','flow',()=>studioGuides.open()],['Find the oil','well',()=>studioProspect.open()],
-  'Project',['Open','open',press('workflowLoad')],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],
+  'Project',['Open','open',press('workflowLoad')],['Open any file','open',()=>studioOpenAny.open()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],
   'Give away',['Export files','export',page(4)],['Report','notes',()=>studioReport.open()],['Share and cite','link',()=>studioShare.open()],
   'Program',['Preferences','gear',press('wsPreferences')]],
  Earth:[
@@ -22,7 +22,7 @@ const menus={
  Waves:[
   'Seismic of the model',['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Compare methods','compare',()=>studioMethodCompare.open()],fx('Ghosts','wave'),fx('Secondary events','flow','Multiples'),fx('Attenuation','wave'),
   'Shoot',['Wave equation','seismic',()=>studioWaves.open()],['Prestack line, 3D','flow',()=>studioPrestackLine.open()],['Borehole seismic','well',()=>studioBorehole.open()],['Reservoir, 4D','time',()=>studioReservoirWindow.open()],['Ray paths','mig',press('rayVisible'),()=>by('rayVisible').checked],
-  'Angles and fields',['Prestack, AVO','prestack',page(13)],['Rocks and angles','prestack',()=>studioAngles.open()],['Fractures and azimuth','prestack',()=>studioFractures.open()],['Gravity and magnetics','spectrum',()=>studioFields.open()],
+  'Angles and fields',['Prestack, AVO','prestack',page(13)],['Rocks and angles','prestack',()=>studioAngles.open()],['Fractures and azimuth','prestack',()=>studioFractures.open()],['Gravity and magnetics','spectrum',()=>studioFields.open()],['Electrical surveys','spectrum',()=>studioElectric.open()],
   'Study',['Equation engine','fx',()=>studioEquations.open()],['Full-waveform inversion','earth',()=>studioRecover.open()],['Inversion with your equations','earth',()=>studioTurn.open()],['Automate','flow',()=>studioAutomate.open()],['Test many models','grains',()=>studioScenarios.open()],['Scientific lab','lab',press('wsScience')],['Compute','compute',page(16)]],
  Noise:[
   'As it is recorded',['Kind of data','seismic',()=>studioDataKinds.open()],['Noise in the shots','trace',()=>studioNoiseLab.open()],
@@ -36,15 +36,15 @@ const menus={
  Interpret:[
   'Horizons',['Horizon tracking','pick',()=>studioTracker.open()],['Horizons','pick',page(9)],['Attributes','fx',page(10)],['RGB spectrum','display',()=>openTool(10,detail(10,'RGB spectrum'),'RGB spectrum','display')],
   'Measure',['Tuning','wavelet',page(12)],['Time-lapse','time',()=>openTool(8,detail(8,'Time-lapse'),'Time-lapse seismic','time')],['Uncertainty','quality',()=>openTool(8,detail(8,'Uncertainty'),'Uncertainty','quality')],
-  'Real data',['Well tie','tie',()=>studioWellTie.open()],['Real sections','seismic',()=>studioSections.open()],['Real volume','cube',()=>studioVolume.open()],['Project lab','notes',page(11)]],
+  'Real data',['Section to earth','earth',()=>studioSectionEarth.open()],['Well tie','tie',()=>studioWellTie.open()],['Real sections','seismic',()=>studioSections.open()],['Real volume','cube',()=>studioVolume.open()],['Project lab','notes',page(11)]],
  Results:[
   'Show',['Figure for a paper','camera',()=>studioFigure.open()],['Movie for a talk or post','camera',()=>studioMovies.open()],['Earth to image','flow',()=>studioEarthRun.open()],
-  'Data',['Output set','export',()=>studioOutputs.open()],['Training data','library',()=>studioTrainingSet.open()],['SEG-Y tools','seismic',press('wsSegy')],
+  'Data',['Project map','flow',()=>studioMap.open()],['Saved data','library',()=>studioGallery.open()],['Output set','export',()=>studioOutputs.open()],['Training data','library',()=>studioTrainingSet.open()],['Neural networks','grains',()=>studioNets.open()],['SEG-Y tools','seismic',press('wsSegy')],
   'Compare',['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')],
   'Check',['Proof','check',()=>studioProof.open()],['Benchmarks','check',()=>openTool(5,detail(5,'Validation & speed'),'Benchmarks','check')],['Image quality','quality',press('openQuality')],['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Attribute QC','fx',()=>openTool(5,detail(5,'Attribute QC'),'Attribute QC','fx')],['Model summary','summary',press('wsSummary')]],
  View:[
   'Layout',plane('quad','Four views','quad'),plane('trio','3D and sections','trio'),plane('space','3D only','space'),plane('split','Side by side','split'),plane('stack','Stacked','stack'),plane('seismic','Seismic only','seismic'),plane('earth','Earth only','earth'),
-  'Panels',['Project tree','pane',treePane,treeShown],['Settings','gear',settingsPane,settingsShown],['Display settings','display',()=>displayPanel(),()=>displayShown()],['Focus mode','focus',press('bFocus')],['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],
+  'Panels',['Project tree','pane',treePane,treeShown],['Settings','gear',settingsPane,settingsShown],['History','time',()=>studioHistory.toggle(),()=>studioHistory.shown],['Display settings','display',()=>displayPanel(),()=>displayShown()],['Focus mode','focus',press('bFocus')],['Dark colours','theme',dark,()=>root.dataset.theme==='dark'],
   'Design',...[['desk','Workspace','quad'],['original','Original','split'],['chain','Signal chain','flow'],['sheet','Single sheet','notes'],['block','Earth block','cube']].map(([k,t,ic])=>[t,ic,()=>changeDesign(k),()=>designs.now===k]),
   'Sections',['Move features','move',()=>choose(tool==='move'?'select':'move'),()=>tool==='move'],['Fit views','fit',fit],['Wiggle traces','wiggle',press('toggleWiggle'),toggled('toggleWiggle')],['Velocity overlay','earth',press('seisVpOverlay'),()=>by('seisVpOverlay').checked],['Reference grid','all',press('surveyGrid'),()=>by('surveyGrid').checked]],
  Help:[

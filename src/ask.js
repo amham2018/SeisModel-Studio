@@ -1,6 +1,6 @@
 /* Reads a request in plain English and turns it into steps the program knows. No network, no language model:
    the same words always give the same steps, and words it does not know are named instead of guessed. */
-const askLibrary=(({earths=[],presets=[],methods=[],settings=[],tools=[]}={})=>{
+const askLibrary=(({earths=[],presets=[],methods=[],settings=[],tools=[],change=null}={})=>{
 
 const plain=s=>s.toLowerCase().replace(/₂/g,'2').replace(/[’‘]/g,"'").replace(/[–—]/g,'-').replace(/[^a-z0-9.,;%+\-/'? \n]/g,' ').replace(/\s+/g,' ').trim(),safe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,twenty:20},N='(\\d+(?:\\.\\d+)?)';
@@ -10,7 +10,10 @@ const places=[...earths.flatMap(([id,name])=>[name,...(nick[id]||[])].map(w=>({w
 const ways=[['one-way wave equation|one-way|one way','oneway'],['exploding reflectors? (?:and|with|\\+) migration','ermmig'],['exploding reflectors?','erm'],['ray tracing|rays?','ray'],['kirchhoff','kirchhoff'],['fast sweeping|eikonal','eikonal'],['fast marching','fmm'],['dijkstra|shortest paths?','dijkstra'],['full 1d reflectivity|reflectivity','reflectivity'],['elastic layered(?: response)?|elastic layers','elastic'],['psf|point spread(?: function)?','psf'],['convolution(?:al)?','convolution']].filter(([,id])=>methods.some(m=>m[0]===id));
 const rivals=[['acoustic(?: waves)? (?:with )?(?:changing |variable )?density|density','density'],['acoustic','acoustic'],['anisotropic|anisotropy|vti|shale','vtiearth'],['attenuation|loss|q','q'],['elastic','pressure']];
 const kinds=new Map(settings.map(s=>[s.id,s]));
-const verb='shoot|fire|compare|make|build|create|generate|open|show|go to|save|export|set|change|use|add|run|invert|find|undo|remove|write|start|load|take|test|repeat';
+// Equations of the engine by everyday names: [words, on a line, in a box].
+const EQUATIONS=[['elastic (?:vti|shale)','evti','3d-evti','elastic shale'],['elastic (?:tti|tilted shale)','etti',null,'elastic tilted shale'],['elastic','elastic','3d-elastic','elastic waves'],['(?:changing |variable )?density','density','3d-density','changing density'],['vti|(?:flat )?shale','vtiearth','3d-vti','flat shale'],['tti|tilted shale','ttidip',null,'tilted shale'],['(?:upright )?(?:fractures?|fractured(?: rock)?)','fractured','3d-fractures','upright fractures'],['born|(?:single )?scattering','born','3d-born','single scattering'],['love(?: waves?)?','love',null,'Love waves'],['(?:s wave |s-wave |shear wave |shear )?splitting','splitting',null,'S wave splitting'],['biot|porous(?: rock)?','biot',null,'porous rock, Biot'],['drag','drag','3d-drag','loss by drag'],['q|loss|attenuation|absorption','q','3d-drag','loss'],['earthquakes?|quake','quake',null,'an earthquake'],['sh(?: waves?)?','sh',null,'SH waves'],['vibrator|(?:vertical )?push','vibrator','3d-push','a vertical push'],['time-?lapse|4d','timelapse',null,'before and after'],['acoustic|wave','acoustic','3d-acoustic','acoustic waves']];
+const SENDS=[['neural networks?|networks?','Neural networks'],['section to earth|an earth|earth','Section to earth'],['real sections?|interpretation','Real sections'],['spectrum|spectra','Spectrum'],['figure(?: for a paper)?|paper','Figure for a paper']];
+const verb='solve|send|shoot|fire|compare|make|build|create|generate|open|show|go to|save|export|set|change|use|add|run|invert|find|undo|remove|write|start|load|take|test|repeat';
 const filler=new Set(("a an the me my i we our want would like to please can could you with of at for in on it its that this these those is are be do let us lets let's now from using by into as and also some then new model models earth earths section line seismic image picture app program window tool wide long deep depth length offshore need get give just here there which one all both against versus vs or then after that next first finally same how result results data waves wave survey see display method methods physics search searches searched repeat steps equation equations by via m simulate modelling modeling model's "+verb.replace(/\|/g,' ')).split(' '));
 /* One part of the sentence. Every pattern takes its words away, so that the rest is what was not understood. */
 function reader(text){
@@ -25,8 +28,12 @@ function parse(input){
  let last=null;const earth=()=>steps.find(s=>s.do==='earth'),push=s=>{steps.push(s);return s};
  const number=(id,v,label)=>{const k=kinds.get(id);if(!k)return;if(k.min!==null&&v<k.min||k.max!==null&&v>k.max){problems.push(k.name+' takes '+(k.min??'any number')+' to '+(k.max??'any number')+', not '+v+'.');return}const old=steps.find(s=>s.do==='set'&&s.id===id);if(old){old.value=v;old.label=label}else push({do:'set',id,value:v,label})};
  for(const part of parts){
+  // A change of the earth itself. What follows after a comma may belong to it.
+  const own=change?.(part,steps.at(-1));if(own&&!own.unknown){if(own.more){delete own.more;steps[steps.length-1]=own}else push(own);continue}if(own){unknown.push(own.unknown);push(own);continue}
   const r=reader(part);let m,act=null;
   // Things that are named as a whole.
+  if(r.has('send')){const w=SENDS.find(q=>r.has('to (?:the |a )?(?:'+q[0]+')'));if(w){r.take('send');r.take('to (?:the |a )?(?:'+w[0]+')');r.take('result|record|shot');act=push({do:'send',to:w[1],label:'Send the section on view to '+w[1]})}}
+  if(!act&&(r.has('equations?')&&r.has('solve|shoot|run')||r.has('solve'))){const w=EQUATIONS.find(q=>r.has(q[0]));if(w){r.take('solve|shoot|run');r.take(w[0]);r.take('equations?');r.take('waves?');const deep=!!r.take('3d|three dimensions');if(deep&&!w[2])problems.push('The library has no 3D equation for '+w[3]+'.');else{const hz=r.take('(?:at |with )?'+N+' ?hz');act=push({do:'equation',id:deep?w[2]:w[1],hz:hz?+hz[1]:null,volume:deep,label:'Solve the equations of '+w[3]+(deep?' in 3D':'')+(hz?' at '+hz[1]+' Hz':'')})}}}
   if(m=r.take('undo(?: (?:the )?last(?: change| step)?)?')){act=push({do:'undo',label:'Undo the last change'})}
   if(m=r.take('(?:what|how)(?: is|\'s| are)? ?(?:the )?(?:fast |heavy |rock |p |vp |s |vs )?(?:velocity|velocities|speed|density|rock|properties)?')){
    const a=r.take('(?:at|x) ?(?:x ?=? ?)?'+N+' ?'+L+'(?! ?(?:deep|depth|down|below))'),b=r.take('(?:at )?(?:a )?(?:depth of )?'+N+' ?'+L+'(?: (?:deep|depth|down|below(?: sea level)?))?');

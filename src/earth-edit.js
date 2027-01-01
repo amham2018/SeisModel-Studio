@@ -11,10 +11,10 @@ const arrays=q=>names.filter(k=>q[k]),wet=k=>g.vsValues[k]<=0||g.rocks[k]===0;
 async function take(c,tell){
  const own=c.importGrid,out={name:own?.name||(c.regional?'Regional model':c.structure||'Earth'),rho:own?.rho||2.2};let {nx,ny,dx,dy}=c;
  if(own){const {nz,dz}=own,n=nx*ny*nz;studioCheckAllocation(n*39,'Earth editor');Object.assign(out,{nx,ny,nz,dx,dy,dz});for(const k of names)if(own[k])out[k]=own[k].slice();
-  if(!out.vsValues)out.vsValues=out.values.map(v=>Math.abs(v-1500)<30?0:plainShear(c,v));if(!out.rhoValues)out.rhoValues=new Float32Array(n).fill(out.rho);if(!out.rocks)out.rocks=Uint8Array.from(out.vsValues,v=>v>0?E.rocks.length-1:0);return out}
+  if(!out.vsValues)out.vsValues=out.values.map(v=>Math.abs(v-1500)<30?0:plainShear(c,v));if(!out.rhoValues)out.rhoValues=new Float32Array(n).fill(out.rho);if(!out.rocks)out.rocks=Uint8Array.from(out.vsValues,v=>v>0?E.rocks.indexOf('Unnamed rock'):0);return out}
  const depth=c.maxDepth,dz=[2,2.5,4,5,8,10,12.5,20,25,50].find(d=>depth/d<=(ny>1?320:700))||50,nz=Math.ceil(depth/dz)+1,n=nx*ny*nz;studioCheckAllocation(n*39,'Earth editor');
  Object.assign(out,{nx,ny,nz,dx,dy,dz,values:new Float32Array(n),vsValues:new Float32Array(n),rhoValues:new Float32Array(n),rocks:new Uint8Array(n)});let last=performance.now();
- for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const col=earthColumn(c,x,y),o=(y*nx+x)*nz;for(let j=0;j<nz;j++){const z=Math.min(depth-1e-3,(j+.5)*dz),[v,r]=earthMaterial(c,col,z),s=earthShear(c,col,z,v);out.values[o+j]=v;out.rhoValues[o+j]=r;out.vsValues[o+j]=s;out.rocks[o+j]=s>0?E.rocks.length-1:0}
+ for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const col=earthColumn(c,x,y),o=(y*nx+x)*nz;for(let j=0;j<nz;j++){const z=Math.min(depth-1e-3,(j+.5)*dz),[v,r]=earthMaterial(c,col,z),s=earthShear(c,col,z,v);out.values[o+j]=v;out.rhoValues[o+j]=r;out.vsValues[o+j]=s;out.rocks[o+j]=s>0?E.rocks.indexOf('Unnamed rock'):0}
   if(performance.now()-last>30){tell?.((y*nx+x)/(nx*ny));await rest(0);last=performance.now()}}
  return out;
 }
@@ -41,11 +41,11 @@ function set(k,z,i){
  if(drag?.only!==undefined&&!alike(k,drag.only,.06))return;
  if(tool==='restore'){for(const a of arrays(g))g[a][k]=first[a][k];return}
  if(what==='%'){const f=1+Number($('eeSpeed').value)/100,q=stroke.get(i),j=k-i*g.nz;g.values[k]=clamp(q.values[j]*f,340,8000);g.vsValues[k]=q.vsValues[j]*f;g.rhoValues[k]=q.rhoValues[j]*Math.pow(f,.25);return}
- if(what==='own'){const v=clamp(Number($('eeVp').value)||3000,340,8000);g.values[k]=v;g.vsValues[k]=Math.max(150,.862*v-1172);g.rhoValues[k]=.31*v**.25;g.rocks[k]=E.rocks.length-1}
+ if(what==='own'){const v=clamp(Number($('eeVp').value)||3000,340,8000);g.values[k]=v;g.vsValues[k]=Math.max(150,.862*v-1172);g.rhoValues[k]=.31*v**.25;g.rocks[k]=E.rocks.indexOf('Unnamed rock')}
  else{const r=E.rocks.indexOf(what);E.rock(r,Math.max(0,z-seabed[i]),O);g.values[k]=O[0];g.vsValues[k]=O[1];g.rhoValues[k]=O[2];g.rocks[k]=r}
  for(const a of ['epsValues','deltaValues','dipValues'])if(g[a])g[a][k]=0;
 }
-const alike=(k,q,t)=>{const v=stroke?.get(Math.floor(k/g.nz)),j=k%g.nz,a=v?v.values[j]:g.values[k],r=v?v.rocks[j]:g.rocks[k];return r===q.rock&&(r!==E.rocks.length-1||Math.abs(a/q.v-1)<t)};
+const alike=(k,q,t)=>{const v=stroke?.get(Math.floor(k/g.nz)),j=k%g.nz,a=v?v.values[j]:g.values[k],r=v?v.rocks[j]:g.rocks[k];return r===q.rock&&(r!==E.rocks.indexOf('Unnamed rock')||Math.abs(a/q.v-1)<t)};
 // Calls f(column, scale across lines) for the lines within reach. Bodies get smaller towards the last line.
 function across(f){const r=reach();for(let y=0;y<g.ny;y++){const d=Math.abs(y-line)*g.dy;if(d&&d>=r)continue;f(y,d?Math.sqrt(1-(d/r)**2):1)}}
 const reach=()=>g?.ny>1?Number($('eeReach').value)**2*(g.ny-1)*g.dy:0;
@@ -96,7 +96,7 @@ function area(){
 // The connected rock around the click, up to its contact.
 function flood(p){
  const {nx,ny,nz}=g,i=Math.round(p.x/g.dx),j=Math.min(nz-1,Math.floor(p.z/g.dz)),k0=(line*nx+i)*nz+j,v0=g.values[k0],rock=g.rocks[k0],t=Number($('eeAlike').value)/100,low=$('eeContact').checked?j:nz-1,far=reach(),seen=new Uint8Array(nx*ny*nz),stack=[k0];if(wet(k0)){say('That is water. Click a rock.',true);return}seen[k0]=1;let count=0;
- const named=rock!==E.rocks.length-1,fits=k=>!seen[k]&&(k%nz)<=low&&(named?g.rocks[k]===rock&&Math.abs(g.values[k]/v0-1)<.06+4*t:Math.abs(g.values[k]/v0-1)<t),list=[];
+ const named=rock!==E.rocks.indexOf('Unnamed rock'),fits=k=>!seen[k]&&(k%nz)<=low&&(named?g.rocks[k]===rock&&Math.abs(g.values[k]/v0-1)<.06+4*t:Math.abs(g.values[k]/v0-1)<t),list=[];
  while(stack.length){const k=stack.pop();list.push(k);if(++count>4e7)break;const J=k%nz,c=(k-J)/nz,x=c%nx,y=(c-x)/nx,go=q=>{if(fits(q)){seen[q]=1;stack.push(q)}};if(J)go(k-1);if(J<nz-1)go(k+1);if(x)go(k-nz);if(x<nx-1)go(k+nz);if(y&&Math.abs(y-1-line)*g.dy<=far)go(k-nx*nz);if(y<ny-1&&Math.abs(y+1-line)*g.dy<=far)go(k+nx*nz)}
  for(const k of list){const c=Math.floor(k/nz);touch(c);set(k,(k%nz+.5)*g.dz,c)}
  say(list.length>.4*seen.length?'The filling covers much of the model. Make the likeness stricter if that is too much.':'Filled '+(g.ny>1?(list.length*g.dx*g.dy*g.dz/1e9).toFixed(3)+' km³':(list.length*g.dx*g.dz/1e6).toFixed(3)+' km²')+'.');

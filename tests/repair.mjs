@@ -18,7 +18,7 @@ try{
  // Every offer for the model passes the checks.
  for(const [k,v] of [['dz',''],['lx','-5'],['water','-50'],['dx','0.0001'],['dz','900']]){const was=await p.evaluate(k=>D.c[k]??null,k);await set(k,v);await asked();const all=await p.evaluate(()=>studioRepair.solve('').filter(o=>o.list).map(o=>{const old=o.list.map(([n])=>n.value);o.list.forEach(([n,v])=>n.value=v);const e=studioRepair.probe();o.list.forEach(([n],i)=>n.value=old[i]);return e}));assert(all.length>0&&all.every(e=>!e),k+' '+all);assert.equal(await yes(),'Fixed',k);await idle();if(v!=='900'&&was!==null)assert.equal(Number(await value(k)),was,k)}
  // A method without the chosen physics.
- await set('lx','2000');await idle();await set('anisoMode','VTI');await idle();await set('modelMethod','ermmig');assert.match(await asked(),/Off \(isotropic\)/);assert.equal(await yes(),'Fixed');await idle();assert.deepEqual(await p.evaluate(()=>[D.c.modelMethod,D.c.anisoMode]),['ermmig','Isotropic']);
+ await set('lx','2000');await idle();await set('anisoMode','VTI');await idle();await set('modelMethod','ermmig');assert.match(await asked(),/Off \(isotropic\)/);assert.equal(await yes(),'Fixed');await idle();assert.deepEqual(await p.evaluate(()=>[D.c.modelMethod,D.c.anisoMode]),['ermmig','None']);
  await set('modelMethod','convolution');await idle();await set('wave','Ormsby');await idle();await set('f1','200');await asked();assert.equal(await yes(),'Fixed');await idle();await set('wave','Ricker');await idle();
  // The tool windows.
  await p.evaluate(()=>studioWaves.open());await p.waitForTimeout(300);await set('waveFreq','300');await asked();assert.equal(await yes(),'Fixed');assert(Number(await value('waveFreq'))<=80);assert(!await p.evaluate(()=>$('waveStatus').hasAttribute('data-error')));

@@ -1,4 +1,4 @@
-# SeisModel Studio 15.74.0
+# SeisModel Studio 15.75.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -282,6 +282,14 @@ The library holds:
 
 Every card shows the wavefronts, the source in the literature, and how the equation was checked. **Keep as mine** puts your own equations into the library of this browser. **Open** reads a text file, and **Copy link** makes a link that opens the app with your equations.
 
+**Space** chooses a line or a box. In **3D** the equations also need `dy`, the change across the line:
+
+    p.tt = vp^2 * (dx(dx(p)) + dy(dy(p)) + dz(dz(p)) + source)
+
+The library has 11 equations for volumes: acoustic, density, shale, loss, single scattering, elastic with an explosion or a push along any direction, elastic shale and upright fractures. The box stands around the shot, with a carpet of receivers. It starts with a size that a processor shoots in about a minute. With a graphics card you can take a larger box or a higher frequency. **Wave** shows three cuts through the box. Drag to turn them. **Record** shows one line of receivers, and the slider takes you across the lines. The whole record is in *Saved data* and in the 3D view. A 2D model goes on unchanged across the line, so the waves spread in three directions through the same beds.
+
+In even rock the 3D waves agree with the exact wave of a point source within 0.3 % at 9 grid cells for the slowest wave at the peak frequency, and with the exact reflection of a free surface within 0.1 %.
+
 **Runs on** chooses the graphics card or the processor. Your equations are turned into a program for either one. Automatic takes the graphics card when the browser gives access to a real one. If the card cannot do a shot, the processor makes it and the app says so.
 
 ### Kept data, on disk
@@ -334,13 +342,59 @@ It knows the ready earths, water depth, length, frequency, noise, the method, an
 - **Explain a window.** The **?** in the title of a window tells what it is for.
 - **What next?** looks at what is already there and offers the next steps. *Yes* takes the first one.
 
-The rock name at a point is a guess from velocity and density.
+- **Solve equations and pass results on.** *Solve the elastic equations in 3D at 4 Hz*, *solve the Born equation*, *send this to the neural networks*, *send the section to spectrum*.
+
+Where the model keeps a rock for every cell, the assistant names it. In other models the name is a guess from velocity and density.
 
 **Language model** connects a language model of your own, such as one that runs in Ollama or LM Studio on your computer. Choose *My own, by address*, then **Connect**. It then answers freely, with the numbers of your model and the fitting pages of the manual in hand. What it wants to do is translated by the same rules as above, shown as steps, and runs only when you press the button. It can be wrong, so check what matters. Ollama accepts the page only when OLLAMA_ORIGINS names its address; the panel shows the right value when the connection fails. With an address on another computer, your questions and a summary of the model are sent there, and the panel says so. Seismic data are never sent, and a key is forgotten when the page closes.
 
+### Change the earth in words
+
+Tell the assistant or the search field (Ctrl K) what to put into the earth:
+
+- *Put a salt dome 2 km wide at 6 km*
+- *Add a gas sand 60 m thick at 4 km, 1800 m deep*
+- *Add a sand channel 500 m wide on the left*, *Add a coal seam 5 m thick at a depth of 900 m*
+- *Replace the salt with shale*, *Turn the gas sand into oil sand*, *Make the shale 5 % faster*
+
+It knows salt domes and canopies, gas, oil and CO₂ sands, channels, reefs, sills, dykes, coal, hydrates, slumps, gas clouds, caverns, granites, ore bodies, and a layer or a lens of any rock of the program. Size, place, depth and dip may be left out. The place is along the line, and in a 3D model the body lies on the chosen inline. Water is never overwritten. Every rock takes the velocity and density it has at its depth.
+
+A layered model becomes a grid with the first change, and the seismic follows at once. Undo brings the old model back. The same sentences work in **Automate**: *Add a gas sand {10, 25, 50, 100} m thick, 1500 m deep* shows how thin a sand may be.
+
+### Notes on the sections
+
+Press **N**, or choose the note in the toolbar, and drag on the seismic or the earth. There are arrows, boxes, circles, lines and words, in six colours. Type the words and press Enter. Drag a note to move it, or its end to turn it. Notes hold on to the ground when you zoom, and they are saved with the project.
+
+### Project map
+
+**Results → Project map** shows how everything hangs together: data, earth, survey, waves, results and what you can make of them. Each card tells what it holds and whether it is ready, not made yet, or older than the model. Point at a card to see what it is made from and what is made from it. Click it to open its window.
+
+After a change of the model, **Update** on a card runs it again with the settings in its window. **Update everything** does all that are out of date, one after the other.
+
+### History of the model
+
+**View → History**, or the clock beside Undo and Redo, lists every state of the model since the project was opened, up to 50. Each one has the name of its change and a small picture of the seismic. Click a state to go there. States after it stay in the list until you change something.
+
+Earths that were changed in words, drawn or built from a section are part of it. The 30 newest of them are kept on the disk of this computer, so a draft opens again the next day without a file.
+
+### Gallery of saved data
+
+**Results → Saved data**, or a click on *Saved data* in the project tree, shows a picture of every earth, shot, image and inversion the program has kept. Find them by a word, a folder or their earth.
+
+- **One picture:** a double click opens it in the main window. **Bring back its model** restores the settings that made it. **Save as SEG-Y** writes the section, or the middle line of a volume.
+- **Two to six pictures:** the **Compare** page draws them side by side with one colour scale, as the difference from the first, or as strips of the first and the second in turn. NRMS below the pictures tells how different they are: 0 % is the same, 200 % is the opposite.
+- **Show in 3D** puts all chosen results into the 3D view.
+
+### Send a result to another tool
+
+Right-click the seismic and choose **Send this section to…**, or use **Send to…** in the gallery of saved data. Nothing has to be exported and loaded again.
+
+- **A seismic section** goes to the neural networks, to *Section to earth*, to the real sections (horizons, well tie, comparison with the synthetic), to the spectrum, or into a figure. It is kept as a section of the project, once.
+- **A velocity**, for example from an inversion, becomes the model. Make seismic from it, shoot waves through it, or open it in the earth editor. Density follows Gardner's rule, and the S velocity the rule of the earth editor.
+
 ### Automate
 
-**Results → Automate** runs the same steps many times and puts the answers side by side.
+**Waves → Automate** runs the same steps many times and puts the answers side by side.
 
 - Write one step in each line, as you would say it to the assistant: *Build salt*, *Peak frequency 20 Hz*, *Shoot at 4 km with elastic waves at 5 Hz*. Any other setting is its name, an equals sign and its value: *Absorption Q (0 = off) = 80*.
 - Values in braces repeat the script: *{10, 20, 40} Hz*, *{10 to 50 by 10} Hz*, *Build {salt, delta, rift}*. Two braces make every combination, up to 60 runs. The line under the script counts them, or says what it does not understand.
@@ -351,6 +405,43 @@ The rock name at a point is a guess from velocity and density.
 Your own model comes back when the runs end. Six scripts are ready to start with, and your own are kept on this computer. In a depth section the main frequency is given as the length of a cycle in metres. Noise counts as reflections too, so compare that number only at the same noise. An earth from your own file cannot be exchanged by a script, but its settings can.
 
 The assistant starts it as well: *Try 10, 20 and 40 Hz*.
+
+### Neural networks
+
+**Results → Neural networks** runs and trains small networks on this computer. Nothing is sent anywhere.
+
+Three are ready. They learned from the detailed earths of this program, with every kind of geology, wavelet and noise:
+
+- **Remove noise** takes random, linear and patchy noise away.
+- **Find salt** marks the salt and says how sure it is at every point.
+- **Relative impedance** turns reflections into soft and hard beds.
+
+**Use.** Choose the line of your model, a real section of the project, or the section on view in the main window, and press **Use the network**. For a model the program knows the truth, so it marks the network: choose *The true answer of the model* as the third picture. The network expects 9 to 20 samples in one wave cycle. Other sections are measured and resampled for it, and the answer comes back on your samples. **Show in the main window** sends the answer to Results. **All lines** runs every line of a 3D model. Lines and volumes are kept in the project tree under **Saved data → Networks**, and a tick shows them in 3D. **Build an earth from it** opens Section to earth.
+
+**Train.** Choose the task, where to start, the geology, and the range of frequency and noise. **Fit to my model** takes them from the open model. Every step builds new earths, shoots them by convolution, adds noise and compares the answer with the truth. The curve shows the result on earths the network never learns from, and the best step is kept. A few hundred steps from a ready network take some minutes and make it better on your kind of geology.
+
+**Save as ONNX** writes a standard file for Python and for interpretation programs that run ONNX networks. Divide the seismic by its RMS first, and use numbers of traces and samples that are multiples of 8. **Save network** keeps it for this program.
+
+The networks know convolution with noise. They have not seen migration noise, multiples or field data, so check them on real sections by eye and train them for your case. A mark on synthetic data is not a promise for field data.
+
+The network is a U-Net with three levels and about 105,000 weights, trained with Adam. The gradients of every layer are compared with numerical ones in `tests/net.mjs`.
+
+### Section to earth
+
+**Interpret → Section to earth** turns a section into a model. The section may be a real line of the project, the line of your model or a result in the main window.
+
+1. The networks of the program look for soft and hard beds and for salt.
+2. The first strong reflection becomes the sea floor. Switch this off on land.
+3. You give the trend: the velocity at the top and how much it grows with every metre. A section alone cannot tell the trend, so take it from wells or a velocity analysis.
+4. The beds are changed a little, trace by trace, until the synthetic of the earth fits the section. The window tells how well they agree.
+
+**Use as my model** loads the earth, with S velocity and density, and sets the frequency of the section. Then shoot real waves through it, edit it, or compare its synthetic with the real line. For a section of your own model the window also tells how far the new velocity is from the true one.
+
+Density follows velocity (0.31 V^0.25), S velocity follows the mudrock line, and waves go straight down. So the result is a starting model and not an inversion for rock properties. Depths depend on your trend.
+
+### Open any file
+
+Drop a file anywhere on the program, or use **File → Open any file**. The program looks at the content and takes it to the right tool: projects, SEG-Y sections, volumes and grids, NumPy grids, LAS wells, pictures, horizons, faults, land surfaces, wavelets, equations, networks and training recipes. When a file can be several things, it asks. The installed program also opens `.seismodel`, `.sgy`, `.segy` and `.las` files with a double click, where the browser supports it.
 
 ### Inversion with your equations
 
@@ -440,6 +531,19 @@ The reflection is exact for plane waves between rocks with flat beds and vertica
 **Waves › Gravity and magnetics** calculates what a gravity meter, a gradiometer and a magnetometer would read over the same earth: free air or Bouguer gravity, its vertical gradient, and the anomaly of the total magnetic field for any inclination. Curves stand above the density section, and a volume gives maps. Take one rock out, such as salt or basalt, to see its share. Every rock has a susceptibility that you can change.
 
 ![Gravity and magnetic curves over salt walls, with and without the salt](v10/gravity-magnetics.png)
+
+### Electrical surveys
+
+**Waves › Electrical surveys** gives the same earth a resistivity and calculates what two electrical methods would read along the line. Oil, gas, salt and CO₂ resist current, so they show here even where the seismic is unsure.
+
+- **Resistivity.** Follows the pores of each rock, the salt and warmth of the water in them, and the oil or gas beside it, after Archie. Salt, basalt and other tight rocks have a value of their own. **Rocks** lets you set any of them.
+- **Magnetotellurics.** The natural field at frequencies from 0.0001 to 1000 Hz, in 2D, for current across the line (TE) and along it (TM). Apparent resistivity and phase, as sections over frequency and as curves at one place.
+- **Source on the sea bed.** A source towed above the bed and receivers on it, up to 25 km apart. The earth under each place counts as flat beds, so a narrow body looks wider and stronger than in a real survey. Needs 50 m of water.
+- **The earth without.** Takes one rock out and compares. Oil, gas and CO₂ give way to brine in the same sand, other rocks to shale. The note says by how much the readings change and whether a survey could find it.
+
+Click a section to move the place on show. **Save this sounding** writes an EDI file, which programs for magnetotellurics read.
+
+Checked against exact answers: flat beds in both modes within 0.5 % and 0.3°, and a source on uniform rock under air within 2 %.
 
 ### Kind of data
 

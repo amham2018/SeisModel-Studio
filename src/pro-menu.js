@@ -35,11 +35,11 @@ function viewSettings(cv){
 }
 // at: position on the section, {x, y} in bins, z in m on a depth section or the model, s the sample on the seismic.
 function openMenu(e,at){
- e.preventDefault();const c=D?.c;menuItems=[['View settings','display',()=>viewSettings(e.target)]];menuHead.textContent='Section';
+ e.preventDefault();const c=D?.c;menuItems=[['View settings','display',()=>viewSettings(e.target)]];if(e.target===seismic)menuItems.push(['Send this section to…','flow',()=>studioSend.shown()]);menuHead.textContent='Section';
  if(at&&c){
   const {x,y,z,j,cross}=at,m=Math.round(x*c.dx),unit=c.domain==='Depth'?'m':'ms',pos=j===undefined?null:j*verticalStep(c);
   menuHead.textContent=(cross?'Inline '+(c.il+y*c.step):'Crossline '+(c.xl+x*c.step))+', '+(pos===null?Math.round(z)+' m':studioShort(pos)+' '+unit);
-  const spot={x,y,z:depthAt(at)},f=factsAt(spot);menuItems.push(['What is here: '+f.name,'inspired',()=>showPoint(spot,e)]);if(spot.z!==null&&Number.isFinite(spot.z))menuItems.push(['Explain this point','help',()=>studioAssistant.point(x*c.dx,spot.z,y)]);menuItems.push(...pointActions(spot,f));
+  const spot={x,y,z:depthAt(at)},f=factsAt(spot);menuItems.push(['What is here: '+f.name,'inspired',()=>showPoint(spot,e)]);if(spot.z!==null&&Number.isFinite(spot.z))menuItems.push(['Put rock here…','body',()=>studioAssistant.write('Add a gas sand 60 m thick at '+(x*c.dx/1000).toFixed(2)+' km, '+Math.round(spot.z)+' m deep')]);if(spot.z!==null&&Number.isFinite(spot.z))menuItems.push(['Explain this point','help',()=>studioAssistant.point(x*c.dx,spot.z,y)]);menuItems.push(...pointActions(spot,f));
   menuItems.push(['Trace QC here','trace',()=>{by('traceQC').click();if(!by('qcData').hidden){by('qcIL').value=c.il+y*c.step;by('qcXL').value=c.xl+x*c.step;by('qcLocate').requestSubmit()}}]);
   if(!cross)menuItems.push(['Place well here','well',()=>{wellAt=x/Math.max(1,c.nx-1);hover=null;if(!root.classList.contains('pro-log'))logging(true);queueLog()}]);
   if(j!==undefined)menuItems.push(['Spectrum around here','spectrum',()=>{const w=studioSpectrum.windows,q=w.extent(),i=cross?y:x,half=Math.max(4,Math.round(q.w*.08)),span=Math.max(16,Math.round(q.h*.08))*q.step;w.start();if(w.add({from:pos-span,to:pos+span,first:i-half,last:i+half})<0)by('spNote').textContent='Four windows at most. Remove one first.';choose('select')}]);

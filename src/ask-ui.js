@@ -2,12 +2,12 @@
 const studioAsk=window.studioAsk=(()=>{
 'use strict';
 const K=studioKit,rest=K.rest,make=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n},box=make('section',{id:'askPlan',hidden:true}),panel=make('section',{id:'askRun',hidden:true});box.setAttribute('aria-live','polite');panel.setAttribute('role','status');$('bSearchResults').before(box);document.body.append(panel);
-const TRY=['Salt model in 200 m of water, 20 Hz and 10 % noise, then shoot at 5 km with elastic waves at 6 Hz','Compare acoustic with elastic at 3 Hz with 4 shots','Seabed stiffness 400, 800, 1200 m/s with acoustic at 3 Hz','What is the velocity at 3 km, 1200 m deep?'];
+const TRY=['Salt model in 200 m of water, 20 Hz and 10 % noise, then shoot at 5 km with elastic waves at 6 Hz','Compare acoustic with elastic at 3 Hz with 4 shots','Seabed stiffness 400, 800, 1200 m/s with acoustic at 3 Hz','Add a gas sand 60 m thick at 3 km, 1500 m deep','What is the velocity at 3 km, 1200 m deep?'];
 let library=null,plan=null,text='',running=0;
 const limits=id=>{const n=$(id),v=k=>n[k]===''||n[k]===undefined?null:Number(n[k]);return {min:v('min'),max:v('max')}};
 function known(){
  const own=[['freq','Peak frequency'],['noise','Random noise'],['lx','Length']],extra=studioFinder.settings().filter(s=>!own.some(o=>o[0]===s.id));
- return askLibrary({earths:earthModels.ids.map(k=>[k,earthModels.recipes[k].name]),presets:[...$('structure').options].map(o=>o.value),methods:[...$('modelMethod').options].map(o=>[o.value,o.textContent]),tools:Object.values(window.studioFunctions||{}).flat().map(m=>m[0]),
+ return askLibrary({change:words.read,earths:earthModels.ids.map(k=>[k,earthModels.recipes[k].name]),presets:[...$('structure').options].map(o=>o.value),methods:[...$('modelMethod').options].map(o=>[o.value,o.textContent]),tools:Object.values(window.studioFunctions||{}).flat().map(m=>m[0]),
   settings:[...own.map(([id,name])=>({id,name})),...extra].map(s=>({...s,...limits(s.id),words:s.name.toLowerCase().replace(/₂/g,'2').replace(/\(.*?\)/g,' ').replace(/[^a-z0-9 %+\-/']/g,' ').replace(/\s+/g,' ').trim()}))});
 }
 function show(value,found){
@@ -24,7 +24,15 @@ const change=(id,v)=>{const n=$(id);if(!n)throw Error('This setting is not here.
 async function until(ok,id,minutes=60){const end=performance.now()+minutes*6e4;while(!ok()){if(id!==running)throw null;if(performance.now()>end)throw Error('This took too long.');await rest(60)}if(id!==running)throw null}
 async function settle(id){await rest(120);if(liveDirty&&!busy&&!$('liveUpdate').checked)$('run').click();let quiet=0;await until(()=>{if(/^Error/.test($('status').textContent)&&!busy)throw Error($('status').textContent.replace(/^Error:? ?/,''));quiet=D&&!busy&&!liveDirty?quiet+1:0;return quiet>2},id)}
 const inspired=()=>{if(!$('chooseInspired').disabled&&$('chooseInspired').getAttribute('aria-pressed')==='false')$('chooseInspired').click()};
+const words=earthWords(earthModels);
+// A change of the rock itself: the model becomes a grid, and the grid is changed.
+async function redraw(s,id){const g=await studioEarthEdit.take(D.c),n=words.put(g,s,g.ny>1?K.clip(Math.round(num('iy')||0),0,g.ny-1):0);if(id!==running)throw null;if(!n)throw Error(s.do==='body'?'This place holds no rock.':'This earth has no '+(s.from||s.rock).toLowerCase()+'.');const out={...g,name:g.name.replace(/, changed$/,'')+', changed',units:'m/s',size:g.values.byteLength};if(crypto.subtle)out.sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',out.values))].map(b=>b.toString(16).padStart(2,'0')).join('');inspired();await settle(id);studioUseGrid(out);await settle(id);studioProjects.flush();studioHistory.call(s.label)}
 const act={
+ async send(s){await studioSend.shown(s.to);await rest(300)},
+ async equation(s,id){
+  studioEquations.open();await rest(200);if(studioEquations.going)throw Error('An equation is running already.');studioEquations.use(s.id);if(s.hz)change('eqHz',s.hz);await rest(200);const said=()=>$('equationWindowStatus'),old=studioEquations.run;$('eqRun').click();await rest(300);await until(()=>!studioEquations.going,id);if(studioEquations.run===old||said()?.classList.contains('skBad'))throw Error(said()?.textContent||'The equation did not run.');return said()?.textContent||'';
+ },
+ body:redraw,swap:redraw,faster:redraw,
  async earth(s,id){
   if(s.kind==='library'){const own={...(s.fine?{detail:'Very fine'}:{}),...(s.water===undefined?{}:{water:s.water}),...(s.volume?{shape:'volume',section:'convolution'}:{})};await studioEarthLibrary.build(s.id,own);return settle(id)}
   inspired();await settle(id);if(researchGrid)$('rdClearImport').click();change('structure',s.name);if(s.water!==undefined)change('water',s.water);if(s.volume)change('dim','3D');await settle(id);

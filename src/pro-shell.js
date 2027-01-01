@@ -26,6 +26,7 @@ const importGrid=()=>openTool(1,()=>{by('earthGridTab').click();return by('rdImp
 @@SEIS_INCLUDE:src/pro-desk-menus.js@@
 const head=make('div',{id:'proTop'}),title=make('div',{className:'pro-title'}),tabRow=make('div',{className:'dk-menus'}),body=make('div',{className:'dk-steps'});
 const quick=make('div',{className:'pro-quick'});for(const [label,ic,id] of [['Undo','undo','wsUndo'],['Redo','redo','wsRedo'],['Save','save','wsSave']]){const b=make('button',{type:'button',title:label,innerHTML:icon(ic),onclick:press(id)});b.setAttribute('aria-label',label);quick.append(b);if(id!=='wsSave'){const sync=()=>{b.disabled=by(id).disabled};new MutationObserver(sync).observe(by(id),{attributes:true});sync()}}
+{const b=make('button',{type:'button',title:'History of the model',innerHTML:icon('time'),onclick:()=>studioHistory.toggle()});b.setAttribute('aria-label','History of the model');quick.insertBefore(b,quick.lastChild)}
 const logo=make('span',{className:'pro-mark',innerHTML:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 9c9-6 13 6 26 0M3 14c9-6 13 6 26 0M3 19c9-6 13 6 26 0M3 24c9-6 13 6 26 0"/></svg>'});
 title.append(logo,make('span',{className:'pro-name',innerHTML:'SeisModel Studio <i>by Ameur Hamdane</i>'}),tabRow,by('wsName'),one('.b-search'),quick);
 @@SEIS_INCLUDE:src/pro-desk.js@@
@@ -36,7 +37,7 @@ deck.prepend(toolbar);toolbar.setAttribute('role','toolbar');toolbar.setAttribut
 new MutationObserver(states).observe(root,{attributes:true,attributeFilter:['data-layout','data-theme']});
 new MutationObserver(states).observe(aside,{attributes:true,attributeFilter:['hidden']});
 let tool='select';
-const tools={select:['Select layer (V)','cursor'],move:['Move features: drag bodies, faults, geology and noise (G)','move'],measure:['Measure (M)','ruler'],body:['Place body','body'],spectrum:['Spectrum windows: drag boxes on the seismic (S)','spectrum']};
+const tools={select:['Select layer (V)','cursor'],move:['Move features: drag bodies, faults, geology and noise (G)','move'],measure:['Measure (M)','ruler'],body:['Place body','body'],note:['Notes: arrows, boxes and words on the sections (N)','notes'],spectrum:['Spectrum windows: drag boxes on the seismic (S)','spectrum']};
 function choose(name){
  if(tool==='measure'&&name!=='measure'&&by('wsMeasure').getAttribute('aria-pressed')==='true')window.studioViews.measure();
  if(name==='measure'&&by('wsMeasure').getAttribute('aria-pressed')!=='true')window.studioViews.measure();
@@ -44,6 +45,7 @@ function choose(name){
  const was=tool;tool=root.dataset.tool=name;if(name==='spectrum'){if(!studioSpectrum.windows.drawing)studioSpectrum.windows.start()}else if(was==='spectrum')studioSpectrum.windows.stop();
  if((name==='move')!==(was==='move')){earth.style.cursor='';seismic.style.removeProperty('cursor');if(name==='move')queueMicrotask(()=>moving.paint());else moving.paint();redraw()}
  for(const b of toolbar.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',String(b.dataset.tool===name));
+ if(name==='note'||was==='note'){if(was==='note')for(const c of [earth,seismic])c.style.removeProperty('cursor');queueMicrotask(()=>window.studioNotes?.paint())}
 }
 const add=(label,ic,run,name)=>{const b=make('button',{type:'button',title:label,innerHTML:icon(ic),onclick:run});b.setAttribute('aria-label',label);if(name)b.dataset.tool=name;toolbar.append(b);return b},rule=()=>toolbar.append(make('hr'));
 const windows=[['Side by side','split'],['Stacked','stack'],['Seismic only','seismic'],['Earth only','earth'],['Four views','quad'],['3D and sections','trio'],['3D only','space']].map(([label,key])=>{const b=add(label,key,()=>{if(inSpace()||!['trio','space','quad'].includes(key))flatLayout();['trio','space','quad'].includes(key)?layoutSpace(key):shell.layout(key)});toggles.push([b,view(key)[1]]);return b});rule();toolbar.append(by('displayPosition'));{const r=make('hr'),box=by('displayPosition'),sync=()=>{r.hidden=box.hidden};toolbar.append(r);new MutationObserver(sync).observe(box,{attributes:true,attributeFilter:['hidden']});sync()}
@@ -336,6 +338,7 @@ window.studioFrame={
  new MutationObserver(paintBoxes).observe(area.querySelector('.studio-native-axes'),{childList:true});
  document.addEventListener('studio-spectrum-windows',()=>{if(tool!=='spectrum')seismic.style.removeProperty('cursor');paintBoxes()});
 }
+@@SEIS_INCLUDE:src/pro-notes.js@@
 @@SEIS_INCLUDE:src/pro-move.js@@
 @@SEIS_INCLUDE:src/pro-menu.js@@
 function saveLog(){
@@ -357,7 +360,7 @@ new ResizeObserver(()=>root.style.setProperty('--pro-top',head.offsetHeight+'px'
 new ResizeObserver(()=>{root.classList.toggle('pro-tight',modelBox.clientWidth<400);queueLog()}).observe(modelBox);
 document.addEventListener('keydown',e=>{
  if(e.ctrlKey||e.metaKey||e.altKey||e.defaultPrevented||document.querySelector('dialog[open]')||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
- if(e.key==='v')choose('select');else if(e.key==='g')choose(tool==='move'?'select':'move');else if(e.key==='s')choose(tool==='spectrum'?'select':'spectrum');else if((e.key==='Delete'||e.key==='Backspace')&&tool==='spectrum'&&studioSpectrum.windows.current>=0)studioSpectrum.windows.remove(studioSpectrum.windows.current);else if(e.key==='p'){const hide=settingsShown()||treeShown();root.classList.toggle('pro-no-left',hide);shell.parameters(!hide);redraw();states()}
+ if(e.key==='v')choose('select');else if(e.key==='g')choose(tool==='move'?'select':'move');else if(e.key==='n')choose(tool==='note'?'select':'note');else if((e.key==='Delete'||e.key==='Backspace')&&tool==='note')studioNotes.remove();else if(e.key==='s')choose(tool==='spectrum'?'select':'spectrum');else if((e.key==='Delete'||e.key==='Backspace')&&tool==='spectrum'&&studioSpectrum.windows.current>=0)studioSpectrum.windows.remove(studioSpectrum.windows.current);else if(e.key==='p'){const hide=settingsShown()||treeShown();root.classList.toggle('pro-no-left',hide);shell.parameters(!hide);redraw();states()}
 });
 new MutationObserver(()=>{const on=by('wsMeasure').getAttribute('aria-pressed')==='true';if(on&&tool!=='measure')choose('measure');else if(!on&&tool==='measure')choose('select')}).observe(by('wsMeasure'),{attributes:true,attributeFilter:['aria-pressed']});
 root.dataset.proPage='settings';root.classList.add('pro-log');choose('select');fill();grow();mark();states();redraw();

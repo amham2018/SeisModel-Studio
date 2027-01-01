@@ -8,6 +8,7 @@ const ready={
  'One survey, four earths':'# The same wavelet and noise on four kinds of geology\nBuild {salt, delta, rift, carbonate}\nPeak frequency 25 Hz\nRandom noise 8 %',
  'Absorption with depth':'# Low Q takes the high frequencies away\nAbsorption Q (0 = off) = {0, 200, 80, 30}\nNo noise',
  'Depth of the source':'# Every depth has its own ghost\nSource ghost strength (%) = 80\nGun depth (m) = {3, 6, 12, 25}',
+ 'Thickness of a gas sand':'# How thin can a gas sand be?\nAdd a gas sand {10, 25, 50, 100} m thick, 1500 m deep\nNo noise',
  'Shots at two frequencies':'# Real waves, acoustic and elastic\nShoot at 4 km with {acoustic, elastic} waves at {3, 5} Hz'
 };
 let own={};try{own=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
@@ -47,23 +48,24 @@ function grab(r,first){
  r.seismic=thin(c.nx,ns,(i,j)=>a[i*ns+j],{x0:0,dx:c.dx/1000,y0:0,dy:step,xlabel:'Distance (km)',ylabel:r.depth?'Depth (m)':'Two-way time (ms)'});
  try{const nx=200,nz=150,depth=c.importGrid?(c.importGrid.nz-1)*c.importGrid.dz:c.maxDepth,wide=(c.nx-1)*c.dx,q=studioEquations.rocks({c,y:row,from:0,width:wide,depth},nx,nz,['vp']).vp;r.earth=thin(nx,nz,(i,j)=>q[i*nz+j],{x0:0,dx:wide/1000/(nx-1),y0:0,dy:depth/(nz-1),xlabel:'Distance (km)',ylabel:'Depth (m)',rock:true})}catch{}
  if(r.steps.some(s=>s.do==='shoot')){const id=r.steps.find(s=>s.do==='shoot').volume?'waves3':'wave',p=studioResults.of(id)?.panels()?.[0]||null;if(p&&!p.pixel){const x0=p.x(0),x1=p.x(1),y0=p.y(0),y1=p.y(1);r.shot=thin(p.w,p.h,p.get,{x0,dx:x1-x0,y0,dy:y1-y0,xlabel:p.xlabel,ylabel:p.ylabel});r.shotChange=first?.shot?A.nrms(r.shot.d,first.shot.d):0}}
- r.project=D.c.importGrid&&!D.c.importGrid.benchmarkId?null:studioProjects.capture();
+ r.project=studioProjects.capture();
 }
 const caption=r=>set.vary.length?r.pick.map((v,i)=>v+(set.vary[i].unit?' '+set.vary[i].unit:'')).join(', '):'One run';
+const until=async()=>{for(let k=0;k<2400&&(!D||busy||liveDirty);k++)await new Promise(q=>setTimeout(q,50))};
 async function start(){
  if(going)return;if(studioAsk.busy||busy)throw Error('Something is still running. Wait for it or stop it.');if(!D)throw Error('Generate a model first.');
- const s=understand();if(!s.runs.length)throw Error('Write the first step.');for(const r of s.runs)studioAsk.sharper(r.steps);record=null;studioProjects.flush();const was=D.c.importGrid&&!D.c.importGrid.benchmarkId?null:studioProjects.capture();
+ const s=understand();if(!s.runs.length)throw Error('Write the first step.');for(const r of s.runs)studioAsk.sharper(r.steps);record=null;studioProjects.flush();const was=studioProjects.capture();
  set={...s,name:$('auPick').selectedOptions[0]?.textContent||'Script'};going=true;stopped=false;chosen=-1;buttons();draw();const begin=performance.now();let before=null,bad=0;
  try{
   for(const [i,r] of s.runs.entries()){
    if(stopped)break;r.now=true;tile(i);W.say('Run '+(i+1)+' of '+s.runs.length+(i?', about '+left((performance.now()-begin)/i*(s.runs.length-i))+' to go':'')+'.');const t=performance.now();
    // The same earth again is not built twice.
-   const e=JSON.stringify(r.steps.filter(q=>q.do==='earth'||q.do==='water')),steps=before===e&&e!=='[]'?r.steps.filter(q=>q.do!=='earth'&&q.do!=='water'):r.steps;before=e;
-   try{await studioAsk.perform(steps);if(!D||busy||liveDirty)throw Error('The model is not ready.');grab(r,s.runs.find(q=>q.done));r.seconds=(performance.now()-t)/1000;r.done=true}catch(x){if(!x||stopped){r.now=false;tile(i);break}r.error=x.message;bad++;before=null}
+   const drawn=r.steps.some(q=>['body','swap','faster'].includes(q.do)),e=JSON.stringify(r.steps.filter(q=>q.do==='earth'||q.do==='water')),steps=before===e&&e!=='[]'&&!drawn?r.steps.filter(q=>q.do!=='earth'&&q.do!=='water'):r.steps;before=drawn?null:e;
+   try{if(drawn&&e==='[]'){if(!was)throw Error('Save this earth in a project first, or start the script with Build.');if(!await studioApplyProject(was,{history:true}))throw Error('The model could not be brought back.');await until()}await studioAsk.perform(steps);if(!D||busy||liveDirty)throw Error('The model is not ready.');grab(r,s.runs.find(q=>q.done));r.seconds=(performance.now()-t)/1000;r.done=true}catch(x){if(!x||stopped){r.now=false;tile(i);break}r.error=x.message;bad++;before=null}
    r.now=false;if(!W.box.open)W.open();if(chosen<0&&r.done)chosen=i;tile(i);W.redraw();buttons();await K.rest();
   }
  }finally{
-  if(was){W.say('Bringing your own model back…');try{await studioApplyProject(was,{history:true});for(let k=0;k<2400&&(!D||busy||liveDirty);k++)await new Promise(q=>setTimeout(q,50))}catch{}}going=false;
+  if(was){W.say('Bringing your own model back…');try{await studioApplyProject(was,{history:true});await until()}catch{}}going=false;
   const n=s.runs.filter(r=>r.done).length;if(!W.box.open)W.open();W.say((stopped?'Stopped. ':'')+n+' of '+s.runs.length+' runs in '+left(performance.now()-begin)+'.'+(bad?' '+bad+' did not work. Point at the picture to see why.':'')+(was?' Your model is as it was.':''));draw();buttons();
  }
 }

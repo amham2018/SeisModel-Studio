@@ -1,0 +1,13 @@
+/* A network of src/net.js as an ONNX file: input and output [1, 1, traces, samples], both free and multiples of 8. */
+const netOnnx=(g,w,{name='seismodel',mask=false,note=''}={})=>{
+const enc=new TextEncoder(),num=v=>{const o=[];v=BigInt.asUintN(64,BigInt(v));do{let b=Number(v&127n);v>>=7n;if(v)b|=128;o.push(b)}while(v);return o};
+const join=l=>{const n=l.reduce((a,b)=>a+b.length,0),o=new Uint8Array(n);let p=0;for(const b of l){o.set(b,p);p+=b.length}return o},int=(f,v)=>new Uint8Array([...num(f<<3),...num(v)]),part=(f,b)=>join([new Uint8Array([...num(f<<3|2),...num(b.length)]),b]),text=(f,s)=>part(f,enc.encode(s));
+const attr={int:(n,v)=>part(5,join([text(1,n),int(3,v),int(20,2)])),ints:(n,l)=>part(5,join([text(1,n),...l.map(v=>int(8,v)),int(20,7)])),float:(n,v)=>part(5,join([text(1,n),new Uint8Array([2<<3|5]),new Uint8Array(new Float32Array([v]).buffer),int(20,1)])),str:(n,v)=>part(5,join([text(1,n),part(4,enc.encode(v)),int(20,3)]))};
+const node=(type,ins,out,...a)=>part(1,join([...ins.map(i=>text(1,i)),text(2,out),text(3,out),text(4,type),...a])),tensor=(n,dims,a)=>part(5,join([...dims.map(d=>int(1,d)),int(2,1),text(8,n),part(9,new Uint8Array(a.buffer,a.byteOffset,a.byteLength))]));
+const value=(f,n)=>part(f,join([text(1,n),part(2,part(1,join([int(1,1),part(2,join([part(1,int(1,1)),part(1,int(1,1)),part(1,text(2,'traces')),part(1,text(2,'samples'))]))])))])),t=i=>i?i===g.out?'raw':'t'+i:'seismic',body=[],store=[tensor('twice',[4],new Float32Array([1,1,2,2]))];let k=0;
+for(const o of g.ops){const a=o.from.map(t),out=t(o.to);if(o.k==='half')body.push(node('AveragePool',a,out,attr.ints('kernel_shape',[2,2]),attr.ints('strides',[2,2])));else if(o.k==='grow')body.push(node('Resize',[a[0],'','twice'],out,attr.str('mode','nearest'),attr.str('coordinate_transformation_mode','asymmetric'),attr.str('nearest_mode','floor')));
+ else{const id='c'+k++;let from=a[0];if(a.length>1){from=id+'_in';body.push(node('Concat',a,from,attr.int('axis',1)))}store.push(tensor(id+'_w',[o.co,o.ci,3,3],w.slice(o.w,o.w+9*o.ci*o.co)),tensor(id+'_b',[o.co],w.slice(o.b,o.b+o.co)));body.push(node('Conv',[from,id+'_w',id+'_b'],o.bend?id+'_out':out,attr.ints('kernel_shape',[3,3]),attr.ints('pads',[1,1,1,1])));if(o.bend)body.push(node('LeakyRelu',[id+'_out'],out,attr.float('alpha',.1)))}}
+body.push(node(mask?'Sigmoid':'Identity',['raw'],'answer'));
+return join([int(1,8),text(2,'SeisModel Studio'),part(7,join([...body,text(2,name),...store,text(10,note),value(11,'seismic'),value(12,'answer')])),part(8,join([text(1,''),int(2,13)]))]);
+};
+if(typeof module!=='undefined')module.exports=netOnnx;

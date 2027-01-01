@@ -27,6 +27,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Earth** | Salt basins, deltas, reefs, rifts, thrust belts, volcanic margins and more, on a grid, with Vp, Vs, density, Q and anisotropy. Edit them, build your own, or let a basin grow through time. |
 | **Oil, gas and pressure** | Heat, maturity, migration, traps and seals through the history of the basin. Chance of a find, volumes, trapped water and the drilling window. |
 | **Waves** | Convolution, rays, eikonal, Born, one-way, and acoustic or elastic wave equation in 2D and 3D, with anisotropy and absorption, on the processor or the graphics card. |
+| **Other fields** | Gravity, magnetics, magnetotellurics and controlled-source soundings on the sea bed, over the same earth. |
 | **Surveys** | Marine, land and ocean-bottom shots, prestack lines and volumes, vertical seismic profiles, repeated surveys over a reservoir. |
 | **Noise** | Swell, cable, vessel, ground roll, machines, bursts, weak and dead traces, added to every shot and carried through the image. |
 | **Results** | Migrated sections, SEG-Y, NumPy and Parquet, figures with their data and a script that draws them again, movies, a PDF report, and labelled training data. |
@@ -45,7 +46,7 @@ Type the equation, press **Shoot**, and it runs through your earth. The engine p
 
     p.tt = vp^2 * (dx(dx(p)) + dz(dz(p)) + source)
 
-**A library of 49 equations** is ready: elastic, shale (VTI and TTI), fractures, shear wave splitting, Love waves, Q, Biot’s porous rock, earthquakes, 4D and Born scattering. Each names its source and how it was checked. **Inversion with your equations** turns them around: it finds P and S velocity, density or anisotropy from the records, and shows what happens when the search uses simpler physics than the earth.
+**A library of 60 equations** is ready, 11 of them in 3D on the processor or the graphics card: elastic, shale (VTI and TTI), fractures, shear wave splitting, Love waves, Q, Biot’s porous rock, earthquakes, 4D and Born scattering. Each names its source and how it was checked. **Inversion with your equations** turns them around: it finds P and S velocity, density or anisotropy from the records, and shows what happens when the search uses simpler physics than the earth.
 
 ![Seven elastic earths, each searched with three kinds of physics](docs/v10/compare-physics.webp)
  Keep your own, or share them as a link.
@@ -55,6 +56,10 @@ Type the equation, press **Shoot**, and it runs through your earth. The engine p
 Acoustic and elastic shots over a salt body agree with Devito, an independent program, within 0.3 % at every receiver. [How it was compared](VALIDATION.md). Open **Waves → Equation engine**.
 
 **Every result kept, in 3D.** Each model and each run is stored on your disk and listed in folders in the 3D view. Tick as many as you like to see them together.
+
+**Change the earth in words.** *Put a salt dome 2 km wide at 6 km. Add a gas sand 60 m thick, 1800 m deep.* The assistant draws it, works offline, and **View → History** takes you back to any state by its picture.
+
+**From a section to an earth.** Networks trained on earths made here remove noise, find salt and read soft and hard beds. **Interpret → Section to earth** turns that into a model whose synthetic fits your section.
 
 **Errors that mend themselves.** When something does not fit, the app says what is wrong, offers a fix it has already tried, and makes it when you say yes.
 

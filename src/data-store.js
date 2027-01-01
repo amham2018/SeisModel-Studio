@@ -2,7 +2,7 @@
    and read in parts when it is shown, so that the list may be much larger than the memory. */
 const studioStore=window.studioStore=(()=>{
 'use strict';
-const ROOM='seismodel-data',FOLDERS={velocity:'Earths, P velocity',seismic:'Seismic of the model',shots:'Shots',shots3:'3D shots',equation:'Equation shots',image:'Prestack line',processed:'Processed seismic',inversion:'Inversion',reservoir:'Reservoir, 4D',field:'Field survey'};
+const ROOM='seismodel-data',FOLDERS={velocity:'Earths, P velocity',seismic:'Seismic of the model',shots:'Shots',shots3:'3D shots',equation:'Equation shots',image:'Prestack line',processed:'Processed seismic',inversion:'Inversion',reservoir:'Reservoir, 4D',field:'Field survey',network:'Networks'};
 const list=[],rest=ms=>new Promise(r=>setTimeout(r,ms||0)),changed=()=>document.dispatchEvent(new Event('studio-store'));let dir=null,disk=false,auto=true,full=false,last='',timer=0,work=Promise.resolve(),seq=0,limit=3e8;
 try{auto=localStorage.getItem('seismodel.store')!=='off'}catch{}
 const ready=(async()=>{
@@ -19,7 +19,8 @@ function add(it,data){
  const job=work.then(async()=>{
   await ready;const bytes=data.byteLength;if(used()+bytes>limit){full=true;changed();return null}full=false;
   const {n,rows,lines=1}=it;if(n*rows*lines*4!==bytes)throw Error('The size of this data does not fit.');let peak=0,lo=Infinity,hi=-Infinity;for(let i=0;i<data.length;i++){const v=data[i];if(v>hi)hi=v;if(v<lo)lo=v;if(!(i&0xffffff)&&i)await rest()}peak=Math.max(Math.abs(lo),Math.abs(hi))||1;if(!Number.isFinite(peak)||hi===lo&&it.folder!=='velocity')return null;
-  const q={...it,id:Date.now().toString(36)+'-'+(seq++)+Math.random().toString(36).slice(2,6),lines,at:Date.now(),bytes,peak,lo,hi,place:.5};
+  let project=null;try{const c=D?.c;if(c&&!busy&&!liveDirty){const t=studioProjects.capture();if(t.length<3e5)project=t}}catch{}
+  const q={...(project?{project}:{}),...it,id:Date.now().toString(36)+'-'+(seq++)+Math.random().toString(36).slice(2,6),lines,at:Date.now(),bytes,peak,lo,hi,place:.5};
   if(disk)try{const blob=await file(q.id+'.f32',data);await file(q.id+'.json',JSON.stringify(q));q.blob=blob}catch(e){for(const end of ['.f32','.json'])try{await dir.removeEntry(q.id+end)}catch{}if(/quota|space/i.test(e.name+e.message)){full=true;changed();return null}disk=false;limit=used()+3e8}
   q.blob||=new Blob([data]);q.show=false;list.push(q);changed();return q;
  });work=job.catch(()=>{});return job;

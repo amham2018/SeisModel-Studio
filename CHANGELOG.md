@@ -1,5 +1,21 @@
 # Changelog
 
+## v15.75.0 — Talk to the earth, 3D equations, networks, electrical surveys and a project map
+
+- **Change the earth in words.** Tell the assistant to put a salt dome, a gas sand, a channel or a coal seam into the model, replace one rock by another, or make it faster.
+- **History.** Every state of the model with its name and a picture. One click goes there. Changed earths stay on this computer, so undo and drafts never ask for a file.
+- **Equation engine in 3D.** Your own equations run in a box around the shot, on the processor or the graphics card, with 11 equations ready and a picture you can turn.
+- **Neural networks.** Remove noise, and read soft and hard beds on any section. A third one finds salt; it is a first version and still misses a lot. Train them further on your own earths, and export ONNX.
+- **Section to earth.** A model is built from a section until its synthetic fits.
+- **Electrical surveys.** Resistivity of every rock, magnetotellurics in 2D and a source on the sea bed, with and without the oil, and EDI files.
+- **Project map.** What feeds what, what is out of date, and one button that updates everything.
+- **Saved data.** A gallery of every result: compare two with their difference, bring back the model that made one, and write SEG-Y.
+- **Send to.** Any section or velocity goes straight into another tool.
+- **Open any file.** Drop a file on the program and it finds the right place.
+- **Assistant.** Solves the equations of the library and passes results on when asked, and names the rock at a point.
+- Fixed: unnamed beds of drawn earths were listed under a wrong rock name.
+- **Notes on the sections.** Press N and draw arrows, boxes and words on the seismic or the earth. They stay with the ground and are saved.
+
 ## v15.74.0 — Automate
 
 - **Automate** (Results): write the steps in plain English, put several values in braces, and every combination runs by itself. Pictures, a chart and a table stand side by side, and go into the report
