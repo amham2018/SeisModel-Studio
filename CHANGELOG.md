@@ -1,5 +1,10 @@
 # Changelog
 
+## v16.9.2 — Install from every browser
+
+- **Install** is always in the top bar, in every browser. In Edge and Chrome one click installs the program, or the window shows where the browser keeps the command.
+- In Firefox on Windows, which cannot install web apps, **Open in Edge** goes straight to the install there.
+
 ## v16.9.1 — Cancel and the Windows program
 
 - **Cancel** in the wavelet, method and geology windows no longer undoes a change made right after it on a slow computer.
