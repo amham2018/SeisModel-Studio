@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.88.0 — From a real line to a target
+
+- **From a real line to a target.** *Section to earth* now names the rocks: the soft or the hard beds are sand, the hardest few limestone, the rest shale. *Use and find the best target* fills the traps of your own line and ranks them.
+- **Velocity from your wells.** The trend of the new earth comes from your well logs, from a table, from your present model, or from two numbers as before.
+- Filling a trap keeps the texture of the sand in it.
+
 ## v15.87.0 — Earth to decision
 
 - **Earth to decision.** One button fills the traps, finds and ranks every target, and works out volumes, seismic, survey and well for the best one. One board says what speaks for and against it. Click a row for another target, a card to go on in its window, and save it all as PDF or slides. It starts from the start page too.

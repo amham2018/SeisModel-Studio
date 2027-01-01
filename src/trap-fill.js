@@ -26,7 +26,7 @@ function plan(g,o={},found=null){
  return {traps,take,found:f};
 }
 // Draws the plan into the grid. Returns the number of changed cells. o.cells is a finished plan.
-function fill(g,o={}){const p=o.cells?{take:o.cells,found:{bed:beds(g)}}:plan(g,o,(f=>({...f,list:f.list.slice(0,o.most||12)}))(find(g,o))),gas=id('Gas sand'),oil=id('Oil sand'),O=[0,0,0],{nz,dz}=g;for(const [k,v] of p.take){const r=v?gas:oil,j=k%nz;E.rock(r,max(0,j-p.found.bed[(k-j)/nz])*dz,O);g.values[k]=O[0];g.vsValues[k]=O[1];g.rhoValues[k]=O[2];g.rocks[k]=r}return p.take.size}
+function fill(g,o={}){const p=o.cells?{take:o.cells,found:{bed:beds(g)}}:plan(g,o,(f=>({...f,list:f.list.slice(0,o.most||12)}))(find(g,o))),gas=id('Gas sand'),oil=id('Oil sand'),O=[0,0,0],W=[0,0,0],{nz,dz}=g;for(const [k,v] of p.take){const r=v?gas:oil,j=k%nz;const d=max(0,j-p.found.bed[(k-j)/nz])*dz;E.rock(r,d,O);if(E.rocks[g.rocks[k]]==='Sand'){E.rock(g.rocks[k],d,W);g.values[k]*=O[0]/W[0];g.vsValues[k]*=O[1]/W[1];g.rhoValues[k]+=O[2]-W[2]}else{g.values[k]=O[0];g.vsValues[k]=O[1];g.rhoValues[k]=O[2]}g.rocks[k]=r}return p.take.size}
 return {find,plan,fill};
 });
 if(typeof module!=='undefined')module.exports=trapFill;

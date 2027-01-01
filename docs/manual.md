@@ -1,4 +1,4 @@
-# SeisModel Studio 15.87.0
+# SeisModel Studio 15.88.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -466,8 +466,13 @@ The network is a U-Net with three levels and about 105,000 weights, trained with
 
 1. The networks of the program look for soft and hard beds and for salt.
 2. The first strong reflection becomes the sea floor. Switch this off on land.
-3. You give the trend: the velocity at the top and how much it grows with every metre. A section alone cannot tell the trend, so take it from wells or a velocity analysis.
+3. You give the trend, because a section alone cannot tell it: two numbers, a table of depth and velocity, the logs of your wells, or your present model.
 4. The beds are changed a little, trace by trace, until the synthetic of the earth fits the section. The window tells how well they agree.
+5. The rocks get names: the softest or the hardest beds are sand, the hardest few are limestone, and the rest is shale. You set the shares. This is a guess from soft and hard beds and not a reading of the rock.
+
+**Use and find the best target** goes on with [Earth to decision](#earth-to-decision): traps, volumes, seismic, survey and well on your own line.
+
+![Rocks of an earth that was made from a section](v10/section-to-earth-rocks.png)
 
 **Use as my model** loads the earth, with S velocity and density, and sets the frequency of the section. Then shoot real waves through it, edit it, or compare its synthetic with the real line. For a section of your own model the window also tells how far the new velocity is from the true one.
 
