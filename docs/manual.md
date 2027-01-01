@@ -1,4 +1,4 @@
-# SeisModel Studio 16.0.0
+# SeisModel Studio 16.1.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -159,6 +159,20 @@ A receiver that lies behind a source uses the trace with source and receiver exc
 - **How it is done.** Reflections come from changes of impedance. A run without them gives the direct wave, one pass through them gives the primaries, and all further passes give the third part. Ghosts come from a mirrored source and mirrored receivers above the sea. What the free surface adds beyond them are the surface multiples.
 - **What it means.** A primary here has reflected once and has lost nothing on its way. The loss of transmission sits with the internal multiples, so that part also shows at the time of a primary, with opposite sign. Ghosts are exact where the rock or water at the source and the receivers is even. On land take them as an estimate.
 - The waves are acoustic and two-dimensional. Save all parts as SEG-Y, one receiver as a table, or the waves as a video. They are also good labels for training: the input with multiples, the target without.
+
+### Energy from beside the line
+
+A 2D line hears in all directions. **Waves → Energy from beside the line** shows what a dome, reef, ridge, canyon or step beside the line leaves on it, and where a 2D migration puts that energy.
+
+![A line over a dome that lies beside it, with and without the energy from the side](v10/beside-line.png)
+
+- The window takes the strongest surfaces of the model, with their reflection coefficients and the speeds above them. A 3D model brings its own shape beside the line. Choose *Nothing* to see what that alone does.
+- **Sections** shows the line as recorded, the ground below the line alone, the difference, and the migrated line. Dashed curves are what really lies below. The circle marks where the migration puts the strongest echo from beside.
+- **Where it comes from**: click any moment of the section. The map shows the patch of ground that sent it, with its distance from the line and its depth.
+
+![The patch of ground that sent the chosen moment](v10/beside-line-map.png)
+
+- **How it is done.** Source and receiver are at one place. Every surface is summed in three dimensions, once as it is and once as if nothing changed beside the line. Speeds change with depth only. One surface does not hide another, and there are no multiples.
 
 ### Small quakes
 

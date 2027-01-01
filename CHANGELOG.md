@@ -1,5 +1,12 @@
 # Changelog
 
+## v16.1.0 — Energy from beside the line
+
+- **Energy from beside the line** (Waves): a dome, reef, ridge, canyon or step that a 2D line never crosses still shows on it. See the line with and without it, and where a 2D migration puts the false event.
+- **Where it comes from**: click any moment of the section, and the map shows the patch of ground that sent it, its distance from the line and its depth.
+- A 3D model brings its own shape beside the line. Save the sections as SEG-Y.
+- The assistant answers "What comes from beside the line?" and "A reef 500 m beside the line".
+
 ## v16.0.0 — Five rarer earths
 
 - **Five rarer earths** among the detailed earth models: an Arctic shelf with permafrost, carbonates under a dune sea, mud volcanoes over folds, a buried impact crater and a pull-apart basin on a great fault. There are 27 now, each as a line or a volume, with any seed.
