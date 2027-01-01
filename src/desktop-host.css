@@ -1,0 +1,1 @@
+.reRow{display:flex;gap:6px;margin:0 0 6px}.reRow>button:first-child{flex:1;min-width:0;display:grid;text-align:left;justify-items:start;gap:2px;padding:7px 10px;height:auto}.reRow span{font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}

@@ -42,11 +42,14 @@ try{auto.checked=localStorage.getItem('seismodel.autosave')!=='off';}catch{}
 let libraryId=id();
 let projectName='Untitled model',projectId=id(),history=[],future=[],current='',saved='',timer=null,writing=false;
 let state='New project',recovery=false;
+// The file of this project on the computer, in the Windows program.
+let place=null;
 function paint(){
     const name=$('wsName');
     name.textContent=projectName+(saved!==current||timer?' •':'')+(recovery?' / Recover':'');
     name.title=projectName+' / '+state+' / Open projects';
     name.setAttribute('aria-label',name.title);
+    studioHost.title(projectName,saved!==current||!!timer);
     $('wsUndo').disabled=!history.length&&!timer||writing;
     $('wsRedo').disabled=!future.length||!!timer||writing;
 }
@@ -111,12 +114,13 @@ function commit(){
 function flush(){if(timer)commit();}
 function loaded(c,opts){
     clearTimeout(timer);timer=null;
-    projectName=cleanName(c.projectName)||cleanName(opts.filename?.replace(/\.json$/i,''))||'Untitled model';
+    projectName=cleanName(c.projectName)||cleanName(opts.filename?.replace(/\.(json|seismodel)$/i,''))||'Untitled model';
     if(!opts.history){
         // Keep the source copy intact when several tabs resume the same project.
         projectId=id();
         libraryId=typeof c.libraryId==='string'&&/^[a-z0-9-]{8,80}$/i.test(c.libraryId)?c.libraryId:id();
         // A new model started inside the app can be undone. An opened file starts its own history.
+        place=opts.hostFile||null;
         if(opts.keep)remember(history,current);else history=[];
         future=[];
     }
@@ -163,14 +167,22 @@ async function travel(back,steps=1){
 async function save(asCopy=false,withGrid=false){
     try{
         flush();
-        const name=asCopy?cleanName($('projectName').value):projectName;
+        let target=null;
+        if(studioHost.here&&(asCopy||withGrid)){
+            target=!asCopy&&place||await studioHost.pick(filename(asCopy&&ui.open?cleanName($('projectName').value)||projectName:projectName,'.seismodel'));
+            if(!target){feedback('Not saved');return false;}
+            if(target!==place&&!asCopy){projectName=cleanName(target.name.replace(/\.[^.]+$/,''))||projectName;flush();}
+        }
+        const name=asCopy?cleanName(target?target.name.replace(/\.[^.]+$/,''):$('projectName').value):projectName;
         if(!name)throw Error('Enter a project name.');
         studioCheckAllocation(studioTrackedBytes([regionalState])*8,'Project export');
         const text=asCopy?JSON.stringify({...JSON.parse(capture(name)),libraryId:id()}):capture(name),content=full(text);
         if(new Blob([content]).size>45*1048576)throw Error('The project exceeds the 45 MiB import limit. Reduce the regional grid size or the number of well logs and real sections.');
         const before=current,grid=withGrid&&researchGrid&&!researchGrid.benchmarkId?researchGrid:null,file=filename(name,grid?'.seismodel':'.json');
         if(grid){studioCheckAllocation(grid.values.byteLength*2,'Project export');feedback('Packing the grid…');}
-        download(file,[grid?await studioProjectPack.write(content,grid):content],grid?'application/gzip':'application/json');
+        const body=[grid?await studioProjectPack.write(content,grid):content],type=grid?'application/gzip':'application/json';
+        if(target){await studioHost.write(target.file,new Blob(body,{type}));place=target;}
+        else download(file,body,type);
         if(asCopy){
             projectId=id();libraryId=JSON.parse(text).libraryId;
             projectName=name;
@@ -180,9 +192,11 @@ async function save(asCopy=false,withGrid=false){
         saved=text;
         if(current===before)current=text;
         persist('recent',text);
-        feedback('Downloaded '+file+(grid?' / Includes the imported grid.':researchGrid&&!researchGrid.benchmarkId?' / Keep the original velocity file to reopen.':''));
-        if(asCopy)ui.close();
-    }catch(error){feedback('Project save error: '+error.message,true);}
+        feedback(target?'Saved '+target.path:'Downloaded '+file+(grid?' / Includes the imported grid.':researchGrid&&!researchGrid.benchmarkId?' / Keep the original velocity file to reopen.':''));
+        if(target)$('status').textContent='Saved '+target.path;
+        if(asCopy&&ui.open)ui.close();
+        return true;
+    }catch(error){feedback('Project save error: '+error.message,true);return false;}
 }
 // The metadata store lets the browser list recent files without reading all model grids.
 let connection;
@@ -433,7 +447,7 @@ function open(copy=false){
     list();
 }
 $('projectClose').onclick=()=>ui.close();
-$('projectLoad').onclick=()=>{ui.close();$('file').click();};
+$('projectLoad').onclick=()=>{ui.close();studioHost.here?studioHost.choose():$('file').click();};
 $('projectDownload').onclick=()=>save();
 $('projectRename').onclick=()=>{
     const name=cleanName($('projectName').value);
@@ -454,7 +468,7 @@ auto.onchange=()=>{
     if(auto.checked){flush();if(current)persist('draft',current);}
     else note('Autosave paused. Existing local copies remain available.');
 };
-const commands={open:()=>open(),save:()=>save(false,true),saveAs:()=>open(true),undo:()=>travel(true),redo:()=>travel(false)};
+const commands={open:()=>open(),save:()=>save(false,true),saveAs:()=>studioHost.here?save(true,true):open(true),undo:()=>travel(true),redo:()=>travel(false)};
 async function latestProjects(){
     const entries=await database('list');
     const latest=new Map();

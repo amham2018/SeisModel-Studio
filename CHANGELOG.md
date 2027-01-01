@@ -1,5 +1,17 @@
 # Changelog
 
+## v16.12.0 — Windows program with an installer
+
+**A real Windows program.**
+
+- **Installer.** `SeisModel-Studio-Setup.exe` adds the program to the Start menu and the desktop, without administrator rights. The portable file is still there.
+- **Projects are files.** Ctrl+S writes the same file again. A double click on a `.seismodel` file opens it, and closing asks before changes are lost.
+- **Recent files** in the File menu and on the taskbar icon.
+- **Exports ask where to save**, with the Windows dialog.
+- The window, its place and the text size stay for the next start.
+- Long runs continue behind other windows, and computers with two graphics cards use the fast one.
+- SEG-Y and LAS files offer the program under **Open with**.
+
 ## v16.11.0 — Born modeling rebuilt
 
 - **Born modeling has a new engine.** The grid follows the wavelet, so gathers hold real frequencies with clean arrivals, and the migrated image shows the beds and faults of the input.

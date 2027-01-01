@@ -12,6 +12,7 @@ async function studioApplyProject(source, options = {}) {
         if (active()) throw Error('Finish active operations before loading a project');
         if (source instanceof File) {
             options.filename=source.name;
+            options.hostFile=source.hostFile;
             const packed=new Uint8Array(await source.slice(0,2).arrayBuffer());
             if (packed[0]===31 && packed[1]===139) {
                 const {text,grid}=await studioProjectPack.read(source);

@@ -1,7 +1,7 @@
 // Windows only. First looks into the test copy of the program, then starts the real one and watches it from outside.
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
-import {existsSync,mkdirSync,readFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
@@ -12,8 +12,9 @@ const picture=name=>shell(`Add-Type -AssemblyName System.Windows.Forms,System.Dr
 const log=name=>console.log('PICTURE '+name+' '+shell(`Add-Type -AssemblyName System.Drawing; $i=[System.Drawing.Image]::FromFile((Resolve-Path 'shots/${name}.png')); $s=New-Object System.Drawing.Bitmap $i,800,([int](800*$i.Height/$i.Width)); $m=New-Object System.IO.MemoryStream; $s.Save($m,[System.Drawing.Imaging.ImageFormat]::Jpeg); [Convert]::ToBase64String($m.ToArray())`));
 const quit=async child=>{const end=new Promise(r=>child.once('exit',r));spawnSync('taskkill',['/PID',String(child.pid)]);await Promise.race([end,wait(8000).then(()=>child.kill())]);await end;await wait(2500);return child.exitCode};
 mkdirSync(join(here,'shots'),{recursive:true});
-async function look(){
- const child=spawn(join(here,'inspect.exe'));let browser;
+const room=mkdtempSync(join(here,'shots/files-'));process.env.SEISMODEL_TEST_FOLDER=room;process.env.SEISMODEL_TEST_FILE=join(room,'Untitled model.seismodel');
+async function look(...files){
+ const child=spawn(join(here,'inspect.exe'),files);let browser;
  for(let i=0;i<40&&!browser;i++){await wait(1000);if(child.exitCode!==null)throw Error('The program closed with code '+child.exitCode);browser=await chromium.connectOverCDP('http://127.0.0.1:9333').catch(()=>null)}
  if(!browser){picture('failed');throw Error('The window did not open')}
  let page;for(let i=0;i<40&&!page;i++){page=browser.contexts().flatMap(c=>c.pages()).find(p=>p.url().includes('seismodel-studio.invalid'));if(!page)await wait(500)}
@@ -33,13 +34,26 @@ assert.deepEqual(errors,[]);
 // Nothing leaves the page.
 const reach=await app.page.evaluate(async()=>{const out={};out.fetch=await fetch('https://example.com/',{mode:'no-cors'}).then(()=>'sent',()=>'refused');out.image=await new Promise(r=>{const i=new Image();i.onload=()=>r('sent');i.onerror=()=>r('refused');i.src='https://example.com/x.png'});out.script=await new Promise(r=>{const s=document.createElement('script');s.onload=()=>r('sent');s.onerror=()=>r('refused');s.src='https://example.com/x.js';document.head.append(s)});out.other=await fetch('/other').then(r=>r.status,()=>'refused');out.beacon=document.documentElement.innerHTML.includes('cloudflareinsights');return out});
 assert.deepEqual(reach,{fetch:'refused',image:'refused',script:'refused',other:403,beacon:false});
+// A project is a file: saved with its name, written again without a question, opened again, and all bytes of a large export arrive.
+const caption=()=>shell(`(Get-Process inspect | Where-Object {$_.MainWindowTitle}).MainWindowTitle`);
+assert(await app.page.evaluate(()=>studioProjects.save()),await app.page.evaluate(()=>document.getElementById('status').textContent));
+const project=join(room,'Untitled model.seismodel'),first=readFileSync(project);assert(first.length>500);await wait(1500);assert.equal(caption(),'Untitled model - SeisModel Studio '+version);
+await app.page.evaluate(async()=>{document.getElementById('projectName').value='Salt test';document.getElementById('projectRename').click()});await wait(1000);assert.equal(caption(),'Salt test* - SeisModel Studio '+version);
+assert(await app.page.evaluate(()=>studioProjects.save()));assert(/Salt test/.test(readFileSync(project,'utf8')));
+await app.page.evaluate(()=>{const a=new Uint8Array(40e6);for(let i=0;i<a.length;i++)a[i]=i*7+(i>>9);download('large.bin',[a]);download('large.txt',['second'])});
+for(let i=0;i<40&&!existsSync(join(room,'large.txt'));i++)await wait(500);const large=readFileSync(join(room,'large.bin'));assert.equal(large.length,40e6);assert(large.every((v,i)=>v===(i*7+(i>>9)&255)),'All bytes');assert.equal(readFileSync(join(room,'large.txt'),'utf8'),'second');
+assert.equal(readdirSync(room).filter(n=>n.endsWith('.part')).length,0,'No left pieces');
+const back=await app.page.evaluate(async()=>{const list=await studioHost.ask('recent'),f=await studioHost.ask('open').then(l=>studioHost.read(l[0]));let bad='';for(const way of ['read/999/0/10','read/../0/10','begin/999'])bad+=(await fetch('/host/'+way,way[0]==='b'?{method:'POST',body:''}:{})).status+' ';await studioHost.ask('reopen',{index:0,name:'other'}).catch(e=>{bad+=e.message});return [list[0].name,f.size,bad]});
+assert.deepEqual(back,['Untitled model.seismodel',readFileSync(project).length,'400 400 400 The list has changed. Open it again.']);
+// The text size stays for the next start.
+await app.page.evaluate(()=>studioHost.ask('zoom',{value:2}));await wait(800);assert.equal(Math.round(10*await app.page.evaluate(()=>devicePixelRatio)),12);
 await wait(6000);await app.stop();
 assert(existsSync(join(here,'SeisModel Studio data')),'Settings are beside the program');
-app=await look();assert.equal(await app.page.evaluate(()=>localStorage.getItem('desktop-check')),'kept');await app.stop();
+app=await look(project);assert.equal(Math.round(10*await app.page.evaluate(()=>devicePixelRatio)),12);await app.page.waitForFunction(()=>studioProjects.identity().projectName==='Salt test',null,{timeout:30000});await app.page.evaluate(()=>studioHost.ask('zoom',{value:0}));await wait(500);assert.equal(await app.page.evaluate(()=>localStorage.getItem('desktop-check')),'kept');await app.stop();
 // The real program: finished first model, no open ports, and a normal end.
 const child=spawn(join(here,'SeisModel-Studio.exe'));let name='';
-for(let i=0;i<60&&name!=='SeisModel Studio '+version;i++){await wait(1000);name=shell(`(Get-Process -Id ${child.pid}).MainWindowTitle`)}
-picture('program');log('program');assert.equal(name,'SeisModel Studio '+version);
+for(let i=0;i<60&&!name.endsWith('SeisModel Studio '+version);i++){await wait(1000);name=shell(`(Get-Process -Id ${child.pid}).MainWindowTitle`)}
+picture('program');log('program');assert.equal(name,'Untitled model - SeisModel Studio '+version);
 const tree=`$all=Get-CimInstance Win32_Process; $ids=@(${child.pid}); for($i=0;$i -lt 5;$i++){$ids+=($all | Where-Object {$ids -contains $_.ParentProcessId}).ProcessId}; $ids=$ids | Sort-Object -Unique; `;
 assert.equal(shell(tree+`Get-NetTCPConnection -State Listen | Where-Object {$ids -contains $_.OwningProcess} | ForEach-Object {$_.LocalPort}`),'','No open ports');
 assert.equal(shell(`Get-NetTCPConnection | Where-Object {$_.OwningProcess -eq ${child.pid}} | ForEach-Object {$_.RemoteAddress}`),'','The program itself makes no connections');

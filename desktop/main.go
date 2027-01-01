@@ -8,6 +8,7 @@ package main
 
 import (
 	_ "embed"
+	"encoding/json"
 	"math"
 	"net/url"
 	"os"
@@ -55,10 +56,29 @@ var (
 	setForeground    = user32.NewProc("SetForegroundWindow")
 
 	dpiForWindow = user32.NewProc("GetDpiForWindow")
+	postMessage  = user32.NewProc("PostMessageW")
+	getPlacement = user32.NewProc("GetWindowPlacement")
+	setPlacement = user32.NewProc("SetWindowPlacement")
+	setAttribute = windows.NewLazySystemDLL("dwmapi.dll").NewProc("DwmSetWindowAttribute")
 
 	browser  *edge.Chromium
 	embedded bool
+
+	project, version string
+	dirty            bool // the project has changes that are not in a file
 )
+
+// Messages of this program to its own window.
+const (
+	doWork  = 0x8001
+	crashed = 0x8002
+)
+
+type placement struct {
+	Size, Flags, Show uint32
+	Min, Max          [2]int32
+	Normal            [4]int32
+}
 
 type windowClass struct {
 	size, style                        uint32
@@ -87,6 +107,19 @@ func fail(reason string) {
 
 func procedure(hwnd windows.Handle, code uint32, wparam, lparam uintptr) uintptr {
 	switch code {
+	case doWork:
+		work(hwnd)
+		return 0
+	case crashed:
+		windows.MessageBox(windows.HWND(hwnd), text("The model needed more memory than the computer could give, or the graphics driver stopped.\n\nThe program starts again now. Your last changes are in Projects, under Autosave."), text(title), windows.MB_ICONWARNING)
+		dirty = false
+		browser.Navigate(origin)
+		return 0
+	case 0x0010: // the user closes the window
+		if dirty && !mayClose(hwnd) {
+			return 0
+		}
+		goodbye(hwnd)
 	case 0x0002: // destroyed
 		postQuitMessage.Call(0)
 		return 0
@@ -125,6 +158,76 @@ func scale(hwnd windows.Handle) {
 	}
 }
 
+func mayClose(hwnd windows.Handle) bool {
+	answer := int32(testClose())
+	if answer == 0 {
+		name := project
+		if name == "" {
+			name = "this project"
+		}
+		answer, _ = windows.MessageBox(windows.HWND(hwnd), text("Save the changes to "+name+"?"), text(title), windows.MB_YESNOCANCEL|windows.MB_ICONQUESTION)
+	}
+	if answer == 6 {
+		browser.Eval("studioHost.saveAndQuit()")
+	}
+	return answer == 7
+}
+
+// The next start has the same place on the screen and the same text size.
+func goodbye(hwnd windows.Handle) {
+	if !embedded {
+		return
+	}
+	p := placement{}
+	p.Size = uint32(unsafe.Sizeof(p))
+	ok, _, _ := getPlacement.Call(uintptr(hwnd), uintptr(unsafe.Pointer(&p)))
+	size, err := browser.GetController().GetZoomFactor()
+	keep(func(m *memory) {
+		if ok != 0 {
+			m.Place = &p
+		}
+		if err == nil {
+			m.Zoom = size
+		}
+	})
+}
+
+func zoom(value float64) error {
+	now := 1.0
+	if value != 0 {
+		var err error
+		if now, err = browser.GetController().GetZoomFactor(); err != nil {
+			return err
+		}
+		now = math.Round(now*10+value) / 10
+	}
+	browser.PutZoomFactor(math.Min(3, math.Max(.5, now)))
+	return nil
+}
+
+func showTitle(hwnd windows.Handle) {
+	name := title
+	if version != "" {
+		name += " " + version
+	}
+	if project != "" {
+		mark := ""
+		if dirty {
+			mark = "*"
+		}
+		name = project + mark + " - " + name
+	}
+	setWindowText.Call(uintptr(hwnd), uintptr(unsafe.Pointer(text(name))))
+}
+
+func darkTitle(hwnd windows.Handle, dark bool) {
+	on := int32(0)
+	if dark {
+		on = 1
+	}
+	setAttribute.Call(uintptr(hwnd), 20, uintptr(unsafe.Pointer(&on)), 4)
+}
+
 func openWindow() windows.Handle {
 	var instance windows.Handle
 	windows.GetModuleHandleEx(0, nil, &instance)
@@ -141,9 +244,19 @@ func openWindow() windows.Handle {
 	return windows.Handle(hwnd)
 }
 
-// Projects and settings are kept beside the program, or in the user's folder if that place is read-only.
+// The portable program keeps its data beside itself, or in the user's folder if that place is read-only.
+// The installed program, which has an uninstaller beside it, always uses the user's folder.
 func dataFolder() string {
-	if exe, err := os.Executable(); err == nil {
+	exe, err := os.Executable()
+	if err == nil {
+		_, err = os.Stat(filepath.Join(filepath.Dir(exe), "unins000.exe"))
+		if err != nil {
+			err = nil
+		} else {
+			err = os.ErrExist
+		}
+	}
+	if err == nil {
 		dir := filepath.Join(filepath.Dir(exe), "SeisModel Studio data")
 		if os.MkdirAll(dir, 0o700) == nil {
 			if f, err := os.CreateTemp(dir, "write-test"); err == nil {
@@ -170,8 +283,15 @@ func answer(request *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebVi
 	if err == nil && strings.SplitN(strings.SplitN(address, "#", 2)[0], "?", 2)[0] == origin {
 		body, status, reason, head = page, 200, "OK", headers
 	}
+	if address, inside := strings.CutPrefix(address, origin+"host/"); inside && err == nil {
+		if out, wrong := transfer(address, request); wrong == nil {
+			body, status, reason, head = out, 200, "OK", "Content-Type: application/octet-stream\r\nCache-Control: no-store"
+		} else {
+			body, status, reason = []byte(wrong.Error()), 400, "Bad Request"
+		}
+	}
 	response, err := browser.Environment().CreateWebResourceResponse(nil, status, reason, head)
-	if err == nil {
+	if err == nil && len(body) > 0 {
 		err = response.PutByteContent(body)
 	}
 	if err != nil {
@@ -191,7 +311,14 @@ func heard(hwnd windows.Handle, said string) {
 		}
 	case "ready":
 		if len(value) < 20 {
-			setWindowText.Call(uintptr(hwnd), uintptr(unsafe.Pointer(text(title+" "+value))))
+			version = value
+			showTitle(hwnd)
+		}
+	case "ask":
+		r := request{}
+		if json.Unmarshal([]byte(value), &r) == nil && len(jobs) < 100 {
+			jobs = append(jobs, r)
+			postMessage.Call(uintptr(hwnd), doWork, 0, 0)
 		}
 	}
 }
@@ -204,13 +331,23 @@ func main() {
 	if v, err := webviewloader.GetAvailableCoreWebView2BrowserVersionString(""); err != nil || v == "" {
 		fail("This program needs the Microsoft Edge WebView2 Runtime, which is part of Windows 11 and of updated Windows 10.\n\nInstall it from:\nhttps://developer.microsoft.com/microsoft-edge/webview2/")
 	}
-	hwnd := openWindow()
-	showWindow.Call(uintptr(hwnd), windows.SW_SHOWMAXIMIZED)
-	setForeground.Call(uintptr(hwnd))
 	browser = edge.NewChromium()
-	browser.SetErrorCallback(func(err error) { fail("The window could not be opened: " + err.Error()) })
 	browser.DataPath = dataFolder()
-	browser.AdditionalBrowserArgs = append([]string{"--disable-background-networking", "--disable-component-update", "--disable-domain-reliability", "--no-pings"}, extra...)
+	before := recall()
+	hwnd := openWindow()
+	if p := before.Place; p != nil && p.Size == uint32(unsafe.Sizeof(*p)) {
+		if p.Show != windows.SW_SHOWMAXIMIZED {
+			p.Show = windows.SW_SHOWNORMAL
+		}
+		setPlacement.Call(uintptr(hwnd), uintptr(unsafe.Pointer(p)))
+	} else {
+		showWindow.Call(uintptr(hwnd), windows.SW_SHOWMAXIMIZED)
+	}
+	setForeground.Call(uintptr(hwnd))
+	browser.SetErrorCallback(func(err error) { fail("The window could not be opened: " + err.Error()) })
+	// No traffic of its own. The fast graphics card where there are two, and long runs go on behind other windows.
+	browser.AdditionalBrowserArgs = append([]string{"--disable-background-networking", "--disable-component-update", "--disable-domain-reliability", "--no-pings",
+		"--force_high_performance_gpu", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"}, extra...)
 	for kind := edge.CoreWebView2PermissionKind(1); kind <= 5; kind++ { // microphone, camera, location, notifications, sensors
 		browser.SetPermission(kind, edge.CoreWebView2PermissionStateDeny)
 	}
@@ -218,18 +355,27 @@ func main() {
 		heard(hwnd, said)
 	}
 	browser.WebResourceRequestedCallback = answer
+	browser.ProcessFailedCallback = func(_ *edge.ICoreWebView2, args *edge.ICoreWebView2ProcessFailedEventArgs) {
+		if kind, err := args.GetProcessFailedKind(); err == nil && kind == edge.COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED {
+			postMessage.Call(uintptr(hwnd), crashed, 0, 0)
+		}
+	}
 	browser.Embed(uintptr(hwnd))
 	embedded = true
 	if s, err := browser.GetSettings(); err == nil {
 		s.PutAreDevToolsEnabled(len(extra) > 0)
 		s.PutAreHostObjectsAllowed(false)
 		s.PutIsStatusBarEnabled(false)
+		s.PutAreBrowserAcceleratorKeysEnabled(false) // F5 would throw the model away
 	}
 	browser.PutIsPasswordAutosaveEnabled(false)
 	browser.PutIsGeneralAutofillEnabled(false)
 	browser.AddWebResourceRequestedFilter("*", edge.COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)
 	browser.Init(script)
 	scale(hwnd)
+	if before.Zoom >= .5 && before.Zoom <= 3 && before.Zoom != 1 {
+		browser.PutZoomFactor(before.Zoom)
+	}
 	browser.Show()
 	browser.Resize()
 	browser.Navigate(origin)

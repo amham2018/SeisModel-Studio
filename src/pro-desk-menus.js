@@ -7,7 +7,7 @@ const plane=(key,label,ic)=>[label,ic,()=>['trio','space','quad'].includes(key)?
 const menus={
  File:[
   'Begin',['Start page','house',()=>studioHome.open()],['New model','newdoc',()=>studioStart.open()],['Studies','book',()=>studioStart.open()],['Guided work','guide',()=>studioGuides.open()],['Find the oil','drop',()=>studioProspect.open()],
-  'Project',['Open','open',press('workflowLoad')],['Open any file','importing',()=>studioOpenAny.open()],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],
+  'Project',['Open','open',press('workflowLoad')],['Open any file','importing',()=>studioOpenAny.open()],...studioHost.here?[['Recent files','clock',()=>studioHost.recent()]]:[],['Projects','projects',press('wsModelName')],['Datasets','library',named('#wsResults','Dataset library')],['Save','save',press('wsSave')],['Save as','saveas',()=>window.studioProjects.saveAs()],
   'Give away',['Export files','export',page(4)],['Report','notes',()=>studioReport.open()],['Share and cite','link',()=>studioShare.open()],
   'Program',['Preferences','gear',press('wsPreferences')]],
  Earth:[

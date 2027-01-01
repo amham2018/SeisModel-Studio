@@ -100,6 +100,7 @@ const studioIconSet={
  chat:'<path class="t" d="M32,48H224V176H112L64,216V176H32Z"/><path class="s" d="M32,48H224V176H112L64,216V176H32ZM80,96h96M80,128h64"/>',
  scatter:'<path class="t" d="M112,136a16,16,0,1,0,32,0a16,16,0,1,0,-32,0Z"/><path class="s" d="M40,40L108,120M40,40h28M40,40v28M112,136a16,16,0,1,0,32,0a16,16,0,1,0,-32,0ZM84,176a60,60,0,0,0,88,0M56,204a100,100,0,0,0,144,0M172,96a60,60,0,0,1,14,28"/>',
  house:'<path class="t" d="M56,112l72-64,72,64V216H56Z"/><path class="s" d="M32,120L128,40l96,80M56,104V216H200V104M108,216V152h40v64"/>',
+ clock:'<circle class="t" cx="128" cy="128" r="88"/><path class="s" d="M128,40a88,88,0,1,1-.1,0M128,80v48l36,22"/>',
  newdoc:'<path class="t" d="M56,32h96l48,48V224H56Z"/><path class="s" d="M56,32h96l48,48V224H56ZM128,104v72M92,140h72"/>',
  shapes:'<path class="t" d="M36,112L80,36l44,76Z"/><path class="s" d="M36,112L80,36l44,76ZM148,44h68v68h-68ZM92,180a36,36,0,1,0,72,0a36,36,0,1,0,-72,0Z"/>',
  signpost:'<path class="t" d="M128,48h72l24,28-24,28H128Z"/><path class="s" d="M128,32V224M128,48h72l24,28-24,28H128M128,120H56l-24,28,24,28h72"/>',

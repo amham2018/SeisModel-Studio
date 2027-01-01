@@ -238,7 +238,7 @@
         if(!regionalWorkspaceActive&&heldGrid){const grid=heldGrid;heldGrid=null;if(!researchGrid)document.dispatchEvent(new CustomEvent('studio-grid-back',{detail:grid}))}
         if(!regionalWorkspaceActive)document.querySelector('[data-step="1"]').click();
     };
-    $('workflowLoad').onclick=()=>$('file').click();
+    $('workflowLoad').onclick=()=>studioHost.here?studioHost.choose():$('file').click();
     tabs.forEach((tab,i)=>{
         tab.onclick=()=>showPanel(i,true);
         tab.onkeydown=event=>{

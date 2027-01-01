@@ -28,6 +28,12 @@ jobs:
           node-version: '22'
       - name: Build
         run: sh desktop/build.sh && sh desktop/build.sh inspect
+      - name: Installer
+        shell: pwsh
+        run: |
+          $tool = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          & $tool.FullName "/DVersion=$((Get-Content src/version.txt).Trim())" /Qp desktop\setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "The installer was not built" }
       - name: Known vulnerabilities in the program and its libraries
         run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 -mode binary desktop/SeisModel-Studio.exe
       - name: Microsoft Defender scan
@@ -35,24 +41,29 @@ jobs:
         run: |
           $tool = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe", "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
           & $tool.FullName -SignatureUpdate | Select-Object -Last 2
-          & $tool.FullName -Scan -ScanType 3 -File "$PWD\desktop\SeisModel-Studio.exe" -DisableRemediation
-          if ($LASTEXITCODE -ne 0) { throw "Defender returned $LASTEXITCODE" }
+          foreach ($name in "SeisModel-Studio.exe", "SeisModel-Studio-Setup.exe") {
+            & $tool.FullName -Scan -ScanType 3 -File "$PWD\desktop\$name" -DisableRemediation
+            if ($LASTEXITCODE -ne 0) { throw "Defender returned $LASTEXITCODE for $name" }
+          }
       - name: Test
-        run: npm install --no-save --prefix desktop playwright-core@1.56.1 && node desktop/test.mjs
+        run: npm install --no-save --prefix desktop playwright-core@1.56.1 && node desktop/test.mjs && node desktop/test-setup.mjs
       - name: Signed record of where the program was built
         if: github.ref == 'refs/heads/main'
         uses: actions/attest-build-provenance@43d14bc2b83dec42d39ecae14e916627a18bb661 # v3
         with:
-          subject-path: desktop/SeisModel-Studio.exe
+          subject-path: |
+            desktop/SeisModel-Studio.exe
+            desktop/SeisModel-Studio-Setup.exe
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: SeisModel-Studio-Windows
           path: |
             desktop/SeisModel-Studio.exe
+            desktop/SeisModel-Studio-Setup.exe
             desktop/shots/*.png
   # The program that passed every check above, at an address that never changes:
-  # releases/download/windows/SeisModel-Studio.exe
+  # releases/download/windows/SeisModel-Studio-Setup.exe and releases/download/windows/SeisModel-Studio.exe
   publish:
     if: github.ref == 'refs/heads/main'
     needs: build
@@ -76,8 +87,8 @@ jobs:
         run: |
           # A newer release may have overtaken this one.
           [ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" = "$GITHUB_SHA" ] || { echo "A newer commit is on main."; exit 0; }
-          file=$(find out -name SeisModel-Studio.exe); version=$(cat src/version.txt); sum=$(sha256sum "$file" | cut -d' ' -f1)
-          printf '%s\n' "The whole application in one portable file for 64-bit Windows 10 and 11. Nothing to install: save it anywhere and start it. It works without internet, and keeps projects in a folder beside it." "" "Version $version, built from this repository, scanned with Microsoft Defender and tested on Windows by GitHub." "" "The file is not code-signed yet, so Windows may say that the publisher is unknown. Choose **More info**, then **Run anyway**." "" "SHA-256: \`$sum\`" > notes.md
+          file=$(find out -name SeisModel-Studio.exe); version=$(cat src/version.txt); sum=$(sha256sum "$file" | cut -d' ' -f1); setup=$(find out -name SeisModel-Studio-Setup.exe); sum2=$(sha256sum "$setup" | cut -d' ' -f1)
+          printf '%s\n' "**SeisModel-Studio-Setup.exe** installs the program for 64-bit Windows 10 and 11: Start menu, desktop icon, and projects that open with a double click. It needs no administrator rights." "" "**SeisModel-Studio.exe** is the same program as one portable file. Save it anywhere and start it. It keeps its data in a folder beside it." "" "Both work without internet." "" "Version $version, built from this repository, scanned with Microsoft Defender and tested on Windows by GitHub." "" "The files are not code-signed yet, so Windows may say that the publisher is unknown. Choose **More info**, then **Run anyway**." "" "SHA-256 of the installer: \`$sum2\`" "" "SHA-256 of the portable file: \`$sum\`" > notes.md
           gh release view windows > /dev/null 2>&1 || gh release create windows --target "$GITHUB_SHA" --title "SeisModel Studio for Windows" --notes-file notes.md
-          gh release upload windows "$file" --clobber
+          gh release upload windows "$setup" "$file" --clobber
           gh release edit windows --title "SeisModel Studio for Windows $version" --notes-file notes.md --latest

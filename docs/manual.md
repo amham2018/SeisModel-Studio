@@ -1,4 +1,4 @@
-# SeisModel Studio 16.11.0
+# SeisModel Studio 16.12.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -889,7 +889,16 @@ Seabed and base of sediment are published grids. The units between them are a si
 
 [Explore SEG-Y volumes and screenshots](v7/README.md). Open **Results → SEG-Y tools** and choose **SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
-**[Download for Windows](https://github.com/amham2018/SeisModel-Studio/releases/download/windows/SeisModel-Studio.exe)**: one portable `.exe`, works offline. It is also behind **Install** in the top bar. See [details and security](../desktop/README.md).
+**[Install on Windows](https://github.com/amham2018/SeisModel-Studio/releases/download/windows/SeisModel-Studio-Setup.exe)**, or take the [portable `.exe`](https://github.com/amham2018/SeisModel-Studio/releases/download/windows/SeisModel-Studio.exe). Both work offline and are also behind **Install** in the top bar. In the Windows program:
+
+- A project is a `.seismodel` file. **Ctrl+S** writes the same file again, **Save as** asks for a new one, and a double click on the file opens it.
+- The title of the window shows the project, with a star while changes are not saved. Closing asks whether to save them.
+- **File → Recent files** lists the last twelve projects. They are also on the taskbar icon.
+- Every export asks where to save. Further files of the same export go beside the first.
+- The window, its place and the text size (**Ctrl +**, **Ctrl −**, **Ctrl 0**) stay for the next start.
+- Runs continue behind other windows, and computers with two graphics cards use the fast one.
+
+ See [details and security](../desktop/README.md).
 
 **As a desktop app.** Press **Install** in the top bar and use **App through the browser**. In Edge and Chrome it installs in one click, or shows where the browser keeps the command. In Firefox on Windows it offers **Open in Edge**, as Firefox cannot install web apps. The same window is under **Help → Install and work offline**. The program gets its own window, an icon in the Start menu and a list of shortcuts when you right-click the icon: *Shoot the model*, *Ready earths*, *My projects* and *Saved data*. It starts without internet, and a double click on a `.seismodel`, `.sgy`, `.segy` or `.las` file opens it. The same window checks what this computer offers: graphics card, room for data and the stored copy.
 
