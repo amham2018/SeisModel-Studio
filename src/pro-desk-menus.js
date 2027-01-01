@@ -48,7 +48,7 @@ const menus={
   'Design',...[['desk','Workspace','quad'],['original','Original','split'],['chain','Signal chain','flow'],['sheet','Single sheet','notes'],['block','Earth block','cube']].map(([k,t,ic])=>[t,ic,()=>changeDesign(k),()=>designs.now===k]),
   'Sections',['Move features','move',()=>choose(tool==='move'?'select':'move'),()=>tool==='move'],['Fit views','fit',fit],['Wiggle traces','wiggle',press('toggleWiggle'),toggled('toggleWiggle')],['Velocity overlay','earth',press('seisVpOverlay'),()=>by('seisVpOverlay').checked],['Reference grid','all',press('surveyGrid'),()=>by('surveyGrid').checked]],
  Help:[
-  'Learn',['Help','help',press('studioHelpTab')],['All commands','all',press('wsCommands')],['A tour','help',()=>open('https://amham2018.github.io/SeisModel-Studio/tour.html','_blank','noopener')],['Privacy','check',()=>open('https://amham2018.github.io/SeisModel-Studio/privacy.html','_blank','noopener')],
+  'Learn',['Assistant','help',()=>studioAssistant.show(true)],['Help','help',press('studioHelpTab')],['All commands','all',press('wsCommands')],['A tour','help',()=>open('https://amham2018.github.io/SeisModel-Studio/tour.html','_blank','noopener')],['Privacy','check',()=>open('https://amham2018.github.io/SeisModel-Studio/privacy.html','_blank','noopener')],
   'Program',['Install and work offline','save',()=>studioInstall.open()],['Activity log','log',press('wsActivity')],['About','about',press('wsAbout')]]
 };
 const functions=window.studioFunctions=Object.fromEntries(Object.entries(menus).map(([k,a])=>[k,a.filter(Array.isArray)]));

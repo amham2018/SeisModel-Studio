@@ -1,4 +1,4 @@
-# SeisModel Studio 15.72.0
+# SeisModel Studio 15.73.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -322,6 +322,20 @@ When an error appears, a window says what is wrong and asks **Shall the program 
 The steps appear first. **Run** or Enter does them, one after the other. A small panel shows the progress, with **Stop**, and afterwards **Undo all**. Words the program does not know are named, and Enter then does nothing.
 
 It knows the ready earths, water depth, length, frequency, noise, the method, any setting by its name with a number, shots, the inversion studies and every tool of the menus. It is a list of rules and not a language model: it works without a network, sends nothing, and the same words always give the same steps. It reads English only and does not understand "not", "if" or "but".
+
+### The assistant
+
+**Assistant**, beside Generate, or Ctrl J opens a conversation next to the model. It works without the internet.
+
+- **Do the work.** Write what you want, such as *salt model in 200 m of water, 20 Hz and 10 % noise*. The steps show as they run, and **Undo all** takes them back.
+- **Explain the data.** Right-click a section and choose **Explain this point**. You get the rock, the bed and its thickness, the nearest reflector and its strength, whether the bed is thick enough to be seen, and whether an echo of the sea bed arrives at the same time. *What about 2000 m?* then goes on from there.
+- **Review.** *Review my model* lists what keeps the model from looking like a real survey: thin beds, trace distance, missing noise, multiples, ghosts, diffractions and absorption. Each remedy is a button, and **Do all** takes every one.
+- **Answer questions.** Words of the trade are explained with the numbers of your own model. Other answers are passages of this manual, with their place. When the manual does not hold an answer, it says so.
+- **What next?** looks at what is already there and offers the next steps. *Yes* takes the first one.
+
+The rock name at a point is a guess from velocity and density.
+
+**Language model** connects a language model of your own, such as one that runs in Ollama or LM Studio on your computer. Choose *My own, by address*, then **Connect**. It then answers freely, with the numbers of your model and the fitting pages of the manual in hand. What it wants to do is translated by the same rules as above, shown as steps, and runs only when you press the button. It can be wrong, so check what matters. Ollama accepts the page only when OLLAMA_ORIGINS names its address; the panel shows the right value when the connection fails. With an address on another computer, your questions and a summary of the model are sent there, and the panel says so. Seismic data are never sent, and a key is forgotten when the page closes.
 
 ### Inversion with your equations
 

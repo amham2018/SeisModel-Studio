@@ -49,7 +49,7 @@
  const search=dialog.querySelector('#helpSearch'), topic=dialog.querySelector('#helpTopic');
  const list=dialog.querySelector('#helpList');
  const normalize=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[-‐–]/g,' ');
- const entries=studioHelpEntries.map(row=>({row,index:normalize(row.join(' '))}));
+ window.studioHelpEntries=studioHelpEntries;const entries=studioHelpEntries.map(row=>({row,index:normalize(row.join(' '))}));
  for(const name of new Set(studioHelpEntries.map(row=>row[0]))) topic.add(new Option(name,name));
  function add(parent,tag,label){
     const node=document.createElement(tag);

@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.73.0 — The assistant
+
+- **Assistant** (Ctrl J): a conversation beside the model. It builds earths, sets and shoots, explains what is open, and answers from the manual. It works without the internet
+- **Explain this point** on a right click: the rock, the bed, whether it is thick enough to be seen, the nearest reflector, and echoes of the sea bed that arrive at the same time
+- **Review my model**: what keeps a model from looking like a real survey, each with a button that mends it
+- More than 50 words of the trade explained, with the numbers of your own model
+- A language model of your own can be connected, on your computer or a server. What it wants to do runs only when you press the button
+
 ## v15.72.0 — Inversion in detail, and saved data on the desktop
 
 - Inversion, Records: observed, modelled and difference of a shot side by side on one scale, or observed and modelled in turns. Click a receiver to lay both traces over each other and read the time shift. Save the records makes one picture for a paper.
