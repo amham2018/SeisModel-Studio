@@ -183,6 +183,7 @@ async function ask(text){
   const order=studioSuppose.read(text);if(order!==null)return await whatIfSo(order);
   const seen=studioWhatIf.read(text);if(seen)return await see(seen);
   if(/^(?:please )?(?:plan|design|drill|make) (?:me )?(?:an? |the |my )?(?:horizontal |vertical |deviated |new )?(?:well|hole)\b|^where (?:should|can|do|would) (?:i|we|you) drill/.test(t))return await drill(t);
+  const own=/^(?:please )?(?:run|apply|use) (?:my |the )?(?:own )?(?:function )?/.test(t)&&studioOwn.find(t.replace(/^(?:please )?(?:run|apply|use) /,''));if(own)return say('**'+own[0]+'** is done. '+await studioOwn.use(own[1]));
   const p=studioAsk.plan(text),sure=p.steps.length&&!p.unknown.length&&!p.problems.length;
   if(sure&&p.steps.length===1&&p.steps[0].do==='ask')return point(p.steps[0].x,p.steps[0].z);
   if(['explain','review','next','window','hello','able'].includes(kind)&&!local())return answer(text);

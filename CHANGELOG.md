@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.80.0 — Your own functions
+
+- **Your own functions.** Write a few lines that run on a trace, a section or the rock of every cell. Before, after and the difference follow as you type. Ten examples to start from, fields made from comments, errors with their line.
+- Keep functions in the browser or share them as files. A function runs apart from the page and without the internet, and one from a file waits until you press Run.
+- The result goes to the main window, or becomes your earth over all its lines. The assistant knows functions by name: *apply automatic gain*.
+
 ## v15.79.0 — What if
 
 - **What if?** Ask the assistant *What if the oil sand was brine sand?*, *What if there was no salt?* or *What if I used 40 Hz?* It makes the change, draws the seismic before, after and the difference, says how much changes and where, and puts the model back. One button keeps the change.

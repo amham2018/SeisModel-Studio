@@ -1,4 +1,4 @@
-# SeisModel Studio 15.79.0
+# SeisModel Studio 15.80.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -383,6 +383,20 @@ After a change of the model, **Update** on a card runs it again with the setting
 **View → History**, or the clock beside Undo and Redo, lists every state of the model since the project was opened, up to 50. Each one has the name of its change and a small picture of the seismic. Click a state to go there. States after it stay in the list until you change something.
 
 Earths that were changed in words, drawn or built from a section are part of it. The 30 newest of them are kept on the disk of this computer, so a draft opens again the next day without a file.
+
+### Your own functions
+
+**Results → Your own functions** runs a few lines of JavaScript on the seismic or on the earth and shows before, after and the difference while you type. Start from an example: automatic gain, envelope, likeness of neighbours, a sharper wavelet, a mix along the beds, a checkerboard for tests of inversion, water trapped in mud, or small random changes.
+
+![A function on a section: code, settings, before and after](v10/own-functions.png)
+
+- `function trace(a, i)` gets one trace and returns as many samples. `function section(s)` gets the whole section. `function cell(c)` changes the rock of a cell: `c.vp`, `c.vs`, `c.rho`, `c.rock`, with `c.x`, `c.z`, `c.below` the sea bed and `c.water` to read.
+- `nx`, `ns`, `step` and `unit` are known inside, and `make()`, `at(s, i, j)`, `mean(a, half)`, `hilbert(a)`, `spectrum(a)` and `noise(x, z)` help.
+- A comment such as `// Window (ms): width = 400 (20 to 5000)` becomes a field of the window.
+- **Applied to** takes a line of the model, a real section, or the result on view. **To main window** keeps the result with the saved data. For the earth, **Use as my model** puts the new rock into the model, over all its lines. Undo brings the old one back.
+- **Keep it** stores the function in this browser. **Save as a file** and **Open a file** share it. A function from a file waits until you press **Run**.
+
+A function runs apart from the page, without the internet and without your project, and is stopped after 30 seconds. The assistant knows them by name: *apply automatic gain*.
 
 ### Gallery of saved data
 

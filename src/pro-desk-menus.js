@@ -39,7 +39,7 @@ const menus={
   'Real data',['Section to earth','earth',()=>studioSectionEarth.open()],['Well tie','tie',()=>studioWellTie.open()],['Real sections','seismic',()=>studioSections.open()],['Real volume','cube',()=>studioVolume.open()],['Project lab','notes',page(11)]],
  Results:[
   'Show',['Figure for a paper','camera',()=>studioFigure.open()],['Movie for a talk or post','camera',()=>studioMovies.open()],['Earth to image','flow',()=>studioEarthRun.open()],
-  'Data',['Project map','flow',()=>studioMap.open()],['Saved data','library',()=>studioGallery.open()],['Output set','export',()=>studioOutputs.open()],['Training data','library',()=>studioTrainingSet.open()],['Neural networks','grains',()=>studioNets.open()],['SEG-Y tools','seismic',press('wsSegy')],
+  'Data',['Project map','flow',()=>studioMap.open()],['Saved data','library',()=>studioGallery.open()],['Output set','export',()=>studioOutputs.open()],['Training data','library',()=>studioTrainingSet.open()],['Neural networks','grains',()=>studioNets.open()],['Your own functions','flow',()=>studioOwn.open()],['SEG-Y tools','seismic',press('wsSegy')],
   'Compare',['Compare runs','compare',press('wsCompare')],['Linked sections','link',named('#wsResults','Linked sections')],['Capture baseline','camera',press('wsBaseline')],
   'Check',['Proof','check',()=>studioProof.open()],['Benchmarks','check',()=>openTool(5,detail(5,'Validation & speed'),'Benchmarks','check')],['Image quality','quality',press('openQuality')],['Spectrum','spectrum',()=>studioSpectrum.open()],['Trace QC','trace',press('traceQC')],['Attribute QC','fx',()=>openTool(5,detail(5,'Attribute QC'),'Attribute QC','fx')],['Model summary','summary',press('wsSummary')]],
  View:[
