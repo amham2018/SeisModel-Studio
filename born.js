@@ -135,14 +135,10 @@ function solver(kernel){
   const fields=(p.iso?2:4),area=p.N*4,part=p.cells*4,fixed=area*(2*fields+2+(p.iso?0:p.tilted?5:2))+part*4+(p.tilted?128*p.H*4:0);
   return {fields,area,part,fixed};
  }
- function setup(p,back){
-  const {g,o,N,H,W,x0,wide,up,pad,edge,row,scale,dt,iso,from}=p,{nz,h,v,bed}=g,need=memory(p,back);
-  // Keep the wave of the source in pieces and make it again from saved states on the way back.
-  const room=Math.max(24*need.part,back?180e6:0),piece=back?Math.min(p.steps,Math.max(8,Math.floor(.6*room/need.part))):1,slots=back?Math.max(2,Math.floor(.4*room/(need.fields*need.area))):0;
-  const start=65536,total=start+need.fixed+(back?piece*need.part+slots*need.fields*need.area:0)+16*(piece+slots*4)+4096,mem=new WebAssembly.Memory({initial:Math.ceil(total/65536)+1});
-  code=code||new WebAssembly.Module(bytes);const K=new WebAssembly.Instance(code,{env:{memory:mem}}).exports;let next=start;
-  const A=n=>{const a=new Float32Array(mem.buffer,next,n);next+=4*Math.ceil(n/4)*4;return a};
-  const d=A(N),e=A(N),E=iso?null:A(N),G=iso?null:A(N),[ax,az,mx]=p.tilted?[A(N),A(N),A(N)]:[],ring=p.tilted?A(128*H):null;
+ // Rock, edges, source and receivers of a window, in arrays from A. The graphics card starts from the same numbers.
+ function medium(p,A){
+  const {g,o,N,H,W,x0,wide,up,pad,edge,row,scale,dt,iso,from}=p,{nz,h,v,bed}=g;
+  const d=A(N),e=A(N),E=iso?null:A(N),G=iso?null:A(N),[ax,az,mx]=p.tilted?[A(N),A(N),A(N)]:[];
   const tip=p.tilted&&!from?Math.atan(Math.tan(o.dip*Math.PI/180)*Math.cos(o.azi*Math.PI/180)):0,ang=p.tilted?F(N):null;
   for(let x=0;x<W;x++)for(let z=0;z<H;z++){
    const k=x*H+z,i=x0+clamp(x-pad,wide-1),y=z-up,j=clamp(y,nz-1),q=i*nz+j,wet=y<bed[i],c=((y<0&&bed[i]?1500:v[q])*scale*dt/h)**2;
@@ -154,38 +150,62 @@ function solver(kernel){
    E[k]=1+2*a;G[k]=Math.sqrt(1+2*b);if(ang)ang[k]=wet?0:(from?g.tilt[q]:tip)*(1-Math.min(1,out));
   }
   if(ang)for(let k=0;k<N;k++){const a=ang[k],b=k+H<N?ang[k+H]:a,c=k+1<N?ang[k+1]:a;ax[k]=(Math.cos(a)**2+Math.cos(b)**2)/2;az[k]=(Math.cos(a)**2+Math.cos(c)**2)/2;mx[k]=Math.sin(a)*Math.cos(a)}
+  const at=pad*H+up,cell=(x,z)=>(x-x0+pad)*H+up+z;
+  const src=cell(row.x,p.mirror?-row.z:row.z),deepest=Math.round(o.source/h);if(deepest>=nz)throw Error('Source lies below model.');const rec=row.sx.map(x=>cell(x,deepest)),sign=p.mirror?-1:1;
+  // Contrasts close to the node or the shots are left out: there a contrast is not a reflector. So is the water, half a wave above its floor.
+  // Vp turns the reflectivity into a scatterer: the longer the wave in the rock, the more of it one reflector returns.
+  const guard=F(p.cells);for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const a=Math.hypot(i+x0-row.x,j-(p.mirror?-row.z:row.z))*h/NEAR,b=(j-deepest)*h/NEAR,f=s=>{s=clamp(s,1);return s*s*(3-2*s)};const sea=(j-bed[i+x0])*h*top(o)/1500+2.5;guard[i*nz+j]=f(a)*(o.field==='Surface'||bed[i+x0]*h<NEAR?f(b):1)*(bed[i+x0]?f(sea):1)*f((Math.min(i,wide-1-i)-4)/16)*(j>nz-5?0:1)*v[(i+x0)*nz+j]/1500}
+  return {d,e,E,G,ax,az,mx,at,src,rec,sign,guard};
+ }
+ // The scatterers of a contrast, for both stresses.
+ function scatterers(p,s,m){
+  const {wide,H,iso}=p,{nz}=p.g,part=F(p.cells);for(let i=0;i<part.length;i++)part[i]=m[p.x0*nz+i]*s.guard[i];const M=curve(part,wide,nz),two=iso?[M]:[M,F(p.cells)];
+  for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const k=s.at+i*H+j,o=i*nz+j,e=s.e[k]*M[o];if(iso)M[o]=e;else{two[0][o]=e*(s.E[k]+s.G[k])/2;two[1][o]=e*(s.G[k]+1)/2}}
+  return two;
+ }
+ function setup(p,back){
+  const {N,H,W,iso}=p,need=memory(p,back);
+  // Keep the wave of the source in pieces and make it again from saved states on the way back.
+  const room=Math.max(24*need.part,back?180e6:0),piece=back?Math.min(p.steps,Math.max(8,Math.floor(.6*room/need.part))):1,slots=back?Math.max(12,Math.floor(.4*room/(need.fields*need.area))):0;
+  const start=65536,total=start+need.fixed+(back?piece*need.part+slots*need.fields*need.area:0)+16*(piece+slots*4)+4096,mem=new WebAssembly.Memory({initial:Math.ceil(total/65536)+1});
+  code=code||new WebAssembly.Module(bytes);const K=new WebAssembly.Instance(code,{env:{memory:mem}}).exports;let next=start;
+  const A=n=>{const a=new Float32Array(mem.buffer,next,n);next+=4*Math.ceil(n/4)*4;return a};
+  const {d,e,E,G,ax,az,mx,at,src,rec,sign,guard}=medium(p,A),ring=p.tilted?A(128*H):null;
   const state=()=>({a:Array.from({length:need.fields},()=>A(N)),t:0});
   function step(s){const [p0,q0,u,r]=iso?[s.a[0],null,s.a[1]]:s.a,b=a=>a.byteOffset;
    if(iso){K.iso(W,H,b(p0),b(u),b(d),b(e));s.a=[u,p0]}
    else{if(p.tilted)K.tti(W,H,...[p0,q0,u,r,d,e,E,G,ax,az,mx,ring].map(b));else K.vti(W,H,...[p0,q0,u,r,d,e,E,G].map(b));s.a=[u,r,p0,q0]}}
-  const P=s=>s.a[0].byteOffset,Q=s=>s.a[iso?0:1].byteOffset,at=pad*H+up,cell=(x,z)=>(x-x0+pad)*H+up+z;
+  const P=s=>s.a[0].byteOffset,Q=s=>s.a[iso?0:1].byteOffset;
   // A pressure put into both stresses, with the stiffness of the rock.
   const put=(s,k,a)=>{s.a[0][k]+=a*(iso?1:(E[k]+G[k])/2);if(!iso)s.a[1][k]+=a*(G[k]+1)/2},get=(s,k)=>iso?s.a[0][k]:.5*(s.a[0][k]+s.a[1][k]);
-  const src=cell(row.x,p.mirror?-row.z:row.z),deepest=Math.round(o.source/h);if(deepest>=nz)throw Error('Source lies below model.');const rec=row.sx.map(x=>cell(x,deepest)),sign=p.mirror?-1:1;
   const light=s=>{const t=s.t++;step(s);if(t<p.w.length)put(s,src,sign*p.w[t])};
-  // Contrasts close to the node or the shots are left out: there a contrast is not a reflector. So is the water, half a wave above its floor.
-  // Vp turns the reflectivity into a scatterer: the longer the wave in the rock, the more of it one reflector returns.
-  const guard=F(p.cells);for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const a=Math.hypot(i+x0-row.x,j-(p.mirror?-row.z:row.z))*h/NEAR,b=(j-deepest)*h/NEAR,f=s=>{s=clamp(s,1);return s*s*(3-2*s)};const sea=(j-bed[i+x0])*h*top(o)/1500+2.5;guard[i*nz+j]=f(a)*(o.field==='Surface'||bed[i+x0]*h<NEAR?f(b):1)*(bed[i+x0]?f(sea):1)*f((Math.min(i,wide-1-i)-4)/16)*(j>nz-5?0:1)*v[(i+x0)*nz+j]/1500}
   return {K,A,d,e,E,G,state,step,P,Q,at,rec,put,get,light,guard,piece,slots,need};
  }
+ // Saved states to spend on a stretch of so many pieces. What is left serves the stretches inside it.
+ const share=(pieces,free)=>{for(let deep=1;deep<=free;deep++){const k=Math.floor(free/deep);if((k+1)**deep>=pieces)return Math.min(k,pieces-1)}throw Error('Reduce time or frequency: not enough memory.')};
  const curve=(a,nx,nz)=>{const c=[-205/72,8/5,-1/5,8/315,-1/560],b=F(a.length);
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=i*nz+j;let s=2*c[0]*a[k];for(let n=1;n<5;n++)s+=c[n]*((i>=n?a[k-n*nz]:0)+(i<nx-n?a[k+n*nz]:0)+(j>=n?a[k-n]:0)+(j<nz-n?a[k+n]:0));b[k]=.5*s}return b};
  // One node. The contrast scatters as a change of impedance: strong back, nothing ahead. That equals half the curvature of the
  // contrast times the field of the source, so image() below is the exact transpose of it.
  function shoot(g,o,row,m,notify,imaging){
-  const p=plan(g,o,row,imaging),s=setup(p,false),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),M=s.A(p.cells),f=s.A(p.cells),data=F(ns*row.sx.length);
-  const part=F(p.cells);for(let i=0;i<part.length;i++)part[i]=m[p.x0*nz+i]*s.guard[i];M.set(curve(part,wide,nz));
-  const dip=p.iso?null:[s.A(p.cells),s.A(p.cells)];
-  for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const k=s.at+i*H+j,o=i*nz+j,e=s.e[k]*M[o];if(dip){dip[0][o]=e*(s.E[k]+s.G[k])/2;dip[1][o]=e*(s.G[k]+1)/2}else M[o]=e}
+  const p=plan(g,o,row,imaging),s=setup(p,false),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),f=s.A(p.cells),data=F(ns*row.sx.length);
+  const two=scatterers(p,s,m),dip=two.map(v=>{const a=s.A(p.cells);a.set(v);return a});
   for(let t=0;t<steps;t++){
    if(t>=n&&(t-n)%stride===0)for(let j=0;j<s.rec.length;j++)data[j*ns+(t-n)/stride]=s.get(b,s.rec[j]);
    if(t===steps-1)break;
    K.keep(wide,nz,H,s.at,s.P(a),s.Q(a),f.byteOffset);s.light(a);s.step(b);
-   if(dip)for(let c=0;c<2;c++)K.scatter(wide,nz,H,s.at,f.byteOffset,dip[c].byteOffset,b.a[c].byteOffset);else K.scatter(wide,nz,H,s.at,f.byteOffset,M.byteOffset,b.a[0].byteOffset);
+   dip.forEach((q,c)=>K.scatter(wide,nz,H,s.at,f.byteOffset,q.byteOffset,b.a[c].byteOffset));
    if(t%40===0)notify(t/steps);
   }
   for(const x of data)if(!Number.isFinite(x))throw Error('Unstable wavefield. Lower anisotropy.');
   return {...row,data,ns};
+ }
+ // Image and light of one node on the whole line, from their sums over time.
+ function picture(p,guard,S,L){
+  const {g,wide}=p,{nz}=g;
+  const near=curve(S,wide,nz),image=F(g.m.length),lit=F(g.m.length);for(let i=0;i<near.length;i++){image[p.x0*nz+i]=near[i]*guard[i];lit[p.x0*nz+i]=L[i]}
+  for(const x of near)if(!Number.isFinite(x))throw Error('Unstable image.');
+  return {image,lit};
  }
  function migrateNode(g,o,row,data,notify){
   const p=plan(g,o,row,true),s=setup(p,true),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),S=s.A(p.cells),L=s.A(p.cells),shelf=Array.from({length:s.piece},()=>s.A(p.cells)),saved=Array.from({length:s.slots},()=>Array.from({length:s.need.fields},()=>s.A(p.N)));
@@ -201,15 +221,12 @@ function solver(kernel){
     return;
    }
    // Divide what is left among the free places, in whole pieces.
-   const use=Math.min(free.length,Math.ceil((to-from)/s.piece)-1)||0;if(!use)throw Error('Reduce time or frequency: not enough memory.');
-   const pieces=Math.ceil((to-from)/s.piece),each=Math.ceil(pieces/(use+1))*s.piece,list=[c];
+   const pieces=Math.ceil((to-from)/s.piece),use=share(pieces,free.length),each=Math.ceil(pieces/(use+1))*s.piece,list=[c];
    for(let k=1;k<=use&&from+k*each<to;k++){while(a.t<from+k*each){s.light(a);tell()}list.push(keep(free[k-1]))}
    let end=to,rest=free.slice(list.length-1);while(list.length){const q=list.pop();back(q,end,rest);end=q.t;if(q.i!==c.i)rest=[...rest,q.i]}
   }
   receive(steps-1);const first=keep(0);back(first,steps-1,Array.from({length:s.slots-1},(_,i)=>i+1));
-  const near=curve(S,wide,nz),image=F(g.m.length),lit=F(g.m.length);for(let i=0;i<near.length;i++){image[p.x0*nz+i]=near[i]*s.guard[i];lit[p.x0*nz+i]=L[i]}
-  for(const x of near)if(!Number.isFinite(x))throw Error('Unstable image.');
-  return {image,lit};
+  return picture(p,s.guard,S,L);
  }
  // One node is one job, so that several workers can share the nodes.
  const job=(g,o,t,notify)=>t.back?migrateNode(g,o,t.row,t.row.data,notify):shoot(g,o,t.row,t.m||g.m,notify,t.imaging);
@@ -258,7 +275,7 @@ function solver(kernel){
   for(let k=0;k<m.length;k++)if(m[k]){const s=2*h/v[k]/dt,z=k%nz,r=Math.floor(n/s);for(let j=Math.max(-r,-z);j<=Math.min(r,nz-1-z);j++)out[k+j]+=m[k]*w[n+Math.round(j*s)]}
   return out;
  }
- return {grid,run,geometry,wave,migrate,model,job,seen,plan,memory,spacing,top,prepare};
+ return {share,medium,scatterers,picture,grid,run,geometry,wave,migrate,model,job,seen,plan,memory,spacing,top,prepare};
 }
 function segy(rows,o,g,residual=false,kind=""){
  const ns=rows[0].ns,len=240+4*ns,total=rows.reduce((n,r)=>n+r.sx.length,0);

@@ -199,7 +199,7 @@ A geologist sees beds of centimetres, seismic sees tens of metres. **Waves → O
 4. **Compare images.** The input, the image and their difference. **Node** shows the image of one node, and **Node by node** sets them side by side. After LSRTM there are also the gathers with what the image predicts, and the misfit of each iteration.
 
 - The grid follows the wavelet and the slowest rock. A higher frequency needs a finer grid and more time. The estimate is shown below the settings.
-- TTI takes several times longer than VTI. Nodes run side by side on the processor's cores.
+- **Run on** chooses the graphics card or the processor. **Automatic** takes the card when the browser offers it, and goes on with the processor if the card stops. TTI takes several times longer than VTI, so it gains most from the card. On the processor, nodes run side by side on its cores.
 - Waves scatter once. There is no direct wave and there are no multiples. Amplitudes are relative. With **Downgoing** the sea surface turns the sign over, as in real records.
 - One node lights only a part of the line. Use more nodes, or a smaller spacing, for a whole image.
 - The first node's gather is kept under **Saved data**. Gathers, the residual and the record without the event go to SEG-Y, the image to CSV.

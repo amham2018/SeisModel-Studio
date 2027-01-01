@@ -40439,7 +40439,7 @@ A geologist sees beds of centimetres, seismic sees tens of metres. **Waves → O
 4. **Compare images.** The input, the image and their difference. **Node** shows the image of one node, and **Node by node** sets them side by side. After LSRTM there are also the gathers with what the image predicts, and the misfit of each iteration.
 
 - The grid follows the wavelet and the slowest rock. A higher frequency needs a finer grid and more time. The estimate is shown below the settings.
-- TTI takes several times longer than VTI. Nodes run side by side on the processor's cores.
+- **Run on** chooses the graphics card or the processor. **Automatic** takes the card when the browser offers it, and goes on with the processor if the card stops. TTI takes several times longer than VTI, so it gains most from the card. On the processor, nodes run side by side on its cores.
 - Waves scatter once. There is no direct wave and there are no multiples. Amplitudes are relative. With **Downgoing** the sea surface turns the sign over, as in real records.
 - One node lights only a part of the line. Use more nodes, or a smaller spacing, for a whole image.
 - The first node's gather is kept under **Saved data**. Gathers, the residual and the record without the event go to SEG-Y, the image to CSV.
@@ -47844,14 +47844,10 @@ function solver(kernel){
   const fields=(p.iso?2:4),area=p.N*4,part=p.cells*4,fixed=area*(2*fields+2+(p.iso?0:p.tilted?5:2))+part*4+(p.tilted?128*p.H*4:0);
   return {fields,area,part,fixed};
  }
- function setup(p,back){
-  const {g,o,N,H,W,x0,wide,up,pad,edge,row,scale,dt,iso,from}=p,{nz,h,v,bed}=g,need=memory(p,back);
-  // Keep the wave of the source in pieces and make it again from saved states on the way back.
-  const room=Math.max(24*need.part,back?180e6:0),piece=back?Math.min(p.steps,Math.max(8,Math.floor(.6*room/need.part))):1,slots=back?Math.max(2,Math.floor(.4*room/(need.fields*need.area))):0;
-  const start=65536,total=start+need.fixed+(back?piece*need.part+slots*need.fields*need.area:0)+16*(piece+slots*4)+4096,mem=new WebAssembly.Memory({initial:Math.ceil(total/65536)+1});
-  code=code||new WebAssembly.Module(bytes);const K=new WebAssembly.Instance(code,{env:{memory:mem}}).exports;let next=start;
-  const A=n=>{const a=new Float32Array(mem.buffer,next,n);next+=4*Math.ceil(n/4)*4;return a};
-  const d=A(N),e=A(N),E=iso?null:A(N),G=iso?null:A(N),[ax,az,mx]=p.tilted?[A(N),A(N),A(N)]:[],ring=p.tilted?A(128*H):null;
+ // Rock, edges, source and receivers of a window, in arrays from A. The graphics card starts from the same numbers.
+ function medium(p,A){
+  const {g,o,N,H,W,x0,wide,up,pad,edge,row,scale,dt,iso,from}=p,{nz,h,v,bed}=g;
+  const d=A(N),e=A(N),E=iso?null:A(N),G=iso?null:A(N),[ax,az,mx]=p.tilted?[A(N),A(N),A(N)]:[];
   const tip=p.tilted&&!from?Math.atan(Math.tan(o.dip*Math.PI/180)*Math.cos(o.azi*Math.PI/180)):0,ang=p.tilted?F(N):null;
   for(let x=0;x<W;x++)for(let z=0;z<H;z++){
    const k=x*H+z,i=x0+clamp(x-pad,wide-1),y=z-up,j=clamp(y,nz-1),q=i*nz+j,wet=y<bed[i],c=((y<0&&bed[i]?1500:v[q])*scale*dt/h)**2;
@@ -47863,38 +47859,62 @@ function solver(kernel){
    E[k]=1+2*a;G[k]=Math.sqrt(1+2*b);if(ang)ang[k]=wet?0:(from?g.tilt[q]:tip)*(1-Math.min(1,out));
   }
   if(ang)for(let k=0;k<N;k++){const a=ang[k],b=k+H<N?ang[k+H]:a,c=k+1<N?ang[k+1]:a;ax[k]=(Math.cos(a)**2+Math.cos(b)**2)/2;az[k]=(Math.cos(a)**2+Math.cos(c)**2)/2;mx[k]=Math.sin(a)*Math.cos(a)}
+  const at=pad*H+up,cell=(x,z)=>(x-x0+pad)*H+up+z;
+  const src=cell(row.x,p.mirror?-row.z:row.z),deepest=Math.round(o.source/h);if(deepest>=nz)throw Error('Source lies below model.');const rec=row.sx.map(x=>cell(x,deepest)),sign=p.mirror?-1:1;
+  // Contrasts close to the node or the shots are left out: there a contrast is not a reflector. So is the water, half a wave above its floor.
+  // Vp turns the reflectivity into a scatterer: the longer the wave in the rock, the more of it one reflector returns.
+  const guard=F(p.cells);for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const a=Math.hypot(i+x0-row.x,j-(p.mirror?-row.z:row.z))*h/NEAR,b=(j-deepest)*h/NEAR,f=s=>{s=clamp(s,1);return s*s*(3-2*s)};const sea=(j-bed[i+x0])*h*top(o)/1500+2.5;guard[i*nz+j]=f(a)*(o.field==='Surface'||bed[i+x0]*h<NEAR?f(b):1)*(bed[i+x0]?f(sea):1)*f((Math.min(i,wide-1-i)-4)/16)*(j>nz-5?0:1)*v[(i+x0)*nz+j]/1500}
+  return {d,e,E,G,ax,az,mx,at,src,rec,sign,guard};
+ }
+ // The scatterers of a contrast, for both stresses.
+ function scatterers(p,s,m){
+  const {wide,H,iso}=p,{nz}=p.g,part=F(p.cells);for(let i=0;i<part.length;i++)part[i]=m[p.x0*nz+i]*s.guard[i];const M=curve(part,wide,nz),two=iso?[M]:[M,F(p.cells)];
+  for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const k=s.at+i*H+j,o=i*nz+j,e=s.e[k]*M[o];if(iso)M[o]=e;else{two[0][o]=e*(s.E[k]+s.G[k])/2;two[1][o]=e*(s.G[k]+1)/2}}
+  return two;
+ }
+ function setup(p,back){
+  const {N,H,W,iso}=p,need=memory(p,back);
+  // Keep the wave of the source in pieces and make it again from saved states on the way back.
+  const room=Math.max(24*need.part,back?180e6:0),piece=back?Math.min(p.steps,Math.max(8,Math.floor(.6*room/need.part))):1,slots=back?Math.max(12,Math.floor(.4*room/(need.fields*need.area))):0;
+  const start=65536,total=start+need.fixed+(back?piece*need.part+slots*need.fields*need.area:0)+16*(piece+slots*4)+4096,mem=new WebAssembly.Memory({initial:Math.ceil(total/65536)+1});
+  code=code||new WebAssembly.Module(bytes);const K=new WebAssembly.Instance(code,{env:{memory:mem}}).exports;let next=start;
+  const A=n=>{const a=new Float32Array(mem.buffer,next,n);next+=4*Math.ceil(n/4)*4;return a};
+  const {d,e,E,G,ax,az,mx,at,src,rec,sign,guard}=medium(p,A),ring=p.tilted?A(128*H):null;
   const state=()=>({a:Array.from({length:need.fields},()=>A(N)),t:0});
   function step(s){const [p0,q0,u,r]=iso?[s.a[0],null,s.a[1]]:s.a,b=a=>a.byteOffset;
    if(iso){K.iso(W,H,b(p0),b(u),b(d),b(e));s.a=[u,p0]}
    else{if(p.tilted)K.tti(W,H,...[p0,q0,u,r,d,e,E,G,ax,az,mx,ring].map(b));else K.vti(W,H,...[p0,q0,u,r,d,e,E,G].map(b));s.a=[u,r,p0,q0]}}
-  const P=s=>s.a[0].byteOffset,Q=s=>s.a[iso?0:1].byteOffset,at=pad*H+up,cell=(x,z)=>(x-x0+pad)*H+up+z;
+  const P=s=>s.a[0].byteOffset,Q=s=>s.a[iso?0:1].byteOffset;
   // A pressure put into both stresses, with the stiffness of the rock.
   const put=(s,k,a)=>{s.a[0][k]+=a*(iso?1:(E[k]+G[k])/2);if(!iso)s.a[1][k]+=a*(G[k]+1)/2},get=(s,k)=>iso?s.a[0][k]:.5*(s.a[0][k]+s.a[1][k]);
-  const src=cell(row.x,p.mirror?-row.z:row.z),deepest=Math.round(o.source/h);if(deepest>=nz)throw Error('Source lies below model.');const rec=row.sx.map(x=>cell(x,deepest)),sign=p.mirror?-1:1;
   const light=s=>{const t=s.t++;step(s);if(t<p.w.length)put(s,src,sign*p.w[t])};
-  // Contrasts close to the node or the shots are left out: there a contrast is not a reflector. So is the water, half a wave above its floor.
-  // Vp turns the reflectivity into a scatterer: the longer the wave in the rock, the more of it one reflector returns.
-  const guard=F(p.cells);for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const a=Math.hypot(i+x0-row.x,j-(p.mirror?-row.z:row.z))*h/NEAR,b=(j-deepest)*h/NEAR,f=s=>{s=clamp(s,1);return s*s*(3-2*s)};const sea=(j-bed[i+x0])*h*top(o)/1500+2.5;guard[i*nz+j]=f(a)*(o.field==='Surface'||bed[i+x0]*h<NEAR?f(b):1)*(bed[i+x0]?f(sea):1)*f((Math.min(i,wide-1-i)-4)/16)*(j>nz-5?0:1)*v[(i+x0)*nz+j]/1500}
   return {K,A,d,e,E,G,state,step,P,Q,at,rec,put,get,light,guard,piece,slots,need};
  }
+ // Saved states to spend on a stretch of so many pieces. What is left serves the stretches inside it.
+ const share=(pieces,free)=>{for(let deep=1;deep<=free;deep++){const k=Math.floor(free/deep);if((k+1)**deep>=pieces)return Math.min(k,pieces-1)}throw Error('Reduce time or frequency: not enough memory.')};
  const curve=(a,nx,nz)=>{const c=[-205/72,8/5,-1/5,8/315,-1/560],b=F(a.length);
   for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const k=i*nz+j;let s=2*c[0]*a[k];for(let n=1;n<5;n++)s+=c[n]*((i>=n?a[k-n*nz]:0)+(i<nx-n?a[k+n*nz]:0)+(j>=n?a[k-n]:0)+(j<nz-n?a[k+n]:0));b[k]=.5*s}return b};
  // One node. The contrast scatters as a change of impedance: strong back, nothing ahead. That equals half the curvature of the
  // contrast times the field of the source, so image() below is the exact transpose of it.
  function shoot(g,o,row,m,notify,imaging){
-  const p=plan(g,o,row,imaging),s=setup(p,false),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),M=s.A(p.cells),f=s.A(p.cells),data=F(ns*row.sx.length);
-  const part=F(p.cells);for(let i=0;i<part.length;i++)part[i]=m[p.x0*nz+i]*s.guard[i];M.set(curve(part,wide,nz));
-  const dip=p.iso?null:[s.A(p.cells),s.A(p.cells)];
-  for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const k=s.at+i*H+j,o=i*nz+j,e=s.e[k]*M[o];if(dip){dip[0][o]=e*(s.E[k]+s.G[k])/2;dip[1][o]=e*(s.G[k]+1)/2}else M[o]=e}
+  const p=plan(g,o,row,imaging),s=setup(p,false),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),f=s.A(p.cells),data=F(ns*row.sx.length);
+  const two=scatterers(p,s,m),dip=two.map(v=>{const a=s.A(p.cells);a.set(v);return a});
   for(let t=0;t<steps;t++){
    if(t>=n&&(t-n)%stride===0)for(let j=0;j<s.rec.length;j++)data[j*ns+(t-n)/stride]=s.get(b,s.rec[j]);
    if(t===steps-1)break;
    K.keep(wide,nz,H,s.at,s.P(a),s.Q(a),f.byteOffset);s.light(a);s.step(b);
-   if(dip)for(let c=0;c<2;c++)K.scatter(wide,nz,H,s.at,f.byteOffset,dip[c].byteOffset,b.a[c].byteOffset);else K.scatter(wide,nz,H,s.at,f.byteOffset,M.byteOffset,b.a[0].byteOffset);
+   dip.forEach((q,c)=>K.scatter(wide,nz,H,s.at,f.byteOffset,q.byteOffset,b.a[c].byteOffset));
    if(t%40===0)notify(t/steps);
   }
   for(const x of data)if(!Number.isFinite(x))throw Error('Unstable wavefield. Lower anisotropy.');
   return {...row,data,ns};
+ }
+ // Image and light of one node on the whole line, from their sums over time.
+ function picture(p,guard,S,L){
+  const {g,wide}=p,{nz}=g;
+  const near=curve(S,wide,nz),image=F(g.m.length),lit=F(g.m.length);for(let i=0;i<near.length;i++){image[p.x0*nz+i]=near[i]*guard[i];lit[p.x0*nz+i]=L[i]}
+  for(const x of near)if(!Number.isFinite(x))throw Error('Unstable image.');
+  return {image,lit};
  }
  function migrateNode(g,o,row,data,notify){
   const p=plan(g,o,row,true),s=setup(p,true),{wide,H,ns,n,stride,steps}=p,{nz}=g,{K}=s,a=s.state(),b=s.state(),S=s.A(p.cells),L=s.A(p.cells),shelf=Array.from({length:s.piece},()=>s.A(p.cells)),saved=Array.from({length:s.slots},()=>Array.from({length:s.need.fields},()=>s.A(p.N)));
@@ -47910,15 +47930,12 @@ function solver(kernel){
     return;
    }
    // Divide what is left among the free places, in whole pieces.
-   const use=Math.min(free.length,Math.ceil((to-from)/s.piece)-1)||0;if(!use)throw Error('Reduce time or frequency: not enough memory.');
-   const pieces=Math.ceil((to-from)/s.piece),each=Math.ceil(pieces/(use+1))*s.piece,list=[c];
+   const pieces=Math.ceil((to-from)/s.piece),use=share(pieces,free.length),each=Math.ceil(pieces/(use+1))*s.piece,list=[c];
    for(let k=1;k<=use&&from+k*each<to;k++){while(a.t<from+k*each){s.light(a);tell()}list.push(keep(free[k-1]))}
    let end=to,rest=free.slice(list.length-1);while(list.length){const q=list.pop();back(q,end,rest);end=q.t;if(q.i!==c.i)rest=[...rest,q.i]}
   }
   receive(steps-1);const first=keep(0);back(first,steps-1,Array.from({length:s.slots-1},(_,i)=>i+1));
-  const near=curve(S,wide,nz),image=F(g.m.length),lit=F(g.m.length);for(let i=0;i<near.length;i++){image[p.x0*nz+i]=near[i]*s.guard[i];lit[p.x0*nz+i]=L[i]}
-  for(const x of near)if(!Number.isFinite(x))throw Error('Unstable image.');
-  return {image,lit};
+  return picture(p,s.guard,S,L);
  }
  // One node is one job, so that several workers can share the nodes.
  const job=(g,o,t,notify)=>t.back?migrateNode(g,o,t.row,t.row.data,notify):shoot(g,o,t.row,t.m||g.m,notify,t.imaging);
@@ -47967,7 +47984,7 @@ function solver(kernel){
   for(let k=0;k<m.length;k++)if(m[k]){const s=2*h/v[k]/dt,z=k%nz,r=Math.floor(n/s);for(let j=Math.max(-r,-z);j<=Math.min(r,nz-1-z);j++)out[k+j]+=m[k]*w[n+Math.round(j*s)]}
   return out;
  }
- return {grid,run,geometry,wave,migrate,model,job,seen,plan,memory,spacing,top,prepare};
+ return {share,medium,scatterers,picture,grid,run,geometry,wave,migrate,model,job,seen,plan,memory,spacing,top,prepare};
 }
 function segy(rows,o,g,residual=false,kind=""){
  const ns=rows[0].ns,len=240+4*ns,total=rows.reduce((n,r)=>n+r.sx.length,0);
@@ -47994,6 +48011,99 @@ if(typeof window==='undefined')module.exports={solver,segy};
 else window.studioBornEngine={solver,segy};
 })();
 </script>
+<script>/* Born modeling on the graphics card. The steps, the scatterers and the image are those of src/born-kernel.c, and the rock, edges
+   and shots come from born.js, so both engines start from the same numbers. One node runs at a time. */
+const studioBornGPU=(()=>{
+'use strict';
+const f=v=>{const t=String(Math.fround(v));return /[.e]/.test(t)?t:t+'.0'},sum=(w,g)=>w.map((c,i)=>f(c)+'*('+g(i+1)+')').join('+');
+const SECOND=[8/5,-1/5,8/315,-1/560],HALF=[1225/1024,-245/3072,49/5120,-5/7168],FULL=[.8,-.2,4/105,-1/280];
+// Differences of a part c of a list: second, half a point up, half a point down, and centred
+const xx=(a,c,s)=>f(-205/72)+'*'+a+'[k].'+c+'+'+sum(SECOND,n=>`${a}[k+${n}u*${s}].${c}+${a}[k-${n}u*${s}].${c}`),up=(a,c,s)=>sum(HALF,n=>`${a}[k+${n}u*${s}].${c}-${a}[k-${n-1}u*${s}].${c}`),down=(a,o,c,s)=>sum(HALF,n=>`${a}[${o}+k+${n-1}u*${s}].${c}-${a}[${o}+k-${n}u*${s}].${c}`),mid=(a,o,c,s)=>sum(FULL,n=>`${a}[${o}+k+${n}u*${s}].${c}-${a}[${o}+k-${n}u*${s}].${c}`);
+const grid='@compute @workgroup_size(16,8)fn ',row='@compute @workgroup_size(64)fn ',arg='(@builtin(global_invocation_id)g:vec3u)',cell=`if(g.x>=u.nz||g.y>=u.nx){return;}let o=g.y*u.nz+g.x;let k=u.at+g.y*u.H+g.x;`;
+const next='let m=med[k];let now=m.x*(2.*cur[k]-m.x*old[k])+m.y*vec2f(m.z*a+m.w*b,m.w*a+b);';
+const code=`struct U{H:u32,W:u32,nx:u32,nz:u32,at:u32,ns:u32,t:u32,s:u32,j:u32,nrec:u32,recAt:u32,dataAt:u32,srcAt:u32,a:u32,b:u32,c:u32};
+@group(0)@binding(0)var<storage,read_write>cur:array<vec2f>;@group(0)@binding(1)var<storage,read_write>old:array<vec2f>;@group(0)@binding(2)var<storage,read>med:array<vec4f>;@group(0)@binding(3)var<storage,read>tilt:array<vec4f>;
+@group(0)@binding(4)var<storage,read_write>flux:array<vec4f>;@group(0)@binding(5)var<storage,read_write>aux:array<f32>;@group(0)@binding(6)var<storage,read_write>other:array<vec2f>;@group(0)@binding(7)var<storage,read_write>io:array<f32>;@group(1)@binding(0)var<uniform>u:U;
+${grid}plain${arg}{if(g.x+16>=u.H||g.y+16>=u.W){return;}let H=u.H;let k=(g.y+8)*H+g.x+8;let a=${xx('cur','x','H')};let b=${xx('cur','y','1u')};${next}old[k]=now;}
+// Along the beds and across them, in two passes
+${grid}slope${arg}{if(g.x+8>=u.H||g.y+8>=u.W){return;}let H=u.H;let N=H*u.W;let k=(g.y+4)*H+g.x+4;let c=tilt[k];
+ flux[k]=vec4f(c.x*(${up('cur','x','H')}),(1.-c.y)*(${up('cur','x','1u')}),c.z*(${mid('cur','0u','x','1u')}),c.z*(${mid('cur','0u','x','H')}));
+ flux[N+k]=vec4f((1.-c.x)*(${up('cur','y','H')}),c.y*(${up('cur','y','1u')}),c.z*(${mid('cur','0u','y','1u')}),c.z*(${mid('cur','0u','y','H')}));}
+${grid}tilted${arg}{if(g.x+16>=u.H||g.y+16>=u.W){return;}let H=u.H;let N=H*u.W;let k=(g.y+8)*H+g.x+8;
+ let a=${down('flux','0u','x','H')}+${down('flux','0u','y','1u')}+${mid('flux','0u','z','H')}+${mid('flux','0u','w','1u')};
+ let b=${down('flux','N','x','H')}+${down('flux','N','y','1u')}-(${mid('flux','N','z','H')})-(${mid('flux','N','w','1u')});${next}old[k]=now;}
+// The field of the source meets the contrasts. Here "other" is that field, and "aux" holds the scatterers.
+${grid}scatter${arg}{${cell}let s=.5*(other[k].x+other[k].y);old[k]+=s*vec2f(aux[2*o],aux[2*o+1]);}
+${grid}keep${arg}{${cell}aux[u.s*u.nz*u.nx+o]=.5*(cur[k].x+cur[k].y);}
+${grid}correlate${arg}{${cell}let s=aux[u.s*u.nz*u.nx+o];other[o]+=vec2f(s*.5*(cur[k].x+cur[k].y),s*s);}
+@compute @workgroup_size(1)fn light(){let k=u32(io[u.srcAt]);cur[k]+=io[u.t]*vec2f(io[u.srcAt+1],io[u.srcAt+2]);}
+${row}listen${arg}{if(g.x>=u.nrec){return;}let k=u32(io[u.recAt+3*g.x]);io[u.dataAt+g.x*u.ns+u.j]=.5*(cur[k].x+cur[k].y);}
+${row}receive${arg}{if(g.x>=u.nrec){return;}let r=u.recAt+3*g.x;cur[u32(io[r])]+=io[u.dataAt+g.x*u.ns+u.j]*vec2f(io[r+1],io[r+2]);}`;
+const names=['plain','slope','tilted','scatter','keep','correlate','light','listen','receive'];
+let ready=null;
+async function open(){
+ const gpu=await waveGPUOpen();if(ready?.gpu===gpu)return ready;
+ const {device}=gpu,module=device.createShaderModule({code}),V=GPUShaderStage.COMPUTE,layout=device.createBindGroupLayout({entries:Array.from({length:8},(_,binding)=>({binding,visibility:V,buffer:{type:binding===2||binding===3?'read-only-storage':'storage'}}))}),step=gpu.step;
+ const pipe=device.createPipelineLayout({bindGroupLayouts:[layout,step]}),stages=Object.fromEntries(await Promise.all(names.map(async n=>[n,await device.createComputePipelineAsync({layout:pipe,compute:{module,entryPoint:n}})])));
+ return ready={gpu,device,layout,step,stages};
+}
+// Largest share of the card's memory for the kept wave of the source, and for its saved states
+const room={shelf:5e8,states:7e8};
+async function node(S,g,o,t,tell,check){
+ const {gpu,device,layout,step,stages}=await open(),back=!!t.back,F=n=>new Float32Array(n),p=S.plan(g,o,t.row,back||t.imaging),s=S.medium(p,F),{N,H,W,wide,ns,n,stride,steps,cells}=p,{nz}=g,B=GPUBufferUsage,all=[],nrec=s.rec.length;
+ device.pushErrorScope('validation');device.pushErrorScope('out-of-memory');let out=null;
+ try{
+  const make=(size,usage=B.STORAGE|B.COPY_DST|B.COPY_SRC)=>{if(size>gpu.most)throw Error('This grid is too large for the graphics card.');const b=device.createBuffer({size:Math.max(16,Math.ceil(size/4)*4),usage});all.push(b);return b},filled=v=>{const b=make(v.byteLength);device.queue.writeBuffer(b,0,v);return b};
+  const med=F(4*N);for(let k=0;k<N;k++){med[4*k]=s.d[k];med[4*k+1]=s.e[k];med[4*k+2]=s.E?s.E[k]:1;med[4*k+3]=s.G?s.G[k]:1}
+  const tilt=F(p.tilted?4*N:4);if(p.tilted)for(let k=0;k<N;k++){tilt[4*k]=s.ax[k];tilt[4*k+1]=s.az[k];tilt[4*k+2]=s.mx[k]}
+  const c=k=>s.E?[(s.E[k]+s.G[k])/2,(s.G[k]+1)/2]:[1,1],srcAt=steps,recAt=srcAt+3,dataAt=recAt+3*nrec,io=F(dataAt+nrec*ns);io.set(p.w.subarray(0,Math.min(steps,p.w.length)));io.set([s.src,...c(s.src).map(v=>v*s.sign)],srcAt);s.rec.forEach((k,j)=>io.set([k,...c(k).map(v=>v*s.e[k])],recAt+3*j));if(back)io.set(t.row.data,dataAt);
+  const piece=back?Math.min(steps,Math.floor(Math.min(room.shelf,gpu.most)/(4*cells))):0,slots=back?Math.min(Math.ceil(steps/piece)+1,Math.max(12,Math.floor(room.states/(16*N)))):0;if(back&&!piece)throw Error('Not enough memory on the graphics card.');let aux;
+  if(back)aux=make(piece*4*cells);else{const two=S.scatterers(p,s,t.m||g.m),q=F(2*cells);for(let i=0;i<cells;i++){q[2*i]=two[0][i];q[2*i+1]=(two[1]||two[0])[i]}aux=filled(q)}
+  const A=[make(8*N),make(8*N)],b=[make(8*N),make(8*N)],list=filled(io),M=filled(med),T=filled(tilt),flux=make(p.tilted?32*N:16),image=make(back?8*cells:16);
+  const bind=(a,other)=>[0,1].map(i=>device.createBindGroup({layout,entries:[a[i],a[1-i],M,T,flux,aux,other[i],list].map((buffer,binding)=>({binding,resource:{buffer}}))})),GA=bind(A,[image,image]),GB=bind(b,back?[image,image]:A);
+  const uniform=make(65536,B.UNIFORM|B.COPY_DST),params=new Uint32Array(16384),UG=device.createBindGroup({layout:step,entries:[{binding:0,resource:{buffer:uniform,size:64}}]}),base=[H,W,wide,nz,s.at,ns,0,0,0,nrec,recAt,dataAt,srcAt,0,0,0];
+  const whole=[Math.ceil((H-8)/16),Math.ceil((W-8)/8)],part=[Math.ceil(nz/16),Math.ceil(wide/8)],recs=[Math.ceil(nrec/64)];
+  let enc=null,pass=null,slot=0,count=0,block=16,waiting=null,last=performance.now(),done=0;const total=back?3*steps:steps;
+  const begin=()=>{if(!enc)enc=device.createCommandEncoder();if(!pass){pass=enc.beginComputePass();pass.setBindGroup(1,UG,[0])}},close=()=>{pass?.end();pass=null};
+  function run(name,group,size,t=0,at=0,j=0){begin();params.set(base,64*slot);params[64*slot+6]=t;params[64*slot+7]=at;params[64*slot+8]=j;pass.setPipeline(stages[name]);pass.setBindGroup(0,group);pass.setBindGroup(1,UG,[256*slot++]);pass.dispatchWorkgroups(...size)}
+  async function flush(){if(!enc)return;close();device.queue.writeBuffer(uniform,0,params,0,64*slot);device.queue.submit([enc.finish()]);enc=null;slot=0;count=0;const d=device.queue.onSubmittedWorkDone();if(waiting)await waiting;waiting=d;check();if(gpu.lost)throw Error(gpu.lost);tell(Math.min(.99,done/total));
+   // Batches of about 60 ms keep the browser responsive.
+   const now=performance.now(),spent=Math.max(1,now-last);last=now;block=Math.max(1,Math.min(200,Math.round(block*Math.max(.5,Math.min(2,60/spent)))))}
+  // Before each step there must be room for what it needs in this batch.
+  const turn=async()=>{done++;if(++count>=block||slot>244)await flush()};
+  const a={i:0,t:0},e={i:0},walk=(q,G)=>{if(p.tilted)run('slope',G[q.i],whole);run(p.tilted?'tilted':'plain',G[q.i],whole)};
+  const lit=()=>{walk(a,GA);a.i^=1;const t=a.t++;if(t<p.w.length)run('light',GA[a.i],[1],t)};
+  if(!back){
+   for(let t=0;t<steps;t++){
+    if(t>=n&&(t-n)%stride===0)run('listen',GB[e.i],recs,0,0,(t-n)/stride);if(t===steps-1)break;
+    walk(e,GB);run('scatter',GB[e.i],part);e.i^=1;lit();await turn();
+   }
+  }else{
+   const saved=Array.from({length:slots},()=>make(16*N,B.COPY_DST|B.COPY_SRC)),store=i=>{begin();close();enc.copyBufferToBuffer(A[a.i],0,saved[i],0,8*N);enc.copyBufferToBuffer(A[1-a.i],0,saved[i],8*N,8*N);return {i,t:a.t}},load=c=>{begin();close();enc.copyBufferToBuffer(saved[c.i],0,A[a.i],0,8*N);enc.copyBufferToBuffer(saved[c.i],8*N,A[1-a.i],0,8*N);a.t=c.t};
+   const receive=t=>{if(t>=n&&(t-n)%stride===0)run('receive',GB[e.i],recs,0,0,(t-n)/stride)};
+   async function reverse(c,to,free){
+    const from=c.t;if(a.t!==from)load(c);
+    if(to-from<=piece){
+     for(let t=from;t<to;t++){run('keep',GA[a.i],part,0,t-from);lit();await turn()}
+     for(let t=to-1;t>=from;t--){run('correlate',GB[e.i],part,0,t-from);walk(e,GB);e.i^=1;receive(t);await turn()}
+     return;
+    }
+    const pieces=Math.ceil((to-from)/piece),use=S.share(pieces,free.length);
+    const each=Math.ceil(pieces/(use+1))*piece,list=[c];for(let k=1;k<=use&&from+k*each<to;k++){while(a.t<from+k*each){lit();await turn()}list.push(store(free[k-1]))}
+    let end=to,rest=free.slice(list.length-1);while(list.length){const q=list.pop();await reverse(q,end,rest);end=q.t;if(q.i!==c.i)rest=[...rest,q.i]}
+   }
+   receive(steps-1);await reverse(store(0),steps-1,Array.from({length:slots-1},(_,i)=>i+1));
+  }
+  await flush();await waiting;check();
+  const fetch=async(from,at,length)=>{const r=make(length*4,B.MAP_READ|B.COPY_DST),c=device.createCommandEncoder();c.copyBufferToBuffer(from,at*4,r,0,length*4);device.queue.submit([c.finish()]);await r.mapAsync(GPUMapMode.READ);const v=new Float32Array(r.getMappedRange().slice(0));r.unmap();return v};
+  if(back){const q=await fetch(image,0,2*cells),I=F(cells),L=F(cells);for(let i=0;i<cells;i++){I[i]=q[2*i];L[i]=q[2*i+1]}out=S.picture(p,s.guard,I,L)}
+  else{const data=await fetch(list,dataAt,nrec*ns);if(data.some(v=>!Number.isFinite(v)))throw Error('Unstable wavefield. Lower anisotropy.');out={...t.row,data,ns}}
+ }finally{const oom=await device.popErrorScope(),bad=await device.popErrorScope();for(const q of all)q.destroy();if(oom||bad)throw Error(oom?'The graphics card ran out of memory.':bad.message)}
+ return out;
+}
+return {node,room,get able(){return !!navigator.gpu}};
+})();
+</script>
 <script>/* Born modeling: pick an event of the depth image, demigrate it into gathers, migrate them back, and compare. The solver is born.js. */
 const studioBorn=window.studioBorn=(()=>{
 'use strict';
@@ -48006,7 +48116,7 @@ const ids={mode:'boMode',rock:'boRock',eps:'boEps',del:'boDel',dip:'boDip',azi:'
 const late=['velocity','method','iterations','region','balance'],shape=['wave','f','sweep'];
 const W=K.dialog({id:'bornWindow',title:'Born modeling',tabs:[['pick','1. Select image'],['shoot','2. Demigrate'],['image','3. Remigrate'],['compare','4. Compare images']],
  view:'<label>View <select id="boView" aria-label="View"><option value="seismic">Depth image</option><option value="v">P velocity</option><option value="eps">Epsilon</option><option value="del">Delta</option><option value="tilt">Tilt of the beds</option></select></label><label>Node <select id="boNode" aria-label="Node"></select></label><label>Show <select id="boShow" aria-label="Comparison"><option value="images">Images</option><option value="nodes">Node by node</option><option value="gathers">Gathers</option></select></label>',
- side:'<div data-in="pick">'+F.head('Model')+'<div class="rsGrid">'+models+'</div>'+F.grid(F.number('boFrom','From (km)',0,{min:0}),F.number('boTo','To (km)','',{min:0,empty:'End'}),F.number('boDown','Down to (km)','',{min:.1,empty:'Bottom'}))+F.button('boLoad','Read the model again')+F.head('Event')+F.note('boPicked')+F.button('boWhole','Full image')+'</div><div data-in="pick shoot">'+F.head('Propagation')+F.grid(F.choice('boMode','Medium',['ISO','VTI','TTI']),F.choice('boRock','Anisotropy',[['Model','From the model'],['Typed','One value']]),F.number('boEps','Epsilon',.12,{min:0,max:.45}),F.number('boDel','Delta',.06,{min:0,max:.45}),F.number('boDip','Tilt (°)',25,{min:-90,max:90}),F.number('boAzi','Azimuth from line (°)',0,{min:0,max:360}))+
+ side:'<div data-in="pick">'+F.head('Model')+'<div class="rsGrid">'+models+'</div>'+F.grid(F.number('boFrom','From (km)',0,{min:0}),F.number('boTo','To (km)','',{min:0,empty:'End'}),F.number('boDown','Down to (km)','',{min:.1,empty:'Bottom'}))+F.button('boLoad','Read the model again')+F.head('Event')+F.note('boPicked')+F.button('boWhole','Full image')+'</div><div data-in="pick shoot">'+F.head('Propagation')+F.grid(F.choice('boMode','Medium',['ISO','VTI','TTI']),F.choice('boEngine','Run on',[['auto','Automatic'],['gpu','Graphics card'],['cpu','Processor']],{hint:'Automatic takes the graphics card when the browser offers it, and the processor otherwise'}),F.choice('boRock','Anisotropy',[['Model','From the model'],['Typed','One value']]),F.number('boEps','Epsilon',.12,{min:0,max:.45}),F.number('boDel','Delta',.06,{min:0,max:.45}),F.number('boDip','Tilt (°)',25,{min:-90,max:90}),F.number('boAzi','Azimuth from line (°)',0,{min:0,max:360}))+
   F.head('Nodes and shots')+F.grid(F.choice('boField','Geometry',['Downgoing','Upgoing','Surface']),F.number('boNodes','Nodes',5,{min:1,max:32,step:1}),F.number('boSpacing','Node spacing (m)',1000,{min:1,max:100000}),F.number('boStep','Shot spacing (m)',50,{min:1,max:20000}),F.number('boOffset','Largest offset (m)',3000,{min:1,max:100000}),F.number('boSource','Source depth (m)',10,{min:0,max:1000}))+
   F.head('Wavelet and record')+F.grid(F.choice('boWave','Wavelet',['Ricker','Ormsby','Klauder',['Image','From the image']]),F.number('boF','F3 (Hz)',15,{min:.1,max:100,hint:'Peak of Ricker, upper corner of Ormsby, end of the Klauder sweep'}),F.number('boSweep','Sweep (s)',.5,{min:.1,max:5}),F.number('boDt','Sample interval (ms)',4,{min:1,max:16,step:1}),F.number('boTime','Record (s)',2,{min:.1,max:20}),F.choice('boEvent','Event output',[['Isolate','The event alone'],['Subtract','Without the event']]))+'</div>'+
   '<div data-in="image">'+F.head('Imaging')+F.grid('<label>Gathers used<select id="boUse"><option value="all">All nodes</option></select></label>',F.choice('boMethod','Method',[['Adjoint','Migration (adjoint)'],['LSRTM','Least squares (LSRTM)']]),F.number('boIter','Iterations',4,{min:1,max:20,step:1}),F.number('boVel','Migration Vp (%)',100,{min:60,max:140}),F.choice('boRegion','Image area',[['Selection','The selection'],['Full','Full section']]),F.choice('boBalance','Balance illumination',['On','Off']))+'</div>'+
@@ -48015,7 +48125,7 @@ const W=K.dialog({id:'bornWindow',title:'Born modeling',tabs:[['pick','1. Select
  main:'<div id="boNone"><p>Turn the depth image of this line into the gathers that would give it, and back.</p><p>Drag a rectangle over an event to model it alone, or to take it out of the gathers.</p></div><div class="skPair" id="boPics" hidden>'+F.plot('boA','Depth image')+F.plot('boB','Second section')+F.plot('boC','Third section')+F.plot('boD','Misfit')+'</div>',
  foot:F.button('boCsv','Save the image (CSV)')+F.button('boRes','Save the residual (SEG-Y)')+F.button('boClean','Save without the event (SEG-Y)')+F.button('boSave','Save the gathers (SEG-Y)')});
 studioDisplays.add('#boA,#boB,#boC',{name:cv=>cv.getAttribute('aria-label'),fields:()=>look.fields()});
-let g=null,raw=null,earth=null,area=null,ghost=null,mask=null,rate={ISO:3e8,VTI:1.6e8,TTI:4e7},of=null,rows=null,pair=null,opt=null,fit=null,worker=null,turn=0,settings='',drag=null,f0=null;
+let g=null,raw=null,earth=null,area=null,ghost=null,mask=null,weak='',rate={ISO:3e8,VTI:1.6e8,TTI:4e7},fast={},of=null,rows=null,pair=null,opt=null,fit=null,worker=null,turn=0,settings='',drag=null,f0=null;
 const val=k=>$(ids[k]).value,peak=(a,k=1)=>{let p=0;for(const v of a)p=Math.max(p,Math.abs(v));return k*p||1},node=()=>Math.min(Number($('boNode').value)||0,(rows?.length||1)-1),now=()=>fit?.only>=0&&W.tab==='compare'?fit.only:node();
 const old=()=>of&&of!==D&&!$('boModel').value?' The model has changed since. Read the model again to use it.':'';
 function hides(){const mode=val('mode'),none=new Set();if(mode==='ISO')none.add('rock');if(mode==='ISO'||val('rock')==='Model')none.add('eps').add('del');if(mode!=='TTI'||val('rock')==='Model')none.add('dip').add('azi');if(Number(val('nodes'))===1)none.add('spacing');if(val('wave')!=='Klauder')none.add('sweep');if(!mask)none.add('event').add('region');if(val('method')!=='LSRTM')none.add('iterations');return none}
@@ -48024,13 +48134,13 @@ function read(){const none=hides(),o={};for(const [k,id] of Object.entries(ids))
 function paintForm(){
  const none=hides(),busyNow=!!worker,back=W.tab==='image';for(const [k,id] of Object.entries(ids)){const n=$(id);n.closest('label').hidden=none.has(k);n.disabled=busyNow}
  for(const b of W.all('[data-tab]'))b.disabled=busyNow||b.dataset.tab!=='pick'&&!g||b.dataset.tab==='image'&&!rows||b.dataset.tab==='compare'&&!fit;
- $('boRun').hidden=W.tab==='compare'||W.tab==='pick'&&!g;$('boRun').textContent=back?(val('method')==='LSRTM'?'Run LSRTM':'Remigrate'):'Demigrate';$('boStop').hidden=!busyNow;for(const i of ['boLoad','boModel','boFrom','boTo','boDown','boUse'])$(i).disabled=busyNow;$('boWhole').disabled=!mask||busyNow;
+ $('boRun').hidden=W.tab==='compare'||W.tab==='pick'&&!g;$('boRun').textContent=back?(val('method')==='LSRTM'?'Run LSRTM':'Remigrate'):'Demigrate';$('boStop').hidden=!busyNow;for(const i of ['boEngine','boLoad','boModel','boFrom','boTo','boDown','boUse'])$(i).disabled=busyNow;$('boWhole').disabled=!mask||busyNow;
  const qc=W.tab==='compare'&&!!fit;$('boShow').closest('label').hidden=!qc;for(const q of $('boShow').options)q.hidden=q.disabled=q.value==='gathers'&&!fit?.history||q.value==='nodes'&&!(fit?.nodes.length>1);if($('boShow').selectedOptions[0]?.disabled)$('boShow').value='images';$('boNode').closest('label').hidden=!rows||rows.length<2||W.tab==='pick'||qc&&($('boShow').value==='nodes'?fit.nodes.length<=4:fit.nodes.length<2);if($('boNode').options[0])$('boNode').options[0].hidden=$('boNode').options[0].disabled=!(qc&&$('boShow').value==='images');$('boUse').closest('label').hidden=!rows||rows.length<2;
  $('boView').closest('label').hidden=W.tab!=='pick';for(const q of $('boView').options)q.hidden=q.disabled=['eps','del','tilt'].includes(q.value)&&!g?.eps;
  $('boSave').disabled=!rows||busyNow;$('boSave').textContent=rows&&opt.masked?'Save the event (SEG-Y)':'Save the gathers (SEG-Y)';$('boClean').hidden=!pair?.clean;$('boRes').hidden=!fit?.residual;$('boCsv').disabled=!g;
  $('boPicked').textContent=!g?'':mask?m(mask[0]*g.h)+' to '+m(mask[2]*g.h)+' along the line, '+m(mask[1]*g.h)+' to '+m(mask[3]*g.h)+' deep.':'The full image. Drag a rectangle over an event to use it alone.';
- let ok=!!g&&!busyNow;try{if(!g)throw Error('');const o=read(),r=S.geometry(g,o),n=r.reduce((a,b)=>a+b.sx.length,0),used=back&&$('boUse').value!=='all'?1:r.length,runs=back?o.method==='LSRTM'?5*o.iterations:3:2*(mask&&o.event==='Subtract'?2:1),p=S.plan(g,o,r[0],back),s=p.N*p.steps*runs*Math.ceil(used/crew(p,used,back))/rate[o.mode];
-  $('boPlan').textContent=g.nx+' × '+g.nz+' points of '+K.fmt(g.h,3)+' m. '+r.length+(r.length===1?' node, ':' nodes, ')+n.toLocaleString('en-US')+' traces.'+(s>=90?' About '+Math.round(s/60)+' min.':' About '+Math.max(1,Math.round(s))+' s.')+(o.field!=='Surface'&&r.some(b=>!b.z)?' Some nodes have no water and sit at the surface.':'')}catch(e){$('boPlan').textContent=e.message;ok=false}
+ let ok=!!g&&!busyNow;try{if(!g)throw Error('');const o=read(),r=S.geometry(g,o),n=r.reduce((a,b)=>a+b.sx.length,0),used=back&&$('boUse').value!=='all'?1:r.length,runs=back?o.method==='LSRTM'?5*o.iterations:3:2*(mask&&o.event==='Subtract'?2:1),p=S.plan(g,o,r[0],back),card=onCard(),pace=card?fast[o.mode]:rate[o.mode],s=p.N*p.steps*runs*(card?used:Math.ceil(used/crew(p,used,back)))/pace;
+  $('boPlan').textContent=g.nx+' × '+g.nz+' points of '+K.fmt(g.h,3)+' m. '+r.length+(r.length===1?' node, ':' nodes, ')+n.toLocaleString('en-US')+' traces.'+(!pace?' On the graphics card.':s>=90?' About '+Math.round(s/60)+' min.':' About '+Math.max(1,Math.round(s))+' s.')+(o.field!=='Surface'&&r.some(b=>!b.z)?' Some nodes have no water and sit at the surface.':'')}catch(e){$('boPlan').textContent=e.message;ok=false}
  $('boRun').disabled=!ok;
 }
 // Images are compared with the selected contrasts as the wavelet shows them.
@@ -48073,7 +48183,7 @@ function regrid(){const o=read();W.form_=form();g=S.grid(earth.l,o);g.x0=earth.x
  cv.addEventListener('pointerdown',e=>{if(W.tab!=='pick'||!g||worker||e.button||!f0?.at(e))return;from=at(e);cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(from){drag=box(at(e));W.redraw()}});
  cv.addEventListener('pointerup',e=>{if(!from)return;const b=box(at(e));from=drag=null;if(b[2]>b[0]&&b[3]>b[1])select(b);else W.redraw()});cv.addEventListener('pointercancel',()=>{from=drag=null;W.redraw()})}
-function halt(){for(const w of worker?.list||[])w.terminate();worker=null}
+function halt(){if(worker)worker.gone=true;for(const w of worker?.list||[])w.terminate();worker=null}
 // The earth of the chosen model along one line: settings for its rock, its size, and the place of the line across it.
 async function rockOf(name,gone){
  if(!name){if(!D||busy||liveDirty)throw Error('Wait until the model is up to date, then read it again.');const c=D.c,G=c.importGrid;return {c,name:G?.name||(c.regional?'regional model':c.structure),width:(c.nx-1)*c.dx,depth:G?(G.nz-1)*G.dz:c.maxDepth,y:c.ny>1?K.clip(Math.round(num('iy')||0),0,c.ny-1):0}}
@@ -48097,22 +48207,28 @@ async function load(){
  W.say((s.width>width+1||s.depth>depth+1?'This is a part of the model: '+K.fmt(width/1000)+' of '+K.fmt(s.width/1000)+' km, down to '+K.fmt(depth/1000)+' km. ':'')+(earth.rocky?'Epsilon, delta and the tilt of the beds come from the model.':''));W.pick('pick');W.redraw();
 }
 // How many nodes run side by side
-const crew=(p,n,back)=>Math.max(1,Math.min(n,8,(navigator.hardwareConcurrency||4)-1,Math.floor(2.4e9/(S.memory(p,back).fixed+(back?2e8:0)))));
+const onCard=()=>$('boEngine').value==='gpu'||$('boEngine').value==='auto'&&studioBornGPU.able&&!weak,crew=(p,n,back)=>Math.max(1,Math.min(n,8,(navigator.hardwareConcurrency||4)-1,Math.floor(2.4e9/(S.memory(p,back).fixed+(back?2.6e8:0)))));
 function team(g,o,n){
  const url=URL.createObjectURL(new Blob([solver.toString()+'\nlet S,g,o;onmessage=({data:d})=>{try{if(d.g){S=solver(d.kernel);g=d.g;o=d.o;return}const r=S.job(g,o,d.t,p=>postMessage({p}));postMessage({r},[r.data||r.image,...(r.lit?[r.lit]:[])].map(a=>a.buffer))}catch(e){postMessage({error:e.message})}}'],{type:'text/javascript'})),list=Array.from({length:n},()=>{const w=new Worker(url);w.postMessage({g,o,kernel:bornKernel});return w});URL.revokeObjectURL(url);
  const own={list,end:null,run:(g,o,jobs,notify)=>new Promise((ok,no)=>{own.end=()=>no(null);const out=[],part=jobs.map(()=>0);let next=0,left=jobs.length;for(const w of list){const more=()=>{if(next<jobs.length){const i=next++;w.onmessage=({data:d})=>{if(d.p!==undefined){part[i]=d.p;notify(part.reduce((a,b)=>a+b)/jobs.length)}else if(d.error)no(Error(d.error));else{out[i]=d.r;part[i]=1;if(!--left)ok(out);else more()}};w.postMessage({t:jobs[i]})}};w.onerror=e=>no(Error(e.message||'The run failed.'));more()}})};
  return own;
 }
+// The graphics card takes one node after the other.
+function card(){const own={list:[],gone:false,end:null,run:async(g,o,jobs,notify)=>{const out=[],check=()=>{if(own.gone)throw null};for(const t of jobs){check();out.push(await studioBornGPU.node(S,g,o,t,v=>notify((out.length+v)/jobs.length),check))}return out}};return own}
 async function work(back){
  if(!g)throw Error('Read a model first.');if(worker)return;const o=read();if(!g.m.some(Boolean))throw Error('The selection holds no contrast. Draw it over an event.');
  const only=back&&rows.length>1&&$('boUse').value!=='all'?Number($('boUse').value):-1,use=back?only>=0?[rows[only]]:rows:S.geometry(g,o),p=S.plan(g,o,use[0],back),jobs=back?use.length:use.length*(mask&&o.event==='Subtract'?2:1),n=crew(p,jobs,back),t0=performance.now(),id=++turn;
- const what=back?'Migrating':'Demigrating',own=worker=team(g,o,n),tick=(p,label)=>{if(id===turn)W.say((label||what)+', '+Math.floor(100*p)+' %')};W.say(what+'…');W.redraw();
+ const what=back?'Migrating':'Demigrating',gpu=onCard(),start=()=>worker=gpu?card():team(g,o,n),tick=(p,label)=>{if(id===turn)W.say((label||what)+', '+Math.floor(100*p)+' %')};let own=start(),gpuRan=gpu;W.say(what+'…');W.redraw();
+ const go=()=>back?S.migrate(g,o,use,tick,own.run):S.model(g,o,tick,own.run);
  try{
-  const d=back?await S.migrate(g,o,use,tick,own.run):await S.model(g,o,tick,own.run);if(id!==turn)return null;halt();const took=(performance.now()-t0)/1000;
-  rate[o.mode]=p.N*p.steps*(back?o.method==='LSRTM'?5*o.iterations:3:2)*Math.ceil(jobs/n)/Math.max(.2,took);
+  let d;try{d=await go()}catch(e){if(!e||id!==turn||!gpu||$('boEngine').value==='gpu')throw e;
+   // Automatic goes on with the processor when the card cannot do it.
+   weak=e.message;halt();gpuRan=false;own=worker=team(g,o,n);d=await go()}
+  if(id!==turn)return null;halt();const took=(performance.now()-t0)/1000;
+  (gpuRan?fast:rate)[o.mode]=p.N*p.steps*(back?o.method==='LSRTM'?5*o.iterations:3:2)*(gpuRan?jobs:Math.ceil(jobs/n))/Math.max(.2,took);
   if(back){fit={...d,only};opt={...opt,velocity:o.velocity,method:o.method};$('boShow').value='images';$('boNode').value='all';W.pick('compare')}
   else{pair=d;rows=d.rows;fit=null;opt={...o,masked:!!mask};const names=rows.map((r,i)=>[(i+1)+' at '+m(earth.x0+r.x*g.h),i]);$('boNode').replaceChildren(new Option('All nodes','all'),...names.map(q=>new Option(...q)));$('boNode').value=rows.length>>1;$('boUse').replaceChildren(new Option('All nodes','all'),...names.map(([t,i])=>new Option('Node '+t,i)));const r=rows[node()];if(r.sx.length>1)studioStore.keep('shots',opt.masked?'Born gather of an event':'Born gather',{n:r.sx.length,rows:r.ns,x:[(r.sx[0]-r.x)*g.h,(r.sx.at(-1)-r.x)*g.h],z:[0,(r.ns-1)*o.dt],unit:'ms'},r.data);W.pick('shoot')}
-  W.say('Ready in '+K.fmt(took,2)+' s.'+(back?'':' Remigrate turns the gathers back into an image.'));return d;
+  W.say('Ready in '+K.fmt(took,2)+' s on the '+(gpuRan?'graphics card':'processor')+(weak&&gpu?', because the graphics card stopped: '+weak.replace(/\.$/,''):'')+'.'+(back?'':' Remigrate turns the gathers back into an image.'));return d;
  }catch(e){if(e&&id===turn)throw e;return null}finally{if(worker===own)halt();W.redraw()}
 }
 const stop=()=>{const w=worker;halt();turn++;w?.end();W.redraw()};

@@ -6,6 +6,7 @@
 - **Any model.** Choose the model on display, a preset or an earth of the library, and a part of the line.
 - **VTI and TTI from the model.** Epsilon, delta and the tilt of the beds follow the rock, and can be viewed.
 - **Images of single nodes.** One node alone, or node by node side by side.
+- **On the graphics card.** ISO, VTI and TTI run there when the browser offers it, with the numbers of the processor engine.
 
 ## v16.10.0 — A portable Windows program
 
