@@ -1,4 +1,4 @@
-# SeisModel Studio 16.9.2
+# SeisModel Studio 16.10.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -886,9 +886,9 @@ Seabed and base of sediment are published grids. The units between them are a si
 
 [Explore SEG-Y volumes and screenshots](v7/README.md). Open **Results → SEG-Y tools** and choose **SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
-**[Download for Windows](https://github.com/amham2018/SeisModel-Studio/releases/latest)**: one portable `.exe`, works offline. See [details and security](../desktop/README.md).
+**[Download for Windows](https://github.com/amham2018/SeisModel-Studio/releases/download/windows/SeisModel-Studio.exe)**: one portable `.exe`, works offline. It is also behind **Install** in the top bar. See [details and security](../desktop/README.md).
 
-**As a desktop app.** Press **Install** in the top bar. In Edge and Chrome that installs it, or shows where the browser keeps the command. In Firefox on Windows it offers **Open in Edge**, as Firefox cannot install web apps. The same window is under **Help → Install and work offline**. The program gets its own window, an icon in the Start menu and a list of shortcuts when you right-click the icon: *Shoot the model*, *Ready earths*, *My projects* and *Saved data*. It starts without internet, and a double click on a `.seismodel`, `.sgy`, `.segy` or `.las` file opens it. The same window checks what this computer offers: graphics card, room for data and the stored copy.
+**As a desktop app.** Press **Install** in the top bar and use **App through the browser**. In Edge and Chrome it installs in one click, or shows where the browser keeps the command. In Firefox on Windows it offers **Open in Edge**, as Firefox cannot install web apps. The same window is under **Help → Install and work offline**. The program gets its own window, an icon in the Start menu and a list of shortcuts when you right-click the icon: *Shoot the model*, *Ready earths*, *My projects* and *Saved data*. It starts without internet, and a double click on a `.seismodel`, `.sgy`, `.segy` or `.las` file opens it. The same window checks what this computer offers: graphics card, room for data and the stored copy.
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 

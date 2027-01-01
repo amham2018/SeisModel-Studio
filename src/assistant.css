@@ -63,3 +63,6 @@
 @layer design{#evShoot{margin-right:6px}#evGo{margin:10px 0 6px!important}}
 @layer design{#decideWindow .rsPlots{overflow:auto!important}#decideWindow .rsPlots>*{flex:none!important}}
 #inEdge:not([hidden])+#inCopy{margin-left:8px!important}
+.inPage section{border:1px solid var(--line2)!important;border-radius:6px!important;padding:14px 16px!important;margin:14px 0!important}.inPage section h4{margin:0 0 6px!important}.inPage section p{margin:0 0 12px!important}.inPage section p.inSmall{margin:12px 0 0!important;font-size:12px!important}.inPage section[hidden]{display:none!important}
+.inPage a.inMain{display:inline-block!important;padding:8px 16px!important;border-radius:var(--ws-radius,4px)!important;background:var(--accent)!important;color:var(--accent-ink,#fff)!important;font-weight:600!important;text-decoration:none!important}.inPage a.inMain:focus-visible{outline:2px solid var(--text)!important;outline-offset:2px!important}
+[data-theme=dark] :is(#inTop,.inPage a.inMain){color:#0f1f1a!important}

@@ -1,5 +1,10 @@
 # Changelog
 
+## v16.10.0 — A portable Windows program
+
+- **Install** now offers a **portable Windows program**: one `.exe` with the whole application, without internet and without an installer. Every release brings a new one, built, scanned and tested by GitHub.
+- The app through Edge or Chrome is offered beside it.
+
 ## v16.9.2 — Install from every browser
 
 - **Install** is always in the top bar, in every browser. In Edge and Chrome one click installs the program, or the window shows where the browser keeps the command.
