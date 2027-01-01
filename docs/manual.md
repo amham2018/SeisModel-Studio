@@ -1,4 +1,4 @@
-# SeisModel Studio 15.82.0
+# SeisModel Studio 15.83.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -1398,6 +1398,21 @@ Open **Help → All commands** for projects, views and analysis. In **Dataset li
 Project JSON includes bookmarks, processing stages and the **Start from original model** setting. Older projects default to the original model. With the option cleared, processing uses the current processed result if available and otherwise falls back to the original. Recreate prior processing before replaying a chained workflow. Workflow JSON records the application version, sampling interval and units, source choice and ordered stages. Bookmarks are disabled on incompatible survey geometry. Stored volumes are separate from JSON. Run the workstation checks with Node and Playwright using `node tests/workspace.mjs`. The browser regression also runs them.
 
 [Custom geological modeling and trace comparison](geology.md)
+
+### Study a target
+
+**Survey → Study a target** asks every part of the program about one bed and gives one page of answers. Point at a bed, or press *Find the thickest oil or gas*.
+
+![One page about an oil sand](v10/study-a-target.png)
+
+- **Does it show?** Exact traces of the column with the bed and with the rock above it in its place. Seen means more than three times the noise and more than 0.8 times the reflections around it.
+- **Can its thickness be read?** Top and base separate at a quarter of the wavelength.
+- **Does the fluid show?** The same sand with water instead of oil or gas, and the reflection at its top at every angle (Zoeppritz), with intercept, gradient and class.
+- **Is the survey good enough?** Frequency, trace spacing and offsets against what this bed takes.
+- **Would an electrical survey help?** The change of a controlled source at the sea bed, for a wide bed in layered rock.
+- **Can it be drilled?** A straight well with its pipe, mud and dangers.
+
+*Save as PDF* and *Save as slides* add the survey and the well for the same target. The assistant does it too: *Study the oil sand*. A right-click on a section offers **Study this bed**.
 
 ### Survey for a target
 

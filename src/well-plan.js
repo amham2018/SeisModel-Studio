@@ -74,7 +74,9 @@ function plan(g,o){
  return {o:{...o,kick},g,rows:p.rows,side:p.side,hit,sea,samples:s,beds:list,pipe,danger,pays,ps,stopped:p.stopped,logs:logs(s,{sea}),steep,td:s.at(-1).md,inPay:s.filter(q=>targetBody&&ps.mark[q.k]===targetBody).length*2};
 }
 /* The place with the thickest oil or gas on the line, seen from above: highest column of pay, its top as the target. */
-function best(g){let out=null;for(let i=0;i<g.nx;i++){let sum=0,top=-1,run=0,longest=0;for(let j=0;j<g.nz;j++){const n=R[g.rock[i*g.nz+j]];if(n==='Oil sand'||n==='Gas sand'){sum++;run++;if(run>longest){longest=run;top=j-run+1}}else run=0}if(longest&&(!out||sum>out.sum))out={sum,x:i*g.dx,z:(top+longest/2)*g.dz,height:sum*g.dz,rock:R[g.rock[i*g.nz+top]]}}return out}
+function best(g){let out=null;for(let i=0;i<g.nx;i++){let sum=0,top=-1,run=0,longest=0;for(let j=0;j<g.nz;j++){const n=R[g.rock[i*g.nz+j]];if(n==='Oil sand'||n==='Gas sand'){sum++;run++;if(run>longest){longest=run;top=j-run+1}}else run=0}if(longest&&(!out||sum>out.sum))out={sum,i,x:i*g.dx,z:(top+longest/2)*g.dz,height:sum*g.dz,rock:R[g.rock[i*g.nz+top]]}}
+ // Where the sand is as thick over a distance, its middle is the better place.
+ if(out){const same=i=>{let n=0;for(let j=0;j<g.nz;j++){const q=R[g.rock[i*g.nz+j]];if(q==='Oil sand'||q==='Gas sand')n++}return n>=.98*out.sum};let b=out.i;while(b<g.nx-1&&same(b+1))b++;const m=(out.i+b)>>1;let run=0,long=0,top=0;for(let j=0;j<g.nz;j++){const q=R[g.rock[m*g.nz+j]];if(q==='Oil sand'||q==='Gas sand'){if(++run>long){long=run;top=j-run+1}}else run=0}out.x=m*g.dx;out.z=(top+long/2)*g.dz;delete out.i}return out}
 return {shape,path,place,follow,walk,pressure,strings,beds,logs,plan,best};
 };
 if(typeof module!=='undefined')module.exports=wellPlanMake;

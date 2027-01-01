@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.83.0 — Study a target
+
+- **Study a target.** One page about one bed: does it show, can its thickness be read, does the fluid show, is the survey good enough, would an electrical survey help, can it be drilled. With the traces, the reflection by angle for oil and for water, and every frequency. Save it as PDF or slides, with the survey and the well for the same target.
+- The assistant understands *Study the oil sand*. A right-click on a section offers *Study this bed*.
+- *Find the thickest oil or gas* takes the middle of a wide sand.
+
 ## v15.82.0 — Survey for a target
 
 - **Survey for a target.** Point at a bed and get the frequency, farthest offset, receiver and shot spacing, line length, record and source depth it takes, from rays through the rocks above it. One press puts it into the shots, the prestack line or the wavelet. Also by right-click on a section, or ask the assistant: *Design a survey for a 15 m sand*.
