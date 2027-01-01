@@ -14,7 +14,7 @@ async function home(){
 }
 async function basin(){
  const p=await start();await p.evaluate(()=>studioMenu.run('Basin through time'));const grown=n=>p.waitForFunction(n=>studioBasin.run&&!$('btRun').disabled&&(studioBasin.run.ny>1)===n,n);await grown(false);
- assert(await colours(p,'#btSection')>12);const rocks=await image(p,'#btSection');await set(p,'btFace','seismic');assert.notEqual(await image(p,'#btSection'),rocks);await set(p,'btFace','rocks');assert.equal(await image(p,'#btSection'),rocks);
+ assert(await colours(p,'#btSection')>12);await p.waitForTimeout(400);const rocks=await image(p,'#btSection');await set(p,'btFace','seismic');assert.notEqual(await image(p,'#btSection'),rocks);await set(p,'btFace','rocks');assert.equal(await image(p,'#btSection'),rocks);
  await set(p,'btAt',60);assert.notEqual(await image(p,'#btSection'),rocks);await p.evaluate(()=>studioBasin.pick('chart'));assert(await colours(p,'#btChart')>8);
  // The block needs a volume and makes it by itself. Dragging turns it, and Cut opens it.
  await p.evaluate(()=>studioBasin.pick('block'));await grown(true);assert.equal(await p.inputValue('#btShape'),'volume');await p.waitForTimeout(200);const a=await image(p,'#btBlock'),r=await p.locator('#btBlock').boundingBox();assert(await colours(p,'#btBlock')>40);await p.mouse.move(r.x+400,r.y+200);await p.mouse.down();await p.mouse.move(r.x+500,r.y+210,{steps:3});await p.mouse.up();await p.waitForTimeout(100);const b=await image(p,'#btBlock');assert.notEqual(a,b);await set(p,'btCut',50);await p.waitForTimeout(100);assert.notEqual(await image(p,'#btBlock'),b);

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: If you use SeisModel Studio in your work, please cite it as below.
 type: software
 title: SeisModel Studio
-version: 15.68.0
+version: 15.69.0
 date-released: 2026-12-30
 authors:
   - family-names: Hamdane

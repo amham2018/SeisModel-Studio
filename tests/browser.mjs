@@ -454,7 +454,8 @@ try{
    assert.equal(await page.locator('#bTheme').inputValue(),theme.toLowerCase());
    for(const id of ['view','model']){
     const label=page.locator('#'+id+' + svg .studio-native-y-label');
-    assert(await label.evaluate(el=>el.getBoundingClientRect().left>=el.ownerSVGElement.getBoundingClientRect().left+4),'Vertical plot label fits');
+    // The axes are drawn again after the theme and the size have changed.
+    await page.waitForFunction(id=>{const el=document.querySelector('#'+id+' + svg .studio-native-y-label');return el&&el.getBoundingClientRect().left>=el.ownerSVGElement.getBoundingClientRect().left+4},id,{timeout:5000}).catch(()=>assert.fail('Vertical plot label fits'));
    }
    assert(await page.evaluate(()=>{const r=document.querySelector('#run').getBoundingClientRect();return r.right<=innerWidth&&r.bottom<=innerHeight}));
    assert(await page.locator('#view').isVisible());

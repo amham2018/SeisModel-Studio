@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.69.0 — Say what to do, and S velocity from the rock
+
+- Say what to do: Find a tool (Ctrl K) takes a request in plain English, shows the steps, runs them on your word and can undo them all. It works offline and names the words it does not know.
+- New models take the S velocity of the rock, slow in soft beds, in place of Vp / 1.8. Saved projects and links keep their values. Both rules can be chosen.
+- Seabed stiffness: one click shows how stiff the seabed may be before an acoustic inversion harms the rock.
+- Ctrl K also works while a tool window has the focus.
+
 ## v15.68.0 — Compare physics over several earths
 
 - **Compare physics over several earths**: tick up to six ready-made earths next to your own, and one table shows where simpler physics helps the rock and where it harms it. Your model stays as it is.
