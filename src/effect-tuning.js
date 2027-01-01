@@ -38,7 +38,8 @@
    for(const [button,title,keys,inline] of buttons){
      const changed=keys.some(k=>effectDefaults[k]!==undefined?num(k)!==effectDefaults[k]:val(k)!==($(k).defaultValue??val(k)));
      button.dataset.edited=String(changed);
-     button.textContent=(inline?'Advanced':title+' / Advanced')+(changed?' •':'');
+     if(button.classList.contains('tuneRow')){button.textContent='…';button.title='More settings for '+title.toLowerCase()+(changed?', changed':'');button.setAttribute('aria-label',button.title);}
+     else button.textContent=(inline?'Advanced':title+' / Advanced')+(changed?' •':'');
    }
  }
  function controls(host,keys){
@@ -93,7 +94,16 @@
    button.onclick=()=>open(title,basic,extra,note);
    buttons.push([button,title,extra,inline]);
    if(inline)src.after(button);
-   else{
+   else if(panel.id==='effectsPanel'||panel.closest('#effectsPanel')||panel.querySelector('.effect-slider')){
+     // The settings of an effect sit on its own row, and on the first row of every further group it shapes.
+     const rows=[],groupsSeen=new Set();
+     for(const k of basic){const row=$(k)?.closest('.effect-slider'),g=row?.closest('.slider-group')||row;if(row&&panel.contains(row)&&!groupsSeen.has(g)){groupsSeen.add(g);rows.push(row);}}
+     if(rows.length){
+       button.classList.add('tuneRow');rows[0].append(button);rows[0].classList.add('has-more');
+       for(const row of rows.slice(1)){const more=document.createElement('button');more.type='button';more.className='tuneRow';more.onclick=()=>button.click();row.append(more);row.classList.add('has-more');buttons.push([more,title,extra,false]);}
+     }else place();
+   }else place();
+   function place(){
      if(!tools.has(panel)){
        const row=document.createElement('div');row.className='tuneTools';
        panel.querySelector('summary').after(row);tools.set(panel,row);

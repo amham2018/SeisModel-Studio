@@ -1,24 +1,114 @@
 {
   "name": "SeisModel Studio",
   "short_name": "SeisModel",
-  "description": "Geological earth models and synthetic seismic.",
+  "description": "Build geological earths, shoot them with real wave equations and make synthetic seismic. Works without internet, and your data stays on your computer.",
   "id": "/SeisModel-Studio/online.html",
   "start_url": "online.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#14191b",
   "theme_color": "#14191b",
-  "categories": ["education", "productivity"],
+  "categories": [
+    "education",
+    "productivity"
+  ],
   "icons": [
-    {"src": "docs/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "docs/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "docs/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "docs/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "docs/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "docs/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "file_handlers": [
-    {"action": "online.html", "accept": {"application/x-seismodel": [".seismodel"], "application/x-segy": [".sgy", ".segy"], "application/x-las": [".las"]}}
+    {
+      "action": "online.html",
+      "accept": {
+        "application/x-seismodel": [
+          ".seismodel"
+        ],
+        "application/x-segy": [
+          ".sgy",
+          ".segy"
+        ],
+        "application/x-las": [
+          ".las"
+        ]
+      }
+    }
   ],
-  "launch_handler": {"client_mode": "focus-existing"},
+  "launch_handler": {
+    "client_mode": "focus-existing"
+  },
   "screenshots": [
-    {"src": "docs/v10/workspace.png", "sizes": "1800x1000", "type": "image/png", "form_factor": "wide", "label": "Earth, shots, seismic and 3D view"}
+    {
+      "src": "docs/v10/workspace.png",
+      "sizes": "1800x1000",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Earth, shots, seismic and 3D view"
+    }
+  ],
+  "lang": "en",
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Shoot the model",
+      "short_name": "Shoot",
+      "url": "online.html?open=shoot",
+      "icons": [
+        {
+          "src": "docs/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ready earths",
+      "short_name": "Earths",
+      "url": "online.html?open=earths",
+      "icons": [
+        {
+          "src": "docs/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "My projects",
+      "short_name": "Projects",
+      "url": "online.html?open=projects",
+      "icons": [
+        {
+          "src": "docs/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Saved data",
+      "short_name": "Saved data",
+      "url": "online.html?open=data",
+      "icons": [
+        {
+          "src": "docs/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

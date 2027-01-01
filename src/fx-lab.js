@@ -106,6 +106,8 @@
   }
   try{if(stage)editor.write(fxEditor.read());refresh()}catch(e){invalidate(e.message)}
  }
+ // What the section beside the window shows: the chosen correction on every trace of the displayed line.
+ lab.studioDraft=c=>{const op=choice.value,p=editor.read();return {key:op+JSON.stringify(p),trace:fx.plan(op,p,c)}};
  $('openFxLab').onclick=()=>open(false);
  $('fxInspect').onclick=()=>{if(!panelFx.has(val('labOp')))return open(true);let p;try{p=fxEditor.read();}catch{}openTransformLab(val('labOp'),p);};
  $('fxClose').onclick=()=>lab.close();

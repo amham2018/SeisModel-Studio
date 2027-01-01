@@ -15,7 +15,7 @@ const shows=[
  ['find','Find the oil','A hidden basin, five wells and a budget. You see only the seismic. Everyone gets the same basin of the day.',()=>studioProspect.open()],
  ['kinds','Make it look like field data','One earth as broadband marine, an old line, desert or mountains.',async()=>{await build('growth-delta',{detail:'Quick',section:'convolution'});studioDataKinds.open()}]
 ];
-const starts=[['Choose a detailed earth','library',()=>studioEarthLibrary.open()],['Compose a basin','geology',()=>studioEarthLibrary.compose()],['Grow a basin through time','time',()=>studioBasin.open()],['Studies and ready models','inspired',()=>studioStart.open()],['Find the best target of a basin','inspired',async()=>{await build('growth-delta',{detail:'Quick',section:'convolution'});studioDecide.open();await studioDecide.run()}],['Import a velocity grid','grid',()=>studioMenu.run('Import grid')],['Open a file of any kind','open',()=>studioOpenAny.open()],['Guided work','flow',()=>studioGuides.open()]];
+const starts=[['Choose a detailed earth','library',()=>studioEarthLibrary.open()],['Compose a basin','geology',()=>studioEarthLibrary.compose()],['Grow a basin through time','time',()=>studioBasin.open()],['Studies and ready models','inspired',()=>studioStart.open()],['Find the best target of a basin','inspired',async()=>{await build('growth-delta',{detail:'Quick',section:'convolution'});studioDecide.open();await studioDecide.run()}],['Import a velocity grid','grid',()=>studioMenu.run('Import grid')],['Open a file of any kind','open',()=>studioOpenAny.open()],['Guided work','guide',()=>studioGuides.open()]];
 const W=K.dialog({id:'homeWindow',title:'Start',main:'<div class="hmPage"><div class="hmLeft"><h2>Build an earth. Shoot it. See what seismic shows.</h2><h3>Start</h3><div id="hmStarts" class="hmList"></div><h3>Recent projects</h3><div id="hmRecent" class="hmList"></div><label class="rsTick"><input type="checkbox" id="hmKeep"> Show this page when the program opens</label></div><div class="hmRight"><h3>Examples that run by themselves</h3><div id="hmShows" class="hmShows"></div></div></div>'});
 let working=false;
 async function go(f){if(working)return;working=true;W.box.classList.add('hmBusy');W.say('One moment…');try{await K.ready();await studioMovies.box.close();await f();W.say('');if(W.box.open)W.close()}catch(e){if(e)W.say(e.message,true)}finally{working=false;W.box.classList.remove('hmBusy')}}
@@ -26,7 +26,7 @@ async function recent(){const host=$('hmRecent');try{const list=[...(await studi
 $('hmKeep').onchange=e=>{try{localStorage.setItem(key,e.target.checked?'on':'off')}catch{}};
 W.hooks.open=()=>{$('hmKeep').checked=kept();recent()};
 // Opens by itself, except for a link to a model, on small screens and when a script drives the page.
-function arrive(){if(navigator.webdriver||!kept()||innerWidth<=950||/^#m1=/.test(location.hash)||/[?&](example|view|find)=/.test(location.search))return;W.open()}
+function arrive(){if(navigator.webdriver||!kept()||innerWidth<=950||/^#m1=/.test(location.hash)||/[?&](example|view|find|open)=/.test(location.search))return;W.open()}
 return {open:W.open,arrive,shows,go,box:W.box};
 })();
 window.studioHome=studioHome;

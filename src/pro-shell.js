@@ -20,7 +20,7 @@ const lab=op=>()=>window.openTransformLab(op);
 const aside=one('#workspace>aside');
 const treePane=()=>{root.classList.toggle('pro-no-left');redraw()},treeShown=()=>!root.classList.contains('pro-no-left');
 const settingsPane=()=>shell.parameters(!shell.docked()),settingsShown=()=>shell.docked();
-const part=(i,id,title,ic)=>()=>openTool(i,()=>by(id)?.closest('details'),title,ic||{labFaultList:'fault',rdBody:'body',geoMode:'inspired',anisoPanel:'earth',ghost:'wave',multiples:'flow',noise:'trace'}[id]);
+const part=(i,id,title,ic)=>()=>openTool(i,()=>by(id)?.closest('details'),title,ic||{labFaultList:'fault',rdBody:'body',geoMode:'inspired',anisoPanel:'earth',ghost:'wave',multiples:'multiple',noise:'trace'}[id]);
 const dark=()=>{const t=by('bTheme');t.value=root.dataset.theme==='dark'?'studio-light':'graphite-pro';t.dispatchEvent(new Event('change',{bubbles:true}));redraw()};
 const importGrid=()=>openTool(1,()=>{by('earthGridTab').click();return by('rdImport').closest('details')},'Import grid','importing');
 @@SEIS_INCLUDE:src/pro-desk-menus.js@@
@@ -120,8 +120,8 @@ function branch(){
  return [{name:'Earth',icon:'earth',run:goTo('earth'),info:c?(c.importGrid?'Grid':c.regional?'Regional':''):'',kids:c?.importGrid?.rocks?contents(c.importGrid):[{name:'Layers',icon:'inspired',run:page(1),info:c&&!why(c)?'Vp, m/s':'',list:true},
    {name:'Geological events',icon:'geology',run:press('geologyOpen'),info:String(events.length||''),kids:events.map((a,i)=>({name:(i+1)+'. '+(a.name||geologyHistory.types[a.type]?.name||a.type),icon:'geology',run:()=>studioGeology.open(i)}))},
    {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),info:String(c?.customFaults?.length||''),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),info:String(c?.customBodies?.length||''),kids:named2(c?.customBodies,'Body')}]},
-  {name:'Survey',icon:'survey',run:goTo('survey'),info:c?c.nx+' × '+c.ny:'',kids:[{name:'Survey designer',icon:'designer',run:designer},{name:'Field survey',icon:'designer',run:()=>studioFieldSurvey.open()}]},
-  {name:'Waves',icon:'method',run:goTo('waves'),kids:[{name:'Wavelet',icon:'wavelet',run:press('waveSetupOpen'),info:c?.freq?c.freq+' Hz':''},{name:'Shots, 2D and 3D',icon:'seismic',run:()=>studioWaves.open()},{name:'Prestack line',icon:'prestack',run:()=>studioPrestackLine.open()},{name:'Reservoir, 4D',icon:'time',run:()=>studioReservoirWindow.open()}]},
+  {name:'Survey',icon:'survey',run:goTo('survey'),info:c?c.nx+' × '+c.ny:'',kids:[{name:'Survey designer',icon:'designer',run:designer},{name:'Field survey',icon:'vessel',run:()=>studioFieldSurvey.open()}]},
+  {name:'Waves',icon:'method',run:goTo('waves'),kids:[{name:'Wavelet',icon:'wavelet',run:()=>openTool(2,null,'Wavelet'),info:c?.freq?c.freq+' Hz':''},{name:'Shots, 2D and 3D',icon:'seismic',run:()=>studioWaves.open()},{name:'Prestack line',icon:'gather',run:()=>studioPrestackLine.open()},{name:'Reservoir, 4D',icon:'time',run:()=>studioReservoirWindow.open()}]},
   {name:'Noise',icon:'trace',run:goTo('noise'),info:noises.length?noises.length+' on':'none',kids:[{name:'In the shots',icon:'wiggle',info:window.studioPrestackLine?.noisy||window.studioWaveLab?.noisy?'on':'',run:()=>studioNoiseLab.open()},...noises.map(([id,name])=>({name,icon:'trace',info:amount(id)+'%',run:()=>{goTo('noise')();by(id).scrollIntoView({block:'center'});by(id).focus()}}))]},
   {name:'Image',icon:'mig',run:goTo('image'),kids:[{name:'Processing workflow',icon:'flow',run:page(6)},{name:'Transform lab',icon:'display',run:lab()}]},
   ...(window.studioResults?resultTree():[]),

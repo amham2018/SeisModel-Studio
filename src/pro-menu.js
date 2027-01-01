@@ -35,7 +35,7 @@ function viewSettings(cv){
 }
 // at: position on the section, {x, y} in bins, z in m on a depth section or the model, s the sample on the seismic.
 function openMenu(e,at){
- e.preventDefault();const c=D?.c;menuItems=[['View settings','display',()=>viewSettings(e.target)]];if(e.target===seismic)menuItems.push(['Send this section to…','flow',()=>studioSend.shown()]);menuHead.textContent='Section';
+ e.preventDefault();const c=D?.c;menuItems=[['View settings','display',()=>viewSettings(e.target)]];if(e.target===seismic)menuItems.push(['Send this section to…','toimage',()=>studioSend.shown()]);menuHead.textContent='Section';
  if(at&&c){
   const {x,y,z,j,cross}=at,m=Math.round(x*c.dx),unit=c.domain==='Depth'?'m':'ms',pos=j===undefined?null:j*verticalStep(c);
   menuHead.textContent=(cross?'Inline '+(c.il+y*c.step):'Crossline '+(c.xl+x*c.step))+', '+(pos===null?Math.round(z)+' m':studioShort(pos)+' '+unit);

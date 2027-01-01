@@ -7,7 +7,7 @@ const views=new Map(),css=n=>getComputedStyle(n);
 // Windows that draw the seismic themselves start with the panel closed. The others start with it open.
 const windows={waveSetup:1,methodSetup:1,geologyBuilder:1,fxLab:1,traceInspector:1,surveyDesigner:1,tuneDialog:1,transformLab:0,waveLab:0,waveVolume:0,scienceLab:0,modelLab:0,wellTie:0,quality:0,qStudy:0,runComparison:0,geoQC:0,regionalMapDialog:0,volumeView:0};
 // Settings that a window has not applied yet. They are modelled on the displayed line only.
-const drafts=new Set(['waveSetup','geologyBuilder','methodSetup']),quick=c=>c.modelMethod==='convolution';
+const drafts=new Set(['waveSetup','geologyBuilder','methodSetup','fxLab']),quick=c=>c.modelMethod==='convolution';
 
 function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  const bar=w.querySelector(':scope>.pro-win'),tools=bar.querySelector('.pro-win-tools'),pane=make('div',{className:'pro-preview',hidden:true}),state={x:0,y:0,zx:1,zy:1};
@@ -66,7 +66,7 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
  // The section itself was being modelled, which ends a preview. It starts again afterwards.
  const again=e=>{if(e&&e.message!==engineCancelled&&!busy)return false;draft=null;queue();later();return true};
  async function modelDraft(){
-  const id=++run,p=line();if(!p||!active())return;let c;try{c=config(true);effectsConfig(c);waveValidate(c);if(quick(c)||engineNames[c.modelMethod]){if(c.regional&&D.c.regional){c.maxDepth=D.c.maxDepth;c.regional.qc=D.c.regional.qc;if(c.domain!=='Depth')c.ns=regionalTimeSamples(c)}else c.maxDepth=await modelBottomAsync(c,liveRevision);if(id!==run||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;validate(c)}}catch(e){if(id===run){draft=w.id==='methodSetup'?{error:e.message}:null;queue()}return}
+  const id=++run,p=line();if(!p||!active())return;if(w.studioDraft)return correct(id,p);let c;try{c=config(true);effectsConfig(c);waveValidate(c);if(quick(c)||engineNames[c.modelMethod]){if(c.regional&&D.c.regional){c.maxDepth=D.c.maxDepth;c.regional.qc=D.c.regional.qc;if(c.domain!=='Depth')c.ns=regionalTimeSamples(c)}else c.maxDepth=await modelBottomAsync(c,liveRevision);if(id!==run||c.maxDepth===null)return;if(c.domain==='Depth')c.ns=Math.round(c.maxDepth/c.dz)+1;validate(c)}}catch(e){if(id===run){draft=w.id==='methodSetup'?{error:e.message}:null;queue()}return}
   // The forward engines model the displayed inline, when that takes a few seconds at most.
   if(engineNames[c.modelMethod]&&!p.cross&&c.nx===p.c.nx&&c.ny===p.c.ny)try{
    if(['Modelled','Loaded'].includes(c.psfKernel))c.psfKernel='Band-limited';Object.assign(c,{engineBackend:'CPU',engineDims:'Each inline'});const plan=forwardEngines.enginePlan(c,undefined,cpuCount()),seconds=plan.seconds/(c.ny||1);
@@ -83,12 +83,21 @@ function attach(w,{on=windows[w.id]!==0,name=()=>w.id,share=0}={}){
   }catch(e){if(id!==run||again(e))return;draft={error:e.message}}
   queue();
  }
+ // A correction that is not applied yet runs on the traces of the displayed line alone. Apply runs it on the whole volume.
+ async function correct(id,p){
+  try{const q=w.studioDraft(p.c),key=q.key+[p.at,p.cross,p.w,p.h].join();if(draft?.key===key&&draft.arr===p.arr)return;
+   draft={...(draft?.a?draft:{}),busy:true};queue();const a=new Float32Array(p.w*p.h),one=new Float32Array(p.h);let t=performance.now();
+   for(let i=0;i<p.w;i++){for(let j=0;j<p.h;j++)one[j]=p.get(i,j);a.set(q.trace(one.slice(),p.cross?p.at:i,p.cross?i:p.at),i*p.h);if(performance.now()-t>24){await new Promise(r=>setTimeout(r));if(id!==run||!active())return;t=performance.now()}}
+   draft={a,c:p.c,w:p.w,h:p.h,at:p.at,cross:p.cross,peak:p.peak,vp:p.vp,key,arr:p.arr}
+  }catch(e){if(id===run)draft={error:e.message}}
+  queue();
+ }
  for(const type of ['input','change','click'])w.addEventListener(type,later);
 
  // A new processed result is shown as soon as it exists. The choice stays available.
  let had=null;const offer=()=>{const r=processed()||null;from.hidden=!r;if(r!==had){had=r;from.value=r?'processed':'original'}};
  from.onchange=()=>queue();const queue=()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;if(active()){offer();paint()}})}};
- function current(){const p=line();if(!p)return null;if(held&&same(first,p))return {...p,get:(i,j)=>first.a[i*p.h+j],label:'Before'};if(draft?.a&&draft.at===p.at&&draft.cross===p.cross){const d=draft;return {...p,c:d.c,h:d.h,get:(i,j)=>d.a[i*d.h+j],vp:d.vp,peak:d.peak,y:j=>j*verticalStep(d.c),label:'Preview of these settings'}}return {...p,label:''}}
+ function current(){const p=line();if(!p)return null;if(held&&same(first,p))return {...p,get:(i,j)=>first.a[i*p.h+j],label:'Before'};if(draft?.a&&draft.at===p.at&&draft.cross===p.cross){const d=draft;return {...p,c:d.c,h:d.h,get:(i,j)=>d.a[i*d.h+j],vp:d.vp,peak:d.peak,y:j=>j*verticalStep(d.c),label:w.studioDraft?'Corrected here. Apply runs it on the whole '+(D.c.ny>1?'volume.':'line.'):'Preview of these settings'}}return {...p,label:''}}
  function paint(){
   const p=current();title.textContent=p?p.plane:'No seismic yet';before.disabled=!p||!same(first,line())||first.arr===line().arr&&!draft?.a;
   note.textContent=!p?'Press Generate to model the section.':draft?.busy?'Updating…':busy||liveDirty&&canLiveUpdate()?'Updating…':draft?.error||(draft?.blocked?draft.text||'This method previews after Apply.':p.label||(liveDirty?'Press Generate to update.':['methodSetup','fxLab','surveyDesigner','tuneDialog'].includes(w.id)?'Updates after Apply.':''));

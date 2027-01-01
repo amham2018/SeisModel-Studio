@@ -1,4 +1,4 @@
-# SeisModel Studio 16.7.0
+# SeisModel Studio 16.8.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -186,6 +186,22 @@ A geologist sees beds of centimetres, seismic sees tens of metres. **Waves → O
 - **Generate the model with it** takes the chosen frequency back to the model. The images are kept under **Saved data**.
 - A model on a grid holds nothing finer than its cells. The window says from which frequency on you see cells instead of rock.
 - This is the best case: perfect migration with the true velocity, no noise, no multiples, and plane waves straight down. A real survey shows less.
+
+### Which physics matters
+
+Shear waves, density, anisotropy, absorption and the free surface each make modelling slower. **Waves → Which physics matters** tells which of them the echo of your target needs.
+
+![Change of the echo when one kind of physics is left out, and the shot with everything](v10/physics-rank.png)
+
+- It shoots the model once with everything and once without each kind, on the same grid with the same time step. So every difference comes from the physics alone.
+- The bars give the size of the difference in a window around the echo, with the shift in time and the change of strength. Below 10 % you can leave that kind out. Click a bar to see what it adds to the record.
+- The window follows the curve of the echo in the middle column. Other waves that cross it, such as ground roll, count too.
+- Anisotropy has a vertical axis. When the model has none, typical values of layered rock can stand in: epsilon .10 and delta .04 in soft rock, falling to zero at 4,500 m/s.
+- Absorption comes from the rock, as in **What the rock above takes**. It is exact at the peak frequency and weaker far from it.
+- Very slow shear waves need a very fine grid. Rock below **Slowest shear wave kept** is raised to that speed, so ground roll in soft soil comes out too fast.
+- It works in two dimensions, so waves from beside the line are not in it.
+
+In the assistant: *Which physics does the target need?*
 
 ### What the rock above takes
 
@@ -856,6 +872,8 @@ Seabed and base of sediment are published grids. The units between them are a si
 [Explore SEG-Y volumes and screenshots](v7/README.md). Open **Results → SEG-Y tools** and choose **SEG-Y → Example survey → Open 3D volume** to try the built-in faulted survey.
 
 **[Download for Windows](https://github.com/amham2018/SeisModel-Studio/releases/latest)**: one portable `.exe`, works offline. See [details and security](../desktop/README.md).
+
+**As a desktop app.** In Edge or Chrome open the site and press **Install** in the top bar, or choose **Help → Install and work offline**. The program gets its own window, an icon in the Start menu and a list of shortcuts when you right-click the icon: *Shoot the model*, *Ready earths*, *My projects* and *Saved data*. It starts without internet, and a double click on a `.seismodel`, `.sgy`, `.segy` or `.las` file opens it. The same window checks what this computer offers: graphics card, room for data and the stored copy. Firefox cannot install web apps as programs. Newer versions on Windows can put the page on the taskbar.
 
 [Online edition](https://amham2018.github.io/SeisModel-Studio/online.html) loads grid families as required over HTTPS. [Standalone edition](https://amham2018.github.io/SeisModel-Studio/) embeds the reference data. Save index.html locally for offline use.
 

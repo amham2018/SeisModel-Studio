@@ -100,3 +100,17 @@ html[data-theme] #workspace article .pro-strip,html[data-theme] #workspace artic
 #proTree u{width:16px;flex:none}
 #regionalEmpty{display:none!important}
 #dkMenu h4{margin:2px 0 4px!important;padding:3px 8px!important;font:650 11.5px var(--font)!important;color:var(--accent)!important;white-space:nowrap!important}
+
+/* Method and Wavelet, two parts of one page */
+#step2[data-view=method] .wv-pulse,#step2[data-view=pulse]>.grid>:not(.wv-pulse),#step2[data-view=pulse]>.intro{display:none!important}
+
+/* One effect, one line: name, slider, value, more settings */
+#workspace>aside .slider-group .effect-slider{grid-template-columns:minmax(0,1.9fr) minmax(52px,1fr) 42px 22px!important;grid-template-rows:auto!important;column-gap:6px!important;min-height:26px;padding:1px 0!important}
+#workspace>aside .slider-group .effect-slider>label{grid-column:1!important;grid-row:1!important;font-size:.8rem!important}
+#workspace>aside .slider-group .effect-slider>input[type=range]{grid-column:2!important;grid-row:1!important}
+#workspace>aside .slider-group .effect-slider>output{grid-column:3!important;grid-row:1!important;width:46px!important}
+#workspace>aside .slider-group .effect-slider>.tuneRow{grid-column:4;grid-row:1;all:unset;box-sizing:border-box;grid-area:1/4;width:24px;height:22px;text-align:center;font:700 14px/16px var(--font);color:var(--muted);border-radius:4px;cursor:pointer}
+#workspace>aside .effect-slider>.tuneRow:hover{background:var(--ws-hover,var(--seg));color:var(--text)}
+#workspace>aside .effect-slider>.tuneRow[data-edited=true]{color:var(--accent)}
+#workspace>aside .effect-slider>.tuneRow:focus-visible{outline:2px solid var(--accent)}
+#workspace>aside .st-bypass{display:block!important;margin:2px 0 6px auto!important;padding:2px 8px!important;min-height:0!important;font-size:.76rem!important}

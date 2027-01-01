@@ -4,7 +4,7 @@ const setupChanged=n=>{for(const e of ['input','change'])n.dispatchEvent(new Eve
 function setupWindow(id,{borrow=[],paint,check,reset}){
  const box=$(id),error=box.querySelector('.setupError');let before=[],marks=[],applied=false,waiting=0;
  const fields=()=>[...box.querySelectorAll('input[id]:not([type=file]),select[id]')].filter(n=>ids.includes(n.id)||n.dataset.mirror);
- const wrong=()=>fields().find(n=>n.getClientRects().length&&!n.disabled&&n.type==='number'&&(!n.value||!n.checkValidity())),reason=()=>{const n=wrong();if(n)return 'Check '+(n.labels[0]?.firstChild.textContent||n.id)+': '+n.min+' to '+n.max+'.';try{check();return '';}catch(e){return e.message;}};
+ const wrong=()=>fields().find(n=>n.getClientRects().length&&!n.disabled&&n.type==='number'&&(!n.value||(({valid:v,rangeUnderflow:a,rangeOverflow:b,badInput:c})=>!v&&(a||b||c))(n.validity))),reason=()=>{const n=wrong();if(n)return 'Check '+(n.labels[0]?.firstChild.textContent||n.id)+': '+(n.min===''?'up to '+n.max:n.max===''?'at least '+n.min:n.min+' to '+n.max)+'.';try{check();return '';}catch(e){return e.message;}};
  const refresh=()=>{cancelAnimationFrame(waiting);waiting=requestAnimationFrame(()=>{if(!box.open)return;const text=reason();error.textContent=text;paint(text);});};
  // The page listens at document level for live updates. While the window is open it must not hear them.
  for(const type of ['input','change'])box.addEventListener(type,e=>{if(box.open){e.stopPropagation();refresh();}});

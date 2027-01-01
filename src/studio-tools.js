@@ -58,7 +58,7 @@ for(const panel of effects.querySelectorAll(':scope > :is(details,h4)')){
     const strength=new Set(('qFactor freqDecay divergence gainDecay ghost receiverGhost multiples internalMultiples converted waterMultiple psfSigma smiles swings noise burstNoise spikeNoise coloredNoise linearNoise surfaceNoise blendNoise stripeNoise bandNoise swellNoise humNoise groundRoll interferenceNoise scatterNoise machineNoise staticJitter gainJitter deadTraces polarityFlip clipLevel dcBias latSmooth latPatch latStripe latTrend surfAmpComp latOracle rdQVar rdWaveVar rdPhase rdFoot rdMissingIL rdMissingXL rdLowNoise rdShift rdIllum rdPolarity geoFaultShadow geoSaltShadow geoPhaseVar geoAlias geoLineMistie geoMigNoise geoEdgeDiff').split(' '));
     const sliders=controls.filter(c=>strength.has(c.id));
     if(!sliders.length)continue;
-    const toggle=button('Bypass group',()=>{
+    const toggle=button('Mute all',()=>{
         const previous=group.restore;
         group.restore=previous?null:sliders.map(c=>c.value);
         sliders.forEach((c,i)=>{c.value=previous?previous[i]:'0';});
@@ -83,7 +83,7 @@ function filterEffects(){
         if(toggle){
             const enabled=sliders.some(c=>Number(c.value)!==0);
             if(enabled)group.restore=null;
-            toggle.textContent=group.restore?'Restore strengths':'Bypass group';
+            toggle.textContent=group.restore?'Bring back':'Mute all';
             toggle.setAttribute('aria-pressed',String(!!group.restore));
             toggle.disabled=!enabled&&!group.restore;
         }

@@ -1,5 +1,15 @@
 # Changelog
 
+## v16.8.0 — Desktop app, cleaner panels and which physics matters
+
+- **Desktop app:** an **Install** button in the top bar of Edge and Chrome, also from the short address, with its own icon, a list of shortcuts, a start without internet and a check of this computer.
+- **Ormsby and other wavelets** draw at once. Their own default values were refused before.
+- **Method and Wavelet** are two separate tabs of one panel. The large wavelet window opens from its button.
+- **Noise is tidier:** one line for each kind, with more settings behind the … on its own row.
+- **Corrections** show on the displayed section while you change them. Apply runs them on the whole volume.
+- New: **Which physics matters** shoots a model with and without shear waves, density, anisotropy, absorption and the free surface, and tells which ones a target needs.
+- New icons: tools beside each other no longer share one.
+
 ## v16.7.0 — Flood basalts and a coal basin
 
 - Two new detailed earths, 29 in all: **Flood basalts over a rift**, with some thirty lava flows, feeder dykes, sills and tilted blocks below, and a **Coal basin with old workings**, with seams, old rivers, small faults and mined panels.
