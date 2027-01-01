@@ -1,5 +1,10 @@
 # Changelog
 
+## v16.9.1 — Cancel and the Windows program
+
+- **Cancel** in the wavelet, method and geology windows no longer undoes a change made right after it on a slow computer.
+- The Windows program no longer tries to store itself for offline use. It never needs the internet.
+
 ## v16.9.0 — Born modeling in the workspace
 
 - **Born modeling** now looks and works like every other window: its own tab, light and dark colours, palette and gain by right click, feet or metres, and help in the manual.

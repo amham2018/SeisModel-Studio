@@ -10,19 +10,19 @@ function setupWindow(id,{borrow=[],paint,check,reset}){
  for(const type of ['input','change'])box.addEventListener(type,e=>{if(box.open){e.stopPropagation();refresh();}});
  const open=()=>{
   marks=borrow.flatMap(([find,to])=>find().map(n=>{const mark=document.createComment('setup');n.before(mark);$(to).append(n);return [n,mark];}));
-  before=fields().map(n=>[n,n.value]);applied=false;error.textContent='';box.showModal();box.querySelector('.setupMain>div').scrollTop=0;refresh();
+  before=fields().map(n=>[n,n.value]);applied=undone=false;error.textContent='';box.showModal();box.querySelector('.setupMain>div').scrollTop=0;refresh();
  };
  // Escape: finish the active edit here, or its change event would reach the page after closing.
  box.addEventListener('cancel',()=>document.activeElement?.blur());box.addEventListener('keydown',e=>e.stopPropagation());
- const restore=()=>{const changed=before.filter(([n,v])=>n.value!==v);for(const [n,v] of changed)n.value=v;if(changed.some(([n])=>n.id==='modelMethod'))$('modelMethod').dispatchEvent(new Event('change'))};
+ let undone=false;const restore=()=>{const changed=before.filter(([n,v])=>n.value!==v);for(const [n,v] of changed)n.value=v;if(changed.some(([n])=>n.id==='modelMethod'))$('modelMethod').dispatchEvent(new Event('change'))};
  box.addEventListener('close',()=>{
-  const changed=applied?before.filter(([n,v])=>n.value!==v):[];if(!applied)restore();
+  const changed=applied?before.filter(([n,v])=>n.value!==v):[];if(!applied&&!undone)restore();
   for(const [n,mark] of marks)mark.replaceWith(n);marks=[];updateDomain();updateWave();engineUI();setupChips();
   if(applied)for(const [n] of changed)setupChanged(n);
  });
  box.querySelector('form').addEventListener('submit',e=>{e.preventDefault();const text=reason();if(text){error.textContent=text;wrong()?.focus();return;}applied=true;box.close();});
- // The close event comes a moment later. Nothing may read cancelled values until then.
- box.querySelector('.setupCancel').onclick=()=>{restore();box.close()};
+ // The close event comes a moment later. Nothing may read cancelled values until then, and what is set in between stays.
+ box.querySelector('.setupCancel').onclick=()=>{restore();undone=true;box.close()};
  box.querySelector('.setupReset').onclick=()=>{reset(fields());refresh();};
  return {open,refresh};
 }

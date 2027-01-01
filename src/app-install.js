@@ -1,7 +1,7 @@
 /* The online edition as a program of its own: a window and an icon through the browser, and the last version kept for work without internet. */
 const studioInstall=(()=>{
 'use strict';
-const K=studioKit,F=K.field,here=/\/(?:online\.html|index\.html)?$/.test(location.pathname)&&(location.protocol==='https:'||location.hostname==='localhost'&&location.search.includes('offline')),alone=()=>matchMedia('(display-mode: standalone)').matches;let ask=null,ready=false;
+const K=studioKit,F=K.field,here=/\/(?:online\.html|index\.html)?$/.test(location.pathname)&&(location.protocol==='https:'&&!location.hostname.endsWith('.invalid')||location.hostname==='localhost'&&location.search.includes('offline')),alone=()=>matchMedia('(display-mode: standalone)').matches;let ask=null,ready=false;
 const W=K.dialog({id:'installWindow',title:'Install and work offline',main:'<div class="inPage"><img src="'+(document.querySelector('link[rel=icon]')?.href||'')+'" alt="" width="84" height="84"><h3 id="inHead"></h3><p id="inText"></p>'+F.button('inGo','Install',{main:true})+'<dl><dt>Without internet</dt><dd id="inOffline"></dd><dt>Your work</dt><dd>Projects stay in this browser and in the files that you save. Your models are not sent anywhere.</dd><dt>Updates</dt><dd>With internet, the newest version opens by itself.</dd></dl><h4>Check of this computer</h4><dl id="inCheck"></dl></div>'});
 // Everything a program of its own needs, looked up now and not assumed
 async function check(){
