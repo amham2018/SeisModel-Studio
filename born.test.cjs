@@ -23,3 +23,17 @@ const rows=S.run(small,job);
 assert.equal(rows.length,3);assert(rows.every(r=>r.data.some(x=>x!==0)&&r.data.every(Number.isFinite)));
 assert.throws(()=>S.run(small,{...o,del:.3}));
 assert.deepEqual(S.run(grid,{...o,eps:0,del:0,dip:0}),S.run(grid,{...o,mode:'ISO'}));
+// Test convergence and independently reproduce the displayed residual.
+for(const [mode,wave,velocity] of [['ISO','Ricker',100],['VTI','Ormsby',95],['TTI','Image',105]]){
+ const config={...o,mode,wave,velocity,method:'LSRTM',iterations:2,time:.32,dt:4};
+ const obs=S.run(grid,config),saved=obs[0].data.slice();
+ const fit=S.migrate(grid,config,obs);
+ assert.deepEqual(saved,obs[0].data);
+ assert.deepEqual(fit.first,S.run(grid,config,obs));
+ const predicted=S.run({...grid,m:fit.image,signature:grid.m},config,null,()=>{},true);
+ const difference=saved.map((v,i)=>v-predicted[0].data[i]);
+ const rel=Math.sqrt(dot(difference,difference)/dot(saved,saved));
+ console.log(mode,wave,velocity,fit.history,rel);
+ assert(fit.history[2]<fit.history[1]&&fit.history[1]<1);
+ assert(Math.abs(rel-fit.history[2])<.0001);
+}

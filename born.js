@@ -71,7 +71,7 @@ function solver(){
   }
   return rows;
  }
- function run(g,o,records,notify=()=>{}){
+ function run(g,o,records,notify=()=>{},predict=false){
   const {nx,nz,h,v,m,bed}=g,back=!!records,rows=geometry(g,o);
   if(o.wave!=='Image'&&o.f*o.dt>=400)throw Error('Reduce the output interval or F3.');
   if(o.wave!=='Image'&&o.f*h>Math.min(...v)/3)throw Error('F3 is too high for this grid. Reduce F3.');
@@ -81,9 +81,9 @@ function solver(){
    sx=Math.sin(angle)*Math.cos(o.azi*Math.PI/180),sz=Math.cos(angle),xx=sx*sx,zz=sz*sz,xz=.5*sx*sz;
   const pad=16,mirror=o.field==='Downgoing',top=pad+(mirror?Math.max(...bed):0),
    H=nz+top+pad,W=nx+2*pad,N=H*W,idx=(x,z)=>(x+pad)*H+top+z,
-   scale=back?o.velocity/100:1,vmax=Math.max(...v,1500)*scale,
+   scale=(back||predict)?o.velocity/100:1,vmax=Math.max(...v,1500)*scale,
    stride=Math.max(1,Math.ceil(o.dt*.001*vmax*Math.sqrt(a)/(h*.38))),dt=.001*o.dt/stride,
-   ns=Math.floor(o.time*1000/o.dt)+1,{w,n}=wave(o,dt,g),steps=n+(ns-1)*stride+1;
+   ns=Math.floor(o.time*1000/o.dt)+1,{w,n}=wave(o,dt,g.signature?{...g,m:g.signature}:g),steps=n+(ns-1)*stride+1;
   if(steps>24000||N*steps*rows.length>3e9||N>250000)throw Error('Reduce duration or node count for this browser run.');
   const damp=F(N),c=F(N),A=F(N),B=F(N),X=F(N),Z=F(N),M=F(N);
   for(let x=0;x<W;x++)for(let z=0;z<H;z++){
@@ -163,13 +163,52 @@ function solver(){
   if(back&&image.some(x=>!Number.isFinite(x)))throw Error('Unstable image.');
   return back?image:out;
  }
- return {grid,run,geometry,wave};
+  // CGLS on the discrete Born pair. Only the scattering weights vary.
+ // Keep the source (including an image-derived wavelet) fixed for all passes.
+ const dot=(x,y)=>{let r=0;for(let i=0;i<x.length;i++)r+=x[i]*y[i];return r};
+ const power=r=>r.reduce((s,t)=>s+dot(t.data,t.data),0);
+ function migrate(g,o,data,notify=()=>{}){
+  const it=o.method==='LSRTM'?o.iterations:0;
+  if(!Number.isInteger(it)||it<0||it>12)throw Error('Use 1 to 12 iterations.');
+  const energy=power(data);
+  if(!energy)throw Error('No energy in these gathers. Increase trace length or change the selection.');
+  const pass=(k,label)=>p=>notify((k+p)/Math.max(1,2*it),label);
+  const first=run(g,o,data,pass(0,'Adjoint imaging'));
+  if(!it)return {image:first};
+  const x=F(first.length),p=first.slice(),residual=data.map(r=>({...r,data:r.data.slice()}));
+  let gamma=dot(p,p);
+  const history=[1];
+  for(let j=0;j<it&&gamma>0;j++){
+   const name='LSRTM '+(j+1)+' / '+it;
+   const q=run({...g,m:p,signature:g.m},o,null,pass(2*j+1,name+' · predicting gathers'),true);
+   const denominator=power(q);
+   if(!(denominator>0))break;
+   const alpha=gamma/denominator;
+   for(let i=0;i<x.length;i++)x[i]+=alpha*p[i];
+   residual.forEach((r,k)=>{
+    const a=r.data,b=q[k].data;
+    for(let i=0;i<a.length;i++)a[i]-=alpha*b[i];
+   });
+   const misfit=Math.sqrt(power(residual)/energy);
+   if(!Number.isFinite(misfit)||misfit>history.at(-1)+1e-5)throw Error('Solver lost precision. Reduce the iteration count.');
+   history.push(misfit);
+   if(j+1===it||misfit<1e-5)break;
+   const gradient=run(g,o,residual,pass(2*j+2,name+' · migrating residual'));
+   const next=dot(gradient,gradient),beta=next/gamma;
+   for(let i=0;i<x.length;i++)p[i]=gradient[i]+beta*p[i];
+   gamma=next;
+  }
+  if(history.length===1)throw Error('No recoverable energy in this model.');
+  return {image:x,first,residual,history};
+ }
+ return {grid,run,geometry,wave,migrate};
+
 }
-function segy(rows,o,g){
+function segy(rows,o,g,residual=false){
  const ns=rows[0].ns,len=240+4*ns,total=rows.reduce((n,r)=>n+r.sx.length,0);
  const buf=new ArrayBuffer(3600+len*total),view=new DataView(buf),u=new Uint8Array(buf);
  u.fill(32,0,3200);
- ['SEISMODEL STUDIO / 2D ACOUSTIC BORN '+o.mode+' / '+o.field,
+ [(residual?'LSRTM RESIDUAL / ':'SEISMODEL STUDIO / ')+'2D ACOUSTIC BORN '+o.mode+' / '+o.field,
   'FIELD RECORD = NODE. OFFSET = SX - RX. LOCAL METRES. RELATIVE AMPLITUDE.',
   'X GRID '+g.h.toFixed(3)+' M. SOURCE WAVELET '+o.wave+(o.wave==='Image'?'':' F3 '+o.f+' HZ'),
   'Y IS ZERO IN LINE COORDINATES. ELEVATIONS POSITIVE UP.'].forEach((s,i)=>u.set(new TextEncoder().encode('C0'+(i+1)+' '+s),80*i));
@@ -188,7 +227,7 @@ function segy(rows,o,g){
 }
 if(typeof window==='undefined'){module.exports={solver,segy};return}
 const S=solver();
-let dialog,root,g,raw,rows,image,worker,opt,stage=0,mask=null,version=0;
+let dialog,root,g,raw,rows,image,fit,worker,opt,stage=0,mask=null,version=0;
 const el=id=>root.getElementById(id),say=t=>el('status').textContent=t;
 const fields=[
  ['mode','Propagation',['ISO','VTI','TTI']],['eps','Epsilon',.12,0,.45,.01],['del','Delta',.06,0,.45,.01],
@@ -198,20 +237,23 @@ const fields=[
  ['offset','Max offset (m)',3000,1,100000,1],['source','Source depth (m)',10,0,1000,1],
  ['wave','Wavelet',['Ricker','Ormsby','Klauder','Image']],['sweep','Sweep (s)',.5,.1,5,.1],
  ['f','F3 (Hz)',10,.1,100,.1],['dt','Output (ms)',4,1,16,1],['time','Length (s)',2,.1,20,.1],
+ ['method','Imaging',['Adjoint','LSRTM']],['iterations','Iterations',3,1,12,1],
  ['velocity','Migration Vp (%)',100,60,140,1]];
 function init(){
  const host=document.createElement('div');document.body.append(host);root=host.attachShadow({mode:'open'});
  root.innerHTML=`<style>
  *{box-sizing:border-box}dialog{width:min(1310px,97vw);max-width:98vw;max-height:96dvh;background:#f3f6f4;color:#17332b;border:1px solid #c5d6d0;border-radius:14px;padding:0;font:15px/1.4 system-ui,sans-serif;color-scheme:light}dialog::backdrop{background:#071916a8}
  header,nav,footer,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,footer{padding:13px 20px;background:white}header{border-bottom:1px solid #d0dcd7}strong{font-size:21px}small,#status{color:#45655b;font-size:13px}.grow{flex:1}nav{padding:12px 16px 0}nav button{flex:1}button,input,select{font:inherit;border-radius:6px;border:1px solid #bfd0c9;color:inherit;background:white;padding:6px 9px;min-width:0}button{cursor:pointer;font-weight:600}button:hover,button.on{background:#def4e9;color:#075b35;border-color:#5aaa83}button.primary{background:#075b35;color:#fff;padding:9px 15px}button:disabled{cursor:default;opacity:.44}
- main{padding:12px 16px;display:grid;grid-template-columns:290px 1fr;gap:14px}aside,article{background:#fff;border:1px solid #d2dfd8;border-radius:9px;padding:14px;min-width:0}aside{display:flex;flex-direction:column;gap:6px}label{display:grid;align-items:center;grid-template-columns:1fr 120px;font-size:14px}label input,label select{padding:5px;width:100%}canvas{width:100%;display:block;touch-action:none;background:#fbfcfc;max-height:40vh}h4{margin:8px 0;font-size:15px}p{margin:7px 0;font-size:13px;color:#48655c}#plots{display:grid;gap:6px}progress{accent-color:#075b35;width:110px}[hidden]{display:none!important}details{font-size:13px;margin-top:8px}summary{cursor:pointer}
+ main{padding:12px 16px;display:grid;grid-template-columns:290px 1fr;gap:14px}aside,article{background:#fff;border:1px solid #d2dfd8;border-radius:9px;padding:14px;min-width:0}aside{display:flex;flex-direction:column;gap:6px}label{display:grid;align-items:center;grid-template-columns:1fr 120px;font-size:14px}label input,label select{padding:5px;width:100%}canvas{width:100%;display:block;touch-action:none;background:#fbfcfc;max-height:40vh}h4{margin:8px 0;font-size:15px}p{margin:7px 0;font-size:13px;color:#48655c}#plots{display:grid;gap:6px}progress{accent-color:#075b35;width:110px}[hidden]{display:none!important}#metrics{background:#ecf6f0;padding:10px 14px;border-left:3px solid #087845;border-radius:5px;font-size:14px}#metrics b{display:block;margin-bottom:5px}#metrics div{display:flex;align-items:center;gap:10px;font-size:13px;font-variant-numeric:tabular-nums}#metrics span{width:74px}#metrics i{height:6px;background:#147951;border-radius:3px}footer{position:sticky;bottom:0;border-top:1px solid #dde9e3}
+ details{font-size:13px;margin-top:8px}summary{cursor:pointer}
  @media(max-width:760px){main{grid-template-columns:1fr}article{grid-row:1}nav button{font-size:12px}strong{font-size:18px}label{grid-template-columns:1fr 45%}}
- </style><dialog aria-label="Born modeling"><header><strong>Born modeling</strong><small class="grow">2D acoustic · active inline</small><button id="reload">Reload line</button><button id="close">Close</button></header>
+ </style><dialog aria-label="Born modeling"><header><strong>Born modeling</strong><small class="grow">2D acoustic · active inline · LSRTM</small><button id="reload">Reload line</button><button id="close">Close</button></header>
  <nav>${['Select image','Demigrate','Remigrate','Compare images'].map((s,i)=>'<button id="tab'+i+'">'+(i+1)+' &nbsp; '+s+'</button>').join('')}</nav>
  <main><aside id="settings">${fields.map(([k,l,v,min,max,step])=>'<label>'+l+(Array.isArray(v)?'<select id="'+k+'">'+v.map(x=>'<option>'+x+'</option>').join('')+'</select>':'<input type="number" id="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+v+'">')+'</label>').join('')}
  <p id="estimate"></p><button class="primary" id="run">Demigrate</button><button id="stop" hidden>Stop</button></aside>
- <article><div class="bar"><b id="caption" class="grow"></b><button id="reset">Full image</button><select aria-label="Node" id="node"></select><button id="save">SEG-Y</button><button id="csv">Image CSV</button></div>
- <p id="help"></p><div id="plots"></div><details><summary>Physics, grid and limitations</summary>
+ <article><div class="bar"><b id="caption" class="grow"></b><button id="reset">Full image</button><select aria-label="Node" id="node"></select><select aria-label="Comparison" id="compare"><option>Images</option><option>Gathers</option></select><button id="res">Residual SEG-Y</button><button id="save">SEG-Y</button><button id="csv">Image CSV</button></div>
+ <p id="help"></p><div id="metrics" hidden></div><div id="plots"></div><details><summary>Physics, grid and limitations</summary>
+ <p>LSRTM iteratively fits the synthetic data by conjugate gradients. Each iteration costs one migration and one demigration. Relative residual is the norm of the remaining samples divided by the original gather norm across all nodes. Image correlation is the normalized dot product with the selected reflectivity. Data fit alone cannot demonstrate image recovery. Image CSV contains raw amplitudes.</p>
  <p>Single scattering with relative amplitudes. The image uses vertical impedance contrasts, with smoothed Vp for propagation. The 2D pseudo-acoustic TI solver uses uniform subsurface ε and δ. TTI projects the symmetry axis into the line. Water is isotropic. Downgoing uses a negative mirror node in water, upgoing uses the physical node. Surface places receivers at zero depth.</p>
  <p>Positions snap to the working grid. Shot ranges clip at the edges. Use low frequencies to limit grid dispersion. Ricker uses F3 as its characteristic frequency, Ormsby corners are 0.15, 0.3, 1 and 1.25 × F3. Klauder sweeps from 0.2 × F3 to F3. Image uses the depth reflectivity autocorrelation converted to two-way time. The adjoint is matched at 100% Vp. It does not invert illumination or recover multiples.</p></details></article></main>
  <footer><span class="grow" id="status" role="status"></span><progress max="1" value="0" hidden></progress></footer></dialog>`;
@@ -219,9 +261,10 @@ function init(){
  el('close').onclick=()=>dialog.close();dialog.onclose=()=>{version++;el('settings').inert=false;stop()};
  el('reload').onclick=loadLine;
  for(let i=0;i<4;i++)el('tab'+i).onclick=()=>show(i);
- el('settings').oninput=e=>{if(worker)return;if(e.target.id!=='velocity')rows=null;image=null;show(Math.min(stage,rows?2:1))};
+ el('settings').oninput=e=>{if(worker)return;if(!['velocity','method','iterations'].includes(e.target.id))rows=null;image=fit=null;show(Math.min(stage,rows?2:1))};
  el('run').onclick=()=>start(stage===2);el('stop').onclick=stop;
- el('node').onchange=()=>show(stage);
+ el('node').onchange=el('compare').onchange=()=>show(stage);
+ el('res').onclick=()=>download('residual-'+opt.mode+'.sgy',segy(fit.residual,opt,g,true));
  el('reset').onclick=()=>select(null);
  el('save').onclick=()=>download('born-'+opt.mode+'.sgy',segy(rows,opt,g));
  el('csv').onclick=()=>{const a=stage===0?g.m:image;
@@ -240,7 +283,7 @@ function values(){
  return o;
 }
 function select(bounds){
- if(worker)return;mask=bounds;rows=image=null;
+ if(worker)return;mask=bounds;rows=image=fit=null;
  g.m=raw.map((v,i)=>{const x=Math.floor(i/g.nz),z=i%g.nz;return !mask||x>=mask[0]&&x<=mask[2]&&z>=mask[1]&&z<=mask[3]?v:0});
  show(0);
 }
@@ -272,23 +315,45 @@ function show(i){
  const mode=el('mode').value;
  for(const [k] of fields){
   el(k).disabled=!!worker;
-  el(k).parentElement.hidden=k==='velocity'?i!==2:['eps','del'].includes(k)?mode==='ISO':['dip','azi'].includes(k)?mode!=='TTI':k==='spacing'?+el('nodes').value===1:k==='sweep'?el('wave').value!=='Klauder':k==='f'?el('wave').value==='Image':false;
+  el(k).parentElement.hidden=k==='iterations'?i!==2||el('method').value!=='LSRTM':['velocity','method'].includes(k)?i!==2:['eps','del'].includes(k)?mode==='ISO':['dip','azi'].includes(k)?mode!=='TTI':k==='spacing'?+el('nodes').value===1:k==='sweep'?el('wave').value!=='Klauder':k==='f'?el('wave').value==='Image':false;
  }
  const {nx,nz,h,m}=g,x=(nx-1)*h,z=(nz-1)*h;
  el('run').hidden=!!worker||i===3;el('stop').hidden=!worker;el('reload').disabled=!!worker;
- el('run').textContent=i===2?'Remigrate gathers':'Demigrate image';
+ const iterative=el('method').value==='LSRTM',qc=i===3&&!!fit?.history,records=qc&&el('compare').value==='Gathers';
+ el('compare').hidden=el('res').hidden=el('metrics').hidden=!qc;
+ el('run').textContent=i===2?(iterative?'Run LSRTM':'Remigrate gathers'):'Demigrate image';
  el('reset').hidden=i!==0;el('reset').disabled=!mask||!!worker;
- el('save').hidden=!rows;el('node').hidden=!rows||i===0||i===3;el('csv').hidden=i!==0&&!image;
+ el('save').hidden=!rows;el('node').hidden=!rows||i===0||(i===3&&!records);el('csv').hidden=i!==0&&i!==3;
  el('plots').replaceChildren();
  el('caption').textContent=nx+' × '+nz+' cells · '+h.toFixed(1)+' m grid';
- el('help').textContent=['Drag a rectangle to isolate an event. Full image clears the mask.','Set the acquisition and wavelet, then demigrate.','Adjust migration velocity or use 100% for the matched adjoint.','The recovered image is scaled by a least-squares amplitude fit.'][i];
+ el('help').textContent=['Drag a rectangle to isolate an event. Full image clears the mask.','Set the acquisition and wavelet, then demigrate.',iterative?'Each iteration predicts data and migrates the residual. Start with 2 or 3 iterations.':'Choose LSRTM for iterative imaging or keep Adjoint for a single pass.','The recovered image is scaled by a least-squares amplitude fit.'][i];
  const section=(title,a,level)=>plot(title+'  ·  x / depth (m)',a,nx,nz,0,x,z,false,level);
  if(i===3){
+  if(qc){
+   const panel=el('metrics'),title=document.createElement('b');
+   const corr=a=>{let ab=0,aa=0,bb=0;for(let k=0;k<m.length;k++){ab+=m[k]*a[k];aa+=m[k]**2;bb+=a[k]**2}return aa*bb?(ab/Math.sqrt(aa*bb)).toFixed(3):'undefined'};
+   title.textContent='Image correlation   ·   Adjoint '+corr(fit.first)+'   →   LSRTM '+corr(image);
+   panel.replaceChildren(title,document.createTextNode('Relative gather residual · all nodes'));
+   fit.history.forEach((value,j)=>{
+    const row=document.createElement('div'),label=document.createElement('span'),bar=document.createElement('i');
+    label.textContent=j?'Iteration '+j:'Start';bar.style.width=60*value+'%';
+    row.append(label,bar,document.createTextNode((100*value).toFixed(1)+'%'));panel.append(row);
+   });
+  }
+  if(records){
+   const j=+el('node').value||0,r=rows[j],a=r.sx,res=fit.residual[j].data;
+   let max=0;for(const value of r.data)max=Math.max(max,Math.abs(value));
+   const gather=(name,b)=>plot(name+' · offset (m) / time (s)',b,a.length,r.ns,(a[0]-r.x)*h,(a.at(-1)-r.x)*h,(r.ns-1)*opt.dt/1000,true,max*.45||1);
+   el('caption').textContent='Node '+(j+1);
+   el('help').textContent='Input, prediction and residual share one amplitude scale.';
+   gather('Input synthetic',r.data);gather('LSRTM prediction',r.data.map((x,k)=>x-res[k]));gather('Residual',res);
+  }else{
   let ab=0,aa=0,bb=0;
   for(let j=0;j<m.length;j++){ab+=m[j]*image[j];aa+=m[j]**2;bb+=image[j]**2}
   const scaled=image.map(v=>v*ab/(bb||1)),diff=m.map((v,j)=>v-scaled[j]),level=Math.max(...m.map(Math.abs))*.55||1;
-  section('Selected reflectivity',m,level);section('Remigrated',scaled,level);section('Difference',diff,level);
-  el('caption').textContent='Normalized correlation  '+(aa*bb?(ab/Math.sqrt(aa*bb)).toFixed(3):'undefined');
+  section('Selected reflectivity',m,level);section(qc?'LSRTM':'Adjoint',scaled,level);section('Difference',diff,level);
+  el('caption').textContent=qc?'LSRTM · '+(fit.history.length-1)+' iterations':'Normalized correlation  '+(aa*bb?(ab/Math.sqrt(aa*bb)).toFixed(3):'undefined');
+  }
  }else{
   section(mask?'Selected event':'Depth reflectivity',m);
   if(rows&&i!==0){
@@ -298,7 +363,7 @@ function show(i){
  }
  try{
   const o=values(),r=S.geometry(g,o),limit=Math.min(...g.v)/h/10;
-  el('estimate').textContent=r.reduce((a,b)=>a+b.sx.length,0)+' traces · '+r.length+' nodes. '+(o.wave!=='Image'&&o.f>limit?'Dispersion risk. Try F3 ≤ '+limit.toFixed(1)+' Hz. ':'')+(o.field!=='Surface'&&r.some(b=>!b.z)?'No water at some nodes. These use surface depth.':'');
+  el('estimate').textContent=r.reduce((a,b)=>a+b.sx.length,0)+' traces · '+r.length+(r.length===1?' node. ':' nodes. ')+(o.wave!=='Image'&&o.f>limit?'Dispersion risk. Try F3 ≤ '+limit.toFixed(1)+' Hz. ':'')+(o.field!=='Surface'&&r.some(b=>!b.z)?'No water at some nodes. These use surface depth.':'');
   el('run').disabled=false;
  }catch(e){el('estimate').textContent=e.message;el('run').disabled=true}
 }
@@ -311,17 +376,17 @@ function start(back){
  try{
   const o=values();
   if(!g.m.some(Boolean))throw Error('The selection contains no reflectivity.');
-  const src=solver.toString()+'\nonmessage=e=>{try{const {g,o,r}=e.data;postMessage({data:solver().run(g,o,r,p=>postMessage({p}))})}catch(e){postMessage({error:e.message})}}';
+  const src=solver.toString()+'\nonmessage=e=>{try{const {g,o,r}=e.data;const S=solver(),tick=(p,label)=>postMessage({p,label});postMessage({data:r?S.migrate(g,o,r,tick):S.run(g,o,null,tick)})}catch(e){postMessage({error:e.message})}}';
   const url=URL.createObjectURL(new Blob([src],{type:'text/javascript'}));
   worker=new Worker(url);URL.revokeObjectURL(url);
   const prog=root.querySelector('progress');prog.hidden=false;prog.value=0;
   worker.onmessage=({data:d})=>{
-   if(d.p!==undefined){prog.value=d.p;return}
+   if(d.p!==undefined){prog.value=d.p;if(d.label)say(d.label+' · '+Math.floor(100*d.p)+'%');return}
    stop();
    if(d.error){say(d.error);return}
-   if(back){image=d.data;show(3);say('Remigration complete at '+o.velocity+'% Vp.')}
+   if(back){fit=d.data;image=fit.image;el('compare').value='Images';show(3);say('Remigration complete at '+o.velocity+'% Vp.')}
    else{
-    rows=d.data;image=null;opt=o;
+    rows=d.data;image=fit=null;opt=o;
     el('node').replaceChildren(...rows.map((_,i)=>new Option('Node '+(i+1),i)));
     show(1);say('Gathers ready. Select Remigrate to reconstruct the section.');
    }
@@ -336,7 +401,7 @@ async function loadLine(){
  try{
   const l=await window.studioWhatIf.line();
   if(id!==version)return;
-  g=S.grid(l);raw=g.m;rows=image=mask=null;
+  g=S.grid(l);raw=g.m;rows=image=fit=mask=null;
   el('step').value=Math.ceil(Math.max(g.h,Math.min(200,g.h*g.nx/16)));
   el('offset').value=Math.min(3000,Math.floor(g.h*g.nx/2));
   el('f').value=Math.max(.1,Math.min(12,Math.floor(Math.min(...g.v)/g.h)/10));
