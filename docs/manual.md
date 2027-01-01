@@ -1,4 +1,4 @@
-# SeisModel Studio 15.85.0
+# SeisModel Studio 15.86.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -442,14 +442,19 @@ The assistant starts it as well: *Try 10, 20 and 40 Hz*.
 Three are ready. They learned from the detailed earths of this program, with every kind of geology, wavelet and noise:
 
 - **Remove noise** takes random, linear and patchy noise away.
-- **Find salt** marks the salt and says how sure it is at every point.
+- **Find salt** marks the salt and says how sure it is at every point. Salt is larger than what a network sees at once, so this one looks at the loudness in blocks of 2 traces by 8 samples. It overlaps the true salt by 75 % on earths that it has never seen.
+
+![Salt walls found by the network on a model with known salt](v10/network-salt.png)
+
 - **Relative impedance** turns reflections into soft and hard beds.
 
 **Use.** Choose the line of your model, a real section of the project, or the section on view in the main window, and press **Use the network**. For a model the program knows the truth, so it marks the network: choose *The true answer of the model* as the third picture. The network expects 9 to 20 samples in one wave cycle. Other sections are measured and resampled for it, and the answer comes back on your samples. **Show in the main window** sends the answer to Results. **All lines** runs every line of a 3D model. Lines and volumes are kept in the project tree under **Saved data → Networks**, and a tick shows them in 3D. **Build an earth from it** opens Section to earth.
 
 **Train.** Choose the task, where to start, the geology, and the range of frequency and noise. **Fit to my model** takes them from the open model. Every step builds new earths, shoots them by convolution, adds noise and compares the answer with the truth. The curve shows the result on earths the network never learns from, and the best step is kept. A few hundred steps from a ready network take some minutes and make it better on your kind of geology.
 
-**Save as ONNX** writes a standard file for Python and for interpretation programs that run ONNX networks. Divide the seismic by its RMS first, and use numbers of traces and samples that are multiples of 8. **Save network** keeps it for this program.
+Salt networks trained before version 15.86 still run, but new training starts from the new ready network.
+
+**Save as ONNX** writes a standard file for Python and for interpretation programs that run ONNX networks. Divide the seismic by its RMS first, and use numbers of traces and samples that are multiples of 8. The salt network takes blocks instead, and the file says how to make them. **Save network** keeps it for this program.
 
 The networks know convolution with noise. They have not seen migration noise, multiples or field data, so check them on real sections by eye and train them for your case. A mark on synthetic data is not a promise for field data.
 
@@ -1439,6 +1444,18 @@ The side edges of the model and the sea bed let oil leave. Cells touch through t
 ![Every target of a salt basin on a map, with the chance to see each](v10/all-targets.png)
 
 *Save as PDF* and *Save as slides* add the survey and the well for the same target. The assistant does it too: *Study the oil sand*. A right-click on a section offers **Study this bed**.
+
+### Volumes and risk
+
+**Survey › Volumes and risk** turns a target of the model into a range of oil, gas or CO₂, and a chance. It opens from *Study a target* too.
+
+![P90, P50 and P10 of one target, and what drives them](v10/volumes-and-risk.png)
+
+The shape comes from the earth. The sand volume above every depth is counted from the crest, through connected sand, down to the spill point. In a line you give the width across. For the contact, sand in the bed, porosity, saturation, volume factor and recovery you enter a low and a high guess. Nine in ten cases lie above the low one and one in ten above the high one, and 4,000 draws give the curve. The bars show how far each guess moves the answer while the others stay in the middle.
+
+The chance is the product of source and way up, trap and seal, and reservoir. *Chance if seismic shows it* raises it with the share of trials in which the seismic of this model tells the fluid from water. **All together** adds all targets, each there or not on its own, with the chance that all are dry.
+
+The first guesses are common values, not measurements. Volume factors of gas follow from hydrostatic pressure and 30 °C per km. Targets that share a source or seal are not independent, so the sum is then too narrow. This is a tool for models and teaching, not a statement of reserves.
 
 ### Survey for a target
 

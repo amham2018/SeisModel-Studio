@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.86.0 — Volumes, risk and better salt
+
+- **Volumes and risk.** P90, P50 and P10 of the oil, gas or CO₂ in a target, from its own shape down to the spill point and a low and high guess for everything else. Bars show what drives the answer. The chance that the target is there rises when the seismic shows it. All targets can be added up, with the chance that all are dry.
+- **A much better salt network.** It now looks at a coarse picture of the section and sees whole salt bodies: 75 % overlap with the true salt on earths it has never seen, 65 % before. Training your own salt network starts from it.
+
 ## v15.85.0 — Synthetics that look like your data
 
 - **Like my data.** Measures a real section and gives your model the same character: the spectrum of the wavelet, the loss of high frequencies as Q, the strength and band of the noise, and the gains and shifts from trace to trace. A table and the spectra show your data beside the model, before and after.

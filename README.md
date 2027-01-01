@@ -34,6 +34,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Fill the traps** | Oil and gas rise through the sands of any earth and fill them to the spill point. |
 | **Like my data** | Measures a real section and gives your model the same wavelet, attenuation, noise and trace changes. |
 | **Study a target** | One page about one bed: is it seen, how thick, which fluid, which survey, can it be drilled. As PDF or slides. |
+| **Volumes and risk** | P90, P50 and P10 of each target from its own shape, what drives them, and the chance that it is there. |
 | **Survey for a target** | Point at a bed: frequency, offsets, spacing, line length and record it takes, ready to shoot. |
 | **Interactive pages** | Earth and seismic in one file that anyone can open, zoom, read and swipe. [See one](https://amham2018.github.io/SeisModel-Studio/docs/pages/salt-walls.html). |
 | **Your own functions** | A few lines of code on a trace, a section or the rock of every cell, seen as you type, kept and shared as files. |

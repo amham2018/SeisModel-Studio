@@ -40,19 +40,31 @@ function mixed(s,nx,ns,per,level,r){
  if(r()<.3)for(let i=0;i<nx;i++){const g=r()<.02?0:Math.exp(.15*normal(r));for(let j=0;j<ns;j++)o[i*ns+j]*=g}
  return o;
 }
+/* Salt is larger than what a network sees at once, so it looks at a coarse picture: how loud the section is in blocks of
+   traces by samples, as a logarithm. seen gives {a, nx, ns, back}, and back brings an answer to the samples of the section. */
+const BLOCK=[2,8];
+function seen(task,a,nx,ns){
+ if(task!=='salt')return {a,nx,ns,back:y=>y};const [p,q]=BLOCK,n=Math.max(1,Math.ceil(nx/p)),m=Math.max(1,Math.ceil(ns/q)),o=new Float32Array(n*m);let base=0,c=0;for(const v of a)if(v){base+=v*v;c++}base=Math.sqrt(base/Math.max(1,c))||1;
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){let s=0,k=0;for(let u=i*p;u<Math.min(nx,i*p+p);u++)for(let w=Math.max(0,j*q-2);w<Math.min(ns,j*q+q+2);w++){const v=a[u*ns+w];s+=v*v;k++}o[i*m+j]=Math.max(-2.5,Math.min(2.5,.9*Math.log(Math.sqrt(s/Math.max(1,k))/base+.04)+1))}
+ const back=y=>{const r=new Float32Array(nx*ns);for(let i=0;i<nx;i++){const u=Math.max(0,Math.min(n-1,(i+.5)/p-.5)),a0=Math.floor(u),a1=Math.min(n-1,a0+1),f=u-a0;for(let j=0;j<ns;j++){const w=Math.max(0,Math.min(m-1,(j+.5)/q-.5)),b0=Math.floor(w),b1=Math.min(m-1,b0+1),g=w-b0;r[i*ns+j]=(1-f)*((1-g)*y[a0*m+b0]+g*y[a0*m+b1])+f*((1-g)*y[a1*m+b0]+g*y[a1*m+b1])}}return r};
+ return {a:o,nx:n,ns:m,back};
+}
+const use=(task,net,a,nx,ns,o)=>{const q=seen(task,a,nx,ns);return q.back(N.use(net,q.a,q.nx,q.ns,o))};
+// A line as the network sees it, with the share of salt in each block as the answer
+function small(l,task){if(task!=='salt')return l;const q=seen(task,l.input,l.nx,l.ns),[p,b]=BLOCK,t=new Float32Array(q.nx*q.ns);for(let i=0;i<q.nx;i++)for(let j=0;j<q.ns;j++){let s=0,k=0;for(let u=i*p;u<Math.min(l.nx,i*p+p);u++)for(let w=j*b;w<Math.min(l.ns,j*b+b);w++){s+=l.answer[u*l.ns+w];k++}t[i*q.ns+j]=s/k>.5?1:0}return {...l,nx:q.nx,ns:q.ns,input:q.a,answer:t}}
 // Patches of n traces by m samples. Half of them are turned from left to right.
-function patches(l,count,n,m,r){const out=[];for(let q=0;q<count;q++){const i0=Math.floor(r()*(l.nx-n+1)),j0=Math.floor(r()*Math.max(1,l.ns-m+1)),turn=r()<.5,a=new Float32Array(n*m),b=new Float32Array(n*m);for(let i=0;i<n;i++){const u=(i0+(turn?n-1-i:i))*l.ns+j0,e=Math.min(m,l.ns-j0);a.set(l.input.subarray(u,u+e),i*m);b.set(l.answer.subarray(u,u+e),i*m)}out.push([a,b])}return out}
+function patches(l,count,n,m,r){const out=[];for(let q=0;q<count;q++){const i0=Math.floor(r()*(l.nx-n+1)),j0=Math.floor(r()*Math.max(1,l.ns-m+1)),turn=r()<.5,a=new Float32Array(n*m),b=new Float32Array(n*m);for(let i=0;i<n;i++){const u=(i0+(turn?n-1-i:i))*l.ns+j0,e=Math.min(m,l.ns-j0);a.set(l.input.subarray(u,u+e),i*m);b.set(l.answer.subarray(u,u+e),i*m);for(let j=e;j<m;j++){const w=Math.max(0,e-1-(j-e+1)%Math.max(1,2*e-2));a[i*m+j]=a[i*m+w];b[i*m+j]=b[i*m+w]}}out.push([a,b])}return out}
 /* How good an output is, from 0 to 1: overlap of masks, or correlation. */
 function score(task,y,t){if(task==='salt'){let a=0,b=0;for(let i=0;i<y.length;i++){const p=y[i]>0,q=t[i]>.5;if(p&&q)a++;if(p||q)b++}return [a,b]}let yy=0,tt=0,yt=0;for(let i=0;i<y.length;i++){yy+=y[i]*y[i];tt+=t[i]*t[i];yt+=y[i]*t[i]}return [yt,Math.sqrt(yy*tt)]}
 /* One trainer. It keeps some hundred patches and exchanges the oldest for new ones while it learns. */
 function trainer(post){
  const PN=64,PM=128;let o,net,r,pool=[],next=0,made=0,val=null;
- const loss=t=>N.losses[tasks[o.task].loss](t),fill=()=>{const l=line(o.seed+made*o.team+o.me,o);made++;if(l.ns<32)return;for(const p of patches(l,o.each||12,PN,PM,r)){if(pool.length<(o.keep||240))pool.push(p);else{pool[next]=p;next=(next+1)%pool.length}}};
+ const loss=t=>N.losses[tasks[o.task].loss](t),fill=()=>{const l=small(line(o.seed+made*o.team+o.me,o),o.task);made++;if(l.ns<32)return;for(const p of patches(l,o.each||12,PN,PM,r)){if(pool.length<(o.keep||240))pool.push(p);else{pool[next]=p;next=(next+1)%pool.length}}};
  return d=>{
   if(d.start){o=d.start;const g=N.shape(o.sizes);net=N.machine(g,{learn:true});r=N.random(o.seed+77*o.me);for(let i=0;i<(o.first||6);i++)fill();post({ready:true});return}
   if(d.learn){net.weights=d.learn;let l=0;const B=o.batch||2;for(let b=0;b<B;b++){const [a,t]=pool[Math.floor(r()*pool.length)];l+=net.learn(a,PN,PM,loss(t))/B}const q=net.take();for(let i=0;i<q.length;i++)q[i]/=B;if(d.fill)fill();post({grad:q,loss:l},[q.buffer]);return}
-  if(d.check){net.weights=d.check;val||=[0,1,2].map(i=>line(900000007+(i*o.team+o.me)*13,o));let a=0,b=0,z=0;for(const v of val){const y=N.use(net,v.input,v.nx,v.ns),s=score(o.task,y,v.answer),w=score(o.task,v.input,v.answer);a+=s[0];b+=s[1];z+=w[0]/(w[1]||1)/val.length}post({score:[a,b],before:z});return}
-  if(d.show!==undefined){if(d.weights)net.weights=d.weights;const l=line(d.show,o),y=N.use(net,l.input,l.nx,l.ns);post({show:{nx:l.nx,ns:l.ns,per:l.per,name:l.name,input:l.input,answer:l.answer,output:y}})}
+  if(d.check){net.weights=d.check;val||=[0,1,2].map(i=>line(900000007+(i*o.team+o.me)*13,o));let a=0,b=0,z=0;for(const v of val){const y=use(o.task,net,v.input,v.nx,v.ns),s=score(o.task,y,v.answer),w=score(o.task,v.input,v.answer);a+=s[0];b+=s[1];z+=w[0]/(w[1]||1)/val.length}post({score:[a,b],before:z});return}
+  if(d.show!==undefined){if(d.weights)net.weights=d.weights;const l=line(d.show,o),y=use(o.task,net,l.input,l.nx,l.ns);post({show:{nx:l.nx,ns:l.ns,per:l.per,name:l.name,input:l.input,answer:l.answer,output:y}})}
  };
 }
 /* The lead: shares the weights, adds the gradients and takes the steps. open(onmessage) gives {post, close}. */
@@ -72,6 +84,6 @@ async function train({task='clean',steps=1000,rate=.002,weights=null,team=4,seed
   return {weights:kept,score:best};
  }finally{for(const m of members)m.close()}
 }
-return {tasks,line,patches,score,trainer,train,soft,rms};
+return {tasks,line,patches,seen,use,score,trainer,train,soft,rms};
 });
 if(typeof module!=='undefined')module.exports=netExamplesLibrary;
