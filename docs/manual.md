@@ -1,4 +1,4 @@
-# SeisModel Studio 15.95.0
+# SeisModel Studio 15.96.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -1524,6 +1524,22 @@ The side edges of the model and the sea bed let oil leave. Cells touch through t
 5. **Shoot and image** the line with the wave equation, if you tick it.
 
 The top of the board says what speaks for and against the target. Click a row of the table to take another target, and a card to open its window with the same target. The report comes as PDF or slides with all figures. Or ask the assistant: *What should I drill?*
+
+### How sure is the depth?
+
+**Interpret › How sure is the depth?** tests whether a trap is still there when the velocity is a little wrong. Seismic gives the time of a surface. Its depth also needs the velocity above, which is known only at wells.
+
+![Chance that each place lies in the trap, and the doubt of the depth around a well](v10/depth-doubt.png)
+
+- **Surface.** The horizons of an earth from the library, the layers of a layered model, or depth surfaces that you loaded. It starts with the one that holds most. Works on lines and volumes.
+- **Doubt.** Error of the mean velocity far from wells, the distance within which errors are alike, the error at a well, and the error of picking.
+- **Wells.** Click the map to add or remove one, or take the wells of the project. Every draw agrees with them.
+- **Is it a trap?** The share of the draws in which each place lies in the trap, and how far the depth can be off.
+- **Possible depths** shows some of the draws in section. **How much** shows the rock above the spill point and the depth of the crest in all draws.
+- **One more well** marks the place where a well takes away most of the doubt over the trap. *Add the best next well* puts it there.
+- **Plan a well at the crest** goes on in *Plan a well*. Save the draws and the map as CSV.
+
+How it works: each draw adds a smooth random error to the depth below the seabed, made to fit the wells by kriging. Then every draw is searched for its spill point, the deepest point of the easiest way out. The edges of the map let oil out, so a trap cut by the edge counts only up to there. Rock volume takes one thickness for the whole bed and holds no porosity or contact; *Volumes and risk* does that. Faults move with the surface and count as open. P90 is the amount that 90 % of the draws exceed.
 
 ### Volumes and risk
 

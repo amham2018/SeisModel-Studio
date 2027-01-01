@@ -35,6 +35,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Fill the traps** | Oil and gas rise through the sands of any earth and fill them to the spill point. |
 | **Like my data** | Measures a real section and gives your model the same wavelet, attenuation, noise and trace changes. |
 | **Study a target** | One page about one bed: is it seen, how thick, which fluid, which survey, can it be drilled. As PDF or slides. |
+| **How sure is the depth?** | Many possible depths that agree with the wells: the chance that a trap closes, how much it holds, and the best place for the next well. |
 | **Volumes and risk** | P90, P50 and P10 of each target from its own shape, what drives them, and the chance that it is there. |
 | **Worth of the seismic** | Drill now, shoot first or leave it: what a survey is worth before the well, in money. |
 | **Sweeps and shots at once** | Vibrator sweeps with harmonics, slip-sweep and overlapping shots, separated again and imaged. |

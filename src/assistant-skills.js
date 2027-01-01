@@ -1,11 +1,14 @@
 /* What the assistant can do in the newer windows: it sets them up, runs them, and answers with the numbers and a picture. */
 const studioSkills=window.studioSkills=(()=>{
 'use strict';
-const K=studioKit,f=(v,d=2)=>K.fmt(v,d),depth=t=>{const m=t.match(/(\d[\d,]*(?:\.\d+)?) ?(km|m)\b/);return m?+m[1].replace(/,/g,'')*(m[2]==='km'?1000:1):undefined},order=/^(?:please )?(?:record|shoot|simulate|make|run|find|map|locate|show|model|add|put|test|try|work out|estimate|correct|remove|take|separate|deblend|blend|give|create|place|can|could|how|will|is|would)\b/;
+const K=studioKit,f=(v,d=2)=>K.fmt(v,d),depth=t=>{const m=t.match(/(\d[\d,]*(?:\.\d+)?) ?(km|m)\b/);return m?+m[1].replace(/,/g,'')*(m[2]==='km'?1000:1):undefined},order=/^(?:please )?(?:record|shoot|simulate|make|run|find|map|locate|show|model|add|put|test|try|work out|estimate|correct|remove|take|separate|deblend|blend|give|create|place|possible|can|could|how|will|is|would)\b/;
 // The words of the window, repeated in the conversation while it works
 const watch=async(a,id,text,job)=>{const n=a.say(text),p=a.make('p'),timer=setInterval(()=>{p.textContent=$(id+'Status').textContent},300);n?.append?.(p);try{return await job()}finally{clearInterval(timer);p.remove()}};
 const shown=(r,w,h)=>{const c=r.picture(w,h);c.className='asTrace';return c};
 const list=[
+ {name:'How sure is the depth',say:'How sure is the depth of this trap?',when:/\b(?:depth (?:uncertainty|error|risk)|sure (?:is|are|of) (?:the |this |my )?(?:depth|trap|map|closure)|(?:uncertainty|error|doubt) (?:of|in|on) (?:the |this )?(?:depth|trap|map|closure|structure)|structural (?:risk|uncertainty)|possible depths|(?:chance|probability) of (?:closure|a trap)|(?:best |next |another )well (?:to|would|should)[^.]*(?:depth|doubt|uncertainty))\b/,async go(t,a){
+  const e=t.match(/(\d+(?:\.\d+)?) ?%/),r=await watch(a,'doubtWindow','I draw possible depths of the surface…',()=>studioDoubt.make({error:e&&e[1],wells:/next well|another well|best well|one more well/.test(t)?'next':undefined}));if(!r)return a.say('Stopped.');const pc=v=>Math.round(100*v)+' %';
+  a.say(r.want?'**'+r.bed+'** is a trap in **'+pc(r.chance)+'** of the draws, with '+r.wells+(r.wells===1?' well':' wells')+'. Rock above the spill point: P90 '+r.rock(r.p90)+', P50 **'+r.rock(r.p50)+'**, P10 '+r.rock(r.p10)+'. The map itself shows '+r.rock(r.now)+'.':'**'+r.bed+'** has no trap as mapped.',shown(r,760,420),a.offers([{label:'Open the window',run(){studioDoubt.open()}},r.want&&{label:'Add the best next well',ask:'Possible depths with one more well'},{label:'With an error of 4 %',ask:'Possible depths with an error of 4 %'}]))}},
  {name:'Shallow site survey',say:'Find boulders at a wind site',when:/\b(?:boulders?|stones?|site survey|wind (?:site|farm|turbines?)|turbines?|monopiles?|piles?|cone (?:test|log)|cpt)\b/,async go(t,a){
   if(/wind|turbine/.test(t)&&!/wind-site/.test(D.c.importGrid?.benchmarkId||'')||D.c.regional)await watch(a,'siteWindow','I build the earth of an offshore wind site…',async()=>{await studioEarthLibrary.build('wind-site',{section:'convolution'});await K.ready()});
   const gap=t.match(/(\d+(?:\.\d+)?) ?m (?:apart|between|spacing)|every (\d+(?:\.\d+)?) ?m\b/),tool=/chirp/.test(t)?'chirp':/boomer/.test(t)?'boomer':/sparker/.test(t)?'sparker':/gun/.test(t)?'gun':undefined,r=studioSite.make({gap:gap&&(gap[1]||gap[2]),tool,best:/clear|best|safe|where|move/.test(t)}),pc=v=>f(100*v,2)+' %';
@@ -27,6 +30,6 @@ async function answer(text,t,a){
  const w=where(t.replace(/[?.! ]+$/,''));if(w&&D){a.point((D.c.nx-1)*D.c.dx/2,+w[1].replace(/,/g,'')*(w[2]==='km'?1000:1));return true}
  const s=find(t);if(!s)return false;if(!D||busy||liveDirty)throw Error(D?'Wait until the model is up to date.':'Generate a model first.');await s.go(t,a);return true;
 }
-const find=t=>order.test(t)&&!/\b(?:what if|open|window|manual|does|do i|work)\b/.test(t)&&!/^(?:is|how|can|could|would|will)\b(?!.*\b(?:array|hear|heard|detect|locate|record|much|large|big|magnitude|separate)\b)/.test(t)&&list.find(s=>s.when.test(t))||null;
+const find=t=>order.test(t)&&!/\b(?:what if|open|window|manual|does|do i|work)\b/.test(t)&&!/^(?:is|how|can|could|would|will)\b(?!.*\b(?:sure|uncertain|array|hear|heard|detect|locate|record|much|large|big|magnitude|separate)\b)/.test(t)&&list.find(s=>s.when.test(t))||null;
 return {answer,find,list};
 })();

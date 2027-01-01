@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.96.0 — How sure is the depth?
+
+- New **Interpret › How sure is the depth?** Draws hundreds of possible depths of a surface that agree with the wells, and searches each one for the trap.
+- Maps of the chance to lie in the trap and of the doubt, possible depths in section, P90, P50 and P10 of the rock above the spill point.
+- It marks the place where one more well helps most, and goes on in *Plan a well*.
+- Works on library earths, layered models and loaded depth surfaces, on lines and in 3D. It has a card on the Project map, a page in the report, and CSV files.
+- Ask the assistant: *How sure is the depth of this trap?*, *Possible depths with an error of 4 %*.
+
 ## v15.95.0 — Project map with the newer windows
 
 - **Project map** now holds the newer windows: Volumes and risk, Near surface, Shallow site survey, Sweeps and shots at once, Small quakes, and Earth to decision. Each card tells what it found and whether it still fits the model.
