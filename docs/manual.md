@@ -1,4 +1,4 @@
-# SeisModel Studio 16.4.0
+# SeisModel Studio 16.5.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -184,6 +184,20 @@ A geologist sees beds of centimetres, seismic sees tens of metres. **Waves → O
 - **Generate the model with it** takes the chosen frequency back to the model. The images are kept under **Saved data**.
 - A model on a grid holds nothing finer than its cells. The window says from which frequency on you see cells instead of rock.
 - This is the best case: perfect migration with the true velocity, no noise, no multiples, and plane waves straight down. A real survey shows less.
+
+### What the rock above takes
+
+Lava, coal, salt and many thin beds send most of a wave back before it reaches the target. **Waves → What the rock above takes** shows how much is lost, where, and at which frequency.
+
+![Loss down to every depth, against frequency, along the line and on the way down](v10/overburden.png)
+
+- The map holds the loss of a wave that goes straight down to each point and comes back. Click a point to study it.
+- Two thieves are kept apart: **echoes of beds**, with every multiple between them, and **absorption**, which turns the wave into heat.
+- The shaded stretch in the last picture is where most is lost. The button under the settings takes the frequency that loses 6 dB less, if there is one, back to the model.
+- Each value is the mean energy over the whole band of a Ricker wavelet with that peak. Absorption by rock uses the same quality factors as the shots.
+- Not included: spreading of the wave, slanting paths, dipping beds and rough surfaces. Rough lava loses more than this.
+
+Checks: one boundary passes 1 − R² of the energy, a single bed follows the exact formula of a plate, energy that does not pass comes back, and absorption alone follows Q, all to better than 0.1 %.
 
 ### Energy from beside the line
 

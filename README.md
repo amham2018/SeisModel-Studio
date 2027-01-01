@@ -80,6 +80,8 @@ Acoustic and elastic shots over a salt body agree with Devito, an independent pr
 
 **A shot in its parts.** One shot splits into direct waves, primaries, internal multiples, ghosts and surface multiples that add up exactly. See them as records and as waves in the earth. **Waves → A shot in its parts**.
 
+**What the rock above takes.** How much of the wave lava, coal, salt and thin beds send back or absorb above a target, where, and at which frequency. **Waves → What the rock above takes**.
+
 **Outcrop to seismic.** One piece of the earth as rock and as its migrated image at four frequencies, with the thinnest bed and the narrowest body each can show. **Waves → Outcrop to seismic**.
 
 **Which noise hurts most.** Every noise goes alone into the shots over a target. See what the filter and the stack leave of it, and how many traces it takes. **Noise → Which noise hurts most**.

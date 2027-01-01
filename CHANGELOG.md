@@ -1,5 +1,13 @@
 # Changelog
 
+## v16.5.0 — What the rock above takes
+
+- **What the rock above takes** (Waves): how much of the wave lava, coal, salt and thin beds send back or absorb above a target, where on the line, and at which frequency.
+- Every echo between the beds counts. Echoes and absorption are kept apart, and the worst stretch of depth is marked.
+- Click any point of the map to study it, and take the frequency that loses 6 dB less back to the model.
+- Checked against exact formulas for one boundary, for a plate, for energy and for Q.
+- A missing icon in the Noise menu is fixed.
+
 ## v16.4.0 — Lava, coal, dissolved salt, coral and shallow gas
 
 - Five new events in the geology builder: **stacked lava flows**, **coal seams with washouts**, a **salt edge dissolved by water**, **cold-water coral mounds** and **shallow gas pockets**. The builder now has 80.
