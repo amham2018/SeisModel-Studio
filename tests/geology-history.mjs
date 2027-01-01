@@ -35,14 +35,20 @@ const at=(c,x)=>G.column(c,x,0),vp=(c,x,z)=>G.material(at(c,x),z+c.water).v;
 {const c=conf([['facies',{layer:3,sand:30}]]);let sand=0,n=0;for(let x=0;x<201;x+=3)for(let z=1210;z<1890;z+=7){n++;sand+=vp(c,x,z)<2799;}near(sand/n,.3,.09,'Sand share');}
 // Everything at its own defaults, with finite rock values, sorted intervals and speed.
 const slow=[];
-for(const o of [{},{ny:41,nx:121}])for(const [name,list] of [...Object.values(G.types).filter(t=>!t.data).map(t=>[t.name,t.id==='layering'?[[t.id]]:[['layering'],[t.id]]]),...Object.keys(G.scenarios).map(s=>[s,s])]){
- const c=typeof list==='string'?{...base,...o}:conf(list,o),ref=conf(list[1]?.[0]&&typeof list!=='string'?[['layering']]:[],o);if(typeof list==='string')c.geoHistory=JSON.stringify(G.scenario(list,c));
+for(const o of [{},{ny:41,nx:121}])for(const [name,list] of [...Object.values(G.types).filter(t=>!t.data).map(t=>[t.name,t.id==='layering'?[[t.id]]:t.id==='stringers'?[['minibasins'],[t.id]]:[['layering'],[t.id]]]),...Object.keys(G.scenarios).map(s=>[s,s])]){
+ const c=typeof list==='string'?{...base,...o}:conf(list,o),ref=conf(list[1]?.[0]&&typeof list!=='string'?[list[0]]:[],o);if(typeof list==='string')c.geoHistory=JSON.stringify(G.scenario(list,c));
  let changed=0,n=0;const from=performance.now();
  for(let i=0;i<60;i++){const x=Math.round(i*(c.nx-1)/59),y=o.ny?(i*7)%o.ny:0,col=G.column(c,x,y);n++;let last=-1;for(const p of col.parts){assert(p.top>last-1e-6&&p.base>p.top&&[p.v,p.r,p.s,p.q].every(Number.isFinite)&&p.v>=340&&p.v<=9000,name+' '+JSON.stringify(p));last=p.top;}
   for(let k=1;k<col.bounds.length;k++)assert(col.bounds[k]>=col.bounds[k-1]);assert(col.bottom>c.water&&col.bottom<20000);const plain=G.column(ref,x,y);if(col.parts.length!==plain.parts.length||col.parts.some((p,k)=>Math.abs(p.top-plain.parts[k].top)>.5||Math.abs(p.v-plain.parts[k].v)>1))changed++;}
  slow.push([(performance.now()-from)/n,name,changed]);assert(changed>2,name+' does nothing');
 }
 slow.sort((a,b)=>b[0]-a[0]);console.log(Object.keys(G.types).length,'events,',Object.keys(G.scenarios).length,'scenarios. Slowest columns (ms):',slow.slice(0,6).map(a=>a[1]+' '+a[0].toFixed(1)).join(', '));
+// New events against their own geometry.
+{const c=conf([['laccolith',{x:50,base:2000,thick:200,rx:1000,bake:0,feeder:0}]]),col=at(c,100),m=col.bodies[0];near(m.base-m.top,200,.1,'Laccolith');near(col.bounds[1],1100,.1,'Forced fold');near(col.bounds[3],2700,.1,'Beds below it stay');near(at(c,180).bounds[1],1300,.1,'Beds beside it stay');}
+{const c=conf([['pullapart',{deep:300,long:2500,wide:2000,grow:0}]]);near(at(c,100).bounds[2],2300,.1,'Pull-apart basin');near(at(c,180).bounds[2],2000,.1,'Beside the basin');}
+{const c=conf([['rafts',{x:20,top:700,base:1700,count:3,gap:300}]]),n=[...Array(201).keys()].filter(x=>at(c,x).bodies.some(b=>b.top<1300&&b.base>1290)).length*25;assert(n>700&&n<1500,'Width of the gaps '+n);}
+{const c=conf([['pillow',{base:2300,height:600,rx:3000}],['stringers',{first:2100,thick:40,fold:0,torn:0,count:1}]]),b=at(c,100).bodies.find(b=>b.v===6000);assert(b&&b.base-b.top>20&&b.base-b.top<60,'Stringer');assert(!at(conf([['stringers',{first:1000,torn:0}]]),100).bodies.length,'Stringers need salt');}
+{const c=conf([['crater',{top:600,deep:300,peak:150,radius:1500}]]),f=x=>Math.max(0,...at(c,x).bodies.map(b=>b.base));assert(f(100)<f(125)&&f(125)>950&&f(5)===0,'Crater floor '+[f(100),f(125),f(5)]);}
 // Same input gives the same rock. Bad input is refused.
 {const c=conf([['channels'],['random']]);assert.deepEqual(at(c,33),at({...c},33));}
 for(const bad of ['x','{}','[{"type":"none","p":{}}]',JSON.stringify([{type:'dome',p:{rx:-5}}]),JSON.stringify([{type:'polygonal',p:{top:900,base:200}}]),JSON.stringify([{type:'wedge',p:{vp:2000,vs:1900}}])])assert.throws(()=>G.read({...base,geoHistory:bad}),/Geological/);

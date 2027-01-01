@@ -31,9 +31,13 @@ Open **Earth → Geology builder**. The list runs from the oldest event to the y
 | Simulated deposition | Meandering rivers, Delta with sea-level cycles, Deep-water fan, Shoreface and barrier islands, Tidal channels and bars, Wind-blown dune field, Carbonate platform growth, Ice sheets and tunnel valleys, Rift lake that dries out |
 | Carbonates & karst | Carbonate platform, Pinnacle reefs, Paleocave collapse, Fault-zone alteration |
 | Igneous & basement | Sill complex, Dyke swarm, Seaward-dipping lavas, Buried volcano, Hydrothermal vents, Crystalline basement |
+| Impacts, pipes & mud | Impact crater, Mud volcano, Gas pipes and pockmarks, Collapse pipes, Kimberlite pipe, Iceberg furrows |
+| Spreading & strong rock | Pull-apart basin, Gravity rafts, Laccolith with forced fold, Layered intrusion, Stringers in salt, Fracture corridors, Permafrost |
 | Fluids & rock properties | Oil and gas with flat contacts, CO₂ plume, Gas chimney, Gas hydrate and BSR, Fine layering, Sand and shale facies, Rock heterogeneity, Overpressure, Burial and uplift, Opal to quartz front |
 
-Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Inverted half-graben, Rivers over a faulted dome, Delta cut by growth faults, Deep-water fan pierced by salt, Barrier coast with a gas trap, Tidal estuary cut by faults, Desert dunes sealed by salt, Carbonate platform with intrusions, Rugged basement and buried hills, Glaciated shelf with tunnel valleys, Salt lake in a rift, Injected sands under an opal front.
+Scenarios: Rift basin with growth faults, Salt basin with diapirs, Salt canopy and minibasins, Fold and thrust belt, Deepwater channels and lobes, Delta and incised valley, Carbonate platform and karst, Volcanic margin, Gas field with flat spot, CO₂ storage site, Inverted basin with flower structure, Inverted half-graben, Rivers over a faulted dome, Delta cut by growth faults, Deep-water fan pierced by salt, Barrier coast with a gas trap, Tidal estuary cut by faults, Desert dunes sealed by salt, Carbonate platform with intrusions, Rugged basement and buried hills, Glaciated shelf with tunnel valleys, Salt lake in a rift, Injected sands under an opal front, Impact crater under quiet beds, Mud volcanoes and gas pipes, Salt with torn stringers, Rafts sliding on salt, Pull-apart basin on a wrench fault, Laccolith under a forced fold, Kimberlites below permafrost, Layered intrusion with ore, Dissolved salt and collapse pipes.
+
+These shapes are drawn from simple geometry, not from a simulation of the process. Stringers act only on salt that an older event made. Permafrost and fracture corridors change the rock that is there and keep its beds.
 
 ### Working in the window
 

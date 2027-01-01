@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.97.0 — Rarer geology, and geology in words
+
+- **13 new geological events:** impact crater, mud volcano, gas pipes with pockmarks, collapse pipes, kimberlite pipe, iceberg furrows, pull-apart basin, gravity rafts, laccolith with forced fold, layered intrusion with ore, stringers in salt, fracture corridors and permafrost. The geology builder now has 75.
+- **9 new scenarios** use them, from an impact crater under quiet beds to kimberlites below permafrost.
+- **Geology in words:** ask the assistant for "a model with a gas reservoir under a salt dome". It orders the events and fills the trap to its spill point.
+- The assistant also answers "How deep is the salt?" and "What is the biggest risk?", and "Make the image sharper" now does it.
+
 ## v15.96.0 — How sure is the depth?
 
 - New **Interpret › How sure is the depth?** Draws hundreds of possible depths of a surface that agree with the wells, and searches each one for the trap.

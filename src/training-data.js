@@ -104,7 +104,7 @@ const studioTraining=(()=>{
  }
  // ── Rock labels ──
  const rockClasses=['Water','Layered beds','Sand','Mud','Carbonate','Coal','Salt','Igneous rock or basement','Channel, delta or other body'],fluidTypes=['fluid','state','plume','leak'];
- const bodyClass={diapir:6,pillow:6,minibasins:6,sheet:6,sills:7,dykes:7,sdr:7,volcano:7,basement:7,platform:4,reefs:4,injectites:2,unconformity:1,markers:1};
+ const bodyClass={diapir:6,pillow:6,minibasins:6,sheet:6,sills:7,dykes:7,sdr:7,volcano:7,laccolith:7,layeredbody:7,kimberlite:7,basement:7,platform:4,reefs:4,injectites:2,unconformity:1,markers:1};
  const depositClass=(a)=>{const f=geologyHistory.strata.facies[a.facies];return f.name==='Coal'?5:['Rock salt','Gypsum'].includes(f.name)?6:f.lime?4:a.clay<=.4?2:3;};
  // The reservoir model brings rock and fluid: without its fluid the rock stays.
  const wetted=e=>e.type==='property'?{...e,p:{...e.p,fluid:'None'}}:e;

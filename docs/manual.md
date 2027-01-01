@@ -1,4 +1,4 @@
-# SeisModel Studio 15.96.0
+# SeisModel Studio 15.97.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -946,7 +946,13 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Geological history
 
-**Earth → Geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 23 scenarios or add any of 60 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](geology.md#geological-history).
+**Earth → Geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 32 scenarios or add any of 75 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](geology.md#geological-history).
+
+**Impacts, pipes & mud** holds impact craters, mud volcanoes, gas pipes with pockmarks, collapse pipes, kimberlites and iceberg furrows. **Spreading & strong rock** holds pull-apart basins, gravity rafts, laccoliths with forced folds, layered intrusions with ore bands, stringers in salt, fracture corridors and permafrost. Nine scenarios show them at work.
+
+![Geology builder with an impact crater: a raised middle, terraces and broken rock on the floor, with the seismic on the right](v10/geology-crater.png)
+
+**In words.** Ask the assistant for *a model with a gas reservoir under a salt dome* or *a model with a mud volcano and gas pipes*. It puts the events in the right order, adds a dome when a fluid needs one, and fills the trap to its spill point. A word it does not know is named and nothing is built. It also answers *How deep is the salt?* and *What is the biggest risk?*
 
 **Traps** finds where a reservoir closes, down to the spill point, and fills it with gas, oil or CO₂. **Another like this** gives a new model of the same kind of geology.
 

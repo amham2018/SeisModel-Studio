@@ -116,9 +116,9 @@ $('shSavePicture').onclick=guard(async()=>{current();paint();download(file('.png
 $('shCopyPicture').onclick=guard(async()=>{current();paint();await navigator.clipboard.write([new ClipboardItem({'image/png':image()})]);say('Picture copied.')});
 $('shReport').onclick=guard(async()=>{current();await report();say('Run report saved.')});
 addEventListener('hashchange',arrive);
-// A ready-made geology with standard settings. Without a name: flat layers only.
-async function start(name,own={}){
- const project={...base,structure:'Flat layers',projectName:name||'Flat layers',...own};if(name){const flat={...config(true),...project,importGrid:undefined,regional:undefined};project.geoHistory=JSON.stringify(geologyHistory.scenario(name,flat))}
+// A ready-made geology with standard settings, or one that comes as a function of the survey. Without a name: flat layers only.
+async function start(name,own={},make=null){
+ const project={...base,structure:'Flat layers',projectName:name||'Flat layers',...own};if(name){const flat={...config(true),...project,importGrid:undefined,regional:undefined};project.geoHistory=JSON.stringify(make?make(flat):geologyHistory.scenario(name,flat))}
  await idle();studioProjects.flush();return studioApplyProject(JSON.stringify(project),{keep:true});
 }
 return {open,link,arrive,start,examples,cite,picture};
