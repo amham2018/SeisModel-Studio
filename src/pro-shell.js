@@ -108,8 +108,8 @@ const shares=new WeakMap();
 function contents(g){
  let list=shares.get(g);if(!list){const n=new Uint32Array(256),R=g.rocks;let wet=0;for(const r of R)n[r]++;wet=n[0];list=[];for(let r=1;r<256;r++)if(n[r])list.push([earthModels.rocks[r],r,n[r]/(R.length-wet||1)]);list.sort((a,b)=>b[2]-a[2]);shares.set(g,list)}
  const view=window.studioSpace?.view,parts=view?.state.source?.c===D.c?view.parts():[],tone=c=>'rgb('+c.map(v=>Math.round(255*v))+')',alone=p=>()=>{studioSpace.open('space');if(p)view.flip(p.id,true)},row=(name,color,info,p)=>({name,color,info,run:alone(p),...(p?{check:{on:()=>p.on,set:()=>view.flip(p.id)},hint:'Click the name to see it alone in 3D'}:{hint:'Opens the 3D view'})}),beds=parts.filter(p=>p.type==='bed');
- return [...(earthModels.parse(g.benchmarkId)?[{name:'Change the geology',icon:'geology',run:()=>studioEarthLibrary.open()}]:[]),{name:'Earth editor',icon:'pick',run:()=>studioEarthEdit.open()},
-  {name:'Rocks',icon:'grains',run:()=>studioSpace.open('space'),info:String(list.length),kids:list.map(([name,r,share])=>row(name,tone(studioEarthLibrary.color(r)),share<.01?'<1 %':Math.round(100*share)+' %',parts.find(p=>p.type==='body'&&p.name===name)))},
+ return [...(earthModels.parse(g.benchmarkId)?[{name:'Change the geology',icon:'pickaxe',run:()=>studioEarthLibrary.open()}]:[]),{name:'Earth editor',icon:'pencil',run:()=>studioEarthEdit.open()},
+  {name:'Rocks',icon:'rock',run:()=>studioSpace.open('space'),info:String(list.length),kids:list.map(([name,r,share])=>row(name,tone(studioEarthLibrary.color(r)),share<.01?'<1 %':Math.round(100*share)+' %',parts.find(p=>p.type==='body'&&p.name===name)))},
   ...(beds.length?[{name:'Horizons',icon:'inspired',run:()=>studioSpace.open('space'),info:String(beds.length),kids:beds.map(p=>row(p.name,tone(p.color),'',p))}]:[])];
 }
 document.addEventListener('studio-bodies',()=>D?.c.importGrid?.rocks&&setTimeout(grow,0));
@@ -121,13 +121,13 @@ function branch(){
    {name:'Geological events',icon:'geology',run:press('geologyOpen'),info:String(events.length||''),kids:events.map((a,i)=>({name:(i+1)+'. '+(a.name||geologyHistory.types[a.type]?.name||a.type),icon:'geology',run:()=>studioGeology.open(i)}))},
    {name:'Faults',icon:'fault',run:part(3,'labFaultList','Faults and texture'),info:String(c?.customFaults?.length||''),kids:named2(c?.customFaults,'Fault')},{name:'Bodies',icon:'body',run:part(3,'rdBody','Bodies'),info:String(c?.customBodies?.length||''),kids:named2(c?.customBodies,'Body')}]},
   {name:'Survey',icon:'survey',run:goTo('survey'),info:c?c.nx+' × '+c.ny:'',kids:[{name:'Survey designer',icon:'designer',run:designer},{name:'Field survey',icon:'vessel',run:()=>studioFieldSurvey.open()}]},
-  {name:'Waves',icon:'method',run:goTo('waves'),kids:[{name:'Wavelet',icon:'wavelet',run:()=>openTool(2,null,'Wavelet'),info:c?.freq?c.freq+' Hz':''},{name:'Shots, 2D and 3D',icon:'seismic',run:()=>studioWaves.open()},{name:'Prestack line',icon:'gather',run:()=>studioPrestackLine.open()},{name:'Reservoir, 4D',icon:'time',run:()=>studioReservoirWindow.open()}]},
-  {name:'Noise',icon:'trace',run:goTo('noise'),info:noises.length?noises.length+' on':'none',kids:[{name:'In the shots',icon:'wiggle',info:window.studioPrestackLine?.noisy||window.studioWaveLab?.noisy?'on':'',run:()=>studioNoiseLab.open()},...noises.map(([id,name])=>({name,icon:'trace',info:amount(id)+'%',run:()=>{goTo('noise')();by(id).scrollIntoView({block:'center'});by(id).focus()}}))]},
-  {name:'Image',icon:'mig',run:goTo('image'),kids:[{name:'Processing workflow',icon:'flow',run:page(6)},{name:'Transform lab',icon:'display',run:lab()}]},
+  {name:'Waves',icon:'method',run:goTo('waves'),kids:[{name:'Wavelet',icon:'wavelet',run:()=>openTool(2,null,'Wavelet'),info:c?.freq?c.freq+' Hz':''},{name:'Shots, 2D and 3D',icon:'seismic',run:()=>studioWaves.open()},{name:'Prestack line',icon:'gather',run:()=>studioPrestackLine.open()},{name:'Reservoir, 4D',icon:'pools',run:()=>studioReservoirWindow.open()}]},
+  {name:'Noise',icon:'speckle',run:goTo('noise'),info:noises.length?noises.length+' on':'none',kids:[{name:'In the shots',icon:'trace',info:window.studioPrestackLine?.noisy||window.studioWaveLab?.noisy?'on':'',run:()=>studioNoiseLab.open()},...noises.map(([id,name])=>({name,icon:'trace',info:amount(id)+'%',run:()=>{goTo('noise')();by(id).scrollIntoView({block:'center'});by(id).focus()}}))]},
+  {name:'Image',icon:'mig',run:goTo('image'),kids:[{name:'Processing workflow',icon:'flow',run:page(6)},{name:'Transform lab',icon:'totransform',run:lab()}]},
   ...(window.studioResults?resultTree():[]),
   ...(window.studioResults?savedTree():[]),
   {name:'Wells',icon:'well',run:()=>studioWells.open(),info:String(window.studioWells?.list.length||''),kids:(window.studioWells?.list||[]).map(w=>({name:w.name,check:{on:()=>w.show,set:()=>studioWells.toggle(w.id)}}))},
-  {name:'Real data',icon:'seismic',run:()=>studioSections.open(),info:String(real.length||''),kids:real},
+  {name:'Real data',icon:'recorded',run:()=>studioSections.open(),info:String(real.length||''),kids:real},
   {name:'Interpretation',icon:'pick',run:page(9)}];
 }
 function grow(){

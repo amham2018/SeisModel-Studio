@@ -1,5 +1,10 @@
 # Changelog
 
+## v16.8.1 — An icon for every command
+
+- **Every command has its own icon.** No two entries in the menus share one.
+- The project tree and the title of each window show the icon of the menu entry that opens them.
+
 ## v16.8.0 — Desktop app, cleaner panels and which physics matters
 
 - **Desktop app:** an **Install** button in the top bar of Edge and Chrome, also from the short address, with its own icon, a list of shortcuts, a start without internet and a check of this computer.
