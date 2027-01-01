@@ -1,4 +1,4 @@
-# SeisModel Studio 15.77.0
+# SeisModel Studio 15.78.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -339,6 +339,7 @@ It knows the ready earths, water depth, length, frequency, noise, the method, an
 - **Explain the data.** Right-click a section and choose **Explain this point**. You get the rock, the bed and its thickness, the nearest reflector and its strength, whether the bed is thick enough to be seen, and whether an echo of the sea bed arrives at the same time. *What about 2000 m?* then goes on from there.
 - **Review.** *Review my model* lists what keeps the model from looking like a real survey: thin beds, trace distance, missing noise, multiples, ghosts, diffractions and absorption. Each remedy is a button, and **Do all** takes every one.
 - **Can I see it?** *Can I see a 20 m gas sand 1800 m deep?*, *How thin can an oil sand be?*, *What frequency do I need to see a 10 m coal seam?* The assistant puts the body into a copy of your earth, compares the traces with and without it at your frequency and noise, and answers with a picture and a table. For oil, gas and salt below the sea it also says whether an electrical survey would find it. Your model stays as it is until you press **Put it in my model**.
+- **Plan a well.** *Where should I drill?* finds the thickest oil or gas on the line and plans a well to it. *Plan a horizontal well at 4 km to 2500 m* goes where you say.
 - **Answer questions.** Words of the trade are explained with the numbers of your own model. Other answers are passages of this manual, with their place. When the manual does not hold an answer, it says so.
 - **Explain a window.** The **?** in the title of a window tells what it is for.
 - **What next?** looks at what is already there and offers the next steps. *Yes* takes the first one.
@@ -721,6 +722,21 @@ Depths on sections are vertical depths below the datum of the model. Times come 
 ![Two wells on a time section and on the earth model, with tops and a velocity log along the path](v10/wells-sections.png)
 
 ![Wells window with the well list, deviation, tops and a map of the survey](v10/wells-window.png)
+
+### Plan a well
+
+**Earth → Plan a well** shows what a well would meet before it is drilled. **Find the thickest oil or gas** picks a target, or right-click a section and choose **Plan a well to this point**.
+
+![A horizontal well that stays in an oil sand beside salt, with the rocks and logs along it](v10/plan-a-well.png)
+
+- Hold and move the **target** (ring), the **well head** or the place where the well **starts to turn** (square). Everything follows at once.
+- The well arrives as it comes, vertical, at 60° or horizontal. A horizontal well steers to stay in the rock of its target for the length you give.
+- **Path and logs** lists the rocks beside the gamma ray, resistivity and velocity that the tools would read, each with the errors of a tool.
+- **Mud and pipe** draws the pressure of the water, the pressure that breaks the rock, and the strings of pipe that one mud weight each can hold. Water pressure comes from mud that is too slow for its depth (after Eaton), or rises as you say. Oil and gas add the lift of their column above the contact.
+- **Beds and dangers** gives every top with its depth, its two-way time and the error that a wrong velocity brings, and warns of shallow gas, rising pressure, salt, coal, caves and hard rock.
+- **Add to my wells** puts the well into the project with its path, tops, times and logs, so you can tie it, log it and see it on the sections and in 3D. **Borehole seismic in it** shoots into it.
+
+The plan is two-dimensional, along the line on view. Fracture pressure uses a common ratio of stresses that grows with depth, and rock strength, holes and currents are not part of it. Use it to teach, compare and prepare, not to drill.
 
 ### Move features
 

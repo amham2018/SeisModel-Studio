@@ -2,7 +2,7 @@
 const studioMap=window.studioMap=(()=>{
 'use strict';
 const K=studioKit,F=K.field,make=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n},SVG=(t,a={})=>{const n=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)n.setAttribute(k,a[k]);return n};
-const W=K.dialog({id:'mapWindow',title:'Project map',main:'<div id="pmScroll"><div id="pmBoard"><svg id="pmLines" aria-hidden="true"></svg></div></div>',foot:F.button('pmAll','Update everything',{main:true})+F.button('pmStop','Stop')+F.button('pmGallery','Saved data')+F.button('pmHistory','History')});
+const W=K.dialog({id:'mapWindow',title:'Project map',main:'<div id="pmScroll"><div id="pmBoard"><svg id="pmLines" aria-hidden="true"></svg></div></div>',foot:F.button('pmAll','Update everything',{main:true})+F.button('mapStop','Stop')+F.button('pmGallery','Saved data')+F.button('pmHistory','History')});
 const board=$('pmBoard'),lines=$('pmLines'),tool=t=>()=>Object.values(studioFunctions).flat().find(q=>q[0]===t)[2](),km=v=>K.fmt(v/1000)+' km',many=(n,a,b=a+'s')=>n+' '+(n===1?a:b),press=id=>$(id).click(),stopped=(id)=>$(id).hidden||$(id).disabled;
 let going=false,halt=false;
 const C=()=>D?.c,name=()=>{const c=C();return !c?'No model yet':c.importGrid?c.importGrid.name||'Grid':c.regional?'Regional model':c.structure},R=id=>studioResults.of(id)?.state()||'none',stored=k=>studioStore.list.filter(i=>i.folder===k).length;
@@ -51,7 +51,7 @@ function family(k){const set=new Set([k]),walk=(q,a,b)=>{for(const w of wires)if
 function light(k){const s=k&&family(k);for(const [q,c] of Object.entries(cards))c.classList.toggle('pmDim',!!s&&!s.has(q));for(const [a,b,p] of wires)p.classList.toggle('pmLit',!!s&&s.has(a)&&s.has(b))}
 function draw(){
  if(!W.box.open)return;const old=[];for(const [k,n] of Object.entries(nodes)){const s=state(k),c=cards[k],[,text,said]=c.querySelector('.pmOpen').children;c.dataset.state=s;let t='';try{t=n.say()}catch{}text.textContent=t;text.title=t;said.textContent=SAID[s]||'';if(n.run){c.querySelector('.pmRun').hidden=s!=='old';c.querySelector('.pmRun').disabled=going}if(s==='old')old.push(k)}
- $('pmAll').disabled=going||!old.length;$('pmAll').textContent=old.length>1?'Update '+old.length+' results':'Update everything';$('pmStop').disabled=!going;if(!going&&!W.box.querySelector('.skBad'))W.say(old.length?many(old.length,'result is','results are')+' older than the model: '+old.map(k=>nodes[k].name).join(', ')+'.':'Everything that was made fits the model.');
+ $('pmAll').disabled=going||!old.length;$('pmAll').textContent=old.length>1?'Update '+old.length+' results':'Update everything';$('mapStop').disabled=!going;if(!going&&!W.box.querySelector('.skBad'))W.say(old.length?many(old.length,'result is','results are')+' older than the model: '+old.map(k=>nodes[k].name).join(', ')+'.':'Everything that was made fits the model.');
 }
 // A window that opens on a new model starts from its own proposals. An update keeps what stood there.
 function settings(id){const list=id?[...$(id).querySelectorAll('input:not([type=file]),select')].map(n=>[n,n.value,n.checked]):[];return ()=>{for(const [n,v,c] of list)if(n.value!==v||n.checked!==c){n.value=v;n.checked=c;for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))}}}
@@ -61,7 +61,7 @@ async function update(list){
  if(going)return;going=true;halt=false;const bad=[],model=D;let n=0;try{for(const k of list){if(halt)break;const q=nodes[k];W.say('Updating '+q.name+' ('+ ++n+' of '+list.length+')…');draw();q.run(settings(q.box));await rest(400);while(q.working()&&!halt)await rest(200);await rest(200);if(D!==model&&k!=='section')throw Error('The model changed during the update.');if(!halt&&state(k)==='old')bad.push(q.name);W.open();draw()}}finally{going=false;W.open();W.say(halt?'Stopped after '+many(n,'step')+'. What was running goes on in its own window.':bad.length?'Not updated: '+bad.join(', ')+'. Open the card to see why.':many(list.length,'result')+' up to date.',!!bad.length);draw()}
 }
 const stale=()=>Object.keys(nodes).filter(k=>nodes[k].run&&state(k)==='old');
-W.click('pmAll',()=>update(stale()));W.click('pmStop',()=>{halt=true});W.click('pmGallery',()=>studioGallery.open(''));W.click('pmHistory',()=>{W.close();if(!studioHistory.shown)studioHistory.toggle()});
+W.click('pmAll',()=>update(stale()));W.click('mapStop',()=>{halt=true});W.click('pmGallery',()=>studioGallery.open(''));W.click('pmHistory',()=>{W.close();if(!studioHistory.shown)studioHistory.toggle()});
 document.addEventListener('seismodel-generated',()=>setTimeout(draw,300));W.hooks.open=()=>{clearInterval(draw.timer);draw.timer=setInterval(()=>W.box.open?draw():clearInterval(draw.timer),1200)};W.hooks.draw=draw;
 return {open(){W.say('');W.open();draw()},state,stale,update:()=>update(stale()),box:W.box,get going(){return going}};
 })();

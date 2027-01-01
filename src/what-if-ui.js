@@ -28,5 +28,5 @@ async function answer(q){
  const t=help.filter(Boolean).join(' ');if(t)out.push(t);
  return {j,out,picture:picture(j),table:'| Peak frequency | Times its neighbours | Seen | Top, base apart |\n|---|---|---|---|\n'+j.list.filter(v=>v.f!==j.hz||true).map(v=>'| '+hz(v.f)+' | '+K.fmt(v.change/v.around,2)+' | '+(v.seen?'Yes':v.hint?'Barely':'No')+' | '+(v.apart?'Yes':'No')+' |').join('\n'),use:q.kind==='frequency'?j.first&&!j.first.seen?null:j.first?.f:!w.seen&&j.first&&j.first.f>j.hz?j.first.f:null,step:{...s,x:j.c.x,side:undefined},electric:e};
 }
-return {read:Q.read,answer,engine:Q};
+return {read:Q.read,answer,line,engine:Q};
 })();

@@ -25,7 +25,7 @@ function column(g,step,thick){
 }
 // Seen: the change is well above the noise and not small beside the reflections around it.
 function weigh(c,f,noise){
- const dt=min(.001,1/(f*24)),A=spikes(c.before.vp,c.before.rho,c.dz),B=spikes(c.after.vp,c.after.rho,c.dz);let t=0;for(let j=0;j<c.from;j++)t+=2*c.dz/c.before.vp[j];const span=.25+1.5/f,t0=max(0,t-span),n=Math.ceil((t+span+.1-t0)/dt),a=trace(A,f,t0,n,dt),b=trace(B,f,t0,n,dt),whole=trace(A,f,0,Math.ceil(A.end/.002),.002);
+ const dt=min(.001,1/(f*24)),A=spikes(c.before.vp,c.before.rho,c.dz),B=spikes(c.after.vp,c.after.rho,c.dz);let t=0;for(let j=0;j<c.from;j++)t+=2*c.dz/c.before.vp[j];const span=.25+1.5/f,t0=max(0,t-span),n=Math.ceil((t+span+.1-t0)/dt),a=trace(A,f,t0,n,dt),b=trace(B,f,t0,n,dt),whole=trace(B,f,0,Math.ceil(B.end/.002),.002);
  // Times below the body shift with its velocity. Only the part around the body counts.
  const end=t+2*c.thick/c.vp+.75/f,d=new Float64Array(n);for(let i=0;i<n;i++)d[i]=t0+i*dt<=end?b[i]-a[i]:0;const change=peak(d),around=rms(a.filter((_,i)=>t0+i*dt>.1))||1e-6,rough=noise/100*peak(whole);
  const quarter=c.vp/f/4,seen=change>3*rough&&change>.8*around,hint=!seen&&change>1.5*rough&&change>.3*around;return {f,change,around,rough,quarter,seen,hint,apart:c.thick>=quarter,a,b,d,t0,dt,t,n};

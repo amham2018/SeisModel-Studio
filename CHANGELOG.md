@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.78.0 — Plan a well
+
+- **Plan a well.** Point at a target and see the path, the rocks and logs it would meet, pressures, mud weight, strings of pipe, and dangers such as shallow gas and rising pressure. Move the target, the well head and the turn by hand.
+- Horizontal wells steer to stay in the rock of their target.
+- **Add to my wells** gives the plan to the project with tops, times and logs. **Borehole seismic in it** shoots into it.
+- Ask the assistant *Where should I drill?*, or right-click a section: **Plan a well to this point** and **Can a sand be seen here?**
+- Fixed: the Stop button of Project map or Reservoir model could act on the other window, and a note in Detailed earth models could show the text of Electrical surveys.
+
 ## v15.77.0 — Can I see it?
 
 - **Can I see it?** Ask the assistant *Can I see a 20 m gas sand 1800 m deep?*, *How thin can an oil sand be?* or *What frequency do I need?* It tries the body in a copy of your earth, at your frequency and noise, and answers with the traces, a table and what would help. One button puts the body into the model.
