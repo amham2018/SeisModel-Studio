@@ -80,6 +80,8 @@ Acoustic and elastic shots over a salt body agree with Devito, an independent pr
 
 **A shot in its parts.** One shot splits into direct waves, primaries, internal multiples, ghosts and surface multiples that add up exactly. See them as records and as waves in the earth. **Waves → A shot in its parts**.
 
+**Outcrop to seismic.** One piece of the earth as rock and as its migrated image at four frequencies, with the thinnest bed and the narrowest body each can show. **Waves → Outcrop to seismic**.
+
 **Which noise hurts most.** Every noise goes alone into the shots over a target. See what the filter and the stack leave of it, and how many traces it takes. **Noise → Which noise hurts most**.
 
 **Energy from beside the line.** A dome or a canyon that a 2D line never crosses still shows on it. See the false event, where a 2D migration puts it, and the patch of ground it came from. **Waves → Energy from beside the line**.

@@ -1,4 +1,4 @@
-# SeisModel Studio 16.2.0
+# SeisModel Studio 16.3.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -171,6 +171,19 @@ Loud noise is not always the noise that hides a target. **Noise → Which noise 
 - The table says how many traces the stack would need. *Stacking will not do it* means that the noise stays alike from trace to trace, so more shots are wasted on it.
 - **Switch off the worst** turns that noise off in the noise window and ranks the rest.
 - The shots pass over seven neighbouring places. Traces are moved out with the speed of the model, stretched ones are left out, and the mean is taken. There is no velocity filter for dipping noise here: what it could remove still counts.
+
+### Outcrop to seismic
+
+A geologist sees beds of centimetres, seismic sees tens of metres. **Waves → Outcrop to seismic** shows one piece of the earth as rock, and as a migrated image at up to four frequencies.
+
+![Rock of the model and its seismic at 15, 30, 60 and 120 Hz](v10/outcrop.png)
+
+- Choose the middle, width and depths of the piece. A small piece of a detailed earth shows most.
+- **Steepest dip imaged** stands for the length of the line and the offsets. Gentle dips only make flat beds clear and edges wide.
+- The yellow box in each picture is a quarter of a wavelength high and as wide as the smallest body at that frequency. The table gives both, with the share of beds that have a top and a base of their own.
+- **Generate the model with it** takes the chosen frequency back to the model. The images are kept under **Saved data**.
+- A model on a grid holds nothing finer than its cells. The window says from which frequency on you see cells instead of rock.
+- This is the best case: perfect migration with the true velocity, no noise, no multiples, and plane waves straight down. A real survey shows less.
 
 ### Energy from beside the line
 

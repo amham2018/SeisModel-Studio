@@ -1,5 +1,13 @@
 # Changelog
 
+## v16.3.0 — Outcrop to seismic
+
+- **Outcrop to seismic** (Waves): one piece of the earth as rock, and as its migrated image at four frequencies.
+- For each frequency: the thinnest bed, the narrowest body and the share of beds that show with a top and a base of their own.
+- The steepest dip that the survey images shapes the picture, so you see why short lines make wide edges.
+- Take the frequency you like back to the model with one click. The window warns when the cells of the model are too coarse for it.
+- A canyon or ridge placed beside the line by the assistant now runs along the line and stays at the distance you asked for.
+
 ## v16.2.0 — Which noise hurts most
 
 - **Which noise hurts most** (Noise): every layer of noise goes alone into the shots over a target. See what is left on one trace, after a filter and after the stack.
