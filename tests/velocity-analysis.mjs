@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({storageState:{cookies:[],origins:[{origin:'http://localhost',localStorage:[{name:'studio-results-main',value:'off'}]}]},viewport:{width:1600,height:950}}),errors=[];
 try{
- p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(150000);await p.addInitScript(()=>{delete window.showSaveFilePicker});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
+ p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(150000);await p.addInitScript(()=>{if(window!==top)return;delete window.showSaveFilePicker});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
  const idle=async()=>{await p.waitForTimeout(300);await p.waitForFunction(()=>D&&!busy&&!liveDirty);await p.waitForTimeout(100)};await idle();
  // An update of an exact mean velocity keeps it, and a constant ratio scales every interval velocity.
  const math=await p.evaluate(()=>{const levels=80,v=Float32Array.from({length:levels},(_,m)=>2000+10*m),a=velocityUpdate(v,new Float32Array(levels).fill(1),levels),b=velocityUpdate(v,new Float32Array(levels).fill(1.08),levels);return [Math.max(...a.map((x,i)=>Math.abs(x/v[i]-1))),Math.max(...b.map((x,i)=>Math.abs(x/v[i]-1.08)))]});assert(math[0]<1e-5&&math[1]<1e-5,String(math));

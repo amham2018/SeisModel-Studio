@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{});
 const open=async(width,height)=>{
  const p=await browser.newPage({viewport:{width,height},acceptDownloads:true}),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));
- await p.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
+ await p.addInitScript(()=>{if(window!==top)return;try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());
  await p.goto('http://localhost/');await p.waitForFunction(()=>D&&!busy&&!liveDirty);await p.evaluate(()=>document.fonts.ready);return {p,errors};
 };
 const command=(p,name)=>p.evaluate(n=>studioMenu.run(n),name);

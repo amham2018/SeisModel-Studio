@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
-const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({viewport:{width:1500,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);await p.addInitScript(()=>{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'});
+const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),p=await browser.newPage({viewport:{width:1500,height:900}}),errors=[];p.on('pageerror',e=>errors.push(e.message));p.setDefaultTimeout(60000);await p.addInitScript(()=>{if(window!==top)return;localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'});
 await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');const ready=()=>p.waitForFunction(()=>D&&!busy&&!liveDirty);await ready();
 const built=async()=>{await p.waitForTimeout(260);await p.waitForFunction(()=>studioReservoirModel.model&&!$('pmApply').disabled)},tab=k=>p.click(`#pmTabs [data-tab=${k}]`),text=id=>p.textContent('#'+id),open=()=>p.evaluate(()=>studioReservoirModel.open());
 const inked=id=>p.evaluate(id=>{const cv=$(id),d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data,s=new Set();for(let i=0;i<d.length;i+=164)s.add(d[i]<<16|d[i+1]<<8|d[i+2]);return s.size},id);

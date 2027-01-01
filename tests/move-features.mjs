@@ -4,7 +4,7 @@ import {chromium} from 'playwright';
 const html=await readFile(new URL('../index.html',import.meta.url)),browser=await chromium.launch(),shots=process.env.SHOTS;
 const start=async()=>{
  const p=await browser.newPage({viewport:{width:1600,height:900}}),errors=[];p.setDefaultTimeout(20000);p.on('pageerror',e=>errors.push(e.message));
- await p.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
+ await p.addInitScript(()=>{if(window!==top)return;try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});await p.route('**/*',r=>r.request().isNavigationRequest()?r.fulfill({contentType:'text/html',body:html}):r.abort());await p.goto('http://localhost/');
  const ready=async()=>{await p.waitForTimeout(80);await p.waitForFunction(()=>D&&!busy&&!liveDirty,null,{timeout:60000});await p.waitForTimeout(80)};await ready();
  const set=v=>p.evaluate(v=>{for(const [k,x] of Object.entries(v)){$(k).value=x;for(const t of ['input','change'])$(k).dispatchEvent(new Event(t,{bubbles:true}))}},v);
  const drag=async(id,cv,dx,dy,{part='move',drop=true}={})=>{

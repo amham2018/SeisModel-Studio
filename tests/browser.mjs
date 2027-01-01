@@ -9,7 +9,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const browser=await chromium.launch({headless:true});
 const page=await browser.newPage({acceptDownloads:true});
 await page.emulateMedia({reducedMotion:'reduce'}); // deterministic theme color checks, without transitional frames
-await page.addInitScript(()=>{try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});
+await page.addInitScript(()=>{if(window!==top)return;try{localStorage['seismodel.space.v1']??='{"first":false,"wide":false}'}catch{}});
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 await page.route('**/static.cloudflareinsights.com/**',r=>r.abort());
@@ -110,7 +110,7 @@ try{
  }
  { const recoveryContext=await browser.newContext();
  const recoveryPage=await recoveryContext.newPage();
- await recoveryPage.addInitScript(()=>{
+ await recoveryPage.addInitScript(()=>{if(window!==top)return;
    const open=IDBFactory.prototype.open;
    IDBFactory.prototype.open=function(name,...args){
      if(name==='seismodel-studio-projects'){
