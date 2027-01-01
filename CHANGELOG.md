@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.85.0 — Synthetics that look like your data
+
+- **Like my data.** Measures a real section and gives your model the same character: the spectrum of the wavelet, the loss of high frequencies as Q, the strength and band of the noise, and the gains and shifts from trace to trace. A table and the spectra show your data beside the model, before and after.
+- **Training data like your own section.** The same character, varied a little, for every model of a training set.
+- Small noise and trace changes keep their decimals when a kind of data is applied or a project is loaded.
+
 ## v15.84.0 — Fill the traps, rank the targets
 
 - **Fill the traps.** Oil and gas rise through the connected sands of any detailed earth or grid and fill them to the spill point, or until the seal gives way. Oil, gas, or gas over oil. Click a trap to fill or empty it, or tell the assistant: *Fill the traps with gas over oil*.

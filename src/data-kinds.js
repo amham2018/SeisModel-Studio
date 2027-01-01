@@ -30,7 +30,7 @@ const W=K.dialog({id:'kindsWindow',title:'Kind of data',
  side:F.head('Make the section look like')+'<div id="dkList" class="dkKinds" role="listbox" aria-label="Kinds of data"></div>',
  view:F.slide('dkStrength','Strength (%)',{min:20,max:200,step:10,value:100}),
  main:'<div class="skPair skRow">'+F.plot('dkClean','Clean synthetic')+F.plot('dkKind','With the chosen character')+'</div><p id="dkText" class="skPlan" role="status"></p>',
- foot:F.button('dkApply','Use for my model',{main:true})});
+ foot:F.button('dkApply','Use for my model',{main:true})+F.button('dkLike','Like my own data')});
 let picked='modern',job=0,made=null,small=new Map();
 // Up to 200 traces of the present line, by convolution with all effects of the kind.
 function* traces(c,row,most){const step=Math.max(1,Math.ceil(c.nx/most)),n=Math.floor((c.nx-1)/step)+1,arr=new Float32Array(n*c.ns);for(let i=0;i<n;i++){const k=row*c.nx+i*step;arr.set(traceBlock(c,k,k+1),i*c.ns);yield (i+1)/n}return {arr,n,ns:c.ns,step}}
@@ -55,9 +55,9 @@ W.hooks.draw=()=>{
 let wait=0;W.hooks.input=e=>{if(e.target.id==='dkStrength'){W.redraw();clearTimeout(wait);wait=setTimeout(fill,250)}};W.hooks.open=()=>{if(!why())fill()};W.hooks.close=()=>{job++};
 for(const id of ['dkClean','dkKind'])studioDisplays.add('#'+id,{name:'Kind of data',fields:look.fields});
 async function use(key=picked,strength=Number($('dkStrength').value)){if(why())throw Error(why());const p=patch(key,strength,D.c);job++;W.say('Changing the model…');await K.apply(p);W.say(kinds.find(q=>q[0]===key)[1]+' is in the model. The Noise stage shows every setting.');return p}
-W.click('dkApply',async()=>{await use();W.close()});
+W.click('dkLike',()=>{W.close();studioLike.open()});W.click('dkApply',async()=>{await use();W.close()});
 // A kind for one training model. The seed settles it, and a frequency that already varies is kept.
 function random(c,seed){const R=T.random(seed^0x51ed27),k=kinds[1+Math.floor(R()*(kinds.length-1))],own=(k[3].f||1)*c.freq,set=patch(k[0],50+80*R(),c,own*(.9+.2*R()));return {name:k[1],set}}
-return {open:W.open,use,patch,random,kinds:kinds.map(k=>k.slice(0,3)),box:W.box};
+return {open:W.open,clean:()=>({...off}),use,patch,random,kinds:kinds.map(k=>k.slice(0,3)),box:W.box};
 })();
 window.studioDataKinds=studioDataKinds;

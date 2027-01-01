@@ -69,6 +69,7 @@
 <label class="wide">Synthetic<select id="rsSource"></select></label>
 <label title="Positive values move the synthetic down"><span id="rsShiftName">Shift (ms)</span><input type="number" id="rsShift" step="any"></label><label>Phase (°)<input type="number" id="rsPhase" min="-180" max="180" step="1"></label>
 <button type="button" id="rsBest" class="wide">Find best shift and phase</button>
+<button type="button" id="rsLike" class="wide" title="Measures wavelet, attenuation, noise and trace changes of this section and gives the model the same">Give the model this character</button>
 <label class="wide">Amplitude<select id="rsScale"><option value="rms">Same RMS as the real section</option><option value="least">Least-squares scale</option><option value="filter">Matching filter</option><option value="none">Unchanged</option></select></label>
 <label class="wide" id="rsLengthRow">Filter length (ms)<input type="number" id="rsLength" min="8" max="1000" step="any"></label>
 <label>Window from<input type="number" id="rsFrom" step="any" placeholder="Start"></label><label>Window to<input type="number" id="rsTo" step="any" placeholder="End"></label></div></div>

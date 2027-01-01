@@ -1,4 +1,4 @@
-# SeisModel Studio 15.84.0
+# SeisModel Studio 15.85.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -579,6 +579,18 @@ Checked against exact answers: flat beds in both modes within 0.5 % and 0.3°, a
 **Noise › Kind of data** gives a section the character of a real survey in one step: modern broadband marine, a marine line of the 1980s, shallow water, deep water below salt, ocean-bottom nodes, desert land, a mountain front, a sparker site survey, or old surveys merged. Each picture in the list is your own model. The window measures every effect on the model first, so noise and multiples come out as a share of its signal, and frequencies and tow depths follow the scale of the earth. Every setting stays open for editing in the Waves and Noise stages. **Results › Training data** can give every model a random kind of survey, so that a network does not learn one wavelet and one noise.
 
 ![Your model as ten kinds of survey, with the clean section beside a marine line of the 1980s](v10/kind-of-data.png)
+
+### Like my data
+
+**Noise › Like my data** gives your model the character of a real section. Read a stacked or migrated SEG-Y line in time, press *Measure and match*, then *Use for my model*. The button *Give the model this character* in **Real sections** opens the same window.
+
+![A model given the wavelet, attenuation, noise and trace changes of another line](v10/like-my-data.png)
+
+Signal is what two neighbouring traces share after the best small shift, and the rest is noise. The window measures both spectra, the loss of high frequencies with time as Q, and the gains and shifts that neighbours do not share. It measures the model in the same way and corrects wavelet, Q, noise and trace changes over seven rounds, so the geology of the model is taken into account. The table shows your data, the model before and after, and every setting. Turn off what you do not want to take.
+
+*Make training data like this* gives every training model that character, with noise, Q and trace changes varied by about a third and a phase within 15° of zero.
+
+Limits: multiples and migration noise shared by neighbours count as signal. Steep dips and coarse trace spacing count partly as noise. Processing that balances the spectrum with time hides the loss. The phase cannot be measured without a well, so the wavelet is zero phase.
 
 ### Noise in the shots
 

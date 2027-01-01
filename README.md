@@ -32,6 +32,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Surveys** | Marine, land and ocean-bottom shots, prestack lines and volumes, vertical seismic profiles, repeated surveys over a reservoir. |
 | **Noise** | Swell, cable, vessel, ground roll, machines, bursts, weak and dead traces, added to every shot and carried through the image. |
 | **Fill the traps** | Oil and gas rise through the sands of any earth and fill them to the spill point. |
+| **Like my data** | Measures a real section and gives your model the same wavelet, attenuation, noise and trace changes. |
 | **Study a target** | One page about one bed: is it seen, how thick, which fluid, which survey, can it be drilled. As PDF or slides. |
 | **Survey for a target** | Point at a bed: frequency, offsets, spacing, line length and record it takes, ready to shoot. |
 | **Interactive pages** | Earth and seismic in one file that anyone can open, zoom, read and swipe. [See one](https://amham2018.github.io/SeisModel-Studio/docs/pages/salt-walls.html). |

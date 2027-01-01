@@ -25,7 +25,7 @@ const menus={
   'Angles and fields',['Prestack, AVO','prestack',page(13)],['Rocks and angles','prestack',()=>studioAngles.open()],['Fractures and azimuth','prestack',()=>studioFractures.open()],['Gravity and magnetics','spectrum',()=>studioFields.open()],['Electrical surveys','spectrum',()=>studioElectric.open()],
   'Study',['Equation engine','fx',()=>studioEquations.open()],['Full-waveform inversion','earth',()=>studioRecover.open()],['Inversion with your equations','earth',()=>studioTurn.open()],['Automate','flow',()=>studioAutomate.open()],['Test many models','grains',()=>studioScenarios.open()],['Scientific lab','lab',press('wsScience')],['Compute','compute',page(16)]],
  Noise:[
-  'As it is recorded',['Kind of data','seismic',()=>studioDataKinds.open()],['Noise in the shots','trace',()=>studioNoiseLab.open()],
+  'As it is recorded',['Kind of data','seismic',()=>studioDataKinds.open()],['Like my data','seismic',()=>studioLike.open()],['Noise in the shots','trace',()=>studioNoiseLab.open()],
   'On the section',fx('Noise','trace'),fx('Trace defects','wiggle'),fx('Amplitude','fx'),fx('Spatial effects','grains'),fx('Imaging artifacts','mig'),
   'All settings',['All effects','effects',page(3)],['Corrections','effects',press('openFxLab')]],
  Image:[

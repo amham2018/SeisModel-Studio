@@ -59,3 +59,4 @@ const spectra=(()=>{
  const views={amplitude:{name:'Amplitude',get:s=>s.amplitude,unit:()=>''},amplitudeDb:{name:'Amplitude, dB',db:20,get:s=>s.amplitude,unit:()=>'dB'},power:{name:'Power',get:s=>s.density,unit:depth=>depth?'per cycle/km':'per Hz'},powerDb:{name:'Power, dB',db:10,get:s=>s.density,unit:()=>'dB'}};
  return {analyse,fft,taper,tapers,views};
 })();
+if(typeof module==='object'&&module.exports)module.exports=spectra;

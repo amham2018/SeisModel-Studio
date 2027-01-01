@@ -58,7 +58,11 @@ async function studioApplyProject(source, options = {}) {
         researchGrid = nextGrid;
         labFaults = nextFaults;
         regionalState = nextRegional;
-        for (const k of ids) if (k in c) $(k).value = c[k];
+        for (const k of ids) if (k in c) {
+            // A slider keeps a setting between its steps
+            const n=$(k);if(n.type==='range'&&Number.isFinite(Number(c[k]))){const u=(c[k]-n.min)/n.step;if(Math.abs(u-Math.round(u))>1e-6)n.step=Math.min(n.step,Math.abs(c[k])<1?.01:.1)}
+            n.value = c[k];
+        }
         $('overridePreset').checked = !!earthPresets[c.structure] && !!c.overridePreset;
         if (!earthPresets[c.structure] || overriding()) {
             $('layers').replaceChildren();
