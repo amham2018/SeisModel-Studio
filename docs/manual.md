@@ -1,4 +1,4 @@
-# SeisModel Studio 15.90.0
+# SeisModel Studio 15.91.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -145,6 +145,20 @@ Points save as CSV and the three stacks as SEG-Y. The stacks are images of flat-
 - **One offset** shows why it works, and **Images** what it means for the section. SEG-Y files hold the recorded and the separated shots.
 
 A receiver that lies behind a source uses the trace with source and receiver exchanged. Other shots beyond the farthest offset are left out.
+
+### Small quakes
+
+**Waves › Small quakes** makes the small events around an injection, records them with your array, places them from their arrival times, and compares the result with the truth. Everything updates while you type.
+
+![True events with the sensors on the left, and the events as they are found on the right](v10/small-quakes.png)
+
+- **Cases.** Hydraulic fracturing, fracturing that wakes a fault, CO₂ storage over a year, and a geothermal stimulation. Each sets the size of the cloud, the magnitudes with their b-value, and the mechanism.
+- **Arrays.** One or two listening wells, a fibre, a patch at the surface, shallow holes, or a well with surface sensors. Noise is the velocity of the ground without an event.
+- **Placing them.** The velocity for the locating has its own error and can be the flat layers of a well log. Perforation shots at the stages calibrate it. The tab **One event** shows the record, the P and S times, and how well each place explains them.
+- **Growth** shows the distance from the stage over time with the pressure front, and how many events lie above each magnitude.
+- **What can be heard** maps the smallest magnitude that the array finds.
+
+Travel times follow the bent rays of your model. Strength comes from the moment, the corner frequency of a circular crack, the radiation of the mechanism, geometrical spreading and Q. An event counts as found when the array hears six times its noise. In a single listening well the sensors tell the side from which waves arrive. Locating works in the plane of the section. **Full waves of this event** sets up the same slip in Borehole seismic.
 
 ### Borehole seismic
 

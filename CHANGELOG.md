@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.91.0 — Small quakes
+
+- **Small quakes.** Microseismic events of a fractured well, a CO₂ store or a geothermal well in your model: recorded by your array, placed from their arrival times, and compared with the truth.
+- See what a velocity error does to the places, and how perforation shots repair it. Map the smallest magnitude that an array hears.
+- Any event opens in Borehole seismic for the full wavefield.
+
 ## v15.90.0 — Sweeps and shots at once
 
 - **Sweeps and shots at once.** See your line as a crew records it: vibrator sweeps with harmonics and slip-sweep, or air guns that fire before the last record has ended. Then take the shots apart again and compare three images: clean, as recorded, separated.
