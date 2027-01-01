@@ -78,6 +78,8 @@ Acoustic and elastic shots over a salt body agree with Devito, an independent pr
 
 **Errors that mend themselves.** When something does not fit, the app says what is wrong, offers a fix it has already tried, and makes it when you say yes.
 
+**A shot in its parts.** One shot splits into direct waves, primaries, internal multiples, ghosts and surface multiples that add up exactly. See them as records and as waves in the earth. **Waves → A shot in its parts**.
+
 **Say what to do.** Press Ctrl K and type *Salt model in 200 m of water, 20 Hz and 10 % noise, then shoot at 5 km with elastic waves at 6 Hz*. The app lists the steps, runs them on your word, and can undo them all. It works offline and names the words it does not know.
 
 ![A wave from a typed equation](docs/v10/equation.webp)

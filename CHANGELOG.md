@@ -1,5 +1,12 @@
 # Changelog
 
+## v15.99.0 — A shot in its parts
+
+- **A shot in its parts** (Waves): one shot splits into direct waves, primaries, internal multiples with losses, ghosts and surface multiples. The five parts add up to the whole shot.
+- See them as records, as waves in the earth, at one receiver, or as strength against time. Untick a part to see the shot without it.
+- Save all parts as SEG-Y, for training or for a talk, or the waves as a video.
+- The assistant does it too: "Take a shot apart into primaries and multiples".
+
 ## v15.98.0 — Noise of the field, twice as rich
 
 - **15 new kinds of noise in the shots:** guided waves of shallow water, mud roll, the shot before, echoes from objects, drillship, cable strum, whale calls, scattered ground roll, traffic, rain, ringing receivers, wind turbines, a distant earthquake, and the shaken box and fading light of a fibre. There are 30 now.

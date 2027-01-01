@@ -1,4 +1,4 @@
-# SeisModel Studio 15.98.0
+# SeisModel Studio 15.99.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -145,6 +145,18 @@ Points save as CSV and the three stacks as SEG-Y. The stacks are images of flat-
 - **One offset** shows why it works, and **Images** what it means for the section. SEG-Y files hold the recorded and the separated shots.
 
 A receiver that lies behind a source uses the trace with source and receiver exchanged. Other shots beyond the farthest offset are left out.
+
+### A shot in its parts
+
+**Waves → A shot in its parts** shoots the model four times and takes the record apart: direct and diving waves, primaries, internal multiples with the losses of transmission, ghosts, and surface multiples. The five parts add up to the whole shot.
+
+![A shot over faulted beds and its five parts](v10/shot-parts.png)
+
+- **Records** and **In the earth** show the whole and every part side by side, on one scale. Untick a part to see the shot without it.
+- **One receiver** puts the traces below each other. **How strong** draws the strength of each part against time.
+- **How it is done.** Reflections come from changes of impedance. A run without them gives the direct wave, one pass through them gives the primaries, and all further passes give the third part. Ghosts come from a mirrored source and mirrored receivers above the sea. What the free surface adds beyond them are the surface multiples.
+- **What it means.** A primary here has reflected once and has lost nothing on its way. The loss of transmission sits with the internal multiples, so that part also shows at the time of a primary, with opposite sign. Ghosts are exact where the rock or water at the source and the receivers is even. On land take them as an estimate.
+- The waves are acoustic and two-dimensional. Save all parts as SEG-Y, one receiver as a table, or the waves as a video. They are also good labels for training: the input with multiples, the target without.
 
 ### Small quakes
 

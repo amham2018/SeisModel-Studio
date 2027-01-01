@@ -2,7 +2,7 @@
    and read in parts when it is shown, so that the list may be much larger than the memory. */
 const studioStore=window.studioStore=(()=>{
 'use strict';
-const ROOM='seismodel-data',FOLDERS={velocity:'Earths, P velocity',seismic:'Seismic of the model',shots:'Shots',shots3:'3D shots',equation:'Equation shots',image:'Prestack line',processed:'Processed seismic',inversion:'Inversion',reservoir:'Reservoir, 4D',field:'Field survey',network:'Networks'};
+const ROOM='seismodel-data',FOLDERS={velocity:'Earths, P velocity',seismic:'Seismic of the model',shots:'Shots',shots3:'3D shots',parts:'Shot in its parts',equation:'Equation shots',image:'Prestack line',processed:'Processed seismic',inversion:'Inversion',reservoir:'Reservoir, 4D',field:'Field survey',network:'Networks'};
 const list=[],rest=ms=>new Promise(r=>setTimeout(r,ms||0)),changed=()=>document.dispatchEvent(new Event('studio-store'));let dir=null,disk=false,auto=true,full=false,last='',timer=0,work=Promise.resolve(),seq=0,limit=3e8;
 try{auto=localStorage.getItem('seismodel.store')!=='off'}catch{}
 const ready=(async()=>{
