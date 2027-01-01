@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.80.1 — Fix for the other designs
+
+- Fixed: with a design other than the first one, menus and steps could stay unfinished when the page opened.
+
 ## v15.80.0 — Your own functions
 
 - **Your own functions.** Write a few lines that run on a trace, a section or the rock of every cell. Before, after and the difference follow as you type. Ten examples to start from, fields made from comments, errors with their line.
