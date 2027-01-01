@@ -1,4 +1,4 @@
-# SeisModel Studio 15.70.0
+# SeisModel Studio 15.71.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -284,6 +284,19 @@ Every card shows the wavefronts, the source in the literature, and how the equat
 
 **Runs on** chooses the graphics card or the processor. Your equations are turned into a program for either one. Automatic takes the graphics card when the browser gives access to a real one. If the card cannot do a shot, the processor makes it and the app says so.
 
+### Kept data, on disk
+
+Every model and every run is kept by itself, as files on the disk of your computer and not in memory. The list stands in the 3D view under **Objects → Kept data**, in folders: earths, seismic of the model, shots, 3D shots, prestack line, reservoir and field survey.
+
+- Tick any number of them. Each one stands in the 3D view as a section, one behind the other. **Spread** sets the distance, and at zero they stand in place. A 3D volume has a slider for its line.
+- **View** opens one flat in the seismic panel, **×** deletes it, and **Delete all** empties a folder. Both ask first.
+- A model is kept when it has rested for three seconds. A run keeps the panels that it shows at its end.
+- Only the sections on view are read into memory. The space is at most 20 GB, or 60 % of what the browser allows. When it is full, nothing is deleted: new data is no longer kept, and the list says so.
+- The files belong to this browser on this computer. Clearing the site data deletes them, so save what matters as SEG-Y or as a project. A private window, or a page opened as a file, keeps them only until it closes.
+- **Keep new data** turns it off.
+
+Calculations still need memory for the model they work on.
+
 ### Errors that mend themselves
 
 When an error appears, a window says what is wrong and asks **Shall the program fix it?** It names the setting and the new value, and where there is a choice it lists up to three ways. **Yes, fix it** makes the change and calculates again. **No** leaves everything as it is. **Undo** takes the fix back.
@@ -292,7 +305,7 @@ When an error appears, a window says what is wrong and asks **Shall the program 
 - In the tool windows the fix is made and the same button is pressed again. If the error stays, the old values return and the window says so.
 - Some errors have no automatic fix, such as a damaged file. The window then says that.
 
-**View → Settings → Error popups** turns the question off.
+**Preferences → Error popups** turns the question off.
 
 ### Say what to do
 

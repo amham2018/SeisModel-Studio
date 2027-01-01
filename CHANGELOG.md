@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.71.0 — Kept data on disk, in folders in the 3D view
+
+- Kept data: every model and every run is stored on the disk of your computer and listed in folders in the 3D view. Tick any number of them to see them together, one behind the other or in place.
+- Stored data is read from disk in parts, so the list may be much larger than the memory. It is there again when you come back.
+- View opens a stored section flat in the seismic panel. Nothing is deleted by itself.
+
 ## v15.70.0 — Errors that mend themselves
 
 - Errors that mend themselves: when something does not fit, a window says what is wrong, names the fix and asks. Yes makes the change and calculates again, No leaves everything as it is, Undo takes the fix back.

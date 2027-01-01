@@ -87,8 +87,8 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
  const scale=()=>{const s=1/Math.max(box.hi[0]-box.lo[0],box.hi[1]-box.lo[1],1e-9);return [s,s,s*view.tall]};
  // Directions of the camera in the scaled world: x along, y up, z towards larger y.
  function camera(){
-  const S=scale(),mid=box.lo.map((v,i)=>(v+box.hi[i])/2+view.pan[i]),cy=Math.cos(view.yaw*rad),sy=Math.sin(view.yaw*rad),cp=Math.cos(view.pitch*rad),sp=Math.sin(view.pitch*rad);
-  const back=[sy*cp,sp,cy*cp],right=[cy,0,-sy],up=cross(back,right),W=box.hi.map((v,i)=>(v-box.lo[i])*S[i]),aspect=size[0]/size[1],free=Math.max(.4,1-view.inset/size[0]),side=1-free,reach=Math.hypot(...W)/2;
+  const S=scale(),low=box.lo.map((v,i)=>i===1?v-(view.behind||0):v),mid=low.map((v,i)=>(v+box.hi[i])/2+view.pan[i]),cy=Math.cos(view.yaw*rad),sy=Math.sin(view.yaw*rad),cp=Math.cos(view.pitch*rad),sp=Math.sin(view.pitch*rad);
+  const back=[sy*cp,sp,cy*cp],right=[cy,0,-sy],up=cross(back,right),W=box.hi.map((v,i)=>(v-low[i])*S[i]),aspect=size[0]/size[1],free=Math.max(.4,1-view.inset/size[0]),side=1-free,reach=Math.hypot(...W)/2;
   // The whole box fits at zoom 1, whatever the direction.
   let hw=0,hh=0;for(const a of [-1,1])for(const b of [-1,1])for(const c of [-1,1]){const q=[a*W[0]/2,-c*W[2]/2,b*W[1]/2];hw=Math.max(hw,Math.abs(dot(q,right)));hh=Math.max(hh,Math.abs(dot(q,up)))}
   const room=view.flat?1.16:1.3,half=Math.max(hh*room,hw*room/aspect/free)/view.zoom,fov=15*rad,dist=half/Math.tan(fov),deep=reach*1.2+Math.hypot(...view.pan.map((v,i)=>v*S[i])),near=view.flat?dist-deep:Math.max(dist*.01,dist-deep),far=dist+deep;
