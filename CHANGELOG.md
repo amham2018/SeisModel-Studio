@@ -1,5 +1,11 @@
 # Changelog
 
+## v16.0.0 — Five rarer earths
+
+- **Five rarer earths** among the detailed earth models: an Arctic shelf with permafrost, carbonates under a dune sea, mud volcanoes over folds, a buried impact crater and a pull-apart basin on a great fault. There are 27 now, each as a line or a volume, with any seed.
+- **Five new rocks**: dune sand, frozen ground, mud breccia, impact breccia and impact melt, with their own speeds, density, resistivity and magnetisation.
+- The neural networks train on the new earths too.
+
 ## v15.99.0 — A shot in its parts
 
 - **A shot in its parts** (Waves): one shot splits into direct waves, primaries, internal multiples with losses, ghosts and surface multiples. The five parts add up to the whole shot.

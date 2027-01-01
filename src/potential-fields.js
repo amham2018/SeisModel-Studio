@@ -4,7 +4,7 @@ const potentialFields=(()=>{
 'use strict';
 const G=6.6743e-11,fft=typeof qFFT==='function'?qFFT:null;
 // Magnetic susceptibility in SI units. Typical values; every rock varies by a factor of ten or more.
-const susceptibility={Water:0,Shale:3e-4,Siltstone:2e-4,Sand:1e-4,'Gas sand':1e-4,'Oil sand':1e-4,'CO2 sand':1e-4,Limestone:2e-5,Chalk:1e-5,Marl:5e-5,Dolomite:2e-5,Reef:1e-5,'Karst limestone':2e-5,Anhydrite:-1e-5,Salt:-1e-5,'Brine cavern':-1e-5,Coal:2e-5,Peat:0,Basalt:.03,Intrusion:.035,'Volcanic ash':.004,Basement:.01,'Oceanic crust':.03,Granite:.005,Slate:6e-4,'Massive sulphide':.05,'Glacial till':8e-4,'Weathered layer':8e-4,'Slump deposit':3e-4};
+const susceptibility={Water:0,Shale:3e-4,Siltstone:2e-4,Sand:1e-4,'Gas sand':1e-4,'Oil sand':1e-4,'CO2 sand':1e-4,Limestone:2e-5,Chalk:1e-5,Marl:5e-5,Dolomite:2e-5,Reef:1e-5,'Karst limestone':2e-5,Anhydrite:-1e-5,Salt:-1e-5,'Brine cavern':-1e-5,Coal:2e-5,Peat:0,Basalt:.03,Intrusion:.035,'Volcanic ash':.004,Basement:.01,'Oceanic crust':.03,Granite:.005,Slate:6e-4,'Massive sulphide':.05,'Glacial till':8e-4,'Weathered layer':8e-4,'Slump deposit':3e-4,'Dune sand':1e-4,'Frozen ground':2e-4,'Mud breccia':3e-4,'Impact breccia':.002,'Impact melt':.015};
 const two=n=>{let m=1;while(m<n)m*=2;return m};
 // Rows then columns.
 function plane(re,im,nx,ny,transform,back){const a=new Float64Array(ny),b=new Float64Array(ny);for(let j=0;j<ny;j++)transform(re.subarray(j*nx,(j+1)*nx),im.subarray(j*nx,(j+1)*nx),back);if(ny>1)for(let i=0;i<nx;i++){for(let j=0;j<ny;j++){a[j]=re[j*nx+i];b[j]=im[j*nx+i]}transform(a,b,back);for(let j=0;j<ny;j++){re[j*nx+i]=a[j];im[j*nx+i]=b[j]}}}

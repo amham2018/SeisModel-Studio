@@ -17,7 +17,7 @@ function anisoValues(c,col,z){
  if(c.anisoSource==='From grid'){if(!g?.epsValues)return [0,0,0];e=g.epsValues[at];d=g.deltaValues?g.deltaValues[at]:0;}
  else if(c.anisoSource==='By rock'){
   // Share of the shale value for each rock of a detailed earth, in tenths from '0', in the order of earthModels.rocks.
-  if(!g?.rocks)return [0,0,0];const w=('0:111016000910036930005012500900'.charCodeAt(g.rocks[at])-48)/10;if(!(w>0))return [0,0,0];e*=w;d*=w;
+  if(!g?.rocks)return [0,0,0];const w=('0:11101600091003693000501250090001410'.charCodeAt(g.rocks[at])-48)/10;if(!(w>0))return [0,0,0];e*=w;d*=w;
  }else if(c.anisoSource==='By layer'&&!g){
   let k=0;while(k<col.bounds.length&&z>=col.bounds[k])k++;
   [e,d=0]=anisoLayerList(c)[k]||[0,0];

@@ -4,7 +4,7 @@
 function earthModelLibrary(){
 'use strict';
 const {exp,max,min,abs,floor,sqrt,sin,cos,PI}=Math,clamp=(x,a,b)=>x<a?a:x>b?b:x,bump=(x,c,w)=>exp(-(((x-c)/w)**2)),smooth=(x,a,b)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-const rocks=['Water','Shale','Sand','Gas sand','Oil sand','Limestone','Chalk','Marl','Dolomite','Anhydrite','Salt','Coal','Basalt','Intrusion','Basement','Slump deposit','Hydrate-bearing sediment','Gas cloud','Volcanic ash','Reef','Oceanic crust','Weathered layer','Siltstone','Unnamed rock','CO2 sand','Glacial till','Peat','Karst limestone','Granite','Slate','Massive sulphide','Brine cavern'];
+const rocks=['Water','Shale','Sand','Gas sand','Oil sand','Limestone','Chalk','Marl','Dolomite','Anhydrite','Salt','Coal','Basalt','Intrusion','Basement','Slump deposit','Hydrate-bearing sediment','Gas cloud','Volcanic ash','Reef','Oceanic crust','Weathered layer','Siltstone','Unnamed rock','CO2 sand','Glacial till','Peat','Karst limestone','Granite','Slate','Massive sulphide','Brine cavern','Dune sand','Frozen ground','Mud breccia','Impact breccia','Impact melt'];
 const R=Object.fromEntries(rocks.map((n,i)=>[n,i]));
 // Vp (m/s), Vs (m/s) and density (g/cm3) from rock type and burial below the surface or seabed.
 const down=(d,a,b,s)=>a+(b-a)*(1-exp(-d/s)),mud=v=>max(300,.862*v-1172),snd=v=>max(330,.804*v-856);
@@ -40,6 +40,11 @@ function rock(k,d,o){
  case R.Slate:v=down(d,4700,5700,2000);s=v/1.78;r=2.74;break;
  case R['Massive sulphide']:v=5750;s=3300;r=4.15;break;
  case R['Brine cavern']:v=1800;s=280;r=1.3;break;
+ case R['Dune sand']:v=down(d,520,1250,130);s=.55*v;r=1.58+.0008*min(200,d);break;
+ case R['Frozen ground']:v=down(d,3350,3900,500);s=v/1.86;r=2.02;break;
+ case R['Mud breccia']:v=down(d,1530,3300,4200);s=mud(v)*.95;r=down(d,1.78,2.42,2400);break;
+ case R['Impact breccia']:v=down(d,2500,5100,2300);s=v/1.88;r=down(d,2.12,2.56,2200);break;
+ case R['Impact melt']:v=5600;s=3050;r=2.67;break;
  default:v=900+.9*d;s=v*.42;r=1.75;}
  o[0]=v;o[1]=s;o[2]=r;return o;
 }
@@ -526,7 +531,79 @@ const recipes={
    for(const h of pits){const e=((x-h.x)**2+(y-h.y)**2)/h.w**2;if(e<1){const t=smooth(q0,floor0+260-h.up,floor0-60)*(1-smooth(q0,floor0+90,floor0+360)),k=h.drop*t*(1-e);q-=k;if(t>.25&&e<.95-.6*smooth(floor0-q0,-50,h.up)+.3*F.n2(q0/45,h.x+(x>h.x?9:0))&&q0>end&&q0<floor0+200&&F.n3(x/45,y/45,z/20)>-.15){c.k=R['Karst limestone'];c.v=-.1+.12*F.n3(x/50,y/50,z/22);return}if(e<.8)broken=max(broken,.05*t)}}
    q=max(0,q);for(const f of swarm){const e=(x-f.x-f.dir*(y-mid)-9*F.n2(q/60,f.x))/f.w;if(abs(e)<1&&q>play-f.up&&q<end+f.up)broken=max(broken,f.k*(1-e*e)*smooth(q,play-f.up,play)*(1-smooth(q,end,end+f.up)))}
    for(const h of rivers){const e=belt(x,y,h);if(abs(e)<1&&q>h.at&&q<h.at+h.deep*(1-e*e)){c.k=h.mud?R.Shale:R.Sand;return}}
-   const b=B.at(q);c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];if(q>play&&q<end&&c.k===R.Shale){const rich=.6+.4*F.n2(x/2600,y/2600);c.v-=.13*rich*(o.gas?1.15:1);c.r-=.075*rich}c.v-=broken;c.r-=.25*broken}}}}
+   const b=B.at(q);c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];if(q>play&&q<end&&c.k===R.Shale){const rich=.6+.4*F.n2(x/2600,y/2600);c.v-=.13*rich*(o.gas?1.15:1);c.r-=.075*rich}c.v-=broken;c.r-=.25*broken}}}},
+'arctic-shelf':{name:'Arctic shelf with permafrost',text:'Ground that froze on land and was drowned by the sea: a fast, uneven lid that thins offshore and has thawed below old rivers. Hydrate and gas lie under it, and ice has ploughed the seabed.',H:2400,water:45,scale:.5,show:['Frozen ground','Hydrate-bearing sediment','Gas cloud'],freq:38,shot:.45,
+ build(o){const {r,F,s,sand,flt,wet}=o,B=strata([[150,8,[['Shale',4],['Siltstone',3],['Sand',2]]],[420,13,[['Sand',4],['Shale',3],['Siltstone',2],['Coal',.3]]],[480,15,[['Shale',4],['Sand',3],['Siltstone',2]]],[560,18,[['Shale',5],['Sand',2.2]]],[600,24,[['Sand',3],['Shale',3],['Coal',.4]]],[900,40,[['Limestone',3],['Dolomite',2],['Shale',1]]]],r,sand),talik=[.16,.36,.52].map(a=>({x:(a+.06*(r()-.5))*L,w:180+230*r(),ph:6*r(),amp:260+260*r(),deep:.55+.6*r()})),scour=Array.from({length:46},()=>({x:r()*L*1.1-.05*L,y:r()*W,dir:1.6*(r()-.5),w:14+26*r(),h:3+7*r()})),mound=Array.from({length:6},()=>({x:(.08+.55*r())*L,y:mid+(r()-.5)*(r()<.6?160:W*.7),w:70+90*r(),h:12+22*r()})),faults=spread(r,11,.02*L,.98*L).map((x,i)=>({x,z0:330,run:(i%2?-1:1)*(.35+.25*r()),slip:flt*(22+75*r()),grow:600,bend:230})),rivers=Array.from({length:9},()=>({x:r()*L,amp:300+300*r(),wave:700+700*r(),ph:6*r(),half:120+190*r(),at:180+1100*r(),deep:18+26*r(),mud:r()<.3})),p={x:0,z:0},stop=(.6+.08*(r()-.5))*L;
+  // Base of the frozen ground: deep below the old coast, gone offshore, lifted where rivers ran.
+  const ice=(x,y)=>{let b=s*(470*(1-smooth(x,.05*L,stop))+34*F.f2(x/800,y/800)+22*F.n2(x/170,y/170));for(const t of talik){const e=(x-t.x-t.amp*sin(y/1900+t.ph))/t.w;b*=1-t.deep*exp(-e*e)}return b};
+  return {sea:(x,y)=>{let a=o.w+(34*smooth(x,0,L)+4*F.f2(x/900,y/900))*wet;for(const q of scour){const e=(x-q.x-q.dir*(y-mid))/q.w;if(abs(e)<2.4)a+=q.h*(exp(-e*e)-.45*exp(-((abs(e)-1.5)**2)*5))}for(const q of mound)a-=min(.5*o.w,q.h)*exp(-(((x-q.x)**2+(y-q.y)**2)/q.w**2));return max(9,a)},cell(x,y,z,sea,c){
+   const d=z-sea,base=ice(x,y),top=14+10*F.f2(x/260,y/260)+70*smooth(x,.2*L,stop);p.x=x;p.z=d;unfault(faults,p,y);
+   const q=max(0,p.z+.035*(L-x)*smooth(d,20,500)-60+s*(70*F.f2(x/2600,y/2600)+150*bump(x,.72*L,1500))*smooth(d,60,900));let b=B.at(q);c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];
+   // Steps of the old delta between 500 and 800 m.
+   if(q>520&&q<860){const w=520+340*((q-520)/340),k=F.n2((x-8.5*(w-520)+160*F.n2(x/1900,y/1500))/430+40,2.5);c.k=k>.16?R.Sand:k>-.2?R.Siltstone:R.Shale;c.v=.05*k}
+   for(const h of rivers){const e=belt(x,y,h);if(abs(e)<1&&q>h.at&&q<h.at+h.deep*(1-e*e)){c.k=h.mud?R.Shale:R.Sand;c.v=0;break}}
+   if(d>top&&d<base){const soft=c.k===R.Shale?-.2:c.k===R.Siltstone?-.09:c.k===R.Coal?-.25:0;c.k=R['Frozen ground'];c.v=soft+.5*c.v+.05*F.n3(x/130,y/130,z/18)-.16*smooth(d/base,.72,1);c.r=.1*soft;return}
+   if(!o.gas)return;const frozen=clamp(base/140,0,1),floorH=base+(360+40*F.f2(x/1500,y/1500))*frozen;
+   if(frozen>.25&&c.k===R.Sand&&d>base&&d<floorH&&F.n2(x/900,q/200+y/900)>-.45){c.k=R['Hydrate-bearing sediment'];c.v=.16;return}
+   if(frozen>.25&&d>=floorH&&d<floorH+26&&F.n2(x/500,y/500+3)>-.2){c.k=c.k===R.Sand?R['Gas sand']:R['Gas cloud'];return}
+   for(const t of talik){const e=(x-t.x-t.amp*sin(y/1900+t.ph))/(t.w*(.35+.4*clamp(d/700,0,1)));if(abs(e)<1&&d<800&&d>12&&F.n3(x/70,y/70,z/50)>-.1){c.k=R['Gas cloud'];c.v=.02;return}}}}}},
+'desert-carbonates':{name:'Carbonates under a dune sea',text:'Dunes over a hundred metres high on salt flats, sinkholes and wadis, then four kilometres of limestone, dolomite and anhydrite with low, wide domes that hold oil and gas. Hard to see through the dunes.',H:3900,water:0,show:['Dune sand','Anhydrite','Karst limestone','Gas sand'],freq:28,shot:.4,land:true,
+ build(o){const {r,F,s,sand,flt}=o,B=strata([[90,9,[['Anhydrite',1],['Marl',3],['Sand',2]]],[330,15,[['Limestone',4],['Marl',3],['Dolomite',1]]],[170,13,[['Shale',4],['Marl',3]]],[420,17,[['Limestone',5],['Marl',2],['Chalk',1]]],[330,16,[['Shale',3],['Sand',2.4],['Limestone',2]]],[560,20,[['Limestone',4],['Dolomite',2],['Marl',1]]],[190,17,[['Anhydrite',5],['Dolomite',1]]],[330,13,[['Limestone',4],['Dolomite',3],['Anhydrite',.7]]],[520,22,[['Shale',3],['Marl',2],['Limestone',2]]],[620,26,[['Dolomite',4],['Anhydrite',1.6],['Limestone',1]]],[1600,50,[['Sand',4],['Shale',3],['Siltstone',1]]]],r,sand),trap=B.base(6),low=B.base(7);
+  const dune=Array.from({length:10},(_,i)=>({x:(i+.15+.7*r())*L/10,h:55+95*r(),w:330+300*r(),ph:6*r()})),hole=Array.from({length:10},()=>({x:r()*L,y:mid+(r()-.5)*(r()<.6?240:W*.8),w:50+110*r(),drop:20+55*r(),deep:130+190*r()})),wadi=Array.from({length:4},()=>({x:r()*L,amp:380+300*r(),wave:800+600*r(),ph:6*r(),half:90+150*r(),deep:22+30*r()})),dome=[{x:(.3+.06*(r()-.5))*L,w:1500,h:120+50*r(),y:mid,wy:2600},{x:(.72+.06*(r()-.5))*L,w:1900,h:150+60*r(),y:mid+600*(r()-.5),wy:3000}],faults=spread(r,12,.02*L,.98*L).map((x,i)=>({x,z0:650,run:(i%2?-1:1)*(.08+.14*r()),slip:flt*(8+30*r()),grow:900,bend:420})),p={x:0,z:0},flat=(x,y)=>215+18*F.f2(x/2600,y/2600);
+  // Dunes: a long side up the wind and a steep side behind the crest.
+  const pile=(x,y)=>{let a=0;for(const q of dune){const u=(x-q.x-220*sin(y/900+q.ph))/q.w,e=u<0?exp(-u*u*1.1):max(0,1-u*1.9)**1.2;a=max(a,q.h*e*(.72+.35*F.n2(y/1100,q.ph)))}return a+2.4*max(0,F.n2(x/55,y/55))*smooth(a,4,25)};
+  return {sea:(x,y)=>max(15,flat(x,y)-pile(x,y)),air:true,cell(x,y,z,sea,c){
+   const d=z-flat(x,y);if(d<0){c.k=R['Dune sand'];c.v=.07*F.n2((x+1.7*z)/38,z/11);return}if(d<5+4*F.f2(x/240,y/240)){c.k=R['Weathered layer'];c.v=.35+.25*F.n2(x/160,y/160);return}
+   for(const h of wadi){const e=belt(x,y,h);if(abs(e)<1&&d<h.deep*(1-e*e)){c.k=R['Weathered layer'];c.v=.5+.2*F.n2(x/60,z/6);return}}
+   let fall=0;for(const h of hole){const e=((x-h.x)**2+(y-h.y)**2)/h.w**2;if(e<1&&d<h.deep){const t=(1-e)*(1-smooth(d,.55*h.deep,h.deep));if(d<h.drop*(1-e)){c.k=R['Weathered layer'];c.v=.7;return}fall=max(fall,h.drop*t);if(e<.7&&F.n3(x/16,y/16,z/12)>.05){c.k=R['Karst limestone'];c.v=-.22;return}}}
+   p.x=x;p.z=d;unfault(faults,p,y);let up=0;for(const q of dome)up+=q.h*s*bump(x,q.x,q.w)*bump(y,q.y,q.wy);const g=smooth(d,150,2300),q=max(0,p.z-fall+up*g+26*F.f2(x/2900,y/2900)*g+.006*(x-L/2)),b=B.at(q);c.k=B.kind[b];c.v=B.jv[b]*1.2;c.r=B.jr[b];
+   // An old land surface with caves, and shoals of grain with open pores below the anhydrite.
+   const u=q-B.base(3);if(u<0&&u>-75&&(c.k===R.Limestone||c.k===R.Chalk)&&F.n3(x/120,y/120,z/20)>.28){c.k=R['Karst limestone'];return}
+   if(q>trap&&q<low&&(c.k===R.Limestone||c.k===R.Dolomite)){const pore=.5+.7*F.n2(x/1100+y/1900,q/36);c.v-=.11*clamp(pore,0,1);c.r-=.05*clamp(pore,0,1);if(o.gas&&pore>.3&&up>62*s&&p.z<trap+150-.0*x){c.v-=.055;c.r-=.035}}
+   if(o.gas&&c.k===R.Sand&&q>B.base(9)&&q<B.base(9)+220&&up>90*s)c.k=R['Gas sand']}}}},
+'mud-volcanoes':{name:'Mud volcanoes over folds',text:'Soft mud under high pressure rises through folded beds and builds cones on the seabed, again and again while the basin fills. Flows of mud lie between the beds like branches of a tree, with gas and hydrate around them.',H:5200,water:1300,show:['Mud breccia','Gas cloud','Hydrate-bearing sediment','Gas sand'],freq:24,shot:.36,
+ build(o){const {r,F,s,sand,flt,wet}=o,B=strata([[520,11,[['Shale',5],['Siltstone',3],['Sand',1]]],[620,15,[['Shale',4],['Sand',2.4],['Siltstone',2]]],[760,19,[['Shale',4],['Sand',2.6],['Marl',.5]]],[640,22,[['Shale',4],['Siltstone',2],['Sand',1.5]]],[700,46,[['Shale',7],['Siltstone',1]]],[520,28,[['Marl',3],['Limestone',2],['Shale',2]]],[1800,60,[['Limestone',3],['Dolomite',1],['Shale',1]]]],r,sand),source=B.base(3);
+  const cone=[[.33,1],[.63,.72],[.87,.45]].map(([a,k])=>({x:(a+.04*(r()-.5))*L,y:mid+(r()-.5)*700*(1-k),k,w:150+110*k*r(),h:(110+70*r())*k,foot:1000+700*k,ph:6*r(),ages:Array.from({length:3+Math.round(3*k)},(_,i)=>({at:230+i*(300+110*r()),t:(45+70*r())*k,l:(700+700*r())*(.5+.5*k)}))})),len=3300+700*r(),ph=6*r(),faults=spread(r,10,.03*L,.97*L).map((x,i)=>({x,z0:0,run:(i%2?-1:1)*(.3+.2*r()),slip:flt*(20+50*r()),tip:60,grow:700,reach:900,up:1})),p={x:0,z:0};
+  const fold=(x,y)=>s*(210*sin(6.283*x/len+ph+.5*F.n2(x/3600,y/3000))+70*F.f2(x/2000,y/2600)),hill=(x,y)=>{let a=0;for(const q of cone){const e=sqrt((x-q.x)**2+(y-q.y)**2);a+=q.h*(max(0,1-e/(q.foot*.62))**1.3)-.28*q.h*exp(-((e/(.16*q.foot))**2))-.22*q.h*bump(e,.86*q.foot,.2*q.foot)}return a};
+  return {sea:(x,y)=>o.w+(120*(1-x/L)+10*F.f2(x/900,y/900)-.16*fold(x,y)-hill(x,y))*wet,cell(x,y,z,sea,c){
+   const level=o.w+(120*(1-x/L)-.16*fold(x,y))*wet,d=z-level,deep=max(0,d);if(d<3){c.k=R['Mud breccia'];c.v=-.01+.05*F.n3(x/70,y/70,z/9);return}
+   const g=smooth(deep,0,1900)*(1-smooth(deep,3050,3500));p.x=x;p.z=deep;unfault(faults,p,y);let sag=0,lift=0;for(const h of cone){const e=sqrt((x-h.x)**2+(y-h.y)**2);sag+=150*h.k*bump(e,1150*h.k+300,520)*smooth(deep,100,900);lift+=90*h.k*exp(-((e/(2.4*h.w))**2))*smooth(deep,60,500);
+    // The pipe: narrow above, wide in the source, with a broken edge.
+    const w=h.w*(.45+.5*smooth(deep,300,2200)+2.3*smooth(deep,source-650,source+150))*(1+.28*F.n2(deep/140,h.ph+(x>h.x?5:0))),ee=sqrt((x-h.x-70*F.n2(deep/620,h.ph))**2+(y-h.y)**2);if(ee<w&&deep<source+420){c.k=R['Mud breccia'];c.v=-.03+.06*F.n3(x/80,y/80,z/60);c.r=-.02;return}
+    if(o.gas&&ee<w+70+50*F.n2(deep/90,2)&&deep>40&&deep<source-500&&F.n3(x/60,y/60,z/70)>.05){c.k=R['Gas cloud'];return}
+    for(const a of h.ages){const t=a.t*(1-e/(a.l*(1+.3*F.n2(y/700+a.at,x>h.x?1:7))));if(t>0){const m=a.at+.12*fold(x,y)*smooth(a.at,0,1900)-sag*.5;if(deep>m-t*.75&&deep<m+t*.25){c.k=R['Mud breccia'];c.v=.07*F.n3(x/110,y/110,z/16);return}}}}
+   const q=max(0,p.z+fold(x,y)*g+lift-sag);if(q>source&&deep<3350+60*F.n2(x/900,y/900)){c.k=R.Shale;c.v=-.16+.05*F.n3(x/260,y/260,z/70);c.r=-.06;return}
+   const b=B.at(deep<3350?min(q,source-1):max(B.base(4),q));c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];if(!o.gas)return;
+   const bsr=330+.045*(sea-o.w);if(d>bsr-60&&d<=bsr&&F.n2(x/700,y/700)>-.25&&c.k!==R.Sand)c.k=R['Hydrate-bearing sediment'];else if(d>bsr&&d<bsr+28&&fold(x,y)>25*s)c.k=c.k===R.Sand?R['Gas sand']:R['Gas cloud'];else if(c.k===R.Sand&&q>700&&q<1900&&q%390<130&&fold(x,y)*g>(95+.8*(q%390))*s)c.k=R['Gas sand']}}}},
+'impact-crater':{name:'Buried impact crater',text:'A rock from space hit a sea floor of limestone over granite. Under the younger cover lie the ring of peaks, a sheet of melt, broken rock, a raised centre and blocks that slid in from the rim.',H:5200,water:90,show:['Impact breccia','Impact melt','Granite','Gas sand'],freq:22,shot:.3,
+ build(o){const {r,F,s,sand,flt,wet}=o,cover=strata([[420,15,[['Shale',4],['Sand',2.5],['Siltstone',2]]],[520,17,[['Shale',4],['Marl',2],['Sand',1.5]]],[360,17,[['Chalk',3],['Marl',3]]],[1400,20,[['Shale',4],['Marl',3],['Sand',1.3],['Limestone',.8]]]],r,sand),B=strata([[300,16,[['Limestone',4],['Marl',2]]],[420,22,[['Limestone',4],['Dolomite',3],['Anhydrite',1]]],[330,20,[['Sand',3],['Shale',3]]],[420,28,[['Dolomite',3],['Limestone',2],['Shale',1]]],[5000,420,[['Granite',1]]]],r,sand),cx=(.5+.05*(r()-.5))*L,rim=3700+500*r(),U=1050,late=spread(r,7,.05*L,.95*L).map((x,i)=>({x,z0:200,run:(i%2?-1:1)*.4,slip:flt*(12+30*r()),grow:500,reach:800})),p={x:0,z:0},steps=[.72,.8,.885,1],drop=steps.map(()=>120+110*r());
+  const far=(x,y)=>{const u=x-cx,v=y-mid,a=Math.atan2(v,u);return sqrt(u*u+v*v)*(1+.035*sin(3*a+1)+.02*sin(5*a+2))},surf=(e,x,y)=>U+s*(690*(1-smooth(e,.62*rim,rim))-250*bump(e,.45*rim,.085*rim)-140*bump(e,1.05*rim,.11*rim))+30*F.f2(x/700,y/700);
+  return {sea:(x,y)=>o.w+(9*F.f2(x/1500,y/1500)+14*(1-smooth(far(x,y),0,rim)))*wet,cell(x,y,z,sea,c){
+   const d=z-sea,e=far(x,y),S=surf(e,x,y);
+   if(d<S){p.x=x;p.z=d;unfault(late,p,y);const q=max(0,p.z-.17*(S-U)*smooth(d,120,U)+20*F.f2(x/2400,y/2400)*smooth(d,100,800)),b=cover.at(q);c.k=cover.kind[b];c.v=cover.jv[b];c.r=cover.jr[b];if(o.gas&&c.k===R.Sand&&abs(e-.45*rim)<.13*rim&&d>S-330)c.k=R['Gas sand'];return}
+   const k=d-S,fallout=(e<rim?50+290*(1-smooth(e,.3*rim,.9*rim))*(1-.75*bump(e,.45*rim,.1*rim)):100*exp(-(e-rim)/1500))*(1+.3*F.n2(x/420,y/420));
+   if(k<fallout){c.k=R['Impact breccia'];c.v=.1*F.n3(x/95,y/95,z/55)-.08*(1-k/fallout);return}
+   const melt=270*s*max(0,1-(e/(.4*rim))**2)*(1+.2*F.n2(x/500,y/500));if(k<fallout+melt){c.k=R['Impact melt'];c.v=.03*F.n3(x/200,y/200,z/90);return}
+   // The rock that was hit: blocks slid down from the rim, and the centre rose by kilometres.
+   let down=0;for(let i=0;i<steps.length;i++){const edge=rim*(steps[i]-.00009*(d-U)*(i?1:.4)),sl=flt*drop[i],in_=e<edge;if(mark.on)mark.side(steps[i]===1?late[0]:late[i+1],in_,sl);if(in_)down+=sl*(1-.45*(1-smooth(edge-e,0,.17*rim)))}down*=1-smooth(d,2300,4300);
+   const heart=exp(-((e/(.4*rim))**2)),q=max(0,d-U-down*(1-heart)+1750*s*heart*(1-.55*smooth(d,2600,5200))+35*F.f2(x/2100,y/2100)),b=B.at(q);c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];
+   const crushed=(1-smooth(e,.35*rim,1.05*rim))*(1-smooth(d,S+300,S+2600));c.v-=crushed*(.15+.06*F.n3(x/170,y/170,z/120));c.r-=.05*crushed;if(e<rim&&k<fallout+360&&F.n3(x/240,y/240,z/90)>.55)c.k=R['Impact breccia']}}}},
+'pull-apart':{name:'Pull-apart basin on a great fault',text:'Two halves of the crust slide past each other and a deep, narrow hole opens at the bend. It fills fast with lake mud, salt and fans from its steep walls, while flower-shaped faults cut the beds and magma enters below.',H:6400,water:280,show:['Salt','Sand','Intrusion','Basement'],freq:19,shot:.5,
+ build(o){const {r,F,s,sand,flt,wet}=o,B=strata([[700,14,[['Shale',4],['Sand',3],['Siltstone',2]]],[800,18,[['Shale',5],['Siltstone',2],['Sand',2]]],[700,22,[['Sand',4],['Shale',3]]],[620,20,[['Shale',5],['Marl',2],['Anhydrite',.6]]],[330,60,[['Salt',6],['Anhydrite',1]]],[850,26,[['Sand',4],['Shale',3],['Siltstone',2]]]],r,sand),old=strata([[300,18,[['Limestone',3],['Marl',2]]],[420,24,[['Sand',3],['Shale',2]]],[8000,420,[['Basement',1]]]],r,sand),total=B.H;
+  const wall=[{x:(.29+.04*(r()-.5))*L,dir:-.34,run:.1,in:1},{x:(.69+.04*(r()-.5))*L,dir:-.34,run:-.13,in:-1}],flower=wall.map((q,i)=>({...q,w:210+90*r(),sag:flt*(70+60*r())})).concat([{x:(.49+.05*(r()-.5))*L,dir:.3,run:0,w:170,sag:flt*(45+45*r())}]),plug={x:(.4+.03*(r()-.5))*L,y:mid+300*(r()-.5),w:330+140*r(),top:900+500*r()},sill=Array.from({length:5},()=>({x:(.37+.24*r())*L,w:500+700*r(),z:4500+900*r(),t:45+60*r(),bowl:120+170*r()})),small=spread(r,12,.3*L,.68*L).map((x,i)=>({x,z0:150,run:(i%2?-1:1)*(.28+.2*r()),slip:flt*(18+50*r()),grow:900,reach:700,bend:200})),p={x:0,z:0};
+  const edge=(q,y,d)=>q.x+q.dir*(y-mid)*.35+q.run*d+70*sin(y/1300+q.x),bottom=(x,y,d)=>{const a=x-edge(wall[0],y,d),b=edge(wall[1],y,d)-x,k=min(a,b);return k<0?820+240*F.f2(x/2200,y/2200)-260*exp(k/900):820+s*4050*smooth(k,-40,620)**.5*(.86+.14*smooth(k,500,2400))+150*F.f2(x/1700,y/1700)};
+  return {sea:(x,y)=>o.w+(190*smooth(min(x-wall[0].x,wall[1].x-x),-500,900)+12*F.f2(x/1100,y/1100))*wet,cell(x,y,z,sea,c){
+   const d=z-sea;p.x=x;p.z=d;let broken=0;for(const f of flower){const up=clamp((4300-d)/4300,0,1),u=(x-edge(f,y,d))/(f.w*(.25+3.6*up*up)),e=abs(u);if(e<1){p.z-=f.sag*(1-u*u)*smooth(d,0,700)+(e<.15?10:0);if(e<.05||abs(e-.55)<.035||abs(e-.95)<.03)broken=.09}}
+   if(mark.on)for(const q of wall)mark.side(q,(x-edge(q,y,d))*q.in>0,2000);const D=bottom(x,y,d);
+   for(const q of sill){const e=(x-q.x)/q.w;if(abs(e)<1&&abs(d-q.z+q.bowl*e*e+40*F.n2(x/300,q.z)*s)<q.t*.5*(1-.6*e*e)){c.k=R.Intrusion;return}}
+   if(d>D){const b=old.at(max(0,(min(x-edge(wall[0],y,d),edge(wall[1],y,d)-x)<0?d-D:900+d-D)));c.k=old.kind[b];c.v=old.jv[b]-.6*broken;c.r=old.jr[b];return}
+   const side=min(x-edge(wall[0],y,d),edge(wall[1],y,d)-x);
+   // Salt that rose from its bed in the middle of the basin.
+   const pe=sqrt((x-plug.x-.12*(d-2000))**2+(y-plug.y)**2),pw=plug.w*(.8+.55*exp(-(((d-plug.top)/380)**2))+.9*smooth(d,2700,3400));if(side>500&&d>plug.top&&d<3500&&pe<pw*sqrt(clamp((d-plug.top)/90,0,1))){c.k=d-plug.top<55?R.Anhydrite:R.Salt;return}
+   unfault(small,p,y);const pull=s*(220*exp(-((pe/900)**2))-140*bump(pe,1700,600))*smooth(d,300,2200)*(1-smooth(d,3000,3600)),q=clamp(side<0?p.z:(p.z+pull)*total/D,0,total-1);
+   // Coarse fans built out from the walls. They reach far when the lake was low.
+   if(side>-50&&d>250){const reach=420+1500*max(0,F.n2(q/210,3)+.15)+300*F.n2(y/700,q/300);if(side<reach&&q<B.base(3)){const n=F.n2(side/170,d/26);c.k=n>-.25?R.Sand:R.Siltstone;c.v=.05+.07*n-broken;return}}
+   const b=B.at(q);c.k=B.kind[b];c.v=B.jv[b]-broken;c.r=B.jr[b];if(side<500&&(c.k===R.Salt))c.k=R.Shale;if(o.gas&&c.k===R.Sand&&q>760&&q<2000&&q%420<140&&pull>(55+.7*(q%420))*s)c.k=R['Gas sand']}}}}
 };
 // The parts of an own basin: [key, name, least, most, step, unit].
 const parts=[['fill','Rocks',0,4,1,['Sand and shale','Carbonates','Mixed','Volcanic','Evaporites']],['beds','Bed thickness',20,150,5,' %'],['fold','Height of the folds',0,900,20,' m'],['width','Width of the folds',1500,9000,100,' m'],['tilt','Tilt',0,400,5,'tilt'],['erosion','Surfaces of erosion',0,2,1,''],['normal','Normal faults',0,14,1,''],['listric','Curved, flat at depth',0,1,1,['No','Yes']],['reverse','Reverse faults',0,7,1,''],['slip','Slip of the faults',0,500,10,' m'],['salt','Salt domes',0,4,1,''],['head','Overhang of the salt',0,100,5,' %'],['channels','Channels',0,16,1,''],['clinoforms','Clinoforms',0,100,5,' %'],['reefs','Reefs',0,6,1,''],['sills','Sills',0,8,1,''],['slumps','Slumps',0,3,1,''],['gas','Gas traps',0,6,1,'']];
@@ -553,7 +630,7 @@ function open(id,size){
 // One column. Each cell takes the rock at its centre.
 function column(e,ix,iy,vp,vs,rho,rk,at){
  const {F,m,dz,nz}=e,x=(e.x||0)+ix*e.dx,y=e.ny>1?(e.y0||0)+iy*e.dy:e.y,sea=m.sea(x,y),c={k:0,v:0,r:0},o=[0,0,0],tx=.012*e.texture;
- const cell=z=>{c.k=1;c.v=0;c.r=0;m.cell(x,y,z,sea,c);rock(c.k,z-sea,o);const solid=c.k===R.Salt||c.k===R.Anhydrite,g=1+c.v+(solid?.15:1)*tx*(F.n3(x/85,y/85,z/22)+.6*F.n3(x/33,y/33,z/11)),v=clamp(o[0]*g,c.k===R['Weathered layer']?500:1450,7200);o[0]=v;o[1]=clamp(o[1]*(1+(g-1)*1.25),280,v/1.5);o[2]=max(1.3,o[2]*(1+c.r+.25*c.v))};
+ const cell=z=>{c.k=1;c.v=0;c.r=0;m.cell(x,y,z,sea,c);rock(c.k,z-sea,o);const solid=c.k===R.Salt||c.k===R.Anhydrite,g=1+c.v+(solid?.15:1)*tx*(F.n3(x/85,y/85,z/22)+.6*F.n3(x/33,y/33,z/11)),v=clamp(o[0]*g,c.k===R['Weathered layer']||c.k===R['Dune sand']?500:1450,7200);o[0]=v;o[1]=clamp(o[1]*(1+(g-1)*1.25),280,v/1.5);o[2]=max(1.3,o[2]*(1+c.r+.25*c.v))};
  // Coarse cells average the thin beds inside them: layer thicknesses over velocity, and mean density.
  const parts=max(1,Math.ceil(dz/12.5-1e-9));
  for(let j=0;j<nz;j++){const z=j*dz,i=at+j;if(z<sea){const air=e.air;vp[i]=air?700:1500;vs[i]=air?300:0;rho[i]=air?1.6:1.03;rk[i]=air?R['Weathered layer']:0;continue}
@@ -600,7 +677,7 @@ function tops(id,{size,y:at=mid,x:from=0,y0=0}={},first=0,last=Infinity){
   for(let z=sea+.5;z<end;z+=step){const p=b(z);if(p>deepest&&was>=0){let a=z-step,d=z;for(let i=0;i<5;i++){const h=(a+d)/2,q=b(h);if(q>deepest)d=h;else a=h}for(let k=deepest+1;k<p&&k<most;k++);if(p<most&&p>0)out[(n-first)*most+p]=d}if(p>deepest)deepest=p;was=p}}}finally{mark.on=false;mark.list=[]}
  return {tops:out,names,most};
 }
-const bodies=new Set([R.Salt,R.Anhydrite,R['Slump deposit'],R.Intrusion,R.Basalt,R.Reef,R.Granite,R['Massive sulphide'],R['Brine cavern'],R.Peat]);
+const bodies=new Set([R.Salt,R.Anhydrite,R['Slump deposit'],R.Intrusion,R.Basalt,R.Reef,R.Granite,R['Massive sulphide'],R['Brine cavern'],R.Peat,R['Dune sand'],R['Mud breccia'],R['Impact breccia'],R['Impact melt']]);
 return {fields,basin,parts,drawMix,mixText,mixOf,recipes,ids,rocks,presets,sizeOf,defaults,idOf,parse,make,part,truth,tops,rock,L,W};
 }
 const earthModels=earthModelLibrary();

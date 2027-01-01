@@ -1,4 +1,4 @@
-# SeisModel Studio 15.99.0
+# SeisModel Studio 16.0.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -100,7 +100,9 @@ Rocks also carry anisotropy and attenuation. Shale, slate and coal get most of t
 
 ![Epsilon of each rock in a delta with growth faults](v10/rock-anisotropy.png)
 
-Twenty-two large models are built in the app from a few settings: **carbonates below layered salt**, a **contourite drift with sediment waves**, a **shale play with broken zones**, a shelf, a buried reef platform and minibasins on salt grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**.
+Twenty-seven large models are built in the app from a few settings: **carbonates below layered salt**, a **contourite drift with sediment waves**, a **shale play with broken zones**, a shelf, a buried reef platform and minibasins on salt grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**. Five more hold rarer ground: an **Arctic shelf with permafrost** and hydrate below it, **carbonates under a dune sea**, **mud volcanoes over folds**, a **buried impact crater** and a **pull-apart basin** on a great fault. They bring five rocks of their own: dune sand, frozen ground, mud breccia, impact breccia and impact melt.
+
+![The buried impact crater, its migrated section and a 3D view](v10/impact-crater.png)
 
 ![Rock types of the five models for new energy, storage and minerals](v10/energy-earths.png)
 

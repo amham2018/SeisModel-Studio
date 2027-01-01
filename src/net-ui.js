@@ -3,7 +3,7 @@ const studioNets=window.studioNets=(()=>{
 'use strict';
 const N=netLibrary({code:netKernel}),X=netExamplesLibrary(earthModels,N),K=studioKit,F=K.field,fmt=K.fmt,KEY='seismodel.nets.v1',g=N.shape(),names=Object.fromEntries(Object.entries(X.tasks).map(([k,t])=>[k,t.name]));
 let own={};try{own=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
-const groups={all:['All kinds of geology',()=>true],salt:['Salt',k=>/salt|minibasin/.test(k)],sand:['Deltas, channels and shelves',k=>/delta|channel|shelf|drift/.test(k)],reef:['Carbonates',k=>/carbonate|platform/.test(k)],fold:['Rifts and mountain belts',k=>/rift|thrust|subduction/.test(k)],near:['Shallow and onshore',k=>/wind|geothermal|ore|shale|co2/.test(k)],mine:['The earth of my model',()=>false]};
+const groups={all:['All kinds of geology',()=>true],salt:['Salt',k=>/salt|minibasin/.test(k)],sand:['Deltas, channels and shelves',k=>/delta|channel|shelf|drift/.test(k)],reef:['Carbonates',k=>/carbonate|platform/.test(k)],fold:['Rifts and mountain belts',k=>/rift|thrust|subduction|pull|mud|impact/.test(k)],near:['Shallow and onshore',k=>/wind|geothermal|ore|shale|co2|arctic|desert/.test(k)],mine:['The earth of my model',()=>false]};
 const earthsOf=k=>k==='mine'?[earthModels.parse(D?.c.importGrid?.benchmarkId||'')?.name].filter(n=>n&&n!=='own'):earthModels.ids.filter(n=>n!=='own'&&groups[k][1](n));
 const cores=Math.max(1,Math.min(8,(navigator.hardwareConcurrency||4)-1));
 const W=K.dialog({id:'netWindow',title:'Neural networks',tabs:[['use','Use'],['train','Train']],
