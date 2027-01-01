@@ -1,6 +1,6 @@
 // Field noise for shot records, as a stack of layers. Levels are in dB relative to the reflections, measured as the median
 // root-mean-square of the traces in the middle third of the record. The same seed always gives the same noise.
-const shotNoise=(()=>{
+const shotNoiseLibrary=function(){
 'use strict';
 const PI=Math.PI,{exp,cos,sin,hypot,floor,ceil,max,min,abs,round,sqrt}=Math,random=(seed,...at)=>{let h=seed|0;for(const v of at)h=Math.imul(h^(v+0x9e3779b9),0x85ebca6b)^h>>>13;h=Math.imul(h^h>>>15,0x2c1b3c6d);h=Math.imul(h^h>>>12,0x297a2d39);return rng((h^h>>>15)>>>0)};
 const P=(key,label,min,max,step,value,unit='')=>({key,label,min,max,step,value,unit});
@@ -111,4 +111,5 @@ function reference(records){const all=[];for(const r of records)for(let i=0;i<r.
 // Signal-to-noise ratio in dB.
 function ratio(signal,noise){let a=0,b=0;for(let i=0;i<signal.length;i++)if(Number.isFinite(signal[i])&&Number.isFinite(noise[i])){a+=signal[i]**2;b+=noise[i]**2}return b?10*Math.log10(a/b):Infinity}
 return {types,presets,preset,fresh,make,reference,ratio,pattern};
-})();
+};
+const shotNoise=shotNoiseLibrary();

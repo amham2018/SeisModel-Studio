@@ -18,6 +18,7 @@
 <h3>Conditions</h3><select id="nlPreset" aria-label="Conditions"></select>
 <h3>Layers of noise</h3><div id="nlLayers"></div>
 <div class="nlAdd"><select id="nlType" aria-label="Kind of noise"></select><button type="button" id="nlAdd">Add</button></div>
+<button type="button" id="nlRank" style="width:100%;margin-top:8px" title="Puts each layer alone over a target of the model and measures what is left after the stack">Which one hurts the target most?</button>
 <h3>All layers</h3><label>Strength <output id="nlAllAt"></output><input type="range" id="nlAll" min="-20" max="20" step="1" value="0"></label>
 <div class="rsGrid"><label>Seed<input type="number" id="nlSeed" min="1" max="99999" step="1" value="1"></label></div>
 </div>
@@ -33,3 +34,5 @@
 </dialog>
 <script>@@SEIS_INCLUDE:src/shot-noise.js@@
 @@SEIS_INCLUDE:src/noise-lab.js@@</script>
+<script>@@SEIS_INCLUDE:src/noise-rank.js@@
+@@SEIS_INCLUDE:src/noise-rank-ui.js@@</script>

@@ -1,5 +1,12 @@
 # Changelog
 
+## v16.2.0 — Which noise hurts most
+
+- **Which noise hurts most** (Noise): every layer of noise goes alone into the shots over a target. See what is left on one trace, after a filter and after the stack.
+- It says how many traces the stack needs to reach the signal to noise you want, and when stacking will not do it.
+- **Switch off the worst** and rank the rest. The noise window has a button for it, and the report a chapter.
+- The assistant answers "Which noise hurts the target most in the desert?" and "How many folds do I need?".
+
 ## v16.1.0 — Energy from beside the line
 
 - **Energy from beside the line** (Waves): a dome, reef, ridge, canyon or step that a 2D line never crosses still shows on it. See the line with and without it, and where a 2D migration puts the false event.

@@ -1,4 +1,4 @@
-# SeisModel Studio 16.1.0
+# SeisModel Studio 16.2.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -159,6 +159,18 @@ A receiver that lies behind a source uses the trace with source and receiver exc
 - **How it is done.** Reflections come from changes of impedance. A run without them gives the direct wave, one pass through them gives the primaries, and all further passes give the third part. Ghosts come from a mirrored source and mirrored receivers above the sea. What the free surface adds beyond them are the surface multiples.
 - **What it means.** A primary here has reflected once and has lost nothing on its way. The loss of transmission sits with the internal multiples, so that part also shows at the time of a primary, with opposite sign. Ghosts are exact where the rock or water at the source and the receivers is even. On land take them as an estimate.
 - The waves are acoustic and two-dimensional. Save all parts as SEG-Y, one receiver as a table, or the waves as a video. They are also good labels for training: the input with multiples, the target without.
+
+### Which noise hurts most
+
+Loud noise is not always the noise that hides a target. **Noise → Which noise hurts most** puts every layer of the noise window alone into the shots over one target and measures what is left.
+
+![Signal to noise of each noise on one trace, after the filter and after the stack](v10/noise-rank.png)
+
+- Choose ready conditions or take the noise as set in **Noise in the shots**. The target is the strongest reflection near the depth you give.
+- For every noise the dots show the signal to noise on **one trace**, after a **filter** for the band of the signal, and after the **stack**. The dashed line is what you want to reach.
+- The table says how many traces the stack would need. *Stacking will not do it* means that the noise stays alike from trace to trace, so more shots are wasted on it.
+- **Switch off the worst** turns that noise off in the noise window and ranks the rest.
+- The shots pass over seven neighbouring places. Traces are moved out with the speed of the model, stretched ones are left out, and the mean is taken. There is no velocity filter for dipping noise here: what it could remove still counts.
 
 ### Energy from beside the line
 
