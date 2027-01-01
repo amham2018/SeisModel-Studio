@@ -1,0 +1,88 @@
+/* Born modeling: pick an event of the depth image, demigrate it into gathers, migrate them back, and compare. The solver is born.js. */
+const studioBorn=window.studioBorn=(()=>{
+'use strict';
+const K=studioKit,F=K.field,{solver,segy}=studioBornEngine,S=solver(),look=studioLook(()=>W.redraw(),{name:'Palette'}),m=v=>Math.round(v).toLocaleString('en-US')+' m',share=v=>(100*v).toFixed(1)+' %';
+// Names of the solver's settings, their fields, and the numbers among them
+const ids={mode:'boMode',eps:'boEps',del:'boDel',dip:'boDip',azi:'boAzi',field:'boField',nodes:'boNodes',spacing:'boSpacing',step:'boStep',offset:'boOffset',source:'boSource',wave:'boWave',sweep:'boSweep',f:'boF',dt:'boDt',time:'boTime',event:'boEvent',region:'boRegion',balance:'boBalance',method:'boMethod',iterations:'boIter',velocity:'boVel'};
+const late=['velocity','method','iterations','region','balance'];
+const W=K.dialog({id:'bornWindow',title:'Born modeling',tabs:[['pick','1. Select image'],['shoot','2. Demigrate'],['image','3. Remigrate'],['compare','4. Compare images']],
+ view:'<label>Node <select id="boNode" aria-label="Node"></select></label><label>Show <select id="boShow" aria-label="Comparison"><option value="images">Images</option><option value="gathers">Gathers</option></select></label>',
+ side:'<div data-in="pick">'+F.head('Event')+F.note('boPicked')+F.button('boWhole','Full image')+'</div><div data-in="pick shoot">'+F.head('Propagation')+F.grid(F.choice('boMode','Medium',['ISO','VTI','TTI']),F.number('boEps','Epsilon',.12,{min:0,max:.45}),F.number('boDel','Delta',.06,{min:0,max:.45}),F.number('boDip','Tilt (°)',25,{min:-90,max:90}),F.number('boAzi','Azimuth from line (°)',0,{min:0,max:360}))+
+  F.head('Nodes and shots')+F.grid(F.choice('boField','Geometry',['Downgoing','Upgoing','Surface']),F.number('boNodes','Nodes',1,{min:1,max:32,step:1}),F.number('boSpacing','Node spacing (m)',1000,{min:1,max:100000}),F.number('boStep','Shot spacing (m)',200,{min:1,max:20000}),F.number('boOffset','Largest offset (m)',3000,{min:1,max:100000}),F.number('boSource','Source depth (m)',10,{min:0,max:1000}))+
+  F.head('Wavelet and record')+F.grid(F.choice('boWave','Wavelet',['Ricker','Ormsby','Klauder',['Image','From the image']]),F.number('boF','F3 (Hz)',10,{min:.1,max:100,hint:'Peak of Ricker, upper corner of Ormsby, end of the Klauder sweep'}),F.number('boSweep','Sweep (s)',.5,{min:.1,max:5}),F.number('boDt','Sample interval (ms)',4,{min:1,max:16,step:1}),F.number('boTime','Record (s)',2,{min:.1,max:20}),F.choice('boEvent','Event output',[['Isolate','The event alone'],['Subtract','Without the event']]))+'</div>'+
+  '<div data-in="image">'+F.head('Imaging')+F.grid(F.choice('boMethod','Method',[['Adjoint','Migration (adjoint)'],['LSRTM','Least squares (LSRTM)']]),F.number('boIter','Iterations',3,{min:1,max:12,step:1}),F.number('boVel','Migration Vp (%)',100,{min:60,max:140}),F.choice('boRegion','Image area',[['Selection','The selection'],['Full','Full section']]),F.choice('boBalance','Balance illumination',['On','Off']))+'</div>'+
+  F.button('boRun','Demigrate',{main:true})+F.button('boStop','Stop')+F.button('boLoad','Reload the line',{hint:'Read the displayed line of the current model again'})+F.note('boPlan')+F.note('boNote')+
+  '<details><summary>Physics, grid and limits</summary><p>Single scattering with relative amplitudes. The image holds vertical impedance contrasts, and the waves travel through a smoothed Vp. The 2D pseudo-acoustic solver uses one ε and δ below the water. TTI projects the symmetry axis into the line. Water is isotropic.</p><p>Downgoing uses a mirror node with opposite sign above the water, upgoing the node itself. Surface puts receivers at zero depth. Positions snap to the grid, and shots end at the edges of the line.</p><p>Ricker uses F3 as its peak. Ormsby has corners at 0.15, 0.3, 1 and 1.25 × F3. Klauder sweeps from 0.2 × F3 to F3. The wavelet from the image is the autocorrelation of its reflectivity in two-way time, always of the full image.</p><p>Subtract models the whole line and the selection with one source and takes one from the other. Every contrast inside the rectangle counts.</p><p>LSRTM fits the gathers by conjugate gradients. Each iteration costs one migration and one demigration. The misfit is what remains of the gathers, as a share of their size over all nodes. The image correlation is measured against the selected reflectivity. A good fit of the data alone does not prove a good image.</p><p>Balancing divides updates by the square root of the incident energy, by at most 20 times. An image limited to the selection can correlate better only because other places are left out. Migration is the matched adjoint at 100 % Vp. It recovers no multiples.</p></details>',
+ main:'<div id="boNone"><p>Turn the depth image of this line into the gathers that would give it, and back.</p><p>Drag a rectangle over an event to model it alone, or to take it out of the gathers.</p></div><div class="skPair" id="boPics" hidden>'+F.plot('boA','Depth image')+F.plot('boB','Second section')+F.plot('boC','Third section')+F.plot('boD','Misfit')+'</div>',
+ foot:F.button('boCsv','Save the image (CSV)')+F.button('boRes','Save the residual (SEG-Y)')+F.button('boClean','Save without the event (SEG-Y)')+F.button('boSave','Save the gathers (SEG-Y)')});
+studioDisplays.add('#boA,#boB,#boC',{name:cv=>cv.getAttribute('aria-label'),fields:()=>look.fields()});
+let g=null,raw=null,mask=null,of=null,rows=null,pair=null,opt=null,fit=null,worker=null,turn=0,settings='',drag=null,f0=null;
+const val=k=>$(ids[k]).value,peak=(a,k=1)=>{let p=0;for(const v of a)p=Math.max(p,Math.abs(v));return k*p||1},node=()=>Math.min(Number($('boNode').value)||0,(rows?.length||1)-1);
+const old=()=>of&&of!==D?' The model has changed since. Reload the line to use it.':'';
+function hides(){const mode=val('mode'),none=new Set();if(mode==='ISO')none.add('eps').add('del');if(mode!=='TTI')none.add('dip').add('azi');if(Number(val('nodes'))===1)none.add('spacing');if(val('wave')!=='Klauder')none.add('sweep');if(val('wave')==='Image')none.add('f');if(!mask)none.add('event').add('region');if(val('method')!=='LSRTM')none.add('iterations').add('balance');return none}
+const state=()=>Object.keys(ids).map(val),early=()=>Object.keys(ids).filter(k=>!late.includes(k)).map(val).join();
+function read(){const none=hides(),o={};for(const [k,id] of Object.entries(ids)){const n=$(id);o[k]=n.localName==='select'?n.value:none.has(k)?Number(n.value)||Number(n.defaultValue):K.read(id)}return o}
+function paintForm(){
+ const none=hides(),busyNow=!!worker,back=W.tab==='image';for(const [k,id] of Object.entries(ids)){const n=$(id);n.closest('label').hidden=none.has(k);n.disabled=busyNow}
+ for(const b of W.all('[data-tab]'))b.disabled=busyNow||b.dataset.tab!=='pick'&&!g||b.dataset.tab==='image'&&!rows||b.dataset.tab==='compare'&&!fit;
+ $('boRun').hidden=W.tab==='compare';$('boRun').textContent=back?(val('method')==='LSRTM'?'Run LSRTM':'Remigrate'):'Demigrate';$('boStop').hidden=!busyNow;$('boLoad').disabled=busyNow;$('boWhole').disabled=!mask||busyNow;
+ const qc=W.tab==='compare'&&!!fit?.history,records=qc&&$('boShow').value==='gathers';$('boShow').closest('label').hidden=!qc;$('boNode').closest('label').hidden=!rows||rows.length<2||W.tab==='pick'||W.tab==='compare'&&!records;
+ $('boSave').disabled=!rows||busyNow;$('boSave').textContent=rows&&opt.masked?'Save the event (SEG-Y)':'Save the gathers (SEG-Y)';$('boClean').hidden=!pair?.clean;$('boRes').hidden=!fit?.residual;$('boCsv').disabled=!g;
+ $('boPicked').textContent=!g?'':mask?m(mask[0]*g.h)+' to '+m(mask[2]*g.h)+' along the line, '+m(mask[1]*g.h)+' to '+m(mask[3]*g.h)+' deep.':'The full image. Drag a rectangle over an event to use it alone.';
+ let ok=!!g&&!busyNow;try{if(!g)throw Error('');const o=read(),r=S.geometry(g,o),limit=Math.min(...g.v)/g.h/10,n=r.reduce((a,b)=>a+b.sx.length,0);
+  $('boPlan').textContent=g.nx+' × '+g.nz+' points of '+K.fmt(g.h,3)+' m. '+r.length+(r.length===1?' node, ':' nodes, ')+n.toLocaleString('en-US')+' traces.'+(o.wave!=='Image'&&o.f>limit?' Above '+limit.toFixed(1)+' Hz the grid bends the waves.':'')+(o.field!=='Surface'&&r.some(b=>!b.z)?' Some nodes have no water and sit at the surface.':'')}catch(e){$('boPlan').textContent=e.message;ok=false}
+ $('boRun').disabled=!ok;
+}
+const match=a=>{let ab=0,aa=0,bb=0;for(let k=0;k<a.length;k++){ab+=g.m[k]*a[k];aa+=g.m[k]**2;bb+=a[k]**2}return aa*bb?ab/Math.sqrt(aa*bb):NaN},fitted=a=>{let ab=0,bb=0;for(let k=0;k<a.length;k++){ab+=g.m[k]*a[k];bb+=a[k]**2}return a.map(v=>v*ab/(bb||1))};
+function words(){if(!fit)return '';const c=v=>Number.isFinite(v)?v.toFixed(3):'not defined';return fit.history?'LSRTM leaves '+share(fit.history.at(-1))+' of the gathers unexplained after '+(fit.history.length-1)+(fit.history.length===2?' iteration':' iterations')+'. The image correlates '+c(match(fit.image))+' with the reflectivity, against '+c(match(fit.first))+' for one migration.':'One migration at '+opt.velocity+' % Vp gives an image that correlates '+c(match(fit.image))+' with the reflectivity.'}
+function section(cv,title,a,level,box){const X=(g.nx-1)*g.h,Z=(g.nz-1)*g.h,f=K.plot(cv,title,{x:[0,X],y:[0,Z],xlabel:'Distance (m)',ylabel:'Depth (m)',L:56});K.seismic(f,(i,j)=>a[i*g.nz+j],g.nx,g.nz,{level,look});
+ if(box)f.inside(c=>{const [x0,z0,x1,z1]=box,l=f.X(x0*g.h),r=f.X(x1*g.h),t=f.Y(z0*g.h),b=f.Y(z1*g.h);c.fillStyle=K.css('--panel');c.globalAlpha=.6;c.beginPath();c.rect(f.L,f.T,f.W,f.H);c.rect(l,t,r-l,b-t);c.fill('evenodd');c.globalAlpha=1;c.strokeStyle=K.css('--accent');c.lineWidth=2;c.strokeRect(l,t,r-l,b-t)});f.axes();return f}
+function gather(cv,title,a,level){const r=rows[node()],n=r.sx.length,st=n>1?(r.sx[1]-r.sx[0])*g.h:g.h,f=K.plot(cv,title,{x:[(r.sx[0]-r.x)*g.h-st/2,(r.sx[n-1]-r.x)*g.h+st/2],y:[0,(r.ns-1)*opt.dt],xlabel:'Offset (m)',ylabel:'Time (ms)',L:56});K.seismic(f,(i,j)=>a[i*r.ns+j],n,r.ns,{level,look});f.axes();return f}
+function misfit(cv){const h=fit.history,n=h.length-1,f=K.plot(cv,'Part of the gathers not explained',{x:[0,Math.max(1,n)],y:[105,0],xlabel:'Iteration',ylabel:'Misfit (%)',L:56});K.curve(f,h.length,i=>i,i=>100*h[i],K.css('--accent'),2.4);f.inside(c=>{c.fillStyle=K.css('--accent');h.forEach((v,i)=>{c.beginPath();c.arc(f.X(i),f.Y(100*v),4,0,7);c.fill()})});f.axes();return f}
+const pictures={
+ pick:()=>[cv=>f0=section(cv,mask?'Selected event of the depth image':'Depth image, vertical impedance contrasts',raw,K.strong(raw),drag||mask)],
+ shoot(){const list=[cv=>section(cv,mask?'Selected event':'Depth image',g.m,K.strong(raw))];if(!rows)return list;const at=rows.length>1?', node '+(node()+1):'',r=rows[node()];if(!pair?.clean)return [...list,cv=>gather(cv,(opt.masked?'Gather of the event':'Gather')+at+' at '+m(r.x*g.h),r.data,K.strong(r.data))];
+  const full=pair.full[node()].data,l=peak(full,.45);return [...list,cv=>gather(cv,'Whole line'+at,full,l),cv=>gather(cv,'The event alone, same scale',r.data,l),cv=>gather(cv,'Record without the event, same scale',pair.clean[node()].data,l)]},
+ image:()=>pictures.shoot().slice(0,2),
+ compare(){
+  if(fit.history&&$('boShow').value==='gathers'){const r=rows[node()],e=fit.residual[node()].data,l=peak(r.data,.45);return [cv=>gather(cv,'Gather that goes in',r.data,l),cv=>gather(cv,'What the image predicts',r.data.map((v,k)=>v-e[k]),l),cv=>gather(cv,'Left over, same scale',e,l),misfit]}
+  const a=fitted(fit.image),l=K.strong(raw);return [cv=>section(cv,mask?'Selected event':'Reflectivity',g.m,l),cv=>section(cv,fit.history?'LSRTM':'Migration',a,l),cv=>section(cv,'Difference, same scale',g.m.map((v,k)=>v-a[k]),l),...(fit.history?[misfit]:[])]}
+};
+W.hooks.draw=()=>{paintForm();$('boNone').hidden=!!g;$('boPics').hidden=!g;if(!g)return;const list=pictures[W.tab](),cvs=['boA','boB','boC','boD'].map($),n=list.length,s=$('boPics').style;s.gridTemplateColumns=n>2?'1fr 1fr':'1fr';s.gridTemplateRows=n>1?'1fr 1fr':'1fr';cvs.forEach((cv,i)=>{cv.hidden=i>=n;cv.style.gridColumn=n===3&&i===2?'1 / -1':'';cv.style.cursor=W.tab==='pick'&&!worker?'crosshair':'';cv.style.touchAction=W.tab==='pick'?'none':''});list.forEach((d,i)=>d(cvs[i]));
+ $('boNote').textContent=(W.tab==='compare'?words():W.tab==='image'&&val('method')==='LSRTM'?'Each iteration models the image and migrates what is left over. Start with 2 or 3.':'')+old()};
+W.hooks.tab=()=>{paintForm();W.redraw()};
+function changed(){const now=state().join();if(!g||worker||now===settings)return;settings=now;if(early()!==W.early_){rows=pair=null;W.early_=early();if(W.tab==='image'||W.tab==='compare')return fit=null,W.pick('shoot')}fit=null;paintForm();W.redraw()}
+const mark=()=>{settings=state().join();W.early_=early()};
+W.hooks.input=W.hooks.change=e=>{if(e.target.id==='boNode'||e.target.id==='boShow')W.redraw();else changed()};
+function select(box){if(!g||worker)return;mask=g.bounds=box;g.signature=raw;g.m=box?raw.map((v,k)=>{const x=Math.floor(k/g.nz),z=k%g.nz;return x>=box[0]&&x<=box[2]&&z>=box[1]&&z<=box[3]?v:0}):raw;rows=pair=fit=null;paintForm();W.redraw()}
+{const cv=$('boA'),at=e=>{const p=studioPlotPointer(cv,e);return [Math.round(K.clip((p.x-f0.L)/f0.W,0,1)*(g.nx-1)),Math.round(K.clip((p.y-f0.T)/f0.H,0,1)*(g.nz-1))]};let from=null;
+ const box=([x,z])=>[Math.min(x,from[0]),Math.min(z,from[1]),Math.max(x,from[0]),Math.max(z,from[1])];
+ cv.addEventListener('pointerdown',e=>{if(W.tab!=='pick'||!g||worker||e.button||!f0?.at(e))return;from=at(e);cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(from){drag=box(at(e));W.redraw()}});
+ cv.addEventListener('pointerup',e=>{if(!from)return;const b=box(at(e));from=drag=null;if(b[2]>b[0]&&b[3]>b[1])select(b);else W.redraw()});cv.addEventListener('pointercancel',()=>{from=drag=null;W.redraw()})}
+function halt(){worker?.terminate();worker=null}
+async function load(){
+ const id=++turn;halt();W.say('Reading the line…');const now=D,l=await studioWhatIf.line();if(id!==turn)return;g=S.grid(l);raw=g.m;of=now;mask=rows=pair=fit=null;
+ const width=g.h*g.nx;$('boStep').value=Math.ceil(Math.max(g.h,Math.min(200,width/16)));$('boOffset').value=Math.min(3000,Math.floor(width/2));$('boF').value=Math.max(.1,Math.min(12,Math.floor(Math.min(...g.v)/g.h)/10));$('boTime').value=Math.min(12,Math.max(1,Math.ceil(2*g.nz*g.h/1800)));mark();W.say('');W.pick('pick');W.redraw();
+}
+function work(back){
+ if(!g)throw Error('Generate a model first.');if(worker)return;const o=read();if(!g.m.some(Boolean))throw Error('The selection holds no contrast. Draw it over an event.');
+ const url=URL.createObjectURL(new Blob([solver.toString()+'\nonmessage=({data:{g,o,r}})=>{try{const S=solver(),tick=(p,label)=>postMessage({p,label});postMessage({data:r?S.migrate(g,o,r,tick):S.model(g,o,tick)})}catch(e){postMessage({error:e.message})}}'],{type:'text/javascript'})),t0=performance.now(),id=++turn;
+ const what=back?(o.method==='LSRTM'?'LSRTM':'Migrating'):'Demigrating';W.say(what+'…');const w=worker=new Worker(url);URL.revokeObjectURL(url);W.redraw();
+ return new Promise((ok,no)=>{w.onerror=e=>no(Error(e.message||'The run failed.'));w.onmessage=({data:d})=>{if(d.p!==undefined)W.say((d.label||what)+', '+Math.floor(100*d.p)+' %');else if(d.error)no(Error(d.error));else ok(d.data)};w.end=()=>ok(null);w.postMessage({g,o,r:back?rows:null})}).then(d=>{
+  if(!d||id!==turn)return null;halt();
+  if(back){fit=d;opt={...opt,velocity:o.velocity,method:o.method};$('boShow').value='images';W.pick('compare')}
+  else{pair=d;rows=d.rows;fit=null;opt={...o,masked:!!mask};$('boNode').replaceChildren(...rows.map((r,i)=>new Option((i+1)+' at '+m(r.x*g.h),i)));const r=rows[0];if(r.sx.length>1)studioStore.keep('shots',opt.masked?'Born gather of an event':'Born gather',{n:r.sx.length,rows:r.ns,x:[(r.sx[0]-r.x)*g.h,(r.sx.at(-1)-r.x)*g.h],z:[0,(r.ns-1)*o.dt],unit:'ms'},r.data);W.pick('shoot')}
+  W.say('Ready in '+K.fmt((performance.now()-t0)/1000,2)+' s.'+(back?'':' Remigrate turns the gathers back into an image.'));W.redraw();return d;
+ }).finally(()=>{if(worker===w)halt();W.redraw()});
+}
+const stop=()=>{const w=worker;halt();turn++;w?.end();W.redraw()};
+W.click('boRun',()=>work(W.tab==='image'));W.click('boStop',()=>{stop();W.say('Stopped.')});W.click('boLoad',load);W.click('boWhole',()=>select(null));
+const sgy=(name,...a)=>download(name,[segy(...a)],'application/octet-stream');
+W.click('boSave',()=>sgy((opt.masked?'event-':'born-')+opt.mode+'.sgy',rows,opt,g,false,opt.masked?'SELECTED EVENT':'FULL SYNTHETIC'));W.click('boRes',()=>sgy('residual-'+opt.mode+'.sgy',fit.residual,opt,g,true));W.click('boClean',()=>sgy('event-removed-'+opt.mode+'.sgy',pair.clean,opt,g,false,'SYNTHETIC FULL MINUS SELECTED EVENT'));
+W.click('boCsv',()=>{const back=W.tab==='compare'&&fit,a=back?fit.image:g.m;K.csv(back?'remigrated.csv':'reflectivity.csv',[['x_m','z_m','amplitude'],...Array.from(a,(v,k)=>[Math.floor(k/g.nz)*g.h,k%g.nz*g.h,v])])});
+W.hooks.open=()=>{if(!g||of!==D&&!rows&&!worker)W.guard(load)()};W.hooks.close=()=>{if(worker){stop();W.say('Stopped.')}};
+K.report.push({id:'born',name:'Born modeling',when:()=>!!fit&&of===D,make(p,add,pic){p.heading('Born modeling').text(words());pictures.compare().slice(0,2).forEach((d,i)=>pic(K.onPaper(1000,380,d),i?'The image from the gathers':'The reflectivity that was modelled'))}});
+if(new URLSearchParams(location.search).get('view')==='born')addEventListener('load',async()=>{await K.ready();W.open()},{once:true});
+return {open:W.open,box:W.box,load,select,work,stop,pick:W.pick,get working(){return !!worker},get grid(){return g},get rows(){return rows},get pair(){return pair},get fit(){return fit},get tab(){return W.tab}};
+})();

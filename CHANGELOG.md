@@ -1,5 +1,11 @@
 # Changelog
 
+## v16.9.0 — Born modeling in the workspace
+
+- **Born modeling** now looks and works like every other window: its own tab, light and dark colours, palette and gain by right click, feet or metres, and help in the manual.
+- Drag over an event and the rest of the image fades. Gathers, prediction, residual and the misfit of each iteration stand side by side.
+- Its gathers are kept under **Saved data**, and the result goes into the report.
+
 ## v16.8.1 — An icon for every command
 
 - **Every command has its own icon.** No two entries in the menus share one.

@@ -80,6 +80,8 @@ Acoustic and elastic shots over a salt body agree with Devito, an independent pr
 
 **A shot in its parts.** One shot splits into direct waves, primaries, internal multiples, ghosts and surface multiples that add up exactly. See them as records and as waves in the earth. **Waves → A shot in its parts**.
 
+**Born modeling.** Turn the depth image into the gathers that would give it, for one event or for the line without it, and migrate them back with least squares. ISO, VTI and TTI, with nodes or receivers at the surface. **Waves → Born modeling**.
+
 **Which physics matters.** The same shot with everything and without shear waves, density, anisotropy, absorption or the free surface, to see what your target needs. **Waves → Which physics matters**.
 
 **What the rock above takes.** How much of the wave lava, coal, salt and thin beds send back or absorb above a target, where, and at which frequency. **Waves → What the rock above takes**.

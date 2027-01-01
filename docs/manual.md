@@ -1,4 +1,4 @@
-# SeisModel Studio 16.8.1
+# SeisModel Studio 16.9.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -186,6 +186,21 @@ A geologist sees beds of centimetres, seismic sees tens of metres. **Waves → O
 - **Generate the model with it** takes the chosen frequency back to the model. The images are kept under **Saved data**.
 - A model on a grid holds nothing finer than its cells. The window says from which frequency on you see cells instead of rock.
 - This is the best case: perfect migration with the true velocity, no noise, no multiples, and plane waves straight down. A real survey shows less.
+
+### Born modeling
+
+**Waves → Born modeling** turns the depth image of the displayed line into the gathers that would give it, and turns them back into an image.
+
+![One event of the image, its gather, and the record without it](v10/born.png)
+
+1. **Select image.** Drag a rectangle over an event to use it alone. **Full image** goes back to the whole line.
+2. **Demigrate.** Choose the medium (ISO, VTI or TTI), the nodes and shots, and the wavelet. **Without the event** models the whole line and the event with the same source and takes one from the other.
+3. **Remigrate.** One migration, or least squares (LSRTM), which models the image again and migrates what is left over. **Migration Vp** other than 100 % shows what a wrong velocity does.
+4. **Compare images.** The reflectivity, the image and their difference, the gathers with what the image predicts, and the misfit of each iteration.
+
+- Waves scatter once. There are no multiples, and amplitudes are relative.
+- The first node's gather is kept under **Saved data**. Gathers, the residual and the record without the event go to SEG-Y, the image to CSV.
+- A change of the nodes, shots, wavelet or medium discards the gathers. **Reload the line** reads the model again after a change.
 
 ### Which physics matters
 
