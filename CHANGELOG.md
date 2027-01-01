@@ -4,6 +4,7 @@
 
 - **Every command has its own icon.** No two entries in the menus share one.
 - The project tree and the title of each window show the icon of the menu entry that opens them.
+- **Born modeling** (Waves) is now part of the app itself: it also opens at the short address and without internet.
 
 ## v16.8.0 — Desktop app, cleaner panels and which physics matters
 
