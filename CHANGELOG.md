@@ -1,5 +1,11 @@
 # Changelog
 
+## v16.4.0 — Lava, coal, dissolved salt, coral and shallow gas
+
+- Five new events in the geology builder: **stacked lava flows**, **coal seams with washouts**, a **salt edge dissolved by water**, **cold-water coral mounds** and **shallow gas pockets**. The builder now has 80.
+- Four new ready histories: Oil hidden under lava flows, Coal basin cut by old rivers, Salt eaten by water, Coral mounds over shallow gas.
+- Say it in words: "Stacked lava flows over fault blocks" or "Coral mounds and shallow gas".
+
 ## v16.3.0 — Outcrop to seismic
 
 - **Outcrop to seismic** (Waves): one piece of the earth as rock, and as its migrated image at four frequencies.

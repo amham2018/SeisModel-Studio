@@ -1,4 +1,4 @@
-# SeisModel Studio 16.3.0
+# SeisModel Studio 16.4.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -1003,9 +1003,13 @@ Result tabs share one set of viewing tools. Scroll to zoom, drag to pan, double-
 
 ### Geological history
 
-**Earth → Geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 32 scenarios or add any of 75 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](geology.md#geological-history).
+**Earth → Geology builder** builds the earth from ordered events such as folds, faults, salt, erosion, channels, reefs, intrusions and fluids. Start from one of 36 scenarios or add any of 75 events. Click a rock to find the event that made it, play the history back, and let **Checks** repair events that do nothing or are out of order. See [events, order and limits](geology.md#geological-history).
 
 **Impacts, pipes & mud** holds impact craters, mud volcanoes, gas pipes with pockmarks, collapse pipes, kimberlites and iceberg furrows. **Spreading & strong rock** holds pull-apart basins, gravity rafts, laccoliths with forced folds, layered intrusions with ore bands, stringers in salt, fracture corridors and permafrost. Nine scenarios show them at work.
+
+Five more events hide or imitate a target. **Stacked lava flows** have fast middles, slow broken tops and mud between them, so little comes back from below. **Coal seams with washouts** give loud echoes from thin beds, with gaps where old rivers cut them. **Salt edge dissolved by water** lets the cover sink and break, which looks like faulting. **Cold-water coral mounds** look like reefs but are slow. **Shallow gas pockets** shine and pull down everything below them.
+
+![Lava flows over tilted blocks, and the seismic that they weaken](v10/lava-flows.png)
 
 ![Geology builder with an impact crater: a raised middle, terraces and broken rock on the floor, with the seismic on the right](v10/geology-crater.png)
 

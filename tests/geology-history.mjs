@@ -17,6 +17,13 @@ const at=(c,x)=>G.column(c,x,0),vp=(c,x,z)=>G.material(at(c,x),z+c.water).v;
 // Normal fault: throw = slip·sin(dip). Reverse fault repeats beds.
 {const c=conf([['fault',{dip:60,slip:200,x:50}]]),t=200*Math.sin(Math.PI/3);near(at(c,60).bounds[0],700,.03,'Footwall');near(at(c,190).bounds[1],1300+t,.03,'Hanging wall');}
 {const c=conf([['fault',{dip:35,slip:-300,x:20}]]),col=at(c,Math.round((1000+1100/Math.tan(35*Math.PI/180))/25)),k=col.parts.map(p=>p.k);assert(k.some((v,i)=>i&&v<k[i-1]),'Reverse fault must repeat beds '+k);assert(col.bodies.length>0);}
+// Lava flows, coal seams with cuts, a dissolved salt edge, coral mounds and gas pockets.
+{const grid=(c,z0,z1,put)=>{for(let x=0;x<c.nx;x++){const col=at(c,x);for(let z=z0;z<z1;z+=5)put(x,z,G.material(col,z+c.water))}},none=conf([]);
+ {const c=conf([['lavas',{top:900,thick:400,count:8,long:0,rough:0,mud:50}]]);let fast=0,slow=0,n=0;grid(c,905,1295,(x,z,m)=>{n++;if(m.v>5000)fast++;else if(m.v<3000)slow++});console.log('Lava',(fast/n).toFixed(2),'fast',(slow/n).toFixed(2),'mud');assert(fast/n>.35&&slow/n>.02&&slow/n<.45);near(vp(c,100,1320),2800,1,'Below the lava');}
+ {const c=conf([['coals',{first:800,count:3,space:100,thick:10,vary:0,cuts:0}]]);for(const z of [804,904,1004])near(vp(c,50,z),2300,1,'Coal');near(vp(c,50,850),2300,1,'Between seams');assert(G.material(at(c,50),904+100).r<1.5,'Coal is light');const d=conf([['coals',{first:800,count:3,space:100,thick:10,vary:0,cuts:3,wide:400,deep:60}]]);let sand=0,coal=0;for(let x=0;x<201;x++)for(const z of [804,904,1004]){const m=G.material(at(d,x),z+100);if(m.r<1.5)coal++;else if(Math.abs(m.v-3100)<150)sand++}console.log('Seams',coal,'cut',sand);assert(coal>200&&sand>40);}
+ {const c=conf([['dissolve',{base:1800,thick:200,width:400,islands:0,soft:0,az:0,x:50}]]);near(vp(c,10,1700),4500,1,'Salt is left');near(at(c,190).bounds[1],1300+192,2,'The cover sank by the lost salt');near(at(c,10).bounds[1],1300,2,'The cover over salt');}
+ {const c=conf([['mounds',{base:1100,height:150,radius:200,count:6,groups:3}]]);let n=0;grid(c,950,1100,(x,z,m)=>{if(m.v<2100)n++});console.log('Mound cells',n);assert(n>200);}
+ {const c=conf([['pockets',{top:200,base:550,count:6,thick:40,radius:200}]]);let n=0;grid(c,150,560,(x,z,m)=>{if(m.v<1700)n++});console.log('Gas cells',n);assert(n>60);}}
 // Overturned fold: younger beds under older ones.
 {const c=conf([['fold',{length:2400,amp:900,lean:60}]]);let turned=0;for(let x=0;x<201;x+=5){const k=at(c,x).parts.map(p=>p.k);if(k.some((v,i)=>i&&v<k[i-1]))turned++;}assert(turned>5,'Overturned '+turned);}
 // Thrust stacks beds by the ramp height.
