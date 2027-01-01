@@ -28,7 +28,7 @@ try{
  await p.fill('#bSearchInput','Equation engine');assert(await p.isHidden('#askPlan'));await p.fill('#bSearchInput','build a dome with purple cows');assert.match(await p.textContent('#askPlan'),/purple cows/);await p.keyboard.press('Enter');assert(await p.evaluate(()=>!studioAsk.busy));await p.keyboard.press('Escape');assert.deepEqual(await state(),first);
  assert.match(await say('What is the velocity at 3 km, 1200 m deep?'),/Vp \d+ m\/s, Vs \d+ m\/s/);assert.match(await say('What is the velocity at 300 km, 1200 m deep?'),/9\.6 km long/);
  assert.equal(await say('Flat layers model, 4 km long, 25 Hz, no noise and use ray tracing'),'Done.');assert.deepEqual(await state(),['Flat layers',25,0,4000,'ray']);
- await p.locator('#askRun button',{hasText:'Undo all'}).click();await p.waitForFunction(()=>!studioAsk.busy);assert.equal(await p.evaluate(()=>studioAsk.said),'Everything is as before.');assert.deepEqual(await state(),first);
+ await p.locator('#askRun button',{hasText:/^Undo/}).click();await p.waitForFunction(()=>!studioAsk.busy);assert.equal(await p.evaluate(()=>studioAsk.said),'Everything is as before.');assert.deepEqual(await state(),first);
  // A value the model refuses goes back.
  assert.match(await say('400 hz'),/did not work/);assert.deepEqual(await state(),first);
  assert.equal(await say('CO2 storage model in 150 m of water'),'Done.');assert.match(await p.evaluate(()=>D.c.importGrid.benchmarkId),/^earth:co2-store:.*:150:/);

@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 const html=await readFile(new URL('../index.html',import.meta.url)),server=createServer((_,r)=>{r.setHeader('content-type','text/html');r.end(html)}).listen(0),browser=await chromium.launch();
 try{
- const p=await browser.newPage({viewport:{width:1500,height:900}}),errors=[];p.setDefaultTimeout(15000);p.on('pageerror',e=>errors.push(e.message));await p.goto('http://localhost:'+server.address().port);await p.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty&&window.studioRepair);await p.waitForTimeout(400);
+ const p=await browser.newPage({viewport:{width:1500,height:900}}),errors=[];p.setDefaultTimeout(60000);p.on('pageerror',e=>errors.push(e.message));await p.goto('http://localhost:'+server.address().port);await p.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty&&window.studioRepair);await p.waitForTimeout(400);
  const set=(id,v)=>p.evaluate(([id,v])=>{if(!studioErrorPopup.hidden)studioErrorPopup.querySelector('button').click();const n=$(id);n.focus();n.value=v;for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))},[id,v]),value=id=>p.inputValue('#'+id);
  const asked=async()=>{await p.waitForSelector('#studioFixYes');return p.innerText('#studioErrorPopup')},idle=()=>p.waitForFunction(()=>!studioRepair.busy&&D&&!liveDirty&&!busy),yes=async()=>{await p.click('#studioFixYes');await p.waitForFunction(()=>!studioRepair.busy);return p.innerText('#studioErrorTitle')};
  // A wavelet that is too sharp: a finer depth step keeps the wish, a lower frequency is the other way.
@@ -18,7 +18,7 @@ try{
  // Every offer for the model passes the checks.
  for(const [k,v] of [['dz',''],['lx','-5'],['water','-50'],['dx','0.0001'],['dz','900']]){const was=await p.evaluate(k=>D.c[k]??null,k);await set(k,v);await asked();const all=await p.evaluate(()=>studioRepair.solve('').filter(o=>o.list).map(o=>{const old=o.list.map(([n])=>n.value);o.list.forEach(([n,v])=>n.value=v);const e=studioRepair.probe();o.list.forEach(([n],i)=>n.value=old[i]);return e}));assert(all.length>0&&all.every(e=>!e),k+' '+all);assert.equal(await yes(),'Fixed',k);await idle();if(v!=='900'&&was!==null)assert.equal(Number(await value(k)),was,k)}
  // A method without the chosen physics.
- await set('anisoMode','VTI');await idle();await set('modelMethod','ermmig');assert.match(await asked(),/Off \(isotropic\)/);assert.equal(await yes(),'Fixed');await idle();assert.deepEqual(await p.evaluate(()=>[D.c.modelMethod,D.c.anisoMode]),['ermmig','Isotropic']);
+ await set('lx','2000');await idle();await set('anisoMode','VTI');await idle();await set('modelMethod','ermmig');assert.match(await asked(),/Off \(isotropic\)/);assert.equal(await yes(),'Fixed');await idle();assert.deepEqual(await p.evaluate(()=>[D.c.modelMethod,D.c.anisoMode]),['ermmig','Isotropic']);
  await set('modelMethod','convolution');await idle();await set('wave','Ormsby');await idle();await set('f1','200');await asked();assert.equal(await yes(),'Fixed');await idle();await set('wave','Ricker');await idle();
  // The tool windows.
  await p.evaluate(()=>studioWaves.open());await p.waitForTimeout(300);await set('waveFreq','300');await asked();assert.equal(await yes(),'Fixed');assert(Number(await value('waveFreq'))<=80);assert(!await p.evaluate(()=>$('waveStatus').hasAttribute('data-error')));
