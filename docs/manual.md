@@ -1,4 +1,4 @@
-# SeisModel Studio 15.76.0
+# SeisModel Studio 15.77.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -338,6 +338,7 @@ It knows the ready earths, water depth, length, frequency, noise, the method, an
 - **Do the work.** Write what you want, such as *salt model in 200 m of water, 20 Hz and 10 % noise*. The steps show as they run, and **Undo all** takes them back.
 - **Explain the data.** Right-click a section and choose **Explain this point**. You get the rock, the bed and its thickness, the nearest reflector and its strength, whether the bed is thick enough to be seen, and whether an echo of the sea bed arrives at the same time. *What about 2000 m?* then goes on from there.
 - **Review.** *Review my model* lists what keeps the model from looking like a real survey: thin beds, trace distance, missing noise, multiples, ghosts, diffractions and absorption. Each remedy is a button, and **Do all** takes every one.
+- **Can I see it?** *Can I see a 20 m gas sand 1800 m deep?*, *How thin can an oil sand be?*, *What frequency do I need to see a 10 m coal seam?* The assistant puts the body into a copy of your earth, compares the traces with and without it at your frequency and noise, and answers with a picture and a table. For oil, gas and salt below the sea it also says whether an electrical survey would find it. Your model stays as it is until you press **Put it in my model**.
 - **Answer questions.** Words of the trade are explained with the numbers of your own model. Other answers are passages of this manual, with their place. When the manual does not hold an answer, it says so.
 - **Explain a window.** The **?** in the title of a window tells what it is for.
 - **What next?** looks at what is already there and offers the next steps. *Yes* takes the first one.

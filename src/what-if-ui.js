@@ -1,0 +1,32 @@
+/* The answer to "can I see…": words, a picture of both traces, and what would help. Nothing of the model changes until asked. */
+const studioWhatIf=window.studioWhatIf=(()=>{
+'use strict';
+const K=studioKit,Q=whatIf(earthWords(earthModels),earthModels),R=earthModels.rocks,make=(t,o={},...k)=>{const n=Object.assign(document.createElement(t),o);n.append(...k);return n},m=v=>K.fmt(v,v<10?2:3)+' m',hz=v=>K.fmt(v,3)+' Hz';
+async function line(){if(!D||busy||liveDirty)throw Error('Wait until the model is up to date, then ask again.');const g=await studioEarthEdit.take(D.c),y=g.ny>1?K.clip(Math.round(num('iy')||0),0,g.ny-1):0,n=g.nx*g.nz,cut=a=>a.slice(y*n,(y+1)*n);return {nx:g.nx,ny:1,nz:g.nz,dx:g.dx,dy:g.dx,dz:g.dz,values:cut(g.values),vsValues:cut(g.vsValues),rhoValues:cut(g.rhoValues),rocks:cut(g.rocks)}}
+// The same body for a source on the sea bed: brine gives way to oil or gas, which resist current.
+function current(c,rock){
+ if(!/Oil|Gas sand|CO2|Salt|Basalt|Intrusion|Hydrate/.test(rock))return null;const E=electricFields,N=c.before.vp.length;let sea=0;while(sea<N&&c.before.rocks[sea]===0)sea++;const depth=sea*c.dz;if(depth<50)return null;
+ const beds=(q,swap)=>{const out=[];for(let j=sea;j<N;j++){let r=R[q.rocks[j]];if(/Unnamed/.test(r))r='Shale';if(swap&&j>=c.from&&j<c.to)r=/sand/i.test(rock)?'Sand':r;const v=E.resistivity(r,q.rho[j],(j-sea)*c.dz),b=out.at(-1);if(b&&Math.abs(Math.log(b[1]/v))<.05)b[0]+=c.dz;else out.push([c.dz,v])}out.push([1,100]);return out},off=[2000,3000,4000,5500,7000,9000],o={f:.25,sea:.3,depth,source:Math.max(1,depth-30),receiver:depth-.5},a=E.source(off,o,beds(c.after)),b=E.source(off,o,beds(/sand/i.test(rock)?{...c.after,rho:c.after.rho.map((v,j)=>j>=c.from&&j<c.to?v+.1:v)}:c.before,true));
+ let best=0;a.forEach((v,i)=>{const p=Math.hypot(v[0],v[1]),q=Math.hypot(b[i][0],b[i][1]);if(Math.max(p,q)>1e-15)best=Math.max(best,Math.abs(p/q-1))});return best;
+}
+function picture(j){
+ const cv=make('canvas',{className:'asTrace',width:740,height:420}),c=cv.getContext('2d'),css=K.css,w=j.now,L=92,T=36,H=330,top=w.t0,bottom=w.t+2*j.c.thick/j.c.vp+.16,a0=Math.max(0,Math.floor((w.t-.16-top)/w.dt)),a1=Math.min(w.n-1,Math.ceil((bottom-top)/w.dt)),s=Math.max(...['a','b','d'].map(k=>w[k].slice(a0,a1).reduce((m,v)=>Math.max(m,Math.abs(v)),0)))||1,Y=i=>T+(i-a0)/(a1-a0)*H;
+ c.fillStyle=css('--bg');c.fillRect(0,0,740,420);c.font='21px '+css('--font');const body0=Y((w.t-top)/w.dt),body1=Y((w.t+2*j.c.thick/j.c.vp-top)/w.dt);c.fillStyle=css('--accent');c.globalAlpha=.16;c.fillRect(L,body0,740-L-12,Math.max(2,body1-body0));c.globalAlpha=1;
+ [['a','Without'],['b','With'],['d','Difference']].forEach(([k,t],n)=>{const x=L+105+n*210;c.fillStyle=css('--muted');c.textAlign='center';c.fillText(t,x,24);for(const sign of [1,-1]){c.fillStyle=sign>0?'#d9482e':'#2f6fd0';c.beginPath();c.moveTo(x,T);for(let i=a0;i<=a1;i++)c.lineTo(x+Math.max(0,sign*w[k][i])*sign/s*92,Y(i));c.lineTo(x,T+H);c.fill()}c.strokeStyle=css('--text');c.lineWidth=1;c.beginPath();for(let i=a0;i<=a1;i++)c.lineTo(x+w[k][i]/s*92,Y(i));c.stroke()});
+ c.fillStyle=css('--muted');c.textAlign='right';for(let n=0;n<=4;n++){const i=a0+(a1-a0)*n/4;c.fillText(Math.round(1000*(top+i*w.dt))+' ms',L-8,Y(i)+7)}c.textAlign='left';c.fillText('Shaded: the body. Peak frequency '+hz(w.f)+'.',L,T+H+34);cv.setAttribute('role','img');cv.setAttribute('aria-label','Traces without and with the body, and their difference');return cv;
+}
+/* Words of the answer, a picture, and steps for the buttons. */
+async function answer(q){
+ const g=await line(),noise=$('noise')?Number(D.c.noise)||0:0,j=Q.judge(g,q,{hz:Number(D.c.freq)||20,noise}),s=q.step,w=j.now,name=s.name.replace(/^an? /,''),an=/^[aeiou]/i.test(name)?'an ':'a ',out=[],where=K.fmt(j.c.x/1000,3)+' km along the line, '+Math.round(j.c.top)+' m deep',times=w.change/w.around,strong=times>=1.5?K.fmt(times,2)+' times the reflections around it':Math.round(100*times)+' % of the reflections around it';
+ const verdict=w.seen?'**Yes.**':w.hint?'**Barely.**':'**No.**';
+ if(q.kind==='thin')out.push(j.thin?'At '+hz(j.hz)+' '+an+name+' can be seen when it is about **'+m(j.thin.h)+'** thick or more. '+(j.apart?'Its top and base come apart from about **'+m(j.apart.h)+'**.':'Its top and base stay together at every thickness I tried.'):'At '+hz(j.hz)+' no thickness that I tried makes the '+name+' stand out. Its velocity and density are too close to the rock around it.');
+ else if(q.kind==='frequency')out.push(j.first?'The '+name+' of '+m(s.h||j.c.thick)+' shows from a peak frequency of about **'+hz(j.first.f)+'**. To tell its top from its base you need about **'+hz(j.c.vp/4/j.c.thick)+'**.':'No frequency up to 100 Hz makes it stand out. Its velocity and density are too close to the rock around it, so a finer wave does not help.');
+ else out.push(verdict+' At '+hz(j.hz)+' '+an+name+' of '+m(s.h||j.c.thick)+' changes the seismic by '+strong+(j.noise?', and by '+K.fmt(w.change/Math.max(w.rough,1e-9),2)+' times the random noise of '+K.fmt(j.noise)+' %':'')+'.',
+  w.apart?'Its top and base are separate: a quarter of the wavelength is '+m(w.quarter)+'.':'It is thinner than a quarter of the wavelength ('+m(w.quarter)+'), so top and base make one reflection. You see that it is there, but not how thick it is.');
+ out.push('I tried it at '+where+', in a copy of your model.');const help=[];
+ if(q.kind==='see'&&!w.seen)help.push(j.first&&j.first.f>j.hz?'A peak frequency of '+hz(j.first.f)+' would show it.':j.thin&&j.thin.h>j.c.thick?'At this frequency it would have to be '+m(j.thin.h)+' thick.':'');const e=current(j.c,s.rock);if(e!==null)help.push('A source on the sea bed would change by '+K.fmt(100*e,2)+' %, so electrical surveys '+(e>.15?'would find it, if it is wide.':e>.05?'are at their limit here.':'would not find it either.').replace(w.seen?' either':'§',''));
+ const t=help.filter(Boolean).join(' ');if(t)out.push(t);
+ return {j,out,picture:picture(j),table:'| Peak frequency | Times its neighbours | Seen | Top, base apart |\n|---|---|---|---|\n'+j.list.filter(v=>v.f!==j.hz||true).map(v=>'| '+hz(v.f)+' | '+K.fmt(v.change/v.around,2)+' | '+(v.seen?'Yes':v.hint?'Barely':'No')+' | '+(v.apart?'Yes':'No')+' |').join('\n'),use:q.kind==='frequency'?j.first&&!j.first.seen?null:j.first?.f:!w.seen&&j.first&&j.first.f>j.hz?j.first.f:null,step:{...s,x:j.c.x,side:undefined},electric:e};
+}
+return {read:Q.read,answer,engine:Q};
+})();

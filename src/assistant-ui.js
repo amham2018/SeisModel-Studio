@@ -99,8 +99,8 @@ function next(){
  return say(shots.length?'The earth and its shots are ready. You can turn the shots into an image, search for the velocity from them, or hand over the results.':'The earth and its seismic are ready. The usual next step is a shot, so that you see the waves and a real record.',offers(list.slice(0,6)));
 }
 function thisWindow(w=window.studioWindows?.front){if(!w)return explain();const name=studioWindows.nameOf(w),p=manual().named(name);if(p.length)return say(make('b',{className:'asTitle',textContent:name}),...p.slice(0,2).flatMap(q=>rich(q.text)),p.length>2?make('p',{className:'asFrom',textContent:'The manual has more on this. Ask for a part of it by name.'}):null,offers(tools(p[0].text)));const a=fromManual(name,.5);return a?say(a):say('This window is **'+name+'**. The manual has no part with that name.')}
-const able=()=>say('I do three things, without the internet:',make('ul',{},make('li',{},...inline('**Do the work.** Build an earth, put salt, sands or reefs into it, set frequency and noise, shoot, compare, invert, export, open any tool.')),make('li',{},...inline('**Explain your data.** Right-click a section and choose *Explain this point*, or ask for a review.')),make('li',{},...inline('**Answer questions** from the manual.'))),offers(starters()));
-const starters=()=>[window.studioWindows?.front&&{label:'Explain this window',ask:'Explain this window'},{label:'Explain this model',ask:'Explain this model'},{label:'Review my model',ask:'Review my model'},{label:'Salt model, 20 Hz, 10 % noise',ask:'Salt model in 200 m of water, 20 Hz and 10 % noise'},{label:'What next?',ask:'What next?'}];
+const able=()=>say('I do four things, without the internet:',make('ul',{},make('li',{},...inline('**Do the work.** Build an earth, put salt, sands or reefs into it, set frequency and noise, shoot, compare, invert, export, open any tool.')),make('li',{},...inline('**Explain your data.** Right-click a section and choose *Explain this point*, or ask for a review.')),make('li',{},...inline('**Try things out.** *Can I see a 20 m gas sand?* *How thin can an oil sand be?*')),make('li',{},...inline('**Answer questions** from the manual.'))),offers(starters()));
+const starters=()=>[window.studioWindows?.front&&{label:'Explain this window',ask:'Explain this window'},{label:'Explain this model',ask:'Explain this model'},{label:'Review my model',ask:'Review my model'},{label:'Salt model, 20 Hz, 10 % noise',ask:'Salt model in 200 m of water, 20 Hz and 10 % noise'},D&&{label:'Can I see a 20 m gas sand?',ask:'Can I see a 20 m gas sand?'},{label:'What next?',ask:'What next?'}];
 // A number of the open model that belongs to a question of the theory.
 function live(text){
  const t=M.plain(text),f=D&&!busy&&!liveDirty?facts():null;if(!f||!f.f)return null;const b=f.solid[Math.floor(f.solid.length/2)];if(!b)return null;
@@ -160,6 +160,8 @@ function answer(text){
  const l=manual().find(text,3).filter(p=>p.cover>.15);
  return say('I did not find an answer to that.'+(l.length?' These parts of the manual come closest:':' Try the name of a tool, an earth or a setting.'),offers(l.length?l.map(p=>({label:p.title,run(){heard(p.title);say(make('b',{className:'asTitle',textContent:p.title}),...rich(p.text),offers(tools(p.text)))}})):starters()));
 }
+// "Can I see it?" is tried in a copy of the model.
+async function see(q){const wait=say('I am trying it in a copy of your model…');let r;try{r=await studioWhatIf.answer(q)}finally{wait.remove()}const label=earthWords(earthModels).label(r.step);return say(...r.out,r.picture,...rich(r.table),offers([{label:'Put it in my model',steps:[{...r.step,unknown:undefined,label}]},r.use&&setting('freq',r.use,'Use '+r.use+' Hz'),q.kind!=='thin'&&{label:'How thin can it be?',run(){see({...q,kind:'thin'}).catch(e=>say(e.message))}},r.electric!==null&&tool('Electrical surveys'),tool('Can it be seen?')]))}
 async function ask(text){
  text=text.trim();if(!text)return;heard(text);
  try{
@@ -172,6 +174,7 @@ async function ask(text){
   if(/\b(earth|model)\b.*\bfrom\b.*\b(section|line|seismic)\b/.test(t)&&/^(please )?(build|make|create|turn|get)\b/.test(t)){const real=/\breal\b/.test(t)&&studioSections.list[0];await studioSectionEarth.open(real?studioNets.section('real:'+real.id):null);const m=studioSectionEarth.made;return say(m?'The section became an earth. Its own synthetic agrees with the section by **'+Math.round(100*m.match)+' %**. Set the trend of velocity if you know it, then press **Use as my model**.':'That did not work. The window says why.')}
   const look=/^(please )?(find|mark|show|detect|look for)\b.*\bsalt\b/.test(t)?'salt':/^(please )?(remove|clean|take|suppress)\b.*\bnoise\b/.test(t)&&/\b(network|section|data)\b/.test(t)||/^(please )?clean (the|my|this) (section|data|seismic)\b/.test(t)?'clean':/\bsoft\b.*\bhard\b|^(please )?(show|make|get).*relative impedance\b/.test(t)?'impedance':'';
   if(look){studioNets.use(look,false);await studioNets.run();return say(studioNets.words(),offers([{label:'Show it in the main window',run(){$('nnLarge').click()}},{label:'Build an earth from it',ask:'Build an earth from my section'}]))}
+  const seen=studioWhatIf.read(text);if(seen)return await see(seen);
   const p=studioAsk.plan(text),sure=p.steps.length&&!p.unknown.length&&!p.problems.length;
   if(sure&&p.steps.length===1&&p.steps[0].do==='ask')return point(p.steps[0].x,p.steps[0].z);
   if(['explain','review','next','window','hello','able'].includes(kind)&&!local())return answer(text);

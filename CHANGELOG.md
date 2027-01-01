@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.77.0 — Can I see it?
+
+- **Can I see it?** Ask the assistant *Can I see a 20 m gas sand 1800 m deep?*, *How thin can an oil sand be?* or *What frequency do I need?* It tries the body in a copy of your earth, at your frequency and noise, and answers with the traces, a table and what would help. One button puts the body into the model.
+- For oil, gas and salt below the sea the answer also says whether an electrical survey would find it.
+
 ## v15.76.0 — Slides
 
 - **Slides.** The report can be saved as a PowerPoint file, with editable text and tables and one slide for each figure.
