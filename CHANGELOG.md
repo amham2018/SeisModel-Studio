@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.79.0 — What if
+
+- **What if?** Ask the assistant *What if the oil sand was brine sand?*, *What if there was no salt?* or *What if I used 40 Hz?* It makes the change, draws the seismic before, after and the difference, says how much changes and where, and puts the model back. One button keeps the change.
+- A wavelet that is too sharp for the samples of the model now gets finer samples when you ask in words.
+
 ## v15.78.0 — Plan a well
 
 - **Plan a well.** Point at a target and see the path, the rocks and logs it would meet, pressures, mud weight, strings of pipe, and dangers such as shallow gas and rising pressure. Move the target, the well head and the turn by hand.

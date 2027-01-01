@@ -38,7 +38,10 @@ const act={
   inspired();await settle(id);if(researchGrid)$('rdClearImport').click();change('structure',s.name);if(s.water!==undefined)change('water',s.water);if(s.volume)change('dim','3D');await settle(id);
  },
  async water(s,id){const e=researchGrid&&earthModels.parse(researchGrid.benchmarkId);if(e){await studioEarthLibrary.build(e.name,{...e,water:s.value})}else if(researchGrid)throw Error('This earth is a finished grid. Its water cannot be changed here.');else change('water',s.value);await settle(id)},
- async set(s,id){if(['lx','dim'].includes(s.id)&&researchGrid)throw Error('This earth is a finished grid. Its size cannot be changed here.');const old=$(s.id).value;change(s.id,s.value);try{await settle(id)}catch(e){if(e&&$(s.id).value!==old){change(s.id,old);await settle(id).catch(()=>{})}throw e}},
+ async set(s,id){if(['lx','dim'].includes(s.id)&&researchGrid)throw Error('This earth is a finished grid. Its size cannot be changed here.');const old=$(s.id).value;change(s.id,s.value);try{await settle(id)}catch(e){
+  // A sharper wavelet needs finer samples. Take them instead of giving up.
+  const fine=s.id==='freq'&&e&&/(depth|time) interval strictly below ([\d.]+)/.exec(e.message);if(fine){const z=$(fine[1]==='depth'?'dz':'dt'),had=z.value,step=fine[1]==='depth'?.5:.1,v=+(Math.max(1,Math.floor(.6*fine[2]/step))*step).toFixed(2);if(v>0&&v>had/25){try{$('status').textContent='';change(z.id,v);await settle(id);return 'The samples are now '+v+(fine[1]==='depth'?' m':' ms')+' apart, as this frequency needs.'}catch(q){if(!q)throw q;change(z.id,had)}}}
+  if(e&&$(s.id).value!==old){change(s.id,old);await settle(id).catch(()=>{})}throw e}},
  async run(s,id){$('run').click();await settle(id)},
  async undo(s,id){if($('wsUndo').disabled)throw Error('There is nothing to undo.');$('wsUndo').click();await settle(id)},
  async save(){$('wsSave').click();await rest(300)},
@@ -77,6 +80,7 @@ async function run(steps,host){
  for(const [i,s] of steps.entries()){items[i].dataset.now='';try{const a=await act[s.do](s,id);if(id!==running)throw null;if(typeof a==='string')said.textContent=a}catch(e){ok=false;said.textContent=e?'Step '+(i+1)+' did not work. '+e.message:'Stopped at step '+(i+1)+'.'}delete items[i].dataset.now;if(!ok)break;items[i].dataset.done=''}
  delete panel.dataset.busy;end.textContent='Close';end.hidden=!!host;if(ok&&!said.textContent)said.textContent='Done.';studioProjects.flush();const n=studioProjects.steps()-before;
  if(n>0&&!steps.some(s=>s.do==='undo'))end.before(make('button',{type:'button',textContent:n>1?'Undo all':'Undo',async onclick(){this.disabled=true;const me=++running;panel.dataset.busy='1';try{while(studioProjects.steps()>before){const k=studioProjects.steps();await studioProjects.undo();await settle(me);if(studioProjects.steps()>=k)throw Error('It could not be undone completely.')}said.textContent='Everything is as before.'}catch(e){said.textContent=e?.message||'Stopped.'}delete panel.dataset.busy;this.remove()}}));
+ return ok?'':said.textContent;
 }
 return {show,enter,run,perform,sharper,stop:halt,plan:t=>known().parse(t),get busy(){return !!panel.dataset.busy},get said(){return panel.querySelector('p')?.textContent||''}};
 })();

@@ -28,6 +28,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Oil, gas and pressure** | Heat, maturity, migration, traps and seals through the history of the basin. Chance of a find, volumes, trapped water and the drilling window. |
 | **Waves** | Convolution, rays, eikonal, Born, one-way, and acoustic or elastic wave equation in 2D and 3D, with anisotropy and absorption, on the processor or the graphics card. |
 | **Other fields** | Gravity, magnetics, magnetotellurics and controlled-source soundings on the sea bed, over the same earth. |
+| **Wells** | Plan a well to any target, straight or horizontal, with the rocks, logs, pressures, mud, pipe and dangers on its way. LAS logs, paths, tops, checkshots, ties and borehole seismic. |
 | **Surveys** | Marine, land and ocean-bottom shots, prestack lines and volumes, vertical seismic profiles, repeated surveys over a reservoir. |
 | **Noise** | Swell, cable, vessel, ground roll, machines, bursts, weak and dead traces, added to every shot and carried through the image. |
 | **Results** | Migrated sections, SEG-Y, NumPy and Parquet, figures with their data and a script that draws them again, movies, a PDF report, and labelled training data. |

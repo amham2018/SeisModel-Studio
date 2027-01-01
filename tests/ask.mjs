@@ -30,8 +30,8 @@ try{
  assert.match(await say('What is the velocity at 3 km, 1200 m deep?'),/Vp \d+ m\/s, Vs \d+ m\/s/);assert.match(await say('What is the velocity at 300 km, 1200 m deep?'),/9\.6 km long/);
  assert.equal(await say('Flat layers model, 4 km long, 25 Hz, no noise and use ray tracing'),'Done.');assert.deepEqual(await state(),['Flat layers',25,0,4000,'ray']);
  await p.locator('#askRun button',{hasText:/^Undo/}).click();await p.waitForFunction(()=>!studioAsk.busy);assert.equal(await p.evaluate(()=>studioAsk.said),'Everything is as before.');assert.deepEqual(await state(),first);
- // A value the model refuses goes back.
- assert.match(await say('400 hz'),/did not work/);assert.deepEqual(await state(),first);
+ // A wavelet too sharp for the samples gets finer samples.
+ assert.match(await say('400 hz'),/samples are now 0\.\d+ m|samples are now [\d.]+ m/);await p.locator('#askRun button',{hasText:/^Undo/}).click();await p.waitForFunction(()=>!studioAsk.busy);assert.deepEqual(await state(),first);
  assert.equal(await say('CO2 storage model in 150 m of water'),'Done.');assert.match(await p.evaluate(()=>D.c.importGrid.benchmarkId),/^earth:co2-store:.*:150:/);
  assert.equal(await say('Flat layers, 2 km long'),'Done.');assert.deepEqual((await state()).slice(0,1),['Flat layers']);
  const shot=await say('shoot two shots at 500 m every 400 m with acoustic waves at 5 Hz, 1 s');assert(!/did not work/.test(shot),shot);assert.deepEqual(await p.evaluate(()=>[waveShots.value,waveX.value,waveStep.value,waveFreq.value,waveRecord.value,wavePhysics.value,studioWaveLab.state]),['2','500','400','5','1','acoustic','current']);
