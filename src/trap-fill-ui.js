@@ -30,5 +30,7 @@ W.hooks.open=()=>{W.guard(async()=>{await read();work()})()};
 async function put(){if(!plan?.take.size)throw Error('No trap holds anything.');const cells=plan.take,name=options().fluid;W.say('Filling the traps…');await studioAsk.perform([{do:'traps',cells,fluid:name,label:'Fill the traps with '+name.toLowerCase()}]);W.say('')}
 W.click('ftPut',async()=>{await put();W.close()});W.click('ftStudy',async()=>{await put();W.close();studioStudy.every()});
 K.report.push({id:'traps',name:'Traps',when:()=>!!plan&&plan.traps.length>0&&plan.traps.some(t=>t.full),make(p,add,picture){p.heading('Traps').text($('ftNote').textContent+' '+$('ftHow').textContent.replace(' Click a trap to fill or empty it.',''));picture(K.onPaper(1200,600,c=>section(c)),'Sands and their traps')}});
-return {open:W.open,box:W.box,engine:T,put,get plan(){return plan}};
+// Without the window: fluid, share in percent, draw
+async function make(o={}){await read();for(const [k,v] of [['ftFluid',o.fluid],['ftShare',o.share],['ftSeed',o.seed]])if(v!==undefined)$(k).value=v;flip.clear();least=-1;work();return plan}
+return {open:W.open,make,box:W.box,engine:T,put,get plan(){return plan}};
 })();

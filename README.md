@@ -31,6 +31,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Wells** | Plan a well to any target, straight or horizontal, with the rocks, logs, pressures, mud, pipe and dangers on its way. LAS logs, paths, tops, checkshots, ties and borehole seismic. |
 | **Surveys** | Marine, land and ocean-bottom shots, prestack lines and volumes, vertical seismic profiles, repeated surveys over a reservoir. |
 | **Noise** | Swell, cable, vessel, ground roll, machines, bursts, weak and dead traces, added to every shot and carried through the image. |
+| **Earth to decision** | One button: traps, targets, volumes, seismic, survey and well of the best target on one board, with its report. |
 | **Fill the traps** | Oil and gas rise through the sands of any earth and fill them to the spill point. |
 | **Like my data** | Measures a real section and gives your model the same wavelet, attenuation, noise and trace changes. |
 | **Study a target** | One page about one bed: is it seen, how thick, which fluid, which survey, can it be drilled. As PDF or slides. |

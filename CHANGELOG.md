@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.87.0 — Earth to decision
+
+- **Earth to decision.** One button fills the traps, finds and ranks every target, and works out volumes, seismic, survey and well for the best one. One board says what speaks for and against it. Click a row for another target, a card to go on in its window, and save it all as PDF or slides. It starts from the start page too.
+- **The assistant answers *What should I drill?*** with the same board.
+
 ## v15.86.0 — Volumes, risk and better salt
 
 - **Volumes and risk.** P90, P50 and P10 of the oil, gas or CO₂ in a target, from its own shape down to the spill point and a low and high guess for everything else. Bars show what drives the answer. The chance that the target is there rises when the seismic shows it. All targets can be added up, with the chance that all are dry.

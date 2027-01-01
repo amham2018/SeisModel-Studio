@@ -1,4 +1,4 @@
-# SeisModel Studio 15.86.0
+# SeisModel Studio 15.87.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -1444,6 +1444,20 @@ The side edges of the model and the sea bed let oil leave. Cells touch through t
 ![Every target of a salt basin on a map, with the chance to see each](v10/all-targets.png)
 
 *Save as PDF* and *Save as slides* add the survey and the well for the same target. The assistant does it too: *Study the oil sand*. A right-click on a section offers **Study this bed**.
+
+### Earth to decision
+
+**Survey › Earth to decision** runs every study of the model with one button and lays the answers on one board.
+
+![Traps, targets, volumes, seismic, survey and well of the best target on one board](v10/earth-to-decision.png)
+
+1. **Traps.** A model without oil or gas gets some, where its sands would hold it. A tick fills the traps of other models too.
+2. **Targets.** Every body of oil and gas, with the chance that the seismic shows it.
+3. **Volumes and risk.** All targets are ranked by volume × chance, by what the seismic shows best, or by volume.
+4. **Seismic, survey and well** of the best target.
+5. **Shoot and image** the line with the wave equation, if you tick it.
+
+The top of the board says what speaks for and against the target. Click a row of the table to take another target, and a card to open its window with the same target. The report comes as PDF or slides with all figures. Or ask the assistant: *What should I drill?*
 
 ### Volumes and risk
 
