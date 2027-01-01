@@ -80,5 +80,5 @@ K.report.push({id:'quakes',name:'Small quakes',when:()=>!!g&&of===D,make(p,add,p
 /* The same without the window, for the assistant. q: case, array, z (m), wrong (%), shots (calibration). Returns {stats, words, picture}. */
 const ready=()=>{const c=model();if(!c)throw Error('Choose Inspired models or a detailed earth first.');const k=[c.nx,c.dx,size(c)[1],c.importGrid?.name].join();if(k!==seen){seen=k;suit()}};
 function make(q={}){ready();if(q.case){$('qkCase').value=q.case;preset()}if(q.z!==undefined){$('qkZ').value=q.z;array()}if(q.array){$('qkArray').value=q.array;array()}if(q.wrong!==undefined)$('qkWrong').value=q.wrong;if(q.shots!==undefined)$('qkShot').checked=q.shots;work();return {stats:stats(),array:ARRAYS[o.array][0],name:CASES[$('qkCase').value]?.[0]||'My own events',z:o.z,picture:(w=760,h=360)=>K.onPaper(w,h,c=>{const near=found.length>2,f=section(c,near?'Events as found':'True events and sensors',near);dots(f,near?found:list,e=>near?e.found:e,near);f.axes()})}}
-return {open:W.open,box:W.box,stats,make,engine:Q,get list(){return list},get stations(){return stations},get grid(){return g}};
+return {open:W.open,box:W.box,stats,make,engine:Q,get list(){return list},get stations(){return stations},get grid(){return g},get made(){return list.length?of:null}};
 })();

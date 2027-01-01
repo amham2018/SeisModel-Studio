@@ -1,4 +1,4 @@
-# SeisModel Studio 15.94.0
+# SeisModel Studio 15.95.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -445,7 +445,7 @@ Press **N**, or choose the note in the toolbar, and drag on the seismic or the e
 
 **Results → Project map** shows how everything hangs together: data, earth, survey, waves, results and what you can make of them. Each card tells what it holds and whether it is ready, not made yet, or older than the model. Point at a card to see what it is made from and what is made from it. Click it to open its window.
 
-After a change of the model, **Update** on a card runs it again with the settings in its window. **Update everything** does all that are out of date, one after the other.
+After a change of the model, **Update** on a card runs it again with the settings in its window. **Update everything** does all that are out of date, one after the other. *Volumes and risk* and *Earth to decision* need your choice of a target, so open them yourself.
 
 ### History of the model
 

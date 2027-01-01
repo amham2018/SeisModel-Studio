@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.95.0 — Project map with the newer windows
+
+- **Project map** now holds the newer windows: Volumes and risk, Near surface, Shallow site survey, Sweeps and shots at once, Small quakes, and Earth to decision. Each card tells what it found and whether it still fits the model.
+- **Update** and **Update everything** run them again after a change of the model.
+
 ## v15.94.0 — Shallow site survey
 
 - New **Survey › Shallow site survey**: boulders below a shallow sea, for wind turbines and platforms. Sail sparker, boomer, chirp or small air-gun lines and see which stones they find.

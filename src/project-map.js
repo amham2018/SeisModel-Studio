@@ -6,6 +6,7 @@ const W=K.dialog({id:'mapWindow',title:'Project map',main:'<div id="pmScroll"><d
 const board=$('pmBoard'),lines=$('pmLines'),tool=t=>()=>Object.values(studioFunctions).flat().find(q=>q[0]===t)[2](),km=v=>K.fmt(v/1000)+' km',many=(n,a,b=a+'s')=>n+' '+(n===1?a:b),press=id=>$(id).click(),stopped=(id)=>$(id).hidden||$(id).disabled;
 let going=false,halt=false;
 const C=()=>D?.c,name=()=>{const c=C();return !c?'No model yet':c.importGrid?c.importGrid.name||'Grid':c.regional?'Regional model':c.structure},R=id=>studioResults.of(id)?.state()||'none',stored=k=>studioStore.list.filter(i=>i.folder===k).length;
+const fresh=of=>of?of===D?'ready':'old':'none';
 const noise=()=>{const c=C();return c&&c.noise>0?'Random '+K.fmt(c.noise)+' %':'None'};
 /* column, name, line of text, state, open, [update, still running], fed by */
 const nodes={
@@ -28,6 +29,12 @@ const nodes={
  electric:{at:[2,3],name:'Gravity and electrical',say:()=>studioElectric.run?'Resistivity ready':'Other ways to see it',state:()=>studioElectric.run?studioElectric.run.model===D?'ready':'old':'none',open:()=>studioElectric.open(),from:['earth']},
  turn:{at:[4,3],name:'Inversion',say:()=>'Rock from the shots',state:()=>studioTurn.run?.done?'ready':'none',open:()=>studioTurn.open(),from:['equation']},
  nets:{at:[4,4],name:'Neural networks',say:()=>studioNets.result?'Result on view':'Clean, salt, beds',state:()=>studioNets.result?'ready':'none',open:()=>studioNets.open(),from:['section','real']},
+ volumes:{at:[2,4],name:'Volumes and risk',say:()=>studioVolumes.made?'P50 '+studioVolumes.words().p50:'What a target holds',state:()=>fresh(studioVolumes.made),open:()=>studioVolumes.open(),from:['earth']},
+ near:{at:[2,5],name:'Near surface',say:()=>studioNear.made?'Velocity found':'From first arrivals',state:()=>fresh(studioNear.made),open:()=>studioNear.open(),from:['earth'],run:()=>{studioNear.open();return studioNear.find()},working:()=>!!studioNear.run?.live},
+ site:{at:[3,5],name:'Shallow site survey',say:()=>{if(!studioSite.made)return 'Boulders and piles';const s=studioSite.stats();return s.found+' of '+s.big+' stones found'},state:()=>fresh(studioSite.made),open:()=>studioSite.open(),from:['survey'],run:()=>studioSite.open()},
+ blend:{at:[4,5],name:'Shots at once',say:()=>studioBlend.made?'Taken apart':'Sweeps and two boats',state:()=>studioBlend.made==='line'?R('prestack'):fresh(studioBlend.made),open:()=>studioBlend.open(),from:['survey'],run:()=>{studioBlend.open();return studioBlend.go()}},
+ quakes:{at:[3,6],name:'Small quakes',say:()=>{if(!studioQuakes.made)return 'Which ones are heard';const s=studioQuakes.stats();return s.found+' of '+s.all+' found'},state:()=>fresh(studioQuakes.made),open:()=>studioQuakes.open(),from:['survey'],run:()=>studioQuakes.open()},
+ decide:{at:[5,5],name:'Earth to decision',say:()=>studioDecide.made?'Decision ready':'From the model to a well',state:()=>fresh(studioDecide.made),open:()=>studioDecide.open(),from:['volumes','line']},
  figure:{at:[5,0],name:'Figure and movie',say:()=>'For a paper or a talk',state:()=>'use',open:tool('Figure for a paper'),from:['section','shots','line']},
  report:{at:[5,1],name:'Report',say:()=>'PDF of model and results',state:()=>'use',open:()=>studioReport.open(),from:['section','line','outputs']},
  files:{at:[5,2],name:'SEG-Y and files',say:()=>'For other programs',state:()=>'use',open:()=>studioDesk.go('output'),from:['section','field']},
@@ -46,19 +53,19 @@ for(const [k,n] of Object.entries(nodes)){
 const wires=[];for(const [k,n] of Object.entries(nodes))for(const f of n.from||[]){
  const a=nodes[f].at,b=n.at,up=a[0]===b[0],x0=up?X(a[0])+WIDE/2:X(a[0])+WIDE,y0=up?Y(a[1])+(a[1]>b[1]?0:HIGH):Y(a[1])+HIGH/2,x1=up?X(b[0])+WIDE/2:X(b[0]),y1=up?Y(b[1])+(a[1]>b[1]?HIGH:0):Y(b[1])+HIGH/2,p=SVG('path',{d:up?'M'+x0+' '+y0+'L'+x1+' '+y1:'M'+x0+' '+y0+'C'+(x0+22)+' '+y0+' '+(x1-22)+' '+y1+' '+x1+' '+y1});lines.append(p);wires.push([f,k,p]);
 }
-board.style.width=X(5)+WIDE+12+'px';board.style.height=Y(4)+HIGH+12+'px';lines.setAttribute('width',X(5)+WIDE+12);lines.setAttribute('height',Y(4)+HIGH+12);
+board.style.width=X(5)+WIDE+12+'px';board.style.height=Y(6)+HIGH+12+'px';lines.setAttribute('width',X(5)+WIDE+12);lines.setAttribute('height',Y(6)+HIGH+12);
 function family(k){const set=new Set([k]),walk=(q,a,b)=>{for(const w of wires)if(w[a]===q&&!set.has(w[b])){set.add(w[b]);walk(w[b],a,b)}};walk(k,1,0);const back=new Set(set);set.clear();set.add(k);walk(k,0,1);return new Set([...back,...set])}
 function light(k){const s=k&&family(k);for(const [q,c] of Object.entries(cards))c.classList.toggle('pmDim',!!s&&!s.has(q));for(const [a,b,p] of wires)p.classList.toggle('pmLit',!!s&&s.has(a)&&s.has(b))}
 function draw(){
- if(!W.box.open)return;const old=[];for(const [k,n] of Object.entries(nodes)){const s=state(k),c=cards[k],[,text,said]=c.querySelector('.pmOpen').children;c.dataset.state=s;let t='';try{t=n.say()}catch{}text.textContent=t;text.title=t;said.textContent=SAID[s]||'';if(n.run){c.querySelector('.pmRun').hidden=s!=='old';c.querySelector('.pmRun').disabled=going}if(s==='old')old.push(k)}
- $('pmAll').disabled=going||!old.length;$('pmAll').textContent=old.length>1?'Update '+old.length+' results':'Update everything';$('mapStop').disabled=!going;if(!going&&!W.box.querySelector('.skBad'))W.say(old.length?many(old.length,'result is','results are')+' older than the model: '+old.map(k=>nodes[k].name).join(', ')+'.':'Everything that was made fits the model.');
+ if(!W.box.open)return;const old=[];for(const [k,n] of Object.entries(nodes)){const s=state(k),c=cards[k],[,text,said]=c.querySelector('.pmOpen').children;c.dataset.state=s;let t='';try{t=n.say()}catch{}text.textContent=t;text.title=t;said.textContent=SAID[s]||'';if(n.run){c.querySelector('.pmRun').hidden=s!=='old';c.querySelector('.pmRun').disabled=going}if(s==='old')old.push(k)}const can=old.filter(k=>nodes[k].run);
+ $('pmAll').disabled=going||!can.length;$('pmAll').textContent=can.length>1?'Update '+can.length+' results':'Update everything';$('mapStop').disabled=!going;if(!going&&!W.box.querySelector('.skBad'))W.say(old.length?many(old.length,'result is','results are')+' older than the model: '+old.map(k=>nodes[k].name).join(', ')+'.':'Everything that was made fits the model.');
 }
 // A window that opens on a new model starts from its own proposals. An update keeps what stood there.
 function settings(id){const list=id?[...$(id).querySelectorAll('input:not([type=file]),select')].map(n=>[n,n.value,n.checked]):[];return ()=>{for(const [n,v,c] of list)if(n.value!==v||n.checked!==c){n.value=v;n.checked=c;for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))}}}
 const rest=ms=>new Promise(r=>setTimeout(r,ms));
 /* Runs each one in its own window with the settings that stand there, then comes back to the map. */
 async function update(list){
- if(going)return;going=true;halt=false;const bad=[],model=D;let n=0;try{for(const k of list){if(halt)break;const q=nodes[k];W.say('Updating '+q.name+' ('+ ++n+' of '+list.length+')…');draw();q.run(settings(q.box));await rest(400);while(q.working()&&!halt)await rest(200);await rest(200);if(D!==model&&k!=='section')throw Error('The model changed during the update.');if(!halt&&state(k)==='old')bad.push(q.name);W.open();draw()}}finally{going=false;W.open();W.say(halt?'Stopped after '+many(n,'step')+'. What was running goes on in its own window.':bad.length?'Not updated: '+bad.join(', ')+'. Open the card to see why.':many(list.length,'result')+' up to date.',!!bad.length);draw()}
+ if(going)return;going=true;halt=false;const bad=[],model=D;let n=0;try{for(const k of list){if(halt)break;const q=nodes[k];W.say('Updating '+q.name+' ('+ ++n+' of '+list.length+')…');draw();await q.run(settings(q.box));await rest(400);while(q.working?.()&&!halt)await rest(200);await rest(200);if(D!==model&&k!=='section')throw Error('The model changed during the update.');if(!halt&&state(k)==='old')bad.push(q.name);W.open();draw()}}finally{going=false;W.open();W.say(halt?'Stopped after '+many(n,'step')+'. What was running goes on in its own window.':bad.length?'Not updated: '+bad.join(', ')+'. Open the card to see why.':many(list.length,'result')+' up to date.',!!bad.length);draw()}
 }
 const stale=()=>Object.keys(nodes).filter(k=>nodes[k].run&&state(k)==='old');
 W.click('pmAll',()=>update(stale()));W.click('mapStop',()=>{halt=true});W.click('pmGallery',()=>studioGallery.open(''));W.click('pmHistory',()=>{W.close();if(!studioHistory.shown)studioHistory.toggle()});
