@@ -1,4 +1,4 @@
-# SeisModel Studio 15.80.1
+# SeisModel Studio 15.81.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -208,6 +208,14 @@ Elastic runs over a detailed earth raise the slowest shear waves of soft mud to 
 **Results › Movie for a talk or post** turns a model into a titled movie: the wave of a shot with the record that grows beside it, a sweep through a volume, the same earth from 5 Hz to high frequency, or a basin that fills. Choose a wide, square or tall picture, on white or in the colours of the screen, and save a video or a GIF.
 
 ![A shot travels through a buried platform while the receivers record it](v10/movie.png)
+
+### Interactive page
+
+**Results → Interactive page** puts sections into one HTML file that opens in any browser, also without the internet and without this program. Readers zoom, move, read values and rocks under the pointer, compare two panels side by side or with a swipe, and go through the lines of a volume. Mail it, put it on a site, or add it to a paper.
+
+![An interactive page of a salt model with its rocks and a planned well](v10/interactive-page.png)
+
+Choose what it holds: velocity, density, rocks, the seismic, and every result of the windows such as shots and images. Wells near the line are drawn. **Link that opens this model** lets readers open your model and change it, when its settings fit into a link. [See an example page](https://amham2018.github.io/SeisModel-Studio/docs/pages/salt-walls.html).
 
 ### Basin through time
 

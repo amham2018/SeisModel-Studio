@@ -1,5 +1,9 @@
 # Changelog
 
+## v15.81.0 — Interactive pages
+
+- **Interactive page.** Velocity, density, rocks, the seismic and any result in one HTML file. Readers zoom, read values and rocks, compare two panels or swipe between them, and go through the lines of a volume, without this program and without the internet. It can hold a link that opens your model. [Example](https://amham2018.github.io/SeisModel-Studio/docs/pages/salt-walls.html).
+
 ## v15.80.1 — Fix for the other designs
 
 - Fixed: with a design other than the first one, menus and steps could stay unfinished when the page opened.
