@@ -13,14 +13,23 @@ const kinds=new Map(settings.map(s=>[s.id,s]));
 // Equations of the engine by everyday names: [words, on a line, in a box].
 const EQUATIONS=[['elastic (?:vti|shale)','evti','3d-evti','elastic shale'],['elastic (?:tti|tilted shale)','etti',null,'elastic tilted shale'],['elastic','elastic','3d-elastic','elastic waves'],['(?:changing |variable )?density','density','3d-density','changing density'],['vti|(?:flat )?shale','vtiearth','3d-vti','flat shale'],['tti|tilted shale','ttidip',null,'tilted shale'],['(?:upright )?(?:fractures?|fractured(?: rock)?)','fractured','3d-fractures','upright fractures'],['born|(?:single )?scattering','born','3d-born','single scattering'],['love(?: waves?)?','love',null,'Love waves'],['(?:s wave |s-wave |shear wave |shear )?splitting','splitting',null,'S wave splitting'],['biot|porous(?: rock)?','biot',null,'porous rock, Biot'],['drag','drag','3d-drag','loss by drag'],['q|loss|attenuation|absorption','q','3d-drag','loss'],['earthquakes?|quake','quake',null,'an earthquake'],['sh(?: waves?)?','sh',null,'SH waves'],['vibrator|(?:vertical )?push','vibrator','3d-push','a vertical push'],['time-?lapse|4d','timelapse',null,'before and after'],['acoustic|wave','acoustic','3d-acoustic','acoustic waves']];
 const SENDS=[['neural networks?|networks?','Neural networks'],['section to earth|an earth|earth','Section to earth'],['real sections?|interpretation','Real sections'],['spectrum|spectra','Spectrum'],['figure(?: for a paper)?|paper','Figure for a paper']];
-const verb='solve|send|shoot|fire|compare|make|build|create|generate|open|show|go to|save|export|set|change|use|add|run|invert|find|undo|remove|write|start|load|take|test|repeat';
-const filler=new Set(("a an the me my i we our want would like to please can could you with of at for in on it its that this these those is are be do let us lets let's now from using by into as and also some then new model models earth earths section line seismic image picture app program window tool wide long deep depth length offshore need get give just here there which one all both against versus vs or then after that next first finally same how result results data waves wave survey see display method methods physics search searches searched repeat steps equation equations by via m simulate modelling modeling model's "+verb.replace(/\|/g,' ')).split(' '));
+const verb='increase|decrease|raise|lower|reduce|double|halve|deepen|solve|send|shoot|fire|compare|make|build|create|generate|open|show|go to|save|export|set|change|use|add|run|invert|find|undo|remove|write|start|load|take|test|repeat';
+const filler=new Set(("a an the me my i we our want would like to please can could you with of at for in on it its that this these those is are be do let us lets let's now something like kind sort similar basin from using by into as and also some then new model models earth earths section line seismic image picture app program window tool wide long deep depth length offshore need get give just here there which one all both against versus vs or then after that next first finally same how result results data waves wave survey see display method methods physics search searches searched repeat steps equation equations by via m simulate modelling modeling model's "+verb.replace(/\|/g,' ')).split(' '));
 /* One part of the sentence. Every pattern takes its words away, so that the rest is what was not understood. */
 function reader(text){
  let left=' '+text.replace(new RegExp('\\b('+Object.keys(words).join('|')+')\\b(?= (?:shots?|steps?|layers?))','g'),w=>words[w])+' ';
  return {take(re){const m=left.match(new RegExp('(?<![a-z0-9.])(?:'+re+')(?![a-z0-9])'));if(!m)return null;left=left.slice(0,m.index)+' '.repeat(m[0].length)+left.slice(m.index+m[0].length);return m},has:re=>new RegExp('(?<![a-z0-9.])(?:'+re+')(?![a-z0-9])').test(left),get rest(){return left},drop(s){left=left.replace(s,' ')}};
 }
 const metres=(v,u)=>Number(v)*(u==='km'?1000:u==='ft'||u==='feet'?.3048:1),L='(km|m|metres|meters|ft|feet)';
+/* "Make the water deeper", "double the frequency", "reduce the noise by 5": a change from where the setting stands. */
+function nudge(part){
+ const s=part.replace(/^please /,''),things=[['water','Water depth',' m','water(?: depth)?'],['freq','Peak frequency',' Hz','(?:peak |dominant )?frequency|wavelet'],['noise','Random noise',' %','(?:random )?noise'],['lx','Length',' km','(?:model |line |section )?length|line|model']];let m,way=0,size=null,pick=null;
+ const thing=t=>things.find(q=>new RegExp('^(?:the |my )?(?:'+q[3]+')$').test(t))||(k=>k&&[k.id,k.name,'',''])(settings.find(k=>k.words&&t.replace(/^(?:the |my )/,'')===k.words));
+ if(m=s.match(/^(increase|raise|decrease|reduce|lower|double|halve|deepen) (.+?)(?: (by|to) (\d+(?:\.\d+)?) ?(%|percent|km|m|hz)?)?$/)){pick=thing(m[2]);if(!pick)return null;const up=/increase|raise|double|deepen/.test(m[1]),v=m[4]&&+m[4]*(m[5]==='km'&&pick[0]==='water'?1000:1);if(m[3]==='to')return {id:pick[0],name:pick[1],unit:pick[2],value:v};if(m[3]==='by'&&(m[5]!=='%'&&m[5]!=='percent'||pick[0]==='noise'))size={add:up?v:-v};else size={times:/double/.test(m[1])?2:/halve/.test(m[1])?.5:m[3]==='by'?1+(up?v:-v)/100:up?1.5:1/1.5}}
+ else if(m=s.match(/^(?:make )?(?:it |the )?(water|noise|frequency|wavelet|line|model|section)? ?(?:a bit |a little |much )?(deeper|shallower|higher|lower|longer|shorter|noisier|cleaner|louder|sharper)(?: (water|noise|frequency|wavelet|line|model|section))?$/)){const t=m[1]||m[3],w=m[2],id=/deeper|shallower/.test(w)?'water':/noisier|cleaner|louder/.test(w)?'noise':/sharper/.test(w)?'freq':/longer|shorter/.test(w)?'lx':t;if(/line|model|section/.test(t||'')&&/deeper|shallower|higher|lower/.test(w)||!id)return null;pick=thing(id);size={times:(/shallower|lower|shorter|cleaner/.test(w)?1/1.5:1.5)**(/much/.test(s)?2:/a bit|a little/.test(s)?.5:1)}}
+ else if(m=s.match(/^(?:use |add |with |make )?(more|less) (water|noise)$/)){pick=thing(m[2]);size={times:m[1]==='more'?1.5:1/1.5}}
+ if(!pick||!size)return null;const pc=Math.round(Math.abs(size.times-1)*100);return {do:'nudge',id:pick[0],name:pick[1],unit:pick[2],...size,label:pick[1]+(size.add!==undefined?' '+(size.add<0?'less':'more')+' by '+Math.abs(size.add)+pick[2]:size.times===2?' doubled':size.times===.5?' halved':', '+pc+' % '+(size.times<1?'less':'more'))};
+}
 function parse(input){
  const text=plain(input),steps=[],unknown=[],problems=[],notes=[];if(!text)return {steps,unknown,problems,notes};
  if(/(?<![a-z])(don't|do not|never|not|except|unless|if|but)(?![a-z])/.test(text))return {steps,unknown,notes,problems:['Say what to do, without "not", "if" or "but".']};
@@ -30,6 +39,7 @@ function parse(input){
  for(const part of parts){
   // A change of the earth itself. What follows after a comma may belong to it.
   const own=change?.(part,steps.at(-1));if(own&&!own.unknown){if(own.more){delete own.more;steps[steps.length-1]=own}else push(own);continue}if(own){unknown.push(own.unknown);push(own);continue}
+  const more=nudge(part);if(more){if(more.problem)problems.push(more.problem);else if(more.value!==undefined&&more.id!=='water')number(more.id,more.value,more.name+' '+more.value+more.unit);else if(more.value!==undefined)push({do:'water',value:more.value,label:'Water depth '+more.value+' m'});else push(more);continue}
   const r=reader(part);let m,act=null;
   // Things that are named as a whole.
   if(r.has('send')){const w=SENDS.find(q=>r.has('to (?:the |a )?(?:'+q[0]+')'));if(w){r.take('send');r.take('to (?:the |a )?(?:'+w[0]+')');r.take('result|record|shot');act=push({do:'send',to:w[1],label:'Send the section on view to '+w[1]})}}
@@ -39,6 +49,7 @@ function parse(input){
    const a=r.take('(?:at|x) ?(?:x ?=? ?)?'+N+' ?'+L+'(?! ?(?:deep|depth|down|below))'),b=r.take('(?:at )?(?:a )?(?:depth of )?'+N+' ?'+L+'(?: (?:deep|depth|down|below(?: sea level)?))?');
    if(a&&b)act=push({do:'ask',x:metres(a[1],a[2]),z:metres(b[1],b[2]),label:'Read the rock '+metres(a[1],a[2])/1000+' km along the line, '+metres(b[1],b[2])+' m deep'});else problems.push('Ask with a place and a depth, for example: what is the velocity at 3 km, 1200 m deep.');
   }
+  if(!act&&r.has('save')&&r.has('seg-?y|su|png|picture|numpy|npy'))r.take('save');
   if(!act&&(m=r.take('save(?: (?:the |my |this )?project)?')))act=push({do:'save',label:'Save the project'});
   if(!act&&r.has('export|segy|seg-y')&&!r.has('open|seg-y tools')){r.take('export');const v=r.take('velocity|velocities|vp'),f=r.take('seg-?y|su|png|picture|numpy|npy');const id=v?'vpsegy':f?.[0]==='su'?'su':['png','picture'].includes(f?.[0])?'png':['numpy','npy'].includes(f?.[0])?'exportNpy':'segy';act=push({do:'export',id,label:'Export '+{vpsegy:'the P velocity as SEG-Y',su:'the seismic as SU',png:'the seismic as a picture',exportNpy:'the seismic for NumPy',segy:'the seismic as SEG-Y'}[id]})}
   const study=!act&&r.take('seabed stiffness|(?:stiffness|hardness) of the seabed|(?:soft|hard|stiff)(?:er)? (?:and|to|against|or) (?:a )?(?:soft|hard|stiff)(?:er)? seabeds?'),compare=!act&&!study&&r.take('compare|comparison'),turn=!act&&!study&&!compare&&r.take('invert|inversion|recover (?:the )?(?:velocity|rock)|find (?:the )?(?:p |s )?velocity');
@@ -57,7 +68,7 @@ function parse(input){
   if(!act&&(r.has('shoot|shots?|fire|gathers?'))&&!r.has('noise in the shots')){
    r.take('shoot|fire');const s={do:'shoot',set:{},physics:null};if(r.take('3d')){s.volume=true}
    if(m=r.take(N+' ?(?:(?:elastic|acoustic) )?shots?'))s.set.shots=+m[1],/elastic/.test(m[0])&&(s.physics='elastic'),/acoustic/.test(m[0])&&(s.physics='acoustic');else r.take('shots?(?: gathers?)?|gathers?|records?');
-   if(m=r.take('every '+N+' ?'+L))s.set.step=metres(m[1],m[2]);act=push(s);
+   if(m=r.take('every '+N+' ?'+L))s.set.step=metres(m[1],m[2]);if(m=r.take('(?:over|above|across|on top of) (?:the |a )?(salt|gas(?: sand)?|oil(?: sand)?|brine sand|sand|chalk|limestone|dolomite|anhydrite|basalt|coal|basement|reef|marl)'))s.over=m[1];act=push(s);
   }
   if(act&&['shoot','stiff','compare','invert'].includes(act.do))last=act;
   // Numbers that belong to the shots or the search, also when they come in the next part.
@@ -95,7 +106,7 @@ function parse(input){
  const water=steps.find(s=>s.do==='water');if(water&&earth()?.kind==='library'){earth().water=water.value;earth().label+=', '+water.value+' m of water';steps.splice(steps.indexOf(water),1)}
  const km=v=>+(v/1000).toFixed(3)+' km',title={acoustic:'acoustic',density:'acoustic with density',vtiearth:'shale',q:'loss with Q',pressure:'elastic'};
  for(const s of steps){const e=s.set||{},tail=[e.shots&&e.shots+(e.shots>1?' shots':' shot'),e.freq&&e.freq+' Hz',e.low&&(e.low===e.high?e.low+' Hz':e.low+' to '+e.high+' Hz'),e.x!==undefined&&'at '+km(e.x),e.step&&'every '+e.step+' m',e.record&&e.record+' s long',e.rounds&&e.rounds+' steps',e.to&&'the first '+km(e.to),e.down&&'down to '+km(e.down)].filter(Boolean).join(', ');
-  if(s.do==='shoot')s.label='Shoot'+(s.volume?' in 3D':'')+(s.physics?', '+s.physics:'')+(tail?', '+tail:'');
+  if(s.do==='shoot')s.label='Shoot'+(s.volume?' in 3D':'')+(s.over?' over the '+s.over:'')+(s.physics?', '+s.physics:'')+(tail?', '+tail:'');
   if(s.do==='compare'){if(s.physics.length<2)s.physics=[...new Set([...s.physics,...(s.physics.includes('pressure')?['acoustic']:['pressure']),...(s.physics.length?[]:['acoustic'])])];s.label='Compare the inversion with '+s.physics.map(p=>title[p]).join(', ')+' physics'+(s.earths==='all'?', in all ready earths':s.earths.length?', in '+s.earths.map(p=>p.name).join(', '):'')+(tail?', '+tail:'')}
   if(s.do==='stiff')s.label='Seabed stiffness'+(s.beds?' '+s.beds.join(', ')+' m/s':'')+(s.physics.length?', searched with '+s.physics.map(p=>title[p]).join(', ')+' physics':'')+(tail?', '+tail:'');
   if(s.do==='invert'){s.physics=s.physics[0]||'acoustic';s.label='Find the P velocity with '+title[s.physics]+' physics'+(s.make?' from elastic records':'')+(tail?', '+tail:'')}}

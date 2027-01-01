@@ -91,7 +91,8 @@ function* separate(line,d,plan,tool,{rounds=12,first=.5,last=.015,wide=16,tall=6
   for(let i=0;i<N;i++){for(let k=0;k<K;k++){const o=(k*N+i)*ns;if(has[k*N+i])panel.set(g.subarray(o,o+ns),k*ns);else panel.fill(0,k*ns,(k+1)*ns)}tops[i]||=coherent(panel,K,ns,Infinity,{wide,tall}).top;const c=coherent(panel,K,ns,part*tops[i],{wide,tall}).out;for(let k=0;k<K;k++)if(has[k*N+i])next.set(c.subarray(k*ns,(k+1)*ns),(k*N+i)*ns);yield tick(i/N)}
   done++;const t=(1+sqrt(1+4*tk*tk))/2,b=(tk-1)/t;tk=t;y=new Float32Array(d.length);for(let q=0;q<y.length;q++)y[q]=next[q]+b*(next[q]-s[q]);s=next;
  }
- return s;
+ // What the others add is now known. Taking it from the records keeps weak detail, the coherent part holds where the overlap is strong. Each counts by its error.
+ const b=yield* forth(s);let e=0,w=0;for(let q=0;q<s.length;q++){const a=b[q]-s[q];b[q]=d[q]-a;e+=a*a;w+=s[q]*s[q]}const share=w?e/(e+w):0;for(let q=0;q<s.length;q++)b[q]=share*s[q]+(1-share)*b[q];return b;
 }
 /* Noise of the ground, in the band of the sweep, with an RMS of one. */
 function noise(line,k,use,seed){const {N,ns,has,dt}=line,M=pow2(ns),out=new Float32Array(N*ns),r=stream(seed*131+k),re=new Float64Array(M),im=new Float64Array(M);for(let i=0;i<N;i+=2){for(let t=0;t<M;t++){re[t]=r()+r()+r()-1.5;im[t]=r()+r()+r()-1.5}if(use){fft(re,im);for(let f=0;f<M;f++){const h=min(f,M-f)/(M*dt);if(h<use.lo||h>use.hi)re[f]=im[f]=0}fft(re,im,true)}let e=0;for(let t=0;t<M;t++)e+=re[t]**2+im[t]**2;e=1/sqrt(e/2/M||1);for(let t=0;t<ns;t++){if(has[k*N+i])out[i*ns+t]=re[t]*e;if(i+1<N&&has[k*N+i+1])out[(i+1)*ns+t]=im[t]*e}}return out}

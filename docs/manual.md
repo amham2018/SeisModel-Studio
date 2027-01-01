@@ -1,4 +1,4 @@
-# SeisModel Studio 15.92.0
+# SeisModel Studio 15.93.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -394,6 +394,9 @@ It knows the ready earths, water depth, length, frequency, noise, the method, an
 - **Explain a window.** The **?** in the title of a window tells what it is for.
 - **What next?** looks at what is already there and offers the next steps. *Yes* takes the first one.
 
+- **Record it another way.** *Record the line with two boats at once*, *record with vibrators in slip-sweep*, *can a surface array hear magnitude -1?*, *locate small quakes with a fibre*, *find the near surface from first arrivals*, *find a buried valley*. The assistant sets up the window, runs it, and answers with the numbers and a picture. *Then* joins orders: *Build a salt basin, then record it with two boats*.
+- **More and less.** *Make the water deeper*, *double the frequency*, *reduce the noise by 5 %*, *increase the frequency to 40 Hz*. The answer names the value before and now. *Show me a shot over the salt* shoots where that rock is thickest.
+
 - **Solve equations and pass results on.** *Solve the elastic equations in 3D at 4 Hz*, *solve the Born equation*, *send this to the neural networks*, *send the section to spectrum*.
 
 Where the model keeps a rock for every cell, the assistant names it. In other models the name is a guess from velocity and density.
@@ -483,7 +486,7 @@ The assistant starts it as well: *Try 10, 20 and 40 Hz*.
 Three are ready. They learned from the detailed earths of this program, with every kind of geology, wavelet and noise:
 
 - **Remove noise** takes random, linear and patchy noise away.
-- **Find salt** marks the salt and says how sure it is at every point. Salt is larger than what a network sees at once, so this one looks at the loudness in blocks of 2 traces by 8 samples. It overlaps the true salt by 75 % on earths that it has never seen.
+- **Find salt** marks the salt and says how sure it is at every point. Salt is larger than what a network sees at once, so this one looks at the loudness in blocks of 2 traces by 8 samples. In the check of its training it overlaps the true salt by 79 %. On 30 other synthetic sections that it has never seen the overlap is 62 % where salt fills more than a twentieth of the section, and 48 % over all 30, because it also marks rock in some sections without salt and misses small bodies. Hard basement is the most common mistake. Look at the result before you use it.
 
 ![Salt walls found by the network on a model with known salt](v10/network-salt.png)
 

@@ -16,6 +16,8 @@ assert.deepEqual(steps('seabed stiffness 400, 800 and 1200 m/s with acoustic at 
 {const [s]=steps('invert elastic records with acoustic, 2.5 to 5 Hz, 6 shots');assert.deepEqual([s.make,s.physics,s.set],['pressure','acoustic',{shots:6,low:2.5,high:5}])}
 {const [s]=steps('what is the velocity at 3 km, 1200 m deep?');assert.deepEqual([s.do,s.x,s.z],['ask',3000,1200])}
 assert.deepEqual([kinds('open the equation engine'),kinds('undo'),kinds('export the seismic as segy'),kinds('set source ghost strength to 40'),kinds('compare methods'),kinds('water depth 500 m')],['open','undo','export:segy','set:ghost','open','water']);
+// From where a setting stands, over a rock, and saving in a format.
+assert.deepEqual(['make the water deeper','double the frequency','reduce the noise by 5 %','less noise','increase the water by 100 m'].map(t=>{const [s]=steps(t);return [s.do,s.id,s.times??s.add]}),[['nudge','water',1.5],['nudge','freq',2],['nudge','noise',-5],['nudge','noise',1/1.5],['nudge','water',100]]);assert.deepEqual(steps('increase the frequency to 40 Hz')[0].value,40);assert.equal(steps('show me a shot over the salt')[0].over,'salt');assert.equal(steps('build a salt basin, then save it as seg-y')[1].id,'segy');assert.equal(A.parse('make the water red').steps.length,0);
 // Never a guess.
 assert.match(A.parse('noise 300 %').problems[0],/0 to 100/);assert.equal(A.parse('noise 300 %').steps.length,0);assert.equal(A.parse("don't shoot").steps.length,0);assert.equal(A.parse("don't shoot").problems.length,1);assert.deepEqual(A.parse('make me a coffee').steps,[]);assert.deepEqual(A.parse('build a dome with purple cows').unknown,['purple cows']);assert.deepEqual(A.parse('').steps,[]);
 console.log('Sentences passed');

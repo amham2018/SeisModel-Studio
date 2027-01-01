@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.93.0 — An assistant that does more
+
+- **The assistant works in the newer windows.** *Record with two boats at once*, *Can a surface array hear magnitude -1?*, *Find the near surface from first arrivals*: it sets them up, runs them, and answers with numbers and a picture.
+- It understands *make the water deeper*, *double the frequency*, *show me a shot over the salt*, *compare 20 Hz and 30 Hz*, and orders joined by *then*.
+- Overlapping shots come apart more safely: what the other shots add is taken from the records, so a light overlap should lose less detail.
+- The network that finds salt was trained longer. On 30 other synthetic sections its overlap rose from 46 to 48 %. The manual now gives this number too, and says what it mistakes for salt.
+- *Worth of the seismic* explains itself on the regional model in place of an error.
+
 ## v15.92.0 — Near surface from first arrivals
 
 - **Near surface from first arrivals.** Put weathered ground, a buried valley or a frozen lens on your model, shoot a line, and find the velocity again from the first arrivals.
