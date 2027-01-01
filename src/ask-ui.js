@@ -26,13 +26,13 @@ async function settle(id){await rest(120);if(liveDirty&&!busy&&!$('liveUpdate').
 const inspired=()=>{if(!$('chooseInspired').disabled&&$('chooseInspired').getAttribute('aria-pressed')==='false')$('chooseInspired').click()};
 const words=earthWords(earthModels);
 // A change of the rock itself: the model becomes a grid, and the grid is changed.
-async function redraw(s,id){const g=await studioEarthEdit.take(D.c),n=words.put(g,s,g.ny>1?K.clip(Math.round(num('iy')||0),0,g.ny-1):0);if(id!==running)throw null;if(!n)throw Error(s.do==='body'?'This place holds no rock.':'This earth has no '+(s.from||s.rock).toLowerCase()+'.');const out={...g,name:g.name.replace(/, changed$/,'')+', changed',units:'m/s',size:g.values.byteLength};if(crypto.subtle)out.sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',out.values))].map(b=>b.toString(16).padStart(2,'0')).join('');inspired();await settle(id);studioUseGrid(out);await settle(id);studioProjects.flush();studioHistory.call(s.label)}
+async function redraw(s,id){const g=await studioEarthEdit.take(D.c),n=s.do==='traps'?trapFill(earthModels).fill(g,s):words.put(g,s,g.ny>1?K.clip(Math.round(num('iy')||0),0,g.ny-1):0);if(id!==running)throw null;if(!n)throw Error(s.do==='traps'?'The sands of this earth have no traps.':s.do==='body'?'This place holds no rock.':'This earth has no '+(s.from||s.rock).toLowerCase()+'.');const out={...g,name:g.name.replace(/, changed$/,'')+', changed',units:'m/s',size:g.values.byteLength};if(crypto.subtle)out.sha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',out.values))].map(b=>b.toString(16).padStart(2,'0')).join('');inspired();await settle(id);studioUseGrid(out);await settle(id);studioProjects.flush();studioHistory.call(s.label)}
 const act={
  async send(s){await studioSend.shown(s.to);await rest(300)},
  async equation(s,id){
   studioEquations.open();await rest(200);if(studioEquations.going)throw Error('An equation is running already.');studioEquations.use(s.id);if(s.hz)change('eqHz',s.hz);await rest(200);const said=()=>$('equationWindowStatus'),old=studioEquations.run;$('eqRun').click();await rest(300);await until(()=>!studioEquations.going,id);if(studioEquations.run===old||said()?.classList.contains('skBad'))throw Error(said()?.textContent||'The equation did not run.');return said()?.textContent||'';
  },
- body:redraw,swap:redraw,faster:redraw,
+ body:redraw,traps:redraw,swap:redraw,faster:redraw,
  async earth(s,id){
   if(s.kind==='library'){const own={...(s.fine?{detail:'Very fine'}:{}),...(s.water===undefined?{}:{water:s.water}),...(s.volume?{shape:'volume',section:'convolution'}:{})};await studioEarthLibrary.build(s.id,own);return settle(id)}
   inspired();await settle(id);if(researchGrid)$('rdClearImport').click();change('structure',s.name);if(s.water!==undefined)change('water',s.water);if(s.volume)change('dim','3D');await settle(id);

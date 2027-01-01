@@ -1,4 +1,4 @@
-# SeisModel Studio 15.83.0
+# SeisModel Studio 15.84.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -1399,6 +1399,16 @@ Project JSON includes bookmarks, processing stages and the **Start from original
 
 [Custom geological modeling and trace comparison](geology.md)
 
+### Fill the traps
+
+**Earth → Fill the traps** puts oil and gas where the sands of any detailed earth or grid would hold them. Oil rises through connected sand and stays where every way out first leads down. It fills the sand to that depth, the spill point, or until the column is as tall as the seal can hold. Faults that put sand against shale, salt walls and pinched-out sands make the traps by themselves.
+
+![Traps in tilted rift blocks, full and dry](v10/fill-the-traps.png)
+
+Choose oil, gas, or gas over oil, how many of the largest traps are full, the strength of the seal and the shallowest depth. *Another draw* changes which traps are full, and a click on a trap fills or empties it. The sands take the speed and density they have with that fluid at their depth, so the seismic shows bright spots, flat contacts and changes with offset. The assistant does it too: *Fill the traps with gas over oil*.
+
+The side edges of the model and the sea bed let oil leave. Cells touch through their faces, so a trap depends on the detail of the earth.
+
 ### Study a target
 
 **Survey → Study a target** asks every part of the program about one bed and gives one page of answers. Point at a bed, or press *Find the thickest oil or gas*.
@@ -1411,6 +1421,10 @@ Project JSON includes bookmarks, processing stages and the **Start from original
 - **Is the survey good enough?** Frequency, trace spacing and offsets against what this bed takes.
 - **Would an electrical survey help?** The change of a controlled source at the sea bed, for a wide bed in layered rock.
 - **Can it be drilled?** A straight well with its pipe, mud and dangers.
+
+**All targets** finds every body of oil, gas and CO₂ in the line or volume and ranks them by size. The chance to see one, and to tell its fluid from water, comes from 60 trials in which speeds are wrong by 3 %, densities by 1.2 %, thickness by 20 % and the noise by a quarter. For the fluid, half of the trials hold water, every trial has its own errors in the sand and its cover, and the amplitude at the top and at 30° decide: 50 % is no better than a guess. In a volume you get the area and the oil or gas in place, with porosity from the density, 72 % of the pores filled, and usual volume factors. Press a row to study that target.
+
+![Every target of a salt basin on a map, with the chance to see each](v10/all-targets.png)
 
 *Save as PDF* and *Save as slides* add the survey and the well for the same target. The assistant does it too: *Study the oil sand*. A right-click on a section offers **Study this bed**.
 

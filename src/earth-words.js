@@ -23,10 +23,11 @@ function numbers(t,s){
  return left.split(/[\s,]+/).filter(w=>w&&!filler.test(w)).join(' ');
 }
 const km=v=>+(v/1000).toFixed(3)+' km';
-function label(s){if(s.do==='swap')return 'Replace '+s.from.toLowerCase()+' with '+s.to.toLowerCase();if(s.do==='faster')return 'Make the '+s.rock.toLowerCase()+' '+abs(s.by)+' % '+(s.by>0?'faster':'slower');
+function label(s){if(s.do==='traps')return 'Fill the traps with '+s.fluid.toLowerCase();if(s.do==='swap')return 'Replace '+s.from.toLowerCase()+' with '+s.to.toLowerCase();if(s.do==='faster')return 'Make the '+s.rock.toLowerCase()+' '+abs(s.by)+' % '+(s.by>0?'faster':'slower');
  return 'Add '+s.name+[s.h&&s.h+' m thick',s.w&&(s.w>=1000?km(s.w):s.w+' m')+' wide',s.x!==undefined?'at '+km(s.x):s.side!==undefined&&(s.side<.5?'on the left':s.side>.5?'on the right':'in the middle'),s.z!==undefined&&round(s.z)+' m deep',s.dip&&'dipping '+abs(s.dip)+'° to the '+(s.dip<0?'left':'right')].filter(Boolean).map(t=>', '+t).join('')}
 function read(text,last=null){
  let q;const t=text.replace(/^(?:please |and )+/,'');
+ if(q=t.match(/^(?:fill|charge|load)(?: up)?(?: all)?(?: of)?(?: the| my)?(?: sand| sands?'?)? ?(?:traps?|sands)(?: (?:with|by) (oil|gas|gas over oil|gas and oil|oil and gas))?$/)){const s={do:'traps',fluid:!q[1]||q[1]==='oil'?'Oil':q[1]==='gas'?'Gas':'Gas over oil',share:.6,most:12,unknown:''};s.label=label(s);return s}
  if(q=t.match(new RegExp('^(?:replace|turn|change|swap|fill)(?: all)?(?: of)?(?: the| my)? '+rock+'(?: beds?| layers?| body)? (?:with|into|to|by|for) (?:an? |the )?'+rock+'$'))){const s={do:'swap',from:names[q[1]],to:names[q[2]],unknown:''};s.label=label(s);return s}
  if(q=t.match(new RegExp('^make(?: all)?(?: the| my)? '+rock+'(?: beds?| layers?)? '+N+' ?(?:%|percent) (faster|slower)$'))){const s={do:'faster',rock:names[q[1]],by:(q[3]==='slower'?-1:1)*q[2],unknown:''};s.label=label(s);return s}
  // "…, 200 m thick, at 3 km" belongs to the body before it.

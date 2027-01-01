@@ -12,7 +12,7 @@ const W=K.dialog({id:'wellPlanWindow',title:'Plan a well',tabs:[['way','Path and
 const rgb=r=>studioEarthLibrary.color(r).map(v=>Math.round(255*v)),css=r=>'rgb('+rgb(r)+')',dark=r=>{const [a,b,c]=rgb(r);return .3*a+.59*b+.11*c<135};
 /* The line on view as cells. Rock without a name gets one from its speed and density. */
 async function earth(){
- if(of===D&&g)return g;const d=D,l=await studioWhatIf.line(),jump=Math.max(1,Math.ceil(l.nx/700)),nx=Math.ceil(l.nx/jump),nz=l.nz,n=nx*nz,q={nx,nz,dx:l.dx*jump,dz:l.dz,vp:new Float32Array(n),vs:new Float32Array(n),rho:new Float32Array(n),rock:new Uint8Array(n)},id=k=>R.indexOf(k);
+ const row=D?.c.ny>1?num('iy')||0:0;if(of===D&&g&&g.row===row)return g;const d=D,l=await studioWhatIf.line(),jump=Math.max(1,Math.ceil(l.nx/700)),nx=Math.ceil(l.nx/jump),nz=l.nz,n=nx*nz,q={row,nx,nz,dx:l.dx*jump,dz:l.dz,vp:new Float32Array(n),vs:new Float32Array(n),rho:new Float32Array(n),rock:new Uint8Array(n)},id=k=>R.indexOf(k);
  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const a=i*jump*nz+j,k=i*nz+j,vp=q.vp[k]=l.values[a],vs=q.vs[k]=l.vsValues[a],rho=q.rho[k]=l.rhoValues[a];let r=l.rocks[a];if(vs<1)r=0;else if(!r||/Unnamed/.test(R[r]))r=vp>4250&&vp<4750&&rho<2.25?id('Salt'):vp>5300&&rho>2.75?id('Basement'):vp>4800?id('Limestone'):id('Unnamed rock');q.rock[k]=r}
  g=q;of=d;return q;
 }

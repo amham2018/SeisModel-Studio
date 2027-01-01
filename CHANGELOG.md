@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.84.0 — Fill the traps, rank the targets
+
+- **Fill the traps.** Oil and gas rise through the connected sands of any detailed earth or grid and fill them to the spill point, or until the seal gives way. Oil, gas, or gas over oil. Click a trap to fill or empty it, or tell the assistant: *Fill the traps with gas over oil*.
+- **All targets.** Study a target now finds every body of oil, gas and CO₂, in a line or a volume, and ranks them on a map: area, amount in place, class, the chance to see each one and the chance to tell its fluid from water.
+- Plan a well follows the line on view in a volume.
+
 ## v15.83.0 — Study a target
 
 - **Study a target.** One page about one bed: does it show, can its thickness be read, does the fluid show, is the survey good enough, would an electrical survey help, can it be drilled. With the traces, the reflection by angle for oil and for water, and every frequency. Save it as PDF or slides, with the survey and the well for the same target.

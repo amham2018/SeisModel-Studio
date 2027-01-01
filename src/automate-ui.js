@@ -60,7 +60,7 @@ async function start(){
   for(const [i,r] of s.runs.entries()){
    if(stopped)break;r.now=true;tile(i);W.say('Run '+(i+1)+' of '+s.runs.length+(i?', about '+left((performance.now()-begin)/i*(s.runs.length-i))+' to go':'')+'.');const t=performance.now();
    // The same earth again is not built twice.
-   const drawn=r.steps.some(q=>['body','swap','faster'].includes(q.do)),e=JSON.stringify(r.steps.filter(q=>q.do==='earth'||q.do==='water')),steps=before===e&&e!=='[]'&&!drawn?r.steps.filter(q=>q.do!=='earth'&&q.do!=='water'):r.steps;before=drawn?null:e;
+   const drawn=r.steps.some(q=>['body','traps','swap','faster'].includes(q.do)),e=JSON.stringify(r.steps.filter(q=>q.do==='earth'||q.do==='water')),steps=before===e&&e!=='[]'&&!drawn?r.steps.filter(q=>q.do!=='earth'&&q.do!=='water'):r.steps;before=drawn?null:e;
    try{if(drawn&&e==='[]'){if(!was)throw Error('Save this earth in a project first, or start the script with Build.');if(!await studioApplyProject(was,{history:true}))throw Error('The model could not be brought back.');await until()}await studioAsk.perform(steps);if(!D||busy||liveDirty)throw Error('The model is not ready.');grab(r,s.runs.find(q=>q.done));r.seconds=(performance.now()-t)/1000;r.done=true}catch(x){if(!x||stopped){r.now=false;tile(i);break}r.error=x.message;bad++;before=null}
    r.now=false;if(!W.box.open)W.open();if(chosen<0&&r.done)chosen=i;tile(i);W.redraw();buttons();await K.rest();
   }

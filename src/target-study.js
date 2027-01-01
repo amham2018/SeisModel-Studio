@@ -19,6 +19,35 @@ function study(g,x,z,{hz=25,noise=0,most=40,reflect}={}){
  let fluid=null;if(b.wet){const w=Q.weigh(as(b,b.wet,b.now),hz,noise),far=water.at(-1)[1],near=abs(oil[0][1]-water[0][1]),out=abs(oil.at(-1)[1]-far);fluid={now:w,change:w.change/max(1e-9,now.around),near,far:out,ratio:abs(oil[0][1])/max(1e-4,abs(water[0][1]))}}
  return {b,c,hz,noise,now,list,first,apart:c.vp/4/c.thick,oil,water,fit,wetFit,kind:b.wet?sort(fit):'',fluid};
 }
-return {bed,study,slope,sort};
+/* Every body of oil, gas or CO2 in a grid {nx, ny, nz, dx, dy, dz, rocks, rhoValues}, largest first. A line counts as one metre wide. */
+function find(g,least=6){
+ const {nx,ny,nz}=g,N=nx*ny*nz,pay=new Uint8Array(R.length),seen=new Uint8Array(N),out=[],col=nz,line=nx*nz;R.forEach((n,i)=>{if(PAY.test(n)&&!/cloud|Hydrate/i.test(n))pay[i]=1});let stack=new Int32Array(1024);
+ for(let s=0;s<N;s++){
+  const rock=g.rocks[s];if(!pay[rock]||seen[s])continue;let top=0;stack[top++]=s;seen[s]=1;const b={rock,name:R[rock],cells:0,rho:0,z0:nz,z1:0,x0:nx,x1:0,y0:ny,y1:0,columns:new Map()};
+  while(top){const k=stack[--top],y=Math.floor(k/line),x=Math.floor((k-y*line)/nz),z=k%nz;b.cells++;b.rho+=g.rhoValues[k];if(z<b.z0)b.z0=z;if(z>b.z1)b.z1=z;if(x<b.x0)b.x0=x;if(x>b.x1)b.x1=x;if(y<b.y0)b.y0=y;if(y>b.y1)b.y1=y;const c=y*nx+x,q=b.columns.get(c);if(q){q[0]++;q[1]+=z}else b.columns.set(c,[1,z]);
+   if(top+6>stack.length){const t=new Int32Array(stack.length*2);t.set(stack);stack=t}
+   const go=m=>{if(!seen[m]&&g.rocks[m]===rock){seen[m]=1;stack[top++]=m}};if(z)go(k-1);if(z<nz-1)go(k+1);if(x)go(k-col);if(x<nx-1)go(k+col);if(y)go(k-line);if(y<ny-1)go(k+line)}
+  if(b.cells<least)continue;
+  // The place to look at: nearest to the middle among the columns that are as thick as the thickest
+  let most=0,mx=0,my=0;for(const [c,[n]] of b.columns){most=max(most,n);mx+=c%nx;my+=Math.floor(c/nx)}mx/=b.columns.size;my/=b.columns.size;let best=null,far=1/0;for(const [c,[n,z]] of b.columns)if(n>=.9*most){const d=(c%nx-mx)**2+(Math.floor(c/nx)-my)**2;if(d<far){far=d;best=[c%nx,Math.floor(c/nx),z/n]}}
+  const rho=b.rho/b.cells,gas=/Gas|CO2/.test(b.name),phi=max(.04,min(.36,(2.65-rho)/(2.65-(gas?.35:.87)))),wide=ny>1?g.dy:1,rockVolume=b.cells*g.dx*wide*g.dz;
+  out.push({rock,name:b.name,cells:b.cells,x:best[0]*g.dx,row:best[1],z:(best[2]+.5)*g.dz,thick:most*g.dz,top:b.z0*g.dz,base:(b.z1+1)*g.dz,long:(b.x1-b.x0+1)*g.dx,area:b.columns.size*g.dx*wide,volume:rockVolume,phi,hold:.72*phi*rockVolume,columns:[...b.columns.keys()]});
+ }
+ return out.sort((a,b)=>b.volume-a.volume);
+}
+/* How sure the answer is: speeds, densities and thickness of bed and cover are wrong by a few percent, noise by a quarter. */
+function chance(g,x,z,{hz=25,noise=0,count=60,seed=1,wrong=.03,random,reflect=null}={}){
+ const b=bed(g,x,z),r=random(seed),N=b.now.vp.length,n=()=>Math.sqrt(-2*Math.log(1-r()))*Math.cos(2*Math.PI*r());let shown=0,hint=0,apart=0;const sets=[[],[]],off=s=>1+s*n();
+ for(let q=0;q<count;q++){
+  const long=max(2,round((b.to-b.from)*Math.exp(.2*n()))),to=min(N-2,b.from+long),now={vp:b.now.vp.slice(),rho:b.now.rho.slice(),rocks:b.now.rocks},a=1+wrong*n(),d=1+.4*wrong*n(),f=max(0,noise*(1+.25*n())),mid=(b.from+b.to)>>1,host={vp:b.over.vp*(1+wrong*n()),rho:b.over.rho*(1+.4*wrong*n())},fill=(o,vp,rho)=>{for(let m=b.from;m<to;m++){o.vp[m]=vp;o.rho[m]=rho}},without={vp:now.vp.slice(),rho:now.rho.slice(),rocks:now.rocks},vp=b.body.vp*a,rho=b.body.rho*d;
+  for(let m=to;m<b.to;m++){for(const o of [now,without]){o.vp[m]=host.vp;o.rho[m]=host.rho}}fill(now,vp,rho);fill(without,host.vp,host.rho);const c={x:b.x,dz:b.dz,before:without,after:now,from:b.from,to,top:b.top,thick:(to-b.from)*b.dz,vp},w=Q.weigh(c,hz,f);if(w.seen)shown++;else if(w.hint)hint++;if(w.apart)apart++;
+  // The fluid: what the top would show with oil and with water, each with its own errors
+  if(b.water&&reflect){const k=w.b.length?round((w.t-w.t0)/w.dt):0,pick=t=>t[max(0,min(t.length-1,k))]+f/100*n()*w.around*3;for(const [i,v] of [b.body,b.water].entries()){const x={vp:v.vp*off(wrong),vs:v.vs*off(1.5*wrong),rho:v.rho*off(.4*wrong)},h={vp:b.over.vp*off(wrong),vs:max(1,b.over.vs)*off(1.5*wrong),rho:b.over.rho*off(.4*wrong)},p={vp:now.vp.slice(),rho:now.rho.slice(),rocks:now.rocks};fill(p,x.vp,x.rho);const s=Q.trace(Q.spikes(p.vp,p.rho,b.dz),hz,w.t0,w.n,w.dt);sets[i].push([pick(s),reflect(h,x,30)+f/100*n()*.1])}}
+ }
+ return {shown:shown/count,hint:hint/count,apart:apart/count,fluid:sets[0].length?told(...sets):null,count};
+}
+// Share of trials that the best straight line between both clouds puts on the right side. Half is a guess.
+function told(A,B){const mean=s=>[0,1].map(k=>s.reduce((t,v)=>t+v[k],0)/s.length),a=mean(A),b=mean(B),c=[0,0,0];for(const [s,m] of [[A,a],[B,b]])for(const v of s){const x=v[0]-m[0],y=v[1]-m[1];c[0]+=x*x;c[1]+=x*y;c[2]+=y*y}c[0]+=1e-12;c[2]+=1e-12;const det=c[0]*c[2]-c[1]*c[1],dx=a[0]-b[0],dy=a[1]-b[1],u=(c[2]*dx-c[1]*dy)/det,v=(c[0]*dy-c[1]*dx)/det,mid=u*(a[0]+b[0])/2+v*(a[1]+b[1])/2;let ok=0;for(const p of A)if(u*p[0]+v*p[1]>mid)ok++;for(const p of B)if(u*p[0]+v*p[1]<=mid)ok++;return ok/(A.length+B.length)}
+return {bed,study,slope,sort,find,chance};
 });
 if(typeof module!=='undefined')module.exports=targetStudy;
