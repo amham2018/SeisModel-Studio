@@ -39,6 +39,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Worth of the seismic** | Drill now, shoot first or leave it: what a survey is worth before the well, in money. |
 | **Sweeps and shots at once** | Vibrator sweeps with harmonics, slip-sweep and overlapping shots, separated again and imaged. |
 | **Small quakes** | Microseismic events of fracturing, CO₂ storage and geothermal wells: recorded, placed and compared with the truth. |
+| **Near surface from first arrivals** | Weathered ground, buried valleys and frozen lenses; travel-time tomography on the model or on your own picks; the delays and their effect on the image. |
 | **Survey for a target** | Point at a bed: frequency, offsets, spacing, line length and record it takes, ready to shoot. |
 | **Interactive pages** | Earth and seismic in one file that anyone can open, zoom, read and swipe. [See one](https://amham2018.github.io/SeisModel-Studio/docs/pages/salt-walls.html). |
 | **Your own functions** | A few lines of code on a trace, a section or the rock of every cell, seen as you type, kept and shared as files. |

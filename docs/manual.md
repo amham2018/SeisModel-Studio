@@ -1,4 +1,4 @@
-# SeisModel Studio 15.91.0
+# SeisModel Studio 15.92.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -159,6 +159,19 @@ A receiver that lies behind a source uses the trace with source and receiver exc
 - **What can be heard** maps the smallest magnitude that the array finds.
 
 Travel times follow the bent rays of your model. Strength comes from the moment, the corner frequency of a circular crack, the radiation of the mechanism, geometrical spreading and Q. An event counts as found when the array hears six times its noise. In a single listening well the sensors tell the side from which waves arrive. Locating works in the plane of the section. **Full waves of this event** sets up the same slip in Borehole seismic.
+
+### Near surface from first arrivals
+
+**Waves › Near surface from first arrivals** puts a weathered zone on your model, shoots a line over it, and finds the velocity again from the first arrivals alone.
+
+![True velocity, found velocity and the rays of the first arrivals](v10/near-surface.png)
+
+- **Near surface.** Weathered land, a buried valley, thick dry sand, a frozen lens, a soft seabed with nodes, or the model as it is. Depths count from the ground or the seabed.
+- **Times** shows all picks by offset, one shot, and the misfit by round. Picks carry an error, and a few are wrong, as in real data.
+- **Delays** compares the vertical time through the ground with the truth. **On the image** shows what these delays do to the section, and what remains after correction.
+- **Load picks** takes a text file with source x, receiver x and time in ms, so the same inversion works on your own line. Elevation is not used: correct the picks to a flat datum first.
+
+The true times come from a finer grid than the inversion uses. The first model is a velocity that grows with depth and fits the picks best. Each round traces the rays and spreads the misfit along them, first smooth, later in more detail. Pale areas have no rays.
 
 ### Borehole seismic
 

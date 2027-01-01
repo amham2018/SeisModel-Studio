@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.92.0 — Near surface from first arrivals
+
+- **Near surface from first arrivals.** Put weathered ground, a buried valley or a frozen lens on your model, shoot a line, and find the velocity again from the first arrivals.
+- See the delay of every place, what it does to the image, and what remains after correction.
+- Load the picks of your own line and run the same inversion. Velocity and delays save as tables.
+
 ## v15.91.0 — Small quakes
 
 - **Small quakes.** Microseismic events of a fractured well, a CO₂ store or a geothermal well in your model: recorded by your array, placed from their arrival times, and compared with the truth.
