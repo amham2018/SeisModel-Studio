@@ -1,4 +1,4 @@
-# SeisModel Studio 16.5.0
+# SeisModel Studio 16.6.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -736,8 +736,12 @@ Noise is added to every shot and then goes through the migration of the line, as
 
 ![A clean shot, the same shot with noise from another vessel, swell and the ship, and the noise alone, with their frequency and dip](v10/noise-shots.png)
 
-- **Layers** at sea: swell, another survey vessel, cable jerk, depth controllers, own vessel, guided waves of shallow water, mud roll, what is left from the shot before, echoes from objects, a drillship, cable strum and whale calls. On land: ground roll, scattered ground roll, air wave, power line, machine on the line, wind, traffic, rain and ringing receivers. In fibre: a shaken box and fading light. Everywhere: background, overlapping shots, bursts, wind turbines, a distant earthquake, weak or dead channels, and noise made from the content of a real section.
-- Levels are in dB against the reflections. Ready conditions run from a calm sea to an oil field, with shallow water, a soft seabed, a drillship, whales, a city, a storm, a wind farm and a fibre in a trench.
+- **Layers** at sea: swell, another survey vessel, cable jerk, depth controllers, own vessel, guided waves of shallow water, mud roll, what is left from the shot before, echoes from objects, a drillship, cable strum, whale calls and cracking sea ice. On land: ground roll, scattered ground roll, air wave, power line, machine on the line, wind, traffic, rain and ringing receivers. In fibre: a shaken box and fading light. Everywhere: background, overlapping shots, bursts, drifting clocks, a wandering zero line, clipping by the recorder, wind turbines, a distant earthquake, weak or dead channels, and noise made from the content of a real section.
+- Levels are in dB against the reflections. Ready conditions run from a calm sea to an oil field, with shallow water, a soft seabed, a drillship, whales, a city, a storm, a wind farm, a fibre in a trench, sea ice and old land instruments.
+- **Cracking sea ice** sends bending waves whose speed grows with the root of the frequency, so each crack is a falling whistle. **Drifting clocks** and **clipping** act last, on signal and noise together.
+
+![Left: cracking ice under five reflections. Right: an old land recorder](v10/noise-ice.png)
+
 - Guided waves follow the modes of a water layer over a hard bed: each mode needs a lowest frequency, so very shallow water carries no low tones. Echoes, thrusters, whales and turbines arrive with the curve of their distance. The strengths are typical values, not measurements.
 - Or tell the assistant: *Put the noise of a wind farm in the shots*, *Add whale calls to the shots*.
 

@@ -53,7 +53,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | --- | --- |
 | ![Carbonates below layered salt: the earth, a shot, the ideal section and its image](docs/v10/layered-salt.png)<br>**Earth to image.** Shoot a line over an earth, add noise, migrate it, and get one figure for a paper. | ![A basin with salt, its oil and gas, and the way they took](docs/v10/oil-and-gas.png)<br>**Oil and gas** rise from the source rock, fill traps to the spill point, and escape again when a trap tilts. |
 | ![Pressure in a fast delta, the drilling window and the speed of the rock](docs/v10/pressure.png)<br>**Pressure** below a fast delta, with the drilling window and the pipe strings of any well. | ![The chance of oil or gas in sixty versions of one basin](docs/v10/chances.png)<br>**Where would you drill?** Sixty versions of one basin, the chance of a find, and what decides it. |
-| ![Shots with several of 30 kinds of noise](docs/v10/noise-shots.png)<br>**Noise in the shots**, as it is recorded, and what is left of it in the image. | ![Beds as surfaces around a salt diapir, with seismic sections](docs/v10/space-beds.png)<br>**3D view** with beds, bodies, sections, wells, shots and rays. |
+| ![Shots with several of 34 kinds of noise](docs/v10/noise-shots.png)<br>**Noise in the shots**, as it is recorded, and what is left of it in the image. | ![Beds as surfaces around a salt diapir, with seismic sections](docs/v10/space-beds.png)<br>**3D view** with beds, bodies, sections, wells, shots and rays. |
 
 ## Write your own wave equation
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## v16.6.0 — Sea ice, clocks and old recorders
+
+- Four new kinds of noise, 34 in all: **cracking sea ice** with its falling whistles, **drifting clocks**, a **wandering zero line**, and records **clipped by the recorder**.
+- Two new ready conditions: **Under sea ice** and **Old land instruments**.
+- The ranking of noise includes them, and the assistant knows them: "Put the noise under sea ice in the shots".
+- The project map fits on one screen again.
+
 ## v16.5.0 — What the rock above takes
 
 - **What the rock above takes** (Waves): how much of the wave lava, coal, salt and thin beds send back or absorb above a target, where on the line, and at which frequency.
