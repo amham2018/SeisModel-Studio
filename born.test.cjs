@@ -37,3 +37,22 @@ for(const [mode,wave,velocity] of [['ISO','Ricker',100],['VTI','Ormsby',95],['TT
  assert(fit.history[2]<fit.history[1]&&fit.history[1]<1);
  assert(Math.abs(rel-fit.history[2])<.0001);
 }
+// Event subtraction must use one source even with automatic image extraction.
+const target=m.slice(),full=m.slice();
+full[8*nz+6]=-.6;full[p+2]=.33;
+const eventGrid={...grid,m:target,signature:full,bounds:[19,13,25,16]};
+for(const mode of ['ISO','VTI','TTI']){
+ const cfg={...o,mode,wave:'Image',event:'Subtract',method:'LSRTM',iterations:2,region:'Selection',balance:'On'};
+ const pair=S.model(eventGrid,cfg);
+ const direct=S.run({...eventGrid,m:full.map((v,i)=>v-target[i])},cfg);
+ const diff=pair.clean[0].data.map((v,i)=>v-direct[0].data[i]);
+ const err=Math.sqrt(dot(diff,diff)/dot(direct[0].data,direct[0].data));
+ console.log(mode,'subtraction relative error',err);
+ assert(err<.0002);
+ const fit=S.migrate(eventGrid,cfg,pair.rows);
+ assert(fit.history[2]<fit.history[1]);
+ assert(fit.image.every((v,k)=>!v||k%nz>=13&&k%nz<=16&&Math.floor(k/nz)>=19&&Math.floor(k/nz)<=25));
+ const pred=S.run({...eventGrid,m:fit.image},cfg);
+ const residual=pair.rows[0].data.map((v,i)=>v-pred[0].data[i]);
+ assert(Math.abs(Math.sqrt(dot(residual,residual)/dot(pair.rows[0].data,pair.rows[0].data))-fit.history[2])<.0001);
+}
