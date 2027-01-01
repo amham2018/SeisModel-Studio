@@ -20679,7 +20679,8 @@ document.addEventListener('keydown',command);
 sizes();refreshPanels();workflow();layout(preferences.layout,false);report();
 })();
 </script>
-<style>.reRow{display:flex;gap:6px;margin:0 0 6px}.reRow>button:first-child{flex:1;min-width:0;display:grid;text-align:left;justify-items:start;gap:2px;padding:7px 10px;height:auto}.reRow span{font-size:12px;opacity:.75;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
+<style>#recentWindow{width:min(760px,94vw);height:auto;max-height:86vh}
+#reList .reRow{display:flex;gap:6px;margin:0 0 6px}#reList .reRow>button{width:auto;height:auto;flex:none;margin:0}#reList .reRow>button:first-child{flex:1;min-width:0;display:grid;text-align:left;justify-items:start;gap:2px;padding:7px 10px}#reList .reRow :is(b,span){overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}#reList .reRow span{font-size:12px;opacity:.75}
 </style>
 <script>/* The installed program: files of the computer, the title of the window, and the end of the work. In a browser "here" is false and nothing below runs. */
 const studioHost=window.studioHost=(()=>{
