@@ -603,7 +603,40 @@ const recipes={
    unfault(small,p,y);const pull=s*(220*exp(-((pe/900)**2))-140*bump(pe,1700,600))*smooth(d,300,2200)*(1-smooth(d,3000,3600)),q=clamp(side<0?p.z:(p.z+pull)*total/D,0,total-1);
    // Coarse fans built out from the walls. They reach far when the lake was low.
    if(side>-50&&d>250){const reach=420+1500*max(0,F.n2(q/210,3)+.15)+300*F.n2(y/700,q/300);if(side<reach&&q<B.base(3)){const n=F.n2(side/170,d/26);c.k=n>-.25?R.Sand:R.Siltstone;c.v=.05+.07*n-broken;return}}
-   const b=B.at(q);c.k=B.kind[b];c.v=B.jv[b]-broken;c.r=B.jr[b];if(side<500&&(c.k===R.Salt))c.k=R.Shale;if(o.gas&&c.k===R.Sand&&q>760&&q<2000&&q%420<140&&pull>(55+.7*(q%420))*s)c.k=R['Gas sand']}}}}
+   const b=B.at(q);c.k=B.kind[b];c.v=B.jv[b]-broken;c.r=B.jr[b];if(side<500&&(c.k===R.Salt))c.k=R.Shale;if(o.gas&&c.k===R.Sand&&q>760&&q<2000&&q%420<140&&pull>(55+.7*(q%420))*s)c.k=R['Gas sand']}}}},
+'flood-basalts':{name:'Flood basalts over a rift',text:'Some thirty lava flows, each with a hard middle and a broken top, and soil, ash and river sand between them. Below lie tilted blocks with coal, shale and sand, cut by sills and by the dykes that fed the lava. One of the hardest places to see through.',H:4800,water:0,show:['Basalt','Volcanic ash','Intrusion','Gas sand'],freq:16,shot:.5,land:true,
+ build(o){const {r,F,s,sand,flt}=o,B=strata([[420,15,[['Sand',4],['Siltstone',2],['Shale',1.5]]],[620,18,[['Shale',5],['Sand',2],['Siltstone',2]]],[520,17,[['Shale',4],['Coal',.9],['Sand',2.6],['Siltstone',2]]],[760,26,[['Sand',4],['Shale',3]]],[700,36,[['Limestone',2],['Marl',2],['Shale',2]]],[3000,400,[['Basement',1]]]],r,sand);
+  // Flows from the youngest down: thickness, soil below it, and the far edges of its lobe.
+  const flow=[];let all=0;while(all<1500){const t=(20+58*r()**1.6)*(.8+.4*s),soil=r()<.42?3+22*r()*r():r()<.5?1.5:0;flow.push({z:all,t,soil,k:r()<.35?R['Volcanic ash']:r()<.55?R.Shale:R.Sand,from:(r()<.3?.55*r():-.3)*L,to:(r()<.3?1-.5*r():1.3)*L,seed:31*r(),v:.05*(r()-.5)});all+=t+soil}
+  const creek=Array.from({length:5},()=>({x:r()*L,amp:400+400*r(),wave:900+900*r(),ph:6*r(),half:150+230*r(),deep:60+110*r()})),faults=spread(r,8,.04*L,.97*L).map((x,i)=>({x,z0:1300,run:(i%3===2?-1:1)*(.5+.25*r()),slip:flt*(130+260*r()),grow:900,bend:380})),sill=Array.from({length:6},()=>({x:r()*L,y:mid+(r()-.5)*W*.6,z:2150+1300*r(),w:(800+1100*r())*s,t:30+70*r(),lift:220+260*r()})),dyke=Array.from({length:7},(_,i)=>({x:(i+.2+.6*r())*L/7,run:.1*(r()-.5),w:5+13*r(),top:150+900*r(),ph:6*r()})),p={x:0,z:0},pile=(x,y)=>(980+230*F.f2(x/3600,y/3600)+190*bump(x,.3*L,2600))*(.75+.25*s);
+  const cut=(x,y)=>{let a=0;for(const q of creek){const e=belt(x,y,q);if(abs(e)<1)a=max(a,q.deep*(1-e*e)**.8)}return a};
+  return {sea:(x,y)=>70+28*F.f2(x/1700,y/1700)+.75*cut(x,y),air:true,cell(x,y,z,sea,c){
+   const level=70+28*F.f2(x/1700,y/1700),d=z-level,hollow=cut(x,y);if(d<hollow){c.k=R['Weathered layer'];c.v=.25;return}if(z-sea<9+7*F.f2(x/200,y/200)){c.k=R['Weathered layer'];c.v=.4+.3*F.n2(x/150,y/150);return}
+   const T=pile(x,y);if(d<T){// Lava sags a little and every flow fills the ground below it.
+    const u=max(0,d+130+45*F.f2(x/2700,y/2700)+.012*(x-L/2));let i=0;while(i<flow.length-1&&u>=flow[i+1].z)i++;const q=flow[i],edge=x<q.from+300*F.n2(y/700,q.seed)||x>q.to+300*F.n2(y/700,q.seed+9),uneven=.24*F.n2(x/210+q.seed,y/210),h=(u-q.z)/q.t;
+    if(edge||h>1){c.k=edge?(F.n2(x/500+q.seed,u/9)>.1?R.Sand:R.Shale):q.soil>1?q.k:R['Volcanic ash'];c.v=.04*F.n2(x/300,u/7);return}
+    c.k=R.Basalt;c.v=h<.16+uneven*.4?-.33+.08*F.n3(x/45,y/45,z/14):h<.34+uneven?-.16+.05*F.n3(x/60,y/60,z/18):h>.94?-.15:.03+q.v+.03*F.n2(x/35,q.seed);c.r=h<.16+uneven*.4?-.14:h<.34+uneven?-.06:0;return}
+   for(const q of dyke)if(d>q.top&&abs(x-q.x-q.run*(z-2500)-30*F.n2(z/300,q.ph))<q.w){c.k=R.Intrusion;return}
+   for(const q of sill){const a=(x-q.x)/q.w,b=(y-q.y)/(1.3*q.w),e=sqrt(a*a+b*b);if(e<1.12){const zc=q.z-q.lift*smooth(e,.5,1.1)+20*F.n2(x/260,q.x);if(abs(d-zc)<q.t*.5*sqrt(max(.1,1-(e/1.13)**6))){c.k=R.Intrusion;c.v=.02*F.n2(x/200,y/200);return}}}
+   p.x=x;p.z=d;unfault(faults,p,y);const b=B.at(max(0,p.z-760+60*F.f2(x/2300,y/2300)));c.k=B.kind[b];c.v=B.jv[b];c.r=B.jr[b];
+   if(o.gas&&c.k===R.Sand&&p.z-d<-20&&d<T+230)c.k=R['Gas sand']}}}},
+'coal-basin':{name:'Coal basin with old workings',text:'Coal seams between sand, silt and shale, again and again. Old rivers cut some seams away, small faults step them, and mined panels have fallen in. The rocks lay deep once and are hard, so thin light coal gives loud echoes. Small, shallow and sharp: made for high frequencies.',H:1500,water:0,show:['Coal','Glacial till','Limestone','Weathered layer'],freq:60,shot:.3,scale:.35,land:true,
+ build(o){const {r,F,s,sand,flt}=o,B=strata([[40,8,[['Glacial till',1]]],[900,9,[['Siltstone',3],['Shale',3],['Sand',2.5]]],[260,12,[['Sand',4],['Siltstone',1.5]]],[420,20,[['Limestone',4],['Shale',1.5],['Marl',1]]],[1200,160,[['Slate',1]]]],r,sand),seam=[];let z0=55;while(z0<930){z0+=22+38*r();seam.push({z:z0,t:(.9+3.9*r()**1.5)*(.7+.3*s),split:r()<.35?(.2+.6*r())*L:-1,seed:40*r(),
+   rivers:Array.from({length:r()<.6?1+floor(2*r()):0},()=>({x:r()*L,amp:250+350*r(),wave:600+700*r(),ph:6*r(),half:70+190*r(),deep:7+17*r()})),
+   mined:r()<.3?Array.from({length:1+floor(3*r())},()=>({x:r()*L,w:110+170*r(),y:mid+(r()-.5)*W*.5,l:500+700*r()})):[]})}
+  const faults=spread(r,16,.02*L,.98*L).map((x,i)=>({x,z0:0,run:(i%2?-1:1)*(.25+.2*r()),slip:flt*(4+30*r()**2+(i%7===3?50:0)),grow:1,reach:2500})),ice=Array.from({length:2},()=>({x:(.15+.7*r())*L,amp:500+300*r(),wave:1700+600*r(),ph:6*r(),half:170+180*r(),deep:45+60*r()})),p={x:0,z:0},arch=(x,y)=>s*(95*F.f2(x/3300,y/3300)+130*bump(x,.62*L,1900));
+  return {sea:(x,y)=>40+16*F.f2(x/1100,y/1100),air:true,cell(x,y,z,sea,c){
+   const d=z-sea;if(d<4+3*F.f2(x/120,y/120)){c.k=R['Weathered layer'];c.v=.3*F.n2(x/90,y/90);return}
+   let till=17+9*F.f2(x/700,y/700);for(const q of ice){const e=belt(x,y,q);if(abs(e)<1)till=max(till,q.deep*(1-e*e)**.7)}if(d<till){c.k=F.n2(x/170,d/6)>.45?R.Sand:R['Glacial till'];c.v=.05*F.n2(x/90,d/7);return}
+   p.x=x;p.z=d;unfault(faults,p,y);const q=max(41,p.z+arch(x,y)+.02*(x-L/2)),b=B.at(q);c.k=B.kind[b];c.r=B.jr[b]+.13;
+   // These rocks lay much deeper once, which made them hard.
+   const firm=c.k===R.Limestone?.2:c.k===R.Slate?0:.34+.42*exp(-d/900);c.v=B.jv[b]+firm;if(c.k===R.Slate||c.k===R.Limestone)c.r=B.jr[b]+.05;if(q>940)return;
+   for(const a of seam){const u=q-a.z;if(u<-32)break;if(u>14)continue;
+    // Rivers that ran soon after the swamp took the coal and left sand.
+    let gone=false;for(const h of a.rivers){const e=belt(x,y,h);if(abs(e)<1){const low=a.t+1-h.deep*smooth(abs(e),.55,1);if(u<low&&u>low-h.deep*(1-e*e*.6)){c.k=F.n2(x/60,u/2.5)>-.5?R.Sand:R.Siltstone;c.v=firm+.04+.04*F.n2(x/80,u/3);return}gone=true}}
+    for(const h of a.mined)if(abs(x-h.x)<h.w&&abs(y-h.y)<h.l&&u<a.t&&u>-26*(1-((x-h.x)/h.w)**4)){c.k=u>a.t*.3?R['Weathered layer']:R.Shale;c.v=u>a.t*.3?.5:-.2*(1+u/40)+.07*F.n3(x/9,y/9,z/5);c.r=-.05;return}
+    const t=a.t*(1+.35*F.n2(x/600,a.seed)),part=a.split>=0?clamp((x-a.split)/2200,0,1)*9:0;if(u>=0&&u<t*(part?.5:1)||part&&u>=t*.5-0+part&&u<t+part){c.k=R.Coal;c.v=.03*F.n2(x/300,a.seed);return}
+    if(u>=t&&u<t+2.5&&!gone){c.k=R.Shale;c.v=firm-.08;return}}}}}}
 };
 // The parts of an own basin: [key, name, least, most, step, unit].
 const parts=[['fill','Rocks',0,4,1,['Sand and shale','Carbonates','Mixed','Volcanic','Evaporites']],['beds','Bed thickness',20,150,5,' %'],['fold','Height of the folds',0,900,20,' m'],['width','Width of the folds',1500,9000,100,' m'],['tilt','Tilt',0,400,5,'tilt'],['erosion','Surfaces of erosion',0,2,1,''],['normal','Normal faults',0,14,1,''],['listric','Curved, flat at depth',0,1,1,['No','Yes']],['reverse','Reverse faults',0,7,1,''],['slip','Slip of the faults',0,500,10,' m'],['salt','Salt domes',0,4,1,''],['head','Overhang of the salt',0,100,5,' %'],['channels','Channels',0,16,1,''],['clinoforms','Clinoforms',0,100,5,' %'],['reefs','Reefs',0,6,1,''],['sills','Sills',0,8,1,''],['slumps','Slumps',0,3,1,''],['gas','Gas traps',0,6,1,'']];

@@ -1,4 +1,4 @@
-# SeisModel Studio 16.6.0
+# SeisModel Studio 16.7.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -100,7 +100,9 @@ Rocks also carry anisotropy and attenuation. Shale, slate and coal get most of t
 
 ![Epsilon of each rock in a delta with growth faults](v10/rock-anisotropy.png)
 
-Twenty-seven large models are built in the app from a few settings: **carbonates below layered salt**, a **contourite drift with sediment waves**, a **shale play with broken zones**, a shelf, a buried reef platform and minibasins on salt grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**. Five more hold rarer ground: an **Arctic shelf with permafrost** and hydrate below it, **carbonates under a dune sea**, **mud volcanoes over folds**, a **buried impact crater** and a **pull-apart basin** on a great fault. They bring five rocks of their own: dune sand, frozen ground, mud breccia, impact breccia and impact melt.
+Twenty-nine large models are built in the app from a few settings: **carbonates below layered salt**, a **contourite drift with sediment waves**, a **shale play with broken zones**, a shelf, a buried reef platform and minibasins on salt grown step by step through time, salt sheets that overhang minibasins, salt walls under chalk, growth faults, deep-water channels, a carbonate platform, tilted rift blocks, a thrust belt, a volcanic margin, prograding clinoforms, a subduction margin, a **CO₂ storage site**, an **offshore wind site**, a **geothermal graben**, **hard rock with ore lenses** and a **salt dome with storage caverns**. Five more hold rarer ground: an **Arctic shelf with permafrost** and hydrate below it, **carbonates under a dune sea**, **mud volcanoes over folds**, a **buried impact crater** and a **pull-apart basin** on a great fault. They bring five rocks of their own: dune sand, frozen ground, mud breccia, impact breccia and impact melt. Two more hide what lies below: **flood basalts over a rift**, with some thirty flows, dykes and sills, and a **coal basin with old workings**, small and shallow, for high frequencies.
+
+![Flood basalts over tilted blocks: the seismic below the lava is dim](v10/flood-basalts.png)
 
 ![The buried impact crater, its migrated section and a 3D view](v10/impact-crater.png)
 
@@ -570,7 +572,7 @@ The assistant starts it as well: *Try 10, 20 and 40 Hz*.
 Three are ready. They learned from the detailed earths of this program, with every kind of geology, wavelet and noise:
 
 - **Remove noise** takes random, linear and patchy noise away.
-- **Find salt** marks the salt and says how sure it is at every point. Salt is larger than what a network sees at once, so this one looks at the loudness in blocks of 2 traces by 8 samples. In the check of its training it overlaps the true salt by 79 %. On 30 other synthetic sections that it has never seen the overlap is 62 % where salt fills more than a twentieth of the section, and 48 % over all 30, because it also marks rock in some sections without salt and misses small bodies. Hard basement is the most common mistake. Look at the result before you use it.
+- **Find salt** marks the salt and says how sure it is at every point. Salt is larger than what a network sees at once, so this one looks at the loudness in blocks of 2 traces by 8 samples. In the check of its training it overlaps the true salt by 79 %. On 120 other synthetic sections that it has never seen, from 27 ready earths, the overlap is 60 % where salt fills more than a twentieth of the section, and 54 % over all 120. It misses small bodies, and it marked rock in 14 of the 29 sections without salt. Hard basement, thrusts and crater floors are the most common mistakes. Look at the result before you use it.
 
 ![Salt walls found by the network on a model with known salt](v10/network-salt.png)
 

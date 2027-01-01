@@ -1,5 +1,12 @@
 # Changelog
 
+## v16.7.0 — Flood basalts and a coal basin
+
+- Two new detailed earths, 29 in all: **Flood basalts over a rift**, with some thirty lava flows, feeder dykes, sills and tilted blocks below, and a **Coal basin with old workings**, with seams, old rivers, small faults and mined panels.
+- Ask for them in words: "Lava flows with shots", "Coal basin at 80 Hz".
+- The manual now gives the quality of the salt network measured on 120 unseen sections.
+- A frequency that needs finer samples now sets them by itself, also just below the limit.
+
 ## v16.6.0 — Sea ice, clocks and old recorders
 
 - Four new kinds of noise, 34 in all: **cracking sea ice** with its falling whistles, **drifting clocks**, a **wandering zero line**, and records **clipped by the recorder**.

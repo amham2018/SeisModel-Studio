@@ -170,5 +170,5 @@ function waveValidate(c){waveSourceValidate(c);if(c.wave==='Ormsby'&&!(c.f1>0&&c
  if(c.geoHistory&&c.domain==='Depth'&&typeof geologyHistory!=='undefined'&&geologyHistory.on(c))minVp=Math.min(minVp,geologyHistory.slowest(c));
  for(const b of c.customBodies||[])if(b.vp>0)minVp=Math.min(minVp,b.vp);
  if(c.domain==='Depth'&&c.importGrid?.values)for(const vp of c.importGrid.values)if(vp>0&&vp<minVp)minVp=vp;
- let nyq=c.domain==='Depth'?minVp/(4*c.dz):500/c.dt;if(c.wave==='Ricker'&&high<nyq&&nyq/high<1.5)throw Error('Ricker bandwidth approaches Nyquist. Reduce frequency or sample interval to reserve at least 1.5 times peak frequency.');
+ let nyq=c.domain==='Depth'?minVp/(4*c.dz):500/c.dt;if(c.wave==='Ricker'&&high<nyq&&nyq/high<1.5)throw Error('Ricker bandwidth approaches Nyquist. Reduce frequency or use a '+(c.domain==='Depth'?'depth':'time')+' interval strictly below '+(c.domain==='Depth'?minVp/(6*high):333/high).toFixed(2)+(c.domain==='Depth'?' m.':' ms.'));
  if(!(high<nyq)){let limit=c.domain==='Depth'?minVp/(4*high):500/high;throw Error(`${c.wave}: frequency ${+high.toFixed(2)} Hz must be below Nyquist ${nyq.toFixed(2)} Hz. Set ${c.domain==='Depth'?'depth interval':'time interval'} strictly below ${limit.toFixed(3)} ${c.domain==='Depth'?'m':'ms'}, or reduce frequency.`);} }
