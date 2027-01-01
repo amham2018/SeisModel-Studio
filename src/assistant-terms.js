@@ -71,6 +71,6 @@ const assistantTasks=[
 [/\b(faster|slow|speed up|takes? (too|so) long)\b/,'Use the graphics card, a lower frequency, a shorter record or fewer shots. Halving the frequency makes a 2D shot about 8 times faster and a 3D shot about 16 times.','Wave equation|Preferences'],
 [/\b(update|refresh|redo)\b.*\b(all|everything|results?)\b|\b(out of date|older than|project map|connected|connections)\b/,'**Results → Project map** shows what feeds what and what is older than the model. **Update everything** runs all of those again with the settings in their windows.','Project map'],
 [/\b(undo|go back|previous|history|earlier version)\b/,'Press Ctrl Z or write *undo*. **View → History** lists every state of the model with its picture. Click one to go there. After I do several steps, **Undo all** takes them back together.',''],
-[/\b(report|pdf|paper|figure|publish|publication)\b/,'**Report** writes a PDF with the model, its settings and the results of the open windows. **Figure for a paper** makes one picture with the size and the letters that journals want.','Report|Figure for a paper']
+[/\b(report|pdf|paper|figure|publish|publication|slides?|powerpoint|pptx|presentation)\b/,'**Report** writes a PDF or PowerPoint slides with the model, its settings and the results of the open windows. **Figure for a paper** makes one picture with the size and the letters that journals want.','Report|Figure for a paper']
 ].map(([when,text,tools])=>({when,text,tools:tools.split('|').filter(Boolean)}));
 if(typeof module!=='undefined')module.exports={assistantTerms,assistantTasks};

@@ -1,4 +1,4 @@
-# SeisModel Studio 15.75.0
+# SeisModel Studio 15.76.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -364,6 +364,10 @@ A layered model becomes a grid with the first change, and the seismic follows at
 ### Notes on the sections
 
 Press **N**, or choose the note in the toolbar, and drag on the seismic or the earth. There are arrows, boxes, circles, lines and words, in six colours. Type the words and press Enter. Drag a note to move it, or its end to turn it. Notes hold on to the ground when you zoom, and they are saved with the project.
+
+### Slides
+
+**File → Report → Save slides** writes the same contents as the PDF as a PowerPoint file: a title, and a slide for each table and figure with its text. Text and tables can be changed in PowerPoint, Keynote, Google Slides and Impress.
 
 ### Project map
 

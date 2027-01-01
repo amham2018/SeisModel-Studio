@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.76.0 — Slides
+
+- **Slides.** The report can be saved as a PowerPoint file, with editable text and tables and one slide for each figure.
+- **Electrical surveys** are part of the report.
+- Fixed: the report gave a water depth of zero for changed earths.
+
 ## v15.75.0 — Talk to the earth, 3D equations, networks, electrical surveys and a project map
 
 - **Change the earth in words.** Tell the assistant to put a salt dome, a gas sand, a channel or a coal seam into the model, replace one rock by another, or make it faster.
