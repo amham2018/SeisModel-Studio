@@ -78,7 +78,7 @@ $('nlSegy').onclick=guard(async()=>{
 $('nlShootLine').onclick=guard(async()=>{if(!D)throw Error('Generate a model first.');box.close();if(await studioEarthRun.shoot())open()});
 $('nlShootOne').onclick=()=>{box.close();studioWaves.open()};
 $('nlPreset').replaceChildren(new Option('Your own',''),...Object.keys(N.presets).map(k=>new Option(k,k)));$('nlPreset').onchange=()=>{const k=$('nlPreset').value;if(!k)return;layers=N.preset(k);openAt=-1;list();change();$('nlPreset').value=k};
-{const groups={all:'Everywhere',marine:'At sea',land:'On land'};$('nlType').replaceChildren(...Object.entries(groups).map(([k,t])=>{const g=document.createElement('optgroup');g.label=t;g.append(...Object.entries(N.types).filter(a=>a[1].where===k).map(([i,a])=>new Option(a.name,i)));return g}))}
+{const groups={all:'Everywhere',marine:'At sea',land:'On land',fibre:'Fibre'};$('nlType').replaceChildren(...Object.entries(groups).map(([k,t])=>{const g=document.createElement('optgroup');g.label=t;g.append(...Object.entries(N.types).filter(a=>a[1].where===k).map(([i,a])=>new Option(a.name,i)));return g}))}
 $('nlAdd').onclick=()=>{layers.push(N.fresh($('nlType').value,{seed:1+layers.length}));openAt=layers.length-1;list();change()};
 $('nlAll').oninput=change;$('nlSeed').oninput=change;$('nlShot').oninput=refresh;$('nlGain').oninput=refresh;$('nlBelow').onchange=refresh;$('nlFrom').onchange=()=>{from=$('nlFrom').value;refresh()};$('nlClose').onclick=()=>box.close();box.addEventListener('keydown',e=>e.stopPropagation());for(const t of ['input','change'])box.addEventListener(t,e=>e.stopPropagation());
 // The noise of every shot of a line, with nothing shown: the traces to migrate and the noise of one shot.
@@ -93,6 +93,8 @@ function shotFile(l,kind,noise,use=[]){
  return waveSegy(out,l[0].ns,l[0].dt*1000,['SHOT GATHERS, '+(kind==='clean'?'CLEAN':kind==='noise'?'NOISE ALONE':'WITH NOISE')+' / SEISMODEL STUDIO '+document.querySelector('meta[name=version]').content,...(kind==='clean'?[]:use.map(q=>(N.types[q.type].name+(q.level===null?'':' '+q.level+' DB')+' '+N.types[q.type].set.map(s=>s.key+' '+q[s.key]).join(' ')).toUpperCase().slice(0,76)))].slice(0,24));
 }
 function open(){if(!box.open)box.showModal();list();$('nlAllAt').textContent=db(Number($('nlAll').value));refresh()}
-return {open,refresh,forLine,shotFile,presets:Object.keys(N.presets),get layers(){return layers},get image(){return image},get source(){return source},makeImage};
+// Other layers from outside: a ready condition, or more kinds on top of what is there.
+function use({preset='',add=[]}={}){if(preset){layers=N.preset(preset);openAt=-1}for(const k of add)if(!layers.some(q=>q.type===k))layers.push(N.fresh(k,{seed:1+layers.length}));if(add.length)openAt=layers.findIndex(q=>q.type===add[0]);open();change();$('nlPreset').value=add.length?'':preset;return {ready:!!source,names:layers.filter(q=>q.on).map(q=>N.types[q.type].name),hears:add.map(k=>N.types[k].text)}}
+return {open,refresh,use,forLine,shotFile,presets:Object.keys(N.presets),get layers(){return layers},get image(){return image},get source(){return source},makeImage};
 })();
 window.studioNoiseLab=studioNoiseLab;

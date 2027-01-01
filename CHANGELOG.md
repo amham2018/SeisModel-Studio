@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.98.0 — Noise of the field, twice as rich
+
+- **15 new kinds of noise in the shots:** guided waves of shallow water, mud roll, the shot before, echoes from objects, drillship, cable strum, whale calls, scattered ground roll, traffic, rain, ringing receivers, wind turbines, a distant earthquake, and the shaken box and fading light of a fibre. There are 30 now.
+- **8 new conditions:** shallow water, cable on a soft seabed, beside a drillship, whales near the line, city, storm on land, wind farm and fibre in a trench.
+- **Ask for it:** "Put the noise of a wind farm in the shots" or "Add whale calls to the shots".
+
 ## v15.97.0 — Rarer geology, and geology in words
 
 - **13 new geological events:** impact crater, mud volcano, gas pipes with pockmarks, collapse pipes, kimberlite pipe, iceberg furrows, pull-apart basin, gravity rafts, laccolith with forced fold, layered intrusion with ore, stringers in salt, fracture corridors and permafrost. The geology builder now has 75.
