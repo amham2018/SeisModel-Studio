@@ -1,4 +1,4 @@
-# SeisModel Studio 15.93.0
+# SeisModel Studio 15.94.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -159,6 +159,23 @@ A receiver that lies behind a source uses the trace with source and receiver exc
 - **What can be heard** maps the smallest magnitude that the array finds.
 
 Travel times follow the bent rays of your model. Strength comes from the moment, the corner frequency of a circular crack, the radiation of the mechanism, geometrical spreading and Q. An event counts as found when the array hears six times its noise. In a single listening well the sensors tell the side from which waves arrive. Locating works in the plane of the section. **Full waves of this event** sets up the same slip in Borehole seismic.
+
+### Shallow site survey
+
+**Survey › Shallow site survey** looks at the first tens of metres below a shallow sea, before a wind turbine or platform is built there. It puts stones into the ground, sails lines over them, and tells which stones are found and what risk is left for a pile.
+
+![Stones found and missed by single lines, and the section of one line](v10/site-survey.png)
+
+- **Use the wind-site earth** builds a fitting earth: sand, clay, peat, till and chalk. Any detailed earth or layered model works too. Depths count from the seabed.
+- **Stones.** How many per hectare, their sizes and their depths. Small stones are far more common than large ones (the number above a size falls with the power 2.5).
+- **Lines.** Sparker, boomer, chirp, small air gun, or your own source: distance between lines and shots, frequency, channels, noise of a channel, and the texture of the ground, which hides small stones.
+- **Map.** Green stones are found, red ones are missed. Click to move the pile. *Find a clear place nearby* moves it at most 50 m, away from the stones that were found.
+- **One line.** The section of one line with the curves of its stones, also of stones beside the line. *Weaken the beds* lowers the gently dipping beds, so that the curves stand out. *Collapse the curves* brings each curve back to a point.
+- **At the pile.** The ground around the pile, and what a cone pushed into the ground would meet: resistance and sleeve friction.
+- **Which spacing?** Share of the stones found, by size, and the length to sail, against the distance between lines.
+- **Save** the stones (CSV), the cone log (CSV) and the line (SEG-Y). The first sample of the SEG-Y file is later than zero; its text header gives the time.
+
+How it works: source and receiver are at one place. Beds give their reflections at normal incidence. Each stone gives one curve from the mean velocity above it; below about a wavelength its echo falls with the square of its size. A stone counts as found when its echo, summed over the shots that hear it, is three times the noise and texture. Nobody picks the stones on the sections, so real results will differ. The risk assumes that stones lie anywhere with equal chance. The cone log follows simple rules by kind of ground, velocity and depth. **Do not use these numbers to design a foundation.**
 
 ### Near surface from first arrivals
 

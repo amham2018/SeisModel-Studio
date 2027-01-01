@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.94.0 — Shallow site survey
+
+- New **Survey › Shallow site survey**: boulders below a shallow sea, for wind turbines and platforms. Sail sparker, boomer, chirp or small air-gun lines and see which stones they find.
+- A map with the stones found and missed, the section of every line, the ground at the pile with a cone log, and the best distance between lines.
+- The chance that a pile meets a stone, with and without the survey, and a button that finds a clear place nearby.
+- Save the stones, the cone log and the line (SEG-Y). The report has a page for it.
+- Ask the assistant: *Find boulders with lines 10 m apart*, *Find a clear place for the pile*.
+
 ## v15.93.0 — An assistant that does more
 
 - **The assistant works in the newer windows.** *Record with two boats at once*, *Can a surface array hear magnitude -1?*, *Find the near surface from first arrivals*: it sets them up, runs them, and answers with numbers and a picture.

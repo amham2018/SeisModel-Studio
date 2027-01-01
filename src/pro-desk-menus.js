@@ -17,7 +17,7 @@ const menus={
   'Rocks',['Rock physics','rock',page(7)],['Anisotropy','earth',part(1,'anisoPanel','Anisotropy')],['Geomechanics','grains',page(15)],['Reservoir model','grains',()=>studioReservoirModel.open()],
   'Wells',['Wells','well',()=>studioWells.open()],['Plan a well','well',()=>studioWellPlan.open()],['Well panel','well',()=>studioWellPanel.open()],['Well log','well',()=>logging(),()=>root.classList.contains('pro-log')],['Save log (LAS)','export',()=>saveLog()]],
  Survey:[
-  'Plan',['Survey geometry','survey',page(0)],['Survey for a target','designer',()=>studioTarget.open()],['Survey designer','designer',designer],['Field survey','designer',()=>studioFieldSurvey.open()],['Map and units','survey',()=>studioMapping.open()],
+  'Plan',['Survey geometry','survey',page(0)],['Survey for a target','designer',()=>studioTarget.open()],['Survey designer','designer',designer],['Field survey','designer',()=>studioFieldSurvey.open()],['Shallow site survey','survey',()=>studioSite.open()],['Map and units','survey',()=>studioMapping.open()],
   'Is it good enough?',['Earth to decision','inspired',()=>studioDecide.open()],['Study a target','inspired',()=>studioStudy.open()],['Volumes and risk','seismic',()=>studioVolumes.open()],['Worth of the seismic','compare',()=>studioVolumes.value()],['Can it be seen?','check',()=>studioVisibility.open()],['CO₂ monitoring','time',()=>studioPlume.open()]],
  Waves:[
   'Seismic of the model',['Method','method',press('methodSetupOpen')],['Wavelet','wavelet',press('waveSetupOpen')],['Compare methods','compare',()=>studioMethodCompare.open()],fx('Ghosts','wave'),fx('Secondary events','flow','Multiples'),fx('Attenuation','wave'),
