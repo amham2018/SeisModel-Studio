@@ -15,6 +15,8 @@ const fix={contact:[300,300],net:[.8,.8],phi:[.25,.25],hold:[.7,.7],factor:[1.25
 const q=V.run(s,10,{...fix,phi:[.2,.3]},'oil',{count:20000}).place;near(q.p90/all,.8,.01);near(q.p10/all,1.2,.01);near(q.p50/all,1,.01);assert(q.p90<q.p50&&q.p50<q.p10);assert.equal(V.run(s,10,{...fix,phi:[.2,.3],net:[.79,.81]},'oil').drive[0][0],'phi');
 near(V.after(.4,.5),.4,1e-12);near(V.after(.4,.9),.36/.42,1e-12);near(1/V.gasFactor(2500),235,15);
 const both=V.together([.3,.5].map(chance=>({shape:s,options:fix,kind:'oil',chance})),10,{count:20000});near(both.dry,.35,.01);near(both.mean/(.4*all),.8,.02);
+// A survey pays when its answer can change the choice: a sure one saves the dry wells.
+const w=V.worth({p:.3,f:1,gain:100,well:20,survey:5});near(w.now,10,1e-9);near(w.first,.3*80-5,1e-9);near(w.answer,14,1e-9);assert.equal(w.best,'first');assert.equal(w.dryFirst,0);assert.equal(V.worth({p:.3,f:.5,gain:100,well:20,survey:5}).best,'now');near(V.worth({p:.3,f:.5,gain:100,well:20,survey:5}).answer,0,1e-9);assert.equal(V.worth({p:.1,f:.9,gain:20,well:20,survey:5}).best,'leave');
 const html=readFileSync(new URL('../index.html',import.meta.url)),server=createServer((_,r)=>{r.setHeader('content-type','text/html');r.end(html)}).listen(0),browser=await chromium.launch();
 try{
  const p=await browser.newPage({viewport:{width:1600,height:950}}),errors=[];p.setDefaultTimeout(90000);p.on('pageerror',e=>errors.push(e.message));await p.goto('http://localhost:'+server.address().port);const calm=()=>p.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty);await calm();
@@ -22,6 +24,7 @@ try{
  await p.evaluate(()=>studioVolumes.open());await p.waitForFunction(()=>studioVolumes.run);const a=await p.evaluate(()=>({p50:studioVolumes.run.take.p50,kind:studioVolumes.run.kind}));assert(a.p50>0);
  await p.fill('#vrTake0','10');await p.fill('#vrTake1','10');await p.dispatchEvent('#vrTake1','change');assert(await p.evaluate(v=>studioVolumes.run.take.p50<v,a.p50));await p.fill('#vrTake0','20');await p.dispatchEvent('#vrTake0','change');assert.match(await p.textContent('#riskWindowStatus'),/low guess is above/);await p.click('#vrReset');
  await p.evaluate(()=>studioVolumes.run.q.chance&&($('vrSeal').value=50));await p.dispatchEvent('#vrSeal','change');near(await p.evaluate(()=>studioVolumes.run.p),.28,1e-9);
- await p.click('#riskWindow [data-tab=all]');await p.waitForFunction(()=>studioVolumes.both);assert(await p.evaluate(()=>studioVolumes.both.mean>0&&studioVolumes.both.n>3));await p.click('#vrTable tbody tr:nth-child(2)');assert.equal(await p.inputValue('#vrWhich'),'1');assert.deepEqual(errors,[]);
+ await p.click('#riskWindow [data-tab=all]');await p.waitForFunction(()=>studioVolumes.both);assert(await p.evaluate(()=>studioVolumes.both.mean>0&&studioVolumes.both.n>3));await p.click('#vrTable tbody tr:nth-child(2)');assert.equal(await p.inputValue('#vrWhich'),'1');
+ await p.click('#riskWindow [data-tab=worth]');await p.fill('#vrWell','1');await p.dispatchEvent('#vrWell','change');assert.match(await p.textContent('#vrSay'),/^(Shoot first|Drill now|Leave it)/);await p.fill('#vrRight','20');await p.dispatchEvent('#vrRight','change');await p.waitForFunction(()=>/50 to 100/.test(vrSay.textContent));await p.fill('#vrRight','');assert.deepEqual(errors,[]);
 }finally{await browser.close();server.close()}
 console.log('Volumes and risk passed');

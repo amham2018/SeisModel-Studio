@@ -39,6 +39,9 @@ function run(s,dz,o,kind,{count=4000,seed=1}={}){
 const after=(p,f)=>p*f/(p*f+(1-p)*(1-f)||1);
 /* Several targets together. list: [{shape, options, kind, chance}]. Good and bad years of price or rock do not matter here: targets are independent. */
 function together(list,dz,{count=4000,seed=1}={}){const r=random(seed),all=[];let dry=0;for(let i=0;i<count;i++){let t=0,hit=false;for(const q of list)if(r()<q.chance){hit=true;t+=one(q.shape,dz,q.options,q.kind,r)[1]}if(!hit)dry++;all.push(t)}return {...sum(all),dry:dry/count}}
-return {shape,above,gasFactor,run,after,together,random};
+/* What to do with a target. p: chance, f: share of cases in which the seismic is right, gain: value if it is there, well and survey: costs.
+   A survey pays when its answer can change the choice. */
+function worth({p,f,gain,well,survey}){const show=p*f+(1-p)*(1-f),then=after(p,f),not=after(p,1-f),now=p*gain-well,yes=max(0,then*gain-well),no=max(0,not*gain-well),first=show*yes+(1-show)*no-survey,alone=max(0,now);return {now,first,show,then,not,answer:show*yes+(1-show)*no-alone,best:first>alone+1e-12?'first':now>0?'now':'leave',dryNow:1-p,dryFirst:(yes?(show*(1-then)):0)+(no?(1-show)*(1-not):0),drill:(yes?show:0)+(no?1-show:0)}}
+return {shape,above,gasFactor,run,after,worth,together,random};
 });
 if(typeof module==='object'&&module.exports)module.exports=volumeEngine;

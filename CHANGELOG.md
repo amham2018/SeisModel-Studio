@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.89.0 — Worth of the seismic
+
+- **Worth of the seismic.** *Volumes and risk* now tells what a survey is worth before the well: drill now, shoot first, or leave it. It takes the chance of the target, how often the seismic of this model is right, and your prices, and shows where the choice turns.
+- *Earth to decision* and its report carry the answer. Ask the assistant: *Is the seismic worth it?*
+
 ## v15.88.0 — From a real line to a target
 
 - **From a real line to a target.** *Section to earth* now names the rocks: the soft or the hard beds are sand, the hardest few limestone, the rest shale. *Use and find the best target* fills the traps of your own line and ranks them.

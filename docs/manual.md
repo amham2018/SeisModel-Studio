@@ -1,4 +1,4 @@
-# SeisModel Studio 15.88.0
+# SeisModel Studio 15.89.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -1473,6 +1473,10 @@ The top of the board says what speaks for and against the target. Click a row of
 The shape comes from the earth. The sand volume above every depth is counted from the crest, through connected sand, down to the spill point. In a line you give the width across. For the contact, sand in the bed, porosity, saturation, volume factor and recovery you enter a low and a high guess. Nine in ten cases lie above the low one and one in ten above the high one, and 4,000 draws give the curve. The bars show how far each guess moves the answer while the others stay in the middle.
 
 The chance is the product of source and way up, trap and seal, and reservoir. *Chance if seismic shows it* raises it with the share of trials in which the seismic of this model tells the fluid from water. **All together** adds all targets, each there or not on its own, with the chance that all are dry.
+
+**Worth of the seismic** asks what to do with the target: drill now, shoot first and drill only if the seismic shows it, or leave it. Give the worth of a barrel after all costs, and the price of the well and of the survey. How often the seismic is right comes from this model, or from you. A survey is worth what its answer can change: if you would drill in any case, it is worth nothing. The two curves show where that turns. The prices are only starting values.
+
+![Value of drilling now and of shooting first, against how often the seismic is right and against the chance](v10/worth-of-seismic.png)
 
 The first guesses are common values, not measurements. Volume factors of gas follow from hydrostatic pressure and 30 °C per km. Targets that share a source or seal are not independent, so the sum is then too narrow. This is a tool for models and teaching, not a statement of reserves.
 
