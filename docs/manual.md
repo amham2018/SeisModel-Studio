@@ -1,4 +1,4 @@
-# SeisModel Studio 15.81.0
+# SeisModel Studio 15.82.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -1398,6 +1398,20 @@ Open **Help → All commands** for projects, views and analysis. In **Dataset li
 Project JSON includes bookmarks, processing stages and the **Start from original model** setting. Older projects default to the original model. With the option cleared, processing uses the current processed result if available and otherwise falls back to the original. Recreate prior processing before replaying a chained workflow. Workflow JSON records the application version, sampling interval and units, source choice and ordered stages. Bookmarks are disabled on incompatible survey geometry. Stored volumes are separate from JSON. Run the workstation checks with Node and Playwright using `node tests/workspace.mjs`. The browser regression also runs them.
 
 [Custom geological modeling and trace comparison](geology.md)
+
+### Survey for a target
+
+**Survey → Survey for a target** starts from what you want to see. Point at a place on the section, or press *Find the thickest oil or gas*, and say how thin a bed you must separate and which angles you need. The program traces rays through the rocks above it and gives the peak frequency, the farthest offset, the spacing of receivers and shots, how far the line must reach past the target, the record length and the depth of the source below the sea.
+
+![Rays to an oil sand and the line it needs](v10/survey-for-target.png)
+
+*Put it into the shots* fills in the wave equation window, *Put it into the prestack line* does the same there, and *Use its wavelet* changes the model. A right-click on any section offers **Survey for this point**, and the assistant answers *Design a survey for a 15 m sand*.
+
+Frequency: a bed of thickness d separates at v / (4 d), lowered where attenuation takes those frequencies, with 40 dB as the limit. Bins: v / (4 f sin dip). Line: the larger of the reach of the steepest bed and the Fresnel zone.
+
+### Long lines: the earth around each shot
+
+In the wave equation window, **Only the earth around each shot** gives every shot its own piece of the model, as wide as its spread plus the distance you set. Results are the same as with the whole model as long as the waves of interest stay inside the piece. Long lines run several times faster, and higher frequencies fit.
 
 ### Survey designer · 6.1.69
 

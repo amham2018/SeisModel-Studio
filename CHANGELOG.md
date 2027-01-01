@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.82.0 — Survey for a target
+
+- **Survey for a target.** Point at a bed and get the frequency, farthest offset, receiver and shot spacing, line length, record and source depth it takes, from rays through the rocks above it. One press puts it into the shots, the prestack line or the wavelet. Also by right-click on a section, or ask the assistant: *Design a survey for a 15 m sand*.
+- **Long lines of shots.** "Only the earth around each shot" gives every shot its own piece of the model. Records are the same, long lines run several times faster, and higher frequencies fit.
+- The network that finds salt has learned more.
+
 ## v15.81.0 — Interactive pages
 
 - **Interactive page.** Velocity, density, rocks, the seismic and any result in one HTML file. Readers zoom, read values and rocks, compare two panels or swipe between them, and go through the lines of a volume, without this program and without the internet. It can hold a link that opens your model. [Example](https://amham2018.github.io/SeisModel-Studio/docs/pages/salt-walls.html).

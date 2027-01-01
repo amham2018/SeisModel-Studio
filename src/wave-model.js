@@ -2,10 +2,10 @@
 // First-order pressure/velocity system, eighth order in space on a staggered
 // grid, second order in time, split-field perfectly matched layers.
 // Everything here is self-contained so it can run in a worker.
-const waveLimits={points:4.5,band:2.5,cells:6e6,work:6e10,pml:20,anisoPoints:6,anisoPml:40,elasticPoints:5,elasticDamping:.03};
+const waveLimits={points:4.5,band:2.5,cells:6e6,work:6e10,around:3e12,whole:6e7,pml:20,anisoPoints:6,anisoPml:40,elasticPoints:5,elasticDamping:.03};
 
 // Choose spacing from the slowest velocity and time step from the fastest.
-function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,shots=1,aniso=false,elastic=false,seabed=0,tilt=false,lossy=false}){
+function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,shots=1,aniso=false,elastic=false,seabed=0,tilt=false,lossy=false,around=0}){
  if(![width,depth,dx,vmin,vmax,freq,record,sample].every(v=>Number.isFinite(v)&&v>0)||!(side>=0))throw Error('Check wave equation settings.');
  if(freq*waveLimits.band>=500/sample)throw Error('Output interval is too coarse for '+freq+' Hz. Use '+Math.floor(500/(freq*waveLimits.band)*.95*4)/4+' ms or less.');
  const target=vmin/(freq*waveLimits.band*(aniso?waveLimits.anisoPoints:elastic?waveLimits.elasticPoints:waveLimits.points));
@@ -17,10 +17,11 @@ function wavePlan({width,depth,dx,vmin,vmax,freq,record,sample,side=0,free=true,
  const stable=.9/(vmax*Math.hypot(1/h,1/hz)*(aniso?.8653:1.2863)),every=Math.ceil(sample/1000/stable),dt=sample/1000/every;
  const pad=Math.ceil(side/h),n=aniso||elastic&&tilt?waveLimits.anisoPml:waveLimits.pml,nx=Math.floor(width/h+1e-9)+1+2*pad,nz=Math.ceil(depth/hz)+1;
  const delay=1.5/freq,lead=Math.ceil(delay/dt),ns=Math.floor(record*1000/sample+1e-9)+1,nt=lead+(ns-1)*every;
- const cells=(nx+2*n)*(nz+(free?1:2)*n);
+ // With "around", every shot has its own piece of the earth, that many metres wide.
+ const span=around?Math.min(nx,Math.ceil(around/h)+1):nx,cells=(span+2*n)*(nz+(free?1:2)*n);if(nx*nz>waveLimits.whole)throw Error('Grid of '+(nx*nz/1e6).toFixed(1)+' million cells exceeds '+waveLimits.whole/1e6+' million. Reduce frequency, depth or side padding.');
  if(cells>waveLimits.cells)throw Error('Grid of '+(cells/1e6).toFixed(1)+' million cells exceeds '+waveLimits.cells/1e6+' million. Reduce frequency, depth or side padding.');
- if(cells*nt*shots>waveLimits.work)throw Error('This run is too large ('+(cells*nt*shots/1e9).toFixed(0)+' billion cell updates, limit '+waveLimits.work/1e9+'). Reduce frequency, record length or shots.');
- return {h,hz,dt,every,nx,nz,pad,ns,nt,lead,freq,sample,free,cells,aniso,elastic,tilt:elastic&&tilt,lossy:elastic&&lossy,points:vmin/(freq*waveLimits.band*h)};
+ const most=around?waveLimits.around:waveLimits.work;if(cells*nt*shots>most)throw Error('This run is too large ('+(cells*nt*shots/1e9).toFixed(0)+' billion cell updates, limit '+most/1e9+'). Reduce frequency, record length or shots.');
+ return {h,hz,dt,every,nx,nz,span,pad,ns,nt,lead,freq,sample,free,cells,aniso,elastic,tilt:elastic&&tilt,lossy:elastic&&lossy,points:vmin/(freq*waveLimits.band*h)};
 }
 
 // Leapfrog stepping propagates true frequency W at w = 2/dt·asin(W dt/2).

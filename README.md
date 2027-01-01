@@ -31,6 +31,7 @@ A workstation for geological modelling and synthetic seismic that runs in the br
 | **Wells** | Plan a well to any target, straight or horizontal, with the rocks, logs, pressures, mud, pipe and dangers on its way. LAS logs, paths, tops, checkshots, ties and borehole seismic. |
 | **Surveys** | Marine, land and ocean-bottom shots, prestack lines and volumes, vertical seismic profiles, repeated surveys over a reservoir. |
 | **Noise** | Swell, cable, vessel, ground roll, machines, bursts, weak and dead traces, added to every shot and carried through the image. |
+| **Survey for a target** | Point at a bed: frequency, offsets, spacing, line length and record it takes, ready to shoot. |
 | **Interactive pages** | Earth and seismic in one file that anyone can open, zoom, read and swipe. [See one](https://amham2018.github.io/SeisModel-Studio/docs/pages/salt-walls.html). |
 | **Your own functions** | A few lines of code on a trace, a section or the rock of every cell, seen as you type, kept and shared as files. |
 | **Results** | Migrated sections, SEG-Y, NumPy and Parquet, figures with their data and a script that draws them again, movies, a PDF report, and labelled training data. |
