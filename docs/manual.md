@@ -1,4 +1,4 @@
-# SeisModel Studio 15.69.0
+# SeisModel Studio 15.70.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -283,6 +283,16 @@ The library holds:
 Every card shows the wavefronts, the source in the literature, and how the equation was checked. **Keep as mine** puts your own equations into the library of this browser. **Open** reads a text file, and **Copy link** makes a link that opens the app with your equations.
 
 **Runs on** chooses the graphics card or the processor. Your equations are turned into a program for either one. Automatic takes the graphics card when the browser gives access to a real one. If the card cannot do a shot, the processor makes it and the app says so.
+
+### Errors that mend themselves
+
+When an error appears, a window says what is wrong and asks **Shall the program fix it?** It names the setting and the new value, and where there is a choice it lists up to three ways. **Yes, fix it** makes the change and calculates again. **No** leaves everything as it is. **Undo** takes the fix back.
+
+- For the model, each fix has been tried on the settings before it is offered, with the same checks as a calculation.
+- In the tool windows the fix is made and the same button is pressed again. If the error stays, the old values return and the window says so.
+- Some errors have no automatic fix, such as a damaged file. The window then says that.
+
+**View → Settings → Error popups** turns the question off.
 
 ### Say what to do
 

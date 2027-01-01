@@ -1,40 +1,32 @@
 <style>
-#studioErrorPopup {
- position:fixed;right:14px;bottom:48px;z-index:10000;
- width:min(390px,calc(100vw - 28px));box-sizing:border-box;
- max-height:45dvh;overflow:auto;padding:16px;border-radius:10px;
+#studioErrorPopup{
+ position:fixed;inset:0;margin:auto;z-index:10000;height:fit-content;
+ width:min(460px,calc(100vw - 28px));box-sizing:border-box;
+ max-height:70dvh;overflow:auto;padding:18px 20px;border-radius:10px;
  background:var(--panel);color:var(--textStrong);border:1px solid var(--line2);
- border-inline-start:5px solid #e15b48;box-shadow:0 8px 34px #0004;
+ border-inline-start:5px solid #e15b48;box-shadow:0 12px 48px #0006;
  font-size:14px;line-height:1.5;overflow-wrap:anywhere;
 }
+#studioErrorPopup[data-fixed]{border-inline-start-color:#2f9e6e}
 #studioErrorPopup[hidden]{display:none!important}
-#studioErrorPopup button{float:right;width:auto;margin:0 0 6px 12px;padding:5px 10px}
+#studioErrorPopup>button{float:right;width:auto;margin:0 0 6px 12px;padding:5px 10px}
 #studioErrorMessage{margin-top:5px;white-space:pre-wrap}
+#studioErrorFix{margin-top:12px;border-top:1px solid var(--line2);padding-top:10px}
+#studioErrorFix[hidden]{display:none!important}
+#studioErrorFix label{display:flex;gap:8px;align-items:baseline;margin:6px 0;cursor:pointer}
+#studioErrorFix input{width:auto;flex:none;margin:0}
+#studioErrorFix .fixFoot{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#studioErrorFix .fixFoot button{width:auto;min-width:84px}
+html[data-theme] body #studioErrorPopup button{background:transparent;color:var(--text);border:1px solid var(--line2);border-radius:6px;box-shadow:none;font-weight:600}
+html[data-theme] body #studioErrorPopup button:hover{background:var(--line)}
+html[data-theme] body #studioErrorPopup button.primary{background:#2f9e6e;border-color:#2f9e6e;color:#fff}
+html[data-theme] body #studioErrorFix label{display:flex!important;align-items:center;margin:8px 0;color:var(--text);font-size:14px;font-weight:400}
+html[data-theme] body #studioErrorFix label span{margin:0}
+html[data-theme] body #studioErrorPopup[data-fixed]{border-inline-start-color:#2f9e6e}
+html[data-theme] body #studioErrorPopup[data-fixed] strong{color:#2f9e6e}
 </style>
-<div id="studioErrorPopup" hidden>
+<div id="studioErrorPopup" popover="manual" hidden>
  <button type="button" aria-label="Dismiss error">Close ×</button>
- <div role="alert"><strong>Error</strong><div id="studioErrorMessage"></div></div>
+ <div role="alert"><strong id="studioErrorTitle">Error</strong><div id="studioErrorMessage"></div></div>
+ <div id="studioErrorFix" hidden></div>
 </div>
-<script>
-(()=>{
-    const status=document.getElementById('status');
-    const popup=document.getElementById('studioErrorPopup');
-    const message=document.getElementById('studioErrorMessage');
-    const dismiss=()=>{popup.hidden=true};
-    popup.querySelector('button').onmousedown=event=>event.preventDefault();
-    popup.querySelector('button').onclick=dismiss;
-    document.addEventListener('keydown',event=>{
-        if(event.key==='Escape'&&!document.querySelector('dialog[open]')) dismiss();
-    });
-    // Generation and other tools write directly to the shared status element.
-    function update(){
-        const match=status.textContent.trim().match(/^(?:Error|.+? error):\s*([\s\S]+)/i);
-        if(!match||document.getElementById('wsErrorPopups')?.value==='off'){dismiss();return}
-        popup.hidden=false;
-        message.textContent=match[1];
-    }
-    document.addEventListener('studio-error-preference',update);
-    new MutationObserver(update).observe(status,{childList:true,subtree:true,characterData:true});
-    update();
-})();
-</script>

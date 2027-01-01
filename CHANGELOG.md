@@ -1,5 +1,10 @@
 # Changelog
 
+## v15.70.0 — Errors that mend themselves
+
+- Errors that mend themselves: when something does not fit, a window says what is wrong, names the fix and asks. Yes makes the change and calculates again, No leaves everything as it is, Undo takes the fix back.
+- Fixes for the model are tried with the checks of a calculation before they are offered. In the tool windows the old values return when a fix does not hold.
+
 ## v15.69.0 — Say what to do, and S velocity from the rock
 
 - Say what to do: Find a tool (Ctrl K) takes a request in plain English, shows the steps, runs them on your word and can undo them all. It works offline and names the words it does not know.
