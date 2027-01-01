@@ -86,10 +86,18 @@ window.studioResults={
  changed(id){for(const b of mainButtons)b.disabled=resultOf(b.dataset.toMain)?.state()==='none';resultChanged(id)},
  // Called by a window at the end of a run.
  deliver(id,always){this.changed(id);try{studioStore.result(id,resultOf(id)?.panels())}catch{}const box=by(resultOf(id)?.dialog);if(!box||!box.open&&!always||!toMain())return false;if(box.open)box.close();showResult(id);return true},
- send(name,panels){const r=panels?.length&&keepPanels(name,panels);if(r){for(const d of document.querySelectorAll('dialog[open]'))d.close();showResult(r.id)}},
+ send(name,panels,stored){if(stored)for(let i=keptResults.length-1;i>=0;i--)if(keptResults[i].stored)keptResults.splice(i,1);const r=panels?.length&&keepPanels(name,panels);if(r){if(stored)r.stored=stored;for(const d of document.querySelectorAll('dialog[open]'))d.close();showResult(r.id)}},
  live:id=>resultOn===id,show:showResult,freeze:frozenPanel,all:()=>resultsReady().map(r=>({name:r.name,panels:()=>r.panels()||[]})),keep:keepResult,remove:removeResult,get shown(){return resultOn},get list(){return resultsReady().map(r=>({id:r.id,name:r.name,state:resultState(r)}))},get panels(){return resultOn?resultOf(resultOn).panels():null}
 };
-const resultTree=()=>{const list=resultsReady();return list.length?[{name:'Results',icon:'compare',run:()=>showResult(resultOn?null:list[0].id),info:String(list.length),kids:[{name:'Model seismic',icon:'seismic',run:()=>showResult(null),info:resultOn?'':'shown'},...list.map(r=>({name:r.name,icon:r.icon||'seismic',run:()=>showResult(r.id),info:resultOn===r.id?'shown':resultState(r)==='old'?'older':'',remove:r.kept?()=>removeResult(r.id):null}))]}]:[]};
+// Everything that was ever made, in folders. A click shows it in the seismic panel, a tick puts it into the 3D view.
+const savedTree=()=>{
+ const T=window.studioStore;if(!T)return [];const most=40,bad=e=>{by('status').textContent=e.message},on=resultOf(resultOn)?.stored;
+ return [{name:'Saved data',icon:'open',info:String(T.list.length||''),hint:T.disk?'Kept on the disk of this computer. Click a name to see it here, tick it for the 3D view':'Kept until this page closes',run(){},kids:Object.entries(T.FOLDERS).map(([k,name])=>{
+  const all=T.list.filter(i=>i.folder===k).reverse();return {name,icon:'open',info:String(all.length||''),run:null,kids:[...all.slice(0,most).map(it=>({name:it.name.endsWith(', '+it.earth)?it.name.slice(0,-2-it.earth.length):it.name,path:it.id,info:on===it.id?'shown':'',hint:it.name+'. '+new Date(it.at).toLocaleString()+'. Click to see it here, tick it for the 3D view',check:{on:()=>!!it.show,set:()=>{it.show=!it.show;document.dispatchEvent(new Event('studio-store'));if(it.show&&!['trio','space','quad'].includes(root.dataset.layout))studioSpace.open('space')}},run:()=>T.open(it).catch(bad),remove:()=>{if(confirm('Delete “'+it.name+'” from the saved data? This cannot be undone.'))T.remove([it])}})),...(all.length>most?[{name:all.length-most+' older, in the 3D view',icon:'cube',run:()=>studioSpace.open('space')}]:[])]};
+ })}];
+};
+document.addEventListener('studio-store',()=>{clearTimeout(savedTree.timer);savedTree.timer=setTimeout(grow,80)});
+const resultTree=()=>{const list=resultsReady().filter(r=>!r.stored);return list.length?[{name:'Results',icon:'compare',run:()=>showResult(resultOn?null:list[0].id),info:String(list.length),kids:[{name:'Model seismic',icon:'seismic',run:()=>showResult(null),info:resultOn?'':'shown'},...list.map(r=>({name:r.name,icon:r.icon||'seismic',run:()=>showResult(r.id),info:resultOn===r.id?'shown':resultState(r)==='old'?'older':'',remove:r.kept?()=>removeResult(r.id):null}))]}]:[]};
 // New seismic of the model takes the panel back. The results stay in the tree.
 document.addEventListener('seismodel-generated',()=>{if(resultOn==='reservoir'&&by('rvFollow').checked){}else if(resultOn&&!resultOf(resultOn)?.kept&&resultOf(resultOn)?.state()!=='current')showResult(null);else resultChanged();setTimeout(grow,120)});
 /* The windows. Each one tells its state, its choices and the panels on view. */

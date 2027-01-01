@@ -1,4 +1,4 @@
-# SeisModel Studio 15.71.0
+# SeisModel Studio 15.72.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -286,7 +286,9 @@ Every card shows the wavefronts, the source in the literature, and how the equat
 
 ### Kept data, on disk
 
-Every model and every run is kept by itself, as files on the disk of your computer and not in memory. The list stands in the 3D view under **Objects → Kept data**, in folders: earths, seismic of the model, shots, 3D shots, prestack line, reservoir and field survey.
+Every model and every run is kept by itself, as files on the disk of your computer and not in memory. The list stands in two places: in the **Project** tree on the left of the main window under **Saved data**, and in the 3D view under **Objects → Kept data**. Both have the same folders: earths, seismic of the model, shots, 3D shots, equation shots, prestack line, processed seismic, inversion, reservoir and field survey.
+
+- In the Project tree a click on a name shows it in the seismic panel. A tick puts it into the 3D view, and **×** deletes it after a question.
 
 - Tick any number of them. Each one stands in the 3D view as a section, one behind the other. **Spread** sets the distance, and at zero they stand in place. A 3D volume has a slider for its line.
 - **View** opens one flat in the seismic panel, **×** deletes it, and **Delete all** empties a folder. Both ask first.
@@ -330,9 +332,19 @@ It knows the ready earths, water depth, length, frequency, noise, the method, an
 3. **What to find** lists the properties these equations hold.
 4. **Run** goes from the lowest band to the highest. The start is your earth without its detail.
 
+**Waves** and **Rock** choose the search in two steps: acoustic or elastic, and isotropic, VTI (flat shale) or TTI (shale tilted with the beds). Those equations read epsilon, delta and dip from your earth. When it has none, **Anisotropy of the earth** gives it a typical shale for this study only: epsilon 0.2 and delta 0.1, in every second layer, by rock in a detailed earth, or in the velocities of shale in another grid.
+
+**What to find** takes one, two or three properties together. **Everything else** says whether the other properties are known exactly or only smoothed like the start, which is nearer to real work.
+
+**Records** shows one shot three times on one scale: observed, modelled and the difference, with the part that stays unexplained. Observed shots are simulated in your true earth, no field data is read. **Modelled with** takes the start or the rock now, and **In turns** puts strips of both side by side, so that broken events show a wrong velocity. Click a receiver to lay its two traces over each other, with the time shift between them. **Save the records** makes one picture for a paper. When the two physics differ, the modelled shot includes the wavelet that was fitted. The start is that of the last band.
+
+**Details** lists the engine, the grid, the wavelet and the way of the search.
+
 **Rock** shows the true, the first and the recovered rock, **Fit** what the records and the rock still miss. Choose equations that record the same quantity, such as *Acoustic, changing density* and *Elastic, pressure record*. The records can fit better while the rock becomes worse. The app says so.
 
-**Compare** searches the same records with every physics that is ticked under *Compare physics*, and lists how wrong the velocity is and how much of the records stays unexplained. All searches look for the P velocity, start from the same smooth rock on the same grid and fit a wavelet for every shot. The other properties are given exactly, which helps the richer physics. Tick several under *In these earths* to repeat the comparison in ready-made earths, each cut from the middle of its line. Your own model stays as it is. S velocities below *Slowest S velocity* are raised to it, because very slow S waves need a very fine grid. This makes the elastic effects weaker, so say so when you use the numbers.
+**Compare parameters** keeps the physics and searches first for the P velocity alone, then together with density, S velocity or anisotropy. Everything that is not searched stays smoothed, so you see how much of its error leaks into the P velocity.
+
+**Compare physics** searches the same records with every physics that is ticked under *Compare physics*, and lists how wrong the velocity is and how much of the records stays unexplained. All searches look for the P velocity, start from the same smooth rock on the same grid and fit a wavelet for every shot. The other properties are given exactly, which helps the richer physics. Tick several under *In these earths* to repeat the comparison in ready-made earths, each cut from the middle of its line. Your own model stays as it is. S velocities below *Slowest S velocity* are raised to it, because very slow S waves need a very fine grid. This makes the elastic effects weaker, so say so when you use the numbers.
 
 **Save the numbers** writes the table, and the project report can hold it with the pictures.
 
@@ -366,6 +378,8 @@ Limits: 2D, up to nine waves and memories, and four million cells. A zero wave a
 - **Where it starts**: the true velocity smoothed, a velocity that grows with depth, or the mean of every depth. Make it too fast or too slow on purpose.
 - **Records**: the number of shots, the largest offset, the lowest and the highest band, and noise. Without low frequencies the search can follow the wrong wiggle. The window counts how many arrivals start about half a cycle away or more.
 - **What is still wrong**, **Fit and error** and **Records** show where the velocity stays wrong, how the misfit falls, and what the records still hold.
+- **Records** also compares observed, modelled and difference of the middle shot. **Details** lists the engine and the grid.
+- This inversion is acoustic and isotropic with constant density. **Anisotropic or elastic** opens the other one, for VTI, TTI, elastic waves and several properties at once.
 - **Images** shoots the earth again at a higher frequency and migrates the shots with the starting, the recovered and the true velocity. It says how much each image agrees with that of the true velocity.
 - **Movie** plays the steps one after another, to save as a video or a GIF.
 - **Take the result as my earth** opens the recovered velocity as a grid, for images or shots.

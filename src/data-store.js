@@ -2,7 +2,7 @@
    and read in parts when it is shown, so that the list may be much larger than the memory. */
 const studioStore=window.studioStore=(()=>{
 'use strict';
-const ROOM='seismodel-data',FOLDERS={velocity:'Earths, P velocity',seismic:'Seismic of the model',shots:'Shots',shots3:'3D shots',image:'Prestack line',reservoir:'Reservoir, 4D',field:'Field survey'};
+const ROOM='seismodel-data',FOLDERS={velocity:'Earths, P velocity',seismic:'Seismic of the model',shots:'Shots',shots3:'3D shots',equation:'Equation shots',image:'Prestack line',processed:'Processed seismic',inversion:'Inversion',reservoir:'Reservoir, 4D',field:'Field survey'};
 const list=[],rest=ms=>new Promise(r=>setTimeout(r,ms||0)),changed=()=>document.dispatchEvent(new Event('studio-store'));let dir=null,disk=false,auto=true,full=false,last='',timer=0,work=Promise.resolve(),seq=0,limit=3e8;
 try{auto=localStorage.getItem('seismodel.store')!=='off'}catch{}
 const ready=(async()=>{
@@ -49,9 +49,13 @@ function result(id,panels){
   const own=(p.title||what).replace(/\s+/g,' ').trim(),depth=/\bm\b|depth/i.test(p.ylabel||'')&&!/\bm?s\b|time/i.test(p.ylabel||'');if(seen.has(own))continue;seen.add(own);add({folder,name:own.slice(0,70)+', '+title(c),earth:title(c),n:p.w,rows:p.h,lines:1,x,y:[0,0],z,unit:depth?'m':'ms',line:true,loose:!fits},a).catch(()=>{});
  }
 }
+// Anything else that a window makes: one section of n columns with rows numbers each. rock: a velocity in m/s. Places are in m, or ms.
+function keep(folder,name,{n,rows,x,z,unit='m',rock=false,plain=false},data){if(!auto||!D||!(n>1)||!(rows>1))return;const c=D.c;add({folder,name:String(name).slice(0,90)+', '+title(c),earth:title(c),n,rows,lines:1,x,y:[0,0],z,unit,line:true,...(rock?{rock:true}:{}),...(plain?{plain:true}:{})},Float32Array.from(data)).catch(()=>{})}
+// Seismic after the processing workflow, on the same traces as the model.
+function processed(d){if(!auto||!d?.c||!d.arr)return;const c=d.c,n=c.nx*c.ny*c.ns;if(d.arr.length<n)return;add({folder:'processed',name:'Processed, '+title(c),earth:title(c),n:c.nx,rows:c.ns,lines:c.ny,x:[0,(c.nx-1)*c.dx],y:[0,(c.ny-1)*c.dy],z:[0,(c.ns-1)*verticalStep(c)],unit:c.domain==='Time'?'ms':'m',line:c.ny<2},d.arr.slice(0,n)).catch(()=>{})}
 document.addEventListener('seismodel-generated',()=>{clearTimeout(timer);timer=setTimeout(()=>model().catch(()=>{}),3000)});
 // A stored section as a panel, for the seismic window.
-async function panel(it){const a=await section(it,Math.round(it.place*(it.lines-1))),{n,rows,x,z}=it;return {title:it.name,w:n,h:rows,get:(i,j)=>a[i*rows+j],x:i=>x[0]+i*(x[1]-x[0])/(n-1),y:j=>z[0]+j*(z[1]-z[0])/(rows-1),xlabel:'Distance (m)',ylabel:it.unit==='ms'?'Time (ms)':'Depth (m)',lo:it.rock?it.lo:-it.peak,hi:it.rock?it.hi:it.peak}}
-const open=async it=>studioResults.send(it.name,[await panel(it)]);
-return {add,remove,section,open,panel,result,save:()=>{last='';return model()},list,FOLDERS,ready,used,get disk(){return disk},get full(){return full},get limit(){return limit},get auto(){return auto},set auto(v){auto=v;try{localStorage.setItem('seismodel.store',v?'on':'off')}catch{}if(v)model().catch(()=>{})}};
+async function panel(it){const a=await section(it,Math.round(it.place*(it.lines-1))),{n,rows,x,z}=it;return {title:it.name,w:n,h:rows,get:(i,j)=>a[i*rows+j],x:i=>x[0]+i*(x[1]-x[0])/(n-1),y:j=>z[0]+j*(z[1]-z[0])/(rows-1),xlabel:'Distance (m)',ylabel:it.unit==='ms'?'Time (ms)':'Depth (m)',lo:it.rock||it.plain?it.lo:-it.peak,hi:it.rock||it.plain?it.hi:it.peak,...(it.rock||it.plain?{color:t=>[...velocityColor(1500+4000*Math.max(0,Math.min(1,t)))].slice(0,3)}:{})}}
+const open=async it=>studioResults.send(it.name,[await panel(it)],it.id);
+return {add,keep,processed,remove,section,open,panel,result,save:()=>{last='';return model()},list,FOLDERS,ready,used,get disk(){return disk},get full(){return full},get limit(){return limit},get auto(){return auto},set auto(v){auto=v;try{localStorage.setItem('seismodel.store',v?'on':'off')}catch{}if(v)model().catch(()=>{})}};
 })();

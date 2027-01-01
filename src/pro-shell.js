@@ -99,7 +99,7 @@ const explorer=make('div',{id:'proExplorer'}),tree=make('div',{id:'proTree',tabI
 explorer.append(make('div',{className:'pro-pane-head'},make('strong',{textContent:'Project'})),tree);by('wsStage').prepend(explorer);
 const grip=make('div',{className:'pro-grip'});explorer.append(grip);
 grip.onpointerdown=e=>{grip.setPointerCapture(e.pointerId);grip.onpointermove=m=>{explorer.style.width=Math.max(170,Math.min(420,m.clientX))+'px'}};grip.onlostpointercapture=()=>{grip.onpointermove=null;redraw()};
-const closed=new Set(['/Earth/Layers']),list=make('div',{id:'proLayers'});list.setAttribute('role','group');
+const closed=new Set(['/Earth/Layers',...Object.values(window.studioStore?.FOLDERS||{}).map(n=>'/Saved data/'+n)]),list=make('div',{id:'proLayers'});list.setAttribute('role','group');
 const flag=id=>({on:()=>by(id).checked,set:()=>by(id).click()});
 // A detailed earth lists its rocks with their share, and its horizons once the 3D view has them.
 const shares=new WeakMap();
@@ -123,6 +123,7 @@ function branch(){
   {name:'Noise',icon:'trace',run:goTo('noise'),info:noises.length?noises.length+' on':'none',kids:[{name:'In the shots',icon:'wiggle',info:window.studioPrestackLine?.noisy||window.studioWaveLab?.noisy?'on':'',run:()=>studioNoiseLab.open()},...noises.map(([id,name])=>({name,icon:'trace',info:amount(id)+'%',run:()=>{goTo('noise')();by(id).scrollIntoView({block:'center'});by(id).focus()}}))]},
   {name:'Image',icon:'mig',run:goTo('image'),kids:[{name:'Processing workflow',icon:'flow',run:page(6)},{name:'Transform lab',icon:'display',run:lab()}]},
   ...(window.studioResults?resultTree():[]),
+  ...(window.studioResults?savedTree():[]),
   {name:'Wells',icon:'well',run:()=>studioWells.open(),info:String(window.studioWells?.list.length||''),kids:(window.studioWells?.list||[]).map(w=>({name:w.name,check:{on:()=>w.show,set:()=>studioWells.toggle(w.id)}}))},
   {name:'Real data',icon:'seismic',run:()=>studioSections.open(),info:String(real.length||''),kids:real},
   {name:'Interpretation',icon:'pick',run:page(9)}];
@@ -130,13 +131,13 @@ function branch(){
 function grow(){
  const at=document.activeElement?.closest?.('#proTree [role=treeitem]')?.dataset.path;tree.replaceChildren();
  const place=(nodes,level,path)=>{for(const n of nodes){
-  const key=path+'/'+n.name,nest=n.list||n.kids?.length,row=make('div',{tabIndex:-1});row.dataset.path=key;row.style.setProperty('--level',level);row.setAttribute('role','treeitem');row.setAttribute('aria-level',level+1);
+  const key=path+'/'+(n.path||n.name),nest=n.list||n.kids?.length,row=make('div',{tabIndex:-1});row.dataset.path=key;row.style.setProperty('--level',level);row.setAttribute('role','treeitem');row.setAttribute('aria-level',level+1);
   if(nest)row.setAttribute('aria-expanded',String(!closed.has(key)));
   const twist=make('b',{textContent:nest?(closed.has(key)?'▸':'▾'):''});row.append(twist);
   if(n.check){const box=make('input',{type:'checkbox',checked:n.check.on(),tabIndex:-1});box.setAttribute('aria-label',n.name);row.append(box);box.onclick=e=>{e.stopPropagation();n.check.set();setTimeout(grow,60)};row.onclick=()=>n.run?n.run():box.click()}
   if(n.color){const v=n.color.match(/\d+/g);if(root.dataset.theme==='dark'&&v[0]*1+v[1]*1+v[2]*1<150)n.color='rgb('+v.map(q=>q*1+95)+')';if(!n.check)row.append(make('u'));const i=make('i');i.style.background=n.color;row.append(i)}
   if(n.hint)row.title=n.hint;
-  if(!n.check){if(!n.color)row.insertAdjacentHTML('beforeend',icon(n.icon));row.onclick=()=>n.run()}
+  if(!n.check){if(!n.color)row.insertAdjacentHTML('beforeend',icon(n.icon));row.onclick=()=>n.run?n.run():row.flip?.()}
   row.append(make('span',{textContent:n.name}));if(n.info)row.append(make('em',{textContent:n.info}));if(n.remove){const x=make('button',{type:'button',textContent:'×',title:'Remove '+n.name,tabIndex:-1,className:'mr-remove',onclick:e=>{e.stopPropagation();n.remove()}});x.setAttribute('aria-label','Remove '+n.name);row.append(x)}
   const flip=()=>{closed.has(key)?closed.delete(key):closed.add(key);grow()};row.flip=nest?flip:null;twist.onclick=e=>{if(nest){e.stopPropagation();flip()}};row.ondblclick=()=>nest&&flip();
   tree.append(row);if(at===key)row.focus({preventScroll:true});

@@ -51,10 +51,10 @@ if(only==='speeds'){
  const slip=(dn,dt)=>{const S=inverse(iso);S[0][0]+=dn/(1-dn)/m;S[4][4]+=dt/(1-dt)/mu;S[5][5]+=dt/(1-dt)/mu;return inverse(S)};
  const angles=[0,.3,.7,1.1,1.5,-.4,-1.2],check=(id,f,limit=2e-3,r=rock)=>{const c=compile(id).meaning;let e=0;for(const a of angles){const x=q.speeds(c,r,a);assert(!x.grows,id);const w=f(a);assert(x.list.length>=w.length,id+' has '+x.list);w.forEach((v,i)=>{e=max(e,abs(x.list[i]/v-1))})}report(id,e,limit)};
  const p=(C,k=1)=>a=>exact(C,a).slice(0,k);
- check('fluidmotion',()=>[3000]);for(const id of ['vti','vtiquiet','vtizhou'])check(id,p(vti(.2,.1,0)));check('vtiearth',p(vti(.2,.08,0)));check('vtifletcher',p(vti(.2,.1,1500),2));
+ check('fluidmotion',()=>[3000]);for(const id of ['vti','vtiquiet','vtizhou'])check(id,p(vti(.2,.1,0)));for(const id of ['vtiearth','vtidense'])check(id,p(vti(.2,.08,0)));check('vtifletcher',p(vti(.2,.1,1500),2));
  // Beds that deepen along x: their normal leans towards smaller x.
- {const lean=t=>[[cos(t),0,-sin(t)],[0,1,0],[sin(t),0,cos(t)]];check('ttidip',p(turn(vti(.2,.1,0),lean(.35))));check('tti',p(turn(vti(.2,.1,0),lean(-.5))));check('etti',p(turn(vti(.2,.1),lean(-.4)),2))}
- for(const id of ['elastic','pressure','ponly','sonly','vibrator','shaker','quake','leaningquake','crack','ekelvin'])check(id,p(iso,2));check('evti',p(vti(.2,.1),2));check('fractured',p(slip(.2,.15),2));check('stiffness',p(make(1.3*m,0,.45*m,m,0,m,.25*m,.25*m,m),2));check('shvti',a=>exact(vti(0,0,rock.vs,.2),a,[1]));
+ {const lean=t=>[[cos(t),0,-sin(t)],[0,1,0],[sin(t),0,cos(t)]];check('ttidip',p(turn(vti(.2,.1,0),lean(.35))));check('ttidense',p(turn(vti(.2,.08,0),lean(.35))));check('ettiearth',p(turn(vti(.2,.08),lean(.35)),2));check('tti',p(turn(vti(.2,.1,0),lean(-.5))));check('etti',p(turn(vti(.2,.1),lean(-.4)),2))}
+ for(const id of ['elastic','pressure','ponly','sonly','vibrator','shaker','quake','leaningquake','crack','ekelvin'])check(id,p(iso,2));check('evti',p(vti(.2,.1),2));check('evtiearth',p(vti(.2,.08),2));check('fractured',p(slip(.2,.15),2));check('stiffness',p(make(1.3*m,0,.45*m,m,0,m,.25*m,.25*m,m),2));check('shvti',a=>exact(vti(0,0,rock.vs,.2),a,[1]));
  {const t=.6,R=[[cos(t),-sin(t),0],[sin(t),cos(t),0],[0,0,1]];check('splitting',a=>exact(turn(slip(.15,.25),R),a,[0,1,2]))}
  {// Backus’ mean of two layers, from their own stiffnesses
   const A=[m,lam,mu],B=A.map(v=>v/2),w=[.6,.4],mean=f=>w[0]*f(...A)+w[1]*f(...B),c33=1/mean(M=>1/M),r=mean((M,l)=>l/M),c11=mean((M,l,u)=>4*u*(l+u)/M)+r*r*c33,c55=1/mean((M,l,u)=>1/u);check('layers',p(make(c11,0,r*c33,c11,0,c33,c55,c55,c55),2))}

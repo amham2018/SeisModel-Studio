@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.72.0 — Inversion in detail, and saved data on the desktop
+
+- Inversion, Records: observed, modelled and difference of a shot side by side on one scale, or observed and modelled in turns. Click a receiver to lay both traces over each other and read the time shift. Save the records makes one picture for a paper.
+- Inversion with your equations: choose acoustic or elastic waves, and isotropic, VTI or TTI rock. Four new equations read epsilon, delta and dip from your earth. A model without anisotropy can take a typical shale for the study.
+- Several properties at once: P velocity with density, S velocity, epsilon and delta. Compare parameters shows what each of them adds. Everything else can be known exactly or only smoothed.
+- Details lists the engine, the grid, the wavelet and the method of each inversion.
+- Saved data: all folders now stand in the Project tree of the main window as well. Click a name to see it, tick it for the 3D view. Inversions, equation shots and processed seismic are saved too.
+
 ## v15.71.0 — Kept data on disk, in folders in the 3D view
 
 - Kept data: every model and every run is stored on the disk of your computer and listed in folders in the 3D view. Tick any number of them to see them together, one behind the other or in place.

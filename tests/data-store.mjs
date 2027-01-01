@@ -19,6 +19,8 @@ try{
  for(const d of await p.locator('.kept').all()){if(await d.getAttribute('open')===null)await d.locator('summary').click();await p.waitForTimeout(100)}
  for(let i=0;i<4;i++){await p.locator('.kept input[type=checkbox]').nth(i).check();await p.waitForTimeout(250)}
  await p.waitForFunction(()=>[...studioSpace.view.scene.items.keys()].filter(k=>k.startsWith('kept/')&&!k.endsWith('f')).length>=4);assert(await p.evaluate(()=>studioSpace.view.scene.view.behind>0));
+ // The same folders in the project tree of the main window.
+ await p.evaluate(()=>{for(const i of studioStore.list)i.show=false;document.dispatchEvent(new Event('studio-store'))});await p.waitForTimeout(300);const folder=p.locator('#proTree [data-path="/Saved data/Shots"]');await folder.click();const item=p.locator('#proTree [data-path^="/Saved data/Shots/"]').first();await item.click();await p.waitForFunction(()=>!!studioResults.shown);await item.locator('input').check();await p.waitForFunction(()=>studioStore.list.some(i=>i.show&&i.folder==='shots'));
  // Read again after a reload, flat in the seismic panel, and gone when deleted.
  await p.reload();await up();await p.evaluate(()=>studioStore.ready);assert(await p.evaluate(()=>studioStore.list.length>=4));await p.evaluate(()=>studioStore.open(studioStore.list.find(i=>i.name.startsWith('Shot'))));assert(await p.evaluate(()=>!!studioResults.shown));
  await p.evaluate(()=>studioStore.remove([...studioStore.list]));await p.evaluate(()=>{studioStore.auto=false});await p.reload();await up();await p.evaluate(()=>studioStore.ready);assert.equal(await p.evaluate(()=>studioStore.list.length),0);assert.equal(await p.evaluate(()=>studioStore.auto),false);
