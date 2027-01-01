@@ -1,5 +1,11 @@
 # Changelog
 
+## v15.90.0 — Sweeps and shots at once
+
+- **Sweeps and shots at once.** See your line as a crew records it: vibrator sweeps with harmonics and slip-sweep, or air guns that fire before the last record has ended. Then take the shots apart again and compare three images: clean, as recorded, separated.
+- A quick line of your model is there at once. The shots of the prestack line work too, and the separated ones can go back into it.
+- *Shoot and image* in Earth to decision runs behind its own window.
+
 ## v15.89.0 — Worth of the seismic
 
 - **Worth of the seismic.** *Volumes and risk* now tells what a survey is worth before the well: drill now, shoot first, or leave it. It takes the chance of the target, how often the seismic of this model is right, and your prices, and shows where the choice turns.

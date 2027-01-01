@@ -27,7 +27,7 @@ async function follow(r){
   await step('study',async()=>(await studioStudy.make(here)).run.sum);
   await step('target',async()=>{const s=studioStudy.run,p=(await studioTarget.make({...here,thin:s?Math.max(5,Math.round(s.b.thick)):undefined,angle:s?.angle})).plan;return K.fmt(p.peak,3)+' Hz, offsets to '+m(p.offset)+', traces every '+m(p.bin)+'.'});
   await step('wellplan',async()=>{const p=(await studioWellPlan.make(here)).plan;return m(p.td)+' long, '+p.pipe.length+' string'+(p.pipe.length>1?'s':'')+' of pipe, '+(n=>n?n+' danger'+(n>1?'s':''):'no dangers')(p.danger.filter(d=>d.level>1).length)+'.'});
-  if($('evShoot').checked)await step('image',async()=>{const e=await studioEarthRun.shoot({quality:'Draft',tell:f=>W.say('Shooting and imaging the line, '+Math.round(100*(typeof f==='number'?f:0))+' %'),stopped:()=>mine!==turn});if(!e)throw null;board.shot=studioEarthRun.draw(document.createElement('canvas'),e,1200,'slide')||null;return e.shots+' shots at '+e.freq+' Hz. The image agrees with the earth to '+pc(e.match)+'.'});
+  if($('evShoot').checked)await step('image',async()=>{const e=await studioEarthRun.quiet({front(){if(W.box.open)W.close();W.open()},part:f=>W.say('Shooting and imaging the line, '+Math.round(100*f)+' %'),stopped:()=>mine!==turn});if(!e)throw null;board.shot=studioEarthRun.draw(document.createElement('canvas'),e,1200,'slide')||null;return e.shots+' shots at '+e.freq+' Hz. The image agrees with the earth to '+pc(e.match)+'.'});
   verdict(r);W.say('Done. Click a card to go on with it.');
  }catch(e){if(e)W.say(e.message,true);else W.say('Stopped.')}finally{if(mine===turn&&alone)going=false;paint()}
 }

@@ -43,7 +43,7 @@ async function one(name,o,part=()=>{}){
  const id=turn,stopped=()=>id!==turn,began=performance.now();
  if(name){say('Building '+E.recipes[name].name+'…');await studioEarthLibrary.build(name,{seed:o.seed,section:'convolution'});if(!box.open)box.showModal()}
  const c=D.c,title=name?E.recipes[name].name:c.importGrid?.name||c.structure||'Present model';let q;const label=title+': ';
- q=await shoot({...o,stopped,tell,begun:()=>{if(!box.open)box.showModal()}});if(!q||stopped())return null;if(!box.open)box.showModal();
+ q=await shoot({...o,stopped,tell,begun:()=>{if(o.front)o.front();else if(!box.open)box.showModal()}});if(!q||stopped())return null;if(!o.front&&!box.open)box.showModal();
  const run=q.line,{ns,dt}=run.o,n=run.places.length,noisy=await studioNoiseLab.forLine(q,o.noise,o.seed,f=>say(label+'noise in shot '+Math.round(f*q.list.length)+' of '+q.list.length),stopped);if(!noisy||stopped())return null;
  part(.88);say(label+'imaging the noise…');largeProcessing=true;let extra;try{extra=o.noise==='None'?{data:new Float32Array(n*ns)}:await studioPrestackLine.imageOf(noisy.all,stopped)}finally{largeProcessing=false}if(!extra||stopped())return null;
  const clean=run.stacks.full.slice(),with_=clean.map((v,i)=>v+extra.data[i]),freq=run.o.freq0||run.wave?.freq||Number($('plFreq').value),target=ideal(c,run.places,ns,dt,freq),model=earth(c,run.places,c.importGrid?(c.importGrid.nz-1)*c.importGrid.dz:c.maxDepth),k=q.list.length>>1,s=q.list[k],shot=new Float32Array(s.n*ns);for(let i=0;i<s.n;i++)shot.set(s.trace(i),i*ns);
@@ -113,6 +113,8 @@ for(const i of ['erQuality','erSurface'])$(i).onchange=plan;$('erLook').onchange
 let painted=false;async function pictures(){if(painted)return;painted=true;for(const cv of $('erEarths').querySelectorAll('canvas'))if(cv.dataset.earth){await rest(6);await studioEarthLibrary.picture(cv,cv.dataset.earth)}}
 function own(){const cv=$('erEarths').querySelector('canvas'),g=cv.getContext('2d'),from=$('model')||null;g.clearRect(0,0,104,48);if(from?.getContext)try{g.drawImage(from,60,20,from.width-140,from.height-60,0,0,104,48)}catch{}}
 function open(earths){if(!box.open)box.showModal();if(earths)for(const n of $('erEarths').querySelectorAll('input'))n.checked=earths.includes(n.value);own();plan();list();pictures()}
-return {open,shoot,runs,draw,ideal,match,words};
+// The present model without this window. front(): brings the caller's window to the front. stopped(): true ends the run.
+async function quiet({front,stopped=()=>false,part=()=>{},...o}){const id=++turn,watch=setInterval(()=>{if(stopped()&&turn===id){turn++;$('plStop').click()}},150);try{return await one('',{quality:'Draft',far:4000,surface:'off',rock:'acoustic',velocity:100,noise:'None',seed:1,...o,front},part)}finally{clearInterval(watch);if($('prestackLine').open)$('prestackLine').close()}}
+return {open,shoot,quiet,runs,draw,ideal,match,words};
 })();
 window.studioEarthRun=studioEarthRun;

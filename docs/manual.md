@@ -1,4 +1,4 @@
-# SeisModel Studio 15.89.0
+# SeisModel Studio 15.90.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -131,6 +131,20 @@ Points save as CSV and the three stacks as SEG-Y. The stacks are images of flat-
 **Survey → CO₂ monitoring** shoots a baseline and up to four later surveys over the storage site. It shows the difference sections, the delay below the plume, maps of thickness and seismic change, and how thin a layer still stands out of the noise. The table gives tonnes, years, area and NRMS. The plume has a prescribed shape that grows. Its flow is not calculated.
 
 ![Baseline, later survey and difference over a CO₂ plume](v10/co2-monitoring.png)
+
+### Sweeps and shots at once
+
+**Waves › Sweeps and shots at once** shows the clean shots as a crew records them, takes them apart again, and images all three.
+
+![A clean shot, the shot as recorded with others on top, and the same shot after separation](v10/shots-at-once.png)
+
+- **Shots.** A quick line of your model is there at once: reflections with straight moveout, without multiples. If you have shot a prestack line, choose it, and the results can go back into it for imaging, AVO and noise.
+- **Vibrators** send a sweep. You set its ends, length and the strength of the second and third harmonic. The record is correlated with the sweep. The tab **Sweep** shows the pulse that remains, and what the harmonics send ahead of it.
+- **Overlap.** The next source starts after some seconds, whether the last record has ended or not. Several sources can work in turn on different stretches of the line. Random times make the other shots look like noise from shot to shot.
+- **Record the line and take it apart** looks for clean shots that, with their overlap, give the records, and keeps what is coherent from shot to shot at one offset. Signal to noise is measured against the clean shots. Without random times the separation is worse. Try the crew *Air guns, no random time*.
+- **One offset** shows why it works, and **Images** what it means for the section. SEG-Y files hold the recorded and the separated shots.
+
+A receiver that lies behind a source uses the trace with source and receiver exchanged. Other shots beyond the farthest offset are left out.
 
 ### Borehole seismic
 
