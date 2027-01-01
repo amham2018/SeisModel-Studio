@@ -1,4 +1,4 @@
-# SeisModel Studio 15.73.0
+# SeisModel Studio 15.74.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -331,11 +331,26 @@ It knows the ready earths, water depth, length, frequency, noise, the method, an
 - **Explain the data.** Right-click a section and choose **Explain this point**. You get the rock, the bed and its thickness, the nearest reflector and its strength, whether the bed is thick enough to be seen, and whether an echo of the sea bed arrives at the same time. *What about 2000 m?* then goes on from there.
 - **Review.** *Review my model* lists what keeps the model from looking like a real survey: thin beds, trace distance, missing noise, multiples, ghosts, diffractions and absorption. Each remedy is a button, and **Do all** takes every one.
 - **Answer questions.** Words of the trade are explained with the numbers of your own model. Other answers are passages of this manual, with their place. When the manual does not hold an answer, it says so.
+- **Explain a window.** The **?** in the title of a window tells what it is for.
 - **What next?** looks at what is already there and offers the next steps. *Yes* takes the first one.
 
 The rock name at a point is a guess from velocity and density.
 
 **Language model** connects a language model of your own, such as one that runs in Ollama or LM Studio on your computer. Choose *My own, by address*, then **Connect**. It then answers freely, with the numbers of your model and the fitting pages of the manual in hand. What it wants to do is translated by the same rules as above, shown as steps, and runs only when you press the button. It can be wrong, so check what matters. Ollama accepts the page only when OLLAMA_ORIGINS names its address; the panel shows the right value when the connection fails. With an address on another computer, your questions and a summary of the model are sent there, and the panel says so. Seismic data are never sent, and a key is forgotten when the page closes.
+
+### Automate
+
+**Results → Automate** runs the same steps many times and puts the answers side by side.
+
+- Write one step in each line, as you would say it to the assistant: *Build salt*, *Peak frequency 20 Hz*, *Shoot at 4 km with elastic waves at 5 Hz*. Any other setting is its name, an equals sign and its value: *Absorption Q (0 = off) = 80*.
+- Values in braces repeat the script: *{10, 20, 40} Hz*, *{10 to 50 by 10} Hz*, *Build {salt, delta, rift}*. Two braces make every combination, up to 60 runs. The line under the script counts them, or says what it does not understand.
+- **Record what I change** closes the window. Change settings in the main window, open Automate again, and the changes are steps.
+- **Pictures** shows the seismic, the earth or the shot record of every run, at the same strength. **Show large** puts one into the main window. **Bring this model back** makes its settings the open model.
+- **Chart** and **Table** compare reflections per trace, mean strength, main frequency, the difference from the first run (NRMS) and the time. **Save table** writes a CSV file. Reports get the pictures and the table.
+
+Your own model comes back when the runs end. Six scripts are ready to start with, and your own are kept on this computer. In a depth section the main frequency is given as the length of a cycle in metres. Noise counts as reflections too, so compare that number only at the same noise. An earth from your own file cannot be exchanged by a script, but its settings can.
+
+The assistant starts it as well: *Try 10, 20 and 40 Hz*.
 
 ### Inversion with your equations
 

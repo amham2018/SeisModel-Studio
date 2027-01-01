@@ -93,12 +93,12 @@ function next(){
  const c=known(),r=window.studioResults?.list||[],shots=r.filter(q=>['wave','waves3','prestack','field'].includes(q.id)),list=[],fit=Math.max(4,Math.min(10,Math.round(hz()/3)||6)),mid=Math.round(wide(c)/200)/10;
  if(!shots.length)list.push({label:'Shoot in the middle, elastic',ask:'Shoot at '+mid+' km with elastic waves at '+fit+' Hz'});else if(shots.some(q=>q.state==='old'))list.push({label:'Shoot again',ask:'Shoot at '+mid+' km at '+fit+' Hz'});
  if(shots.length)list.push(tool('Prestack line, 3D'),tool('Full-waveform inversion'));
- list.push({label:'Review my model',ask:'Review my model'},tool('Find the oil'),tool('Training data'),tool('Report'));
- return say(shots.length?'The earth and its shots are ready. You can turn the shots into an image, search for the velocity from them, or hand over the results.':'The earth and its seismic are ready. The usual next step is a shot, so that you see the waves and a real record.',offers(list.slice(0,5)));
+ list.push({label:'Try 10, 20 and 40 Hz',ask:'Try 10, 20 and 40 Hz'},{label:'Review my model',ask:'Review my model'},tool('Find the oil'),tool('Training data'),tool('Report'));
+ return say(shots.length?'The earth and its shots are ready. You can turn the shots into an image, search for the velocity from them, or hand over the results.':'The earth and its seismic are ready. The usual next step is a shot, so that you see the waves and a real record.',offers(list.slice(0,6)));
 }
-function thisWindow(){const w=window.studioWindows?.front;if(!w)return explain();const name=studioWindows.nameOf(w),a=fromManual(name,.5);return a?say(a):say('This window is **'+name+'**. The manual has no part with that name.')}
+function thisWindow(w=window.studioWindows?.front){if(!w)return explain();const name=studioWindows.nameOf(w),p=manual().named(name);if(p.length)return say(make('b',{className:'asTitle',textContent:name}),...p.slice(0,2).flatMap(q=>rich(q.text)),p.length>2?make('p',{className:'asFrom',textContent:'The manual has more on this. Ask for a part of it by name.'}):null,offers(tools(p[0].text)));const a=fromManual(name,.5);return a?say(a):say('This window is **'+name+'**. The manual has no part with that name.')}
 const able=()=>say('I do three things, without the internet:',make('ul',{},make('li',{},...inline('**Do the work.** Build earths, set frequency and noise, shoot, compare, invert, export, open any tool.')),make('li',{},...inline('**Explain your data.** Right-click a section and choose *Explain this point*, or ask for a review.')),make('li',{},...inline('**Answer questions** from the manual.'))),offers(starters()));
-const starters=()=>[{label:'Explain this model',ask:'Explain this model'},{label:'Review my model',ask:'Review my model'},{label:'Salt model, 20 Hz, 10 % noise',ask:'Salt model in 200 m of water, 20 Hz and 10 % noise'},{label:'What next?',ask:'What next?'}];
+const starters=()=>[window.studioWindows?.front&&{label:'Explain this window',ask:'Explain this window'},{label:'Explain this model',ask:'Explain this model'},{label:'Review my model',ask:'Review my model'},{label:'Salt model, 20 Hz, 10 % noise',ask:'Salt model in 200 m of water, 20 Hz and 10 % noise'},{label:'What next?',ask:'What next?'}];
 // A number of the open model that belongs to a question of the theory.
 function live(text){
  const t=M.plain(text),f=D&&!busy&&!liveDirty?facts():null;if(!f||!f.f)return null;const b=f.solid[Math.floor(f.solid.length/2)];if(!b)return null;
@@ -163,6 +163,9 @@ async function ask(text){
  try{
   const kind=M.intent(text);if(kind==='yes'){const o=offer;offer=null;return o?await take(o):say('What shall I do?',offers(starters()))}
   const t=M.plain(text),at=text.match(/^(?:and|what about|how about)\b.*?(\d+(?:\.\d+)?) ?(km|m)\b/i);if(at&&place){const v=at[1]*(at[2]==='km'?1000:1);return at[2]==='km'||/along|line/.test(t)?point(v,place.z):point(place.x,v)}
+  // Several values are a script. "Try 10, 20 and 40 Hz" means the same as braces.
+  const several=/\{[^{}]+\}/.test(text)?text:/^(try|repeat|sweep|vary|run)\b/i.test(text)?text.replace(/^(try|repeat( with)?|sweep|vary|run)\s+/i,'').replace(/(\d+(?:\.\d+)?)((?:\s*,\s*\d+(?:\.\d+)?)*)\s*,?\s*(?:and|or)\s+(\d+(?:\.\d+)?)/,(_,a,b,c)=>'{'+a+b+', '+c+'}'):'';
+  if(/\{/.test(several)){studioAutomate.use(several,true);return say('I put this into **Automate** and started it. Every value gets its own run, and the pictures come side by side.')}
   const p=studioAsk.plan(text),sure=p.steps.length&&!p.unknown.length&&!p.problems.length;
   if(sure&&p.steps.length===1&&p.steps[0].do==='ask')return point(p.steps[0].x,p.steps[0].z);
   if(['explain','review','next','window','hello','able'].includes(kind)&&!local())return answer(text);
@@ -185,5 +188,5 @@ function show(on=pane.hidden){pane.hidden=!on;button.setAttribute('aria-expanded
 button.onclick=()=>show();shut.onclick=()=>show(false);clear.onclick=()=>{if(studioAsk.busy||asking)return;log.replaceChildren();talk=[];offer=place=null;able()};gear.onclick=()=>{setup.hidden=!setup.hidden;gear.setAttribute('aria-expanded',String(!setup.hidden));if(!setup.hidden)paintSetup()};
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='j'){e.preventDefault();show()}});
 (document.querySelector('.dk-steps')||document.querySelector('.topbar'))?.append(button);
-return {button,ask,show,pane,point(x,z,y){show(true);heard('Explain this point');try{point(x,z,y)}catch(e){say(e.message)}},get log(){return log.textContent},get offer(){return offer}};
+return {button,ask,show,pane,window(w){show(true);heard('What is this window for?');thisWindow(w)},point(x,z,y){show(true);heard('Explain this point');try{point(x,z,y)}catch(e){say(e.message)}},get log(){return log.textContent},get offer(){return offer}};
 })();

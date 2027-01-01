@@ -1,5 +1,13 @@
 # Changelog
 
+## v15.74.0 — Automate
+
+- **Automate** (Results): write the steps in plain English, put several values in braces, and every combination runs by itself. Pictures, a chart and a table stand side by side, and go into the report
+- Six ready scripts, from frequency against noise to one survey over four earths. Your own are kept, and **Record what I change** writes them for you
+- Any run can become the open model. Otherwise your own model comes back at the end
+- The assistant starts it: *Try 10, 20 and 40 Hz*
+- A **?** in the title of every window tells what the window is for
+
 ## v15.73.0 — The assistant
 
 - **Assistant** (Ctrl J): a conversation beside the model. It builds earths, sets and shoots, explains what is open, and answers from the manual. It works without the internet

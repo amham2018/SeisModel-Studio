@@ -20,7 +20,7 @@ function show(value,found){
 // Enter runs a plan that was understood completely. A search result goes first when the words are only a name.
 function enter(found){if(!plan?.clear||box.hidden||found&&plan.steps.every(s=>s.do==='open'))return false;const s=plan.steps;setTimeout(()=>run(s));return true}
 /* The steps */
-const change=(id,v)=>{const n=$(id);if(!n)throw Error('This setting is not here.');if(n.disabled)throw Error((n.closest('label')?.textContent.trim()||id)+' cannot be changed now.');n.value=v;if(n.localName==='select'&&n.value!==String(v))throw Error('This choice is not there.');for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))};
+const change=(id,v)=>{const n=$(id);if(!n)throw Error('This setting is not here.');if(n.disabled)throw Error((n.closest('label')?.textContent.trim()||id)+' cannot be changed now.');if(n.type==='checkbox')n.checked=!!v;else n.value=v;if(n.localName==='select'&&n.value!==String(v))throw Error('This choice is not there.');for(const t of ['input','change'])n.dispatchEvent(new Event(t,{bubbles:true}))};
 async function until(ok,id,minutes=60){const end=performance.now()+minutes*6e4;while(!ok()){if(id!==running)throw null;if(performance.now()>end)throw Error('This took too long.');await rest(60)}if(id!==running)throw null}
 async function settle(id){await rest(120);if(liveDirty&&!busy&&!$('liveUpdate').checked)$('run').click();let quiet=0;await until(()=>{if(/^Error/.test($('status').textContent)&&!busy)throw Error($('status').textContent.replace(/^Error:? ?/,''));quiet=D&&!busy&&!liveDirty?quiet+1:0;return quiet>2},id)}
 const inspired=()=>{if(!$('chooseInspired').disabled&&$('chooseInspired').getAttribute('aria-pressed')==='false')$('chooseInspired').click()};
@@ -52,17 +52,23 @@ const act={
  async stiff(s,id){await act.tick(s);if(s.beds)change('tnBeds',s.beds.join(', '));return act.search(s,id,'tnStiff')},
  async invert(s,id){studioTurn.open();await rest(200);change('tnFind',s.physics);change('tnMake',s.make||'same');change('tnWhat','vp');return act.search(s,id,'tnRun')}
 };
+// Steps without a panel, for the script window. Settings that follow each other are calculated once.
+async function perform(steps){
+ if(panel.dataset.busy)throw Error('Something is still running.');const id=++running;panel.dataset.busy='1';
+ try{sharper(steps);for(let i=0;i<steps.length;i++){const s=steps[i];if(s.do!=='set'){await act[s.do](s,id);continue}let any=false;for(;steps[i]?.do==='set';i++){const q=steps[i],n=$(q.id);if(['lx','dim'].includes(q.id)&&researchGrid)throw Error('This earth is a finished grid. Its size cannot be changed here.');if((n?.type==='checkbox'?n.checked:n?.value)===(n?.type==='checkbox'?!!q.value:String(q.value)))continue;change(q.id,q.value);any=true}i--;if(any||!D||liveDirty)await settle(id)}}
+ finally{delete panel.dataset.busy}
+}
+// A sharper wavelet needs a finer grid.
+function sharper(steps){const e=steps.find(s=>s.do==='earth'&&s.kind==='library'),hz=steps.find(s=>s.id==='freq')?.value;if(e&&hz&&!e.volume&&1.5*hz>1450/(4*earthModels.sizeOf({name:e.id,shape:'line',detail:'Fine'})[4]))e.fine=true}
 const halt=()=>{running++;if(studioWaveLab.busy)$('waveRun').click();if(studioWaveVolume.busy)$('w3Stop').click();if(studioTurn.going)$('tnStop').click();if(busy)$('studioCancelModel').click()};
 async function run(steps,host){
  if(!panel.hidden&&panel.dataset.busy)return;
  // In a conversation the steps stay where they were asked for. The finished ones are left behind as text.
  if(panel.parentElement!==document.body&&panel.parentElement){const c=panel.cloneNode(true);c.removeAttribute('id');c.className='askDone';for(const b of c.querySelectorAll('button'))b.remove();panel.replaceWith(c)}(host||document.body).append(panel);const id=++running,items=steps.map(s=>make('li',{textContent:s.label})),said=make('p'),end=make('button',{type:'button',textContent:'Stop',onclick:()=>{if(panel.dataset.busy)halt();else panel.hidden=true}});
- panel.replaceChildren(make('ol',{},...items),said,make('div',{className:'askFoot'},end));panel.dataset.busy='1';panel.hidden=false;let ok=true;studioProjects.flush();const before=studioProjects.steps(),e=steps.find(s=>s.do==='earth'&&s.kind==='library'),hz=steps.find(s=>s.id==='freq')?.value;
- // A sharper wavelet needs a finer grid.
- if(e&&hz&&!e.volume&&1.5*hz>1450/(4*earthModels.sizeOf({name:e.id,shape:'line',detail:'Fine'})[4]))e.fine=true;
+ panel.replaceChildren(make('ol',{},...items),said,make('div',{className:'askFoot'},end));panel.dataset.busy='1';panel.hidden=false;let ok=true;studioProjects.flush();const before=studioProjects.steps();sharper(steps);
  for(const [i,s] of steps.entries()){items[i].dataset.now='';try{const a=await act[s.do](s,id);if(id!==running)throw null;if(typeof a==='string')said.textContent=a}catch(e){ok=false;said.textContent=e?'Step '+(i+1)+' did not work. '+e.message:'Stopped at step '+(i+1)+'.'}delete items[i].dataset.now;if(!ok)break;items[i].dataset.done=''}
  delete panel.dataset.busy;end.textContent='Close';end.hidden=!!host;if(ok&&!said.textContent)said.textContent='Done.';studioProjects.flush();const n=studioProjects.steps()-before;
  if(n>0&&!steps.some(s=>s.do==='undo'))end.before(make('button',{type:'button',textContent:n>1?'Undo all':'Undo',async onclick(){this.disabled=true;const me=++running;panel.dataset.busy='1';try{while(studioProjects.steps()>before){const k=studioProjects.steps();await studioProjects.undo();await settle(me);if(studioProjects.steps()>=k)throw Error('It could not be undone completely.')}said.textContent='Everything is as before.'}catch(e){said.textContent=e?.message||'Stopped.'}delete panel.dataset.busy;this.remove()}}));
 }
-return {show,enter,run,plan:t=>known().parse(t),get busy(){return !!panel.dataset.busy},get said(){return panel.querySelector('p')?.textContent||''}};
+return {show,enter,run,perform,sharper,stop:halt,plan:t=>known().parse(t),get busy(){return !!panel.dataset.busy},get said(){return panel.querySelector('p')?.textContent||''}};
 })();

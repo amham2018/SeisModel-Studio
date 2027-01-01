@@ -24,7 +24,7 @@ function index(list){
  const at=new Map(),size=[];
  list.forEach((p,i)=>{const seen=new Map(),add=(w,n)=>seen.set(w,(seen.get(w)||0)+n),body=words(p.text);for(const w of body)add(w,1);for(const w of words(p.title))add(w,p.part?2:4);for(const q of p.path)for(const w of words(q))add(w,.5);size[i]=body.length+8;for(const [w,n] of seen){if(!at.has(w))at.set(w,[]);at.get(w).push([i,n])}});
  const mean=size.reduce((a,b)=>a+b,0)/Math.max(1,size.length);
- return {find(question,most=3){
+ return {named:t=>list.filter(p=>plain(p.title)===plain(t)),find(question,most=3){
   const q=[...new Set(words(question))],score=new Map(),hit=new Map();let whole=0;
   for(const w of q){const l=at.get(w),idf=Math.log(1+(list.length-(l?.length||0)+.5)/((l?.length||0)+.5));whole+=idf;for(const [i,n] of l||[]){score.set(i,(score.get(i)||0)+(list[i].weight||1)*idf*n*2.2/(n+1.2*(.4+.6*size[i]/mean)));hit.set(i,(hit.get(i)||0)+idf)}}
   const exact=plain(question);for(const [i,s] of score){const t=plain(list[i].title);if(t.length>3&&(' '+exact+' ').includes(' '+t+' '))score.set(i,s*1.5+(list[i].part?0:2))}

@@ -87,7 +87,7 @@ window.studioResults={
  // Called by a window at the end of a run.
  deliver(id,always){this.changed(id);try{studioStore.result(id,resultOf(id)?.panels())}catch{}const box=by(resultOf(id)?.dialog);if(!box||!box.open&&!always||!toMain())return false;if(box.open)box.close();showResult(id);return true},
  send(name,panels,stored){if(stored)for(let i=keptResults.length-1;i>=0;i--)if(keptResults[i].stored)keptResults.splice(i,1);const r=panels?.length&&keepPanels(name,panels);if(r){if(stored)r.stored=stored;for(const d of document.querySelectorAll('dialog[open]'))d.close();showResult(r.id)}},
- live:id=>resultOn===id,show:showResult,freeze:frozenPanel,all:()=>resultsReady().map(r=>({name:r.name,panels:()=>r.panels()||[]})),keep:keepResult,remove:removeResult,get shown(){return resultOn},get list(){return resultsReady().map(r=>({id:r.id,name:r.name,state:resultState(r)}))},get panels(){return resultOn?resultOf(resultOn).panels():null}
+ live:id=>resultOn===id,of:resultOf,show:showResult,freeze:frozenPanel,all:()=>resultsReady().map(r=>({name:r.name,panels:()=>r.panels()||[]})),keep:keepResult,remove:removeResult,get shown(){return resultOn},get list(){return resultsReady().map(r=>({id:r.id,name:r.name,state:resultState(r)}))},get panels(){return resultOn?resultOf(resultOn).panels():null}
 };
 // Everything that was ever made, in folders. A click shows it in the seismic panel, a tick puts it into the 3D view.
 const savedTree=()=>{

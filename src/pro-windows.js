@@ -32,6 +32,7 @@ function frame(w){
 
  for(const row of old)if(row&&row!==w&&row!==bar&&!row.children.length)row.classList.add('pro-win-gone');
  if(w.id&&window.studioSpectrum?.serves(w.id)){const b=document.createElement('button');b.type='button';b.className='pro-win-spectrum';b.title='Spectrum of this window';b.innerHTML=icon('spectrum')+'<span>Spectrum</span>';b.onclick=()=>studioSpectrum.open(w);tools.append(b)}
+ if(!out.hidden&&window.studioAssistant){const b=document.createElement('button');Object.assign(b,{type:'button',className:'pro-win-out pro-win-help',title:'What is this window for?',innerHTML:icon('help')});b.setAttribute('aria-label','Explain this window');b.onclick=()=>studioAssistant.window(w);bar.insertBefore(b,out)}
  if(w.localName==='dialog'&&!w.querySelector('[autofocus]')){bar.tabIndex=-1;bar.autofocus=true}
  let grab=null;
  bar.addEventListener('pointerdown',e=>{if(e.button||small()||w.classList.contains('pro-max')||w.classList.contains('pro-docked')||e.target.closest('button,input,select'))return;const r=pin(w);grab={x:e.clientX-r.left,y:e.clientY-r.top};bar.setPointerCapture(e.pointerId);e.preventDefault()});
