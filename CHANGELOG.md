@@ -1,5 +1,15 @@
 # Changelog
 
+## v16.18.0 — The assistant has its own language model
+
+**The assistant now has its own language model.**
+
+- **Made for this program.** A small model of 3 MB, trained from nothing on sentences about SeisModel. It turns free wording into steps in English, French, Spanish and German: *put some oil in there, 40 m thick, 2.2 km down around kilometre 6*.
+- **It asks first.** The steps are listed, and nothing changes before you say yes. It takes every number from your sentence and cannot invent one. When it is not sure, it says so.
+- **Works offline and at once.** Nothing leaves the computer.
+- **A large model as an option.** *Language model → Large* runs Qwen3 1.7B, a free model of 1.1 GB, inside the program on the graphics card or the processor. It knows more languages and also answers questions in its own words.
+- The fixed rules, and a language model of your own by address, stay as they were.
+
 ## v16.17.0 — A quieter main window
 
 **A quieter main window.** One line of tools at the top, one line for each panel, and the picture gets the room.

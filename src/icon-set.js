@@ -126,6 +126,8 @@ const studioIconSet={
  clipboard:'<path class="t" d="M56,48H200V224H56Z"/><path class="s" d="M96,48H56V224H200V48H160M96,32h64v32H96ZM88,112h80M88,152h80M88,192h40"/>',
  webpage:'<path class="t" d="M32,48H224V96H32Z"/><path class="s" d="M32,48H224V208H32ZM32,96H224M112,128l56,20-24,12-12,24Z"/>',
  paired:'<path class="t" d="M24,56h64v144H24ZM168,56h64v144h-64Z"/><path class="s" d="M24,56h64v144H24ZM168,56h64v144h-64ZM108,128h40M88,100q40,28,0,56M168,100q-40,28,0,56"/>',
+ stagebar:'<path class="t" d="M24,96H80l24,32L80,160H24l24-32Z"/><path class="s" d="M24,96H80l24,32L80,160H24l24-32ZM112,96h48l24,32-24,32H112l24-32ZM192,96h16l24,32-24,32H192"/>',
+ explain:'<path class="t" d="M40,48H216V176H128L88,212V176H40Z"/><path class="s" d="M40,48H216V176H128L88,212V176H40ZM80,92h96M80,128h64"/>',
  more:'<circle class="t" cx="60" cy="128" r="18"/><circle class="t" cx="128" cy="128" r="18"/><circle class="t" cx="196" cy="128" r="18"/>',
  search:'<path class="t" d="M40,112a72,72,0,1,0,144,0a72,72,0,1,0,-144,0Z"/><path class="s" d="M40,112a72,72,0,1,0,144,0a72,72,0,1,0,-144,0ZM163,163L216,216"/>',
  sliders:'<path class="t" d="M138,128a22,22,0,1,0,44,0a22,22,0,1,0,-44,0Z"/><path class="s" d="M40,64H72M120,64H216M40,128H136M184,128H216M40,192H56M104,192H216M74,64a22,22,0,1,0,44,0a22,22,0,1,0,-44,0ZM138,128a22,22,0,1,0,44,0a22,22,0,1,0,-44,0ZM58,192a22,22,0,1,0,44,0a22,22,0,1,0,-44,0Z"/>',

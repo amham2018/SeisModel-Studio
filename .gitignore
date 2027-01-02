@@ -1,2 +1,9 @@
 logs/
 j.txt
+scripts/assistant-model/*.x
+scripts/assistant-model/*.y
+scripts/assistant-model/*.p
+scripts/assistant-model/*.pt
+scripts/assistant-model/*.bin
+scripts/assistant-model/own.cjs
+scripts/assistant-model/vocab.json

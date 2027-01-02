@@ -7,6 +7,7 @@ version=$(cat ../src/version.txt)
 # The desktop program has no visitor counter and loads nothing from the internet.
 sed 's/<!-- Cloudflare Web Analytics -->.*<!-- End Cloudflare Web Analytics -->//' ../index.html > app.html
 if grep -qiE "cloudflareinsights|<(script|iframe|img)[^>]* src=['\"]?https?:|<link[^>]* href=['\"]?https?:[^>]*stylesheet" app.html; then echo "The page still loads something from the internet."; exit 1; fi
+cp ../assistant/wllama.js ../assistant/wllama.wasm ../assistant/own.bin .
 go run github.com/tc-hib/go-winres@v0.3.3 make --arch amd64 --file-version "$version.0" --product-version "$version.0"
 name=SeisModel-Studio.exe; [ "$1" = inspect ] && name=inspect.exe
 node ../scripts/build-native-kernel.mjs --check

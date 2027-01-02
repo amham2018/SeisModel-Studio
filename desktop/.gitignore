@@ -6,3 +6,6 @@ shots
 SeisModel Studio data
 Output
 package*.json
+wllama.js
+wllama.wasm
+own.bin

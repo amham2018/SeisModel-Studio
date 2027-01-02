@@ -28,10 +28,12 @@ var page []byte
 const (
 	title  = "SeisModel Studio"
 	origin = "https://seismodel-studio.invalid/" // A reserved name that cannot exist on the internet.
-	policy = "default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; " +
+	// The page shares memory with its workers, so that the language model can use all cores.
+	isolated = "Cross-Origin-Opener-Policy: same-origin\r\nCross-Origin-Embedder-Policy: require-corp\r\n"
+	policy = "default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; " +
 		"img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob:; media-src 'self' data: blob:; " +
 		"object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
-	headers = "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: " + policy
+	headers = "Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n" + isolated + "Referrer-Policy: no-referrer\r\nContent-Security-Policy: " + policy
 	// Links go to the browser, and the program hears when the first model is ready.
 	script = `(()=>{if(window!==top)return;const send=s=>chrome.webview.postMessage(s);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(a&&/^https:/.test(a.href)&&!a.href.startsWith(location.origin)){e.preventDefault();send('open '+a.href)}},true);
@@ -290,8 +292,12 @@ func answer(request *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebVi
 		} else if rest, other := strings.CutPrefix(address, "model/"); other {
 			address, work = rest, converse
 		}
+		kind := "application/octet-stream"
+		if rest, mind := strings.CutPrefix(address, "assistant/"); mind {
+			address, work, kind = rest, assistant, assistantKind(rest)
+		}
 		if out, wrong := work(address, request); wrong == nil {
-			body, status, reason, head = out, 200, "OK", "Content-Type: application/octet-stream\r\nCache-Control: no-store"
+			body, status, reason, head = out, 200, "OK", "Content-Type: "+kind+"\r\nCross-Origin-Resource-Policy: same-origin\r\n"+isolated+"Cache-Control: no-store"
 		} else {
 			body, status, reason = []byte(wrong.Error()), 400, "Bad Request"
 		}

@@ -74,6 +74,8 @@ Acoustic and elastic shots over a salt body agree with Devito, an independent pr
 
 **Change the earth in words.** *Put a salt dome 2 km wide at 6 km. Add a gas sand 60 m thick, 1800 m deep.* The assistant draws it, works offline, and **View → History** takes you back to any state by its picture.
 
+**An assistant with its own language model.** Trained from nothing for this program, 3 MB, on your computer. It turns free wording in English, French, Spanish and German into steps, works offline, and asks before it changes anything.
+
 **From a section to an earth.** Networks trained on earths made here remove noise, find salt and read soft and hard beds. **Interpret → Section to earth** turns that into a model whose synthetic fits your section.
 
 **Errors that mend themselves.** When something does not fit, the app says what is wrong, offers a fix it has already tried, and makes it when you say yes.

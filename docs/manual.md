@@ -1,4 +1,4 @@
-# SeisModel Studio 16.17.0
+# SeisModel Studio 16.18.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -523,12 +523,30 @@ Where the model keeps a rock for every cell, the assistant names it. In other mo
 
 **Writing mistakes.** A word that the program does not know is read as the nearest one that it knows, and the answer says which: *I read “frequancy” as “frequency”.*
 
-#### With a language model
+#### The language model of SeisModel
 
-The rules above are fixed. Connect a language model of your own, and the assistant understands free questions in many languages and works through a task by itself. It is as good as the model that you connect.
+The assistant has a small language model of its own. It was trained from nothing on sentences about this program, and it knows nothing else. It turns free wording into steps: *put some oil in there, 40 m thick, 2.2 km down around kilometre 6*. It reads English, French, Spanish and German, answers at once, and sends nothing.
+
+- It lists the steps and asks **Do you mean this?** Press **Run**, or type *yes*. Nothing changes before that.
+- It cannot invent a number. Every number in a step comes from your sentence.
+- When it is not sure, it says so. Say it in other words, or name the tool, the earth or the setting.
+- Questions are answered from the manual, as before.
+
+#### The large language model
+
+**Language model → Large** uses Qwen3 1.7B, a free model with the Apache 2.0 license. It knows many more languages and wordings, and on a graphics card it also answers questions in its own words. It is a file of 1.1 GB and takes about 2 GB of memory while it runs.
+
+1. Press **Download the model**. This is needed once.
+2. Press **Choose the downloaded file**. The program keeps a copy and works without the internet from then on.
+
+With the Windows program you can also put the file *Qwen3-1.7B-Q4_K_M.gguf* beside the program, or into a folder *assistant* beside it. Without a graphics card the first start takes a minute or more. It can be wrong, so read the steps before you run them.
+
+#### With another language model
+
+Connect a language model that runs in its own program, and the assistant works through longer tasks by itself. It is as good as the model that you connect.
 
 1. Install [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) and start it.
-2. Press **Language model** in the assistant, then **Find one on this computer**. The Windows program looks by itself when the panel opens.
+2. Press **Language model** in the assistant, choose **Another one, by address**, then **Find one on this computer**.
 3. If Ollama has no model yet, choose one under **Get a model with Ollama** and press **Download it**. Small ones run on most computers and make more mistakes.
 
 Any other server with the same chat interface works too: type its address, the name of the model and the key.
