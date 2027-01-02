@@ -1,4 +1,4 @@
-# SeisModel Studio 16.13.0
+# SeisModel Studio 16.14.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -614,7 +614,16 @@ Three are ready. They learned from the detailed earths of this program, with eve
 
 **Use.** Choose the line of your model, a real section of the project, or the section on view in the main window, and press **Use the network**. For a model the program knows the truth, so it marks the network: choose *The true answer of the model* as the third picture. The network expects 9 to 20 samples in one wave cycle. Other sections are measured and resampled for it, and the answer comes back on your samples. **Show in the main window** sends the answer to Results. **All lines** runs every line of a 3D model. Lines and volumes are kept in the project tree under **Saved data → Networks**, and a tick shows them in 3D. **Build an earth from it** opens Section to earth.
 
-**Train.** Choose the task, where to start, the geology, and the range of frequency and noise. **Fit to my model** takes them from the open model. Every step builds new earths, shoots them by convolution, adds noise and compares the answer with the truth. The curve shows the result on earths the network never learns from, and the best step is kept. A few hundred steps from a ready network take some minutes and make it better on your kind of geology.
+**Mark and teach** makes a network for your own target. It starts from a ready network, so a few marks and a minute or two are enough for a first try.
+
+1. Choose the section: a line of your model, a real section, or the result on view.
+2. Draw over what you look for, then choose *This is not it* and draw over other places. Marks on several sections count together.
+3. Or choose **A rock of my model**. A detailed earth knows its rock at every sample, so sand, salt, coal or any other rock on it is marked on as many lines as you like.
+4. Press **Teach the network**. One block of traces in five is held back, and the window tells how many of those marks the network gets right. Half right is guessing.
+
+The network is kept under **My networks**. It runs on other sections and on all lines, and it is saved like the others, also as ONNX for interpretation programs. The held-back marks lie near the others, so expect less on another survey. What the seismic does not show cannot be learned: two rocks with the same impedance look the same.
+
+**Train on many earths.** Choose the task, where to start, the geology, and the range of frequency and noise. **Fit to my model** takes them from the open model. Every step builds new earths, shoots them by convolution, adds noise and compares the answer with the truth. The curve shows the result on earths the network never learns from, and the best step is kept. A few hundred steps from a ready network take some minutes and make it better on your kind of geology.
 
 Salt networks trained before version 15.86 still run, but new training starts from the new ready network.
 
@@ -896,7 +905,7 @@ Seabed and base of sediment are published grids. The units between them are a si
 - **File → Recent files** lists the last twelve projects. They are also on the taskbar icon.
 - Every export asks where to save. Further files of the same export go beside the first.
 - The window, its place and the text size (**Ctrl +**, **Ctrl −**, **Ctrl 0**) stay for the next start.
-- **3D waves on all cores.** The program has its own engine for 3D acoustic waves (isotropic, VTI, TTI, attenuation, zero offset and imaging). It gives the same records as the page, is faster, and the grid may fill most of the free memory. **Automatic** uses it when there is no fast graphics card or when the grid is too large for it. **CPU** always uses it. 3D elastic waves still need the graphics card.
+- **3D waves on all cores.** The program has its own engine for 3D acoustic waves (isotropic, VTI, TTI, attenuation, zero offset and imaging). It gives the same records as the page, is faster, and the grid may fill most of the free memory. **Automatic** uses it when there is no fast graphics card or when the grid is too large for it. **CPU** always uses it. 3D elastic waves run on it as well, in isotropic, VTI and TTI rock, with attenuation and a free surface. They need two to three times the memory of acoustic waves and take several times longer.
 - Runs continue behind other windows, and computers with two graphics cards use the fast one.
 
  See [details and security](../desktop/README.md).

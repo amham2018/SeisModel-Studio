@@ -1,5 +1,15 @@
 # Changelog
 
+## v16.14.0 — 3D elastic waves in the native engine, and networks that learn from your marks
+
+**3D elastic waves without a graphics card, and networks that learn what you mark.**
+
+- **3D elastic waves in the native engine** of the Windows program: P, S and surface waves on all cores, for isotropic, VTI and TTI rock, with attenuation and a free surface.
+- **Larger elastic models.** The grid may use most of the free memory of the computer. The graphics card engine stops at 40 million cells.
+- **If the graphics card stops**, an elastic run goes on with the native engine.
+- **Mark and teach**, under Results → Neural networks. Draw over what you look for, or choose a rock of a detailed earth, and a ready network learns it in a minute or two.
+- Marks held back from the training tell how good the network is. It runs on all lines and real sections, and is saved as ONNX.
+
 ## v16.13.0 — Native 3D wave engine in the Windows program
 
 **A compute engine of its own for the Windows program.**

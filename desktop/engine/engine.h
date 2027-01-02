@@ -5,13 +5,16 @@
 #include <stdatomic.h>
 #include <stddef.h>
 
-enum { HALO = 4, LAYER = 10, TURN = 8, CALM = 4, MOSTTHREADS = 256 };
-enum { VP, RHO, LOSS, EPS, DELTA, AX, AY, MODELS };
+enum { HALO = 4, LAYER = 10, TURN = 8, SIDE = 14, ROWS = 24, CALM = 4, MOSTTHREADS = 256 };
+enum { VP, RHO, LOSS, EPS, DELTA, AX, AY, E11, E13, E33, E66, E55, ERHO, ERHOZ, ENODE, ETP, ETS, MODELS };
 // Fields of the grid. Not every kind of rock needs all of them.
-enum { FP, FQ, FVX, FVY, FVZ, FR, FK, FKE, FKG, FNA, FNB, FNC, FA, FW, FU, FV, FT, FLT, FM0, FM1, FM2, FM3, FM4, FM5, FPEAK, FWHEN, FG, FIELDS };
+enum { FP, FQ, FVX, FVY, FVZ, FR, FK, FKE, FKG, FNA, FNB, FNC, FA, FW, FU, FV, FT, FLT, FM0, FM1, FM2, FM3, FM4, FM5, FPEAK, FWHEN, FG,
+  // Elastic waves: velocities, stresses, stiffnesses, time step over density, shear stiffness between nodes, attenuation, and for tilted rock
+  // the axis, the shares of its coupling, and strains.
+  SVX, SVY, SVZ, SXX, SYY, SZZ, SXY, SXZ, SYZ, C11, C13, C33, C66, SBX, SBY, SBZ, MXY, MXZ, MYZ, N55, STP, STS, SM0, SAX = SM0 + 18, SAY, SAZ, SH0, SH1, SH2, G0, FIELDS = G0 + 12 };
 
 typedef struct {
-  int edge, nx, ny, nz, X, Y, Z, every, lead, ns, nt, free, aniso, tilt, lossy, zero, calm;
+  int edge, nx, ny, nz, X, Y, Z, every, lead, ns, nt, free, aniso, tilt, lossy, zero, calm, elastic;
   double hx, hy, hz, dt, freq, vmax, decay[3], gain[3], real[3], imag[3];
 } plan;
 
@@ -43,6 +46,8 @@ typedef struct {
   float *traces;
   int gap, thin[3], wide[3], cut[3]; float *film;
   const int *starts, *nodes; float *num, *den; // the nodes of each plane in the order of their time
+  // Elastic waves. past: memory of the absorbing edges for each axis. taper: two pairs for it, and the damping at and between the nodes.
+  float *past[3][6], *taper[3][6]; int64_t push; int force, depth[4], taps[4], watch, tests; double pull[4], *sums; float tap[4];
   counter count[MOSTTHREADS];
   _Atomic int stop, step;
   _Atomic int64_t cells;
@@ -56,6 +61,10 @@ double engine_bytes(const plan *);
 int engine_hold(engine *, int field);   // 1 when the memory is there
 int engine_fill(engine *, int i0, int i1, int nearx, int neary, int nearz, double *vmax); // 1 when a value is invalid
 int engine_edges(engine *);
+int solid_fill(engine *, int i0, int i1, double *vmax);
+void solid_knit(engine *, int pass, int i0, int i1); // shear stiffness between nodes, then what the coupling of tilted rock may take
+int solid_edges(engine *);
+void solid_level(engine *, int level);  // how firm the absorbing edges are
 void engine_spare(engine *);            // gives back the model when it is not needed again
 void engine_rest(engine *, int part, int parts);
 void engine_begin(engine *);
@@ -63,6 +72,9 @@ int engine_kind(void);                  // 0 baseline, 1 AVX2, 2 AVX-512
 void engine_sweep(engine *, int kind, int slot, int strip, int slots, int strips, int from, int to);
 void engine_box(const engine *, int t, int *box);
 void engine_sort(engine *, int i, int *starts, int *nodes, int count); // count first, then fill
+void solid_base(engine *, int, int, int, int, int, int, float *);
+void solid_avx2(engine *, int, int, int, int, int, int, float *);
+void solid_avx512(engine *, int, int, int, int, int, int, float *);
 void sweep_base(engine *, int, int, int, int, int, int, float *);
 void sweep_avx2(engine *, int, int, int, int, int, int, float *);
 void sweep_avx512(engine *, int, int, int, int, int, int, float *);

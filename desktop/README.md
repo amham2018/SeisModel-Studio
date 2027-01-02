@@ -9,9 +9,9 @@ Both use the Microsoft Edge WebView2 Runtime, which is part of Windows 11 and of
 
 ## 3D waves on all cores
 
-Folder `engine`. The program has its own engine for 3D acoustic waves, in C, for isotropic, VTI and TTI rock, with attenuation, a free surface, zero-offset volumes and reverse time migration. It uses the same equations as the page and gives the same records, to about one part in a million. Three versions are inside, for SSE2, AVX2 and AVX-512, and the program takes the one that suits the processor. Several time steps run through the grid together, and the first steps of a run try how many suit the cache. The grid may fill most of the free memory of the computer.
+Folder `engine`. The program has its own engine for 3D acoustic and elastic waves, in C. Acoustic waves run for isotropic, VTI and TTI rock, with attenuation, a free surface, zero-offset volumes and reverse time migration. Elastic waves take the same rock, with an explosion or a vertical force, and give pressure and three velocities. It uses the same equations as the page and gives the same records, to about one part in a million. Three versions are inside, for SSE2, AVX2 and AVX-512, and the program takes the one that suits the processor. Several time steps run through the grid together, and the first steps of a run try how many suit the cache. The grid may fill most of the free memory of the computer.
 
-`node tests/native-waves.mjs` compares it with the engine of the page.
+`node tests/native-waves.mjs` compares it with the engine of the page, and `node tests/native-elastic.mjs` compares elastic waves with the engine of the graphics card and with the exact solution of Stokes.
 
 ## Security
 

@@ -17,6 +17,9 @@ try{
  await p.evaluate(()=>{for(const [k,v] of [['w3Freq',4],['w3Record',.9]]){const e=document.getElementById(k);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});
  const a=await run();assert.match(a,/on all cores\.$/);console.log(a);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT});
  await p.evaluate(()=>document.getElementById('w3Migrate').click());await p.waitForFunction(()=>/^3D image/.test(document.getElementById('w3Status').textContent)||document.getElementById('w3Status').classList.contains('rsBad'));const b=await p.textContent('#w3Status');assert.match(b,/on all cores\.$/);console.log(b);
+ // Elastic waves, which the processor of the page cannot do.
+ await p.evaluate(()=>{for(const [k,v] of [['w3Physics','elastic'],['w3Freq',3],['w3Record',.7]]){const e=document.getElementById(k);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});const el=await run();assert.match(el,/^Elastic 3D shot.*on all cores\./);console.log(el);
+ await p.evaluate(()=>{for(const [k,v] of [['w3Physics','acoustic'],['w3Freq',4],['w3Record',.9]]){const e=document.getElementById(k);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}});
  // The engine goes away: the page does the work.
  server.kill();await new Promise(r=>setTimeout(r,300));const c=await run();assert.match(c,/Engine of the program not used/);assert(!/on all cores/.test(c));console.log(c);
  assert.deepEqual(errors,[]);console.log('Native engine in the 3D window passed');

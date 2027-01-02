@@ -55,6 +55,7 @@ type Plan struct {
 	Lossy   bool `json:"lossy"`
 	Zero    bool `json:"zero"`
 	Calm    bool `json:"calm"`
+	Elastic bool `json:"elastic"`
 	Threads int  `json:"threads"`
 }
 
@@ -73,6 +74,15 @@ type Job struct {
 	Last      int       `json:"last"`
 	Limit     int       `json:"limit"`
 	Gain      []float32 `json:"gain"`
+	// Elastic waves: the strength of an explosion, or of each of four vertical velocities below each other for a force. Push is a
+	// force on a free surface. Taps are the levels around the receivers.
+	Strength float64    `json:"strength"`
+	Force    bool       `json:"force"`
+	Push     bool       `json:"push"`
+	Depth    [4]int     `json:"depth"`
+	Pull     [4]float64 `json:"pull"`
+	Taps     [4]int     `json:"taps"`
+	Tap      [4]float32 `json:"tap"`
 }
 
 type way struct{ slots, strips int }
@@ -103,7 +113,8 @@ var (
 	Kind = func() int { return kind }
 )
 
-var models = map[string]int{"vp": C.VP, "rho": C.RHO, "loss": C.LOSS, "eps": C.EPS, "delta": C.DELTA, "ax": C.AX, "ay": C.AY}
+var models = map[string]int{"vp": C.VP, "rho": C.RHO, "loss": C.LOSS, "eps": C.EPS, "delta": C.DELTA, "ax": C.AX, "ay": C.AY,
+	"c11": C.E11, "c13": C.E13, "c33": C.E33, "c66": C.E66, "c55": C.E55, "rhoE": C.ERHO, "rhoz": C.ERHOZ, "n55": C.ENODE, "tp": C.ETP, "ts": C.ETS}
 
 func flag(b bool) C.int {
 	if b {
@@ -125,7 +136,7 @@ func (p Plan) check() error {
 	if p.Edge < 10 || p.Edge > 100 || p.X != p.Nx+2*p.Edge || p.Y != p.Ny+2*p.Edge || p.Z != p.Nz+low*p.Edge || float64(p.X+8)*float64(p.Y+8)*float64(p.Z+23) > 2e9 {
 		return errors.New("the grid has a wrong size")
 	}
-	if p.Every < 1 || p.Lead < 1 || p.Ns < 2 || p.Ns > 1e6 || p.Nt != p.Lead+(p.Ns-1)*p.Every || p.Nt > 1e8 || p.Lossy != (p.Fade != nil) || p.Tilt && !p.Aniso {
+	if p.Every < 1 || p.Lead < 1 || p.Ns < 2 || p.Ns > 1e6 || p.Nt != p.Lead+(p.Ns-1)*p.Every || p.Nt > 1e8 || p.Lossy != (p.Fade != nil) || p.Tilt && !p.Aniso && !p.Elastic || p.Elastic && (p.Aniso || p.Zero || p.Edge < C.SIDE) {
 		return errors.New("the steps are wrong")
 	}
 	for _, v := range []float64{p.Hx, p.Hy, p.Hz, p.Dt, p.Freq} {
@@ -138,7 +149,7 @@ func (p Plan) check() error {
 
 func (p Plan) c() C.plan {
 	q := C.plan{edge: C.int(p.Edge), nx: C.int(p.Nx), ny: C.int(p.Ny), nz: C.int(p.Nz), X: C.int(p.X), Y: C.int(p.Y), Z: C.int(p.Z), every: C.int(p.Every), lead: C.int(p.Lead), ns: C.int(p.Ns), nt: C.int(p.Nt),
-		free: flag(p.Free), aniso: flag(p.Aniso), tilt: flag(p.Tilt), lossy: flag(p.Lossy), zero: flag(p.Zero), calm: flag(p.Calm && p.Aniso),
+		free: flag(p.Free), aniso: flag(p.Aniso), tilt: flag(p.Tilt), lossy: flag(p.Lossy), zero: flag(p.Zero), calm: flag(p.Calm && p.Aniso), elastic: flag(p.Elastic),
 		hx: C.double(p.Hx), hy: C.double(p.Hy), hz: C.double(p.Hz), dt: C.double(p.Dt), freq: C.double(p.Freq), vmax: C.double(p.Vmax)}
 	if p.Fade != nil {
 		for i := range 3 {
@@ -175,9 +186,16 @@ func (s *session) fill(a, b int, near []int) error {
 		x, y, z = near[0], near[1], near[2]
 	}
 	s.each(parts, func(i int) {
+		if s.plan.Elastic {
+			bad[i] = C.solid_fill(s.e, C.int(a+n*i/parts), C.int(a+n*(i+1)/parts), &vmax[i])
+			return
+		}
 		bad[i] = C.engine_fill(s.e, C.int(a+n*i/parts), C.int(a+n*(i+1)/parts), C.int(x), C.int(y), C.int(z), &vmax[i])
 	})
 	for i, v := range vmax {
+		if bad[i] == 1 && s.plan.Elastic {
+			return errors.New("Invalid elastic properties.")
+		}
 		if bad[i] == 1 {
 			return errors.New("Invalid velocity or density.")
 		}
@@ -189,6 +207,96 @@ func (s *session) fill(a, b int, near []int) error {
 		}
 	}
 	return nil
+}
+
+// The rest of an elastic model: stiffness between the nodes, and room for the edges.
+func (s *session) knit() error {
+	for pass := range 4 {
+		if pass > 1 && !s.plan.Tilt {
+			break
+		}
+		parts, n := s.threads, s.plan.X
+		if pass == 1 {
+			parts = 1 // each plane reads the next one before that one changes
+		}
+		s.each(parts, func(i int) { C.solid_knit(s.e, C.int(pass), C.int(n*i/parts), C.int(n*(i+1)/parts)) })
+	}
+	if C.solid_edges(s.e) == 0 {
+		return errors.New("Windows did not give enough memory.")
+	}
+	p := s.e.p
+	if float64(p.vmax*p.dt)*1.2863*math.Sqrt(1/float64(p.hx*p.hx)+1/float64(p.hy*p.hy)+1/float64(p.hz*p.hz)) >= 1 {
+		return errors.New("Unstable time step.")
+	}
+	return nil
+}
+
+// An elastic shot. Models that let energy grow run again with firmer edges, like the engine of the graphics card.
+func (s *session) solid(j Job, traces []float32, pin *runtime.Pinner) error {
+	p, e := s.plan, s.e
+	if j.Shot == nil || j.Image {
+		return errors.New("elastic waves need a shot")
+	}
+	e.push, e.force, e.strength = -1, flag(j.Force), C.float(j.Strength)
+	for i := range 4 {
+		k, l := j.Depth[i]+int(e.top), j.Taps[i]+j.ReceiverZ+int(e.top)
+		if j.Force && !j.Push && (k < 0 || k >= p.Z) || l < 0 || l >= p.Z {
+			return errors.New("the shot is too near the edge")
+		}
+		e.depth[i], e.pull[i], e.taps[i], e.tap[i] = C.int(k), C.double(j.Pull[i]), C.int(j.Taps[i]), C.float(j.Tap[i])
+	}
+	if j.Push {
+		if !p.Free || j.Shot[2] != 0 {
+			return errors.New("the push needs a free surface")
+		}
+		e.force = 0
+		e.push = (e.shot[0]+4)*e.S + (e.shot[1]+4)*e.row + 4
+	}
+	watch := max(1, int(math.Round(.05/p.Freq/p.Dt)))
+	span, tests := int(math.Ceil(2/(p.Freq*float64(watch)*p.Dt))), p.Nt/watch+1
+	sums := make([]float64, tests*C.MOSTTHREADS)
+	pin.Pin(&sums[0])
+	e.sums, e.watch, e.tests = (*C.double)(&sums[0]), C.int(watch), C.int(tests)
+	stable := func() bool {
+		peak, least, most, seen := 0., math.Inf(1), 0., 0
+		for t := 2*p.Lead + 1; t < p.Nt; t++ {
+			if t%watch != 0 {
+				continue
+			}
+			v := 0.
+			for i := range C.MOSTTHREADS {
+				v += sums[i*tests+t/watch]
+			}
+			peak = math.Max(peak, v)
+			if seen++; seen == span {
+				most = math.Max(most, peak)
+				if math.IsNaN(peak) || math.IsInf(peak, 0) || peak > 4*least && peak > 1e-10*most {
+					return false
+				}
+				least = math.Min(least, peak)
+				peak, seen = 0, 0
+			}
+		}
+		for _, v := range traces {
+			if v != v || v-v != 0 {
+				return false
+			}
+		}
+		return true
+	}
+	for level := range 3 {
+		clear(sums)
+		clear(traces)
+		C.solid_level(e, C.int(level))
+		s.each(s.threads, func(i int) { C.engine_rest(e, C.int(i), C.int(s.threads)) })
+		if err := s.march(p.Nt+1, 0, 1); err != nil {
+			return err
+		}
+		if stable() {
+			return nil
+		}
+	}
+	return errors.New("The wavefield became unstable. Raise the slowest velocity or reduce contrasts.")
 }
 
 // Anisotropy is elliptical next to a source, so each shot has its own rock there.
@@ -218,6 +326,12 @@ func (s *session) ways() []way {
 	lag := 8
 	if s.plan.Tilt {
 		lag = 16
+	}
+	if s.plan.Elastic {
+		lag++
+		if s.plan.Tilt {
+			lag = 18
+		}
 	}
 	list := []way{}
 	for _, n := range []int{s.threads, (s.threads*3 + 3) / 4, (s.threads + 1) / 2} {
@@ -354,15 +468,21 @@ func (s *session) run(j Job) (err error) {
 	}
 	if j.Shot != nil {
 		e.shot[0], e.shot[1], e.shot[2] = C.int64_t(j.Shot[0]+E), C.int64_t(j.Shot[1]+E), C.int64_t(j.Shot[2]+int(e.top))
-		k := (e.shot[0]+4)*e.S + (e.shot[1]+4)*e.row + e.shot[2] + 4
-		f := func(n int) float64 {
-			return float64(*(*float32)(unsafe.Add(unsafe.Pointer(e.f[n]), int64(k)*4)))
+		if !p.Elastic {
+			k := (e.shot[0]+4)*e.S + (e.shot[1]+4)*e.row + e.shot[2] + 4
+			f := func(n int) float64 {
+				return float64(*(*float32)(unsafe.Add(unsafe.Pointer(e.f[n]), int64(k)*4)))
+			}
+			e.strength = C.float(f(C.FK) / f(C.FR) / (p.Hx * p.Hy * p.Hz))
 		}
-		e.strength = C.float(f(C.FK) / f(C.FR) / (p.Hx * p.Hy * p.Hz))
 	}
 	rest := func() { s.each(s.threads, func(i int) { C.engine_rest(e, C.int(i), C.int(s.threads)) }) }
 	if !j.Image {
-		traces, err := buffer(count * p.Ns)
+		parts := 1
+		if p.Elastic {
+			parts = 4
+		}
+		traces, err := buffer(parts * count * p.Ns)
 		if err != nil {
 			return err
 		}
@@ -387,6 +507,9 @@ func (s *session) run(j Job) (err error) {
 			s.out["film"] = film
 			pin.Pin(&film[0])
 			e.film, e.gap = (*C.float)(&film[0]), C.int(j.Gap)
+		}
+		if p.Elastic {
+			return s.solid(j, traces, &pin)
 		}
 		rest()
 		return s.march(p.Nt, 0, 1)
@@ -607,7 +730,11 @@ func Handle(address string, post bool, body []byte) ([]byte, error) {
 			if err := s.fill(-4, s.plan.X+4, nil); err != nil {
 				return err
 			}
-			if C.engine_edges(s.e) == 0 {
+			if s.plan.Elastic {
+				if err := s.knit(); err != nil {
+					return err
+				}
+			} else if C.engine_edges(s.e) == 0 {
 				return errors.New("Windows did not give enough memory.")
 			}
 			C.engine_spare(s.e)
@@ -618,7 +745,7 @@ func Handle(address string, post bool, body []byte) ([]byte, error) {
 		if err := json.Unmarshal(body, &j); err != nil {
 			return nil, err
 		}
-		if !s.ready || s.failed.Load() != "" && s.near == nil && s.e.edge[0].p == nil {
+		if !s.ready || s.failed.Load() != "" && s.near == nil && s.e.edge[0].p == nil && s.e.past[0][0] == nil {
 			return nil, errors.New("The model is not ready.")
 		}
 		s.out = map[string][]float32{}

@@ -307,6 +307,8 @@ The 2D solvers for acoustic, VTI, TTI and elastic waves run on the GPU too, up t
 
 ### 3D elastic waves
 
+The Windows program also runs them on the processor, on all cores and with all free memory. `node tests/native-elastic.mjs` compares that engine with the one below: records of every rock differ by less than one part in 100,000.
+
 **Waves: Elastic** solves for velocity and stress on the standard staggered grid, eighth order in space and second in time. Layers inside a cell are averaged after Backus (1962), so a seabed keeps its depth, and water carries no shear. The free surface uses the one-sided differences of Kristek et al. (2002), as in 2D. The slowest S wave sets the grid, so elastic runs need lower frequencies or smaller areas than acoustic ones. A vertical force has a 1 N Ricker pulse, positive down. Vertical velocity is positive down.
 
 If the energy grows after the source has stopped, the shot runs again with firmer edges, as in 2D.
