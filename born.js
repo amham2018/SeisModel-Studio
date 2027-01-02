@@ -154,7 +154,7 @@ function solver(kernel){
   const src=cell(row.x,p.mirror?-row.z:row.z),deepest=Math.round(o.source/h);if(deepest>=nz)throw Error('Source lies below model.');const rec=row.sx.map(x=>cell(x,deepest)),sign=p.mirror?-1:1;
   // Contrasts close to the node or the shots are left out: there a contrast is not a reflector. So is the water, half a wave above its floor.
   // Vp turns the reflectivity into a scatterer: the longer the wave in the rock, the more of it one reflector returns.
-  const guard=F(p.cells);for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const a=Math.hypot(i+x0-row.x,j-(p.mirror?-row.z:row.z))*h/NEAR,b=(j-deepest)*h/NEAR,f=s=>{s=clamp(s,1);return s*s*(3-2*s)};const sea=(j-bed[i+x0])*h*top(o)/1500+2.5;guard[i*nz+j]=f(a)*(o.field==='Surface'||bed[i+x0]*h<NEAR?f(b):1)*(bed[i+x0]?f(sea):1)*f((Math.min(i,wide-1-i)-4)/16)*(j>nz-5?0:1)*v[(i+x0)*nz+j]/1500}
+  const guard=F(p.cells);for(let i=0;i<wide;i++)for(let j=0;j<nz;j++){const a=Math.hypot(i+x0-row.x,j-(p.mirror?-row.z:row.z))*h/NEAR,b=(j-deepest)*h/NEAR,f=s=>{s=clamp(s,1);return s*s*(3-2*s)};const sea=(j-bed[i+x0])*h*top(o)/1500+2.5;guard[i*nz+j]=f(a)*f(b)*(bed[i+x0]?f(sea):1)*f((Math.min(i,wide-1-i)-4)/16)*(j>nz-5?0:1)*v[(i+x0)*nz+j]/1500}
   return {d,e,E,G,ax,az,mx,at,src,rec,sign,guard};
  }
  // The scatterers of a contrast, for both stresses.

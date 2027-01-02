@@ -33,5 +33,11 @@ const base={mode:'ISO',rock:'Model',field:'Downgoing',nodes:1,spacing:300,offset
   const q={...base,nodes:2,event:'Subtract',region:'Selection',method:'LSRTM'},pair=await S.model(h,q),sum=pair.rows[0].data.map((v,k)=>v+pair.clean[0].data[k]-pair.full[0].data[k]);assert(Math.sqrt(dot(sum,sum)/dot(pair.full[0].data,pair.full[0].data))<1e-6);
   const fit=await S.migrate(h,q,pair.rows);assert.equal(fit.nodes.length,2);assert(fit.history.at(-1)<.7&&fit.history.every((v,i,a)=>!i||v<=a[i-1]+1e-6),'history '+fit.history);assert(fit.image.every((v,k)=>!v||k%h.nz>=box[1]&&k%h.nz<=box[3]));console.log('inversion',fit.history.map(v=>v.toFixed(3)).join(' '));
  }
+ if(want('shelf')){
+  // A seabed between 120 m and half a wave deep: what the shots leave at the surface must stay below the beds.
+  const l=line(0);for(let x=0;x<nx;x++)for(let z=0;z<nz;z++){const k=x*nz+z,y=z*dz,wet=y<139;l.values[k]=wet?1500:2000;l.vsValues[k]=wet?0:900;l.rhoValues[k]=wet?1:y<600?2:y<1000?2.3:2.05}
+  const o={...base,f:6.2,nodes:7,spacing:250,step:60,time:1.6},g=S.grid(l,o),fit=await S.migrate(g,o,S.run(g,o)),seen=S.seen(g,o),inner=a=>a.filter((_,k)=>{const x=Math.floor(k/g.nz);return x>g.nx*.3&&x<g.nx*.7}),k=match(inner(fit.image),inner(seen)),most=(a,z0,z1)=>{let p=0;a.forEach((v,i)=>{const z=i%g.nz*g.h,x=Math.floor(i/g.nz);if(z>=z0&&z<z1&&x>g.nx*.3&&x<g.nx*.7)p=Math.max(p,Math.abs(v))});return p},sky=most(fit.image,0,60)/most(fit.image,100,200);
+  console.log('shallow water, image',k.toFixed(3),'above the seabed',sky.toFixed(3));assert(k>.8,'shallow water '+k);assert(sky<.5,'footprint '+sky);
+ }
  console.log('Born modeling passed: '+part);
 })().catch(e=>{console.error(e);process.exit(1)});

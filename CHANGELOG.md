@@ -1,5 +1,13 @@
 # Changelog
 
+## v16.15.1 — Born modeling, image strength
+
+**Born modeling: the remigrated image has the right strength again.**
+
+- With a seabed between about 120 m and half a wave deep, the shots left a strong mark at the surface. It ruled the scale, so the real events were shown at about a tenth of their strength. That mark is gone. In the repeated case the correlation with the input image goes from 0.32 to 0.88.
+- The scale of the comparison now comes from the strong events, so noise elsewhere cannot make them weak.
+- A new check covers shallow water.
+
 ## v16.15.0 — Smaller type and icons
 
 **Smaller type and icons, and the look of a desktop program.**

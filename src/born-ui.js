@@ -38,7 +38,9 @@ function paintForm(){
  $('boRun').disabled=!ok;
 }
 // Images are compared with the selected contrasts as the wavelet shows them.
-const aim=()=>fit.aim||(fit.aim=S.seen(g,opt)),match=a=>{const b=aim();let ab=0,aa=0,bb=0;for(let k=0;k<a.length;k++){ab+=b[k]*a[k];aa+=b[k]**2;bb+=a[k]**2}return aa*bb?ab/Math.sqrt(aa*bb):NaN},fitted=a=>{const b=aim();let ab=0,bb=0;for(let k=0;k<a.length;k++){ab+=b[k]*a[k];bb+=a[k]**2}return a.map(v=>v*Math.abs(ab)/(bb||1))};
+const aim=()=>fit.aim||(fit.aim=S.seen(g,opt)),match=a=>{const b=aim();let ab=0,aa=0,bb=0;for(let k=0;k<a.length;k++){ab+=b[k]*a[k];aa+=b[k]**2;bb+=a[k]**2}return aa*bb?ab/Math.sqrt(aa*bb):NaN},level=a=>{
+ // The scale comes from the strong events where the image has light. Noise elsewhere cannot make the events weak.
+ const b=aim(),most=.15*peak(b);let high=0;for(let k=0;k<a.length;k++)if(Math.abs(b[k])>most)high=Math.max(high,Math.abs(a[k]));let ab=0,aa=0,bb=0;for(let k=0;k<a.length;k++)if(Math.abs(b[k])>most&&Math.abs(a[k])>.1*high){ab+=a[k]*b[k];aa+=a[k]**2;bb+=b[k]**2}return aa?Math.max(Math.abs(ab)/aa,.8*Math.sqrt(bb/aa)):1},fitted=a=>{const s=level(a);return a.map(v=>v*s)};
 function words(){if(!fit)return '';const c=v=>Number.isFinite(v)?v.toFixed(3):'not defined';return fit.history?'LSRTM leaves '+share(fit.history.at(-1))+' of the gathers unexplained after '+(fit.history.length-1)+(fit.history.length===2?' iteration':' iterations')+'. The image correlates '+c(match(fit.image))+' with the input image, against '+c(match(fit.first))+' for one migration.':(fit.nodes.length>1?'Migration of '+fit.nodes.length+' nodes':'Migration of one node')+' at '+opt.velocity+' % Vp. The image correlates '+c(match(fit.image))+' with the input image.'}
 // The nodes that the settings give
 function marks(f,only=-1){let list;try{list=S.geometry(g,read())}catch{return}f.inside(c=>{list.forEach((r,i)=>{if(only>=0&&i!==only)return;const x=f.X(earth.x0+r.x*g.h),y=Math.max(f.T+8,f.Y(r.z*g.h));c.beginPath();c.moveTo(x,y);c.lineTo(x-5,y-8);c.lineTo(x+5,y-8);c.closePath();c.fillStyle='#ffd23f';c.strokeStyle='#17211b';c.lineWidth=1;c.fill();c.stroke()})})}
@@ -133,5 +135,5 @@ W.click('boCsv',()=>{const back=W.tab==='compare'&&fit,a=back?fit.nodes.length>1
 W.hooks.open=()=>{if(!g||of!==D&&!$('boModel').value&&!rows&&!worker)W.guard(load)()};W.hooks.close=()=>{if(worker){stop();W.say('Stopped.')}};
 K.report.push({id:'born',name:'Born modeling',when:()=>!!fit&&(of===D||!!$('boModel').value),make(p,add,pic){p.heading('Born modeling').text(words());pictures.compare().slice(0,2).forEach((d,i)=>pic(K.onPaper(1000,380,d),i?'The image from the gathers':'The image that was modelled'))}});
 if(new URLSearchParams(location.search).get('view')==='born')addEventListener('load',async()=>{await K.ready();W.open()},{once:true});
-return {open:W.open,box:W.box,load,select,work,get earth(){return earth},stop,pick:W.pick,get working(){return !!worker},get grid(){return g},get rows(){return rows},get pair(){return pair},get fit(){return fit},get tab(){return W.tab}};
+return {open:W.open,box:W.box,load,select,work,get earth(){return earth},stop,pick:W.pick,get working(){return !!worker},get grid(){return g},get rows(){return rows},get pair(){return pair},fitted,aim:()=>aim(),get fit(){return fit},get tab(){return W.tab}};
 })();
