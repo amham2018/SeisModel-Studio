@@ -18,6 +18,8 @@ import (
 
 	"github.com/wailsapp/go-webview2/pkg/edge"
 	"golang.org/x/sys/windows"
+
+	"seismodel-desktop/engine"
 )
 
 const largestPiece = 64 << 20
@@ -226,6 +228,7 @@ func plain(name string) bool {
 func perform(hwnd windows.Handle, r request) (any, error) {
 	switch r.Op {
 	case "hello":
+		engine.Reset()
 		out := registerAll(os.Args[1:])
 		os.Args = os.Args[:1] // not again after the page starts anew
 		return map[string]any{"files": out, "folder": browser.DataPath}, nil
@@ -308,6 +311,42 @@ func work(hwnd windows.Handle) {
 		}
 	}
 	working = false
+}
+
+// The data that the page sends with a request.
+func content(r *edge.ICoreWebView2WebResourceRequest) ([]byte, error) {
+	body, err := r.GetContent()
+	if err != nil || body == nil {
+		return nil, err
+	}
+	defer body.Release()
+	out, piece := []byte{}, make([]byte, 1<<20)
+	for len(out) <= largestPiece {
+		n, err := body.Read(piece)
+		out = append(out, piece[:n]...)
+		if err == io.EOF || err == nil && n == 0 {
+			return out, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	return nil, errors.New("The piece is too large")
+}
+
+// 3D waves on all cores, outside the page.
+func compute(address string, r *edge.ICoreWebView2WebResourceRequest) ([]byte, error) {
+	method, err := r.GetMethod()
+	if err != nil {
+		return nil, err
+	}
+	var body []byte
+	if method == "POST" {
+		if body, err = content(r); err != nil {
+			return nil, err
+		}
+	}
+	return engine.Handle(address, method == "POST", body)
 }
 
 // The samples of a file: host/read/NUMBER/FROM/LENGTH, host/write/NUMBER, host/done/NUMBER and host/drop/NUMBER.

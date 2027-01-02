@@ -1,4 +1,4 @@
-# SeisModel Studio 16.12.0
+# SeisModel Studio 16.13.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -896,6 +896,7 @@ Seabed and base of sediment are published grids. The units between them are a si
 - **File → Recent files** lists the last twelve projects. They are also on the taskbar icon.
 - Every export asks where to save. Further files of the same export go beside the first.
 - The window, its place and the text size (**Ctrl +**, **Ctrl −**, **Ctrl 0**) stay for the next start.
+- **3D waves on all cores.** The program has its own engine for 3D acoustic waves (isotropic, VTI, TTI, attenuation, zero offset and imaging). It gives the same records as the page, is faster, and the grid may fill most of the free memory. **Automatic** uses it when there is no fast graphics card or when the grid is too large for it. **CPU** always uses it. 3D elastic waves still need the graphics card.
 - Runs continue behind other windows, and computers with two graphics cards use the fast one.
 
  See [details and security](../desktop/README.md).

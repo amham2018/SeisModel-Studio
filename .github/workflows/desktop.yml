@@ -1,7 +1,7 @@
 name: Windows desktop program
 on:
   push:
-    paths: ['desktop/**', '.github/workflows/desktop.yml', 'src/version.txt']
+    paths: ['desktop/**', 'src/volume-kernel.c', '.github/workflows/desktop.yml', 'src/version.txt']
   workflow_dispatch:
 permissions:
   contents: read

@@ -7,6 +7,12 @@ For 64-bit Windows 10 and 11. It works without an internet connection.
 
 Both use the Microsoft Edge WebView2 Runtime, which is part of Windows 11 and of updated Windows 10. The program says so if it is missing. Projects saved in the browser are separate. Save them to a file there and open the file here.
 
+## 3D waves on all cores
+
+Folder `engine`. The program has its own engine for 3D acoustic waves, in C, for isotropic, VTI and TTI rock, with attenuation, a free surface, zero-offset volumes and reverse time migration. It uses the same equations as the page and gives the same records, to about one part in a million. Three versions are inside, for SSE2, AVX2 and AVX-512, and the program takes the one that suits the processor. Several time steps run through the grid together, and the first steps of a run try how many suit the cache. The grid may fill most of the free memory of the computer.
+
+`node tests/native-waves.mjs` compares it with the engine of the page.
+
 ## Security
 
 - The program opens no network port and makes no connections. Web requests of the page are refused, and there is no visitor counter. Links open in the default browser. The WebView2 Runtime is a Microsoft component and can contact Microsoft by itself, as Windows and Edge do.
@@ -14,7 +20,7 @@ Both use the Microsoft Edge WebView2 Runtime, which is part of Windows 11 and of
 - The page never names a path. It gets a number for each file that you chose in a Windows dialog, opened by double click or took from the recent files, and can write only to projects and to files chosen for saving.
 - The WebView2 Runtime keeps its own settings.
 - System libraries load only from Windows. Microphone, camera, location, notifications and sensors are refused. Password storage and developer tools are off. A content policy blocks outside scripts, frames and forms.
-- Every build is made from this repository on GitHub, checked for known vulnerabilities, scanned with Microsoft Defender and tested. The same source gives the same file, byte for byte.
+- Every build is made from this repository on GitHub, checked for known vulnerabilities, scanned with Microsoft Defender and tested. The program itself opens no port for the engine: the page hands over the model inside the program.
 
 **Check a download** built from the main branch, with the [GitHub command line](https://cli.github.com):
 

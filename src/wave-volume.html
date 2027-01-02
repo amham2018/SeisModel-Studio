@@ -34,7 +34,7 @@
 <label class="wide w3Soft" title="Soft mud has very slow shear waves that need a very fine grid. Slower rock is raised to this value. Empty: chosen from the rocks of detailed earths. 0: as in the rocks.">Slowest shear wave (m/s)<input type="number" id="w3Soft" min="0" max="2000" step="any" placeholder="Automatic"></label>
 <label class="wide" title="Loss of energy in rock, most at high frequencies. Water has none, and bodies keep their own Qp.">Attenuation<select id="w3Q"><option value="off">Off</option><option value="uniform">Same Q everywhere</option><option value="velocity">From P velocity</option><option value="rock">By rock (detailed earths)</option></select></label>
 <label class="w3Loss" hidden>Qp<input type="number" id="w3Qp" value="80" min="10" max="5000" step="any" required></label><label class="w3Loss w3LossS" hidden>Qs<input type="number" id="w3Qs" value="40" min="10" max="5000" step="any" required></label>
-<label class="wide" title="Automatic uses the GPU when the browser offers one">Run on<select id="w3Device"><option>Automatic</option><option>GPU</option><option>CPU</option></select></label>
+<label class="wide" title="Automatic uses the GPU when there is one. In the Windows program, CPU means all cores and all free memory, and Automatic also takes grids that are too large for the GPU">Run on<select id="w3Device"><option>Automatic</option><option>GPU</option><option>CPU</option></select></label>
 <label title="Distance between receivers, rounded to the grid">Trace spacing X (m)<input type="number" id="w3GX" min="1" step="any" required></label><label title="Distance between receivers, rounded to the grid">Trace spacing Y (m)<input type="number" id="w3GY" min="1" step="any" required></label></div>
 <h3>Model area</h3><div class="rsGrid">
 <label>X from (m)<input type="number" id="w3X0" min="0" step="any" required></label><label>X to (m)<input type="number" id="w3X1" min="0" step="any" required></label>
@@ -56,6 +56,7 @@
 <script>@@SEIS_INCLUDE:src/volume-kernel.js@@
 @@SEIS_INCLUDE:src/wave-volume.js@@
 @@SEIS_INCLUDE:src/wave-volume-gpu.js@@
+@@SEIS_INCLUDE:src/wave-volume-native.js@@
 @@SEIS_INCLUDE:src/wave-volume-gpu-rock.js@@
 @@SEIS_INCLUDE:src/wave-volume-elastic.js@@
 @@SEIS_INCLUDE:src/wave-volume-ui.js@@

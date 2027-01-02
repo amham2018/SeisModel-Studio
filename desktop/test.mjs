@@ -45,6 +45,10 @@ for(let i=0;i<40&&!existsSync(join(room,'large.txt'));i++)await wait(500);const 
 assert.equal(readdirSync(room).filter(n=>n.endsWith('.part')).length,0,'No left pieces');
 const back=await app.page.evaluate(async()=>{const list=await studioHost.ask('recent'),f=await studioHost.ask('open').then(l=>studioHost.read(l[0]));let bad='';for(const way of ['read/999/0/10','read/../0/10','begin/999'])bad+=(await fetch('/host/'+way,way[0]==='b'?{method:'POST',body:''}:{})).status+' ';await studioHost.ask('reopen',{index:0,name:'other'}).catch(e=>{bad+=e.message});return [list[0].name,f.size,bad]});
 assert.deepEqual(back,['Untitled model.seismodel',readFileSync(project).length,'400 400 400 The list has changed. Open it again.']);
+// 3D waves on all cores: the record in uniform rock is the exact one, w(t − r/v)/(4πr).
+const waves=await app.page.evaluate(async()=>{const about=await studioNative.look(),p=volumePlan({width:1000,length:800,depth:800,dx:20,dy:25,vmin:2000,vmax:2000,freq:12,record:.8,sample:4,free:false}),n=p.nx*p.ny*p.nz,on=await studioNative.session(p,{vp:new Float32Array(n).fill(2000),rho:new Float32Array(n).fill(2)}),at=(x,y)=>[Math.round(x/p.hx),Math.round(y/p.hy)],z=Math.round(300/p.hz),[x,y]=at(300,300),receivers=[at(800,300),at(700,600)],begin=performance.now(),r=await on.shot({shot:{x,y,z},receivers,receiverZ:z}),ms=performance.now()-begin;on.close();
+ const miss=receivers.map((q,i)=>{const R=Math.hypot((q[0]-x)*p.hx,(q[1]-y)*p.hy);let e=0,s=0;for(let j=0;j<p.ns;j++){const u=(Math.PI*12*(j*.004-R/2000))**2,g=(1-2*u)*Math.exp(-u)/(4*Math.PI*R);e+=(r.traces[i*p.ns+j]-g)**2;s+=g*g}return Math.sqrt(e/s)});return {about,miss,ms,way:on.way,pace:on.pace/1e6}});
+console.log('3D engine',JSON.stringify(waves));assert(waves.miss.every(v=>v<.03)&&waves.about.threads>=1&&waves.about.free>1e8);
 // The text size stays for the next start.
 await app.page.evaluate(()=>studioHost.ask('zoom',{value:2}));await wait(800);assert.equal(Math.round(10*await app.page.evaluate(()=>devicePixelRatio)),12);
 await wait(6000);await app.stop();

@@ -2,7 +2,7 @@
 const studioWaveVolume=(()=>{
 'use strict';
 const box=$('waveVolume'),HOME={az:.6,el:.5,zoom:1},FRAMES=60;
-let job=0,workers=[],scan=null,result=null,live=null,timer=0,rate=80,seen=null,view={...HOME},line={x:0,y:0},palette='',fields={},boxes={},recording=false,shown=0,chosen=false,pick={x:0,y:0},map=null,image=null,spot={x:0,y:0},gpu=null,gpuReady=false,gpuRate=1500,solidRate=400,places={wave:0,image:0};
+let job=0,workers=[],scan=null,result=null,live=null,timer=0,rate=80,seen=null,view={...HOME},line={x:0,y:0},palette='',fields={},boxes={},recording=false,shown=0,chosen=false,pick={x:0,y:0},map=null,image=null,spot={x:0,y:0},gpu=null,gpuReady=false,gpuRate=1500,nativeRate=90*Math.max(2,navigator.hardwareConcurrency||4),solidRate=400,places={wave:0,image:0};
 const say=(t,bad)=>{if(!box.open&&t&&(bad||running()))$('status').textContent='3D waves: '+t;$('w3Status').textContent=t;$('w3Status').classList.toggle('rsBad',!!bad)},fmt=(v,d=3)=>String(Number(v.toPrecision(d))),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),running=()=>!$('w3Stop').hidden;
 const n=id=>{const e=$(id);if(!e.value||!e.checkValidity())throw Error('Check '+e.labels[0].firstChild.textContent.trim().replace(/ \(.*/,'').toLowerCase()+'.');return Number(e.value)};
 const imaging=()=>!!image&&$('w3Mode2').value==='image';
@@ -19,9 +19,9 @@ const onGPU=()=>val('w3Device')==='GPU'||val('w3Device')==='Automatic'&&gpuReady
 async function openGPU(){if(gpu?.lost)gpu=null;return gpu||=await volumeGPUOpen()}
 // Values typed while the GPU starts stay.
 let typed=false,sized='',startFreq='',freqTyped=false;for(const t of ['input','change'])box.addEventListener(t,()=>{typed=true},true);
-async function probe(){try{if(!gpuReady&&await engineRealGPU()){await openGPU();gpuReady=true;if(!typed&&D&&!busy&&!liveDirty&&!running()&&!live)reset();describe()}}catch{gpuReady=false}}
+async function probe(){if(window.studioHost?.here)try{await studioNative.look();if(!running())describe()}catch{}try{if(!gpuReady&&await engineRealGPU()){await openGPU();gpuReady=true;if(!typed&&D&&!busy&&!liveDirty&&!running()&&!live)reset();describe()}}catch{gpuReady=false}}
 // One session per run. Without a working GPU the run moves to the CPU, on the same grid.
-async function session(p,model,options){try{const g=await openGPU();return model.c33?await volumeElasticSession(g,p,model):await volumeGPUSession(g,p,model,options)}catch(e){if(/Invalid (velocity|elastic)/.test(e.message))throw e;return {failed:e.message}}}
+async function session(p,model,options,native=false){if(native)try{return await studioNative.session(p,model,options)}catch(e){if(/Invalid velocity|Anisotropic waves/.test(e.message))throw e;return {failed:e.message}}try{const g=await openGPU();return model.c33?await volumeElasticSession(g,p,model):await volumeGPUSession(g,p,model,options)}catch(e){if(/Invalid (velocity|elastic)/.test(e.message))throw e;return {failed:e.message}}}
 const onCPU=(p,q)=>{const c=volumePlan({...q,limits:null,threads:cpuCount(),grid:p});c.vmax=p.vmax;return c};
 function settings(){
  if(!D||busy||liveDirty)throw Error('Generate an up-to-date model first.');const c=D.c;if(c.nx<2)throw Error('The survey needs at least two traces along X.');
@@ -34,7 +34,10 @@ function settings(){
  // Rock is stiffer for the highest frequencies than at the peak.
  const least=c.customBodies?.some(b=>b.qp)?10:Math.max(10,q.qp||(q.mode==='rock'?7:14)*(vmax/1000)**2.2),firm=lossy?Math.sqrt(loss.factor(least)[0]):1;
  const request={width,length,depth,dx:c.dx,dy,vmin:vmin*k*.99,vmax:vmax*k*1.05*firm,loss,freq:s.freq,record:n('w3Record'),sample:Number(val('w3Sample')),accuracy:val('w3Accuracy'),free:s.free,...(aniso&&!elastic?{aniso}:{}),tilt,...(elastic&&seabed<depth?{seabed}:{})},all=cpuCount();
- s.request=request;s.gpu=onGPU();if(s.gpu)request.limits=elastic?solidLimits(lossy,tilt):gpuLimits(aniso,lossy);s.plan=volumePlan({...request,threads:s.gpu?1:all});
+ s.request=request;s.gpu=onGPU();s.native=!s.gpu&&!elastic&&studioNative.here;if(s.gpu)request.limits=elastic?solidLimits(lossy,tilt):gpuLimits(aniso,lossy);
+ // A grid that is too large for the graphics card runs in the memory of the computer.
+ if(s.gpu&&!elastic&&studioNative.here&&val('w3Device')==='Automatic')try{volumePlan({...request,threads:1})}catch{s.gpu=false;s.native=true}
+ if(s.native)request.limits=studioNative.limits(aniso,tilt,lossy);s.plan=volumePlan({...request,threads:s.gpu||s.native?1:all});
  const p=s.plan,low=s.free&&!elastic?1:0,node=(v,h,m,what)=>{const i=Math.round(v/h);if(i<0||i>=m)throw Error(what+' lies outside the model area.');return i};
  const line1=(at,count,id,h,m)=>{const gap=count>1?n(id):0,q=Array.from({length:count},(_,i)=>node(at+(i-(count-1)/2)*gap,h,m,count>1?'A shot':'The shot'));if(new Set(q).size<count)throw Error('Shots fall on the same grid node. Use a wider shot spacing.');return q};
  s.sx=zero?[]:line1(n('w3X')-x0,nsx,'w3DX',p.hx,p.nx);s.sy=zero?[]:line1(n('w3Y')-y0,nsy,'w3DY',p.hy,p.ny);const sz=zero?0:Math.max(s.free&&!(elastic&&$('w3Source').value==='force')?1:low,node(n('w3SZ'),p.hz,p.nz,'The shot'));s.shots=zero?[null]:s.sx.flatMap(x=>s.sy.map(y=>({x,y,z:sz,...(elastic?{type:$('w3Source').value}:{})})));
@@ -47,15 +50,15 @@ function settings(){
  s.live=s.shots.map(q=>{const a=[];s.rx.forEach((i,b)=>s.ry.forEach((j,d)=>{if(!q||Math.hypot((i-q.x)*p.hx,(j-q.y)*p.hy)<=s.far+1e-6)a.push(b*s.ry.length+d)}));return Int32Array.from(a)});if(s.live.some(a=>!a.length))throw Error('A shot has no receiver within the largest offset.');
  const traces=s.traces=s.live.reduce((a,q)=>a+q.length,0);if(traces*p.ns*4*s.parts>1.5e9)throw Error('The records need '+(traces*p.ns*4*s.parts/1e9).toFixed(1)+' GB. Use fewer shots, a wider trace spacing or a smaller largest offset.');
  s.slices=s.shot?{x:s.shot.x,y:s.shot.y,z:p.nz>>1}:{x:p.nx>>1,y:p.ny>>1,z:p.nz>>1};// Shots run side by side where memory allows. Every team of workers takes one shot at a time.
- const budget=Math.min(8,Number($('studioMemoryBudget').value))*1073741824*.7,store=traces*p.ns*4*s.parts+p.nx*p.ny*p.nz*((elastic?tilt?44:32:tilt?24:aniso?16:8)+(lossy?elastic?8:4:0))+FRAMES*4*3*65536;s.teams=1;s.bytes=(s.gpu?0:p.bytes)+store+s.live[0].length*p.ns*4;
- if(!s.gpu)for(let t=Math.min(shots,all);t>1;t--){const q=volumePlan({...request,threads:Math.floor(all/t)}),bytes=q.bytes*t+store+t*s.live[0].length*p.ns*4;if(bytes<budget){s.teams=t;s.plan=q;s.bytes=bytes;break}}
+ const budget=Math.min(8,Number($('studioMemoryBudget').value))*1073741824*.7,store=traces*p.ns*4*s.parts+p.nx*p.ny*p.nz*((elastic?tilt?44:32:tilt?24:aniso?16:8)+(lossy?elastic?8:4:0))+FRAMES*4*3*65536;s.teams=1;s.bytes=(s.gpu||s.native?0:p.bytes)+store+s.live[0].length*p.ns*4;
+ if(!s.gpu&&!s.native)for(let t=Math.min(shots,all);t>1;t--){const q=volumePlan({...request,threads:Math.floor(all/t)}),bytes=q.bytes*t+store+t*s.live[0].length*p.ns*4;if(bytes<budget){s.teams=t;s.plan=q;s.bytes=bytes;break}}
  return s;
 }
-const seconds=s=>{const p=s.plan;return Math.ceil(s.shots.length/s.teams)*(p.work*s.cost[s.gpu?1:0]/((s.elastic?solidRate:s.gpu?gpuRate:rate*p.slabs)*1e6)+p.nx*p.ny*p.nz*3e-7)+p.nx*p.ny*p.nz*1.2e-6},lasts=t=>t<90?Math.max(1,Math.round(t))+' s':t<5400?Math.round(t/60)+' min':fmt(t/3600,2)+' h';
+const seconds=s=>{const p=s.plan;return Math.ceil(s.shots.length/s.teams)*(p.work*s.cost[s.gpu?1:0]/((s.elastic?solidRate:s.gpu?gpuRate:s.native?nativeRate:rate*p.slabs)*1e6)+p.nx*p.ny*p.nz*3e-7)+p.nx*p.ny*p.nz*1.2e-6},lasts=t=>t<90?Math.max(1,Math.round(t))+' s':t<5400?Math.round(t/60)+' min':fmt(t/3600,2)+' h';
 function describe(){
  const c=D?.c;$('w3Shot').hidden=$('w3Mode').value==='zero';$('w3Line').hidden=!(solid()&&!onGPU());box.querySelector('.w3Soft').hidden=!solid();for(const e of box.querySelectorAll('.w3Loss'))e.hidden=$('w3Q').value!=='uniform'||e.classList.contains('w3LossS')&&!solid();for(const e of box.querySelectorAll('.w3Waves'))e.hidden=$('w3Mode').value==='zero'||e.classList.contains('w3Solid')&&!solid();for(const [e,id] of [[box.querySelectorAll('.w3Many')[0],'w3NX'],[box.querySelectorAll('.w3Many')[1],'w3NY']])e.hidden=!(Number($(id).value)>1);$('w3WidthRow').hidden=!c||c.ny>1;for(const e of box.querySelectorAll('.w3Line'))e.hidden=!!c&&c.ny<2;if(running())return;
  if(!studioModelCurrent()){$('w3Plan').textContent='';$('w3Run').disabled=false;say('The model is not up to date. Run updates it first.');return}
- try{const s=settings(),p=s.plan,t=seconds(s);$('w3Plan').textContent=p.nx+' × '+p.ny+' × '+p.nz+' nodes of '+[p.hx,p.hy,p.hz].map(v=>fmt(v)).join(' × ')+' m, '+fmt(p.cells/1e6)+' million cells with edges, '+p.nt+' steps, '+(s.shots.length>1?s.shots.length+' shots, ':'')+s.traces+' traces'+(s.aniso?', '+s.c.anisoMode+' rock':'')+(s.q?', attenuation':'')+(s.soft?', shear at least '+s.soft+' m/s':'')+(s.shot?'. On this grid the shot is '+fmt(s.shot.z*p.hz)+' m deep and the receivers '+fmt(s.receiverZ*p.hz)+' m':'')+'. About '+lasts(t)+(s.gpu?' on the GPU.':' on '+p.slabs*s.teams+' threads.');$('w3Run').disabled=false;if($('w3Status').classList.contains('rsBad'))say('')}
+ try{const s=settings(),p=s.plan,t=seconds(s);$('w3Plan').textContent=p.nx+' × '+p.ny+' × '+p.nz+' nodes of '+[p.hx,p.hy,p.hz].map(v=>fmt(v)).join(' × ')+' m, '+fmt(p.cells/1e6)+' million cells with edges, '+p.nt+' steps, '+(s.shots.length>1?s.shots.length+' shots, ':'')+s.traces+' traces'+(s.aniso?', '+s.c.anisoMode+' rock':'')+(s.q?', attenuation':'')+(s.soft?', shear at least '+s.soft+' m/s':'')+(s.shot?'. On this grid the shot is '+fmt(s.shot.z*p.hz)+' m deep and the receivers '+fmt(s.receiverZ*p.hz)+' m':'')+'. About '+lasts(t)+(s.gpu?' on the GPU.':s.native?' on all cores of this computer.':' on '+p.slabs*s.teams+' threads.');$('w3Run').disabled=false;if($('w3Status').classList.contains('rsBad'))say('')}
  catch(e){$('w3Plan').textContent='';$('w3Run').disabled=true;say(e.message,true)}
 }
 // Values that suit the model and finish in well under a minute on this computer.
@@ -94,16 +97,16 @@ async function go(){
   try{if(!await studioModelReady(()=>id!==job)||id!==job)return}catch(e){if(id===job){finish();say(e.message,true)}return}
   $('w3Run').hidden=false;$('w3Stop').hidden=$('w3Progress').hidden=true;adopt()
  }
- let s;try{s=settings();studioCheckAllocation(s.bytes,'3D wave modelling')}catch(e){say(e.message,true);return}
+ if(studioNative.here)await studioNative.look().catch(()=>{});let s;try{s=settings();studioCheckAllocation(s.bytes,'3D wave modelling')}catch(e){say(e.message,true);return}
  play(false);const id=++job,d=D,p=s.plan,started=performance.now();let built=false,again=false;const stopped=()=>id!==job||!built&&(busy||D!==d);$('w3Fields').disabled=true;$('w3Run').hidden=true;$('w3Stop').hidden=$('w3Progress').hidden=false;$('w3Progress').value=0;let url='',on=null,note='';
- const away=why=>{on?.close?.();on=null;if(s.elastic)throw Error('The GPU stopped: '+why+'. 3D elastic waves have no CPU version.');note=' GPU not used: '+why+'.';s.gpu=false;s.plan=onCPU(p,s.request)};
+ const away=why=>{on?.close?.();on=null;if(s.elastic)throw Error('The GPU stopped: '+why+'. 3D elastic waves have no CPU version.');note=(s.native?' Engine of the program not used: ':' GPU not used: ')+why.replace(/\.$/,'')+'.';s.gpu=s.native=false;s.plan=onCPU(p,s.request)};
  try{
   const model=await build(s,stopped);if(stopped())throw Error(engineCancelled);built=true;const speeds=s.elastic?model.c33.map((v,i)=>Math.sqrt(v/model.rho[i])):model.vp,fast=i=>s.elastic?Math.sqrt(Math.max(1,model.c11[i]/model.c33[i])):(s.aniso?Math.sqrt(1+2*Math.max(0,model.eps[i])):1)*(s.q?Math.sqrt(volumeFirm(p.fade,model.loss[i])):1);
   let top=0,low=Infinity;for(let i=0;i<speeds.length;i++){const v=speeds[i],w=v*fast(i);if(w>top)top=w;if(v<low)low=v}if(!(low>0))throw Error('The model holds an invalid velocity.');p.vmax=top*(s.zero?.5:1);if(p.vmax*p.dt*1.2863*Math.hypot(1/p.hx,1/p.hy,1/p.hz)>=.99)throw Error('The fastest layer was missed by the plan. Choose a higher accuracy.');
   const base=planes(s,speeds);
   live={s,base,vp:speeds,rock:s.aniso&&!s.elastic?model:null,frames:[],parts:new Map()};result=null;image=null;views();fields={};map=null;line={x:s.shot?nearest(s.rx,s.shot.x):s.rx.length>>1,y:s.shot?nearest(s.ry,s.shot.y):s.ry.length>>1};$('w3Sort').value='shot';$('w3Map').value='slice';shown=s.filmed;if(s.elastic){const o=$('w3Part').options[0];o.disabled=s.hushed;o.textContent=s.hushed?'Pressure (zero at the surface)':'Pressure';if(s.hushed&&$('w3Part').value==='0')$('w3Part').value='1'}choices();buttons();draw();
   url=URL.createObjectURL(new Blob([volumeWorkerSource()],{type:'text/javascript'}));
-  if(s.gpu){on=await session(p,model,{zero:s.zero});if(stopped())throw Error(engineCancelled);if(on.failed)away(on.failed)}
+  if(s.gpu||s.native){on=await session(p,model,{zero:s.zero},s.native);if(stopped())throw Error(engineCancelled);if(on.failed)away(on.failed)}
   const order=[s.filmed,...s.shots.keys()].filter((k,i)=>!i||k!==s.filmed),part=new Float64Array(s.shots.length),begun=performance.now(),records=s.shots.map(()=>null);let next=0,done=0;
   const tick=()=>{const f=part.reduce((x,v)=>x+v,0)/part.length,left=(performance.now()-begun)/1000*(1/Math.max(f,.001)-1);$('w3Progress').value=.1+.9*f;say('Propagating waves '+Math.round(100*f)+' %'+(s.shots.length>1?', '+done+' of '+s.shots.length+' shots':'')+(f>.05&&left>2?', about '+lasts(left)+' left':''))};
   await Promise.all(Array.from({length:s.teams},async()=>{while(next<order.length){
@@ -112,7 +115,7 @@ async function go(){
     if(s.elastic&&!again){again=true;say('The GPU was reset. Trying again…');on?.close?.();gpu=null;on=await session(p,model,{zero:s.zero});if(stopped())throw Error(engineCancelled);if(on.failed)away(on.failed);traces=await onGPUShot(on,s,k,stopped,tell)}else away(e.message)}traces||=await propagate(s,k,model,url,stopped,tell);if(stopped())throw Error(engineCancelled);
    records[k]=traces;part[k]=1;done++;if(!result){result=Object.assign(live,{records,done,run:id});scale();shown=k;chosen=false}else if(k===s.filmed&&!chosen)shown=k;result.done=done;choices();draw();tick();
   }}));
-  const speed=p.work*s.cost[s.gpu?1:0]*s.shots.length/(performance.now()-begun)/1000;if(s.elastic)solidRate=clip(speed,.5,1e5);else if(s.gpu)gpuRate=clip(speed,5,1e5);else if(!note)rate=clip(speed/(p.slabs*s.teams),5,2000);finish();say((s.zero?'Zero-offset volume':s.elastic?'Elastic 3D '+(s.shots.length>1?'survey of '+s.shots.length+' shots':'shot'):s.shots.length>1?'3D survey of '+s.shots.length+' shots':'3D shot')+' with '+s.traces+' traces in '+lasts2((performance.now()-started)/1000)+(s.gpu?' on the GPU.':'.')+note+(s.raised>5e-5?' Epsilon raised to delta in '+fmt(100*s.raised,2)+'% of cells.':''));if(box.open&&live.frames.length&&waveMotion()){$('w3Frame').value=0;play(true)}window.studioResults?.deliver('waves3',true);
+  const speed=p.work*s.cost[s.gpu?1:0]*s.shots.length/(performance.now()-begun)/1000;if(s.elastic)solidRate=clip(speed,.5,1e5);else if(s.gpu)gpuRate=clip(speed,5,1e5);else if(s.native)nativeRate=clip(speed,20,1e5);else if(!note)rate=clip(speed/(p.slabs*s.teams),5,2000);finish();say((s.zero?'Zero-offset volume':s.elastic?'Elastic 3D '+(s.shots.length>1?'survey of '+s.shots.length+' shots':'shot'):s.shots.length>1?'3D survey of '+s.shots.length+' shots':'3D shot')+' with '+s.traces+' traces in '+lasts2((performance.now()-started)/1000)+(s.gpu?' on the GPU.':s.native?' on all cores.':'.')+note+(s.raised>5e-5?' Epsilon raised to delta in '+fmt(100*s.raised,2)+'% of cells.':''));if(box.open&&live.frames.length&&waveMotion()){$('w3Frame').value=0;play(true)}window.studioResults?.deliver('waves3',true);
  }catch(e){if(id===job){finish();if(!result)live=live?.frames.length?live:null;say(e.message===engineCancelled?'Stopped, because the model changed.'+kept(id):e.message+kept(id),e.message!==engineCancelled)}}
  finally{on?.close?.();if(url)URL.revokeObjectURL(url)}
 }
@@ -154,18 +157,19 @@ function smoothed(vp,p,width,factor){const a=smooth(Float32Array.from(vp,v=>1/v)
 function smoothRock(rock,p,width){
  const m={};if(!rock)return m;for(const k of ['eps','delta','ax','ay'])if(rock[k])m[k]=smooth(rock[k].slice(),p,width);for(let i=0;i<m.eps.length;i++)if(m.eps[i]<m.delta[i])m.eps[i]=m.delta[i];return m;
 }
-function imagePlan(s,vmin,vmax,fast){return volumePlan({...s.request,loss:null,vmin,vmax,free:false,threads:fast?1:Math.max(1,Math.floor(cpuCount()/s.teams)),limits:fast?gpuLimits(s.aniso):null,grid:s.plan})}
+const imageEngine=s=>onGPU()&&!(s.native&&val('w3Device')==='Automatic')?'GPU':studioNative.here?'native':'';
+function imagePlan(s,vmin,vmax,fast){return volumePlan({...s.request,loss:null,vmin,vmax,free:false,threads:fast?1:Math.max(1,Math.floor(cpuCount()/s.teams)),limits:fast==='GPU'?gpuLimits(s.aniso):fast?studioNative.limits(s.aniso,s.tilt,false):null,grid:s.plan})}
 function imageNote(){
  const s=result?.s,show=!!s&&!s.zero&&!s.elastic;$('w3Image').hidden=!show;if(!show||running())return;$('w3Migrate').disabled=false;
- const p=s.plan,t=s.light[onGPU()?1:0]*(onGPU()?result.done*1.3*p.work/gpuRate:Math.ceil(result.done/s.teams)*1.3*p.work/(rate*p.slabs))/1e6;$('w3ImageNote').textContent='Reverse time migration of '+result.done+(result.done>1?' shots':' shot')+'. About '+lasts(t)+'.'+(s.free?' With the free surface on, surface multiples appear as extra layers. Run without it for a clean image.':'')+(s.shots.length<4?' More shots give a cleaner image.':'')+(s.q?' It does not restore what attenuation took.':'');
+ const p=s.plan,way=imageEngine(s),t=s.light[way==='GPU'?1:0]*(way?result.done*1.3*p.work/(way==='GPU'?gpuRate:nativeRate):Math.ceil(result.done/s.teams)*1.3*p.work/(rate*p.slabs))/1e6;$('w3ImageNote').textContent='Reverse time migration of '+result.done+(result.done>1?' shots':' shot')+'. About '+lasts(t)+'.'+(s.free?' With the free surface on, surface multiples appear as extra layers. Run without it for a clean image.':'')+(s.shots.length<4?' More shots give a cleaner image.':'')+(s.q?' It does not restore what attenuation took.':'');
 }
 async function migrate(){
  if(!result||running())return;let scaleBy,width,extra;try{[scaleBy,width,extra]=[n('w3Scale')/100,n('w3Smooth'),n('w3Mute')/1000]}catch(e){say(e.message,true);return}
- play(false);const r=result,{s,records}=r,p0=s.plan,id=++job,stopped=()=>id!==job,todo=s.shots.map((_,k)=>k).filter(k=>records[k]),started=performance.now();$('w3Fields').disabled=true;$('w3Run').hidden=true;$('w3Migrate').disabled=true;$('w3Stop').hidden=$('w3Progress').hidden=false;$('w3Progress').value=0;let url='',mine=null,on=null,note='',fast=onGPU();say('Preparing the velocity model…');buttons();
+ play(false);const r=result,{s,records}=r,p0=s.plan,id=++job,stopped=()=>id!==job,todo=s.shots.map((_,k)=>k).filter(k=>records[k]),started=performance.now();$('w3Fields').disabled=true;$('w3Run').hidden=true;$('w3Migrate').disabled=true;$('w3Stop').hidden=$('w3Progress').hidden=false;$('w3Progress').value=0;let url='',mine=null,on=null,note='',fast=imageEngine(s);say('Preparing the velocity model…');buttons();
  try{
   await new Promise(f=>setTimeout(f,20));const vp=smoothed(r.vp,p0,width,scaleBy),rock=smoothRock(r.rock,p0,width);let top=0,low=Infinity;for(let i=0;i<vp.length;i++){const v=vp[i],w=rock.eps?v*Math.sqrt(1+2*Math.max(0,rock.eps[i])):v;if(w>top)top=w;if(v<low)low=v}
   let p=imagePlan(s,low,top*1.01,fast),teams=fast?1:s.teams;const nodes=p.nx*p.ny*p.nz;p.vmax=top;studioCheckAllocation((fast?0:teams*(p.bytes*1.4+nodes*8))+nodes*(24+4*Object.keys(rock).length),'3D imaging');
-  const model={vp,rho:new Float32Array(nodes).fill(2),...rock},away=why=>{on?.close?.();on=null;fast=false;note=' GPU not used: '+why+'.';p=onCPU(p,{...s.request,loss:null,vmin:low,vmax:top*1.01,free:false})};if(fast){on=await session(p,model);if(stopped())throw Error(engineCancelled);if(on.failed)away(on.failed)}
+  const model={vp,rho:new Float32Array(nodes).fill(2),...rock},away=why=>{on?.close?.();on=null;note=(fast==='GPU'?' GPU not used: ':' Engine of the program not used: ')+why.replace(/\.$/,'')+'.';fast='';p=onCPU(p,{...s.request,loss:null,vmin:low,vmax:top*1.01,free:false})};if(fast){on=await session(p,model,{},fast==='native');if(stopped())throw Error(engineCancelled);if(on.failed)away(on.failed)}
   const part=new Float64Array(todo.length),begun=performance.now(),num=new Float32Array(nodes),den=new Float32Array(nodes),plane=p.ny*p.nz;let next=0,done=0;url=URL.createObjectURL(new Blob([volumeWorkerSource()],{type:'text/javascript'}));
   const tick=()=>{const f=part.reduce((x,v)=>x+v,0)/part.length,left=(performance.now()-begun)/1000*(1/Math.max(f,.001)-1);$('w3Progress').value=f;say('Imaging '+Math.round(100*f)+' %'+(todo.length>1?', '+done+' of '+todo.length+' shots':'')+(f>.05&&left>2?', about '+lasts(left)+' left':''))};
   await Promise.all(Array.from({length:teams},async()=>{while(next<todo.length){
@@ -175,7 +179,7 @@ async function migrate(){
    if(fresh)await team(p,model,url,stopped,{image:true,options},tell,add);
    if(stopped())throw Error(engineCancelled);part[i]=1;done++;develop(num,den);if(!mine){spot={x:s.shot.x,y:s.shot.y};places.image=p.nz>>1}image=mine={...image,num,den,done,of:todo.length,scale:scaleBy,width};if(done===1){views();$('w3Mode2').value='image';turn()}else draw();tick();
   }}));
-  finish();say('3D image from '+done+(done>1?' shots':' shot')+' in '+lasts2((performance.now()-started)/1000)+(fast?' on the GPU.':'.')+note);
+  finish();say('3D image from '+done+(done>1?' shots':' shot')+' in '+lasts2((performance.now()-started)/1000)+(fast==='GPU'?' on the GPU.':fast?' on all cores.':'.')+note);
  }catch(e){if(id===job){finish();say(e.message,true)}}
  finally{on?.close?.();if(url)URL.revokeObjectURL(url)}
 }

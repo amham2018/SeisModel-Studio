@@ -1,5 +1,15 @@
 # Changelog
 
+## v16.13.0 — Native 3D wave engine in the Windows program
+
+**A compute engine of its own for the Windows program.**
+
+- **3D waves on all cores.** Isotropic, VTI and TTI rock, attenuation, free surface, zero-offset volumes and reverse time migration run in native code, outside the page.
+- **The same numbers.** Records agree with the engine of the page to about one part in a million.
+- **Larger models.** The grid may fill most of the free memory of the computer. The limit in the page was 40 million cells.
+- **It suits the computer.** The program chooses SSE2, AVX2 or AVX-512 code, and tries how many time steps at once suit the cache.
+- **Automatic** uses it without a fast graphics card, and for grids that are too large for the card.
+
 ## v16.12.0 — Windows program with an installer
 
 **A real Windows program.**

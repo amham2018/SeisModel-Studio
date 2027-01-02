@@ -284,7 +284,11 @@ func answer(request *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebVi
 		body, status, reason, head = page, 200, "OK", headers
 	}
 	if address, inside := strings.CutPrefix(address, origin+"host/"); inside && err == nil {
-		if out, wrong := transfer(address, request); wrong == nil {
+		work := transfer
+		if rest, native := strings.CutPrefix(address, "native/"); native {
+			address, work = rest, compute
+		}
+		if out, wrong := work(address, request); wrong == nil {
 			body, status, reason, head = out, 200, "OK", "Content-Type: application/octet-stream\r\nCache-Control: no-store"
 		} else {
 			body, status, reason = []byte(wrong.Error()), 400, "Bad Request"
