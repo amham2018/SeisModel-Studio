@@ -11,11 +11,13 @@ Both use the Microsoft Edge WebView2 Runtime, which is part of Windows 11 and of
 
 Folder `engine`. The program has its own engine for 3D acoustic and elastic waves, in C. Acoustic waves run for isotropic, VTI and TTI rock, with attenuation, a free surface, zero-offset volumes and reverse time migration. Elastic waves take the same rock, with an explosion or a vertical force, and give pressure and three velocities. It uses the same equations as the page and gives the same records, to about one part in a million. Three versions are inside, for SSE2, AVX2 and AVX-512, and the program takes the one that suits the processor. Several time steps run through the grid together, and the first steps of a run try how many suit the cache. The grid may fill most of the free memory of the computer.
 
+Elastic shots can be imaged as well, in two images: from P waves, and from P waves that came back as S. `node tests/native-image.mjs` checks the depth and sign of a reflector, and that in water the image equals the acoustic one.
+
 `node tests/native-waves.mjs` compares it with the engine of the page, and `node tests/native-elastic.mjs` compares elastic waves with the engine of the graphics card and with the exact solution of Stokes.
 
 ## Security
 
-- The program opens no network port and makes no connections. Web requests of the page are refused, and there is no visitor counter. Links open in the default browser. The WebView2 Runtime is a Microsoft component and can contact Microsoft by itself, as Windows and Edge do.
+- The program opens no network port. It makes one kind of connection, and only when you ask: to the language model that you connect in the assistant. Opening that panel also looks for Ollama and LM Studio on this computer. Outside your own network the address must use https, only the requests of a chat are possible, and a server cannot redirect them. All other web requests of the page are refused, and there is no visitor counter. Links open in the default browser. The WebView2 Runtime is a Microsoft component and can contact Microsoft by itself, as Windows and Edge do.
 - It runs without administrator rights, and writes only to its data folder and to the files that you choose. Opened and saved projects are added to the recent files of Windows. Only the installer writes to the registry, for the file types.
 - The page never names a path. It gets a number for each file that you chose in a Windows dialog, opened by double click or took from the recent files, and can write only to projects and to files chosen for saving.
 - The WebView2 Runtime keeps its own settings.

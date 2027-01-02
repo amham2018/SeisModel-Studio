@@ -11,7 +11,7 @@
 #define long ptrdiff_t
 #define CLEAN(v) (v) // the threads round denormal numbers to zero
 #define static_kernel static
-#include "kernel.inc"
+#include "kernel.h"
 
 typedef struct { engine *e; int i0, i1, j0, j1, k0, k1, t; float *old[2]; } work;
 

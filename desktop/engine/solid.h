@@ -1,5 +1,5 @@
 // The time steps of 3D elastic waves, compiled once for each kind of processor. SOLID is the name of this version.
-// The scheme is the one of src/wave-volume-elastic.js. Steps and threads share the grid as in sweep.inc: every step follows the
+// The scheme is the one of src/wave-volume-elastic.js. Steps and threads share the grid as in sweep.h: every step follows the
 // one before at a distance, and its own stages follow each other a few planes behind.
 typedef struct { engine *e; int t, id, j0, j1, k0, k1; float *room, push; } solid;
 typedef struct { float n0, n1, n2, s0, s1, s2; } six;
@@ -31,6 +31,55 @@ static void floors(engine *e, int i, int j, int half, int n, float *restrict v, 
     for (int k = a0; k < a1; k++) { const float y = b[k] * m[k + d] + a[k] * v[k + HALO]; m[k + d] = y; v[k + HALO] += y; } }
 }
 
+// Fourth-order mean: from both sides to the place between them.
+#define MID(f, o, s) (.5625f * (f[(o) - (s)] + f[o]) - .0625f * (f[(o) - 2 * (s)] + f[(o) + (s)]))
+// Sample of a record that runs backwards, t steps after its end.
+static inline float back_in_time(const engine *e, const float *d, double t) {
+  const plan *p = &e->p; const double s = p->ns - 1 - t / p->every; const int j = (int)floor(s); if (j < 1 || j + 2 >= p->ns) return 0;
+  const float u = (float)(s - j), a = d[j - 1], b = d[j], c = d[j + 1], q = d[j + 2]; return b + .5f * u * (c - a + u * (2 * a - 5 * b + 4 * c - q + u * (3 * (b - c) + q - a)));
+}
+// Recorded motion moves the receivers again, on the nodes that the records were read from. Running backwards turns its sign.
+static void drive(solid *w, int i) {
+  engine *e = w->e; const plan *p = &e->p; float *const *f = e->f; const int g = i - HALO, t = w->t; static const float mid[4] = { -.0625f, .5625f, .5625f, -.0625f };
+  for (int r = e->planes[g]; r < e->planes[g + 1]; r++) {
+    const int64_t o = e->at[r]; const int line = (int)((o - AT(i, 0, 0)) / e->row); const float *d = e->data + (int64_t)r * p->ns;
+    if (line >= w->j0 && line < w->j1) { const float v = e->gain[r] * back_in_time(e, d, t); for (int n = 0; n < 4; n++) f[SVZ][o + e->taps[n]] -= e->tap[n] * v; }
+    const float y = e->gains[r] * back_in_time(e, d + 2 * e->each, t); for (int n = 0; n < 4; n++) if (line + n - 2 >= w->j0 && line + n - 2 < w->j1) f[SVY][o + (n - 2) * e->row] -= mid[n] * y;
+  }
+  for (int n = 0; n < 4; n++) { const int x = g + 2 - n; if (x < 0 || x >= p->X) continue;
+    for (int r = e->planes[x]; r < e->planes[x + 1]; r++) { const int64_t o = e->at[r] + (n - 2) * e->S; const int line = (int)((o - AT(i, 0, 0)) / e->row); if (line >= w->j0 && line < w->j1) f[SVX][o] -= mid[n] * e->gains[r] * back_in_time(e, e->data + e->each + (int64_t)r * p->ns, t); } }
+}
+// Slope at a node of values on both sides of it, fourth order.
+#define SLOPE(f, o, s) ((8 * (f[(o) + (s)] - f[(o) - (s)]) - f[(o) + 2 * (s)] + f[(o) - 2 * (s)]) * (1.f / 12))
+// Images of elastic shots. The source wave leaves its strongest pressure, the time of it, and its motion there.
+static void solid_source(solid *w, int i) {
+  engine *e = w->e; const plan *p = &e->p; float *const *f = e->f; const int x = i - HALO - p->edge, a = HALO + e->top, k0 = w->k0 > a ? w->k0 : a, k1 = w->k1 < a + p->nz ? w->k1 : a + p->nz; if (x < 0 || x >= p->nx) return;
+  const int64_t S = e->S, Y = e->row; const float now = (float)(w->t + 1);
+  for (int j = w->j0; j < w->j1; j++) { if (j < HALO + p->edge || j >= HALO + p->edge + p->ny) continue;
+    const int64_t o = AT(i, j, 0); const float *restrict xx = f[SXX] + o, *restrict yy = f[SYY] + o, *restrict zz = f[SZZ] + o, *restrict vx = f[SVX] + o, *restrict vy = f[SVY] + o; float *restrict peak = f[FPEAK] + o, *restrict when = f[FWHEN] + o, *restrict gx = f[SGOX] + o, *restrict gy = f[SGOY] + o;
+    LOOP(k0, k1) { const float v = (xx[k] + yy[k] + zz[k]) * (-1.f / 3), old = peak[k], mx = MID(vx, k, S), my = MID(vy, k, Y); const int more = v * v > old * old; peak[k] = more ? v : old; when[k] = more ? now : when[k]; gx[k] = more ? mx : gx[k]; gy[k] = more ? my : gy[k]; }
+  }
+}
+// The waves that run back. Their rotation belongs to S waves alone. Each node is read once, when the source wave was there.
+// Times the direction of the source wave, the S image keeps its sign on all sides of a shot.
+static void solid_image(solid *w, int i) {
+  engine *e = w->e; const plan *p = &e->p; float *const *f = e->f; const int x = i - HALO - p->edge, a = HALO + e->top; if (x < 0 || x >= p->nx) return;
+  const int64_t S = e->S, Y = e->row, model = (int64_t)x * p->ny * p->nz; const float dt = (float)p->dt, cx = (float)(p->dt / (2 * p->hx)), cy = (float)(p->dt / (2 * p->hy)), cz = (float)(p->dt / (2 * p->hz));
+  for (int j = w->j0; j < w->j1; j++) { if (j < HALO + p->edge || j >= HALO + p->edge + p->ny) continue;
+    const int64_t o = AT(i, j, 0); const float *restrict vx = f[SVX] + o, *restrict vy = f[SVY] + o, *restrict vz = f[SVZ] + o; float *restrict r = f[STURNX] + o, *restrict q = f[STURNY] + o;
+    LOOP(a, a + p->nz) {
+      r[k] += cy * (SLOPE(vz, k, Y) + SLOPE(vz, k - 1, Y)) - cz * (SLOPE(vy, k, 1) + SLOPE(vy, k - Y, 1));
+      q[k] += cz * (SLOPE(vx, k, 1) + SLOPE(vx, k - S, 1)) - cx * (SLOPE(vz, k, S) + SLOPE(vz, k - 1, S));
+    }
+  }
+  const int now = e->last - w->t - 1; if (now < 1 || now > e->limit) return; const int *s = e->starts + (int64_t)x * (e->limit + 2), *nodes = e->nodes + model;
+  for (int n = s[now]; n < s[now + 1]; n++) {
+    const int m = nodes[n], j = m / p->nz + p->edge + HALO; if (j < w->j0 || j >= w->j1) continue;
+    const int64_t k = AT(i, j, m % p->nz + a); const float peak = f[FPEAK][k], v = (f[SXX][k] + f[SYY][k] + f[SZZ][k]) * (-1.f / 3), light = f[SBZ][k] / dt, c33 = f[C33][k], c66 = f[C66][k], u = peak * sqrtf(c33 * light) / (c33 - 4.f / 3 * c66);
+    e->num[model + m] = v * peak; e->den[model + m] = peak * peak; e->turned[model + m] = sqrtf(c66 * light) * (f[STURNX][k] * f[SGOY][k] - f[STURNY][k] * f[SGOX][k]); e->strong[model + m] = u * u;
+  }
+}
+
 static void solid_velocity(solid *w, int i) {
   engine *e = w->e; const plan *p = &e->p; float *const *f = e->f; const int64_t S = e->S, Y = e->row; const int k0 = w->k0, k1 = w->k1, g = i - HALO;
   const float gx = (float)(1 / p->hx), gy = (float)(1 / p->hy), gz = (float)(1 / p->hz); const int qx = slot(g, p->X, SIDE);
@@ -47,7 +96,8 @@ static void solid_velocity(solid *w, int i) {
     float *restrict x = f[SVX] + o, *restrict y = f[SVY] + o, *restrict z = f[SVZ] + o; const float *restrict bx = f[SBX] + o, *restrict by = f[SBY] + o, *restrict bz = f[SBZ] + o;
     LOOP(k0, k1) { x[k] += bx[k] * (r[0][k] * gx + r[1][k] * gy + r[2][k] * gz); y[k] += by[k] * (r[3][k] * gx + r[4][k] * gy + r[5][k] * gz); z[k] += bz[k] * (r[6][k] * gx + r[7][k] * gy + r[8][k] * gz); }
   }
-  if (e->force && e->shot[0] == g && e->shot[1] + HALO >= w->j0 && e->shot[1] + HALO < w->j1) {
+  if (e->mode == 2) { if (e->motion) drive(w, i); }
+  else if (e->force && e->shot[0] == g && e->shot[1] + HALO >= w->j0 && e->shot[1] + HALO < w->j1) {
     const double x = (w->t - p->lead) * p->dt, y = pow(M_PI * p->freq * x, 2); const int64_t o = AT(i, e->shot[1] + HALO, HALO);
     if (y < 60) for (int n = 0; n < 4; n++) if (e->pull[n] != 0) f[SVZ][o + e->depth[n]] += (float)(f[SBZ][o + e->depth[n]] * e->pull[n] * (1 - 2 * y) * exp(-y));
   }
@@ -132,7 +182,6 @@ static inline __attribute__((always_inline)) void firmness(rock c, float *a, flo
   const float x = c.x * c.x, y = c.y * c.y, z = c.z * c.z, u = c.c55 - c.c66, v = c.c11 + c.c33 - 2 * c.c13 - 4 * c.c55; *a = c.c66 + u * (x + y) + v * x * y; *b = c.c66 + u * (x + z) + v * x * z; *d = c.c66 + u * (y + z) + v * y * z;
 }
 // Fourth-order means. Along X and another axis: to the node (up 0) or back to the place between nodes (up 1).
-#define MID(f, o, s) (.5625f * (f[(o) - (s)] + f[o]) - .0625f * (f[(o) - 2 * (s)] + f[(o) + (s)]))
 static void across(solid *w, const float *f, int i, int j, int up, float *restrict to, float *ring) { // X and Y
   engine *e = w->e; const int64_t S = e->S; const int first = j == w->j0;
   for (int q = first ? -2 : 1; q < 2; q++) { const int line = j + q + up; const float *restrict a = f + AT(i + up, line, 0); float *restrict b = ring + (line & 3) * e->row; LOOP(w->k0, w->k1) b[k] = MID(a, k, S); }
@@ -210,12 +259,17 @@ static void solid_shear(solid *w, int i) {
 // stresses, so a sample takes the mean of two: half from this step and half from the next.
 static void solid_finish(solid *w, int i) {
   engine *e = w->e; const plan *p = &e->p; float *const *f = e->f; const int t = w->t, g = i - HALO, E = p->edge, top = e->top; const int64_t S = e->S, Y = e->row;
+  if (e->mode == 2) {
+    if (!e->motion) for (int r = e->planes[g]; r < e->planes[g + 1]; r++) { const int64_t o = e->at[r], line = (o - AT(i, 0, 0)) / Y; if (line < w->j0 || line >= w->j1) continue; const float v = e->gain[r] * back_in_time(e, e->data + (int64_t)r * p->ns, t + .5); f[SXX][o] -= v; f[SYY][o] -= v; f[SZZ][o] -= v; }
+    solid_image(w, i); return;
+  }
   if (!e->force && e->push < 0 && e->shot[0] == g && e->shot[1] + HALO >= w->j0 && e->shot[1] + HALO < w->j1) {
     const double x = (t + .5 - p->lead) * p->dt, y = pow(M_PI * p->freq * x, 2); const int64_t k = AT(i, e->shot[1] + HALO, e->shot[2] + HALO);
     if (y < 60) { const float v = (float)(e->strength * x * exp(-y)); f[SXX][k] += v; f[SYY][k] += v; f[SZZ][k] += v; }
   }
   const float *vx = f[SVX], *vy = f[SVY], *vz = f[SVZ];
-  for (int half = 0; half < 2; half++) {
+  if (e->mode == 1) solid_source(w, i);
+  else for (int half = 0; half < 2; half++) {
     const int s = t + half - p->lead, j = s / p->every; if (s < 0 || s % p->every || j >= p->ns) continue;
     for (int r = e->planes[g]; r < e->planes[g + 1]; r++) {
       const int64_t o = e->at[r], line = (o - AT(i, 0, 0)) / Y; if (line < w->j0 || line >= w->j1) continue;

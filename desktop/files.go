@@ -20,6 +20,7 @@ import (
 	"golang.org/x/sys/windows"
 
 	"seismodel-desktop/engine"
+	"seismodel-desktop/model"
 )
 
 const largestPiece = 64 << 20
@@ -336,6 +337,15 @@ func content(r *edge.ICoreWebView2WebResourceRequest) ([]byte, error) {
 
 // 3D waves on all cores, outside the page.
 func compute(address string, r *edge.ICoreWebView2WebResourceRequest) ([]byte, error) {
+	return pass(engine.Handle, address, r)
+}
+
+// The language model that the user named.
+func converse(address string, r *edge.ICoreWebView2WebResourceRequest) ([]byte, error) {
+	return pass(model.Handle, address, r)
+}
+
+func pass(to func(string, bool, []byte) ([]byte, error), address string, r *edge.ICoreWebView2WebResourceRequest) ([]byte, error) {
 	method, err := r.GetMethod()
 	if err != nil {
 		return nil, err
@@ -346,7 +356,7 @@ func compute(address string, r *edge.ICoreWebView2WebResourceRequest) ([]byte, e
 			return nil, err
 		}
 	}
-	return engine.Handle(address, method == "POST", body)
+	return to(address, method == "POST", body)
 }
 
 // The samples of a file: host/read/NUMBER/FROM/LENGTH, host/write/NUMBER, host/done/NUMBER and host/drop/NUMBER.

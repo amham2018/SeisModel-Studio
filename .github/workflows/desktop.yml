@@ -28,6 +28,8 @@ jobs:
           node-version: '22'
       - name: Build
         run: sh desktop/build.sh && sh desktop/build.sh inspect
+      - name: Way to a language model
+        run: cd desktop && go test ./model
       - name: Installer
         shell: pwsh
         run: |

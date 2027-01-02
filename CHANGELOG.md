@@ -1,5 +1,14 @@
 # Changelog
 
+## v16.16.0 — Assistant that works, elastic images
+
+**An assistant that works through a task, and images from elastic shots.**
+
+- **Assistant with a language model.** Connect one of your own, such as in Ollama or LM Studio. The assistant then understands free questions, looks up the model, the rock and the manual, calculates, tries changes in a copy, looks at the seismic, and does the work step by step. Changes run only on your word, or without questions if you choose so.
+- **Find one on this computer** connects it with one click, and a model can be downloaded from the same panel. In the Windows program this connection could not work before. Now it does.
+- **Without a language model** the assistant reads words with writing mistakes, and says what it read.
+- **Elastic imaging.** The Windows program images 3D elastic shots and gives two images: from P waves, and from P waves that came back as S. Receivers may stand in water or in rock, and the rock may be tilted.
+
 ## v16.15.1 — Born modeling, image strength
 
 **Born modeling: the remigrated image has the right strength again.**

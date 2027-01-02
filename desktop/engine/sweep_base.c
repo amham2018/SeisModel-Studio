@@ -1,4 +1,4 @@
 #define SWEEP sweep_base
-#include "sweep.inc"
+#include "sweep.h"
 #define SOLID solid_base
-#include "solid.inc"
+#include "solid.h"

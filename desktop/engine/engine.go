@@ -74,6 +74,9 @@ type Job struct {
 	Last      int       `json:"last"`
 	Limit     int       `json:"limit"`
 	Gain      []float32 `json:"gain"`
+	// Images of elastic shots: the records are motion, down, along X and along Y, and Shear is the gain of the last two.
+	Motion bool      `json:"motion"`
+	Shear  []float32 `json:"shear"`
 	// Elastic waves: the strength of an explosion, or of each of four vertical velocities below each other for a force. Push is a
 	// force on a free surface. Taps are the levels around the receivers.
 	Strength float64    `json:"strength"`
@@ -231,12 +234,9 @@ func (s *session) knit() error {
 	return nil
 }
 
-// An elastic shot. Models that let energy grow run again with firmer edges, like the engine of the graphics card.
-func (s *session) solid(j Job, traces []float32, pin *runtime.Pinner) error {
+// An elastic shot, or the source wave of an image. Models that let energy grow run again with firmer edges, like the engine of the graphics card.
+func (s *session) solid(j Job, traces []float32, pin *runtime.Pinner, steps int, share float64) error {
 	p, e := s.plan, s.e
-	if j.Shot == nil || j.Image {
-		return errors.New("elastic waves need a shot")
-	}
 	e.push, e.force, e.strength = -1, flag(j.Force), C.float(j.Strength)
 	for i := range 4 {
 		k, l := j.Depth[i]+int(e.top), j.Taps[i]+j.ReceiverZ+int(e.top)
@@ -259,7 +259,7 @@ func (s *session) solid(j Job, traces []float32, pin *runtime.Pinner) error {
 	e.sums, e.watch, e.tests = (*C.double)(&sums[0]), C.int(watch), C.int(tests)
 	stable := func() bool {
 		peak, least, most, seen := 0., math.Inf(1), 0., 0
-		for t := 2*p.Lead + 1; t < p.Nt; t++ {
+		for t := 2*p.Lead + 1; t < steps; t++ {
 			if t%watch != 0 {
 				continue
 			}
@@ -289,7 +289,7 @@ func (s *session) solid(j Job, traces []float32, pin *runtime.Pinner) error {
 		clear(traces)
 		C.solid_level(e, C.int(level))
 		s.each(s.threads, func(i int) { C.engine_rest(e, C.int(i), C.int(s.threads)) })
-		if err := s.march(p.Nt+1, 0, 1); err != nil {
+		if err := s.march(steps, 0, share); err != nil {
 			return err
 		}
 		if stable() {
@@ -509,23 +509,37 @@ func (s *session) run(j Job) (err error) {
 			e.film, e.gap = (*C.float)(&film[0]), C.int(j.Gap)
 		}
 		if p.Elastic {
-			return s.solid(j, traces, &pin)
+			return s.solid(j, traces, &pin, p.Nt+1, 1)
 		}
 		rest()
 		return s.march(p.Nt, 0, 1)
 	}
 	// Reverse time migration: the nodes keep the strongest pressure of the source wave, then the records run backwards.
-	nodes := p.Nx * p.Ny * p.Nz
-	if j.Shot == nil || p.Free || len(j.Gain) != count || len(s.data) != count*p.Ns || j.Limit < 1 || j.Last != (p.Ns-1)*p.Every || j.Limit > j.Last || j.Forward < 1 || j.Forward > p.Nt {
+	nodes, parts := p.Nx*p.Ny*p.Nz, 1
+	if p.Elastic && j.Motion {
+		parts = 3
+	}
+	if j.Shot == nil || p.Free || len(j.Gain) != count || len(s.data) != parts*count*p.Ns || p.Elastic && (len(j.Shear) != count || j.Push) || j.Limit < 1 || j.Last != (p.Ns-1)*p.Every || j.Limit > j.Last || j.Forward < 1 || j.Forward > p.Nt {
 		return errors.New("the records do not fit the image")
 	}
-	if C.engine_hold(e, C.FPEAK) == 0 || C.engine_hold(e, C.FWHEN) == 0 {
-		return errors.New("not enough memory for the image")
+	hold := []C.int{C.FPEAK, C.FWHEN}
+	if p.Elastic {
+		hold = append(hold, C.SGOX, C.SGOY, C.STURNX, C.STURNY)
+	}
+	for _, f := range hold {
+		if C.engine_hold(e, f) == 0 {
+			return errors.New("not enough memory for the image")
+		}
 	}
 	const share = .4
 	e.mode, e.last, e.limit = 1, C.int(j.Last), C.int(j.Limit)
-	rest()
-	if err = s.march(j.Forward, 0, share); err != nil {
+	if p.Elastic {
+		err = s.solid(j, nil, &pin, j.Forward, share)
+	} else {
+		rest()
+		err = s.march(j.Forward, 0, share)
+	}
+	if err != nil {
 		return err
 	}
 	starts, order := make([]C.int, p.Nx*(j.Limit+2)), make([]C.int, nodes)
@@ -545,17 +559,36 @@ func (s *session) run(j Job) (err error) {
 	if err != nil {
 		return err
 	}
-	data, gain := make([]float32, count*p.Ns), make([]float32, count)
+	data, gain, shear := make([]float32, parts*count*p.Ns), make([]float32, count), make([]float32, count)
 	for n, i := range number {
-		copy(data[n*p.Ns:(n+1)*p.Ns], s.data[int(i)*p.Ns:])
-		gain[n] = j.Gain[i]
+		for c := range parts {
+			to, from := (c*count+n)*p.Ns, (c*count+int(i))*p.Ns
+			copy(data[to:to+p.Ns], s.data[from:])
+		}
+		if gain[n] = j.Gain[i]; p.Elastic {
+			shear[n] = j.Shear[i]
+		}
 	}
 	s.data = nil
-	for _, a := range [][]float32{num, den, data, gain} {
+	for _, a := range [][]float32{num, den, data, gain, shear} {
 		pin.Pin(&a[0])
 	}
 	s.out["num"], s.out["den"] = num, den
 	e.num, e.den, e.data, e.gain = (*C.float)(&num[0]), (*C.float)(&den[0]), (*C.float)(&data[0]), (*C.float)(&gain[0])
+	if p.Elastic {
+		turned, err := buffer(nodes)
+		if err != nil {
+			return err
+		}
+		strong, err := buffer(nodes)
+		if err != nil {
+			return err
+		}
+		pin.Pin(&turned[0])
+		pin.Pin(&strong[0])
+		s.out["numS"], s.out["denS"] = turned, strong
+		e.turned, e.strong, e.gains, e.each, e.motion = (*C.float)(&turned[0]), (*C.float)(&strong[0]), (*C.float)(&shear[0]), C.int64_t(count*p.Ns), flag(j.Motion)
+	}
 	e.starts, e.nodes, e.mode = &starts[0], &order[0], 2
 	rest()
 	return s.march(j.Last, share, 1-share)

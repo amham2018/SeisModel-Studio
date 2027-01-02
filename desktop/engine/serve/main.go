@@ -1,4 +1,4 @@
-// The engine behind a local port, for the tests only. It is not part of the program.
+// The engine and the way to a language model behind a local port, for the tests only. It is not part of the program.
 package main
 
 import (
@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"seismodel-desktop/engine"
+	"seismodel-desktop/model"
 )
 
 func main() {
@@ -25,7 +26,11 @@ func main() {
 	http.Serve(l, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		w.Header().Set("Access-Control-Allow-Origin", "*")
-		out, err := engine.Handle(strings.TrimPrefix(r.URL.Path, "/host/native/"), r.Method == "POST", body)
+		handle, address := engine.Handle, strings.TrimPrefix(r.URL.Path, "/host/native/")
+		if rest, other := strings.CutPrefix(address, "/host/model/"); other {
+			handle, address = model.Handle, rest
+		}
+		out, err := handle(address, r.Method == "POST", body)
 		if err != nil {
 			w.WriteHeader(400)
 			out = []byte(err.Error())

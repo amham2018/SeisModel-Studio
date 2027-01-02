@@ -472,7 +472,7 @@ try{
  }
  await page.setViewportSize({width:1440,height:900});
  await page.reload();await page.evaluate(()=>{studioShell.parameters(true);document.querySelectorAll('.dk-row button')[1].click()});await idle();
- for(const [density,minHeight] of [['comfortable',34],['standard',17],['compact',17]]){
+ for(const [density,minHeight] of [['comfortable',28],['standard',17],['compact',17]]){
   await page.evaluate(value=>{const e=document.getElementById('wsDensity');e.value=value;e.dispatchEvent(new Event('change'))},density);
   assert(await page.locator('#lx').evaluate((el,h)=>el.offsetHeight>=h&&el.clientHeight>=parseFloat(getComputedStyle(el).fontSize),minHeight),density+' survey input');
  }

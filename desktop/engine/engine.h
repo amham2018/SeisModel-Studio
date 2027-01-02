@@ -11,7 +11,9 @@ enum { VP, RHO, LOSS, EPS, DELTA, AX, AY, E11, E13, E33, E66, E55, ERHO, ERHOZ, 
 enum { FP, FQ, FVX, FVY, FVZ, FR, FK, FKE, FKG, FNA, FNB, FNC, FA, FW, FU, FV, FT, FLT, FM0, FM1, FM2, FM3, FM4, FM5, FPEAK, FWHEN, FG,
   // Elastic waves: velocities, stresses, stiffnesses, time step over density, shear stiffness between nodes, attenuation, and for tilted rock
   // the axis, the shares of its coupling, and strains.
-  SVX, SVY, SVZ, SXX, SYY, SZZ, SXY, SXZ, SYZ, C11, C13, C33, C66, SBX, SBY, SBZ, MXY, MXZ, MYZ, N55, STP, STS, SM0, SAX = SM0 + 18, SAY, SAZ, SH0, SH1, SH2, G0, FIELDS = G0 + 12 };
+  SVX, SVY, SVZ, SXX, SYY, SZZ, SXY, SXZ, SYZ, C11, C13, C33, C66, SBX, SBY, SBZ, MXY, MXZ, MYZ, N55, STP, STS, SM0, SAX = SM0 + 18, SAY, SAZ, SH0, SH1, SH2, G0,
+  // Images of elastic shots: horizontal motion of the source wave at its strongest pressure, and the rotation of the waves that run back.
+  SGOX = G0 + 12, SGOY, STURNX, STURNY, FIELDS };
 
 typedef struct {
   int edge, nx, ny, nz, X, Y, Z, every, lead, ns, nt, free, aniso, tilt, lossy, zero, calm, elastic;
@@ -44,6 +46,7 @@ typedef struct {
   int points;             // receivers, in the order of their planes
   const int64_t *at; const int *number, *planes; const float *gain, *data;
   float *traces;
+  const float *gains; int64_t each; int motion; float *turned, *strong; // elastic images: gain of shear, samples of one component, records of motion
   int gap, thin[3], wide[3], cut[3]; float *film;
   const int *starts, *nodes; float *num, *den; // the nodes of each plane in the order of their time
   // Elastic waves. past: memory of the absorbing edges for each axis. taper: two pairs for it, and the damping at and between the nodes.

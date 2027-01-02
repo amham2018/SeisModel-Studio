@@ -27,10 +27,12 @@ async function session(p,model,{zero=false}={}){
    if(count){const f=await down(id,'film',count*size);for(let n=0;n<count;n++){const a=n*size,b=a+wx*wz,c=b+wx*wy;send({frame:n,time:n*gap*p.sample,from:0,xz:f.slice(a,b),xy:f.slice(b,c),yz:f.slice(c,c+wy*wz)})}}
    return {traces:out,ids:Int32Array.from(receivers.keys())};
   },
-  async image({shot,receivers,receiverZ,traces,weights,mute,ghosts=null},send=()=>{},check=()=>{}){
-   const last=(ns-1)*every,forward=lead+Math.ceil(.65*last),limit=Math.min(last,forward-lead-Math.ceil(.5/freq/dt)),data=volumeMuted(p,receivers.map((_,n)=>n),traces,mute,ghosts),gain=receivers.map(([x,y],n)=>weights[n]*2*model.vp[(x*ny+y)*nz+receiverZ]*dt/hz);
-   await up((at,all)=>'data/'+id+'/'+at+'/'+all,data);await call('run/'+id,JSON.stringify({image:true,shot:[shot.x,shot.y,shot.z],receivers:receivers.flat(),receiverZ,gain,forward,last,limit}));await wait(send,check);
-   const num=await down(id,'num',nx*ny*nz),den=await down(id,'den',nx*ny*nz);fine(num);return {num,den,from:Int32Array.of(0)};
+  // Records of an elastic shot: the pressure in water, and the motion down, along X and along Y in rock.
+  async image({shot,receivers,receiverZ,traces,weights,mute,ghosts=null,motion=false},send=()=>{},check=()=>{}){
+   const last=(ns-1)*every,forward=lead+Math.ceil(.65*last),limit=Math.min(last,forward-lead-Math.ceil(.5/freq/dt)),count=receivers.length,list=receivers.map((_,n)=>n),at=([x,y])=>(x*ny+y)*nz+receiverZ,speed=k=>elastic?q=>Math.sqrt(model[k][q]/model.rho[q]):q=>model.vp[q],gains=k=>receivers.map((r,n)=>weights[n]*2*speed(k)(at(r))*dt/hz),gain=gains('c33'),shear=elastic?gains('c66'):undefined;
+   let data;if(motion){data=new Float32Array(3*count*ns);for(let c=0;c<3;c++)data.set(volumeMuted(p,list,traces.subarray((c+1)*count*ns,(c+2)*count*ns),mute,ghosts),c*count*ns)}else data=volumeMuted(p,list,traces,mute,ghosts);
+   await up((at,all)=>'data/'+id+'/'+at+'/'+all,data);await call('run/'+id,JSON.stringify({image:true,shot:[shot.x,shot.y,shot.z],receivers:receivers.flat(),receiverZ,gain,forward,last,limit,...(elastic?{...solid(shot,receiverZ),shear,motion}:{})}));await wait(send,check);
+   const num=await down(id,'num',nx*ny*nz),den=await down(id,'den',nx*ny*nz);fine(num);const more=elastic?{numS:await down(id,'numS',nx*ny*nz),denS:await down(id,'denS',nx*ny*nz)}:{};if(elastic)fine(more.numS);return {num,den,...more,from:Int32Array.of(0)};
   }};
 }
 return {session,look,limits,solidLimits,get about(){return about},get here(){return !!window.studioHost?.here&&!!about},set base(v){base=v}};

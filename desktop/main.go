@@ -287,6 +287,8 @@ func answer(request *edge.ICoreWebView2WebResourceRequest, args *edge.ICoreWebVi
 		work := transfer
 		if rest, native := strings.CutPrefix(address, "native/"); native {
 			address, work = rest, compute
+		} else if rest, other := strings.CutPrefix(address, "model/"); other {
+			address, work = rest, converse
 		}
 		if out, wrong := work(address, request); wrong == nil {
 			body, status, reason, head = out, 200, "OK", "Content-Type: application/octet-stream\r\nCache-Control: no-store"

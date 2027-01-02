@@ -26,7 +26,7 @@ try{
  await say('Review my model');assert.match(await last(),/more like a real survey/);await p.locator('#asLog .asReview button',{hasText:'Absorption'}).click();await p.waitForTimeout(200);await p.waitForFunction(()=>!studioAsk.busy);assert.equal(await p.evaluate(()=>D.c.qFactor),120);
  await say('Peak frequency 27 Hz');await p.waitForFunction(()=>!studioAsk.busy);assert.equal(await p.evaluate(()=>D.c.freq),27);assert.equal(await p.locator('#asLog .askDone').count(),1,'The steps before stay in the conversation');
  await say('make a pink elephant');assert.match(await last(),/do not know|did not find/i);
- await p.click('#asGear');await p.selectOption('#asUse','own');await p.fill('#asAddress','http://localhost:'+port+'/v1');await p.click('#asSetup button');await p.waitForFunction(()=>/Connected to small/.test(document.querySelector('#asSetup').innerText));
+ await p.click('#asGear');await p.selectOption('#asUse','own');await p.fill('#asAddress','http://localhost:'+port+'/v1');await p.click('#asSetup button:text-is("Connect")');await p.waitForFunction(()=>/Connected to small/.test(document.querySelector('#asSetup').innerText));
  await say('Could you make it sharper, please?');await p.waitForFunction(()=>/does not know/.test(document.querySelector('#asLog').lastElementChild.innerText));const t=await last();assert.match(t,/The frequency goes up/);assert.match(t,/Peak frequency 31 Hz/);assert.match(t,/purple/);assert.equal(await p.evaluate(()=>D.c.freq),27,'Nothing runs without the word of the user');
  assert.match(sent[0].messages[0].content,/Peak frequency 27 Hz/);await p.locator('#asLog .asOffers button',{hasText:'Run'}).last().click();await p.waitForFunction(()=>D.c.freq===31&&!studioAsk.busy);
  assert.deepEqual(errors,[]);

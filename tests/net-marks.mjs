@@ -9,7 +9,7 @@ const text=f=>readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),load=f=>
  const q={a:new Float32Array(nx*ns),label,nx,ns,at:[[],[3],[5]]};for(let k=0;k<30;k++){const [a,l]=M.patch([q],r);assert.equal(a.length,M.PN*M.PM);assert(a.every(Number.isFinite)&&l.some(v=>v))}}
 const html=readFileSync(new URL('../index.html',import.meta.url)),server=createServer((_,r)=>{r.setHeader('content-type','text/html');r.end(html)}).listen(0),browser=await chromium.launch();
 try{
- const p=await browser.newPage({viewport:{width:1700,height:950}}),errors=[];p.setDefaultTimeout(110000);p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());await p.goto('http://localhost:'+server.address().port);await p.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty);await p.waitForTimeout(400);
+ const p=await browser.newPage({viewport:{width:1700,height:950}}),errors=[];p.setDefaultTimeout(110000);p.on('pageerror',e=>errors.push(e.message));p.on('framenavigated',f=>f===p.mainFrame()&&console.log('Page',f.url()));p.on('dialog',d=>d.accept());await p.goto('http://localhost:'+server.address().port);await p.waitForFunction(()=>typeof D!=='undefined'&&D&&!busy&&!liveDirty);await p.waitForTimeout(400);
  await p.evaluate(()=>studioNets.open('mark'));assert(await p.isDisabled('#nnTeach'));
  // By hand: two strokes, undo, and both kinds.
  const b=await p.locator('#nnIn').boundingBox(),drag=async(x0,y0,x1,y1)=>{await p.mouse.move(b.x+x0*b.width,b.y+y0*b.height);await p.mouse.down();await p.mouse.move(b.x+x1*b.width,b.y+y1*b.height,{steps:6});await p.mouse.up()},tally=()=>p.evaluate(()=>{const c=[0,0,0];for(const m of studioNets.marks.values())for(const v of m.label)c[v]++;return c});

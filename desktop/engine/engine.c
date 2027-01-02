@@ -1,4 +1,4 @@
-// Memory, model and borders of the 3D engine. The time steps are in sweep.inc.
+// Memory, model and borders of the 3D engine. The time steps are in sweep.h.
 #include "engine.h"
 #include <math.h>
 #include <stdlib.h>
@@ -25,7 +25,7 @@ static float *take(engine *e, size_t floats) {
 }
 static void sizes(const plan *p, int64_t *row, int64_t *S, int64_t *N) { *row = (p->Z + 2 * HALO + 15) / 16 * 16; *S = (p->Y + 2 * HALO) * *row; *N = (p->X + 2 * HALO) * *S; }
 static int used(const plan *p, int f) {
-  if (p->elastic) return f >= SVX && f <= MYZ ? 1 : f == N55 ? p->lossy || p->tilt : f >= STP && f < SAX ? p->lossy : f >= SAX && f < G0 + 9 ? p->tilt : f >= G0 + 9 ? p->tilt && p->lossy : 0;
+  if (p->elastic) return f >= SVX && f <= MYZ ? 1 : f == N55 ? p->lossy || p->tilt : f >= STP && f < SAX ? p->lossy : f >= SAX && f < G0 + 9 ? p->tilt : f >= G0 + 9 && f < SGOX ? p->tilt && p->lossy : 0;
   if (f >= SVX) return 0;
   switch (f) {
     case FP: case FVX: case FVY: case FVZ: case FR: case FK: return 1;
@@ -176,7 +176,9 @@ void engine_rest(engine *e, int part, int parts) {
   if (e->p.elastic) {
     for (int f = SVX; f <= SYZ; f++) wipe(e->f[f], e->N, part, parts);
     for (int f = SM0; f < SAX; f++) wipe(e->f[f], e->N, part, parts);
-    for (int f = G0; f < FIELDS; f++) wipe(e->f[f], e->N, part, parts);
+    for (int f = G0; f < SGOX; f++) wipe(e->f[f], e->N, part, parts);
+    if (e->mode == 1) { wipe(e->f[FPEAK], e->N, part, parts); wipe(e->f[FWHEN], e->N, part, parts); }
+    if (e->mode == 2) for (int f = STURNX; f <= STURNY; f++) wipe(e->f[f], e->N, part, parts);
     const plan *p = &e->p; const size_t size[3] = { (size_t)p->Y * p->Z, (size_t)p->X * p->Z, (size_t)p->X * p->Y };
     for (int d = 0; d < 3; d++) for (int n = 0; n < 6; n++) wipe(e->past[d][n], size[d] * (2 * SIDE + 1), part, parts);
     return;

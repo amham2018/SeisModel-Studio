@@ -1,4 +1,4 @@
-# SeisModel Studio 16.15.1
+# SeisModel Studio 16.16.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -521,7 +521,27 @@ It knows the ready earths, water depth, length, frequency, noise, the method, an
 
 Where the model keeps a rock for every cell, the assistant names it. In other models the name is a guess from velocity and density.
 
-**Language model** connects a language model of your own, such as one that runs in Ollama or LM Studio on your computer. Choose *My own, by address*, then **Connect**. It then answers freely, with the numbers of your model and the fitting pages of the manual in hand. What it wants to do is translated by the same rules as above, shown as steps, and runs only when you press the button. It can be wrong, so check what matters. Ollama accepts the page only when OLLAMA_ORIGINS names its address; the panel shows the right value when the connection fails. With an address on another computer, your questions and a summary of the model are sent there, and the panel says so. Seismic data are never sent, and a key is forgotten when the page closes.
+**Writing mistakes.** A word that the program does not know is read as the nearest one that it knows, and the answer says which: *I read “frequancy” as “frequency”.*
+
+#### With a language model
+
+The rules above are fixed. Connect a language model of your own, and the assistant understands free questions in many languages and works through a task by itself. It is as good as the model that you connect.
+
+1. Install [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) and start it.
+2. Press **Language model** in the assistant, then **Find one on this computer**. The Windows program looks by itself when the panel opens.
+3. If Ollama has no model yet, choose one under **Get a model with Ollama** and press **Download it**. Small ones run on most computers and make more mistakes.
+
+Any other server with the same chat interface works too: type its address, the name of the model and the key.
+
+While it works, each step is shown. It can read the model and the rock at any place, search this manual, find and change settings, give the orders that you can give, try a change in a copy, test whether a thin body can be seen, look at the seismic or the earth (if the model understands pictures), read the window in front, and calculate.
+
+- **Changes need your word.** The steps are listed with **Run** and **No**. Typing *yes* runs them. Anything else is passed on as your objection: *no, not above 30 Hz*.
+- **Work on its own** leaves these questions out. Saving, exporting, undoing and long studies still ask.
+- **Stop** ends it at any time. Changes that were made can be undone.
+- A single clear order, such as *Peak frequency 30 Hz*, runs at once and does not need the model.
+- A model that cannot use tools answers in words and lists its orders for you to run.
+
+It can be wrong, so check what matters. With a program on your own computer nothing leaves it. With another address, your questions, a summary of the model and the results of its tools are sent there, and the panel says so. Pictures of the main window go to another computer only when you tick **May look at the pictures**. Files of seismic data are never sent, and the key is forgotten when the page closes. In a browser, Ollama accepts the page only when OLLAMA_ORIGINS names its address, and the panel shows the right value. The Windows program does not need this.
 
 ### Change the earth in words
 
@@ -905,7 +925,7 @@ Seabed and base of sediment are published grids. The units between them are a si
 - **File → Recent files** lists the last twelve projects. They are also on the taskbar icon.
 - Every export asks where to save. Further files of the same export go beside the first.
 - The window, its place and the text size (**Ctrl +**, **Ctrl −**, **Ctrl 0**) stay for the next start.
-- **3D waves on all cores.** The program has its own engine for 3D acoustic waves (isotropic, VTI, TTI, attenuation, zero offset and imaging). It gives the same records as the page, is faster, and the grid may fill most of the free memory. **Automatic** uses it when there is no fast graphics card or when the grid is too large for it. **CPU** always uses it. 3D elastic waves run on it as well, in isotropic, VTI and TTI rock, with attenuation and a free surface. They need two to three times the memory of acoustic waves and take several times longer.
+- **3D waves on all cores.** The program has its own engine for 3D acoustic waves (isotropic, VTI, TTI, attenuation, zero offset and imaging). It gives the same records as the page, is faster, and the grid may fill most of the free memory. **Automatic** uses it when there is no fast graphics card or when the grid is too large for it. **CPU** always uses it. 3D elastic waves run on it as well, in isotropic, VTI and TTI rock, with attenuation and a free surface. They need two to three times the memory of acoustic waves and take several times longer. Elastic shots can be imaged there too: from P waves, and from P waves that came back as S. [How it works](wave-modelling.md#3d-elastic-waves).
 - Runs continue behind other windows, and computers with two graphics cards use the fast one.
 
  See [details and security](../desktop/README.md).

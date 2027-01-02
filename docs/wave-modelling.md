@@ -307,6 +307,10 @@ The 2D solvers for acoustic, VTI, TTI and elastic waves run on the GPU too, up t
 
 ### 3D elastic waves
 
+**Image of elastic shots.** In the Windows program, **Image the shots** also takes elastic shots, and gives two images. Under **View**, choose *3D image* or *3D image from converted S waves*. Receivers in rock put back the motion that they recorded, along all three axes. Receivers in water put back the pressure. The first image takes the pressure of the returning waves at the moment when the wave of the source is strongest. The second takes their rotation, with the sign turned for the direction of the source, so that both sides of a shot add up. Both are divided by the light of the source. A positive value means harder rock below. Straight below a shot nothing is converted, so the second image needs offsets. The rock for the imaging is smoothed below the seabed, and the water stays as it is.
+
+`node tests/native-image.mjs` images one flat reflector in harder, softer and tilted rock: both images put it within 1.6 grid points of its depth, with the right sign. In water the elastic image equals the acoustic one (correlation 1.0000, strength 1.000). Free-surface echoes in the records are treated as in acoustic imaging, and what the coarse spread of a single shot does not light stays weak.
+
 The Windows program also runs them on the processor, on all cores and with all free memory. `node tests/native-elastic.mjs` compares that engine with the one below: records of every rock differ by less than one part in 100,000.
 
 **Waves: Elastic** solves for velocity and stress on the standard staggered grid, eighth order in space and second in time. Layers inside a cell are averaged after Backus (1962), so a seabed keeps its depth, and water carries no shear. The free surface uses the one-sided differences of Kristek et al. (2002), as in 2D. The slowest S wave sets the grid, so elastic runs need lower frequencies or smaller areas than acoustic ones. A vertical force has a 1 N Ricker pulse, positive down. Vertical velocity is positive down.

@@ -33,6 +33,10 @@ function index(list){
  }};
 }
 
+/* A word that is written wrong becomes the nearest one that the program knows. known: word → how often it is used. */
+function apart(a,b,most){if(Math.abs(a.length-b.length)>most)return most+1;let p=[],q=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const n=[i];for(let j=1;j<=b.length;j++){n[j]=Math.min(q[j]+1,n[j-1]+1,q[j-1]+(a[i-1]!==b[j-1]));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])n[j]=Math.min(n[j],p[j-2]+1)}p=q;q=n}return q[b.length]}
+function spell(text,known){const changed=[];const out=text.replace(/[A-Za-z]{4,}/g,w=>{const t=w.toLowerCase();if(known.has(t)||known.has(t.replace(/(es|s|ed|ing|ly)$/,'')))return w;const most=t.length<8?1:2;let best='',by=most+1,use=0;for(const [k,n] of known){if(k.length<4||k[0]!==t[0]&&k[1]!==t[1])continue;const d=apart(t,k,most);if(d<by||d===by&&d<=most&&n>use){best=k;by=d;use=n}}if(!best||by>most)return w;changed.push([w,best]);return best});return {text:out,changed}}
+
 /* A question about one word of the trade */
 function term(text,terms,inside=false){
  if(inside){const t=' '+plain(text)+' ',stems=words(text);return terms.flatMap(q=>q.names.map(n=>[n,q])).sort((a,b)=>b[0].length-a[0].length).find(([n])=>t.includes(' '+plain(n)+' ')||stems.includes(words(n).join(' ')))?.[1]||(/thin|blurr|sharp/.test(t)?terms.find(q=>q.names.includes('resolution')):null)}
@@ -64,6 +68,6 @@ function column({depth,vp,vs,rho},{freq=0}={}){
 }
 // Rock names are a guess from velocity and density, and are called so.
 function likely({vp,vs,rho}){if(vs<1)return 'water';if(vp>4250&&vp<4700&&rho<2.25)return 'salt';if(vp>5400&&rho>2.75)return 'anhydrite or dolomite';if(vp>4600)return 'tight carbonate or basement';if(vp>3600)return 'hard sandstone or limestone';if(vp>2600)return 'compacted sand and shale';if(vp>1900)return 'young sand and shale';return 'soft mud near the sea floor'}
-return {passages,index,intent,term,column,likely,words,plain};
+return {passages,index,intent,term,column,likely,words,plain,spell};
 })();
 if(typeof module!=='undefined')module.exports=assistantMind;
