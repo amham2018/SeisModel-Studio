@@ -273,7 +273,7 @@ function drawLog(){
  const synth=c.domain==='Depth'&&D.arr?.length>=c.nx*c.ny*c.ns,keys=['velocity','density',...(w>200?['impedance','shear']:synth?[]:['impedance']),...(synth?['synthetic']:[])],gap=5,W=(w-gap*(keys.length+1))/keys.length;
  const column=c.importGrid?{x,y}:earthColumn(c,x,y),rows=Math.max(1,Math.round(H)),depths=Array.from({length:rows},(_,j)=>(vpZoom.y+(j+.5)/rows/vpZoom.zy)*c.maxDepth);
  logTitle.textContent=(realLog?realLog.name+' at ':'Well ')+Math.round(x*c.dx)+' m';logTitle.title=realLog?'Black: earth model. Orange: loaded log.':'';logCanvas.setAttribute('aria-label','Log at '+Math.round(x*c.dx)+' m along the line');
- g.font='11px '+css.getPropertyValue('--font');g.textAlign='center';
+ g.font='10.5px '+css.getPropertyValue('--font');g.textAlign='center';
  logCanvas.title=keys.some(k=>['Rho','AI','Syn'].includes(trackName(g,k,W)))?'Rho: density. AI: acoustic impedance. Syn: synthetic.':'';
  const bottom=column.bounds&&selected>=0&&!why(c)?[column.bounds[selected],column.bounds[selected+1]??c.maxDepth]:null,row=z=>T+Math.max(0,Math.min(1,(z/c.maxDepth-vpZoom.y)*vpZoom.zy))*H;
  keys.forEach((key,n)=>{

@@ -4,8 +4,8 @@
   --font:"Inter Variable",system-ui,-apple-system,"Segoe UI",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
   --typeface:var(--font);
-  --ws-size:12px;
-  --ws-control:24px;
+  --ws-size:11px;
+  --ws-control:21px;
   --ws-radius:5px;
   --ws-hover:color-mix(in srgb,var(--text) 7%,var(--seg));
   --ws-tint:color-mix(in srgb,var(--accent) 12%,var(--panel));
@@ -28,12 +28,12 @@
   --theme-button-edge:var(--ws-primary); --theme-primary-start:var(--ws-primary); --theme-primary-end:var(--ws-primary);
   --stepBg:var(--ws-tint); --warnBg:var(--ws-warning-tint); --warnText:var(--ws-warning);
   --canvas:var(--bg);
-  font-size:14px;
+  font-size:13px;
   color:var(--text);
   background:var(--bg);
 }
-:root[data-density="compact"] { --ws-size:11px; --ws-control:21px; }
-:root[data-density="comfortable"] { --ws-size:14px; --ws-control:34px; }
+:root[data-density="compact"] { --ws-size:10.5px; --ws-control:19px; }
+:root[data-density="comfortable"] { --ws-size:13px; --ws-control:28px; }
 @media (pointer:coarse) {
   :root[data-theme][data-density], :root[data-theme] { --ws-control:40px!important; }
 }
@@ -257,7 +257,7 @@ html[data-theme] body #workspace :is(#parameterScroll,.model-section,.seismic-se
   font:inherit!important;
 }
 html[data-theme] body #workspace .studio-help .studio-help-trigger span {
-  font:650 11px/1 var(--font);
+  font:650 10.5px/1 var(--font);
   width:17px;height:17px;
   border-color:var(--line3);
 }

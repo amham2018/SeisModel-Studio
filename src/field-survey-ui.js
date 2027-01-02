@@ -144,8 +144,8 @@ function change(a,b,o,edge){const {ns,dt}=o,of=(from,to)=>{let d=0,p=0,q=0;for(l
 /* Plots */
 const look=studioLook(()=>draw());studioDisplays.add('#fsRecord',{name:'Shot record',fields:look.fields});const geo={};
 function frame(id,title,{x,y,xlabel,ylabel,L=54,R=18,T=22,B=34,xt}){
- const {ctx:g,w,h}=studioPlotCanvas($(id)),W=Math.max(20,w-L-R),H=Math.max(20,h-T-B);g.clearRect(0,0,w,h);g.fillStyle=css('--text');g.textAlign='left';g.font='600 12px '+css('--font');g.fillText(title,L,14);
- const f=geo[id]={g,L,T,W,H,x,y,X:v=>L+(v-x[0])/(x[1]-x[0])*W,Y:v=>T+(v-y[0])/(y[1]-y[0])*H};return Object.assign(f,{axes(){g.strokeStyle=css('--line2')||css('--line');g.lineWidth=1;g.strokeRect(L+.5,T+.5,W-1,H-1);g.font='11px '+css('--font');g.fillStyle=css('--muted');g.textAlign='center';for(const t of studioTicks(Math.min(...x),Math.max(...x),Math.max(2,W/70))){const p=f.X(t);if(p<L-1||p>L+W+1)continue;g.fillRect(p,T+H,1,4);g.fillText(t,p,T+H+15)}g.fillText(xlabel,L+W/2,T+H+28);g.textAlign='right';for(const t of studioTicks(Math.min(...y),Math.max(...y),Math.max(2,H/34))){const p=f.Y(t);if(p<T-1||p>T+H+1)continue;g.fillRect(L-4,p,4,1);g.fillText(t,L-7,p+4)}g.save();g.translate(11,T+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(ylabel,0,0);g.restore()}});
+ const {ctx:g,w,h}=studioPlotCanvas($(id)),W=Math.max(20,w-L-R),H=Math.max(20,h-T-B);g.clearRect(0,0,w,h);g.fillStyle=css('--text');g.textAlign='left';g.font='600 11px '+css('--font');g.fillText(title,L,14);
+ const f=geo[id]={g,L,T,W,H,x,y,X:v=>L+(v-x[0])/(x[1]-x[0])*W,Y:v=>T+(v-y[0])/(y[1]-y[0])*H};return Object.assign(f,{axes(){g.strokeStyle=css('--line2')||css('--line');g.lineWidth=1;g.strokeRect(L+.5,T+.5,W-1,H-1);g.font='10.5px '+css('--font');g.fillStyle=css('--muted');g.textAlign='center';for(const t of studioTicks(Math.min(...x),Math.max(...x),Math.max(2,W/70))){const p=f.X(t);if(p<L-1||p>L+W+1)continue;g.fillRect(p,T+H,1,4);g.fillText(t,p,T+H+15)}g.fillText(xlabel,L+W/2,T+H+28);g.textAlign='right';for(const t of studioTicks(Math.min(...y),Math.max(...y),Math.max(2,H/34))){const p=f.Y(t);if(p<T-1||p>T+H+1)continue;g.fillRect(L-4,p,4,1);g.fillText(t,L-7,p+4)}g.save();g.translate(11,T+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(ylabel,0,0);g.restore()}});
 }
 const ramp=v=>{const a=[[241,245,243],[122,180,165],[20,96,96],[10,44,66]],p=clip(v,0,1)*3,i=Math.min(2,Math.floor(p));return a[i].map((x,j)=>Math.round(x+(a[i+1][j]-x)*(p-i)))};
 function map(){
@@ -168,7 +168,7 @@ const usual=(s,ns)=>{const list=[],step=Math.max(1,Math.ceil(s.length/ns/300))*n
 function record(){
  const {o}=run,ns=o.ns,end=(ns-1)*o.dt*1000,gain=val('fsGain');
  if(val('fsView')==='stack'){
-  const f=frame('fsRecord','Stacked line through '+(nodal(o)?'node ':'shot ')+(shown.i+1)+named(),{x:[0,o.Lx/1000],y:[0,end],xlabel:'Along inline (km)',ylabel:'Two-way time (ms)'}),{g}=f;if(!piled||piled.run!==run){g.fillStyle=css('--muted');g.font='12px '+css('--font');g.textAlign='center';g.fillText('Stacking the line…',f.L+f.W/2,f.T+f.H/2);f.axes();return}
+  const f=frame('fsRecord','Stacked line through '+(nodal(o)?'node ':'shot ')+(shown.i+1)+named(),{x:[0,o.Lx/1000],y:[0,end],xlabel:'Along inline (km)',ylabel:'Two-way time (ms)'}),{g}=f;if(!piled||piled.run!==run){g.fillStyle=css('--muted');g.font='11px '+css('--font');g.textAlign='center';g.fillText('Stacking the line…',f.L+f.W/2,f.T+f.H/2);f.axes();return}
   const w=piled.second?val('fsWhich'):'0',a=w==='d'?minus(piled.second,piled.first):w==='1'?piled.second:piled.first,scale=loud(F.levelled(piled.first,ns,o.dt,gain));image(f,F.levelled(a,ns,o.dt,gain,piled.first),run.grid.nx,ns).paint(scale);
   if(piled.edge){g.save();g.beginPath();g.rect(f.L,f.T,f.W,f.H);g.clip();g.strokeStyle='#c2410c';g.lineWidth=1.4;g.setLineDash([6,4]);for(const k of [0,1]){g.beginPath();piled.edge.forEach((e,i)=>g[i?'lineTo':'moveTo'](f.X(i*run.grid.sx/1000),f.Y(1000*e[k])));g.stroke()}g.restore()}return;
  }
@@ -194,7 +194,7 @@ function below(){
   area(q=>q.height,()=>f.T+f.H,'#c9a86a');area(q=>q.height-q.thick,()=>f.T+f.H,'#8d9a94');g.fillStyle='#c2410c';g.beginPath();g.arc(f.X(shown.q.x/1000),f.Y(run.surface(shown.q.x,y).height),4,0,7);g.fill();f.axes();return;
  }
  const A=spectrum(shown.a,o.ns),B=spectrum(shown.clean,o.ns),half=A.n/2,df=1/(A.n*dt),top=Math.max(...A.sum),db=v=>10*Math.log10(Math.max(1e-30,v/top)),end=Math.min(.5/dt,2*waveHigh(run.c)),f=frame('fsBelow','Amplitude spectrum (dB)',{x:[0,end],y:[3,-60],xlabel:'Frequency (Hz)',ylabel:'dB'}),{g}=f;f.axes();g.save();g.beginPath();g.rect(f.L,f.T,f.W,f.H);g.clip();for(const [s,c] of [[A.sum,'#1f2937'],[B.sum,'#0f8a6b']]){g.strokeStyle=c==='#1f2937'?css('--text'):c;g.lineWidth=1.6;g.beginPath();for(let k=0;k<half;k++){let v=0,m=0;for(let j=Math.max(0,k-2);j<=Math.min(half-1,k+2);j++){v+=s[j];m++}g[k?'lineTo':'moveTo'](f.X(k*df),f.Y(db(v/m)))}g.stroke()}g.restore();
- g.font='11px '+css('--font');g.textAlign='right';let x=f.L+f.W;for(const [name,c] of [['Clean reflections','#0f8a6b'],['Record',css('--text')]]){g.fillStyle=css('--text');g.fillText(name,x,f.T-8);x-=g.measureText(name).width+17;g.fillStyle=c;g.fillRect(x,f.T-13,12,2.5);x-=10}
+ g.font='10.5px '+css('--font');g.textAlign='right';let x=f.L+f.W;for(const [name,c] of [['Clean reflections','#0f8a6b'],['Record',css('--text')]]){g.fillStyle=css('--text');g.fillText(name,x,f.T-8);x-=g.measureText(name).width+17;g.fillStyle=c;g.fillRect(x,f.T-13,12,2.5);x-=10}
 }
 // Before the first shot: the layout on the map, and the earth with the middle shot and its receivers.
 function first(){

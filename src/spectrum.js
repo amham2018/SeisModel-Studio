@@ -7,11 +7,11 @@ function studioLinePlot(cv,{series,x,y,title,xlabel='',yticks,cursor=null,band=n
  const L=48,R=w-10,T=22,B=h-(xlabel?32:20),X=v=>L+(v-x[0])/(x[1]-x[0])*(R-L),Y=v=>B-(v-y[0])/(y[1]-y[0])*(B-T),text=v=>Math.abs(v)>=1e5||v&&Math.abs(v)<.001?v.toExponential(1):String(Number(v.toPrecision(4)));
  g.clearRect(0,0,w,h);g.fillStyle=css.getPropertyValue('--panel').trim();g.fillRect(0,0,w,h);
  if(band){g.fillStyle=band.color+'1f';g.fillRect(Math.max(L,X(band.from)),T,Math.min(R,X(band.to))-Math.max(L,X(band.from)),B-T)}
- g.font='11px '+font;g.lineWidth=1;g.strokeStyle=line;g.fillStyle=soft;g.textAlign='right';
+ g.font='10.5px '+font;g.lineWidth=1;g.strokeStyle=line;g.fillStyle=soft;g.textAlign='right';
  for(const v of yticks||studioTicks(y[0],y[1],Math.max(2,Math.round((B-T)/38)))){const p=Math.round(Y(v))+.5;g.beginPath();g.moveTo(L,p);g.lineTo(R,p);g.stroke();g.fillText(text(v),L-6,p+3.5)}
  g.textAlign='center';for(const v of studioTicks(x[0],x[1],Math.max(2,Math.round((R-L)/62)))){const p=Math.round(X(v))+.5;g.beginPath();g.moveTo(p,B);g.lineTo(p,B+4);g.stroke();g.fillText(text(v),Math.min(p,w-12),B+15)}
  if(xlabel)g.fillText(xlabel,(L+R)/2,h-4);
- g.fillStyle=ink;g.textAlign='left';g.font='600 12px '+font;g.fillText(title,L,14);
+ g.fillStyle=ink;g.textAlign='left';g.font='600 11px '+font;g.fillText(title,L,14);
  if(zero){g.strokeStyle=soft;for(const p of [[X(0),T,X(0),B],[L,Y(0),R,Y(0)]]){g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(p[2],p[3]);g.stroke()}}
  g.save();g.beginPath();g.rect(L,T-1,R-L,B-T+2);g.clip();g.lineJoin='round';
  for(const s of series){

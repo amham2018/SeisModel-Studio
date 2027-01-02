@@ -6,7 +6,7 @@
   width:min(96vw,1460px);max-width:98vw;max-height:94dvh;margin:auto;padding:0 16px 14px;
   background:var(--panel);color:var(--text);border:1px solid var(--qc-edge);border-radius:10px;
   box-shadow:0 20px 70px #02102240;overscroll-behavior:contain;scroll-padding-top:68px;
-  font:13px/1.45 var(--typeface, system-ui, sans-serif);font-variant-numeric:tabular-nums;
+  font:11.5px/1.45 var(--typeface, system-ui, sans-serif);font-variant-numeric:tabular-nums;
 }
 #quality dialog{width:min(94vw,1250px)}
 #quality::backdrop,#quality dialog::backdrop{background:#05111f91}
@@ -19,11 +19,11 @@
   background:var(--panel);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:6px
 }
 #quality .qcHead{position:sticky;top:0;z-index:3}
-#quality header strong {font-size:17px;font-weight:650;margin-right:auto;letter-spacing:-.02em;color:var(--text)}
+#quality header strong {font-size:13px;font-weight:650;margin-right:auto;letter-spacing:-.02em;color:var(--text)}
 #quality #qTitle{margin-right:0}
-#quality #qLine{margin-right:auto;color:var(--muted);font-size:13px}
+#quality #qLine{margin-right:auto;color:var(--muted);font-size:11.5px}
 #quality :is(button,select,input) {
-  min-width:0;width:auto;max-width:100%;padding:4px 9px;min-height:30px;
+  min-width:0;width:auto;max-width:100%;padding:4px 9px;min-height:25px;
   font:inherit;line-height:1.25;letter-spacing:0;background:var(--panel);color:var(--text);
   border:1px solid var(--qc-edge);border-radius:5px;box-shadow:none;margin:0
 }
@@ -31,7 +31,7 @@
 #quality input[type=range]{width:84px}
 #quality input[type=number]{width:78px}
 #quality :is(input[type=range],input[type=checkbox]){min-height:0;padding:0;accent-color:var(--accent)}
-#quality input[type=color]{width:34px;padding:2px}
+#quality input[type=color]{width:28px;padding:2px}
 #quality button{font-weight:550;cursor:pointer}
 #quality button:enabled:hover{border-color:var(--accent);background:var(--qc-soft)}
 #quality button:enabled:is(.qcPrimary,[aria-pressed=true]){background:var(--qc-soft);border-color:var(--qc-ink);color:var(--qc-ink)}
@@ -43,7 +43,7 @@
 #quality .analysisHint,#quality #qKeyGuide,#quality #qBands,#quality #qLine,#quality #studyNote,#quality #flatHint{color:var(--muted);line-height:1.5}
 html[data-theme] #quality .analysisNav{gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px;margin:8px 0}
 html[data-theme] #quality .analysisNav button{
-  font:550 13px/1.3 var(--typeface,system-ui,sans-serif)!important;
+  font:550 11.5px/1.3 var(--typeface,system-ui,sans-serif)!important;
   background:transparent;border:1px solid transparent;white-space:normal;padding:5px 8px!important
 }
 html[data-theme] #quality .analysisNav button:enabled:is(:hover,[aria-pressed=true]){border-color:var(--qc-edge);background:var(--panel);color:var(--qc-ink)}
@@ -54,7 +54,7 @@ html[data-theme] #quality .analysisNav button[aria-pressed=true]{box-shadow:inse
 #quality #qPending,#quality #studyInfo[data-pending]{
   border-left:3px solid #c78017;background:color-mix(in srgb,#c78017 12%,var(--panel));font-weight:600
 }
-#quality #qBands{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:2px 0;font-size:12px}
+#quality #qBands{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:2px 0;font-size:11px}
 #quality #qBands span::before{display:inline-block;content:"";margin-right:4px;width:12px;height:9px;background:var(--band);border-radius:2px;box-shadow:0 0 0 1px #8092a455}
 #quality :is(#qInspector,#qMeasurements,#qKey,#flatRead,#psRead){padding:4px 0;line-height:1.45}
 #quality :is(#qInspector,#qMeasurements,#qRead,#qKeyGuide):empty{display:none}
@@ -65,7 +65,7 @@ html[data-theme] #quality .analysisNav button[aria-pressed=true]{box-shadow:inse
 #quality figure{min-width:0;margin:0;background:#081420;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
 #quality figcaption{display:flex;align-items:center;gap:5px;padding:6px 8px;font-weight:600;color:#dceafa;background:#172c40}
 #quality figcaption span{margin-right:auto}
-#quality figcaption button{background:#1e384f;color:#e5f2ff;border:1px solid #52718d;min-height:26px;padding:3px 8px}
+#quality figcaption button{background:#1e384f;color:#e5f2ff;border:1px solid #52718d;min-height:22px;padding:3px 8px}
 #quality figcaption button:enabled:hover{color:#fff;background:#285679;border-color:#90c7ef}
 #quality canvas{display:block;width:100%;height:auto;cursor:crosshair;touch-action:none}
 #quality canvas:focus-visible{outline:2px solid #85e7d0!important;outline-offset:-3px!important}

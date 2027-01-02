@@ -249,9 +249,9 @@ function follow(){
 /* Plots */
 const look=studioLook(()=>draw());for(const [id,name] of [['plSection','Prestack line'],['plGather','Gather'],['plStrip','Gathers along the line']])studioDisplays.add('#'+id,{name,fields:look.fields,fit:'plFit'});
 const colours=()=>look.lut||paletteLUT();
-function frame(id,title){const {ctx:g,w,h}=studioPlotCanvas($(id)),L=54,T=22,B=34;g.clearRect(0,0,w,h);g.textAlign='left';g.fillStyle=css('--text');g.font='600 12px '+css('--font');let t=title;while(t.length>4&&g.measureText(t).width>w-L-10)t=t.slice(0,-2);g.fillText(t===title?t:t+'…',L,14);return geo[id]={g,L,T,W:Math.max(20,w-L-10),H:Math.max(20,h-T-B)}}
+function frame(id,title){const {ctx:g,w,h}=studioPlotCanvas($(id)),L=54,T=22,B=34;g.clearRect(0,0,w,h);g.textAlign='left';g.fillStyle=css('--text');g.font='600 11px '+css('--font');let t=title;while(t.length>4&&g.measureText(t).width>w-L-10)t=t.slice(0,-2);g.fillText(t===title?t:t+'…',L,14);return geo[id]={g,L,T,W:Math.max(20,w-L-10),H:Math.max(20,h-T-B)}}
 function rule(f,x,y,xlabel,ylabel,ticks=null){
- const {g,L,T,W,H}=f;g.strokeStyle=css('--line2')||css('--line');g.lineWidth=1;g.strokeRect(L+.5,T+.5,W-1,H-1);g.font='11px '+css('--font');g.fillStyle=css('--muted');g.textAlign='center';
+ const {g,L,T,W,H}=f;g.strokeStyle=css('--line2')||css('--line');g.lineWidth=1;g.strokeRect(L+.5,T+.5,W-1,H-1);g.font='10.5px '+css('--font');g.fillStyle=css('--muted');g.textAlign='center';
  for(const [t,p] of ticks||studioTicks(Math.min(...x),Math.max(...x),Math.max(2,W/75)).map(t=>[t,L+(t-x[0])/((x[1]-x[0])||1)*W])){if(p<L-1||p>L+W+1)continue;g.fillRect(p,T+H,1,4);g.fillText(t,p,T+H+15)}g.fillText(xlabel,L+W/2,T+H+30);g.textAlign='right';
  for(const t of studioTicks(Math.min(...y),Math.max(...y),Math.max(2,H/38))){const p=T+(t-y[0])/(y[1]-y[0])*H;if(p<T-1||p>T+H+1)continue;g.fillRect(L-4,p,4,1);g.fillText(t,L-7,p+4)}g.save();g.translate(11,T+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(ylabel,0,0);g.restore();
 }
@@ -339,7 +339,7 @@ function drawCross(){
  g.strokeStyle=css('--muted');g.setLineDash([5,4]);g.beginPath();g.moveTo(X(-a),Y(-a*trend()));g.lineTo(X(a),Y(a*trend()));g.stroke();g.setLineDash([]);
  g.fillStyle=css('--muted');g.globalAlpha=.55;all.forEach((q,i)=>{if(i%every===0&&list[q.i]!==q.k)dot(q,2)});g.globalAlpha=1;g.fillStyle='#d9731a';for(const q of all)if(list[q.i]===q.k)dot(q,2.8);
  g.restore();geo.plCross={...f,all,X,Y};rule(f,[-a,a],[b,-b],'Intercept','Gradient',studioTicks(-a,a,Math.max(3,W/45)).map(t=>[t,X(t)]));
- g.textAlign='left';g.font='11.5px '+css('--font');g.fillStyle='#d9731a';g.fillRect(L+8,T+9,8,8);g.fillStyle=css('--text');g.fillText('Chosen reflector',L+21,T+17);g.fillStyle=css('--muted');g.fillRect(L+8,T+28,10,1.5);g.fillStyle=css('--text');g.fillText('Background trend',L+21,T+33);
+ g.textAlign='left';g.font='10.5px '+css('--font');g.fillStyle='#d9731a';g.fillRect(L+8,T+9,8,8);g.fillStyle=css('--text');g.fillText('Chosen reflector',L+21,T+17);g.fillStyle=css('--muted');g.fillRect(L+8,T+28,10,1.5);g.fillStyle=css('--text');g.fillText('Background trend',L+21,T+33);
 }
 // AVO class of the top of a sand, after Rutherford and Williams, and Castagna.
 const avoClass=(A,B)=>A>.02&&B<0?'class I':Math.abs(A)<=.02&&B<0?'class II':A<-.02&&B<0?'class III':A<-.02&&B>0?'class IV':'';
@@ -368,7 +368,7 @@ function paint(){
  if(line?.image&&!running&&line.image.study?.mute!==line.o.mute&&(view==='speed'||$('plCorner').value==='speed')&&!studying){studying=true;const run=line;analyse(run).then(r=>{studying=false;if(r&&line===run){derived={};field=null;say('Velocity analysis finished. The gathers are off by '+percent(r.off)+' of velocity in the median.')}draw()},e=>{studying=false;say(e.message,true)})}
  $('plBeforeName').textContent='Gathers before '+(line?.image?'migration':'correction');$('plBefore').disabled=!!line&&line.o.axis==='angle';
  if((!line||!line.done)&&first()){read();return}
- if(!line||!line.done){for(const id of ['plSection','plGather','plStrip','plCross']){const {ctx:g,w,h}=studioPlotCanvas($(id));g.clearRect(0,0,w,h);if(id==='plSection'){g.fillStyle=css('--muted');g.textAlign='center';g.font='13px '+css('--font');g.fillText(running?'The section grows while the gathers are modelled.':D?'Press Run line.':'Generate a model first.',w/2,h/2)}}read();return}
+ if(!line||!line.done){for(const id of ['plSection','plGather','plStrip','plCross']){const {ctx:g,w,h}=studioPlotCanvas($(id));g.clearRect(0,0,w,h);if(id==='plSection'){g.fillStyle=css('--muted');g.textAlign='center';g.font='11.5px '+css('--font');g.fillText(running?'The section grows while the gathers are modelled.':D?'Press Run line.':'Generate a model first.',w/2,h/2)}}read();return}
  if(line.o.mode==='PS'&&['A','B','fluid'].includes(view))view='full';if(pick.i>=line.done)pick={i:line.done-1,k:-1};
  if(line.grid){$('plSliceWay').value=line.cross?'crossline':'inline';const n=$('plSliceAt'),p=line.places[pick.i];if(document.activeElement!==n)n.value=line.cross?across(p):inline(p);n.step=(line.grid.nx>1&&line.cross?line.places[1].x-line.places[0].x:line.grid.ny>1?line.places[line.grid.nx].y-line.places[0].y:1)*line.c.step}
  drawSection();drawGather();if(line.grid&&$('plLow').value!=='gathers')drawMap();else drawStrip();if($('plCorner').value==='speed')drawSpeed();else drawCross();read();

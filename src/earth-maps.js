@@ -72,7 +72,7 @@ function pin(p){
 }
 const dots=()=>{const list=notes.filter(n=>n.show);scene.set('notes',list.length?{kind:'point',data:studioScene.points(list.map(n=>[n.p,[.95,.72,.1],10])),over:true}:null)};
 function text(g,project,say,w,h){
- for(const n of notes)if(n.show){const q=project(n.p),x=q.x+(q.x>w*.6?-34:34),y=Math.max(14,q.y-34);g.lineWidth=1.2;g.strokeStyle='#d09a10';g.beginPath();g.moveTo(q.x,q.y);g.lineTo(x,y+7);g.stroke();g.save();g.font='600 13px system-ui';say(n.text,x,y,q.x>w*.6?'right':'left');g.restore()}
+ for(const n of notes)if(n.show){const q=project(n.p),x=q.x+(q.x>w*.6?-34:34),y=Math.max(14,q.y-34);g.lineWidth=1.2;g.strokeStyle='#d09a10';g.beginPath();g.moveTo(q.x,q.y);g.lineTo(x,y+7);g.stroke();g.save();g.font='600 11.5px system-ui';say(n.text,x,y,q.x>w*.6?'right':'left');g.restore()}
  if(map&&w>=330&&h>=290){const l=lut(),x=w-138,y=h-58;for(let i=0;i<124;i++){const k=Math.round(i/123*255)*4;g.fillStyle='rgb('+[l[k],l[k+1],l[k+2]].join()+')';g.fillRect(x+i,y,1.4,8)}say(signed()?'−':'low',x,y-8,'left');say(signed()?'+':'high',x+124,y-8,'right');say(map.kind==='likeness'?'Likeness':map.kind==='energy'?'Energy':'On the map',x+62,y-8)}
 }
 return {draw,paint,open,grow,trace,pin,text,tell,get map(){return map},get grown(){return grown},get rays(){return rays},get notes(){return notes},

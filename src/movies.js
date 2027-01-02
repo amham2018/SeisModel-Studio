@@ -60,8 +60,8 @@ function paint(k){
  const [w,h]=SIZES[$('mvShape').value],plain=$('mvLook').value==='paper',name=$('mvBy').value.trim(),foot=name||$('mvLink').checked?24:8,head=54;if(master.width!==2*w||master.height!==2*h){master.width=2*w;master.height=2*h}
  const down=film.stack||h>=w,room=h-head-foot,parts=film.panels.map(([f,share],i)=>{const cv=sheets[i]||=document.createElement('canvas'),s=film.panels.length>1?down&&!film.stack?.5:share:1,pw=down?w-16:(w-16)*s,ph=down?room*s:room;K.stage(cv,Math.round(pw),Math.round(ph),plain,cv=>f(cv,k));return {cv,pw,ph}});
  K.stage(master,w,h,plain,()=>{const g=master.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle=plain?'#ffffff':K.css('--panel');g.fillRect(0,0,w,h);let x=8,y=head;for(const {cv,pw,ph} of parts){g.drawImage(cv,x,y,pw,ph);if(down)y+=ph;else x+=pw}
-  const font=K.css('--font');let size=20;const title=$('mvTitle').value||film.title;do g.font='600 '+size+'px '+font;while(g.measureText(title).width>w-32&&--size>11);g.fillStyle=K.css('--text');g.textAlign='left';g.fillText(title,16,25);g.font='13px '+font;g.fillStyle=K.css('--muted');g.fillText(film.line(k),16,44);
-  g.font='11px '+font;if(name)g.fillText(name,16,h-9);if($('mvLink').checked){g.textAlign='right';g.fillText('Made with SeisModel Studio',w-16,h-9);g.textAlign='left'}});
+  const font=K.css('--font');let size=20;const title=$('mvTitle').value||film.title;do g.font='600 '+size+'px '+font;while(g.measureText(title).width>w-32&&--size>11);g.fillStyle=K.css('--text');g.textAlign='left';g.fillText(title,16,25);g.font='11.5px '+font;g.fillStyle=K.css('--muted');g.fillText(film.line(k),16,44);
+  g.font='10.5px '+font;if(name)g.fillText(name,16,h-9);if($('mvLink').checked){g.textAlign='right';g.fillText('Made with SeisModel Studio',w-16,h-9);g.textAlign='left'}});
  return master;
 }
 W.hooks.draw=()=>{

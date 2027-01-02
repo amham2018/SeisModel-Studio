@@ -1,0 +1,33 @@
+/* Sizes and shapes of a desktop program: the font of the system, tight rows, plain labels, square controls. */
+@font-face{font-family:"Studio UI";src:local("Segoe UI");font-weight:400 500;size-adjust:106%}
+@font-face{font-family:"Studio UI";src:local("Segoe UI Semibold"),local("Segoe UI Bold");font-weight:600 800;size-adjust:106%}
+@layer design{
+:root[data-theme]{--font:"Studio UI","Inter Variable",system-ui,sans-serif!important;--ws-radius:2px!important}
+/* One line for the steps of the work */
+.dk-steps{height:27px!important;padding:2px 6px!important}
+.dk-row button{display:flex!important;align-items:center!important;gap:7px!important;padding:0 8px!important;border-left-width:2px!important}
+.dk-row b{flex:none!important}.dk-row span{min-width:0!important;font-size:10px!important}
+.dk-steps :is(#run,#dkRegion,#studioCancelModel,#asOpen,#inTop){height:21px!important;min-height:21px!important;padding:0 11px!important;font-size:11px!important;align-self:center!important;border-radius:2px!important;display:inline-flex!important;align-items:center!important;line-height:1!important}.dk-steps [hidden]{display:none!important}
+.dk-steps .live-toggle input{width:13px!important;height:13px!important;border-radius:2px!important}.dk-steps .live-toggle input::after{zoom:.76}
+/* Labels are text, not headings */
+:is(dialog,[role=dialog],#workspace>aside) label:not(.skTabs *){font-weight:400!important}
+:is(dialog,[role=dialog]) :is(.rsSide,form) h3{font-size:11.5px!important;font-weight:650!important;margin:9px 0 5px!important;padding-bottom:2px!important;border-bottom:1px solid var(--line)!important}
+.rsSide .rsGrid{gap:5px 8px!important;margin-bottom:5px!important}.rsSide label{gap:2px!important}
+:is(dialog,#workspace>aside) :is(button,select,input,textarea):not([type=range],[type=radio],.pro-win *){border-radius:2px!important}
+:is(dialog,#workspace) button:not(.primary,[aria-selected=true],[aria-pressed=true],.pro-win *,strong *){font-weight:400!important}
+:is(dialog,#workspace) input[type=checkbox]{width:13px!important;height:13px!important;border-radius:2px!important}:is(dialog,[role=dialog]) label>input[type=checkbox]:first-child{margin-right:5px!important}
+#workspace select:not([multiple],[size]){height:20px!important;min-height:0!important;padding-block:0!important}
+/* Flat grips on thin tracks */
+input[type=range]{height:14px!important;min-height:0!important;appearance:none!important;background:none!important}input[type=range]:not(#workspace *)::-webkit-slider-runnable-track{background:var(--line2)}
+input[type=range]::-webkit-slider-runnable-track{height:3px!important;border-radius:1px!important}
+input[type=range]::-webkit-slider-thumb{width:7px!important;height:13px!important;margin-top:-5px!important;appearance:none!important;background:var(--accent)!important;border:1px solid var(--panel)!important;border-radius:1px!important}
+input[type=range]::-moz-range-track,input[type=range]::-moz-range-progress{height:3px!important;border-radius:1px!important}
+input[type=range]::-moz-range-thumb{width:7px!important;height:13px!important;border:1px solid var(--panel)!important;border-radius:1px!important}
+/* Frames and bars */
+:is(dialog,[role=dialog]),.pro-window{border-radius:0!important}
+#proTools .pro-icon,#wsDeck #proTools .pro-icon{width:15px!important;height:15px!important}#wsDeck #proTools>button{width:23px!important;height:21px!important}
+#proTree .pro-icon,#dkMenu .pro-icon{width:13px!important;height:13px!important}#proTree [role=treeitem]{height:17px!important;gap:5px!important}
+.pro-win .pro-win-close{width:24px!important}.pro-win .pro-win-close::before{width:11px!important;height:11px!important}
+#wsStatus{min-height:20px!important;height:21px!important;padding-block:0!important}#wsStatus *{font-size:10.5px!important}
+}
+@media(pointer:coarse){@layer design{#workspace select:not([multiple],[size]){height:32px!important}}}

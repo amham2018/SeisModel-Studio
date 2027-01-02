@@ -15,7 +15,7 @@ html[data-theme] #workspaceMenuToggle[aria-expanded=true] svg{transform:rotate(1
 html[data-theme] #bFind::before,html[data-theme] #workspace :is(.seismic-section,.model-section) h2::before,
 html[data-theme] #workspace .desktop-dashboard::before{content:none!important}
 html[data-theme] #workspace h2 svg.workspace-icon{margin:0;color:var(--textStrong);width:18px;height:18px}
-html[data-theme] #workspace .metric-heading{grid-column:1/-1;font-size:14px;color:var(--textStrong)}
+html[data-theme] #workspace .metric-heading{grid-column:1/-1;font-size:12px;color:var(--textStrong)}
 html[data-theme] #workspace .studio-result-tabs button[data-result]:disabled{
  opacity:1!important;color:var(--text)!important;background:none!important;box-shadow:none!important
 }
@@ -23,17 +23,17 @@ html[data-theme] #workspace .studio-result-tabs button[data-result]:disabled{col
 html[data-theme] #workspace .plot-actions{
  display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:wrap;margin:0 0 6px
 }
-#workspace .plot-method{font-size:12px;font-weight:600;margin-right:auto;color:var(--textStrong)}
+#workspace .plot-method{font-size:11px;font-weight:600;margin-right:auto;color:var(--textStrong)}
 html[data-theme] #workspace .plot-actions button{
- width:28px!important;height:28px!important;min-height:28px!important;display:grid;place-items:center;padding:0!important;
+ width:23px!important;height:23px!important;min-height:23px!important;display:grid;place-items:center;padding:0!important;
  border-radius:6px!important;background:var(--seg)!important;color:var(--textStrong)!important;
  border:1px solid var(--line2)!important;box-shadow:none!important
 }
 html[data-theme] #workspace .plot-actions button[hidden]{display:none!important}
 html[data-theme] #workspace .plot-actions button:is(:hover,[aria-pressed=true]){border-color:var(--accent)!important;background:color-mix(in srgb,var(--accent) 22%,var(--panel))!important}
 html[data-theme] #workspace .plot-actions button svg{margin:0}
-#workspace .plot-actions output{font-size:11px;min-width:66px;text-align:center;color:var(--textStrong);font-variant-numeric:tabular-nums}
-html[data-theme] #workspace #advancedDisplay>summary{min-height:32px;padding:6px 10px;font-size:12px}
+#workspace .plot-actions output{font-size:10.5px;min-width:66px;text-align:center;color:var(--textStrong);font-variant-numeric:tabular-nums}
+html[data-theme] #workspace #advancedDisplay>summary{min-height:27px;padding:6px 10px;font-size:11px}
 html[data-theme] #workspace #advancedDisplay{margin-bottom:5px}
 html[data-theme] #workspace #advancedDisplay .display-tabs button{white-space:nowrap}
 html[data-theme] #workspace #advancedDisplay .display-tabs{display:flex;flex-wrap:wrap}
@@ -58,8 +58,8 @@ html[data-theme] #workspace .studio-result-tabs{row-gap:4px}
 }
 @media(max-width:650px){
  html[data-theme] #workspaceNavigation .workflow>.step-button[data-step="4"]{grid-column:1/-1}
- html[data-theme] #workspace .plot-actions button{width:34px!important;height:34px!important}
- html[data-theme] #workspace .plot-method{font-size:11px}
+ html[data-theme] #workspace .plot-actions button{width:28px!important;height:28px!important}
+ html[data-theme] #workspace .plot-method{font-size:10.5px}
  html[data-theme] #workspace #advancedDisplay .display-tabs button{flex:1 1 40%}
  html[data-theme] #workspace .studio-result-tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;min-width:0}
  html[data-theme] #workspace .studio-result-tabs button{flex:none}
@@ -68,23 +68,23 @@ html[data-theme] #workspace .studio-result-tabs{row-gap:4px}
  html[data-theme] #workspaceMenuToggle svg.workspace-icon{display:none}
 }
 html[data-theme] #workspaceNavigation .workflow .nav-label{display:none!important}
-html[data-theme] #workspace :is(.seismic-section,.model-section) h2{min-height:26px;margin:0 0 6px!important;padding-bottom:6px!important}
-html[data-theme] #workspace .property-tabs{min-height:28px;margin:0 0 6px!important}
+html[data-theme] #workspace :is(.seismic-section,.model-section) h2{min-height:22px;margin:0 0 6px!important;padding-bottom:6px!important}
+html[data-theme] #workspace .property-tabs{min-height:23px;margin:0 0 6px!important}
 html[data-theme] #workspace :is(#propertyDisplay,#advancedDisplay){
  margin:0 0 6px!important;border:1px solid var(--line2)!important;background:var(--panel)!important;
  padding:0!important;border-radius:8px
 }
 html[data-theme] #workspace :is(#propertyDisplay,#advancedDisplay)>summary{
- display:flex;align-items:center;gap:9px;font-size:13px!important;font-weight:600;min-height:34px;
+ display:flex;align-items:center;gap:9px;font-size:11.5px!important;font-weight:600;min-height:28px;
  list-style:none;cursor:pointer;padding:6px 12px!important
 }
 #workspace #propertyDisplay>summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg)}
 #workspace #propertyDisplay[open]>summary::before{transform:rotate(45deg)}
 #propertyDisplay>summary::-webkit-details-marker{display:none}
 #workspace #propertyDisplay .velocity-tools{padding:10px!important;border-top:1px solid var(--line)}
-#workspace #propertyDisplay summary small{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted)}
+#workspace #propertyDisplay summary small{margin-left:auto;font-size:10.5px;font-weight:500;color:var(--muted)}
 #workspace :is(#advancedDisplay,#propertyDisplay)>summary:hover{background:var(--seg);border-radius:8px}
-html[data-theme] #workspace .plot-actions{min-height:28px}
+html[data-theme] #workspace .plot-actions{min-height:23px}
 @media(min-width:1151px){
  html[data-theme]:not([data-focus]) #workspace :is(#view,#model){height:clamp(280px,calc(100dvh - 406px),910px)!important;min-height:280px!important}
 }
@@ -95,7 +95,7 @@ html[data-theme] #workspace .plot-actions{min-height:28px}
 /* Reserve focus mode for the active plot. */
 html[data-focus="1"] :is(#modelingWorkflow,#workspaceNavigation,#workspace .workspace-heading,#workspace .studio-result-tabs){display:none!important}
 html[data-focus="1"] #workspace #view{height:calc(100dvh - 238px)!important;min-height:300px!important}
-html[data-theme] #workspace #propertyDisplay>summary{height:34px}
+html[data-theme] #workspace #propertyDisplay>summary{height:28px}
 html[data-theme] #workspace #propertyDisplay .vp-buttons{grid-column:1/-1}
 html[data-theme] #workspace #propertyDisplay .velocity-tools>div:has(#earthRangeReset){grid-column:1/-1;display:flex;align-items:center;gap:8px}
 html[data-theme] #workspace #propertyDisplay #earthRangeReset{width:auto!important}
@@ -103,7 +103,7 @@ html[data-theme] #workspace #propertyDisplay .velocity-tools button{background:v
 html[data-theme] #workspace #propertyDisplay .velocity-tools button:hover{border-color:var(--accent)!important}
 html[data-theme] #jumpToSection{display:none}
 @media(max-width:950px){
- html[data-theme]:not([data-focus]) #jumpToSection{display:inline-flex;align-items:center;margin-left:auto;min-height:34px!important}
+ html[data-theme]:not([data-focus]) #jumpToSection{display:inline-flex;align-items:center;margin-left:auto;min-height:28px!important}
  html[data-theme] #workspace .desktop-controls-label{display:flex;align-items:center}
  html[data-focus="1"] #workspace #view{height:calc(100dvh - 340px)!important}
 }
@@ -127,15 +127,15 @@ html[data-theme] #workspace .palette-trigger[aria-expanded=true] span:last-child
 
 /* Keep Effects controls and status columns aligned on narrow workstations. */
 #workspace #effectsPanel .fxTools{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:6px;margin-bottom:6px}
-#workspace #effectsPanel .fxTools h3{display:flex;align-items:center;margin:0!important;gap:4px;font-size:13px}
-#workspace #effectsPanel .fxTools>button{padding-inline:3px!important;min-height:29px;font-size:12px;white-space:normal}
-#workspace #effectsPanel .fxHeading{display:flex;align-items:center;gap:9px;margin:10px 0 4px!important;font:600 11px/16px system-ui;letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}
+#workspace #effectsPanel .fxTools h3{display:flex;align-items:center;margin:0!important;gap:4px;font-size:11.5px}
+#workspace #effectsPanel .fxTools>button{padding-inline:3px!important;min-height:24px;font-size:11px;white-space:normal}
+#workspace #effectsPanel .fxHeading{display:flex;align-items:center;gap:9px;margin:10px 0 4px!important;font:600 10.5px/16px system-ui;letter-spacing:.055em;text-transform:uppercase;color:var(--muted)}
 #workspace #effectsPanel .fxHeading::after{content:"";height:1px;background:currentColor;opacity:.28;flex:1}
 #workspace #effectsPanel>details{margin:3px 0!important}
-#workspace #effectsPanel>details>summary{display:flex;align-items:center;gap:6px;line-height:17px!important;font-size:13px!important}
+#workspace #effectsPanel>details>summary{display:flex;align-items:center;gap:6px;line-height:17px!important;font-size:11.5px!important}
 #workspace #effectsPanel>details>summary>.effect-count{margin-left:auto;white-space:nowrap;flex:none}
 #workspace #effectsPanel>details>summary>.studio-help{margin-left:3px;flex:none}
-#workspace #effectsPanel #effectsInfo{font-size:11px;color:var(--muted)}
+#workspace #effectsPanel #effectsInfo{font-size:10.5px;color:var(--muted)}
 
 /* Shared workflow typography. Keep chart scales and native touch targets intact. */
 html[data-theme] #workspace #parameterScroll{
@@ -154,7 +154,7 @@ html[data-theme] #workspace #parameterScroll .workflow-page :is(h3,.group-headin
 }
 html[data-theme] #workspace #parameterScroll .workflow-page details>summary,
 html[data-theme] #workspace #parameterScroll #effectsPanel>details>summary{
- font-size:var(--panel-heading)!important;line-height:1.3!important;gap:4px;min-height:24px;align-items:center;font-weight:550
+ font-size:var(--panel-heading)!important;line-height:1.3!important;gap:4px;min-height:20px;align-items:center;font-weight:550
 }
 html[data-theme] #workspace #parameterScroll .workflow-page details[open]>summary{
  border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:5px;color:var(--textStrong)
@@ -175,20 +175,20 @@ html[data-theme] #workspace #parameterScroll #effectsPanel .fxTools h3{margin:0!
 html[data-theme] #workspace #parameterScroll #effectsPanel .fxTools>button{padding-inline:2px!important}
 html[data-theme] #workspace .desktop-controls-label,
 html[data-theme] #workspace :is(.seismic-section,.model-section) h2,
-html[data-theme] #workspace .desktop-dashboard .metric-heading{font-size:12px!important;line-height:1.35}
-html[data-theme] #workspace .workspace-heading h1{font-size:15px!important}
-html[data-theme] #workspace .desktop-dashboard .stats .stat strong{font-size:14px!important}
+html[data-theme] #workspace .desktop-dashboard .metric-heading{font-size:11px!important;line-height:1.35}
+html[data-theme] #workspace .workspace-heading h1{font-size:12.5px!important}
+html[data-theme] #workspace .desktop-dashboard .stats .stat strong{font-size:12px!important}
 @media(pointer:fine) and (min-width:951px){
  html[data-theme] #workspace #parameterScroll{--panel-label:10px;--panel-title:11.5px;--panel-heading:10.5px}
  html[data-theme] #workspace #parameterScroll .workflow-page .grid:not(:has(>.slider-group)){gap:4px 5px!important}
  html[data-theme] #workspace #parameterScroll .workflow-page .grid>div{min-width:0}
  html[data-theme] #workspace #parameterScroll .workflow-page details{margin:3px 0!important}
- html[data-theme] #workspace #parameterScroll .workflow-page summary{min-height:21px}
+ html[data-theme] #workspace #parameterScroll .workflow-page summary{min-height:18px}
 }
 @media(pointer:coarse),(max-width:950px){
  html[data-theme] #workspace #parameterScroll{--panel-label:12px;--panel-title:13px;--panel-heading:12px}
  html[data-theme] #workspace #parameterScroll .workflow-page details>summary,
- html[data-theme] #workspace #parameterScroll #effectsPanel>details>summary{min-height:34px}
+ html[data-theme] #workspace #parameterScroll #effectsPanel>details>summary{min-height:28px}
 }
 html[data-theme] #workspace #parameterScroll #step10 .grid>div:has(+#labAttrRun),
 html[data-theme] #workspace #parameterScroll #step4 #load{grid-column:1/-1}
@@ -211,11 +211,11 @@ html[data-theme] #quality .analysisNav{
  display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 9px;grid-column:1/-1
 }
 html[data-theme] #quality .analysisNav button{
- flex:1 0 auto;width:auto!important;min-height:29px;padding:4px 8px!important;
- font:600 12px/1.25 system-ui!important;white-space:nowrap;border-radius:5px
+ flex:1 0 auto;width:auto!important;min-height:24px;padding:4px 8px!important;
+ font:600 11px/1.25 system-ui!important;white-space:nowrap;border-radius:5px
 }
 html[data-theme] #quality .analysisNav button:last-child{flex:0 0 29px;border-radius:50%}
 #quality .analysisNav button[aria-pressed=true],#quality .analysisNav button:hover{background:#166064;border-color:#80edda}
 #quality .surveyFocus{outline:1px solid #80edda;outline-offset:3px;border-radius:4px}
-.analysisHint{font:13px/1.45 system-ui;margin:6px 0 10px;grid-column:1/-1}
+.analysisHint{font:11.5px/1.45 system-ui;margin:6px 0 10px;grid-column:1/-1}
 #quality button[hidden]{display:none!important}

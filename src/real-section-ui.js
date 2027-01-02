@@ -78,9 +78,9 @@ function panels(){const v=$('rsLayout').value;return v==='three'?['real','synthe
 function draw(){
  const cv=$('rsPlot'),{ctx:g,w:W0,h:H0}=studioPlotCanvas(cv),css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim(),s=current();g.clearRect(0,0,W0,H0);boxes=[];if(!s)return;
  const d=data(s),list=panels(),W=(W0-L-10-GAP*(list.length-1))/list.length,H=H0-T-B,names={real:s.name,synthetic:'Synthetic',difference:'Difference',swipe:s.name+' | Synthetic'},nx=d.n/view.zx,ny=d.ns/view.zy,x0=view.x*d.n,y0=view.y*d.ns,scale=10**(num('rsGain')/20)/level,lut=paletteLUT(palette||undefined);
- g.font='11px '+v('--font');list.forEach((name,k)=>{
+ g.font='10.5px '+v('--font');list.forEach((name,k)=>{
   const left=L+k*(W+GAP),q=result,cut=name==='swipe'?num('rsSwipe')/100:0,get=name==='real'?d.values:name==='synthetic'?q?.synthetic:name==='difference'?q?.difference:d.values;boxes.push({x:left,name});
-  g.save();g.beginPath();g.rect(left,0,W,T);g.clip();g.fillStyle=v('--text');g.textAlign='left';g.font='600 12px '+v('--font');g.fillText(names[name],left,14);g.restore();
+  g.save();g.beginPath();g.rect(left,0,W,T);g.clip();g.fillStyle=v('--text');g.textAlign='left';g.font='600 11px '+v('--font');g.fillText(names[name],left,14);g.restore();
   if(get){
    const {image,left:a,top:b}=studioRaster(g,left,T,W,H),rw=image.width,rh=image.height,xs=Array.from({length:rw},(_,i)=>Math.max(0,Math.min(d.n-1,x0+(i+.5)*nx/rw-.5))),ys=Array.from({length:rh},(_,j)=>Math.max(0,Math.min(d.ns-1,y0+(j+.5)*ny/rh-.5))),other=q?.synthetic,edge=x0+cut*nx,at=name==='swipe'?(i,j)=>i<=edge?get[i*d.ns+j]:other?other[i*d.ns+j]:0:(i,j)=>get[i*d.ns+j];
    fields[name]=studioField(fields[name],[get,other,edge,x0,y0,nx,ny,rw,rh],()=>studioInterpolate(at,xs,ys,d.n,d.ns));studioRecolor(image,fields[name].data,scale*Number(val('polarity')),lut);g.putImageData(image,a,b);
@@ -89,7 +89,7 @@ function draw(){
   if(horizons().length||tab==='horizons')paths(g,left,W,H,x0,nx,y0,ny);
   g.strokeStyle=v('--line2')||v('--line');g.lineWidth=1;g.strokeRect(left+.5,T+.5,W-1,H-1);
   if(q&&(s.match.from!==null||s.match.to!==null)){g.strokeStyle='#111';g.setLineDash([6,4]);for(const j of [q.from,q.to+1]){const y=T+(j-y0)/ny*H;if(y>T&&y<T+H){g.beginPath();g.moveTo(left,y);g.lineTo(left+W,y);g.stroke()}}g.setLineDash([])}
-  g.font='11px '+v('--font');g.fillStyle=v('--muted');g.textAlign='center';for(const t of studioTicks(x0+1,x0+nx,Math.max(2,W/70))){const x=left+(t-.5-x0)/nx*W;if(x>left+8&&x<left+W-8&&Number.isInteger(t)){g.fillRect(x,T+H,1,4);g.fillText(t,x,T+H+15)}}
+  g.font='10.5px '+v('--font');g.fillStyle=v('--muted');g.textAlign='center';for(const t of studioTicks(x0+1,x0+nx,Math.max(2,W/70))){const x=left+(t-.5-x0)/nx*W;if(x>left+8&&x<left+W-8&&Number.isInteger(t)){g.fillRect(x,T+H,1,4);g.fillText(t,x,T+H+15)}}
   g.fillText('Trace',left+W/2,H0-4);
  });
  g.textAlign='right';const top=d.t0+(y0-.5)*d.step,span=ny*d.step;for(const t of studioTicks(top,top+span,Math.max(2,H/46))){const y=T+(t-top)/span*H;g.fillRect(L-4,y,4,1);g.fillText(t,L-7,y+4)}g.save();g.translate(11,T+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(s.domain==='Depth'?'Depth (m)':'TWT (ms)',0,0);g.restore();
@@ -99,7 +99,7 @@ function low(){
  const d=data(s),x0=view.x*d.n+1;studioLinePlot($('rsTraces'),{series:[{y:q.traces,x0:1,dx:1,color:a}],x:[x0,Math.max(x0+1,x0+d.n/view.zx-1)],y:[Math.min(0,Math.floor(Math.min(...q.traces.filter(Number.isFinite),0)*5)/5),1],title:'Correlation of every trace',xlabel:'Trace'});
  const live=[];q.bins.at.forEach((k,i)=>{if(k>=0)live.push(i)});const step=Math.max(1,live.length/120),use=Array.from({length:Math.min(120,live.length)},(_,i)=>live[Math.floor(i*step)]),get=v=>{const all=new Float32Array(use.length*d.ns);use.forEach((i,k)=>all.set(v.subarray(i*d.ns,(i+1)*d.ns),k*d.ns));return spectra.analyse({data:all,w:use.length,h:d.ns,step:d.step},{from:q.from,to:q.to+1,smooth:s.domain==='Depth'?1:2})};
  try{const r=get(d.values),m=get(q.synthetic),top=Math.max(r.amplitude[Math.round(r.peak/r.df)],m.amplitude[Math.round(m.peak/m.df)]),end=Math.min(500/d.step,Math.max(r.wide[1],m.wide[1])*1.25);studioLinePlot($('rsSpectra'),{series:[{y:r.amplitude.map(v=>v/top),x0:0,dx:r.df,color:a},{y:m.amplitude.map(v=>v/top),x0:0,dx:m.df,color:b}],x:[0,end],y:[0,1.05],title:'Amplitude spectra',xlabel:s.domain==='Depth'?'Wavenumber (cycles/km)':'Frequency (Hz)'});
-  const {w}=studioPlotSizes.get($('rsSpectra')),g=$('rsSpectra').getContext('2d');g.textAlign='right';g.font='600 11px '+getComputedStyle(document.documentElement).getPropertyValue('--font');[['Synthetic',b],['Real',a]].reduce((x,[t,k])=>{g.fillStyle=k;g.fillText(t,x,14);return x-g.measureText(t).width-12},w-12)}catch{clear('rsSpectra')}
+  const {w}=studioPlotSizes.get($('rsSpectra')),g=$('rsSpectra').getContext('2d');g.textAlign='right';g.font='600 10.5px '+getComputedStyle(document.documentElement).getPropertyValue('--font');[['Synthetic',b],['Real',a]].reduce((x,[t,k])=>{g.fillStyle=k;g.fillText(t,x,14);return x-g.measureText(t).width-12},w-12)}catch{clear('rsSpectra')}
 }
 function paint(){
  const s=current(),c=D?.c;$('rsList').replaceChildren(...set.list.map(q=>{const row=document.createElement('div');row.setAttribute('role','option');row.setAttribute('aria-selected',String(q===s));row.tabIndex=0;row.textContent=q.name;row.onclick=()=>{picked=q.id;incoming=null;mode='';view={x:0,y:0,zx:1,zy:1};paint();later()};row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}};return row}));

@@ -79,16 +79,16 @@ function table(){
  }));
 }
 function draw(){
- const cv=$('mcPlot'),{ctx:g,w:W0,h:H0}=studioPlotCanvas(cv),css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim();g.clearRect(0,0,W0,H0);boxes=[];g.font='13px '+v('--font');
+ const cv=$('mcPlot'),{ctx:g,w:W0,h:H0}=studioPlotCanvas(cv),css=getComputedStyle(document.documentElement),v=k=>css.getPropertyValue(k).trim();g.clearRect(0,0,W0,H0);boxes=[];g.font='11.5px '+v('--font');
  if(!runs.length&&D?.arr&&!busy){const c=D.c,row=c.ny>1?Math.round((num('mcLine')-c.il)/c.step):0;if(studioFirst.seismic(cv,{line:row,title:'The seismic of the model now',note:$('mcStop').hidden?'Choose what to compare on the left, then press Run.':'The first section is being made.'}))return}
  if(!runs.length){g.fillStyle=v('--muted');g.textAlign='center';g.fillText(D?'Choose what to compare and press Run.':'Generate a model first.',W0/2,H0/2);return}
  const c=runs[0].c,ref=reference(),diff=$('mcView').value==='difference',n=runs.length,cols=n<4?n:Math.ceil(n/2),rows=Math.ceil(n/cols),W=(W0-L-10-GAP*(cols-1))/cols,H=(H0-(T+B)*rows)/rows,nx=c.nx/view.zx,ny=c.ns/view.zy,x0=view.x*c.nx,y0=view.y*c.ns,gain=10**(num('mcGain')/20)/level/2,lut=paletteLUT(palette||undefined),step=verticalStep(c);shape={W,H};
  runs.forEach((q,k)=>{
   const col=k%cols,line=Math.floor(k/cols),left=L+col*(W+GAP),top=T+line*(H+T+B),other=diff&&q!==ref?kind(q.method)===kind(ref.method)?ref.a:null:undefined;boxes.push({x:left,y:top,q});
-  g.save();g.beginPath();g.rect(left,top-T,W,T);g.clip();g.fillStyle=v('--text');g.textAlign='left';g.font='600 12px '+v('--font');g.fillText(q.name+(diff&&q!==ref&&other?' − '+ref.name:diff&&q===ref?', reference':''),left,top-6);g.restore();
-  if(other===null){g.fillStyle=v('--muted');g.textAlign='center';g.font='12px '+v('--font');g.fillText('Different kind of section',left+W/2,top+H/2)}
+  g.save();g.beginPath();g.rect(left,top-T,W,T);g.clip();g.fillStyle=v('--text');g.textAlign='left';g.font='600 11px '+v('--font');g.fillText(q.name+(diff&&q!==ref&&other?' − '+ref.name:diff&&q===ref?', reference':''),left,top-6);g.restore();
+  if(other===null){g.fillStyle=v('--muted');g.textAlign='center';g.font='11px '+v('--font');g.fillText('Different kind of section',left+W/2,top+H/2)}
   else{const {image,left:a,top:b}=studioRaster(g,left,top,W,H),rw=image.width,rh=image.height;fields[q.id]=studioField(fields[q.id],[q.a,other,x0,y0,nx,ny,rw,rh],()=>studioInterpolate((i,j)=>q.a[i*c.ns+j]-(other?other[i*c.ns+j]:0),Array.from({length:rw},(_,i)=>Math.max(0,Math.min(c.nx-1,x0+(i+.5)*nx/rw-.5))),Array.from({length:rh},(_,j)=>Math.max(0,Math.min(c.ns-1,y0+(j+.5)*ny/rh-.5))),c.nx,c.ns));studioRecolor(image,fields[q.id].data,gain*Number(val('polarity')),lut);g.putImageData(image,a,b)}
-  g.strokeStyle=v('--line2')||v('--line');g.lineWidth=1;g.strokeRect(left+.5,top+.5,W-1,H-1);g.font='11px '+v('--font');g.fillStyle=v('--muted');g.textAlign='center';
+  g.strokeStyle=v('--line2')||v('--line');g.lineWidth=1;g.strokeRect(left+.5,top+.5,W-1,H-1);g.font='10.5px '+v('--font');g.fillStyle=v('--muted');g.textAlign='center';
   for(const t of studioTicks((x0-.5)*c.dx/1000,(x0+nx-.5)*c.dx/1000,Math.max(2,W/80))){const x=left+(t*1000/c.dx+.5-x0)/nx*W;if(x>left+8&&x<left+W-8){g.fillRect(x,top+H,1,4);g.fillText(t,x,top+H+15)}}if(line===rows-1)g.fillText('Distance (km)',left+W/2,top+H+27);
   if(!col){g.textAlign='right';const a=(y0-.5)*step,span=ny*step;for(const t of studioTicks(Math.max(0,a),a+span,Math.max(2,H/46))){const y=top+(t-a)/span*H;g.fillRect(L-4,y,4,1);g.fillText(t,L-7,y+4)}g.save();g.translate(11,top+H/2);g.rotate(-Math.PI/2);g.textAlign='center';g.fillText(c.domain==='Depth'?'Depth (m)':'TWT (ms)',0,0);g.restore()}
  });

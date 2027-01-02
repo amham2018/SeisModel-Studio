@@ -2,22 +2,22 @@
 #fxLab{width:min(1100px,96vw);padding:18px}
 #fxLab .fxLayout{display:grid;grid-template-columns:minmax(270px,32%) minmax(0,1fr);gap:18px}
 #fxLab .fxLayout>div{min-width:0}
-#fxLab :is(input,select,button){font:inherit;min-height:32px;max-width:100%}
+#fxLab :is(input,select,button){font:inherit;min-height:27px;max-width:100%}
 #fxLab select,#fxLab input{display:block;width:100%;margin-top:4px}
 #fxFields label,#workspace #fxStage label{display:flex!important;flex-direction:column;justify-content:flex-end}
-#fxLab label,#workspace #fxStage label{display:block;font-size:12px;color:var(--text);margin:0}
+#fxLab label,#workspace #fxStage label{display:block;font-size:11px;color:var(--text);margin:0}
 #fxFields,#workspace #fxStage,.fxBins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 #fxFields p,#workspace #fxStage p{grid-column:1/-1}
-#fxLab p{font-size:12px;line-height:1.5;margin:7px 0}
+#fxLab p{font-size:11px;line-height:1.5;margin:7px 0}
 #fxLab canvas{display:block;width:100%;height:clamp(150px,24vh,300px)}
-#fxLab .fxLegend{display:flex;flex-wrap:wrap;gap:12px;font:12px var(--mono);margin-bottom:6px}
+#fxLab .fxLegend{display:flex;flex-wrap:wrap;gap:12px;font:11px var(--mono);margin-bottom:6px}
 .fxLegend span:before{display:inline-block;content:"";width:16px;height:3px;vertical-align:middle;margin-right:5px;background:var(--series)}
 #fxLab #fxStatus{color:var(--ws-danger);white-space:normal}
 #fxLab .fxActions{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 #fxLab .fxActions button{width:auto;flex:1 0 auto}
 #fxLab #fxStatus:empty{display:none}
 #fxLab #fxNumbers{font-variant-numeric:tabular-nums;line-height:1.7}
-#workspace #effectsPanel #openFxLab{width:100%;height:auto;white-space:normal;min-height:34px}
+#workspace #effectsPanel #openFxLab{width:100%;height:auto;white-space:normal;min-height:28px}
 @media(max-width:760px){#fxLab .fxLayout{grid-template-columns:minmax(0,1fr)}#fxLab{padding:12px}}
 </style>
 <dialog class="studioLibrary" id="fxLab" aria-labelledby="fxTitle">

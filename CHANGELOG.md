@@ -1,5 +1,15 @@
 # Changelog
 
+## v16.15.0 — Smaller type and icons
+
+**Smaller type and icons, and the look of a desktop program.**
+
+- Text, icons, rows and buttons are smaller everywhere, so more of the screen is left for the sections.
+- The six steps of the work take one line instead of two.
+- Windows uses its own system font, labels are plain text, corners are square and sliders are flat.
+- The toolbar of the 3D view is smaller too.
+- Larger sizes are still there, under settings: **Interface density**, **Text size** and **Control height**.
+
 ## v16.14.0 — 3D elastic waves in the native engine, and networks that learn from your marks
 
 **3D elastic waves without a graphics card, and networks that learn what you mark.**

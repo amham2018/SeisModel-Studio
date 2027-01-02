@@ -287,7 +287,7 @@
 const component=()=>result?.s.plan.elastic?Number($('waveComponent').value):0;
  function frame(cv,ticks,yMax,xLabel,yLabel){
   const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,3);cv.width=w*d;cv.height=h*d;
-  const g=cv.getContext('2d'),L=46,T=10,R=w-10,B=h-32;g.scale(d,d);const css=getComputedStyle(document.documentElement);g.fillStyle=css.getPropertyValue('--text').trim();g.strokeStyle=css.getPropertyValue('--line3').trim();g.font='11px '+css.getPropertyValue('--font');
+  const g=cv.getContext('2d'),L=46,T=10,R=w-10,B=h-32;g.scale(d,d);const css=getComputedStyle(document.documentElement);g.fillStyle=css.getPropertyValue('--text').trim();g.strokeStyle=css.getPropertyValue('--line3').trim();g.font='10.5px '+css.getPropertyValue('--font');
   for(let k=0;k<=4;k++){const x=L+(R-L)*k/4,y=T+(B-T)*k/4;g.textAlign='right';g.fillText(String(fmt(yMax*k/4)),L-5,y+3);g.textAlign=k===4?'right':'center';g.fillText(String(fmt(ticks[k],4)),x,B+13);g.beginPath();g.moveTo(L-3,y);g.lineTo(L,y);g.moveTo(x,B);g.lineTo(x,B+3);g.stroke();}
   g.textAlign='center';g.fillText(xLabel,(L+R)/2,h-5);g.save();g.translate(9,(T+B)/2);g.rotate(-Math.PI/2);g.fillText(yLabel,0,0);g.restore();
   return {g,L,T,R,B,d};

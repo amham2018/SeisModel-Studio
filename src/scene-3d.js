@@ -139,7 +139,7 @@ function create(canvas,{before=()=>{},after=()=>{},ready=()=>{}}={}){
   const full=sharp||Math.min(devicePixelRatio||1,2),ratio=sharp?full:vol&&(moving||g?.slow)?Math.min(full,g?.slow?moving?.3:.55:.8):g?.slow?1:full,w=Math.max(2,Math.round(w0*ratio)),h=Math.max(2,Math.round(h0*ratio)),W=Math.round(w0*full),H=Math.round(h0*full);
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}ctx.setTransform(1,0,0,1,0,0);
   const css=getComputedStyle(canvas),dark=document.documentElement.dataset.theme==='dark',back=ctx.createLinearGradient(0,0,0,H);const own=view.back;for(const [q,c] of own==='Black'?[[0,'#000'],[1,'#000']]:own==='White'?[[0,'#fff'],[1,'#fff']]:dark?[[0,'#2b333d'],[1,'#12161b']]:[[0,'#dfe6ec'],[1,'#fafbfc']])back.addColorStop(q,c);ctx.fillStyle=back;ctx.fillRect(0,0,W,H);
-  if(!g){ctx.setTransform(full,0,0,full,0,0);ctx.fillStyle=css.color;ctx.font='13px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(failed,w0/2,h0/2);return}
+  if(!g){ctx.setTransform(full,0,0,full,0,0);ctx.fillStyle=css.color;ctx.font='11.5px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(failed,w0/2,h0/2);return}
   const {gl,programs}=g;if(g.cv.width<w||g.cv.height<h){g.cv.width=Math.max(g.cv.width,w);g.cv.height=Math.max(g.cv.height,h)}
   for(const it of list)if(it.of!==g||!it.vao&&!it.vol)upload(it);
   const t=vol?target(w,h):null;gl.bindFramebuffer(gl.FRAMEBUFFER,t?t.f:null);gl.viewport(0,0,w,h);gl.disable(gl.SCISSOR_TEST);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);gl.activeTexture(gl.TEXTURE0);

@@ -97,7 +97,7 @@ function renderWavePreview(){
         return spectrum.amplitudes[i]+(index-i)*((spectrum.amplitudes[i+1]??spectrum.amplitudes[i])-spectrum.amplitudes[i]);
     }:value=>waveValue(c,value/1000);
 
-    ctx.font='11px system-ui, sans-serif';
+    ctx.font='10.5px system-ui, sans-serif';
     ctx.fillStyle=muted;
     ctx.textAlign='left';
     ctx.fillText(frequency?'Relative amplitude':'Normalized amplitude',left,15);

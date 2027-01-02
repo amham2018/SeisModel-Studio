@@ -116,7 +116,7 @@ const seismic=()=>{waves=section(g);if(!original||original.line!==line||original
 function board(cv,w0,h0,yl,lx,lz,im,bar){
  const r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(W<80||H<60)return null;cv.width=W*r;cv.height=H*r;const k=cv.getContext('2d'),w=W-L-R,h=H-T-B;k.scale(r,r);
  const t=document.createElement('canvas');t.width=w0;t.height=h0;t.getContext('2d').putImageData(im,0,0);k.imageSmoothingEnabled=true;k.imageSmoothingQuality='high';k.drawImage(t,L,T,w,h);
- k.strokeStyle=css('--line2');k.strokeRect(L-.5,T-.5,w+1,h+1);k.fillStyle=css('--text');k.font='11.5px '+(css('--font')||'sans-serif');const nice=(v,n)=>{const p=10**Math.floor(Math.log10(v/n));return [1,2,5,10].find(q=>q*p>=v/n)*p},tx=nice(lx,8),tz=nice(lz,5),show=v=>String(+v.toFixed(3));
+ k.strokeStyle=css('--line2');k.strokeRect(L-.5,T-.5,w+1,h+1);k.fillStyle=css('--text');k.font='10.5px '+(css('--font')||'sans-serif');const nice=(v,n)=>{const p=10**Math.floor(Math.log10(v/n));return [1,2,5,10].find(q=>q*p>=v/n)*p},tx=nice(lx,8),tz=nice(lz,5),show=v=>String(+v.toFixed(3));
  k.textAlign='center';for(let x=0;x<=lx+1e-6;x+=tx)k.fillText(show(x),L+x/lx*w,T+h+14);k.fillText('Distance (km)',L+w/2,H-3);k.textAlign='right';k.textBaseline='middle';for(let z=0;z<=lz+1e-6;z+=tz)k.fillText(show(z),L-7,T+z/lz*h);k.save();k.translate(12,T+h/2);k.rotate(-Math.PI/2);k.textAlign='center';k.fillText(yl,0,0);k.restore();
  if(bar){k.textAlign='left';for(let j=0;j<h;j++){k.fillStyle='rgb('+velocityColor(1500+4000*(1-j/h)).slice(0,3)+')';k.fillRect(L+w+12,T+j,12,1.5)}k.fillStyle=css('--text');for(let i=0;i<=4;i++){const v=bar[0]+(bar[1]-bar[0])*i/4;k.fillText(bar[1]>10?Math.round(v):v.toFixed(2),L+w+28,T+h*(1-i/4)+(i===4?6:i?0:-5))}}
  return {k,w,h};

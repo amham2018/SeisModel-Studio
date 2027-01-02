@@ -17,7 +17,7 @@ function put(cv,im,x,y,w,h){const t=document.createElement('canvas');t.width=im.
 const settings=()=>({...q}),id=()=>E.idOf(q.name,settings());
 function draw(){
  const cv=$('elView'),g=seen;if(!g||!box.open)return;const r=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(W<50||H<50)return;cv.width=W*r;cv.height=H*r;const k=cv.getContext('2d'),L=58,T=10,R=74,B=36,w=W-L-R,h=H-T-B,{im,lo,hi}=image(g,look);k.scale(r,r);put(cv,im,L,T,w,h);
- k.strokeStyle=css('--line2');k.strokeRect(L-.5,T-.5,w+1,h+1);k.fillStyle=css('--text');k.font='12px '+(css('--font')||'sans-serif');const lx=(g.nx-1)*g.dx/1000,lz=(g.nz-1)*g.dz/1000;
+ k.strokeStyle=css('--line2');k.strokeRect(L-.5,T-.5,w+1,h+1);k.fillStyle=css('--text');k.font='11px '+(css('--font')||'sans-serif');const lx=(g.nx-1)*g.dx/1000,lz=(g.nz-1)*g.dz/1000;
  k.textAlign='center';for(let x=0;x<=lx+.01;x+=2)k.fillText(x,L+x/lx*w,T+h+16);k.fillText('Distance (km)',L+w/2,H-4);k.textAlign='right';k.textBaseline='middle';const dz=[.05,.1,.25,.5,1].find(v=>lz/v<8)||1;for(let z=0;z<=lz+dz*.01;z+=dz)k.fillText(+z.toFixed(2),L-7,T+z/lz*h);k.save();k.translate(14,T+h/2);k.rotate(-Math.PI/2);k.textAlign='center';k.fillText('Depth (km)',0,0);k.restore();k.textAlign='left';
  if(looks[look]){for(let j=0;j<h;j++){k.fillStyle='rgb('+velocityColor(1500+4000*(1-j/h)).slice(0,3)+')';k.fillRect(L+w+12,T+j,12,1.5)}k.fillStyle=css('--text');for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;k.fillText(hi>10?Math.round(v):v.toFixed(2),L+w+28,T+h*(1-i/4)+(i===4?6:i?0:-5))}}
  k.textBaseline='alphabetic';$('elKey').replaceChildren(...(look==='Rocks'?[...new Set(g.rocks)].map(i=>{const s=document.createElement('span'),b=document.createElement('i');b.style.background=tint[E.rocks[i]];s.append(b,E.rocks[i]);return s}):[]));

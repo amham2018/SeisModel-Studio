@@ -3,17 +3,17 @@
 #volumeView[open]{display:flex;flex-direction:column}
 #volumeView::backdrop{background:#040c18aa}
 #volumeView .vbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px}
-#volumeView :is(button,select){width:auto;min-height:26px;font-size:12px}
+#volumeView :is(button,select){width:auto;min-height:22px;font-size:11px}
 #volumeView strong{margin-right:auto}
 #volumeView .vstage{position:relative;flex:1;min-height:155px;background:radial-gradient(ellipse,#20354a,#091321);overflow:hidden}
 #volumeView canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab;background:transparent}
 #volumeView canvas:active{cursor:grabbing}
 #volumeView .vsliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;padding:10px 16px}
-#volumeView label{margin:0;font-size:12px;color:inherit}
+#volumeView label{margin:0;font-size:11px;color:inherit}
 #volumeView input{width:100%;margin:5px 0 0;accent-color:var(--accent)}
 #volumeView output{float:right;font-variant-numeric:tabular-nums}
-#volumeNote{font-size:12px;line-height:1.5;padding:0 16px 10px;color:var(--muted)}
-#volumeView .vlegend{position:absolute;bottom:10px;left:12px;color:white;font-size:12px;pointer-events:none;background:#08131ebd;padding:5px;border-radius:4px}
+#volumeNote{font-size:11px;line-height:1.5;padding:0 16px 10px;color:var(--muted)}
+#volumeView .vlegend{position:absolute;bottom:10px;left:12px;color:white;font-size:11px;pointer-events:none;background:#08131ebd;padding:5px;border-radius:4px}
 #volumeView .vlegend i{display:inline-block;width:80px;height:8px;background:linear-gradient(90deg,#245ee5,white,#dc293f)}
 @media(max-width:550px){#volumeView .vsliders{grid-template-columns:1fr 1fr}#volumeView .vbar{gap:4px;padding:6px}}
 </style>

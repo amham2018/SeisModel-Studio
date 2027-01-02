@@ -3,25 +3,25 @@
 #tuneDialog::backdrop{background:#06101b99}
 #tuneDialog form{display:flex;flex-direction:column;max-height:90dvh}
 #tuneDialog .tuneBar{display:flex;align-items:center;gap:8px;padding:14px 18px;flex-wrap:wrap}
-#tuneDialog .tuneBar strong{font-size:16px;flex:1}
+#tuneDialog .tuneBar strong{font-size:13px;flex:1}
 #tuneDialog .tuneMain{overflow:auto;min-height:0;padding:0 18px 10px;border-block:1px solid color-mix(in srgb,currentColor 22%,transparent)}
-#tuneDialog p{font-size:13px;line-height:1.55;margin:12px 0;color:inherit}
+#tuneDialog p{font-size:11.5px;line-height:1.55;margin:12px 0;color:inherit}
 #tuneDialog .tuneGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px 18px}
-#tuneDialog label{display:flex;flex-direction:column;justify-content:end;font-size:13px;gap:4px;margin:0;color:inherit}
-#tuneDialog :is(select,input){width:100%;min-width:0;min-height:34px;font:14px var(--mono,monospace)}
-#tuneDialog button{width:auto;min-height:32px}
-#tuneDialog small{font-size:11px;opacity:.85}
-#tuneDialog h4{margin:12px 0;font-size:13px;color:inherit}
+#tuneDialog label{display:flex;flex-direction:column;justify-content:end;font-size:11.5px;gap:4px;margin:0;color:inherit}
+#tuneDialog :is(select,input){width:100%;min-width:0;min-height:28px;font:12px var(--mono,monospace)}
+#tuneDialog button{width:auto;min-height:27px}
+#tuneDialog small{font-size:10.5px;opacity:.85}
+#tuneDialog h4{margin:12px 0;font-size:11.5px;color:inherit}
 #tuneDialog #tuneError{font-weight:600;margin:0 18px}
 #tuneDialog #tuneReset{margin-right:auto}
 .tuneTools{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
-.tuneTools button,#geoOptions .tuneOpen{font-size:12px;min-height:28px;width:auto;max-width:100%;white-space:normal;padding:4px 8px}
+.tuneTools button,#geoOptions .tuneOpen{font-size:11px;min-height:23px;width:auto;max-width:100%;white-space:normal;padding:4px 8px}
 #geoOptions .grid{align-items:end}
 #geoOptions .grid>div>label{display:flex!important;align-items:flex-end;min-height:2.6em}
 #geoOptions .grid>div{align-self:end;min-width:0}
 #geoOptions .tuneOpen{margin-top:5px;width:100%}
 .tuneOpen[data-edited="true"]{border-color:var(--accent);font-weight:bold}
-@media(max-width:500px){#tuneDialog .tuneBar{padding:10px;gap:4px}#tuneDialog button{font-size:12px;padding:5px 8px}}
+@media(max-width:500px){#tuneDialog .tuneBar{padding:10px;gap:4px}#tuneDialog button{font-size:11px;padding:5px 8px}}
 </style>
 <dialog id="tuneDialog" aria-labelledby="tuneTitle">
 <form id="tuneForm">

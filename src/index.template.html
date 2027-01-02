@@ -15,7 +15,7 @@ materials, including published benchmark datasets, remain subject to their
 respective licenses and attribution requirements documented with those assets.
 -->
 <html lang="en"><head><meta charset="utf-8"/><style>@layer design,pro,shell;</style><meta content="width=device-width,initial-scale=1" name="viewport"/><meta name="theme-color" content="#FAFAF9"/><meta name="license" content="Proprietary"/><meta name="author" content="Ameur Hamdane"/><meta name="version" content="@@SEIS_VERSION@@"/><title>SeisModel Studio: seismic modelling in the browser</title><meta name="description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><link rel="canonical" href="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:type" content="website"/><meta property="og:site_name" content="SeisModel Studio"/><meta property="og:title" content="SeisModel Studio: seismic modelling in the browser"/><meta property="og:description" content="Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install."/><meta property="og:url" content="https://amham2018.github.io/SeisModel-Studio/"/><meta property="og:image" content="https://amham2018.github.io/SeisModel-Studio/docs/social.png"/><meta property="og:image:width" content="1200"/><meta property="og:image:height" content="630"/><meta property="og:image:alt" content="Synthetic seismic section beside its earth model"/><meta name="twitter:card" content="summary_large_image"/><script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"SeisModel Studio","softwareVersion":"@@SEIS_VERSION@@","applicationCategory":"Science","operatingSystem":"Any modern browser, Windows","url":"https://amham2018.github.io/SeisModel-Studio/","image":"https://amham2018.github.io/SeisModel-Studio/docs/social.png","description":"Build geological earth models and synthetic seismic in the browser: faults, salt, channels, ray tracing, elastic and anisotropic wave equations, well ties and labelled training data. Nothing to install.","author":{"@type":"Person","name":"Ameur Hamdane"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script><style>
-:root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:14px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:15px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:11px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:12px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:12px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
+:root{color-scheme:dark;--bg:#101923;--panel:#172633;--line:#344857;--muted:#9eb2c0;--accent:#55d6c6}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f2f6;font:12px system-ui,sans-serif}header{padding:21px 26px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:24px;margin:0}small,.muted{color:var(--muted)}main{display:grid;grid-template-columns:350px minmax(0,1fr);gap:15px;padding:16px;max-width:1800px;margin:auto}section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;margin-bottom:12px}h2{font-size:12.5px;margin:0 0 12px;color:var(--accent)}label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px}input,select,button{font:inherit;background:#101d28;border:1px solid #405565;color:#e9f2f6;border-radius:5px;padding:8px;width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#10232b;border:0}button:disabled{opacity:.4;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.wide{grid-column:1/-1}table{width:100%;border-collapse:collapse}td,th{padding:3px;text-align:left;font-size:10.5px}td input{padding:5px;width:100%;min-width:0}canvas{display:block;width:100%;height:auto;background:#101923;border-radius:5px}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}.toolbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.toolbar>div{flex:1;min-width:120px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:12px}.stat{border:1px solid var(--line);padding:12px;border-radius:7px}.stat strong{display:block;font-size:19px;margin-top:4px}.note{font-size:11px;line-height:1.6;color:var(--muted)}#status{white-space:pre-wrap;color:var(--accent);font-size:11px;min-height:20px}progress{width:100%;accent-color:var(--accent)}details{margin-top:10px}summary{cursor:pointer;color:var(--accent)}@media(max-width:850px){main{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}header{align-items:start;flex-direction:column}}
 [hidden]{display:none!important}input:disabled,select:disabled{opacity:.4;cursor:not-allowed;background:#26313b} .disabled-field{opacity:.55}
 
 #reliefOrbitCanvas{display:block;width:100%;height:clamp(300px,52vh,570px);max-height:none;touch-action:none;cursor:grab;border-radius:7px;background:#11161d;margin-block:8px}
@@ -24,20 +24,20 @@ respective licenses and attribution requirements documented with those assets.
 #reliefOrbitHint,#reliefOrbitStatus{font-size:.85em;margin-block:6px}
 #reliefOrbitStatus:empty{display:none}
 </style><style>
-:root{--bg:#0d141d;--panel:#15212d;--line:#304353;--muted:#a7bbc9;--accent:#63dfc8}body{font-size:13px}header{padding:16px 24px;background:#111d28}h1{font-size:23px;letter-spacing:-.5px}main{grid-template-columns:minmax(335px,390px) minmax(0,1fr);gap:18px;padding:18px 24px;max-width:2000px;align-items:start}.workflow{display:flex;gap:8px;padding:12px 24px;background:#101b25;border-bottom:1px solid var(--line);overflow:auto;position:sticky;top:0;z-index:10}.step-button{width:auto;flex:1;min-width:max-content;text-align:left;display:flex;align-items:center;gap:9px;padding:11px 14px;background:transparent;border-color:transparent;color:var(--muted)}.step-button[aria-selected=true]{background:#203c42;color:var(--accent);border-color:#396563}.step-num{font:11px monospace;color:var(--muted)}aside{min-width:0}article{min-width:0}section{padding:17px;border-radius:12px;margin-bottom:14px}h2{font-size:18px;color:#e9f2f6;letter-spacing:-.25px;margin-bottom:6px}.intro{color:var(--muted);font-size:12px;line-height:1.5;margin:0 0 17px}.group-heading{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin:12px 0 0;padding-top:9px;border-top:1px solid var(--line)}.grid{gap:12px}label{font-size:11.5px;line-height:1.4;color:#b6c8d5}input,select,button{padding:9px;border-radius:7px;min-width:0}input[readonly]{background:#1d2d39;color:#81d8c9}input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.run-dock{position:sticky;bottom:10px;background:#192d38;border:1px solid #42616b;border-radius:12px;padding:14px;box-shadow:0 5px 24px #0005;z-index:3}.run-dock .primary{padding:13px;font-size:14px;margin:8px 0}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--muted)}#status{font-size:12px;overflow-wrap:anywhere}.stats{gap:10px;margin:0 0 14px}.stat{background:#15212d;border-radius:10px;padding:11px 14px}.stat strong{font-size:19px}.viewer-primary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.viewer-primary>div{min-width:0}.zoom-toolbar{display:flex;align-items:center!important;gap:8px}.zoom-toolbar button{width:auto;white-space:nowrap}.zoom-toolbar>div{min-width:100px}.advanced-display{margin:10px 0 14px}.advanced-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}details{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px}summary{font-weight:600;color:#c4d8e2;line-height:1.5}details[open]>summary{color:var(--accent)}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}input[type=color]{height:36px;padding:3px}#effectsPanel .grid{gap:10px}#effectsPanel h3{margin-top:0}.effect-count{float:right;color:var(--accent);font-size:10px}.note{line-height:1.5} @media(min-width:1200px){.viewer-primary{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}.workflow{padding:8px 12px}.step-button{flex:none}header{padding:14px}.run-dock{position:static}.viewer-primary{grid-template-columns:repeat(2,minmax(0,1fr))}.advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{--bg:#0d141d;--panel:#15212d;--line:#304353;--muted:#a7bbc9;--accent:#63dfc8}body{font-size:11.5px}header{padding:16px 24px;background:#111d28}h1{font-size:23px;letter-spacing:-.5px}main{grid-template-columns:minmax(335px,390px) minmax(0,1fr);gap:18px;padding:18px 24px;max-width:2000px;align-items:start}.workflow{display:flex;gap:8px;padding:12px 24px;background:#101b25;border-bottom:1px solid var(--line);overflow:auto;position:sticky;top:0;z-index:10}.step-button{width:auto;flex:1;min-width:max-content;text-align:left;display:flex;align-items:center;gap:9px;padding:11px 14px;background:transparent;border-color:transparent;color:var(--muted)}.step-button[aria-selected=true]{background:#203c42;color:var(--accent);border-color:#396563}.step-num{font:10.5px monospace;color:var(--muted)}aside{min-width:0}article{min-width:0}section{padding:17px;border-radius:12px;margin-bottom:14px}h2{font-size:15px;color:#e9f2f6;letter-spacing:-.25px;margin-bottom:6px}.intro{color:var(--muted);font-size:11px;line-height:1.5;margin:0 0 17px}.group-heading{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin:12px 0 0;padding-top:9px;border-top:1px solid var(--line)}.grid{gap:12px}label{font-size:10.5px;line-height:1.4;color:#b6c8d5}input,select,button{padding:9px;border-radius:7px;min-width:0}input[readonly]{background:#1d2d39;color:#81d8c9}input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.run-dock{position:sticky;bottom:10px;background:#192d38;border:1px solid #42616b;border-radius:12px;padding:14px;box-shadow:0 5px 24px #0005;z-index:3}.run-dock .primary{padding:13px;font-size:12px;margin:8px 0}.eyebrow{font-size:10px;letter-spacing:1.5px;color:var(--muted)}#status{font-size:11px;overflow-wrap:anywhere}.stats{gap:10px;margin:0 0 14px}.stat{background:#15212d;border-radius:10px;padding:11px 14px}.stat strong{font-size:19px}.viewer-primary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.viewer-primary>div{min-width:0}.zoom-toolbar{display:flex;align-items:center!important;gap:8px}.zoom-toolbar button{width:auto;white-space:nowrap}.zoom-toolbar>div{min-width:100px}.advanced-display{margin:10px 0 14px}.advanced-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}details{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px}summary{font-weight:600;color:#c4d8e2;line-height:1.5}details[open]>summary{color:var(--accent)}#view{aspect-ratio:1.8}#model{aspect-ratio:2.5}input[type=color]{height:36px;padding:3px}#effectsPanel .grid{gap:10px}#effectsPanel h3{margin-top:0}.effect-count{float:right;color:var(--accent);font-size:10px}.note{line-height:1.5} @media(min-width:1200px){.viewer-primary{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}.workflow{padding:8px 12px}.step-button{flex:none}header{padding:14px}.run-dock{position:static}.viewer-primary{grid-template-columns:repeat(2,minmax(0,1fr))}.advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><style>
 /* OBN PZ Explorer shared visual identity, adapted to the modeling workspace. */
-:root{color-scheme:light;--page:#edf3f7;--surface:#fff;--inset:#f4f8fb;--ink:#172c42;--muted:#4b6175;--line:#d3dfe8;--accent:#126580;--accent-bg:#e6f3f6;--accent-line:#c3dfe6;--focus:#167892;--teal:#16746d;--blue:var(--accent);--typeface:system-ui,-apple-system,"Segoe UI Variable","Segoe UI",sans-serif;font:16px/1.48 var(--typeface);background:var(--page)}
+:root{color-scheme:light;--page:#edf3f7;--surface:#fff;--inset:#f4f8fb;--ink:#172c42;--muted:#4b6175;--line:#d3dfe8;--accent:#126580;--accent-bg:#e6f3f6;--accent-line:#c3dfe6;--focus:#167892;--teal:#16746d;--blue:var(--accent);--typeface:system-ui,-apple-system,"Segoe UI Variable","Segoe UI",sans-serif;font:13px/1.48 var(--typeface);background:var(--page)}
 body{font:inherit;color:var(--ink);background:linear-gradient(transparent 96px,var(--page) 440px),radial-gradient(ellipse at 94% 0,#cee8e7,transparent 70%) top/100% 440px no-repeat,linear-gradient(#355e8010 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,#355e8010 1px,transparent 1px) 0 0/28px 28px,#e1edf7}
 :root{--bg:var(--page);--panel:var(--surface)}
 body{font:inherit;color:var(--ink)}
 h1,h2{line-height:1.16}a{color:var(--accent);text-underline-offset:.18em}
 header.topbar{display:block;background:linear-gradient(110deg,#142b42,#174554);border-bottom:1px solid #2c5669;padding:0;color:#f1f5ff}
-.topbar-inner{max-width:1376px;margin:auto;padding-inline:clamp(18px,4.2vw,60px);display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:1rem}.brand{display:inline-flex;align-items:center;gap:.65rem;font-weight:730;color:#f1f5ff;text-decoration:none}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#dff4f6;color:var(--accent)}.brand-mark svg{width:28px;height:28px}.topbar-inner a{color:#d9eaf3}.topbar-inner .brand{color:#f1f5ff}.topbar-inner small{color:#d9eaf3}
+.topbar-inner{max-width:1376px;margin:auto;padding-inline:clamp(18px,4.2vw,60px);display:flex;align-items:center;justify-content:space-between;min-height:64px;gap:1rem}.brand{display:inline-flex;align-items:center;gap:.65rem;font-weight:730;color:#f1f5ff;text-decoration:none}.brand-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#dff4f6;color:var(--accent)}.brand-mark svg{width:23px;height:23px}.topbar-inner a{color:#d9eaf3}.topbar-inner .brand{color:#f1f5ff}.topbar-inner small{color:#d9eaf3}
 .page-intro{max-width:1376px;margin:32px auto 25px;padding-inline:clamp(18px,4.2vw,60px)}.page-intro h1{font-size:clamp(2rem,4.5vw,3rem);letter-spacing:-.02em;font-weight:760;margin:0}.page-intro p{color:var(--muted);margin:.45rem 0 0}.page-intro .credit{font-size:.86rem;font-weight:650;color:var(--accent)}
 .workflow{max-width:1376px;margin:auto;padding:0 clamp(18px,4.2vw,60px);background:transparent;position:static;gap:6px;border:0}.step-button{flex:0 0 auto;border:0;border-radius:0;background:transparent;color:var(--muted);padding:9px 12px;font-size:1rem;box-shadow:inset 0 -1px var(--line)}.step-button[aria-selected=true]{background:transparent;color:#2F5BFF;box-shadow:inset 0 -3px #2F5BFF}.step-num{color:inherit;font:inherit;font-size:.72rem}
 main{max-width:1376px;padding:18px clamp(18px,4.2vw,60px);grid-template-columns:minmax(300px,340px) minmax(0,1fr);gap:18px}section,.stat{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:19px 20px;box-shadow:0 2px 4px #172c4207,0 10px 24px #172c4208}aside section{background:linear-gradient(var(--surface),var(--inset))}h2{font-size:1.12rem;letter-spacing:-.025em;font-weight:730;color:var(--ink);margin:0 0 10px}label{font-size:.85rem;font-weight:650;color:var(--muted)}.intro,.note{font-size:.84rem;color:var(--muted)}.group-heading{color:var(--muted);font-size:.82rem;letter-spacing:.04em}
-input,select,button{font:inherit;font-size:.84rem;color:var(--ink);background:var(--inset);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-height:34px;color-scheme:light}select option{background:white;color:var(--ink)}button{font-weight:650}button:hover{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent)}button.primary{background:var(--accent);color:white;border:1px solid var(--accent)}button.primary:hover{background:#174554;color:white}input[readonly]{background:var(--accent-bg);color:var(--accent)}input:disabled,select:disabled{background:#e3e9ee;color:var(--muted);opacity:.55}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=range]{padding:0;background:transparent;border:0;min-height:19px}input[type=checkbox]{min-height:0}input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input,select,button{font:inherit;font-size:.84rem;color:var(--ink);background:var(--inset);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-height:28px;color-scheme:light}select option{background:white;color:var(--ink)}button{font-weight:650}button:hover{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent)}button.primary{background:var(--accent);color:white;border:1px solid var(--accent)}button.primary:hover{background:#174554;color:white}input[readonly]{background:var(--accent-bg);color:var(--accent)}input:disabled,select:disabled{background:#e3e9ee;color:var(--muted);opacity:.55}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--focus);outline-offset:3px}input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=range]{padding:0;background:transparent;border:0;min-height:19px}input[type=checkbox]{min-height:0}input[type=number]{appearance:textfield;-moz-appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .run-dock{background:var(--surface);border:1px solid var(--accent-line);border-radius:12px;box-shadow:0 4px 15px #172c4215}.stat{background:linear-gradient(var(--surface),var(--inset));padding:14px 16px;border-radius:12px}.stat strong{color:var(--accent);font-size:clamp(1.2rem,2vw,1.65rem)}.stat:nth-child(2) strong{color:#7954ad}.stat:nth-child(3) strong{color:#16746d}details{background:var(--inset);border-radius:8px}summary,details[open]>summary{color:var(--accent)}canvas{background:var(--surface);border-radius:5px}thead th{background:var(--inset);color:var(--ink)}td,th{border-bottom:1px solid var(--line);font-size:.78rem}.app-footer{max-width:1376px;margin:21px auto 0;padding:14px clamp(18px,4.2vw,60px) 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.81rem;font-weight:650}.app-footer strong{color:var(--accent)}#license{max-width:1256px;margin:0 auto 20px;padding:14px 20px}#license pre{white-space:pre-wrap;overflow-wrap:anywhere;font: .84rem/1.5 var(--typeface);color:var(--ink)}
 @media(max-width:950px){main{grid-template-columns:minmax(0,1fr)}.workflow{overflow:auto}.page-intro{margin-block:22px 18px}.run-dock{position:static}}@media(max-width:550px){section{padding:14px 12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar-inner{flex-wrap:wrap;padding-block:.45rem}.step-button{font-size:.85rem}#license{margin-inline:18px}}
 
@@ -47,7 +47,7 @@ body{background:radial-gradient(ellipse at 88% 0,#d9eee6 0,transparent 55%) top/
  header.topbar{background:linear-gradient(115deg,#183946,#145b48 72%,#2F5BFF);border-bottom:0;box-shadow:0 3px 14px #18394619}.brand-mark{background:#e4f4e9;color:#2F5BFF}.page-intro h1{font-size:clamp(2rem,4.2vw,2.8rem);letter-spacing:-.035em}.page-intro .credit{color:#2F5BFF}.workflow{gap:8px;padding-bottom:4px}.step-button{border-radius:9px;padding:10px 14px;box-shadow:none;border:1px solid transparent}.step-button:hover{background:#ffffffa8;color:var(--accent)}.step-button[aria-selected=true]{background:#e0f1e6;color:#2F5BFF;border-color:#b9ddca;box-shadow:none}.step-button:focus-visible{outline-offset:2px}section,.stat{border-radius:14px;box-shadow:0 2px 5px #21493e08,0 8px 24px #21493e09}aside section{background:linear-gradient(155deg,#fff 55%,#f3f8f5)}h2{font-size:1.12rem;letter-spacing:-.015em}label{font-size:.85rem}input,select,button{background:#fff;border-color:#cbdcd7;border-radius:8px}input:hover:not(:disabled),select:hover:not(:disabled){border-color:#92b9a9}button{transition:background .15s,border-color .15s}button.primary{background:#2F5BFF;color:#fff;border-color:#2F5BFF;box-shadow:0 3px 9px #08743b24}button.primary:hover{background:#2F5BFF;color:#fff}.run-dock{background:linear-gradient(145deg,#fff,#edf8f1);border-color:#bcded0}.stat{background:#fff;border-top:3px solid #438f70}.stat:nth-child(2){border-top-color:#8677b6}.stat:nth-child(3){border-top-color:#448a9c}.stat:nth-child(4){border-top-color:#ba8b49}.stat:nth-child(2) strong{color:#6e569c}.stat:nth-child(3) strong{color:#236f81}.stat:nth-child(4) strong{color:#986524}details{background:#f5f9f7;border-color:#d8e5e2}.group-heading{letter-spacing:.065em;color:#526970}canvas{background:#fff}.app-footer{color:#526970}a{color:#2F5BFF}::selection{background:#c9ead7;color:#173a2b}
 </style><style>
 .effect-slider{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.effect-slider label{margin:0;line-height:1.4;font-size:.84rem}.effect-slider output{font-size:.82rem;font-variant-numeric:tabular-nums;color:var(--accent);background:var(--inset);border:1px solid var(--line);border-radius:6px;padding:3px 8px;min-width:42px;text-align:center}.effect-slider input[type=range]{grid-column:1/-1;width:100%;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}.effect-slider:focus-within output{border-color:var(--accent)}details:has(.effect-slider)>.grid{grid-template-columns:minmax(0,1fr)}details:has(.effect-slider)>summary{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}details:has(.effect-slider)>summary::before{content:'▸';flex:none}details[open]:has(.effect-slider)>summary::before{content:'▾'}details:has(.effect-slider)>summary .effect-count{float:none;margin-left:auto;white-space:nowrap;flex:none;font-size:.72rem}
-</style><style>.live-toggle{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px;color:var(--ink);cursor:pointer}.live-toggle input{width:17px;height:17px;accent-color:#2F5BFF}#liveInfo{margin:5px 0 9px}</style><style>
+</style><style>.live-toggle{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:var(--ink);cursor:pointer}.live-toggle input{width:17px;height:17px;accent-color:#2F5BFF}#liveInfo{margin:5px 0 9px}</style><style>
 /* Visual palette selector; native select retained for project compatibility. */
 .palette-picker{position:relative;min-width:0;width:100%}.palette-picker [hidden]{display:none!important}.palette-trigger,.palette-option{display:flex;align-items:center;gap:9px;width:100%;text-align:left;font-weight:400!important;min-width:0}.palette-trigger{background:var(--surface,#fff);padding:7px 9px}.palette-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.palette-swatch{display:block;flex:0 0 84px;width:84px;height:14px;border-radius:3px;border:1px solid #82958e66}.palette-popup{position:absolute;z-index:100;top:calc(100% + 5px);right:0;width:min(360px,85vw);min-width:100%;padding:8px;background:var(--surface,#fff);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px #173b4030}.palette-search{width:100%;margin-bottom:6px}.palette-list{max-height:min(340px,45vh);overflow:auto;overscroll-behavior:contain}.palette-option{border:0;background:transparent;padding:6px 7px;border-radius:5px;cursor:pointer}.palette-option:hover,.palette-option:focus-visible,.palette-option[aria-selected=true]{background:#e4f2e9;color:#2F5BFF}.palette-empty{padding:8px;color:var(--muted);font-size:.85rem}.palette-trigger:focus-visible,.palette-option:focus-visible{outline:2px solid #2F5BFF;outline-offset:-2px}
 </style><style>#paletteBar{display:none!important}.stats{margin-top:4px!important;gap:8px!important}.stats .stat{padding:7px 12px!important;border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:0!important}.stats .stat small{font-size:.76rem}.stats .stat strong{font-size:1rem!important;margin:0!important;display:inline!important}.velocity-tools{display:flex;flex-wrap:wrap;align-items:end;gap:10px}.velocity-tools>div{flex:1;min-width:120px}.velocity-tools input[type=range]{width:100%}.velocity-tools output{color:var(--accent)}.vp-buttons{display:flex;gap:5px;flex-wrap:wrap}.vp-buttons button{white-space:nowrap}#model{touch-action:none;cursor:grab}.model-section{margin-top:0!important}@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}}</style><style id="scroll-fix-final">
@@ -180,14 +180,14 @@ respective licenses and attribution requirements documented with those assets.</
 <script>@@SEIS_INCLUDE:src/sections/04.js@@</script><script>@@SEIS_INCLUDE:src/sections/05.js@@</script>
 <style>.slice-dragger{min-width:0;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}.slice-dragger label{margin:0!important}.slice-dragger output{font-size:.8rem;color:#2F5BFF;font-variant-numeric:tabular-nums;white-space:nowrap}.slice-dragger input[type=range]{grid-column:1/-1;width:100%;min-width:100px;accent-color:#2F5BFF;cursor:ew-resize}.slice-dragger input:disabled{cursor:default;opacity:.45}</style><script>@@SEIS_INCLUDE:src/sections/06.js@@</script><script>@@SEIS_INCLUDE:src/sections/07.js@@</script><style id="compact-workspace">
 /* Compact typography and vertical rhythm; preserve layout and canvas geometry. */
-:root{font-size:14px;line-height:1.3}
+:root{font-size:12px;line-height:1.3}
 body{font-size:.94rem;line-height:1.3}
 .topbar-inner{min-height:52px;gap:10px}
 .page-intro{margin-block:18px 12px}
 .page-intro h1{font-size:clamp(1.8rem,3.5vw,2.35rem);line-height:1.12}
 .page-intro p{margin:.25rem 0 0}
 .workflow{gap:5px;padding-bottom:3px}
-.workflow .step-button{font-size:.88rem;padding:6px 10px;line-height:1.25;min-height:30px}
+.workflow .step-button{font-size:.88rem;padding:6px 10px;line-height:1.25;min-height:25px}
 #workspace{gap:12px;padding-block:10px}
 #workspace section{padding:12px 14px;margin-bottom:9px}
 #workspace h2{font-size:1.08rem;line-height:1.2;margin:0 0 7px}
@@ -195,17 +195,17 @@ body{font-size:.94rem;line-height:1.3}
 #workspace .intro,#workspace .note{font-size:.82rem;line-height:1.32;margin-block:4px 7px}
 #workspace label{font-size:.84rem;line-height:1.25;margin-bottom:2px}
 #workspace .grid,#workspace #effectsPanel .grid{gap:6px 8px}
-#workspace input,#workspace select,#workspace button{font-size:.86rem;line-height:1.25;min-height:28px;padding:4px 7px}
+#workspace input,#workspace select,#workspace button{font-size:.86rem;line-height:1.25;min-height:23px;padding:4px 7px}
 #workspace input[type=range]{padding:0;min-height:18px;margin-block:1px}
 #workspace input[type=checkbox]{padding:0;min-height:0;width:auto}
-#workspace input[type=color]{height:28px;padding:2px}
+#workspace input[type=color]{height:23px;padding:2px}
 #workspace td,#workspace th{font-size:.79rem;padding:2px 3px}
-#workspace td input{padding:3px 4px;min-height:25px}
+#workspace td input{padding:3px 4px;min-height:21px}
 #workspace details{padding:6px 8px;margin-top:6px}
 #workspace summary{font-size:.9rem;line-height:1.3}
 #workspace .effect-slider{padding:4px 0;gap:2px 7px}
 #workspace .effect-slider label{margin:0;font-size:.82rem;line-height:1.25}
-#workspace .effect-slider output{font-size:.77rem;padding:2px 5px;min-width:34px}
+#workspace .effect-slider output{font-size:.77rem;padding:2px 5px;min-width:28px}
 #workspace #geologicalBodies>.note{margin-block:4px 6px;line-height:1.3}
 #workspace .toolbar,#workspace .velocity-tools{gap:5px 7px}
 #workspace .viewer-primary{gap:6px;margin:7px 0}
@@ -226,7 +226,7 @@ body{font-size:.94rem;line-height:1.3}
 #references h3{font-size:.9rem;margin-block:8px 4px}
 #license pre{font-size:.78rem;line-height:1.3}
 .app-footer{margin-top:10px;padding-block:8px 10px;gap:6px}
-@media(max-width:950px){#workspace section{padding:10px 12px}#workspace input,#workspace select,#workspace button{min-height:32px}#workspace input[type=range]{min-height:24px}#workspace input[type=checkbox]{min-height:0}.workflow .step-button{min-height:34px}}
+@media(max-width:950px){#workspace section{padding:10px 12px}#workspace input,#workspace select,#workspace button{min-height:27px}#workspace input[type=range]{min-height:20px}#workspace input[type=checkbox]{min-height:0}.workflow .step-button{min-height:28px}}
 </style><style id="uniform-disclosure-headings">
 /* Align disclosure headings consistently, whether or not a panel has sliders. */
 #workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{
@@ -245,11 +245,11 @@ body{font-size:.94rem;line-height:1.3}
 #workspace .slider-group-title{font-size:.76rem;color:var(--accent);line-height:1.2;margin:0 0 3px;letter-spacing:.015em}
 #workspace .slider-group .effect-slider{border:0;padding:1px 0;gap:0 6px;line-height:1.15}
 #workspace .slider-group .effect-slider label{font-size:.82rem;line-height:1.15;margin:0}
-#workspace .slider-group .effect-slider output{padding:0 5px;line-height:1.3;font-size:.76rem;min-width:34px}
+#workspace .slider-group .effect-slider output{padding:0 5px;line-height:1.3;font-size:.76rem;min-width:28px}
 #workspace .slider-group .effect-slider input[type=range]{margin:0;min-height:16px;height:16px;padding:0}
 #workspace details:has(.slider-group)>.grid{gap:2px!important}
 #workspace .toolbar input[type=range],#workspace .slice-dragger input[type=range]{margin:0;min-height:16px}
-@media(max-width:950px){#workspace .slider-group .effect-slider input[type=range],#workspace .toolbar input[type=range],#workspace .slice-dragger input[type=range]{min-height:24px;height:24px}}
+@media(max-width:950px){#workspace .slider-group .effect-slider input[type=range],#workspace .toolbar input[type=range],#workspace .slice-dragger input[type=range]{min-height:20px;height:20px}}
 </style><script>@@SEIS_INCLUDE:src/sections/08.js@@</script><script>@@SEIS_INCLUDE:src/advanced-effects.js@@
 @@SEIS_INCLUDE:src/transform-processing.js@@
 @@SEIS_INCLUDE:src/transform-run.js@@</script><script>@@SEIS_INCLUDE:src/sections/09.js@@</script><style id="desktop-studio-layout">
@@ -258,7 +258,7 @@ body{background:#f3f5f6;color:#203237}
 header.topbar{background:#fff;color:#203237;border-bottom:1px solid #dce3e5;box-shadow:none}
 .topbar-inner{max-width:1800px;padding-inline:18px;min-height:48px}
 .topbar-inner .brand,.topbar-inner a,.topbar-inner small{color:#203237}
-.topbar .studio-logo{width:32px;height:32px;flex-basis:32px}
+.topbar .studio-logo{width:27px;height:27px;flex-basis:32px}
 .page-intro{max-width:1800px;padding-inline:18px;margin:15px auto 5px}
 .page-intro h1{font-size:1.9rem;font-weight:600;letter-spacing:-.025em}
 .desktop-version{display:inline-block;font-size:.85rem;font-weight:500;background:#e1f2e7;color:#2F5BFF;border-radius:7px;padding:3px 7px;vertical-align:middle;letter-spacing:0}
@@ -270,7 +270,7 @@ header.topbar{background:#fff;color:#203237;border-bottom:1px solid #dce3e5;box-
 .desktop-sidebar-brand strong{font-size:1.05rem;display:block;font-weight:550}
 .desktop-sidebar-brand small{display:block;font-size:.79rem;margin-top:5px}
 #workspace .workflow{display:flex;flex-direction:column;max-width:none;position:static;padding:8px 0;gap:2px;overflow:visible;background:none;margin:0}
-#workspace .workflow .step-button{width:100%;display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:9px;border:1px solid transparent;border-radius:6px;background:transparent;color:#293c42;font-size:.87rem;min-height:30px;padding:5px 8px;font-weight:450;white-space:normal}
+#workspace .workflow .step-button{width:100%;display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:9px;border:1px solid transparent;border-radius:6px;background:transparent;color:#293c42;font-size:.87rem;min-height:25px;padding:5px 8px;font-weight:450;white-space:normal}
 #workspace .workflow .step-button[aria-selected="true"]{background:#dcefe2;color:#2F5BFF;border-color:#c4e2ce;font-weight:600}
 #workspace .workflow .step-button:hover{background:#e8f2ec}
 .nav-icon{width:17px;height:17px;flex:0 0 17px;color:#2F5BFF}
@@ -301,13 +301,13 @@ header.topbar{background:#fff;color:#203237;border-bottom:1px solid #dce3e5;box-
 @media(max-width:950px){#workspace{grid-template-columns:1fr;padding:8px 12px}#workspace>article{position:static;max-height:none;overflow:visible}.desktop-sidebar-brand{padding:5px}.sidebar-logo{width:65px;height:65px}#workspace .workflow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}#workspace .nav-label{grid-column:1/-1}.page-intro{padding-inline:12px}.desktop-extra-stats,#workspace .stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><script>@@SEIS_INCLUDE:src/sections/10.js@@</script><style id="studio-ux-system">
 /* Unified compact scientific-workstation design. Colors encode action type, not data. */
-:root{font-size:13px;line-height:1.35;--ui-border:#d6dfe0;--ui-soft:#f5f8f7;--ui-ink:#24383d;--ui-green:#2F5BFF;--ui-blue:#235b86;--ui-focus:#1669ad}
+:root{font-size:11.5px;line-height:1.35;--ui-border:#d6dfe0;--ui-soft:#f5f8f7;--ui-ink:#24383d;--ui-green:#2F5BFF;--ui-blue:#235b86;--ui-focus:#1669ad}
 body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;line-height:1.35;background:#f2f5f5;color:var(--ui-ink)}
 .topbar-inner{min-height:43px;padding-block:3px}.page-intro{margin:10px auto 4px}.page-intro h1{font-size:1.75rem;line-height:1.17;font-weight:600}.page-intro p{margin:2px 0}.page-intro .credit{font-size:.8rem}
 #workspace{grid-template-columns:minmax(270px,325px) minmax(0,1fr);gap:10px;padding-block:7px}
 #workspace>aside{padding:7px;border-radius:8px}
 .desktop-sidebar-brand{gap:10px;padding:5px 5px 8px}.sidebar-logo{width:78px;height:78px;border-radius:11px}.desktop-sidebar-brand strong{font-size:1.06rem}.desktop-sidebar-brand small{margin-top:2px}
-#workspace .workflow{padding:5px 0;gap:1px}#workspace .workflow .step-button{min-height:26px;padding:4px 7px;font-size:.91rem;line-height:1.2;border-radius:5px}.nav-icon{width:16px;height:16px;flex-basis:16px}.nav-label,.desktop-controls-label{padding:5px 7px 3px;font-size:.72rem}.desktop-controls-label{margin:2px 0 4px}
+#workspace .workflow{padding:5px 0;gap:1px}#workspace .workflow .step-button{min-height:22px;padding:4px 7px;font-size:.91rem;line-height:1.2;border-radius:5px}.nav-icon{width:16px;height:16px;flex-basis:16px}.nav-label,.desktop-controls-label{padding:5px 7px 3px;font-size:.72rem}.desktop-controls-label{margin:2px 0 4px}
 #workspace section,#workspace aside section,#workspace article section{padding:9px 10px;margin-bottom:7px;border-radius:7px;border-color:var(--ui-border)}
 #workspace h2{font-size:1.08rem;font-weight:600;line-height:1.25;margin:0 0 5px}#workspace article h2{padding-bottom:5px;margin-bottom:6px}
 #workspace h3{font-size:.85rem;margin:6px 0 3px;line-height:1.25}
@@ -316,9 +316,9 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;li
 #workspace .grid,#workspace #effectsPanel .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 6px;align-items:start}
 #workspace .grid>div{min-width:0}
 #workspace label{font-size:.87rem;line-height:1.23;margin:0 0 3px;overflow-wrap:break-word}
-#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{min-width:0;max-width:100%;min-height:28px;padding:4px 6px;border:1px solid #cdd8d9;border-radius:5px;background:#fff;color:var(--ui-ink);font-size:.9rem;line-height:1.25;box-sizing:border-box}
+#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{min-width:0;max-width:100%;min-height:23px;padding:4px 6px;border:1px solid #cdd8d9;border-radius:5px;background:#fff;color:var(--ui-ink);font-size:.9rem;line-height:1.25;box-sizing:border-box}
 #workspace input[readonly]{background:#eaf3ed;color:#2F5BFF}#workspace input:disabled,#workspace select:disabled{background:#eef1f2;color:#677679;opacity:.7}
-#workspace button{min-width:0;min-height:29px;padding:5px 7px;border:1px solid #cdd8d9;border-radius:5px;background:#f7faf9;color:#29433a;font-size:.89rem;line-height:1.23;font-weight:500;overflow-wrap:break-word;white-space:normal;transition:background-color .12s,border-color .12s,box-shadow .12s}
+#workspace button{min-width:0;min-height:24px;padding:5px 7px;border:1px solid #cdd8d9;border-radius:5px;background:#f7faf9;color:#29433a;font-size:.89rem;line-height:1.23;font-weight:500;overflow-wrap:break-word;white-space:normal;transition:background-color .12s,border-color .12s,box-shadow .12s}
 #workspace button[data-ui-role="primary"]{background:#2F5BFF;color:#fff;border-color:#2F5BFF;font-weight:600}
 #workspace button[data-ui-role="positive"]{background:#e2f2e8;color:#2F5BFF;border-color:#b3d7bf}
 #workspace button[data-ui-role="export"]{background:#e9f2fa;color:#23547c;border-color:#bfd4e5}
@@ -331,7 +331,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;li
 #workspace :is(button,input,select,summary):focus-visible{outline:2px solid var(--ui-focus);outline-offset:2px}
 #workspace .grid>button{height:100%;align-self:stretch}
 #workspace details{background:#f6f9f8;border:1px solid #dce5e1;border-radius:5px;margin-top:5px;padding:5px 6px}
-#workspace details>summary,#workspace #geologicalBodies>summary{font-size:.92rem;line-height:1.25;min-height:21px;gap:6px;color:#2F5BFF}
+#workspace details>summary,#workspace #geologicalBodies>summary{font-size:.92rem;line-height:1.25;min-height:18px;gap:6px;color:#2F5BFF}
 #workspace details[open]>summary{margin-bottom:4px}
 #workspace .slider-group-title{font-size:.81rem;font-weight:600;color:#2F5BFF;margin:1px 0 3px}
 #workspace .slider-group+.slider-group{margin-top:3px;padding-top:4px;border-top:1px solid #d9e3de}
@@ -340,7 +340,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;li
 #workspace .effect-slider output,#workspace .slice-dragger output{font-size:.79rem;font-variant-numeric:tabular-nums;background:#eaf3ed;color:#2F5BFF;border-radius:4px;padding:1px 4px}
 #workspace input[type=range]{accent-color:#2F5BFF;height:18px;min-height:18px;margin:1px 0;padding:0}
 #workspace input[type=checkbox]{accent-color:#2F5BFF;min-height:0;width:auto}
-#workspace td,#workspace th{padding:2px;font-size:.8rem}#workspace td input{min-height:25px!important;padding:3px!important}
+#workspace td,#workspace th{padding:2px;font-size:.8rem}#workspace td input{min-height:21px!important;padding:3px!important}
 #workspace .stats,.desktop-extra-stats{gap:5px!important;margin-bottom:5px!important}
 #workspace .stats .stat,.desktop-metric{padding:6px 8px!important;border-radius:6px;box-shadow:none;border-left:3px solid #b3d8c0}
 #workspace .stats .stat strong,.desktop-metric strong{font-size:1.04rem!important;margin-top:2px;font-variant-numeric:tabular-nums}
@@ -348,16 +348,16 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;li
 #workspace .viewer-primary,#workspace .velocity-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 7px;align-items:end;margin:4px 0}
 #workspace .viewer-primary>div,#workspace .velocity-tools>div{min-width:0;width:auto}
 #workspace .velocity-tools .vp-buttons{display:flex;flex-wrap:wrap;grid-column:span 2;gap:4px;align-items:center}
-#workspace .velocity-tools .vp-buttons button,#workspace .zoom-toolbar>button{width:auto;flex:0 0 auto;white-space:nowrap;min-height:26px}
+#workspace .velocity-tools .vp-buttons button,#workspace .zoom-toolbar>button{width:auto;flex:0 0 auto;white-space:nowrap;min-height:22px}
 #workspace .zoom-toolbar{display:flex;gap:4px 7px;align-items:end;flex-wrap:wrap;margin:4px 0!important}
 #workspace .zoom-toolbar>div{flex:1 1 110px;min-width:0}
-#workspace .property-tabs{gap:3px;margin:0 0 5px}#workspace .property-tabs button{padding:4px 8px;min-height:26px}
+#workspace .property-tabs{gap:3px;margin:0 0 5px}#workspace .property-tabs button{padding:4px 8px;min-height:22px}
 #workspace .property-tabs button[aria-pressed=true]{color:#2F5BFF;background:#dcefe2;border-color:#acd3b8;font-weight:600}
-#workspace .advanced-display{margin:4px 0}#workspace .run-dock{padding:8px;border-radius:6px}#workspace .run-dock .primary{padding:7px;margin:4px 0;min-height:32px}
+#workspace .advanced-display{margin:4px 0}#workspace .run-dock{padding:8px;border-radius:6px}#workspace .run-dock .primary{padding:7px;margin:4px 0;min-height:27px}
 #workspace .palette-trigger{min-width:0;max-width:100%;padding:4px 6px}#workspace .palette-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #workspace canvas{border-radius:3px}#workspace #status{font-size:.82rem;line-height:1.3}
 @media(min-width:951px) and (max-width:1250px){#workspace .viewer-primary,#workspace .velocity-tools{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:950px){#workspace{grid-template-columns:1fr;padding-inline:9px}#workspace .workflow .step-button,#workspace button,#workspace input:not([type=checkbox]):not([type=range]),#workspace select{min-height:34px}#workspace input[type=range]{height:24px;min-height:24px}#workspace .viewer-primary,#workspace .velocity-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:950px){#workspace{grid-template-columns:1fr;padding-inline:9px}#workspace .workflow .step-button,#workspace button,#workspace input:not([type=checkbox]):not([type=range]),#workspace select{min-height:28px}#workspace input[type=range]{height:20px;min-height:20px}#workspace .viewer-primary,#workspace .velocity-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){#workspace .grid{gap:5px}#workspace .property-tabs{flex-wrap:wrap}#workspace .zoom-toolbar>div{flex-basis:40%}}
 @media(prefers-reduced-motion:reduce){#workspace button{transition:none}}
 </style><style id="velocity-overlay-style">#workspace .velocity-overlay-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px 7px;align-items:end}#workspace .overlay-toggle{display:flex;align-items:center;gap:6px;grid-column:1/-1;margin:1px 0}#workspace .velocity-overlay-tools>button{grid-column:span 1}#workspace #seisVpLegend{display:flex;align-items:center;gap:7px;margin:5px 0;font-size:.8rem;color:#51646a}#workspace #seisVpLegendBar{width:140px;height:10px;border:1px solid #d6dfe0;border-radius:2px}#workspace .velocity-overlay-panel .slice-dragger{min-width:0}@media(max-width:950px){#workspace .velocity-overlay-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}</style><script>@@SEIS_INCLUDE:src/sections/11.js@@</script><style id="balanced-parameter-panels">
@@ -378,15 +378,15 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1rem;li
 #workspace input[type=range]{appearance:none;-webkit-appearance:none;background:transparent!important;border:0!important;box-shadow:none!important;cursor:pointer}
 #workspace input[type=range]:disabled{opacity:.4;cursor:not-allowed}
 #workspace>aside details{padding:6px!important;background:#f8faf9}
-#workspace>aside details>summary{min-height:23px;align-items:center}
+#workspace>aside details>summary{min-height:20px;align-items:center}
 #workspace>aside .slider-group .note{margin:3px 0 5px;line-height:1.35}
 #workspace>aside .grid:not(:has(> .slider-group))>div:has(>label){align-self:start}
 #workspace>aside .grid:not(:has(> .slider-group))>div:has(>label)>label{min-height:1.25em}
-#workspace .grid>button{min-height:30px;height:auto;align-self:stretch}
+#workspace .grid>button{min-height:25px;height:auto;align-self:stretch}
 #workspace .grid>button:has(+button){align-self:stretch}
 #workspace #geologicalBodies .effect-slider>label{font-size:.88rem}
 #workspace #geologicalBodies .effect-slider>output{font-size:.82rem}
-@media(max-width:950px){#workspace>aside .slider-group .effect-slider{grid-template-rows:auto 26px;padding:4px 0 5px!important}#workspace>aside .slider-group .effect-slider>input[type=range]{height:26px;min-height:26px}#workspace input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}#workspace input[type=range]::-moz-range-thumb{width:14px;height:14px}}
+@media(max-width:950px){#workspace>aside .slider-group .effect-slider{grid-template-rows:auto 26px;padding:4px 0 5px!important}#workspace>aside .slider-group .effect-slider>input[type=range]{height:22px;min-height:22px}#workspace input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}#workspace input[type=range]::-moz-range-thumb{width:14px;height:14px}}
 </style><script>@@SEIS_INCLUDE:src/sections/12.js@@</script><style id="merged-footer-style">.studio-footer.app-footer{display:block;box-sizing:border-box;max-width:1800px;width:100%;margin:4px auto 0;padding:8px 18px 12px;border-top:1px solid #d6dfe0;font-size:.85rem;font-weight:400}.footer-identity{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 16px;padding:2px 0 7px}.footer-identity strong{font-weight:500}.studio-footer #references{max-width:none;margin:0!important;padding:7px 10px!important;border:1px solid #dbe4df;border-radius:6px;background:#f7faf8}.studio-footer #references>summary{font-size:.95rem;font-weight:500;color:#2F5BFF}.footer-docs{padding:5px 3px 0}.studio-footer #license{max-width:none;margin:8px 0 0!important;padding:7px 9px!important;background:#fff;border:1px solid #dbe4df;border-radius:5px}.studio-footer #license summary{font-size:.88rem}.studio-footer #license pre{font-size:.83rem;line-height:1.45}@media(max-width:600px){.studio-footer.app-footer{padding-inline:9px}.footer-identity{justify-content:flex-start}}</style><script>@@SEIS_INCLUDE:src/sections/13.js@@</script><style id="bounded-workstation-scroll">
 .workspace-selector{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;align-items:end;margin:5px 0}
 #workspace .workspace-selector label{grid-column:1/-1;font-size:.72rem;letter-spacing:.065em;color:#526970;font-weight:600}
@@ -413,43 +413,43 @@ body>.page-intro{margin:5px auto 2px}
 #workspace .run-dock .live-toggle{margin:2px 0}
 #workspace .run-dock #cpuInfo,#workspace .run-dock #liveInfo{margin:2px 0;font-size:.75rem}
 #workspace .run-dock #status{max-height:42px;overflow-wrap:anywhere;overflow-y:auto;font-size:.78rem}
-#workspace .run-dock #run{min-height:29px;margin:3px 0;padding:5px}
+#workspace .run-dock #run{min-height:24px;margin:3px 0;padding:5px}
 #workspace>article{position:static!important;top:auto;min-height:0;max-height:none;height:100%;box-sizing:border-box;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
 #workspace>article>.studio-footer{margin:0;padding:6px 2px}
 }
 @media(max-width:950px),(max-height:599px){#parameterScroll{overflow:visible}#workspace>article{position:static!important;max-height:none!important;overflow:visible!important}#workspace #workspaceNavigation .workflow{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style><script>@@SEIS_INCLUDE:src/sections/14.js@@</script><style id="laboratory-progress-style">#labJobStatus{border:1px solid #b9d8c5;border-radius:6px;padding:6px 8px;margin-top:5px;background:#f0f7f2;flex:none;font-size:.83rem;color:#24513b}#labJobStatus .lab-job-heading{display:flex;justify-content:space-between;align-items:center;gap:6px}#labJobName{font-weight:600;min-width:0}#labJobPercent{font-variant-numeric:tabular-nums;white-space:nowrap}#labJobBar{display:block;width:100%;height:7px;margin:5px 0;accent-color:#2F5BFF}#labJobDetail{font-size:.76rem;line-height:1.25;overflow-wrap:anywhere}#labJobStatus[data-state=failed]{background:#fff0ef;color:#98382f;border-color:#e9c2bd}#labJobStatus[data-state=cancelled]{background:#fff4df;color:#795217;border-color:#e4d1a6}#labJobStatus[data-state=complete]{background:#edf6ef} @media(max-height:750px) and (min-width:951px){#labJobDetail{max-height:28px;overflow:auto}}</style><script>@@SEIS_INCLUDE:src/fx-editor.js@@</script><script>@@SEIS_INCLUDE:src/sections/15.js@@</script><style id="context-processing-style">#step6 [hidden]{display:none!important}#step6 #labOpHelp{padding:7px 8px;background:#f1f6f3;border-radius:5px;border:1px solid #dce7df;margin:2px 0}#step6 #labProcNyquist{font-size:.8rem;color:#526970}#step6 .grid>button.wide{grid-column:1/-1}#step6 .grid>.wide{grid-column:1/-1}#step6 .grid>div:has(>select#labOp){grid-column:1/-1}</style><style id="precision-workstation">
-:root{color-scheme:light;--page:#FAFAF9;--bg:#FAFAF9;--surface:#fff;--panel:#fff;--inset:#F5F5F4;--ink:#1A1A1A;--muted:#57534e;--line:#E7E5E4;--accent:#2F5BFF;--accent-bg:#eef2ff;--accent-line:#d4ddff;--focus:#2F5BFF;--ui-border:#E7E5E4;--ui-soft:#F5F5F4;--ui-ink:#1A1A1A;--ui-green:#2F5BFF;--ui-blue:#2F5BFF;--ui-focus:#2F5BFF;--typeface:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;background:#FAFAF9}
-body{font:400 13px/1.5 var(--typeface);color:var(--ink);background:#FAFAF9}
+</style><script>@@SEIS_INCLUDE:src/sections/14.js@@</script><style id="laboratory-progress-style">#labJobStatus{border:1px solid #b9d8c5;border-radius:6px;padding:6px 8px;margin-top:5px;background:#f0f7f2;flex:none;font-size:.83rem;color:#24513b}#labJobStatus .lab-job-heading{display:flex;justify-content:space-between;align-items:center;gap:6px}#labJobName{font-weight:600;min-width:0}#labJobPercent{font-variant-numeric:tabular-nums;white-space:nowrap}#labJobBar{display:block;width:100%;height:7px;margin:5px 0;accent-color:#2F5BFF}#labJobDetail{font-size:.76rem;line-height:1.25;overflow-wrap:anywhere}#labJobStatus[data-state=failed]{background:#fff0ef;color:#98382f;border-color:#e9c2bd}#labJobStatus[data-state=cancelled]{background:#fff4df;color:#795217;border-color:#e4d1a6}#labJobStatus[data-state=complete]{background:#edf6ef} @media(max-height:750px) and (min-width:951px){#labJobDetail{max-height:23px;overflow:auto}}</style><script>@@SEIS_INCLUDE:src/fx-editor.js@@</script><script>@@SEIS_INCLUDE:src/sections/15.js@@</script><style id="context-processing-style">#step6 [hidden]{display:none!important}#step6 #labOpHelp{padding:7px 8px;background:#f1f6f3;border-radius:5px;border:1px solid #dce7df;margin:2px 0}#step6 #labProcNyquist{font-size:.8rem;color:#526970}#step6 .grid>button.wide{grid-column:1/-1}#step6 .grid>.wide{grid-column:1/-1}#step6 .grid>div:has(>select#labOp){grid-column:1/-1}</style><style id="precision-workstation">
+:root{color-scheme:light;--page:#FAFAF9;--bg:#FAFAF9;--surface:#fff;--panel:#fff;--inset:#F5F5F4;--ink:#1A1A1A;--muted:#57534e;--line:#E7E5E4;--accent:#2F5BFF;--accent-bg:#eef2ff;--accent-line:#d4ddff;--focus:#2F5BFF;--ui-border:#E7E5E4;--ui-soft:#F5F5F4;--ui-ink:#1A1A1A;--ui-green:#2F5BFF;--ui-blue:#2F5BFF;--ui-focus:#2F5BFF;--typeface:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:12px;background:#FAFAF9}
+body{font:400 11.5px/1.5 var(--typeface);color:var(--ink);background:#FAFAF9}
 body :is(button,input,select,textarea,summary){font-family:var(--typeface)}
 body :is(h1,h2){font-family:"Instrument Serif",Georgia,serif;font-weight:400;letter-spacing:0;color:var(--ink)}
 body :is(h3,h4){font-family:var(--typeface);font-weight:600;color:var(--ink)}
 body a{color:var(--accent)}
 header.topbar{background:#FAFAF9!important;border-bottom:1px solid var(--line);box-shadow:none;padding:0}
-.topbar-inner{min-height:48px;max-width:none;padding:8px 24px;gap:16px}.topbar .brand{font-size:14px;font-weight:600;gap:8px}.topbar .studio-logo{width:24px;height:24px;flex-basis:24px;border-radius:6px;filter:grayscale(1)}.topbar-inner a,.topbar-inner small{color:var(--ink);font-size:12px}
+.topbar-inner{min-height:48px;max-width:none;padding:8px 24px;gap:16px}.topbar .brand{font-size:12px;font-weight:600;gap:8px}.topbar .studio-logo{width:20px;height:20px;flex-basis:24px;border-radius:6px;filter:grayscale(1)}.topbar-inner a,.topbar-inner small{color:var(--ink);font-size:11px}
 #workspace{max-width:none;grid-template-columns:minmax(288px,336px) minmax(0,1fr);gap:24px;padding:16px 24px}
 #workspace>aside{background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;padding:0 16px 0 0}
 #workspace>article{padding:0 8px 0 0;min-width:0}
-.workspace-heading{margin:0 0 16px}.workspace-heading h1{font-size:36px;line-height:1.05;margin:0}.workspace-heading p{font-size:12px;color:var(--muted);margin:8px 0 0}
-#workspace .workspace-selector{gap:8px;margin:0 0 8px}#workspace .workspace-selector label,.desktop-controls-label,.nav-label,#workspace .run-dock .eyebrow{font-size:11px;line-height:16px;font-weight:600;letter-spacing:.025em;color:var(--muted);text-transform:none;padding:0;margin:0 0 8px}
+.workspace-heading{margin:0 0 16px}.workspace-heading h1{font-size:36px;line-height:1.05;margin:0}.workspace-heading p{font-size:11px;color:var(--muted);margin:8px 0 0}
+#workspace .workspace-selector{gap:8px;margin:0 0 8px}#workspace .workspace-selector label,.desktop-controls-label,.nav-label,#workspace .run-dock .eyebrow{font-size:10.5px;line-height:16px;font-weight:600;letter-spacing:.025em;color:var(--muted);text-transform:none;padding:0;margin:0 0 8px}
 #workspace .desktop-controls-label{padding:8px 0 0;border-top:1px solid var(--line);margin:8px 0}
 #workspace #workspaceNavigation .workflow{gap:0;padding:0 0 8px;grid-template-columns:1fr}
-#workspace .workflow .step-button{font-size:12px;padding:8px;min-height:32px;line-height:16px;color:var(--ink);border:0;box-shadow:none;border-radius:6px;background:transparent}
+#workspace .workflow .step-button{font-size:11px;padding:8px;min-height:27px;line-height:16px;color:var(--ink);border:0;box-shadow:none;border-radius:6px;background:transparent}
 #workspace .workflow .step-button[aria-selected=true]{background:var(--accent-bg);color:var(--accent);font-weight:600}
 #workspace .workflow .step-button:hover{background:var(--inset)}
 #workspace .nav-label{padding:8px 0;margin:0}
 #workspace>aside section,#workspace article section{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:none;margin:0 0 16px;padding:16px}
 #workspace>aside section{background:transparent;border:0;padding:0 0 8px;margin:0}
 #workspace h2,#workspace article h2{font-family:"Instrument Serif",Georgia,serif;font-size:25px;line-height:1.15;color:var(--ink);font-weight:400;margin:0 0 16px;padding:0 0 8px;border-bottom:1px solid var(--line)}
-#workspace h3{font-size:12px;font-weight:600;margin:16px 0 8px}
-#workspace p.note,#workspace p.intro,#workspace #geologicalBodies>.note{font-size:12px;line-height:1.5;color:var(--muted);margin:8px 0}
-#workspace .group-heading{font-size:11px;font-weight:600;letter-spacing:.025em;color:var(--muted);margin:16px 0 8px;padding:8px 0 0;border-color:var(--line)}
+#workspace h3{font-size:11px;font-weight:600;margin:16px 0 8px}
+#workspace p.note,#workspace p.intro,#workspace #geologicalBodies>.note{font-size:11px;line-height:1.5;color:var(--muted);margin:8px 0}
+#workspace .group-heading{font-size:10.5px;font-weight:600;letter-spacing:.025em;color:var(--muted);margin:16px 0 8px;padding:8px 0 0;border-color:var(--line)}
 #workspace .grid,#workspace #effectsPanel .grid{gap:8px;align-items:start}
-#workspace label,#workspace #geologicalBodies label{font-size:12px;font-weight:500;line-height:16px;color:var(--ink);margin:0 0 8px}
-#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{font-size:13px;line-height:16px;min-height:32px;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);box-shadow:none}
+#workspace label,#workspace #geologicalBodies label{font-size:11px;font-weight:500;line-height:16px;color:var(--ink);margin:0 0 8px}
+#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{font-size:11.5px;line-height:16px;min-height:27px;padding:8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);box-shadow:none}
 #workspace input[readonly]{background:var(--inset);color:var(--muted)}
 #workspace :is(input,select):disabled{background:var(--inset);color:var(--muted);opacity:.6}
-#workspace button,#workspace button[data-ui-role]{background:#fff;border:1px solid var(--line);color:var(--ink);font-size:12px;font-weight:500;min-height:32px;line-height:16px;padding:8px;border-radius:6px;box-shadow:none;transition:background-color .12s,border-color .12s}
+#workspace button,#workspace button[data-ui-role]{background:#fff;border:1px solid var(--line);color:var(--ink);font-size:11px;font-weight:500;min-height:27px;line-height:16px;padding:8px;border-radius:6px;box-shadow:none;transition:background-color .12s,border-color .12s}
 #workspace button[data-ui-role=primary],#workspace .run-dock #run{background:var(--accent);color:white;border-color:var(--accent);font-weight:600}
 #workspace button[data-ui-role=danger]{color:#b42318}
 #workspace button:not(:disabled):hover{background:var(--inset);border-color:#a8a29e;box-shadow:none;filter:none}
@@ -457,15 +457,15 @@ header.topbar{background:#FAFAF9!important;border-bottom:1px solid var(--line);b
 #workspace button:disabled{opacity:.45;cursor:not-allowed}
 #workspace :is(input,select,button,summary):focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #workspace details,#workspace>aside details,#workspace .advanced-display{background:transparent;border:1px solid var(--line);border-radius:6px;padding:8px!important;margin:8px 0}
-#workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{font-family:var(--typeface);font-size:13px;font-weight:500;line-height:24px;color:var(--ink);gap:8px;min-height:24px}
+#workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{font-family:var(--typeface);font-size:11.5px;font-weight:500;line-height:24px;color:var(--ink);gap:8px;min-height:20px}
 #workspace details[open]>summary{margin-bottom:8px}
 #workspace>aside .grid:has(>.slider-group){gap:8px!important;margin-top:8px!important}
 #workspace>aside .slider-group{border:0!important;border-top:1px solid var(--line)!important;border-radius:0;background:transparent;padding:8px 0!important;margin:0!important}
-#workspace>aside .slider-group-title{background:none;border:0;border-radius:0;margin:0 0 8px!important;padding:0;font-size:12px;line-height:16px;font-weight:600;color:var(--ink)}
+#workspace>aside .slider-group-title{background:none;border:0;border-radius:0;margin:0 0 8px!important;padding:0;font-size:11px;line-height:16px;font-weight:600;color:var(--ink)}
 #workspace>aside .slider-group .effect-slider{grid-template-columns:minmax(0,1fr) 56px;grid-template-rows:auto 24px;gap:0 8px;padding:8px 0!important}
-#workspace>aside .slider-group .effect-slider>label,#workspace #geologicalBodies .effect-slider>label{font-size:12px;line-height:16px;font-weight:400;color:var(--ink)}
-#workspace>aside .slider-group .effect-slider>output,#workspace .slice-dragger output{font-family:var(--typeface);font-size:12px;font-weight:500;color:var(--ink);background:var(--inset);border:1px solid var(--line);border-radius:6px;padding:0 8px!important;width:56px;max-width:56px;line-height:24px;text-align:right;font-variant-numeric:tabular-nums}
-#workspace>aside .slider-group .effect-slider>input[type=range]{height:24px;min-height:24px}
+#workspace>aside .slider-group .effect-slider>label,#workspace #geologicalBodies .effect-slider>label{font-size:11px;line-height:16px;font-weight:400;color:var(--ink)}
+#workspace>aside .slider-group .effect-slider>output,#workspace .slice-dragger output{font-family:var(--typeface);font-size:11px;font-weight:500;color:var(--ink);background:var(--inset);border:1px solid var(--line);border-radius:6px;padding:0 8px!important;width:56px;max-width:56px;line-height:24px;text-align:right;font-variant-numeric:tabular-nums}
+#workspace>aside .slider-group .effect-slider>input[type=range]{height:20px;min-height:20px}
 #workspace input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--range-fill,0%),#E7E5E4 var(--range-fill,0%),#E7E5E4 100%)}
 #workspace input[type=range]::-webkit-slider-thumb{background:var(--accent);box-shadow:none;border:1px solid #fff;width:16px;height:16px;margin-top:-6px}
 #workspace input[type=range]::-moz-range-track{background:#E7E5E4}#workspace input[type=range]::-moz-range-progress,#workspace input[type=range]::-moz-range-thumb{background:var(--accent);box-shadow:none}
@@ -474,27 +474,27 @@ header.topbar{background:#FAFAF9!important;border-bottom:1px solid var(--line);b
 #workspace .desktop-dashboard .stats,#workspace .desktop-extra-stats{display:contents}
 #workspace .desktop-dashboard .stat,#workspace .desktop-metric{display:block;flex:1 1 104px;border:0;border-right:1px solid var(--line);background:transparent;box-shadow:none;border-radius:0;padding:8px 16px!important;margin:0}
 #workspace .desktop-metric:last-child{border-right:0}
-#workspace .desktop-dashboard .stat small,#workspace .desktop-metric small{display:block;font-size:11px;color:var(--muted);font-weight:400;line-height:16px}
-#workspace .desktop-dashboard .stat strong,#workspace .desktop-metric strong{font-size:16px!important;line-height:24px;font-weight:600;color:var(--ink);margin:0;font-variant-numeric:tabular-nums}
+#workspace .desktop-dashboard .stat small,#workspace .desktop-metric small{display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:16px}
+#workspace .desktop-dashboard .stat strong,#workspace .desktop-metric strong{font-size:13px!important;line-height:24px;font-weight:600;color:var(--ink);margin:0;font-variant-numeric:tabular-nums}
 #workspace #dashStatus[data-state=ready]{color:#187443}
 #workspace #dashStatus[data-state=error]{color:#b42318}
 #workspace .viewer-primary,#workspace .velocity-tools,#workspace .velocity-overlay-tools{gap:8px;margin:8px 0;grid-template-columns:repeat(4,minmax(0,1fr))}
 #workspace .zoom-toolbar,#workspace .vp-buttons,#workspace .property-tabs{gap:8px;margin:8px 0!important}
-#workspace .property-tabs button{border-radius:6px;color:var(--muted);padding:8px;min-height:32px}
+#workspace .property-tabs button{border-radius:6px;color:var(--muted);padding:8px;min-height:27px}
 #workspace .property-tabs button[aria-pressed=true]{background:var(--accent-bg);border-color:var(--accent-line);color:var(--accent);font-weight:600}
 #workspace .run-dock{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;margin:8px 0 0;padding:8px 0 0}
-#workspace .run-dock #run{margin:8px 0;padding:8px;min-height:32px}
-#workspace #status,#workspace #liveInfo,#workspace #cpuInfo{color:var(--muted);font-size:11px;line-height:16px;margin:0}
+#workspace .run-dock #run{margin:8px 0;padding:8px;min-height:27px}
+#workspace #status,#workspace #liveInfo,#workspace #cpuInfo{color:var(--muted);font-size:10.5px;line-height:16px;margin:0}
 #workspace #labJobStatus{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:8px;margin:8px 0 0}
 #workspace #labJobStatus[data-state=failed]{color:#b42318;border-color:#b42318;background:#fff}
 #workspace #labJobStatus[data-state=complete]{color:#187443;background:#fff}
 #workspace #labJobStatus[data-state=cancelled]{background:var(--inset);color:var(--muted)}
 #workspace #labJobBar{accent-color:var(--accent);height:8px;margin:8px 0}
-#workspace #labJobDetail{font-size:11px;line-height:16px}
+#workspace #labJobDetail{font-size:10.5px;line-height:16px}
 #workspace #labOpHelp{background:var(--inset);border:1px solid var(--line);border-radius:6px;padding:8px;margin:8px 0;color:var(--muted)}
 #workspace .palette-trigger,#workspace .palette-option{border-color:var(--line);border-radius:6px;background:#fff;color:var(--ink)}
 #workspace .palette-option:hover{background:var(--inset)}
-#workspace .effect-count{color:var(--muted);font-size:11px}
+#workspace .effect-count{color:var(--muted);font-size:10.5px}
 #workspace .studio-footer,#workspace .studio-footer #references,#workspace .studio-footer #license{background:transparent;color:var(--muted);border-color:var(--line);border-radius:6px}
 #workspace .studio-footer #references>summary,#workspace .footer-identity strong{color:var(--ink)}
 #workspace [hidden]{display:none!important}
@@ -504,105 +504,105 @@ header.topbar{background:#FAFAF9!important;border-bottom:1px solid var(--line);b
 @media(prefers-reduced-motion:reduce){#workspace *{transition:none!important}}
 </style><style id="compact-geist-refinement">
 /* One typeface and compact, aligned workstation controls. */
-:root{font-size:13px;--typeface:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
-body{font:400 13px/1.35 var(--typeface)}
+:root{font-size:11.5px;--typeface:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{font:400 11.5px/1.35 var(--typeface)}
 body :is(h1,h2,h3,h4,button,input,select,textarea,summary),#workspace h2,#workspace article h2{font-family:var(--typeface)}
 .workspace-heading{margin:0 0 8px}.workspace-heading h1{font-size:22px;line-height:1.25;font-weight:600}.workspace-heading p{margin:4px 0 0}
-#workspace h2,#workspace article h2{font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.015em;margin:0 0 8px;padding:0 0 6px}
-#workspace h3{font-size:12px;margin:8px 0 4px}
-#workspace p.note,#workspace p.intro,#workspace #geologicalBodies>.note{font-size:11.5px;line-height:1.35;margin:4px 0 6px}
-#workspace .group-heading{margin:8px 0 4px;padding:6px 0 0;font-size:11px;line-height:15px}
+#workspace h2,#workspace article h2{font-size:13px;line-height:1.3;font-weight:600;letter-spacing:-.015em;margin:0 0 8px;padding:0 0 6px}
+#workspace h3{font-size:11px;margin:8px 0 4px}
+#workspace p.note,#workspace p.intro,#workspace #geologicalBodies>.note{font-size:10.5px;line-height:1.35;margin:4px 0 6px}
+#workspace .group-heading{margin:8px 0 4px;padding:6px 0 0;font-size:10.5px;line-height:15px}
 #workspace .grid,#workspace #effectsPanel .grid{gap:5px 8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 #workspace .grid>div{min-width:0;max-width:100%}
 #workspace .grid>.wide,#workspace .grid>.slider-group{grid-column:1/-1}
-#workspace label,#workspace #geologicalBodies label{font-size:11.5px;line-height:15px;margin:0 0 3px;font-weight:500;overflow-wrap:anywhere}
-#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{font-size:12px;line-height:16px;height:28px;min-height:28px;padding:4px 6px;max-width:100%;box-sizing:border-box}
+#workspace label,#workspace #geologicalBodies label{font-size:10.5px;line-height:15px;margin:0 0 3px;font-weight:500;overflow-wrap:anywhere}
+#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{font-size:11px;line-height:16px;height:23px;min-height:23px;padding:4px 6px;max-width:100%;box-sizing:border-box}
 #workspace select[multiple]{height:auto;min-height:96px}
-#workspace button,#workspace button[data-ui-role]{font-size:11.5px;line-height:15px;min-height:28px;padding:5px 6px}
+#workspace button,#workspace button[data-ui-role]{font-size:10.5px;line-height:15px;min-height:23px;padding:5px 6px}
 #workspace>aside section{padding:0 0 4px;margin:0}
 #workspace article section{padding:8px 12px;margin:0 0 8px}
 #workspace details,#workspace>aside details,#workspace .advanced-display{margin:5px 0;padding:6px!important}
-#workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{font-size:12px;line-height:18px;min-height:18px}
+#workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{font-size:11px;line-height:18px;min-height:18px}
 #workspace details[open]>summary{margin-bottom:4px}
-#workspace>aside .slider-group-title{margin:0 0 4px!important;font-size:11.5px;line-height:15px}
+#workspace>aside .slider-group-title{margin:0 0 4px!important;font-size:10.5px;line-height:15px}
 #workspace>aside .slider-group{padding:5px 0!important}
 #workspace>aside .slider-group .effect-slider{padding:2px 0 3px!important;grid-template-rows:auto 18px;gap:1px 6px}
-#workspace>aside .slider-group .effect-slider>label,#workspace #geologicalBodies .effect-slider>label{font-size:11.5px;line-height:15px}
-#workspace>aside .slider-group .effect-slider>output,#workspace .slice-dragger output{font-size:11px;line-height:18px;padding:0 4px!important}
+#workspace>aside .slider-group .effect-slider>label,#workspace #geologicalBodies .effect-slider>label{font-size:10.5px;line-height:15px}
+#workspace>aside .slider-group .effect-slider>output,#workspace .slice-dragger output{font-size:10.5px;line-height:18px;padding:0 4px!important}
 #workspace>aside .slider-group .effect-slider>input[type=range]{height:18px;min-height:18px}
 #workspace .desktop-controls-label{margin:4px 0;padding:4px 0 0}
 #workspace .workspace-selector{gap:4px 6px;margin:0 0 4px}
 #workspace .workspace-selector label{margin:0}
 #workspace .run-dock{margin:4px 0 0;padding:4px 0 0}
 #workspace .run-dock .eyebrow{margin:0 0 4px}
-#workspace .run-dock #run{margin:4px 0;min-height:28px;padding:5px}
+#workspace .run-dock #run{margin:4px 0;min-height:23px;padding:5px}
 #workspace .viewer-primary,#workspace .velocity-tools,#workspace .velocity-overlay-tools{gap:4px 8px;margin:4px 0}
 #workspace .zoom-toolbar,#workspace .vp-buttons,#workspace .property-tabs{gap:4px;margin:4px 0!important}
 #workspace .desktop-dashboard{margin:0 0 8px;padding:4px 0}
 #workspace .desktop-dashboard .stat,#workspace .desktop-metric{padding:4px 8px!important}
-#workspace .desktop-dashboard .stat strong,#workspace .desktop-metric strong{font-size:14px!important;line-height:20px}
+#workspace .desktop-dashboard .stat strong,#workspace .desktop-metric strong{font-size:12px!important;line-height:20px}
 #parameterScroll{min-width:0;max-width:100%;padding-right:8px}
-@media(max-width:950px){#workspace button,#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{min-height:36px;height:auto}#workspace>aside .slider-group .effect-slider{grid-template-rows:auto 24px}#workspace>aside .slider-group .effect-slider>input[type=range]{height:24px;min-height:24px}}
+@media(max-width:950px){#workspace button,#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{min-height:36px;height:auto}#workspace>aside .slider-group .effect-slider{grid-template-rows:auto 24px}#workspace>aside .slider-group .effect-slider>input[type=range]{height:20px;min-height:20px}}
 </style>
 <style id="dense-workstation-refinement">
 /* Compact desktop workstation; preserve touch targets and modeling behavior. */
-:root{font-size:12px}
-body{font-size:12px;line-height:1.25}
+:root{font-size:11px}
+body{font-size:11px;line-height:1.25}
 .workspace-heading{margin:0 0 5px}
-.workspace-heading h1{font-size:18px;line-height:1.2}
-.workspace-heading p{font-size:11px;line-height:1.3;margin:3px 0 0}
-#workspace h2,#workspace article h2{font-size:14px;line-height:1.25;margin:0 0 5px;padding:0 0 4px}
-#workspace h3{font-size:11px;margin:6px 0 3px}
-#workspace p.note,#workspace p.intro,#workspace #geologicalBodies>.note{font-size:11px;line-height:1.3;margin:3px 0 4px}
-#workspace .group-heading{margin:5px 0 3px;padding-top:4px;font-size:10.5px;line-height:14px}
+.workspace-heading h1{font-size:15px;line-height:1.2}
+.workspace-heading p{font-size:10.5px;line-height:1.3;margin:3px 0 0}
+#workspace h2,#workspace article h2{font-size:12px;line-height:1.25;margin:0 0 5px;padding:0 0 4px}
+#workspace h3{font-size:10.5px;margin:6px 0 3px}
+#workspace p.note,#workspace p.intro,#workspace #geologicalBodies>.note{font-size:10.5px;line-height:1.3;margin:3px 0 4px}
+#workspace .group-heading{margin:5px 0 3px;padding-top:4px;font-size:10px;line-height:14px}
 #workspace .grid,#workspace #effectsPanel .grid{gap:4px 6px}
-#workspace label,#workspace #geologicalBodies label{font-size:11px;line-height:14px;margin:0 0 2px}
+#workspace label,#workspace #geologicalBodies label{font-size:10.5px;line-height:14px;margin:0 0 2px}
 #workspace article section{padding:6px 8px;margin:0 0 5px}
 #workspace details,#workspace>aside details,#workspace .advanced-display{margin:4px 0;padding:5px!important}
-#workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{font-size:11px;line-height:16px;min-height:16px}
+#workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{font-size:10.5px;line-height:16px;min-height:16px}
 #workspace details[open]>summary{margin-bottom:3px}
 #workspace .desktop-dashboard{margin-bottom:5px;padding:2px 0}
 #workspace .desktop-dashboard .stat,#workspace .desktop-metric{padding:3px 6px!important}
-#workspace .desktop-dashboard .stat small,#workspace .desktop-metric small{font-size:10.5px;line-height:14px}
-#workspace .desktop-dashboard .stat strong,#workspace .desktop-metric strong{font-size:13px!important;line-height:18px}
+#workspace .desktop-dashboard .stat small,#workspace .desktop-metric small{font-size:10px;line-height:14px}
+#workspace .desktop-dashboard .stat strong,#workspace .desktop-metric strong{font-size:11.5px!important;line-height:18px}
 #workspace .viewer-primary,#workspace .velocity-tools,#workspace .velocity-overlay-tools{gap:4px 6px;margin:3px 0}
 #workspace .zoom-toolbar,#workspace .vp-buttons,#workspace .property-tabs{gap:3px;margin:3px 0!important}
-#workspace>aside .slider-group-title{font-size:11px;line-height:14px;margin-bottom:3px!important}
-#workspace>aside .slider-group .effect-slider>label,#workspace #geologicalBodies .effect-slider>label{font-size:11px;line-height:14px}
-#workspace .run-dock #cpuInfo,#workspace .run-dock #liveInfo,#workspace #status{font-size:11px;line-height:14px}
+#workspace>aside .slider-group-title{font-size:10.5px;line-height:14px;margin-bottom:3px!important}
+#workspace>aside .slider-group .effect-slider>label,#workspace #geologicalBodies .effect-slider>label{font-size:10.5px;line-height:14px}
+#workspace .run-dock #cpuInfo,#workspace .run-dock #liveInfo,#workspace #status{font-size:10.5px;line-height:14px}
 #workspace .palette-swatch{flex-basis:64px;width:64px;height:12px}
 @media(min-width:951px){
 .topbar-inner{min-height:40px;padding:5px 16px}
 #workspace{grid-template-columns:minmax(270px,310px) minmax(0,1fr);gap:12px;padding:10px 16px}
 #workspace>aside{padding-right:10px}
 #workspace>article{padding-right:4px}
-#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{font-size:11.5px;line-height:15px;height:25px;min-height:25px;padding:3px 5px}
+#workspace input:not([type=range]):not([type=checkbox]):not([type=color]),#workspace select{font-size:10.5px;line-height:15px;height:21px;min-height:21px;padding:3px 5px}
 #workspace select[multiple]{height:auto;min-height:96px}
-#workspace button,#workspace button[data-ui-role]{font-size:11px;line-height:15px;min-height:25px;padding:3px 6px}
-#workspace .workflow .step-button{font-size:11px;line-height:15px;min-height:25px;padding:4px 6px}
-#workspace .run-dock #run{min-height:28px;padding:4px 6px}
+#workspace button,#workspace button[data-ui-role]{font-size:10.5px;line-height:15px;min-height:21px;padding:3px 6px}
+#workspace .workflow .step-button{font-size:10.5px;line-height:15px;min-height:21px;padding:4px 6px}
+#workspace .run-dock #run{min-height:23px;padding:4px 6px}
 #workspace>aside .slider-group{padding:3px 0!important}
 #workspace>aside .slider-group .effect-slider{padding:1px 0 2px!important;gap:0 5px}
-#workspace .live-toggle{font-size:11px;line-height:15px;gap:5px;margin:2px 0}
+#workspace .live-toggle{font-size:10.5px;line-height:15px;gap:5px;margin:2px 0}
 #parameterScroll{padding-right:5px}
 }
 @media(max-width:950px){
-#workspace button,#workspace button[data-ui-role],#workspace select,#workspace input:not([type=range]):not([type=checkbox]):not([type=color]){min-height:40px;height:auto;font-size:14px}
-#workspace label,#workspace #geologicalBodies label{font-size:12px;line-height:16px}
-#workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{min-height:32px;line-height:20px;padding-block:6px}
+#workspace button,#workspace button[data-ui-role],#workspace select,#workspace input:not([type=range]):not([type=checkbox]):not([type=color]){min-height:40px;height:auto;font-size:12px}
+#workspace label,#workspace #geologicalBodies label{font-size:11px;line-height:16px}
+#workspace details>summary,#workspace details:has(.effect-slider)>summary,#workspace #geologicalBodies>summary{min-height:27px;line-height:20px;padding-block:6px}
 }
 </style>
 <style id="visible-workflow-tabs">
 #workspace #workspaceNavigation:not([hidden]){max-height:34vh;overflow:auto;flex-shrink:0;scrollbar-width:thin;margin:0 0 4px}
 #workspace #workspaceNavigation .workflow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:0 0 3px;overflow:visible}
 #workspace #workspaceNavigation .nav-label{grid-column:1/-1;font-size:10px;line-height:13px;padding:3px 0 1px;letter-spacing:.035em}
-#workspace #workspaceNavigation .step-button{display:flex;align-items:center;justify-content:flex-start;min-width:0;width:100%;white-space:normal;min-height:25px;font-size:11px;line-height:13px;padding:4px 5px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);text-align:left;box-shadow:none}
+#workspace #workspaceNavigation .step-button{display:flex;align-items:center;justify-content:flex-start;min-width:0;width:100%;white-space:normal;min-height:21px;font-size:10.5px;line-height:13px;padding:4px 5px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink);text-align:left;box-shadow:none}
 #workspace #workspaceNavigation .step-button[aria-selected=true]{background:var(--accent-bg);border-color:var(--accent);color:var(--accent);font-weight:600;box-shadow:inset 2px 0 var(--accent)}
 #workspace #workspaceNavigation .step-button:not([aria-selected=true]):hover{background:var(--inset);border-color:#a8a29e}
-@media(max-width:950px){#workspace #workspaceNavigation:not([hidden]){max-height:none}#workspace #workspaceNavigation .step-button{min-height:40px;font-size:12px;line-height:16px}}
+@media(max-width:950px){#workspace #workspaceNavigation:not([hidden]){max-height:none}#workspace #workspaceNavigation .step-button{min-height:40px;font-size:11px;line-height:16px}}
 </style>
 <script>@@SEIS_INCLUDE:src/sections/16.js@@</script><style id="studio-resource-monitor-style">
-#studioResourceMonitor{position:fixed;z-index:120;bottom:12px;right:14px;width:auto;max-width:calc(100vw - 28px);padding:0;margin:0;border:1px solid #334155;background:#172333;color:#e2e8f0;border-radius:9px;box-shadow:0 4px 18px #0f172a35;font:11px/1.35 system-ui,sans-serif;display:flex;flex-direction:column-reverse;overflow:hidden;font-variant-numeric:tabular-nums}
+#studioResourceMonitor{position:fixed;z-index:120;bottom:12px;right:14px;width:auto;max-width:calc(100vw - 28px);padding:0;margin:0;border:1px solid #334155;background:#172333;color:#e2e8f0;border-radius:9px;box-shadow:0 4px 18px #0f172a35;font:10.5px/1.35 system-ui,sans-serif;display:flex;flex-direction:column-reverse;overflow:hidden;font-variant-numeric:tabular-nums}
 #studioResourceMonitor button{font:inherit;color:inherit;cursor:pointer}
 #studioResourceToggle{display:flex;align-items:center;gap:9px;padding:8px 10px;width:auto;background:transparent;border:0;border-radius:0;white-space:nowrap}
 #studioResourceToggle:hover,#studioResourceToggle:focus-visible{background:#243449;outline:1px solid #94a3b8;outline-offset:-2px}
@@ -614,7 +614,7 @@ body{font-size:12px;line-height:1.25}
 #studioResourceMonitor strong{font-weight:650;color:#f1f5f9}
 #studioResourceMonitor #studioResourceDetails{padding:11px 12px;border-bottom:1px solid #334155;background:#1b2939;max-width:100%}
 #studioResourceMonitor [hidden]{display:none!important}
-#studioResourceMonitor .sr-detail-title{font-size:12px;font-weight:650;margin-bottom:7px;color:#fff}
+#studioResourceMonitor .sr-detail-title{font-size:11px;font-weight:650;margin-bottom:7px;color:#fff}
 #studioResourceMonitor .sr-detail-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:4px 0;color:#bdc9d9}
 #studioResourceMonitor .sr-detail-row button{width:auto;padding:3px 9px;background:#273c52;border:1px solid #536a81;border-radius:4px}
 #studioResourceMonitor p{max-width:380px;color:#a5b4c7;font-size:10px;line-height:1.45;margin:8px 0 0}
@@ -628,9 +628,9 @@ body{font-size:12px;line-height:1.25}
 /* Restore original semantic button colors; compact only the workflow navigation. */
 #workspace #workspaceNavigation .workflow{gap:2px;padding:0 0 2px}
 #workspace #workspaceNavigation .nav-label{font-size:10px;line-height:12px;padding:2px 0 0;margin:0}
-#workspace #workspaceNavigation .step-button{min-height:21px;height:auto;font-size:10.5px;line-height:13px;padding:3px 6px;border-radius:4px;gap:3px}
+#workspace #workspaceNavigation .step-button{min-height:18px;height:auto;font-size:10px;line-height:13px;padding:3px 6px;border-radius:4px;gap:3px}
 #workspace #workspaceNavigation .step-button span{min-width:0;overflow-wrap:normal}
-@media(pointer:coarse){#workspace #workspaceNavigation .step-button{min-height:32px;font-size:11px;line-height:14px;padding:5px 6px}}
+@media(pointer:coarse){#workspace #workspaceNavigation .step-button{min-height:27px;font-size:10.5px;line-height:14px;padding:5px 6px}}
 </style>
 <script>@@SEIS_INCLUDE:src/acoustic-reference.js@@
 @@SEIS_INCLUDE:src/seismic-imaging-reference.js@@
@@ -641,19 +641,19 @@ body{font-size:12px;line-height:1.25}
 #workspace .seismic-section .viewer-primary{container-type:inline-size;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 10px;margin:3px 0 5px!important;align-items:center}
 #workspace .seismic-section .viewer-primary>div{min-width:0}
 #workspace .seismic-section .viewer-primary>div:not(.slice-dragger){display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);align-items:center;gap:6px}
-#workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) label{font-size:12px!important;line-height:15px!important;margin:0!important;white-space:nowrap}
-#workspace .seismic-section .viewer-primary :is(select,.palette-trigger){width:100%;height:26px!important;min-height:26px!important;padding-block:2px!important;font-size:12px!important;line-height:18px!important;border-radius:5px}
+#workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) label{font-size:11px!important;line-height:15px!important;margin:0!important;white-space:nowrap}
+#workspace .seismic-section .viewer-primary :is(select,.palette-trigger){width:100%;height:22px!important;min-height:22px!important;padding-block:2px!important;font-size:11px!important;line-height:18px!important;border-radius:5px}
 #workspace .seismic-section .viewer-primary .palette-swatch{height:10px;flex-basis:50px;width:50px}
 #workspace .seismic-section .viewer-primary .slice-dragger{grid-template-columns:76px minmax(0,1fr) auto;gap:4px;align-items:center}
 #workspace .seismic-section .viewer-primary .slice-dragger label{grid-column:1;grid-row:1}
-#workspace .seismic-section .viewer-primary .slice-dragger output{grid-column:3;grid-row:1;line-height:18px!important;font-size:11px!important;width:auto;min-width:48px;max-width:none;padding:0 4px!important}
+#workspace .seismic-section .viewer-primary .slice-dragger output{grid-column:3;grid-row:1;line-height:18px!important;font-size:10.5px!important;width:auto;min-width:48px;max-width:none;padding:0 4px!important}
 #workspace .seismic-section .viewer-primary .slice-dragger input[type=range]{grid-column:2;grid-row:1;min-width:0}
 html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) input[type=range]{height:18px!important;min-height:18px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important}
 html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) input[type=range]:disabled{background:transparent!important;opacity:.45}
 #workspace .seismic-section .zoom-toolbar{display:flex;align-items:center!important;gap:5px;padding:4px 5px;border-radius:6px;margin:4px 0!important}
-html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-option):not(.palette-trigger){flex:0 0 auto;width:auto;min-height:25px!important;height:25px!important;padding:2px 9px!important;font-size:12px!important;line-height:17px!important;border-radius:5px}
+html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-option):not(.palette-trigger){flex:0 0 auto;width:auto;min-height:21px!important;height:21px!important;padding:2px 9px!important;font-size:11px!important;line-height:17px!important;border-radius:5px}
 #workspace .seismic-section .zoom-toolbar>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;flex:1 1 150px;min-width:0}
-#workspace .seismic-section #zoomInfo{font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#workspace .seismic-section #zoomInfo{font-size:10.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
 @container (max-width:620px){#workspace .seismic-section .viewer-primary>div:not(.slice-dragger){grid-template-columns:1fr;gap:2px}#workspace .seismic-section .viewer-primary .slice-dragger{grid-template-columns:1fr auto;gap:1px 4px}#workspace .seismic-section .viewer-primary .slice-dragger output{grid-column:2}#workspace .seismic-section .viewer-primary .slice-dragger input[type=range]{grid-column:1/-1;grid-row:2}}
 @media(pointer:coarse),(max-width:600px){
  #workspace .seismic-section .viewer-primary{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
@@ -661,22 +661,22 @@ html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-o
  #workspace .seismic-section .viewer-primary .slice-dragger{grid-template-columns:1fr auto}
  #workspace .seismic-section .viewer-primary .slice-dragger output{grid-column:2}
  #workspace .seismic-section .viewer-primary .slice-dragger input[type=range]{grid-column:1/-1;grid-row:2}
- #workspace .seismic-section .viewer-primary :is(select,.palette-trigger),html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-option):not(.palette-trigger){height:36px!important;min-height:36px!important;font-size:13px!important}
- html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) input[type=range]{height:28px!important;min-height:28px!important}
+ #workspace .seismic-section .viewer-primary :is(select,.palette-trigger),html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-option):not(.palette-trigger){height:36px!important;min-height:36px!important;font-size:11.5px!important}
+ html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) input[type=range]{height:23px!important;min-height:23px!important}
  #workspace .seismic-section .zoom-toolbar>div{flex-basis:45%;grid-template-columns:1fr}
 }
 </style><style id="neutral-seismic-viewer-v507">
 /* Quiet workstation toolbar: no amber action styling within the seismic viewer. */
 #workspace .seismic-section .viewer-primary{gap:2px 8px;margin:2px 0 3px!important}
 #workspace .seismic-section .viewer-primary>div:not(.slice-dragger){gap:4px}
-#workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) label{font-size:11px!important;line-height:13px!important}
-#workspace .seismic-section .viewer-primary :is(select,.palette-trigger){height:22px!important;min-height:22px!important;padding:1px 5px!important;font-size:11px!important;line-height:16px!important;border-radius:4px}
+#workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) label{font-size:10.5px!important;line-height:13px!important}
+#workspace .seismic-section .viewer-primary :is(select,.palette-trigger){height:19px!important;min-height:19px!important;padding:1px 5px!important;font-size:10.5px!important;line-height:16px!important;border-radius:4px}
 #workspace .seismic-section .viewer-primary .slice-dragger{grid-template-columns:70px minmax(0,1fr) auto;gap:3px}
 #workspace .seismic-section .viewer-primary .slice-dragger output{min-width:40px;font-size:10px!important;line-height:15px!important;border-radius:3px}
 #workspace .seismic-section .viewer-primary .palette-swatch{height:9px;flex-basis:40px;width:40px}
 html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) input[type=range]{height:15px!important;min-height:15px!important}
 #workspace .seismic-section .zoom-toolbar{gap:4px;padding:2px 3px;margin:2px 0!important;border:0;border-radius:0;background:transparent}
-html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-option):not(.palette-trigger){height:22px!important;min-height:22px!important;padding:1px 7px!important;font-size:11px!important;line-height:16px!important;border-radius:4px}
+html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-option):not(.palette-trigger){height:19px!important;min-height:19px!important;padding:1px 7px!important;font-size:10.5px!important;line-height:16px!important;border-radius:4px}
 #workspace .seismic-section .zoom-toolbar>div{gap:4px;flex-basis:125px}
 html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) button:not(.palette-option),html[data-theme] #workspace .seismic-section .viewer-primary .palette-option{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line2)!important;box-shadow:none!important}
 html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) button:not(.palette-option):enabled:hover,html[data-theme] #workspace .seismic-section .viewer-primary .palette-option:is(:hover,:focus-visible,[aria-selected=true]){background:var(--seg)!important;color:var(--textStrong)!important;border-color:var(--line2)!important}
@@ -685,18 +685,18 @@ html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) 
 @media(pointer:coarse),(max-width:600px){
  #workspace .seismic-section .viewer-primary{gap:4px 7px}
  #workspace .seismic-section .viewer-primary .slice-dragger{grid-template-columns:1fr auto}
- #workspace .seismic-section .viewer-primary :is(select,.palette-trigger),html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-option):not(.palette-trigger){height:36px!important;min-height:36px!important;font-size:12px!important}
- html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) input[type=range]{height:28px!important;min-height:28px!important}
+ #workspace .seismic-section .viewer-primary :is(select,.palette-trigger),html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-option):not(.palette-trigger){height:36px!important;min-height:36px!important;font-size:11px!important}
+ html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) input[type=range]{height:23px!important;min-height:23px!important}
 }
 </style><style id="dense-seismic-viewer-v508">
 /* Dense desktop layout; keep the accessible mobile layout from v5.0.33. */
 @media(pointer:fine) and (min-width:601px){
 #workspace .seismic-section .viewer-primary{gap:1px 6px;margin:1px 0!important}
-#workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) label{font-size:11px!important;line-height:12px!important}
+#workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) label{font-size:10.5px!important;line-height:12px!important}
 #workspace .seismic-section .viewer-primary>div:not(.slice-dragger){gap:3px}
 #workspace .seismic-section .viewer-primary :is(select,.palette-trigger){height:20px!important;min-height:20px!important;padding:0 4px!important;line-height:14px!important;border-radius:3px}
 #workspace .seismic-section .viewer-primary .slice-dragger{grid-template-columns:max-content minmax(0,1fr) max-content;gap:3px}
-#workspace .seismic-section .viewer-primary .slice-dragger output{min-width:34px;line-height:14px!important;padding:0 3px!important}
+#workspace .seismic-section .viewer-primary .slice-dragger output{min-width:28px;line-height:14px!important;padding:0 3px!important}
 #workspace .seismic-section .viewer-primary .palette-swatch{width:36px;flex-basis:36px;height:8px}
 html[data-theme] #workspace .seismic-section :is(.viewer-primary,.zoom-toolbar) input[type=range]{height:14px!important;min-height:14px!important}
 #workspace .seismic-section .zoom-toolbar{gap:3px;padding:0!important;margin:2px 0!important}
@@ -715,7 +715,7 @@ html[data-theme] #workspace .seismic-section .zoom-toolbar>button:not(.palette-o
 }
 </style><style id="survey-water-inline-v5012">#workspace #step0 .grid>.survey-water-inline{display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;gap:6px;grid-column:1/-1}#workspace #step0 .survey-water-inline>label{margin:0!important;min-height:0}#workspace #step0 .survey-water-inline>input{width:100%;min-width:0;margin:0!important}</style><style id="simplified-workflow-v5014">#workspaceNavigation .workflow>.b-advanced[hidden]{display:none!important}</style><style id="studio-result-tabs-v5016">
 #workspace>article>.studio-result-tabs{display:flex;flex-wrap:wrap;gap:3px;align-items:center;grid-column:1/-1;margin:0;padding:0;border-bottom:1px solid var(--line2)}
-html[data-theme] #workspace .studio-result-tabs button[data-result]{width:auto;min-height:23px!important;padding:2px 8px!important;font-size:11px;line-height:15px!important;background:var(--seg)!important;color:var(--text)!important;border:1px solid var(--line2)!important;border-radius:4px 4px 0 0!important;box-shadow:none!important}
+html[data-theme] #workspace .studio-result-tabs button[data-result]{width:auto;min-height:20px!important;padding:2px 8px!important;font-size:10.5px;line-height:15px!important;background:var(--seg)!important;color:var(--text)!important;border:1px solid var(--line2)!important;border-radius:4px 4px 0 0!important;box-shadow:none!important}
 html[data-theme] #workspace .studio-result-tabs button[data-result][aria-selected=true]{background:var(--panel)!important;color:var(--textStrong)!important;border-bottom:2px solid var(--muted)!important;font-weight:650}
 html[data-theme] #workspace .studio-result-tabs button[data-result]:disabled{opacity:.48!important;background:transparent!important;color:var(--muted)!important}
 #workspace>article>.studio-result-inactive{display:none!important}
@@ -758,10 +758,10 @@ html[data-theme] #workspaceNavigation .workflow>.step-button[data-step]::before{
 #workspace #step4 .studio-export-picker select{width:100%;min-width:0}
 #workspace #step4 .studio-export-picker button{width:auto;white-space:nowrap}
 .studio-help{display:inline-flex;vertical-align:middle;margin-inline-start:3px;line-height:1}
-html[data-theme] body #workspace .studio-help button.studio-help-trigger{display:inline-grid!important;place-items:center;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;transform:none!important}
+html[data-theme] body #workspace .studio-help button.studio-help-trigger{display:inline-grid!important;place-items:center;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:none!important;box-shadow:none!important;color:var(--muted)!important;transform:none!important}
 .studio-help-trigger span{display:grid;place-items:center;width:15px;height:15px;border:1px solid var(--line2);border-radius:50%;font:650 10px/1 system-ui}
 #workspace .studio-help-label{display:inline}
-#workspace .studio-help-content{display:none!important;position:fixed;z-index:1000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));max-height:40vh;overflow:auto;padding:8px!important;margin:0!important;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--text);box-shadow:0 4px 18px #0003;font-size:12px!important;line-height:1.4!important;text-align:left;white-space:normal}
+#workspace .studio-help-content{display:none!important;position:fixed;z-index:1000;box-sizing:border-box;width:min(320px,calc(100vw - 16px));max-height:40vh;overflow:auto;padding:8px!important;margin:0!important;border:1px solid var(--line2);border-radius:5px;background:var(--panel);color:var(--text);box-shadow:0 4px 18px #0003;font-size:11px!important;line-height:1.4!important;text-align:left;white-space:normal}
 #workspace .studio-help-content[data-open=true]{display:block!important}
 #workspace .studio-help-content > p.note,#workspace .studio-help-content > p.intro{padding:0;margin:0;color:inherit;font:inherit}
 #workspace .studio-help-content > p + :is(p.note,p.intro){margin-block-start:.6em}
@@ -866,7 +866,7 @@ window.addEventListener('scroll',placeHelp,true);
 window.addEventListener('resize',placeHelp);
 new MutationObserver(()=>{requestAnimationFrame(()=>{draw();model();});}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 })();
-</script><style id="event-analysis-v5021">#workspace .studio-event-tools{display:flex;align-items:end;gap:4px;flex-wrap:wrap}#workspace .studio-event-tools>div{flex:1 1 120px;min-width:0}#workspace .studio-event-tools label{font-size:10px;margin:0}#workspace .studio-event-tools :is(select,button){font-size:11px!important;min-height:22px!important;height:22px!important;padding:1px 6px!important;border-radius:3px!important}#workspace .studio-event-tools button{width:auto;background:var(--panel)!important;color:var(--text)!important;border-color:var(--line2)!important}#eventPreviewStatus{margin:3px 0!important;font-size:10px}#eventReadout:empty,#physicsResults:empty{display:none}#eventReadout{font:11px/1.4 monospace;max-height:180px;overflow:auto;margin:3px 0} @media(pointer:coarse){#workspace .studio-event-tools :is(select,button){min-height:36px!important;height:36px!important}}</style><style id="rgb-domain-v5022">.studio-rgb-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}.studio-rgb-tools label{display:flex;align-items:center;gap:4px;font-size:11px}.studio-rgb-tools input{width:85px}.studio-rgb-tools button{width:auto;min-height:22px;padding:2px 6px}</style><style id="rgb-sharp-v5023">#workspace #studioRGBCanvas{width:100%;height:clamp(300px,62vh,780px);max-height:none;image-rendering:auto}#workspace .studio-rgb-tools{gap:3px 9px;margin:3px 0}#workspace .studio-rgb-tools label{font-size:11px;white-space:nowrap}#workspace .studio-rgb-tools input[type=checkbox]{width:auto}#workspace .studio-rgb-tools input[type=range]{width:90px}#workspace #studioRGBIndex{width:clamp(100px,22vw,300px)}#workspace .studio-rgb-tools :is(button,select){width:auto;min-height:22px;padding:2px 6px;font-size:11px}#workspace .studio-rgb-tools output{min-width:40px;font-variant-numeric:tabular-nums}</style><style id="sharp-lab-v5027">#workspace #labCanvas{width:100%;height:clamp(320px,62vh,800px);max-height:none;image-rendering:auto}#workspace #labCanvas[hidden]{display:none!important}#workspace .studio-lab-frame:has(#labCanvas[hidden]){display:none}</style><style id="visual-preset-style-v5031">#workspace .studio-preset-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}#workspace .studio-preset-picker{position:relative;min-width:0}#workspace .studio-preset-trigger,#workspace .studio-preset-row{display:flex!important;align-items:center;gap:7px;width:100%;text-align:left;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line2)!important;border-radius:4px!important;padding:3px 5px!important;min-height:35px!important;font-size:11px!important;box-shadow:none!important}#workspace .studio-preset-trigger span:nth-child(2),#workspace .studio-preset-row span{flex:1;min-width:0}#workspace .studio-preset-trigger canvas,#workspace .studio-preset-row img{width:56px!important;height:32px!important;flex:none;object-fit:contain;border-radius:2px;max-height:none}#workspace .studio-preset-menu{position:absolute;z-index:90;top:100%;left:0;right:0;min-width:240px;padding:4px;background:var(--panel);border:1px solid var(--line2);border-radius:5px;box-shadow:0 4px 16px #0003}#workspace .studio-preset-menu[hidden]{display:none!important}#workspace .studio-preset-list{max-height:48vh;overflow:auto}#workspace .studio-preset-group{font-size:10px;font-weight:650;padding:6px 3px 3px;color:var(--muted)}#workspace .studio-preset-row{border-color:transparent!important;margin:1px 0}#workspace .studio-preset-row[aria-pressed=true]{background:var(--seg)!important;border-color:var(--line2)!important}</style><script id="visual-preset-picker-v5031">
+</script><style id="event-analysis-v5021">#workspace .studio-event-tools{display:flex;align-items:end;gap:4px;flex-wrap:wrap}#workspace .studio-event-tools>div{flex:1 1 120px;min-width:0}#workspace .studio-event-tools label{font-size:10px;margin:0}#workspace .studio-event-tools :is(select,button){font-size:10.5px!important;min-height:19px!important;height:19px!important;padding:1px 6px!important;border-radius:3px!important}#workspace .studio-event-tools button{width:auto;background:var(--panel)!important;color:var(--text)!important;border-color:var(--line2)!important}#eventPreviewStatus{margin:3px 0!important;font-size:10px}#eventReadout:empty,#physicsResults:empty{display:none}#eventReadout{font:10.5px/1.4 monospace;max-height:180px;overflow:auto;margin:3px 0} @media(pointer:coarse){#workspace .studio-event-tools :is(select,button){min-height:36px!important;height:36px!important}}</style><style id="rgb-domain-v5022">.studio-rgb-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}.studio-rgb-tools label{display:flex;align-items:center;gap:4px;font-size:10.5px}.studio-rgb-tools input{width:85px}.studio-rgb-tools button{width:auto;min-height:19px;padding:2px 6px}</style><style id="rgb-sharp-v5023">#workspace #studioRGBCanvas{width:100%;height:clamp(300px,62vh,780px);max-height:none;image-rendering:auto}#workspace .studio-rgb-tools{gap:3px 9px;margin:3px 0}#workspace .studio-rgb-tools label{font-size:10.5px;white-space:nowrap}#workspace .studio-rgb-tools input[type=checkbox]{width:auto}#workspace .studio-rgb-tools input[type=range]{width:90px}#workspace #studioRGBIndex{width:clamp(100px,22vw,300px)}#workspace .studio-rgb-tools :is(button,select){width:auto;min-height:19px;padding:2px 6px;font-size:10.5px}#workspace .studio-rgb-tools output{min-width:40px;font-variant-numeric:tabular-nums}</style><style id="sharp-lab-v5027">#workspace #labCanvas{width:100%;height:clamp(320px,62vh,800px);max-height:none;image-rendering:auto}#workspace #labCanvas[hidden]{display:none!important}#workspace .studio-lab-frame:has(#labCanvas[hidden]){display:none}</style><style id="visual-preset-style-v5031">#workspace .studio-preset-native{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}#workspace .studio-preset-picker{position:relative;min-width:0}#workspace .studio-preset-trigger,#workspace .studio-preset-row{display:flex!important;align-items:center;gap:7px;width:100%;text-align:left;background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--line2)!important;border-radius:4px!important;padding:3px 5px!important;min-height:35px!important;font-size:10.5px!important;box-shadow:none!important}#workspace .studio-preset-trigger span:nth-child(2),#workspace .studio-preset-row span{flex:1;min-width:0}#workspace .studio-preset-trigger canvas,#workspace .studio-preset-row img{width:56px!important;height:27px!important;flex:none;object-fit:contain;border-radius:2px;max-height:none}#workspace .studio-preset-menu{position:absolute;z-index:90;top:100%;left:0;right:0;min-width:240px;padding:4px;background:var(--panel);border:1px solid var(--line2);border-radius:5px;box-shadow:0 4px 16px #0003}#workspace .studio-preset-menu[hidden]{display:none!important}#workspace .studio-preset-list{max-height:48vh;overflow:auto}#workspace .studio-preset-group{font-size:10px;font-weight:650;padding:6px 3px 3px;color:var(--muted)}#workspace .studio-preset-row{border-color:transparent!important;margin:1px 0}#workspace .studio-preset-row[aria-pressed=true]{background:var(--seg)!important;border-color:var(--line2)!important}</style><script id="visual-preset-picker-v5031">
 (()=>{const select=$('structure'),host=document.createElement('div');host.className='studio-preset-picker';select.before(host);select.classList.add('studio-preset-native');const trigger=document.createElement('button');trigger.type='button';trigger.className='studio-preset-trigger';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','studioPresetMenu');const thumb=document.createElement('canvas');thumb.width=112;thumb.height=64;const title=document.createElement('span');const arrow=document.createElement('span');arrow.textContent='▾';host.append(trigger);trigger.append(thumb,title,arrow);const menu=document.createElement('div');menu.id='studioPresetMenu';menu.className='studio-preset-menu';menu.hidden=true;host.append(menu);const search=document.createElement('input');search.type='search';search.placeholder='Search geological models…';search.setAttribute('aria-label','Search geological models');const list=document.createElement('div');list.className='studio-preset-list';menu.append(search,list);const cache=new Map();
 function preview(name){if(cache.has(name))return cache.get(name);const p=earthPresets[name],layers=p?p[5]:defaults,c={structure:name,layers,water:p?p[2]:0,relief:p?p[3]:160,fault:p?p[4]:100,nx:112,ny:1,dx:80,dy:80,dz:5,geoMode:'seismic',geoHetero:0,customBodies:[],customFaults:[]};const cv=document.createElement('canvas');cv.width=112;cv.height=64;const ctx=cv.getContext('2d'),im=ctx.createImageData(112,64),cols=Array.from({length:112},(_,x)=>earthColumn(c,x,0)),bottom=Math.max(...cols.map(x=>x.bottom))+100;const stops=[[1500,[22,39,115]],[2000,[36,115,185]],[2600,[54,194,178]],[3200,[191,217,91]],[3800,[247,173,50]],[4500,[205,69,40]],[6000,[111,22,67]]];function color(v){let i=1;while(i<stops.length-1&&v>stops[i][0])i++;const [lo,a]=stops[i-1],[hi,b]=stops[i],f=Math.max(0,Math.min(1,(v-lo)/(hi-lo)));return a.map((x,k)=>x+(b[k]-x)*f);}for(let y=0;y<64;y++)for(let x=0;x<112;x++){const rgb=color(earthMaterial(c,cols[x],bottom*y/63)[0]),k=(y*112+x)*4;im.data.set([...rgb,255],k);}ctx.putImageData(im,0,0);const url=cv.toDataURL();cache.set(name,url);return url;}
 function sync(){title.textContent=select.value;const img=new Image();img.onload=()=>thumb.getContext('2d').drawImage(img,0,0);img.src=preview(select.value);for(const b of list.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.model===select.value));}
@@ -875,14 +875,14 @@ function populate(){list.replaceChildren();const q=search.value.toLowerCase().tr
 trigger.onclick=()=>{if(!menu.hidden){close();return;}menu.hidden=false;trigger.setAttribute('aria-expanded','true');search.value='';populate();place();search.focus({preventScroll:true});};search.oninput=populate;host.addEventListener('keydown',ev=>{if(ev.key==='Escape'){close();trigger.focus();}});document.addEventListener('pointerdown',ev=>{if(!host.contains(ev.target))close();});select.addEventListener('change',sync);new MutationObserver(()=>sync()).observe($('presetDesc'),{childList:true,subtree:true});sync();
 })();
 </script><style id="compact-preset-v5032">
-html[data-theme] #workspace .studio-preset-picker button:is(.studio-preset-trigger,.studio-preset-row){background:var(--panel)!important;background-image:none!important;color:var(--text)!important;border:1px solid var(--line2)!important;box-shadow:none!important;min-height:25px!important;height:auto!important;padding:1px 4px!important;gap:5px!important;font-size:11px!important;font-weight:400!important;line-height:1.15!important;border-radius:3px!important}
+html[data-theme] #workspace .studio-preset-picker button:is(.studio-preset-trigger,.studio-preset-row){background:var(--panel)!important;background-image:none!important;color:var(--text)!important;border:1px solid var(--line2)!important;box-shadow:none!important;min-height:21px!important;height:auto!important;padding:1px 4px!important;gap:5px!important;font-size:10.5px!important;font-weight:400!important;line-height:1.15!important;border-radius:3px!important}
 html[data-theme] #workspace .studio-preset-picker .studio-preset-row:is(:hover,:active,:focus,[aria-pressed=true]){background:var(--panel)!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
 html[data-theme] #workspace .studio-preset-picker .studio-preset-row{border-color:transparent!important;margin:0!important}
 html[data-theme] #workspace .studio-preset-picker button:focus-visible{outline:1px solid var(--muted)!important;outline-offset:-1px}
-html[data-theme] #workspace .studio-preset-trigger canvas,html[data-theme] #workspace .studio-preset-row img{width:42px!important;height:24px!important}
+html[data-theme] #workspace .studio-preset-trigger canvas,html[data-theme] #workspace .studio-preset-row img{width:42px!important;height:20px!important}
 html[data-theme] #workspace .studio-preset-menu{position:fixed!important;right:auto!important;min-width:0!important;z-index:10000!important;padding:3px!important;display:flex;flex-direction:column;overflow:hidden;box-sizing:border-box}
 html[data-theme] #workspace .studio-preset-list{max-height:none!important;min-height:0;overflow:auto;overscroll-behavior:contain}
-html[data-theme] #workspace .studio-preset-menu input[type=search]{flex:none;width:100%;min-height:24px!important;height:24px!important;padding:2px 5px!important;font-size:11px!important;margin:0 0 2px!important;box-shadow:none!important;border:1px solid var(--line2)!important;background:var(--panel)!important;outline:none}
+html[data-theme] #workspace .studio-preset-menu input[type=search]{flex:none;width:100%;min-height:20px!important;height:20px!important;padding:2px 5px!important;font-size:10.5px!important;margin:0 0 2px!important;box-shadow:none!important;border:1px solid var(--line2)!important;background:var(--panel)!important;outline:none}
 html[data-theme] #workspace .studio-preset-menu input[type=search]:focus-visible{outline:1px solid var(--muted)!important}
 html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;font-size:10px!important}
 </style><style>@@SEIS_INCLUDE:src/regional.css@@
@@ -947,6 +947,7 @@ html[data-theme] #workspace .studio-preset-group{padding:4px 3px 2px!important;f
 <style>@@SEIS_INCLUDE:src/pro-space.css@@</style>
 <style>@@SEIS_INCLUDE:src/assistant.css@@</style>
 <style>@@SEIS_INCLUDE:src/pro-designs.css@@</style>
+<style>@@SEIS_INCLUDE:src/pro-compact.css@@</style>
 <script>@@SEIS_INCLUDE:src/pro-shell.js@@</script>
 @@SEIS_INCLUDE:src/well-tie.html@@
 @@SEIS_INCLUDE:src/wells.html@@

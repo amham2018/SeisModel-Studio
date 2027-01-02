@@ -24,7 +24,7 @@
    const {c}=data,series=spectral?data.spectra:data.traces;
    const w=plot.clientWidth,h=plot.clientHeight,d=window.devicePixelRatio||1;
    plot.width=w*d;plot.height=h*d;
-   const g=plot.getContext('2d');g.scale(d,d);g.font='12px system-ui';
+   const g=plot.getContext('2d');g.scale(d,d);g.font='11px system-ui';
    const n=series[0].length,step=verticalStep(c),depth=c.domain==='Depth';
    const max=spectral?(depth?.5:500)/step:(n-1)*step,unit=spectral?(depth?'cycles/m':'Hz'):(depth?'m':'ms');
    const peak=series.reduce((p,a)=>a.reduce((m,v)=>Math.max(m,Math.abs(v)),p),1e-15);

@@ -2,26 +2,26 @@
 /* B Focus: presentation overrides only. */
 :root{--bg:#0E1116;--bar:#11151C;--panel:#161B22;--line:#232A35;--line2:#2E3644;--line3:#3A4352;--text:#E6EAF0;--text2:#C8D0DB;--muted:#9AA6B5;--seg:#2A3240;--textStrong:#FFFFFF;--stepBg:#2A2012;--warnBg:#3A2C12;--warnText:#F2C27A;--canvas:#0A0D12;color-scheme:dark}
 :root[data-theme=light]{--bg:#F4F5F7;--bar:#FFFFFF;--panel:#FFFFFF;--line:#E1E4EA;--line2:#C9CED8;--line3:#B8BFCB;--text:#161B22;--text2:#2F3845;--muted:#5A6574;--seg:#E6E9EF;--textStrong:#0E1116;--stepBg:#FDF1DF;--warnBg:#FBEBCB;--warnText:#6B4306;--canvas:#E9ECF1;color-scheme:light}
-:root{--accent:#F2A03D;--page:var(--bg);--surface:var(--panel);--inset:var(--bg);--ink:var(--text);--accent-bg:var(--stepBg);--accent-line:var(--accent);--focus:var(--accent);--ui-border:var(--line2);--ui-soft:var(--seg);--ui-ink:var(--text);--ui-green:var(--textStrong);--ui-blue:var(--textStrong);--ui-focus:var(--accent);--typeface:"DM Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace;background:var(--bg);font-size:14px}
+:root{--accent:#F2A03D;--page:var(--bg);--surface:var(--panel);--inset:var(--bg);--ink:var(--text);--accent-bg:var(--stepBg);--accent-line:var(--accent);--focus:var(--accent);--ui-border:var(--line2);--ui-soft:var(--seg);--ui-ink:var(--text);--ui-green:var(--textStrong);--ui-blue:var(--textStrong);--ui-focus:var(--accent);--typeface:"DM Sans",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace;background:var(--bg);font-size:12px}
 html,body{max-width:100%;height:auto!important;min-height:100%;overflow:visible!important}
-body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:14px/1.5 var(--typeface)}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font:12px/1.5 var(--typeface)}
 .topbar{position:static!important;background:var(--bar)!important;color:var(--text);border-bottom:1px solid var(--line);padding:0!important}
 .topbar-inner{display:flex;flex-wrap:wrap;align-items:center;gap:12px!important;max-width:none!important;padding:12px 20px!important}
 .topbar .brand,.topbar a{color:var(--textStrong)!important}
-.topbar .studio-logo{width:32px;height:32px}
+.topbar .studio-logo{width:27px;height:27px}
 .b-theme-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto;min-width:0}
-.b-theme-tools button{width:auto;padding:7px 12px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:8px;font:600 13px var(--typeface)}
+.b-theme-tools button{width:auto;padding:7px 12px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:8px;font:600 11.5px var(--typeface)}
 #bFocus{border-color:var(--accent)}
 #workspaceNavigation{background:var(--bar);border-bottom:1px solid var(--line);min-width:0;max-width:100%;padding:8px 20px}
 #workspaceNavigation .workflow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-width:none!important;overflow:visible!important;padding:0!important}
 #workspaceNavigation .nav-label{grid-column:1/-1;color:var(--muted);font-size:10px;letter-spacing:.08em}
-#workspaceNavigation .step-button{width:100%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:8px;border:1px solid var(--line2);border-radius:22px;background:var(--panel);color:var(--text2);font:500 13px var(--typeface);padding:7px 10px;white-space:normal;box-shadow:none}
+#workspaceNavigation .step-button{width:100%;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:8px;border:1px solid var(--line2);border-radius:22px;background:var(--panel);color:var(--text2);font:500 11.5px var(--typeface);padding:7px 10px;white-space:normal;box-shadow:none}
 #workspaceNavigation .step-button[data-step="0"]::before{content:"1"}#workspaceNavigation .step-button[data-step="1"]::before{content:"2"}#workspaceNavigation .step-button[data-step="2"]::before{content:"3"}#workspaceNavigation .step-button[data-step="3"]::before{content:"4"}#workspaceNavigation .step-button[data-step="4"]::before{content:"5"}
-#workspaceNavigation .step-button:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"],[data-step="4"])::before{display:grid;place-items:center;flex:0 0 24px;height:24px;border-radius:50%;background:var(--seg);color:var(--text)}
+#workspaceNavigation .step-button:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"],[data-step="4"])::before{display:grid;place-items:center;flex:0 0 24px;height:20px;border-radius:50%;background:var(--seg);color:var(--text)}
 #workspaceNavigation .step-button[aria-selected=true]{border-color:var(--accent);background:var(--stepBg);color:var(--textStrong);font-weight:700}
 #workspaceNavigation .step-button[aria-selected=true]::before{background:var(--accent);color:#0E1116}
 #workspaceNavigation .b-advanced{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;padding:2px 0 5px;min-width:0}
-#workspaceNavigation .b-advanced .step-button{flex:0 0 auto;width:auto;white-space:nowrap;font-size:12px;min-height:30px}
+#workspaceNavigation .b-advanced .step-button{flex:0 0 auto;width:auto;white-space:nowrap;font-size:11px;min-height:25px}
 #workspace{display:grid!important;grid-template-columns:minmax(260px,310px) minmax(0,1fr);gap:16px;padding:16px 20px!important;width:100%;max-width:1800px;height:auto!important;overflow:visible!important;flex:1 0 auto;align-items:start}
 #workspace>aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px!important;height:auto!important;min-width:0;overflow:visible!important;position:sticky;top:12px;max-height:calc(100dvh - 24px);display:flex;flex-direction:column}
 #parameterScroll{flex:1 1 auto;min-height:100px;overflow:auto!important;max-width:100%}
@@ -85,7 +85,7 @@ html[data-theme] #workspace select option:disabled{color:var(--muted)!important}
 html[data-theme] #workspace :is(.palette-option,.palette-trigger){background:var(--panel)!important;color:var(--text)!important}
 html[data-theme] #workspace .palette-option:is(:hover,:focus-visible,[aria-selected=true]){background:var(--seg)!important;color:var(--textStrong)!important}
 #workspace>article{grid-template-rows:auto auto auto;align-content:start}
-#workspace .desktop-dashboard::before{content:"Model summary";grid-column:1/-1;font-size:14px;font-weight:700;color:var(--textStrong)}
+#workspace .desktop-dashboard::before{content:"Model summary";grid-column:1/-1;font-size:12px;font-weight:700;color:var(--textStrong)}
 #workspace .desktop-dashboard{align-self:start}
 #studioResourceToggle::after{content:"Resource monitor";margin-left:auto;color:var(--text)}
 html[data-theme] #workspace input:disabled,html[data-theme] #workspace select:disabled{opacity:1;color:var(--muted)!important;background:var(--seg)!important}
@@ -96,14 +96,14 @@ html[data-theme] #workspace .disabled-field{opacity:1}
 .b-search{position:relative;display:flex;align-items:stretch;gap:7px;min-width:0;max-width:100%}
 #workflowLoad{flex:none;white-space:nowrap}
 #bSearchPanel{position:absolute;right:0;top:calc(100% + 8px);z-index:150;width:min(420px,calc(100vw - 32px));max-width:calc(100vw - 32px);padding:12px;background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:12px;box-shadow:0 8px 28px #0004}
-#bSearchPanel label{display:block;color:var(--text2);font-size:12px}
-#bSearchInput{background:var(--bg);color:var(--text);border:1px solid var(--line3);padding:10px;width:100%;font:14px var(--typeface);border-radius:8px}
+#bSearchPanel label{display:block;color:var(--text2);font-size:11px}
+#bSearchInput{background:var(--bg);color:var(--text);border:1px solid var(--line3);padding:10px;width:100%;font:12px var(--typeface);border-radius:8px}
 #bSearchInput::placeholder{color:var(--muted)}
-#bSearchStatus{font-size:12px;color:var(--muted);margin:8px 0}
+#bSearchStatus{font-size:11px;color:var(--muted);margin:8px 0}
 #bSearchResults{display:grid;gap:4px;max-height:min(360px,45vh);overflow:auto}
 #bSearchResults button{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;background:var(--bg);color:var(--text);padding:9px 10px}
 #bSearchResults button:is(:hover,:focus-visible){background:var(--seg);border-color:var(--accent)}
-#bSearchResults small{display:block;color:var(--muted);font-size:11px}
+#bSearchResults small{display:block;color:var(--muted);font-size:10.5px}
 @media(max-width:600px){#bSearchPanel{position:fixed;left:12px;right:12px;top:80px;width:auto;max-width:none}}
 
 /* Visually distinguish every actionable button from fields and card surfaces. */
@@ -132,13 +132,13 @@ html[data-theme] #studioResourceToggle{border-radius:0}
 
 /* Compact button heights only: preserve production widths and existing layout. */
 html[data-theme] #workspace button:not(.palette-option):not(.palette-trigger){
- height:auto!important;min-height:24px!important;padding-block:3px!important;line-height:16px!important;
+ height:auto!important;min-height:20px!important;padding-block:3px!important;line-height:16px!important;
 }
-html[data-theme] #workspace #run{min-height:32px!important;padding-block:6px!important}
-html[data-theme] #workspaceNavigation .step-button{height:auto!important;min-height:26px!important;padding-block:3px!important;line-height:16px!important}
+html[data-theme] #workspace #run{min-height:27px!important;padding-block:6px!important}
+html[data-theme] #workspaceNavigation .step-button{height:auto!important;min-height:22px!important;padding-block:3px!important;line-height:16px!important}
 html[data-theme] #workspaceNavigation .step-button::before{height:20px;flex-basis:20px}
-html[data-theme] #workspaceNavigation .b-advanced .step-button{min-height:24px!important}
-html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:28px!important;height:auto!important;padding-block:4px!important;line-height:16px!important}
+html[data-theme] #workspaceNavigation .b-advanced .step-button{min-height:20px!important}
+html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:23px!important;height:auto!important;padding-block:4px!important;line-height:16px!important}
 @media(pointer:coarse),(max-width:950px){
  html[data-theme] #workspace button:not(.palette-option):not(.palette-trigger),html[data-theme] #workspaceNavigation .step-button,html[data-theme] .b-theme-tools button:not(#bSearchResults button){min-height:36px!important}
  html[data-theme] #workspace #run{min-height:40px!important}

@@ -138,15 +138,15 @@ const look=studioLook(()=>draw(),{palette:false});studioDisplays.add('#wtTracks'
 function draw(){
  const cv=$('wtTracks'),{ctx:g,w,h}=studioPlotCanvas(cv),css=getComputedStyle(document.documentElement),c=k=>css.getPropertyValue(k).trim(),ink=c('--text'),soft=c('--muted'),line=c('--line'),font=css.getPropertyValue('--font'),colors=studioSeries();
  g.clearRect(0,0,w,h);g.fillStyle=c('--panel');g.fillRect(0,0,w,h);areas=[];
- if(!out){for(const id of ['wtWavePlot','wtLagPlot']){const p=studioPlotCanvas($(id));p.ctx.clearRect(0,0,p.w,p.h)}g.fillStyle=soft;g.font='13px '+font;g.textAlign='center';g.fillText(log?'':'No log loaded',w/2,h/2);return}
+ if(!out){for(const id of ['wtWavePlot','wtLagPlot']){const p=studioPlotCanvas($(id));p.ctx.clearRect(0,0,p.w,p.h)}g.fillStyle=soft;g.font='11.5px '+font;g.textAlign='center';g.fillText(log?'':'No log loaded',w/2,h/2);return}
  const [t0,t1]=limits(),T=40,B=h-8,Y=t=>T+(t-t0)/(t1-t0)*(B-T),L=92,gap=6,tracks=[['Vp',1.1],['Density',.8],['Impedance',.9],['Reflectivity',.8],['Synthetic',1],...(trace?[['Seismic',1.8],['Overlay',1.1]]:[])].filter(q=>w>620||!['Vp','Density','Reflectivity'].includes(q[0])),names=tracks.map(q=>q[0]),share=tracks.map(q=>q[1]),sum=share.reduce((a,b)=>a+b),W=w-L-8-gap*(names.length-1);let x=L;
- g.font='11px '+font;g.textAlign='right';g.fillStyle=soft;g.fillText('TWT',42,T-14);g.fillText('(ms)',42,T-3);g.fillText('Depth',84,T-14);g.fillText('(m)',84,T-3);const ticks=studioTicks(t0,t1,Math.max(3,Math.round((B-T)/44)));
+ g.font='10.5px '+font;g.textAlign='right';g.fillStyle=soft;g.fillText('TWT',42,T-14);g.fillText('(ms)',42,T-3);g.fillText('Depth',84,T-14);g.fillText('(m)',84,T-3);const ticks=studioTicks(t0,t1,Math.max(3,Math.round((B-T)/44)));
  for(const t of ticks){const y=Y(t);g.fillText(String(t),42,y+4);if(t>=out.t[0]&&t<=out.t.at(-1))g.fillText(String(Math.round(wellTie.lerp(out.t,log.z,t))),84,y+4)}
  const range=a=>{let lo=Infinity,hi=-Infinity;for(let i=0;i<a.length;i++)if(out.t[i]>=t0&&out.t[i]<=t1&&Number.isFinite(a[i])){lo=Math.min(lo,a[i]);hi=Math.max(hi,a[i])}if(!(hi>lo)){lo=(lo||0)-1;hi=lo+2}const m=(hi-lo)*.05;return [lo-m,hi+m]};
  names.forEach((key,n)=>{
   const width=share[n]/sum*W,left=x,mid=x+width/2;x+=width+gap;areas.push({key,left,right:left+width});
   g.strokeStyle=line;g.lineWidth=1;for(const t of ticks){const y=Math.round(Y(t))+.5;g.beginPath();g.moveTo(left,y);g.lineTo(left+width,y);g.stroke()}
-  g.strokeRect(left+.5,T+.5,width-1,B-T-1);g.textAlign='center';g.fillStyle=ink;g.font='600 12px '+font;g.fillText(key,mid,14);g.font='11px '+font;g.fillStyle=soft;
+  g.strokeRect(left+.5,T+.5,width-1,B-T-1);g.textAlign='center';g.fillStyle=ink;g.font='600 11px '+font;g.fillText(key,mid,14);g.font='10.5px '+font;g.fillStyle=soft;
   g.save();const clip=()=>{g.beginPath();g.rect(left+1,T+1,width-2,B-T-2);g.clip()};
   const curve=(a,lo,hi,color)=>{g.beginPath();let on=false;const X=v=>left+(v-lo)/(hi-lo)*width;for(let i=0;i<a.length-1;i++){if(out.t[i+1]<t0||out.t[i]>t1)continue;if(!Number.isFinite(a[i])){on=false;continue}g[on?'lineTo':'moveTo'](X(a[i]),Y(out.t[i]));g.lineTo(X(a[i]),Y(out.t[i+1]));on=true}g.strokeStyle=color;g.lineWidth=1.2;g.stroke()};
   const wiggle=(a,at,scale,color)=>{const j0=Math.max(0,Math.floor(t0/out.dt)-1),j1=Math.min(a.length-1,Math.ceil(t1/out.dt)+1);for(const side of [1,0]){g.beginPath();g.moveTo(at,Y(j0*out.dt));for(let j=j0;j<=j1;j++){const v=a[j]*scale*look.scale;g.lineTo(at+(side?Math.max(0,v):v),Y(j*out.dt))}if(side){g.lineTo(at,Y(j1*out.dt));g.fillStyle=color+'66';g.fill()}else{g.strokeStyle=color;g.lineWidth=1.1;g.stroke()}}};

@@ -59,7 +59,7 @@ function signatureData(c){
 const setupBase=c=>({...c,...Object.fromEntries(Object.keys(sourceGroups).map(k=>[k,'Off'])),srcFinal:'As recorded'});
 function setupPlot(canvas,curves,[x0,x1],[y0,y1],xs,ys,title,unit){
  const {ctx,w,h}=studioPlotCanvas($(canvas)),css=getComputedStyle($(canvas)),color=(n,f)=>css.getPropertyValue(n).trim()||f,L=40,R=12,T=20,B=32,X=v=>L+(v-x0)/(x1-x0)*(w-L-R),Y=v=>T+(y1-v)/(y1-y0)*(h-T-B);
- ctx.fillStyle=color('--panel','#fff');ctx.fillRect(0,0,w,h);ctx.font='11px system-ui, sans-serif';ctx.fillStyle=color('--muted','#4b6175');ctx.strokeStyle=color('--line','#d3dfe8');ctx.lineWidth=1;ctx.textAlign='left';ctx.fillText(title,L,13);
+ ctx.fillStyle=color('--panel','#fff');ctx.fillRect(0,0,w,h);ctx.font='10.5px system-ui, sans-serif';ctx.fillStyle=color('--muted','#4b6175');ctx.strokeStyle=color('--line','#d3dfe8');ctx.lineWidth=1;ctx.textAlign='left';ctx.fillText(title,L,13);
  ctx.textAlign='right';for(const v of ys){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(w-R,Y(v));ctx.stroke();ctx.fillText(String(v),L-5,Y(v)+4);}
  ctx.textAlign='center';for(const v of xs){ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),h-B);ctx.stroke();ctx.fillText(String(v),X(v),h-B+13);}ctx.fillText(unit,(L+w-R)/2,h-4);
  ctx.save();ctx.beginPath();ctx.rect(L,T,w-L-R,h-T-B);ctx.clip();

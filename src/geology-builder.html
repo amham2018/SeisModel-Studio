@@ -5,28 +5,28 @@
 #geologyBuilder .setupMain{flex:1}
 #geoTraps .setupGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#geoTrapFind{width:auto;margin:8px 0 0}
 .geoAdd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
-.geoAdd button{width:auto;min-height:30px}
+.geoAdd button{width:auto;min-height:25px}
 #geoEvents{list-style:none;margin:8px 0 12px;padding:0;border:1px solid color-mix(in srgb,currentColor 22%,transparent);border-radius:8px;max-height:34vh;overflow:auto}
 #geoEvents li{display:flex;align-items:center;gap:4px;padding:3px 6px;border-bottom:1px solid color-mix(in srgb,currentColor 12%,transparent)}
 #geoEvents li:last-child{border-bottom:0}
 #geoEvents li[aria-current=true]{background:color-mix(in srgb,var(--accent,#2a7de1) 22%,transparent)}
-#geoEvents li>button{width:28px;min-height:26px;padding:0;margin:0}
-#geoEvents li>.geoPick{flex:1;width:auto;text-align:left;background:none;border:0;padding:0 6px;font-size:13px;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#geoEvents li>button{width:23px;min-height:22px;padding:0;margin:0}
+#geoEvents li>.geoPick{flex:1;width:auto;text-align:left;background:none;border:0;padding:0 6px;font-size:11.5px;color:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #geoEvents input{width:auto;margin:0}
 .geoViews{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;align-items:end;margin-bottom:8px}
 #geoSpace{height:min(56vh,560px);border:1px solid var(--line2);border-radius:4px;overflow:hidden}#geoSpace[hidden],#geologyBuilder #geoView[hidden]{display:none!important}#geoSpace>.es-host{height:100%}
 #geologyBuilder #geoView{height:auto;aspect-ratio:3/2;cursor:move;touch-action:none}
-.geoTime{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:6px 0;font-size:12px}
-.geoTime button{width:auto;min-height:26px;margin:0;padding:2px 12px}.geoTime input{margin:0;width:100%}
-#geoUnder{min-height:18px;font-size:12px;margin:4px 0}
+.geoTime{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;margin:6px 0;font-size:11px}
+.geoTime button{width:auto;min-height:22px;margin:0;padding:2px 12px}.geoTime input{margin:0;width:100%}
+#geoUnder{min-height:18px;font-size:11px;margin:4px 0}
 #geoVary{width:auto;margin:0}
-#geoChecks,#geoTraps{margin:12px 0 0;font-size:12px}
+#geoChecks,#geoTraps{margin:12px 0 0;font-size:11px}
 #geoChecksList,#geoTrapList{list-style:none;margin:5px 0;padding:0;display:grid;gap:5px}
 #geoChecksList li,#geoTrapList li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;align-items:center;line-height:1.4}
 #geoTrapList li{grid-template-columns:minmax(0,1fr) auto}
 #geoChecksList li::before{content:"✓";font-weight:700;color:var(--accent,#0a6b45)}#geoChecksList li.warn::before{content:"!";color:#b45309}#geoChecksList li.note::before{content:"i";color:var(--muted)}
-#geoChecksList button,#geoTrapList button{width:auto;margin:0 0 0 8px;min-height:24px;padding:2px 9px;font-size:12px;white-space:nowrap}
-.geoOrder{font-size:12px;opacity:.8;margin:8px 0 0}
+#geoChecksList button,#geoTrapList button{width:auto;margin:0 0 0 8px;min-height:20px;padding:2px 9px;font-size:11px;white-space:nowrap}
+.geoOrder{font-size:11px;opacity:.8;margin:8px 0 0}
 </style>
 <dialog class="setupWindow" id="geologyBuilder" aria-labelledby="geologyBuilderTitle"><form novalidate><input id="geoHistory" type="hidden" value=""/>
 <div class="setupBar"><strong id="geologyBuilderTitle">Geology builder</strong><label>Start from <select id="geoScenario"><option value="">Choose a scenario…</option></select></label><button type="button" id="geoVary" title="Same events with other shapes, sizes and places. Fluids go to the new traps.">Another like this</button></div>

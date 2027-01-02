@@ -36,7 +36,7 @@ function paths(g,left,W,H0,x0,nx,y0,ny){
  if($('rhModel').checked&&tab==='horizons'&&!busy){const m=layersUnder(s);if(m){const linked=new Map(list.filter(h=>h.layer).map(h=>[h.layer-1,h])),n=m.at[0]?.length||0;for(let k=0;k<n;k++){const h=linked.get(k);if(!h&&n>24&&linked.size)continue;line(m.ids.length,i=>m.ids[i],i=>(m.at[i][k]-d.t0)/d.step);g.setLineDash([6,4]);if(h)both(shade(h),1.5);else{g.strokeStyle='#0009';g.lineWidth=1;g.stroke()}g.setLineDash([])}}}
  for(const h of list){const p=ghost?.id===h.id?ghost.at:picksOf(s,h),on=h.id===active&&tab==='horizons';line(p.length,i=>i,i=>p[i],8);both(shade(h),on?2.4:1.6);
   if(on)for(const [i,t] of moving?.id===h.id?moving.seeds:h.seeds){g.beginPath();g.arc(px(i),py((t-d.t0)/d.step),4.5,0,7);g.fillStyle=shade(h);g.fill();g.strokeStyle='#000';g.lineWidth=1.5;g.stroke()}
-  const first=p.findIndex((v,i)=>v===v&&px(i)>left+4);if(first>=0){g.font='600 11px '+getComputedStyle(document.documentElement).getPropertyValue('--font');g.textAlign='left';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(h.name,px(first)+4,py(p[first])-6);g.fillStyle='#fff';g.fillText(h.name,px(first)+4,py(p[first])-6)}}
+  const first=p.findIndex((v,i)=>v===v&&px(i)>left+4);if(first>=0){g.font='600 10.5px '+getComputedStyle(document.documentElement).getPropertyValue('--font');g.textAlign='left';g.lineWidth=3;g.strokeStyle='#000';g.strokeText(h.name,px(first)+4,py(p[first])-6);g.fillStyle='#fff';g.fillText(h.name,px(first)+4,py(p[first])-6)}}
  if(moving?.kind==='erase'){g.fillStyle='rgba(200,40,40,.25)';const a=px(Math.min(moving.a,moving.b)-.5),b=px(Math.max(moving.a,moving.b)+.5);g.fillRect(a,T,b-a,H0)}
  g.restore();
 }
