@@ -3,7 +3,7 @@ const studioWaveVolume=(()=>{
 'use strict';
 const box=$('waveVolume'),HOME={az:.6,el:.5,zoom:1},FRAMES=60;
 let job=0,workers=[],scan=null,result=null,live=null,timer=0,rate=80,seen=null,view={...HOME},line={x:0,y:0},palette='',fields={},boxes={},recording=false,shown=0,chosen=false,pick={x:0,y:0},map=null,image=null,spot={x:0,y:0},gpu=null,gpuReady=false,gpuRate=1500,nativeRate=90*Math.max(2,navigator.hardwareConcurrency||4),solidRate=400,nativeSolid=30*Math.max(2,navigator.hardwareConcurrency||4),places={wave:0,image:0},viewed='wave';
-const say=(t,bad)=>{if(!box.open&&t&&(bad||running()))$('status').textContent='3D waves: '+t;$('w3Status').textContent=t;$('w3Status').classList.toggle('rsBad',!!bad)},fmt=(v,d=3)=>String(Number(v.toPrecision(d))),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),running=()=>!$('w3Stop').hidden;
+const say=(t,bad)=>{if(!box.open&&t&&(bad||running()||/^3D waves: /.test($('status').textContent)))$('status').textContent='3D waves: '+t;$('w3Status').textContent=t;$('w3Status').classList.toggle('rsBad',!!bad)},fmt=(v,d=3)=>String(Number(v.toPrecision(d))),clip=(v,a,b)=>Math.max(a,Math.min(b,v)),running=()=>!$('w3Stop').hidden;
 const n=id=>{const e=$(id);if(!e.value||!e.checkValidity())throw Error('Check '+e.labels[0].firstChild.textContent.trim().replace(/ \(.*/,'').toLowerCase()+'.');return Number(e.value)};
 const imaging=()=>!!image&&$('w3Mode2').value!=='wave',turned=()=>$('w3Mode2').value==='turned';
 const extent=c=>({width:(c.nx-1)*c.dx,length:c.ny>1?(c.ny-1)*c.dy:0,depth:c.importGrid?(c.importGrid.nz-1)*c.importGrid.dz:c.maxDepth});

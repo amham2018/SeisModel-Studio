@@ -25,9 +25,49 @@ input[type=range]::-moz-range-track,input[type=range]::-moz-range-progress{heigh
 input[type=range]::-moz-range-thumb{width:7px!important;height:13px!important;border:1px solid var(--panel)!important;border-radius:1px!important}
 /* Frames and bars */
 :is(dialog,[role=dialog]),.pro-window{border-radius:0!important}
-#proTools .pro-icon,#wsDeck #proTools .pro-icon{width:15px!important;height:15px!important}#wsDeck #proTools>button{width:23px!important;height:21px!important}
+#proTools .pro-icon,:is(#wsDeck,.dk-steps) #proTools .pro-icon{width:15px!important;height:15px!important}:is(#wsDeck,.dk-steps) #proTools>button{width:23px!important;height:21px!important}
 #proTree .pro-icon,#dkMenu .pro-icon{width:13px!important;height:13px!important}#proTree [role=treeitem]{height:17px!important;gap:5px!important}
 .pro-win .pro-win-close{width:24px!important}.pro-win .pro-win-close::before{width:11px!important;height:11px!important}
 #wsStatus{min-height:20px!important;height:21px!important;padding-block:0!important}#wsStatus *{font-size:10.5px!important}
 }
 @media(pointer:coarse){@layer design{#workspace select:not([multiple],[size]){height:32px!important}}}
+/* One line for each panel. Settings, captions and explanations stay folded until they are asked for. */
+@layer design{
+html:not([data-stages]) .dk-steps .dk-row{display:none!important}
+.dk-steps{display:flex!important;align-items:center!important;gap:0 8px!important;min-height:25px!important;height:auto!important;padding:1px 6px!important}html[data-stages] .dk-steps{flex-wrap:wrap!important;row-gap:2px!important}
+.dk-row{flex:1 0 100%!important;gap:1px!important}.dk-row button{height:19px!important;flex:1 1 0!important}.dk-row button:not([data-state=wait]) span{display:none!important}
+.dk-steps #proTools{flex:1 1 auto!important;min-width:0!important;height:23px!important;padding:0!important;border:0!important;background:none!important}.dk-steps #proTools>button{all:unset!important;box-sizing:border-box!important;flex:none!important;width:22px!important;height:20px!important;display:grid!important;place-items:center!important;border-radius:2px!important;cursor:pointer!important;color:var(--text)!important}
+.dk-steps #proTools>button:hover{background:var(--ws-hover)!important}.dk-steps #proTools>button[aria-pressed=true]{background:var(--ws-tint)!important;color:var(--accent)!important}.dk-steps #proTools>button:disabled{opacity:.38!important}.dk-steps #proTools>button:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px!important}
+.dk-steps #proTools hr{margin:0 4px!important;height:14px!important}
+.dk-steps :is(#run,#dkRegion,#studioCancelModel,#asOpen,#inTop){height:19px!important;min-height:19px!important;padding:0 9px!important;font-size:10.5px!important}.dk-steps #inTop,.dk-steps #asOpen{background:none!important;color:var(--text)!important;border:1px solid var(--line2)!important;font-weight:400!important}.dk-steps #studioCancelModel:disabled{display:none!important}
+.dk-steps #proTools :is(select,input[type=number]){box-sizing:border-box!important;width:118px!important;height:19px!important;min-height:0!important;margin:0!important;padding:0 5px!important;border:1px solid var(--line2)!important;border-radius:2px!important;background:var(--ws-input,var(--panel))!important;color:var(--text)!important;font:10.5px var(--font)!important}.dk-steps #proTools input[type=number]{width:56px!important}.dk-steps #proTools #wsPreset{margin-left:auto!important}
+.dk-steps p:empty{display:none!important}.dk-steps p{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;flex:0 1 auto!important}
+/* Section headers */
+#workspace article .pro-head{height:20px!important;min-height:20px!important}#workspace article .pro-head strong{font-size:10.5px!important}
+.head-icon{all:unset!important;box-sizing:border-box!important;flex:none!important;width:19px!important;height:18px!important;display:grid!important;place-items:center!important;border-radius:2px!important;cursor:pointer!important;color:var(--muted)!important}.head-icon:hover,.head-icon:is([aria-expanded=true],[aria-pressed=true]){background:var(--ws-hover)!important;color:var(--textStrong)!important}.head-icon:focus-visible{outline:2px solid var(--accent)!important;outline-offset:-2px!important}.head-icon .pro-icon{width:12px!important;height:12px!important}
+#workspace article .pro-strip:not([open]){height:0!important;min-height:0!important;border:0!important;overflow:hidden!important}html[data-theme] #workspace article .pro-strip>summary{display:none!important}
+@container (max-width:640px){#workspace .seismic-section:not(:has(>#advancedDisplay[open]))>.pro-head :is(#mrUse,.plot-actions){display:none!important}}
+@container (max-width:330px){#workspace .seismic-section>.pro-head #sectionScale{display:none!important}}
+#sectionFooter{display:none!important}html:not([data-hints]) #modelnote{display:none!important}
+#workspace article .property-tabs button{padding:0 6px!important;font-size:10.5px!important}
+#workspace>aside button:not(.head-icon,.pro-pane-head *,#dkParts *,.studio-help-trigger){min-height:0!important}html:not([data-hints]) #workspace>aside :is(.project-source :is(p,small,span:not(button *)),#presetDesc){display:none!important}
+/* Result panel: one line, and the picture */
+#mainResult{padding:0!important;gap:0!important}#mainResult .mr-head{flex:none!important;gap:3px 7px!important;min-height:22px!important;padding:1px 6px!important;background:var(--bar)!important;border-bottom:1px solid var(--line)!important}#mainResult .mr-head :is(select,button,input){height:18px!important;font-size:10.5px!important}#mainResult .mr-head button{padding:0 7px!important}#mainResult .mr-tools{gap:3px 8px!important}.mr-tools label,#mainResult .mr-head button{white-space:nowrap!important;flex:none!important}.mr-tools label{font-size:10.5px!important}
+#mainResult #mrPick{order:-3!important}#mainResult .mr-fold{order:-2!important}html:not([data-result-tools]) #mainResult .mr-tools{order:-1!important}html[data-result-tools] #mainResult .rv-bar{position:absolute!important;top:2px!important;right:4px!important;z-index:4!important;max-width:min(300px,96%)!important;max-height:94%!important;overflow:auto!important;border:1px solid var(--line2)!important;box-shadow:0 4px 14px #0003!important}#mainResult .mr-frame{position:relative!important}#mainResult .rv-row :is(button,select){height:18px!important;min-height:0!important;font-size:10.5px!important}#mainResult .mr-note{padding:1px 8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;flex:none!important}
+html:not([data-result-tools]) #mainResult .mr-head{flex-wrap:nowrap!important;overflow:hidden!important}html:not([data-result-tools]) #mainResult .mr-head>button:not(.mr-fold),html:not([data-result-tools]) #mainResult :is(.rv-bar,.rv-readout:empty),html:not([data-result-tools]) #mainResult .mr-tools label:nth-child(n+3),html:not([data-result-tools],[data-hints]) #mainResult :is(.mr-note:not(.old),.mr-frame>.note){display:none!important}html:not([data-result-tools]) #mainResult .mr-tools{flex-wrap:nowrap!important;min-width:0!important;overflow:hidden!important}
+#mainResult .mr-frame{min-height:0!important;gap:0!important}#mainResult .rv-frame{min-height:100px!important}#mainResult .rv-bar{padding:2px 6px!important;border-bottom:1px solid var(--line)!important;background:var(--bar)!important}
+#mainFilm{padding:1px 8px!important;font-size:10.5px!important}#mainFilm button{height:18px!important;padding:0 8px!important}
+.shot-empty p{display:none!important}
+/* Settings */
+#dkParts{flex-wrap:nowrap!important;overflow:hidden!important}#dkParts button{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;padding:0 5px!important;font-size:10.5px!important;white-space:nowrap!important}#dkParts select{flex:none!important;width:58px!important;height:20px!important;margin:0!important;border:0!important;border-radius:0!important;background:var(--bar)!important;color:var(--muted)!important;font-size:10.5px!important;padding:0 4px!important}
+#wsStage #workspace>aside:not(.finding) #wsInspectorTools{display:none!important}
+html:not([data-hints]) #workspace>aside :is(p.note,p.intro,small.note):not([id],[role],[aria-live]),html:not([data-hints]) :is(dialog,[role=dialog]) form :is(p.note,p.intro):not([id],[role],[aria-live]){display:none!important}
+#workspace>aside .workflow-page>h2{font-size:11px!important;margin:2px 0 4px!important;padding-bottom:2px!important}
+#workspace>aside .studio-help-trigger{transform:scale(.8)!important}
+/* Project tree and status bar */
+#proTree [role=treeitem]{height:16px!important}#proTree [role=treeitem] span{font-size:10.5px!important}#proTree em{font-size:10px!important}
+html:not([data-hints]) :is(#liveInfo,#waveNote),#progress:is([value="0"],[value="1"],[value="100"]),#wsCoordinates{display:none!important}
+#wsStatus #wsJob{display:flex!important;align-items:center!important;height:100%!important}#wsStatus #wsJob>*{margin:0!important;line-height:1.3!important;align-self:center!important}
+#wsStatus #cursor{flex:0 1 auto!important;min-width:0!important;max-width:44%!important;margin:0 0 0 auto!important;padding:0 8px!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important;color:var(--text)!important}#wsStatus #cursor[title=""]{display:none!important}
+}
+@media(min-width:951px){@layer design{html:not([data-design],[data-ribbon]){--deck:0px!important}html[data-tool=move]:not([data-design],[data-ribbon]){--deck:28px!important}}}

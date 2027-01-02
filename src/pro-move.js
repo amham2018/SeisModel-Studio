@@ -4,7 +4,7 @@ const moving=(()=>{
  for(const [,s] of layers)s.setAttribute('class','pro-pick pro-move');
  list.setAttribute('aria-label','Feature');const boxes={};
  for(const [k,text] of [['x','Along (m)'],['y','Across (m)'],['v','Depth (m)']]){const n=make('input',{type:'number',step:'any'});boxes[k]=n;n.lab=make('label',{},make('span',{textContent:text}),n)}
- bar.append(make('strong',{textContent:'Move features'}),list,...Object.values(boxes).map(n=>n.lab),note);toolbar.after(bar);bar.setAttribute('role','group');bar.setAttribute('aria-label','Move features');
+ bar.append(make('strong',{textContent:'Move features'}),list,...Object.values(boxes).map(n=>n.lab),note);(toolbar.parentElement===deck?toolbar.after(bar):deck.prepend(bar));bar.setAttribute('role','group');bar.setAttribute('aria-label','Move features');
  let picked='',grab=null,cache=null;
  const rad=Math.PI/180,fit=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),control=id=>num(id);
  // Depth, two-way time and record time of one column, kept while the model is unchanged.

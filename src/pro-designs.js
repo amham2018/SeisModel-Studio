@@ -219,10 +219,10 @@ new MutationObserver(placeRun).observe(aside,{attributes:true,attributeFilter:['
 // A narrow window always has the workspace.
 function wearDesign(){
  const name=shell.narrow()?'desk':designs.now;for(const b of designBox.children)b.setAttribute('aria-pressed',String(b.dataset.design===designs.now));
- if(name===designOn)return;const run=by('wsExecution'),title=one('.pro-title');designOn=name;
+ if(name===designOn)return;const run=by('wsExecution'),title=one('.pro-title');designOn=name;if(name==='desk')stepRow.after(toolbar);else deck.prepend(toolbar);
  for(const n of [dsNav,dsPanel,dsChain,dsSide,dsBlock,ribbonTabs,ribbonBody])n.remove();delete root.dataset.design;delete root.dataset.blockView;delete root.dataset.ribbon;
  if(!stepped()){
-  subNav.after(edit);if(name==='desk')stepRow.after(run);else{root.dataset.ribbon='';buildRibbon();one('.pro-name').after(ribbonTabs);title.after(ribbonBody);title.append(run);ribbonTab(ribbonAt)}
+  subNav.after(edit);if(name==='desk')toolbar.after(run);else{root.dataset.ribbon='';buildRibbon();one('.pro-name').after(ribbonTabs);title.after(ribbonBody);title.append(run);ribbonTab(ribbonAt)}
   if(!shell.narrow())shell.parameters(true);pick(selected,false);redraw();return;
  }
  root.dataset.design=name;buildSteps();title.append(run);one('.b-search').before(dsNav);by('wsStage').append(dsPanel);dsBox.earth.querySelector('h2').after(edit);

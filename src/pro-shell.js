@@ -33,7 +33,7 @@ title.append(logo,make('span',{className:'pro-name',innerHTML:'SeisModel Studio 
 
 /* Toolbar of the sections: layout, tools, position, and tabs for finished results */
 const deck=by('wsDeck'),toolbar=make('div',{id:'proTools'}),results=one('.studio-result-tabs');
-deck.prepend(toolbar);toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Section tools');
+stepRow.after(toolbar);toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Section tools');
 new MutationObserver(states).observe(root,{attributes:true,attributeFilter:['data-layout','data-theme']});
 new MutationObserver(states).observe(aside,{attributes:true,attributeFilter:['hidden']});
 let tool='select';
@@ -369,6 +369,7 @@ new MutationObserver(()=>{states();setTimeout(mark)}).observe(document.body,{att
 @@SEIS_INCLUDE:src/pro-links.js@@
 @@SEIS_INCLUDE:src/pro-results.js@@
 @@SEIS_INCLUDE:src/pro-space.js@@
+@@SEIS_INCLUDE:src/pro-tidy.js@@
 @@SEIS_INCLUDE:src/pro-designs.js@@
 startDesk();wearDesign();if(stepped()&&designOn===askedDesign)lookLike(looks[askedDesign]);if(!shell.narrow()&&designOn!=='desk')shell.parameters(designOn==='original'&&!!designs.looks.original?.docked);
 })();

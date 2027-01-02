@@ -1,4 +1,4 @@
-# SeisModel Studio 16.16.0
+# SeisModel Studio 16.17.0
 
 Build geological earth models and synthetic seismic in the browser. Nothing to install, and your data stays on your computer.
 
@@ -1614,7 +1614,7 @@ The two former SRAC/SCAD controls are replaced by a single **Surface-consistent 
 
 ## Main window
 
-The menu bar, the six stages and the tabs of open tools stand at the top.
+The menu bar, one line of tools and the tabs of open windows stand at the top. Each panel keeps one line of controls: the slider button opens its display settings, the three dots list every function, **Display** in the result panel opens its files, colours, gain and zoom, and **Show** in the 3D view lists the corner, the block, the volume, measuring and the sliders. **View › Stage bar** shows the six stages, and **View › Explanations** shows the notes beside the settings.
 
 - **Project** (left): layers with their Vp, geological events, faults, bodies, survey, waves, noise, results, wells and real data.
 - **Edit layers in the section**: click a layer in the earth model, then drag its top up or down, or type its top, Vp, density and Vs in the settings panel. Split and Delete are beside the fields. Layers of imported grids, regional models and geological histories are edited in their own tools.

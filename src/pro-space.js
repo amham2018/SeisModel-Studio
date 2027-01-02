@@ -18,7 +18,7 @@ function syncSpace(){
   const c=D.c,line=[c.nx,c.ny,c.dx,c.dy].join(),x=num('ix'),y=num('iy'),step=verticalStep(c);let pos=[x,y,(num('slice')||0)/step];
   // A new survey opens in its middle, where the sections cut the model.
   if(c.ny<2)pos[0]=line===spaceLine?null:c.nx>>1;if(line!==spaceLine){spaceLine=line;if(c.ny>1&&(y<=0||x<=0||x>=c.nx-1)){pos=[c.nx>>1,c.ny>>1,(num('slice')||0)/step];tell('ix',pos[0]);tell('iy',pos[1])}}
-  space.show({c,arr:D.arr?.length>=c.nx*c.ny*c.ns?D.arr:null,peak:Math.abs(D.peak)||0,pos});space.place(pos);spaceTitle.textContent=c.ny>1?'3D model':'3D model, 2D line drawn as a strip';
+  space.show({c,arr:D.arr?.length>=c.nx*c.ny*c.ns?D.arr:null,peak:Math.abs(D.peak)||0,pos});space.place(pos);spaceTitle.textContent='3D model';spaceTitle.title=c.ny>1?'':'The 2D line is drawn as a strip';
  }else space.show(null);
 }
 document.addEventListener('studio-draw',()=>{if(!inSpace())return;syncSpace();space.refresh()});

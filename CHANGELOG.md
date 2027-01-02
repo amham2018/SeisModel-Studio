@@ -1,5 +1,17 @@
 # Changelog
 
+## v16.17.0 — A quieter main window
+
+**A quieter main window.** One line of tools at the top, one line for each panel, and the picture gets the room.
+
+- The stage bar and the tool bar are one line. View › Stage bar brings the six stages back.
+- Display settings of the sections open from a small button in their header. Three dots beside it list every function.
+- The result panel shows the result, two choices and the picture. Display opens files, colours, gain and zoom.
+- The 3D view keeps its controls on one line. Show lists corner, block, volume, sweep, measure, fit and sliders.
+- The project tree lists only folders that hold something. The value under the pointer stands in the status bar.
+- Explanations are hidden. View › Explanations shows them again. Smaller text, icons and rows throughout.
+- The status bar no longer keeps an old imaging percentage.
+
 ## v16.16.0 — Assistant that works, elastic images
 
 **An assistant that works through a task, and images from elastic shots.**

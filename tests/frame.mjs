@@ -40,7 +40,7 @@ async function commands(){
   assert(items.length>=4&&items.every(([t,icon])=>t&&icon),name+': '+JSON.stringify(items.filter(q=>!q[1])));count+=items.length;await p.keyboard.press('Escape');assert(!await p.isVisible('#dkMenu'));
  }
  assert(count>120,String(count));
- for(const b of await p.locator('.dk-row button').all()){await b.click();await p.waitForTimeout(60);assert.equal(await b.getAttribute('aria-current'),'true');assert(await p.locator('#dkParts button').count()>1);assert(await p.locator('#parameterScroll').isVisible())}
+ await p.evaluate(()=>studioTidy.flip('stages'));for(const b of await p.locator('.dk-row button').all()){await b.click();await p.waitForTimeout(60);assert.equal(await b.getAttribute('aria-current'),'true');assert(await p.locator('#dkParts button').count()>1);assert(await p.locator('#parameterScroll').isVisible())}
  assert.deepEqual(errors,[]);
 }
 async function titles(){
