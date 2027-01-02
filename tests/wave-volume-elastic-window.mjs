@@ -12,7 +12,7 @@ await set({w3Device:'GPU',w3Source:'force',w3Soft:1111,w3Freq:4,w3Record:.4,w3Ac
 await p.click('#w3Run');await p.waitForFunction(()=>$('w3Stop').hidden);assert.match(await status(),/^Elastic 3D shot .* on the GPU\.$/);
 const r=await p.evaluate(()=>{const {s,records}=studioWaveVolume.result,a=records[0],n=a.length/4,at=c=>a.subarray(c*n,(c+1)*n),power=c=>Math.sqrt(at(c).reduce((e,v)=>e+v*v,0)),m=s.rx.length,q=s.ry.length,ns=s.plan.ns;
  // On the line through the shot along X nothing moves across it when the dome is symmetric.
- return {parts:s.parts,length:a.length,want:4*s.live[0].length*ns,power:[0,1,2,3].map(power),z:s.shots[0].z,frames:studioWaveVolume.live.frames.length,image:$('w3Image').hidden,box:$('w3PartBox').hidden,m,q}});console.log(JSON.stringify(r));
+ return {parts:s.parts,length:a.length,want:4*s.live[0].length*ns,power:[0,1,2,3].map(power),z:s.shots[0].z,frames:studioWaveVolume.live.frames.length,image:$('w3Migrate').disabled,box:$('w3PartBox').hidden,m,q}});console.log(JSON.stringify(r));
 assert(r.parts===4&&r.length===r.want&&r.z===0&&r.frames>30&&r.image&&!r.box);assert(r.power[1]>0&&r.power[2]>0&&r.power[3]>0&&Math.abs(r.power[2]/r.power[3]-1)<.3);
 // Pressure is zero at the free surface, so the window shows the vertical component.
 assert.deepEqual(await p.evaluate(()=>[$('w3Part').value,$('w3Part').options[0].disabled]),['1',true]);
